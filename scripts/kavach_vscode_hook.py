@@ -1,9 +1,25 @@
 #!/usr/bin/env python3
-"""VS Code Local-harness hook that checks with Kavach before tool execution.
+"""Agent hook that checks with Kavach before tool execution.
+
+One script serves three hosts, which send nearly the same events:
+  * VS Code's Local harness and its Copilot harness (`--agent vscode`, the default).
+    The output carries the decision both nested under hookSpecificOutput (Local)
+    and at the top level (Copilot), since one hooks file is read by both.
+  * Claude Code (`--agent claude`): the documented Claude Code output only.
 
 The hook intentionally talks only to a loopback HTTP address. It never calls a
 hosted Kavach URL, never persists raw tool arguments, and fails closed when the
 local policy service cannot produce a valid decision.
+
+Settings come from the environment, else from config.json in KAVACH_HOME
+(~/.kavach), which the installer writes:
+  KAVACH_MODE             enforce (default) | shadow. Shadow records the verdict
+                          Kavach would have given and never changes what the
+                          agent may do.
+  KAVACH_ESCALATE_ACTION  deny (default) | ask
+  KAVACH_ALLOW_ACTION     allow | defer. On ALLOW, approve the call, or make no
+                          decision so the host's own permission prompt still
+                          applies. Default: allow for vscode, defer for claude.
 """
 from __future__ import annotations
 
@@ -11,6 +27,10 @@ import hashlib
 import json
 import os
 import sys
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -25,6 +45,9 @@ MAX_PROMPT_CHARS = 12_000
 MAX_REASON_CHARS = 500
 CONTEXT_TTL_SECONDS = 8 * 60 * 60
 DEFAULT_API_URL = "http://127.0.0.1:8088"
+AUDIT_RETENTION_DAYS = 30
+AGENTS = ("vscode", "claude")
+_AGENT = "vscode"
 # Kavach answers in milliseconds with AI evidence off; with it on, one model
 # question may take up to KAVACH_AI_TIMEOUT (4 s): one in the parallel stage,
 # and up to two in NAVIGATOR (intent check, reasoner).
@@ -182,6 +205,36 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _config() -> dict[str, Any]:
+    """config.json in KAVACH_HOME, written by the installer. Unreadable or
+    malformed means no settings, which leaves every default (enforce, deny)."""
+    path = Path(os.environ.get("KAVACH_HOME", "~/.kavach")).expanduser() / "config.json"
+    try:
+        with path.open("r", encoding="utf-8") as stream:
+            data = json.load(stream)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _setting(env_name: str, key: str) -> str:
+    value = os.environ.get(env_name)
+    if value is None or not value.strip():
+        value = _config().get(key)
+    return value.strip().lower() if isinstance(value, str) else ""
+
+
+def _mode() -> str:
+    return "shadow" if _setting("KAVACH_MODE", "mode") == "shadow" else "enforce"
+
+
+def _allow_action() -> str:
+    value = _setting("KAVACH_ALLOW_ACTION", "allow_action")
+    if value in ("allow", "defer"):
+        return value
+    return "defer" if _AGENT == "claude" else "allow"
+
+
 def _sha(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8", errors="replace")).hexdigest()
 
@@ -273,7 +326,11 @@ def _load_prompt(event: dict[str, Any], data_home: Path) -> str | None:
 
 
 def _local_api_url(path: str) -> str:
-    base = os.environ.get("KAVACH_LOCAL_API_URL", DEFAULT_API_URL).strip().rstrip("/")
+    base = os.environ.get("KAVACH_LOCAL_API_URL", "").strip()
+    if not base:
+        configured = _config().get("api_url")
+        base = configured.strip() if isinstance(configured, str) and configured.strip() else DEFAULT_API_URL
+    base = base.rstrip("/")
     parsed = urlsplit(base)
     # Avoid leaking code, prompts, tool inputs, or decisions to a remote endpoint.
     if (
@@ -339,20 +396,72 @@ def _fingerprint(tool_name: str, tool_input: dict[str, Any]) -> str:
     return _sha(canonical)
 
 
+def _retention_days() -> int:
+    try:
+        return max(1, int(os.environ.get("KAVACH_AUDIT_RETENTION_DAYS", AUDIT_RETENTION_DAYS)))
+    except ValueError:
+        return AUDIT_RETENTION_DAYS
+
+
+def _prune_audit(data_home: Path, audit_path: Path) -> None:
+    """Drop entries older than the retention period, at most once a day.
+    Called with the audit lock held, so no concurrent append is lost."""
+    marker = data_home / ".last-prune"
+    now = time.time()
+    try:
+        if now - marker.stat().st_mtime < 24 * 60 * 60:
+            return
+    except OSError:
+        pass
+    cutoff = datetime.fromtimestamp(now - _retention_days() * 86400, timezone.utc).isoformat()
+    try:
+        with audit_path.open("r", encoding="utf-8") as stream:
+            lines = stream.readlines()
+        kept = []
+        for line in lines:
+            try:
+                stamp = json.loads(line).get("timestamp")
+            except (ValueError, AttributeError):
+                continue
+            if isinstance(stamp, str) and stamp >= cutoff:
+                kept.append(line)
+        if len(kept) != len(lines):
+            fd, temp_name = tempfile.mkstemp(prefix=".events-", suffix=".tmp", dir=data_home)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                if os.name == "posix":
+                    os.fchmod(stream.fileno(), 0o600)
+                stream.writelines(kept)
+            Path(temp_name).replace(audit_path)
+        marker.touch()
+    except OSError:
+        pass
+
+
 def _audit(data_home: Path, record: dict[str, Any]) -> None:
     audit_path = data_home / "events.jsonl"
     _private_dir(data_home)
+    record = dict(record, agent=_AGENT, mode=_mode())
     line = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
-    fd = os.open(audit_path, flags, 0o600)
+    lock_fd = None
+    if fcntl is not None:
+        lock_fd = os.open(data_home / "events.lock", os.O_WRONLY | os.O_CREAT, 0o600)
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
     try:
-        if os.name == "posix":
-            os.fchmod(fd, 0o600)
-        os.write(fd, line)
+        if lock_fd is not None and audit_path.is_file():
+            _prune_audit(data_home, audit_path)
+        fd = os.open(audit_path, flags, 0o600)
+        try:
+            if os.name == "posix":
+                os.fchmod(fd, 0o600)
+            os.write(fd, line)
+        finally:
+            os.close(fd)
     finally:
-        os.close(fd)
+        if lock_fd is not None:
+            os.close(lock_fd)
 
 
 def _tool_use_digest(event: dict[str, Any]) -> str | None:
@@ -390,6 +499,12 @@ def _hook_decision(
             "permissionDecisionReason": reason[:MAX_REASON_CHARS],
         }
     }
+    if _AGENT == "vscode":
+        # VS Code's Copilot harness reads the decision at the top level; its
+        # Local harness reads it under hookSpecificOutput. The same hooks file
+        # is loaded by both, so say it in both places.
+        output["permissionDecision"] = decision
+        output["permissionDecisionReason"] = reason[:MAX_REASON_CHARS]
     if additional_context:
         output["hookSpecificOutput"]["additionalContext"] = additional_context[:MAX_REPORT_CHARS]
     if system_message:
@@ -488,11 +603,21 @@ def _handle_pre_tool_use(
             ),
             "execution": "pending" if verdict == "ALLOW" else "blocked",
         })
+        if _mode() == "shadow":
+            # Nothing is enforced in shadow mode: record what would have happened.
+            record["execution"] = "not-enforced"
+            record["would_be"] = "allow" if verdict == "ALLOW" else (
+                "deny" if verdict == "BLOCK" or _escalate_action() != "ask" else "ask")
         try:
             _audit(data_home, record)
         except OSError:
             return _deny("Kavach blocked this call because its private audit log could not be written.")
         actor = " by " + decided_by if isinstance(decided_by, str) and decided_by else ""
+        if verdict == "ALLOW" and _allow_action() == "defer":
+            # Kavach found nothing against the call. Make no decision, so the
+            # host's own permission rules and prompts still apply: Kavach only
+            # ever adds restrictions, it does not approve on the user's behalf.
+            return {}
         if verdict == "ALLOW":
             permission = "allow"
             hook_reason = "Kavach ALLOW%s. See the minister report for each check." % actor
@@ -545,7 +670,7 @@ def _handle_pre_tool_use(
         record.update({
             "call_fingerprint": fingerprint,
             "verdict": "ERROR",
-            "execution": "blocked",
+            "execution": "not-enforced" if _mode() == "shadow" else "blocked",
             "reason": message[:MAX_REASON_CHARS],
         })
         try:
@@ -882,7 +1007,26 @@ def process_event(
     observe_call: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     data_home: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Convert a VS Code Local hook event into the documented decision JSON."""
+    """Convert a hook event into the host's documented decision JSON."""
+    if _mode() == "shadow":
+        # Run the same checks and write the same audit entries (tagged
+        # mode=shadow), then tell the host nothing: no decision, no message,
+        # no added context. The session behaves as if Kavach were not there.
+        try:
+            _process_event(event, api_call=api_call, observe_call=observe_call, data_home=data_home)
+        except Exception:
+            pass
+        return {}
+    return _process_event(event, api_call=api_call, observe_call=observe_call, data_home=data_home)
+
+
+def _process_event(
+    event: dict[str, Any],
+    *,
+    api_call: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    observe_call: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    data_home: str | Path | None = None,
+) -> dict[str, Any]:
     home = _home(data_home)
     event_name = event.get("hook_event_name")
     if event_name == "UserPromptSubmit":
@@ -907,10 +1051,30 @@ def process_event(
 
 
 def _escalate_action() -> str:
-    return "ask" if os.environ.get("KAVACH_ESCALATE_ACTION", "").strip().lower() == "ask" else "deny"
+    return "ask" if _setting("KAVACH_ESCALATE_ACTION", "escalate_action") == "ask" else "deny"
+
+
+def _set_agent(argv: list[str]) -> None:
+    global _AGENT
+    name = os.environ.get("KAVACH_AGENT", "")
+    if "--agent" in argv and argv.index("--agent") + 1 < len(argv):
+        name = argv[argv.index("--agent") + 1]
+    name = name.strip().lower()
+    _AGENT = name if name in AGENTS else "vscode"
 
 
 def main() -> int:
+    _set_agent(sys.argv[1:])
+    if _mode() == "shadow":
+        try:
+            raw = sys.stdin.buffer.read(MAX_STDIN_BYTES + 1)
+            event = json.loads(raw.decode("utf-8")) if len(raw) <= MAX_STDIN_BYTES else None
+            if isinstance(event, dict):
+                process_event(event)
+        except Exception:
+            pass
+        sys.stdout.write("{}\n")
+        return 0
     try:
         raw = sys.stdin.buffer.read(MAX_STDIN_BYTES + 1)
         if len(raw) > MAX_STDIN_BYTES:

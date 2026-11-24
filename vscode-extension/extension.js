@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const { formatDecision, formatComparison, formatWhy, validateDecision } = require('./decision-view');
 const { TOOL_NAME, createLanguageModelTool } = require('./kavach-preflight-tool');
+const control = require('./lib/control');
 const LAST_DECISION_KEY = 'kavachChat.lastDecision';
 const SCENARIOS = {
   allow: {
@@ -170,6 +171,9 @@ function openChatQuery(query) {
 }
 
 function activate(context) {
+  // Service, hooks and status bar first: they must work even if chat is unavailable.
+  try { control.activate(vscode, context); }
+  catch (error) { console.error('Kavach control failed to start', error); }
   const handler = async (request, _chatContext, stream, token) => {
     const command = String(request.command || '').toLowerCase();
     const prompt = String(request.prompt || '').trim();
@@ -206,9 +210,11 @@ function activate(context) {
   if (vscode.lm && typeof vscode.lm.registerTool === 'function') {
     context.subscriptions.push(vscode.lm.registerTool(TOOL_NAME, createLanguageModelTool(vscode)));
   }
-  const participant = vscode.chat.createChatParticipant('kavach.chat', handler);
-  participant.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kavach.svg');
-  context.subscriptions.push(participant);
+  if (vscode.chat && typeof vscode.chat.createChatParticipant === 'function') {
+    const participant = vscode.chat.createChatParticipant('kavach.chat', handler);
+    participant.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kavach.svg');
+    context.subscriptions.push(participant);
+  }
   context.subscriptions.push(vscode.commands.registerCommand('kavach.openDemoScenario', async (scenario) => {
     const known = normalizeScenario(scenario);
     return openChatQuery(known ? '@kavach /demo ' + known.id : '@kavach /demo');

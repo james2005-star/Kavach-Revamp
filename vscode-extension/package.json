@@ -1,8 +1,8 @@
 {
-  "name": "kavach-chat-participant",
-  "displayName": "Kavach Chat",
-  "description": "Live, visual Kavach minister decisions inside VS Code Copilot Chat.",
-  "version": "0.1.0",
+  "name": "kavach",
+  "displayName": "Kavach",
+  "description": "Checks every AI coding-agent tool call before it runs. Installs a local service, registers hooks for VS Code agent mode and Claude Code, and shows whether protection is active.",
+  "version": "0.2.0",
   "publisher": "ishani018",
   "license": "MIT",
   "engines": {
@@ -13,6 +13,7 @@
   ],
   "main": "./extension.js",
   "activationEvents": [
+    "onStartupFinished",
     "onChatParticipant:kavach.chat",
     "onLanguageModelTool:kavach-chat-participant_inspect_terminal_command"
   ],
@@ -20,9 +21,11 @@
     "workspace"
   ],
   "scripts": {
-    "check": "node --check extension.js && node --check decision-view.js && node --check kavach-preflight-tool.js",
+    "check": "node --check extension.js && node --check decision-view.js && node --check kavach-preflight-tool.js && node --check lib/runtime.js && node --check lib/hooks-install.js && node --check lib/control.js && node --check bin/kavach-setup.js",
     "test": "node --test test/*.test.js",
-    "verify": "npm run check && npm test"
+    "verify": "npm run check && npm test",
+    "build-server": "node scripts/build-server.js",
+    "package": "npm run build-server && npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository -o ../web/downloads/kavach.vsix"
   },
   "contributes": {
     "chatParticipants": [
@@ -56,15 +59,91 @@
       {
         "command": "kavach.openCompare",
         "title": "Kavach: Compare scenarios"
+      },
+      {
+        "command": "kavach.menu",
+        "title": "Kavach: Status and actions"
+      },
+      {
+        "command": "kavach.enableWorkspace",
+        "title": "Kavach: Enable in this workspace"
+      },
+      {
+        "command": "kavach.disableWorkspace",
+        "title": "Kavach: Disable in this workspace"
+      },
+      {
+        "command": "kavach.restartService",
+        "title": "Kavach: Restart the local service"
+      },
+      {
+        "command": "kavach.shadowMode",
+        "title": "Kavach: Switch to shadow mode (log only, block nothing)"
+      },
+      {
+        "command": "kavach.enforceMode",
+        "title": "Kavach: Switch to enforce mode"
       }
     ],
     "configuration": {
-      "title": "Kavach Chat",
+      "title": "Kavach",
       "properties": {
         "kavach.apiBaseUrl": {
           "type": "string",
           "default": "http://127.0.0.1:8088",
-          "description": "Local Kavach API base URL. Only localhost/loopback endpoints are accepted."
+          "description": "Local Kavach API base URL. Only localhost/loopback endpoints are accepted.",
+          "scope": "application"
+        },
+        "kavach.mode": {
+          "type": "string",
+          "enum": [
+            "enforce",
+            "shadow"
+          ],
+          "default": "enforce",
+          "scope": "application",
+          "enumDescriptions": [
+            "Deny tool calls Kavach blocks or cannot clear.",
+            "Log the verdict Kavach would have given and never block. For measuring false alarms."
+          ],
+          "description": "Whether Kavach enforces its verdicts or only records them."
+        },
+        "kavach.escalateAction": {
+          "type": "string",
+          "enum": [
+            "deny",
+            "ask"
+          ],
+          "default": "deny",
+          "scope": "application",
+          "description": "What an ESCALATE verdict does. 'ask' hands the decision to the host's approval prompt; use it only with a host where that prompt has been verified to stop the tool."
+        },
+        "kavach.agents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "vscode",
+              "claude"
+            ]
+          },
+          "default": [
+            "vscode",
+            "claude"
+          ],
+          "description": "Which agents get Kavach hooks when a workspace is enabled: VS Code agent mode (.github/hooks/kavach.json) and Claude Code (.claude/settings.local.json)."
+        },
+        "kavach.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Python 3.10+ interpreter used to create Kavach's private environment. Empty: search the usual places."
+        },
+        "kavach.autoStartService": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Install and start the local Kavach service when the editor starts."
         }
       }
     },
@@ -95,5 +174,9 @@
         }
       }
     ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ishani018/Kavach-Revamp.git"
   }
 }
