@@ -17,8 +17,8 @@ from .schema import SchemaError, validate
 log = logging.getLogger("kavach.ai")
 
 DEFAULT_MODEL = "claude-opus-5-5"
-PROVIDERS = ("anthropic", "groq")
-DEFAULT_MODELS = {"anthropic": DEFAULT_MODEL, "groq": "openai/gpt-oss-120b"}
+PROVIDERS = ("anthropic", "groq", "host")
+DEFAULT_MODELS = {"anthropic": DEFAULT_MODEL, "groq": "openai/gpt-oss-120b", "host": "editor"}
 MODES = ("off", "live", "replay")
 
 
@@ -195,6 +195,9 @@ def from_env(provider_factory: Optional[Callable[[str, float], Provider]] = None
         if provider_factory is None and provider_name == "groq":
             from .groq_provider import GroqProvider
             provider_factory = GroqProvider
+        elif provider_factory is None and provider_name == "host":
+            from .host_provider import HostProvider
+            provider_factory = HostProvider
         elif provider_factory is None:
             from .anthropic_provider import AnthropicProvider
             provider_factory = AnthropicProvider

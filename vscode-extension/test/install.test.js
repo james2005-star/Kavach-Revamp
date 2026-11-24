@@ -147,3 +147,17 @@ test('manifest starts with the editor and exposes the install commands and setti
   assert.equal(props['kavach.mode'].default, 'enforce');
   assert.equal(props['kavach.escalateAction'].default, 'deny');
 });
+
+test('health check does not mistake another local program for Kavach', async () => {
+  const http = require('node:http');
+  const serve = (body) => new Promise((resolve) => {
+    const server = http.createServer((_req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)); });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+  const other = await serve({ status: 'ok' });
+  const kavach = await serve({ status: 'ok', ministers: ['VAULT', 'EXECUTOR', 'CHANNEL', 'NAVIGATOR'], ai_evidence: 'off' });
+  try {
+    assert.equal(await runtime.health('http://127.0.0.1:' + other.address().port), null);
+    assert.equal((await runtime.health('http://127.0.0.1:' + kavach.address().port)).ai_evidence, 'off');
+  } finally { other.close(); kavach.close(); }
+});

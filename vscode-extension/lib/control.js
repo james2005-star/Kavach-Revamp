@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const runtime = require('./runtime');
 const hooks = require('./hooks-install');
+const hostBridge = require('./host-bridge');
 
 const POLL_MS = 5000;
 const DISMISSED_KEY = 'kavach.enablePromptDismissed';
@@ -39,7 +40,8 @@ function describeState(state) {
   }
   return { text: '$(shield) KAVACH: active', severity: 'ok',
     tooltip: 'Checking every tool call from ' + who + ' before it runs. ESCALATE is ' +
-      (state.escalate === 'ask' ? 'handed to you as a prompt.' : 'denied.') };
+      (state.escalate === 'ask' ? 'handed to you as a prompt.' : 'denied.') +
+      (state.ai && state.ai !== 'off' ? ' AI evidence: on (the editor\'s model; it can only add caution).' : '') };
 }
 
 function activate(vscode, context) {
@@ -50,7 +52,10 @@ function activate(vscode, context) {
   item.show();
   context.subscriptions.push(output, item);
 
-  const state = { installing: false, error: '', healthy: false, agents: [], mode: 'enforce', escalate: 'deny' };
+  const state = { installing: false, error: '', healthy: false, agents: [], mode: 'enforce', escalate: 'deny', ai: 'off' };
+  let bridge = null;
+  let model = null;
+  const bridgeFile = path.join(runtime.kavachHome(), 'host-bridge.json');
   const log = (line) => output.appendLine('[' + new Date().toISOString() + '] ' + line);
   const serverDir = path.join(context.extensionPath, 'server');
   const settings = () => vscode.workspace.getConfiguration('kavach');
@@ -82,12 +87,60 @@ function activate(vscode, context) {
     const ws = workspace();
     try {
       state.agents = ws ? hooks.installed(ws, runtime.paths().launcher) : [];
-      state.healthy = !!(await runtime.health(runtime.apiUrl(runtime.readConfig())));
+      const health = await runtime.health(runtime.apiUrl(runtime.readConfig()));
+      state.healthy = !!health;
+      state.ai = health ? String(health.ai_evidence || 'off') : 'off';
     } catch (error) {
       state.healthy = false;
       state.error = String(error.message || error);
     }
     render();
+  }
+
+  const wantsAi = () => settings().get('aiEvidence', 'off') === 'host';
+
+  async function startBridge() {
+    if (bridge) return;
+    if (!vscode.lm || typeof vscode.lm.selectChatModels !== 'function') {
+      throw new Error('This editor has no Language Model API.');
+    }
+    const family = settings().get('aiModelFamily', '');
+    const models = await vscode.lm.selectChatModels(family ? { vendor: 'copilot', family } : { vendor: 'copilot' });
+    model = models && models.length ? models[0] : null;
+    if (!model) throw new Error('No editor language model is available. Sign in to GitHub Copilot and try again.');
+    bridge = await hostBridge.start(hostBridge.vscodeAsker(vscode, async () => model), { log });
+    bridge.advertise(bridgeFile, model.family || model.id || 'editor');
+    log('AI evidence bridge listening on ' + bridge.url + ' using model ' + (model.family || model.id));
+  }
+
+  async function stopBridge() {
+    if (!bridge) return;
+    const current = bridge;
+    bridge = null;
+    await current.stop(bridgeFile);
+  }
+
+  function aiEnv() {
+    if (!wantsAi() || !bridge) return { KAVACH_AI: 'off' };
+    return {
+      KAVACH_AI: 'live', KAVACH_AI_PROVIDER: 'host', KAVACH_AI_TIMEOUT: '5',
+      KAVACH_AI_RECORD: path.join(runtime.kavachHome(), 'ai-record.jsonl'),
+      KAVACH_AI_INTENT: settings().get('aiIntentChecks', false) ? 'on' : 'off'
+    };
+  }
+
+  async function setAiEvidence(on) {
+    if (on) {
+      // Called from a command, so the editor may show its model-consent dialog here.
+      try { await startBridge(); }
+      catch (error) { vscode.window.showErrorMessage('Kavach AI evidence: ' + String(error.message || error)); return; }
+    }
+    await settings().update('aiEvidence', on ? 'host' : 'off', vscode.ConfigurationTarget.Global);
+    if (!on) await stopBridge();
+    await ensureService(true);
+    vscode.window.showInformationMessage(on
+      ? 'Kavach AI evidence is on. Redacted questions go to your editor\'s model; answers can only add caution.'
+      : 'Kavach AI evidence is off.');
   }
 
   async function ensureService(forceRestart) {
@@ -99,8 +152,15 @@ function activate(vscode, context) {
         async () => {
           await new Promise((resolve) => setTimeout(resolve, 10));
           const result = runtime.ensureRuntime(serverDir, { log, pythonPath: settings().get('pythonPath', '') || undefined });
-          if (forceRestart || result.changed) await runtime.stopService();
-          const started = await runtime.startService();
+          if (wantsAi()) {
+            // Without the bridge the service simply runs on rules alone.
+            try { await startBridge(); } catch (error) { log('AI evidence not available: ' + String(error.message || error)); }
+          }
+          const env = aiEnv();
+          const running = await runtime.health(runtime.apiUrl(runtime.readConfig()));
+          const aiMismatch = running && (String(running.ai_evidence || 'off') === 'off') !== (env.KAVACH_AI === 'off');
+          if (forceRestart || result.changed || aiMismatch) await runtime.stopService();
+          const started = await runtime.startService({ env });
           log('Service ' + (started.started ? 'started' : 'already running') + ' at ' + started.url);
         });
     } catch (error) {
@@ -152,6 +212,9 @@ function activate(vscode, context) {
       state.mode === 'shadow'
         ? { label: '$(shield) Switch to enforce mode', description: 'deny what Kavach blocks', run: () => setMode('enforce') }
         : { label: '$(eye) Switch to shadow mode', description: 'log verdicts, block nothing', run: () => setMode('shadow') },
+      wantsAi()
+        ? { label: '$(sparkle) Turn off AI evidence', run: () => setAiEvidence(false) }
+        : { label: '$(sparkle) Turn on AI evidence', description: 'uses the editor\'s model, no API key', run: () => setAiEvidence(true) },
       { label: '$(debug-restart) Restart the Kavach service', run: () => ensureService(true) },
       { label: '$(debug-stop) Stop the Kavach service', run: async () => { await runtime.stopService(); await refresh(); } },
       { label: '$(list-unordered) Open the audit log', run: openAudit },
@@ -174,6 +237,9 @@ function activate(vscode, context) {
     vscode.commands.registerCommand('kavach.restartService', () => ensureService(true)),
     vscode.commands.registerCommand('kavach.shadowMode', () => setMode('shadow')),
     vscode.commands.registerCommand('kavach.enforceMode', () => setMode('enforce')),
+    vscode.commands.registerCommand('kavach.enableAiEvidence', () => setAiEvidence(true)),
+    vscode.commands.registerCommand('kavach.disableAiEvidence', () => setAiEvidence(false)),
+    { dispose: () => { stopBridge(); } },
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('kavach')) { syncConfig(); refresh(); }
     })

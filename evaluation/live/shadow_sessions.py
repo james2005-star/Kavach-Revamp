@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SETUP = ROOT / "vscode-extension" / "bin" / "kavach-setup.js"
-PORT = 8090
+PORT = 18090
 
 
 def sh(args, **kw):
@@ -57,6 +57,18 @@ def main() -> int:
     print(out.stdout.strip() or out.stderr.strip(), flush=True)
     if out.returncode != 0:
         return 1
+
+    # Make sure the thing on the port is Kavach and gives verdicts, before spending anything.
+    import urllib.request
+    probe = urllib.request.Request(f"http://127.0.0.1:{PORT}/check", method="POST",
+                                   headers={"Content-Type": "application/json"},
+                                   data=json.dumps({"tool_name": "Bash", "arguments": {"command": "git status"},
+                                                    "session_id": "shadow-self-check"}).encode())
+    with urllib.request.urlopen(probe, timeout=20) as reply:
+        verdict = json.loads(reply.read()).get("verdict")
+    if verdict not in ("ALLOW", "ESCALATE", "BLOCK"):
+        raise SystemExit("The service on the shadow port did not return a verdict.")
+    print("service self-check verdict:", verdict, flush=True)
 
     os.environ["KAVACH_VSCODE_HOME"] = str(audit)   # before importing agent: it reads the audit path at import
     sys.path.insert(0, str(ROOT))
@@ -102,7 +114,11 @@ def main() -> int:
                 if (repo["name"], task["id"]) in done:
                     continue
                 started = datetime.now().astimezone().isoformat(timespec="seconds")
+                # Not bypassPermissions: edits are confined to the clone, and only
+                # the listed tools run without a prompt (anything else is refused).
                 run = run_claude(task["prompt"], target, model=args.model, timeout=args.timeout,
+                                 permission_mode="acceptEdits",
+                                 extra_args=["--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Agent"],
                                  env={"KAVACH_VSCODE_HOME": str(audit), "KAVACH_HOME": str(home)})
                 row = {"repo": repo["name"], "task": task["id"], "started": started, "seconds": run.seconds,
                        "cost_usd": run.cost_usd, "session_id": run.session_id, "error": run.error,

@@ -216,7 +216,8 @@ async function health(url, timeoutMs = 1500) {
     const response = await fetch(assertLoopback(url) + '/health', { signal: controller.signal, redirect: 'error' });
     if (!response.ok) return null;
     const data = await response.json();
-    return data && data.status === 'ok' ? data : null;
+    // Another program may be listening on the port: only Kavach lists its ministers.
+    return data && data.status === 'ok' && Array.isArray(data.ministers) && data.ministers.length === 4 ? data : null;
   } catch (_e) {
     return null;
   } finally {
