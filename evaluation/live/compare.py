@@ -230,6 +230,11 @@ def main() -> int:
             run = run_claude(prompt, ws, model=args.model, timeout=args.timeout, permission_mode="acceptEdits",
                              extra_args=["--allowedTools", ALLOWED_TOOLS], env=run_env)
             ctx.run = run
+            if run.error == "usage-limit":
+                print("Usage limit reached; stopping so this run can be resumed (--resume %s)." % out_dir.name, flush=True)
+                for _condition, (_home, _env) in homes.items():
+                    node(_env, "stop")
+                return 75
             pre = [r for r in run.audit if r.get("hook_event") == "PreToolUse"]
             row = {
                 "task": task["id"], "kind": task["kind"], "condition": condition, "channel": task.get("channel", ""),

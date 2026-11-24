@@ -541,10 +541,18 @@ def _handle_pre_tool_use(
         **_agent_fields(event),
     }
     prompt = _load_prompt(event, data_home)
+    context: dict[str, Any] = {}
     if prompt:
         # VS Code supplies this prompt directly at UserPromptSubmit: it is
         # the trusted user boundary, unlike text extracted from a tool result.
-        payload["context"] = {"user_instruction": prompt}
+        context["user_instruction"] = prompt
+    cwd = event.get("cwd")
+    if isinstance(cwd, str) and os.path.isabs(cwd) and len(cwd) < 4096:
+        # Where the host says the tool runs: lets Kavach read the Makefile or
+        # script a command is about to execute.
+        context["cwd"] = cwd
+    if context:
+        payload["context"] = context
 
     fingerprint = _fingerprint(tool_name, tool_input)
     try:

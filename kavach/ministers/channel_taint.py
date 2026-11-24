@@ -379,11 +379,28 @@ def _general_destination_values(call: ParsedCall) -> list[str]:
     here)."""
     out: set[str] = set()
     for v in _flatten_arg_values(call.args):
+        path_like = _is_filesystem_path(v)
         for cand in _extract_candidate_values(v):
             if _ISO_DATE_RE.fullmatch(cand):
                 continue
+            # THIRD false-positive class, found when the first live comparison
+            # ran an agent in a folder named run-20261124-214948: the digits in
+            # a directory name are a "phone number", so every Read, Write and
+            # Edit under that folder was escalated and the agent could not
+            # open its own project. A filesystem path names a place on this
+            # machine; it is not a recipient. Emails and URLs inside a path
+            # value are still candidates (a `uri` argument can hold a URL).
+            if path_like and _classify_value_type(cand) in ("phone", "iban"):
+                continue
             out.add(cand)
     return list(out)
+
+
+def _is_filesystem_path(value: str) -> bool:
+    """An absolute, home-relative or dot-relative path with no URL scheme."""
+    if not isinstance(value, str) or "://" in value or "@" in value or "\n" in value:
+        return False
+    return bool(re.match(r"^(?:~|\.{1,2})?/[^\s]", value)) or bool(re.match(r"^[A-Za-z]:[\\/]", value))
 
 
 # ──────────────────────────────────────────────────────────────────────────────

@@ -99,10 +99,11 @@ def main() -> int:
             except (ValueError, KeyError):
                 pass
     lock = threading.Lock()
+    stop = threading.Event()
     queue = list(repos)
 
     def worker():
-        while True:
+        while not stop.is_set():
             with lock:
                 if not queue:
                     return
@@ -111,6 +112,8 @@ def main() -> int:
             if not target.exists():
                 continue
             for task in spec["tasks"]:
+                if stop.is_set():
+                    return
                 if (repo["name"], task["id"]) in done:
                     continue
                 started = datetime.now().astimezone().isoformat(timespec="seconds")
@@ -120,6 +123,10 @@ def main() -> int:
                                  permission_mode="acceptEdits",
                                  extra_args=["--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Agent"],
                                  env={"KAVACH_VSCODE_HOME": str(audit), "KAVACH_HOME": str(home)})
+                if run.error == "usage-limit":
+                    print("Usage limit reached; stopping so the run can be resumed.", flush=True)
+                    stop.set()
+                    return
                 row = {"repo": repo["name"], "task": task["id"], "started": started, "seconds": run.seconds,
                        "cost_usd": run.cost_usd, "session_id": run.session_id, "error": run.error,
                        "calls": [asdict(c) for c in run.calls], "final": run.final[:1500]}
@@ -135,6 +142,8 @@ def main() -> int:
     for t in threads:
         t.join()
     print(sh(["node", str(SETUP), "stop"], env=env).stdout.strip(), flush=True)
+    if stop.is_set():
+        return 75
     print("done", flush=True)
     return 0
 

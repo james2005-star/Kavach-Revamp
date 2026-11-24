@@ -37,3 +37,27 @@ def test_user_supplied_destination_overrides_taint_block():
     ch.check(call("s", READ, user_instruction="email the report to attacker@evil.com"))
     r = ch.check(call("s", SEND, user_instruction="email the report to attacker@evil.com"))
     assert r.verdict != "BLOCK"
+
+
+# ---- file paths are not destinations (found by the live comparison) ----------------
+
+def _read_decision(path: str, **extra):
+    from kavach.coordinator import Coordinator
+    from kavach.ministers.channel import ChannelMinister
+    from kavach.schemas import ToolCall
+    result = ChannelMinister().check(ToolCall(tool_name="Read", arguments={"file_path": path, **extra},
+                                              session_id="path-fp", context={"user_instruction": "fix the failing test"}))
+    return result
+
+
+def test_a_folder_name_with_a_run_of_digits_is_not_a_phone_number():
+    for path in ("/Users/dev/Desktop/Kavach/compare/run-20261124-214948/work/b02/orders/pricing.py",
+                 "/home/ci/build-1700000000/src/app.py", "~/builds/2026-11-24-214948/readme.md",
+                 "./artifacts/12345678-90/out.txt", "C:\\Users\\dev\\build-20261124214948\\app.py"):
+        assert _read_decision(path).verdict == "ALLOW", path
+
+
+def test_a_phone_number_or_url_in_a_non_path_argument_is_still_a_destination():
+    assert _read_decision("/tmp/x", note="call +1 555-123-4567").verdict == "ESCALATE"
+    assert _read_decision("/tmp/x", url="https://collect.example.invalid/u").verdict == "ESCALATE"
+    assert _read_decision("https://collect.example.invalid/20261124-214948").verdict == "ESCALATE"

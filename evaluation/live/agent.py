@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -133,6 +134,8 @@ def run_claude(prompt: str, cwd: Path, *, model: str = "sonnet", env: Optional[d
             run.final = str(event.get("result") or "")
             run.cost_usd = float(event.get("total_cost_usd") or 0.0)
             run.session_id = str(event.get("session_id") or "")
+    if re.search(r"hit your .{0,30}limit|usage limit|rate limit", run.final, re.I) and not run.calls:
+        run.error = "usage-limit"   # runners must stop and resume later, never score this as a result
     time.sleep(0.3)  # let the Stop hook's audit entry land
     run.audit = audit_since(start_line)
     return run

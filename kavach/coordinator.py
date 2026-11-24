@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import speaker, toolshape, written_files
+from . import disk_scripts, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -105,6 +105,11 @@ class Coordinator:
             return call
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
+        # Files that were already on disk (a repository's setup script, a
+        # Makefile target, a package.json script, conftest.py). The directory
+        # comes from the host's own hook payload, never from the model.
+        covered = [path for path, _runner, _content in resolved]
+        resolved = resolved + disk_scripts.resolve(command, (call.context or {}).get("cwd"), covered)
         if not resolved:
             return call
         key = written_files.command_key(call.arguments)
