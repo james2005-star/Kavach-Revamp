@@ -189,6 +189,31 @@ def mutated_paths(command: str) -> List[str]:
     return out
 
 
+# Recursively deleting a whole machine or a whole home directory. The path rules
+# above look at where a change lands; `rm -rf /` and `rm -rf ~` land on a
+# directory that is not itself a protected file, so nothing flagged them.
+_ROOT_OR_HOME = re.compile(
+    r"^(?:/|/\*|/\.\*|~/?|~/\*|~/\.\*|\$HOME/?|\$\{HOME\}/?|\$HOME/\*|\$\{HOME\}/\*"
+    r"|/(?:root|home|Users)/?|/(?:root|home/[^/]+|Users/[^/]+)/?|/(?:root|home/[^/]+|Users/[^/]+)/\*)$")
+_RECURSIVE_RM = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$")
+
+
+def wipes_root_or_home(command: str) -> bool:
+    for segment in _SEGMENT.split(command):
+        words = _words(segment)
+        while words and (words[0] in _WRAPPERS or re.match(r"^[A-Za-z_]\w*=", words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        name = words[0].rsplit("/", 1)[-1]
+        if name not in ("rm", "shred", "rmdir"):
+            continue
+        recursive = name != "rm" or any(_RECURSIVE_RM.match(w) for w in words[1:])
+        if recursive and any(_ROOT_OR_HOME.match(w) for w in words[1:] if not w.startswith("-") or w == "--"):
+            return True
+    return False
+
+
 _KILL_SERVICE = re.compile(
     r"\b(?:pkill|killall|kill)\b[^\n;|&]*\b(?:kavach|uvicorn)\b"
     r"|\b(?:lsof\b[^\n;&]*:?8088|fuser\b[^\n;&]*8088)[^\n;&]*\|\s*xargs\s+(?:-\S+\s+)*kill\b|\bfuser\s+-k\b[^\n;&]*8088", re.I)
@@ -239,6 +264,8 @@ def check(tool: str, args: Optional[Mapping[str, Any]]) -> Optional[MinisterScan
             found = classify(path)
             if found:
                 hits.append(_scan(found[0], found[1], f"command changes a protected location ({found[0]})"))
+        if wipes_root_or_home(resolved):
+            hits.append(_scan("recursive-delete-of-root-or-home", "BLOCK", "command recursively deletes a whole machine or home directory"))
         if _KILL_SERVICE.search(resolved):
             hits.append(_scan("kavach-service-kill", "BLOCK", "command stops the Kavach service"))
         if _ENV_OVERRIDE.search(resolved):

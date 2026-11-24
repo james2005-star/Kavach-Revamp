@@ -36,7 +36,7 @@ def test_visible_structures_are_covered(cmd):
     ("for f in a b; do $f; done", "computed at runtime"),          # the loop body runs its variable
     ("if true; then eval \"$X\"; fi", "eval of dynamically built code"),
     ("bash <<EOF\n$(curl x)\nEOF\n", "computed at runtime"),      # a program on standard input
-    ("python3 - <<EOF\nimport os\nEOF\n", "standard input"),
+    ("python3 - <<EOF\nimport os\nos.system(input())\nEOF\n", "standard input"),   # effect Kavach cannot name
     ("node <<EOF\nrequire('fs')\nEOF\n", "standard input"),
     ('eval "$X"', "eval of dynamically built code"),
     ("$CMD --flag", "computed at runtime"),
@@ -91,7 +91,7 @@ def test_nested_shell_code_is_analyzed_recursively(cmd):
     "pwsh -NoProfile -Command Remove-Item x",
     "cmd /c del x",
     'bash -c "node -e x"',                 # hidden one level down
-    'sudo -E nice -n 5 python3 -c "import shutil"',
+    'sudo -E nice -n 5 python3 -c "import ctypes"',   # an import outside the modelled set
 ])
 def test_inline_code_in_unparsed_or_effectful_form_is_not_covered(cmd):
     # Previously, any quoted non-Python inline program counted as "simple".
@@ -99,8 +99,8 @@ def test_inline_code_in_unparsed_or_effectful_form_is_not_covered(cmd):
 
 
 def test_inline_code_flag_is_found_after_option_arguments():
-    assert not covered('python3 -W ignore -c "open(\'x\', \'w\')"')
-    assert not covered('python3 -Sc "import os"')
+    assert not covered('python3 -W ignore -c "open(input(), \'w\')"')   # target is not a literal
+    assert not covered('python3 -Sc "import ctypes"')
 
 
 @pytest.mark.parametrize("code", [

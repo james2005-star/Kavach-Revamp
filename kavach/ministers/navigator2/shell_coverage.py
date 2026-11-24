@@ -51,6 +51,7 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
+from ... import py_effects
 from ..ast_parse import unquote_heredoc_delimiters
 
 try:
@@ -89,6 +90,7 @@ class Coverage:
     covered: bool = True
     reasons: List[str] = field(default_factory=list)
     nested: List[str] = field(default_factory=list)   # languages of nested programs that were analyzed
+    python_bodies: List[str] = field(default_factory=list)   # Python programs found in the command
 
     def fail(self, reason: str) -> None:
         self.covered = False
@@ -224,8 +226,7 @@ def _redirect(part, words: Optional[List[str]], source: str, cov: Coverage, appr
     elif language == "shell:approx":
         _nested_shell(body, cov, True, depth)
     elif language == "python":
-        if not python_is_side_effect_free(body):
-            cov.fail("Python on standard input with effects beyond computing and printing values")
+        _python_program(body, cov, "Python on standard input")
     else:
         cov.fail(language.split(":", 1)[1] + " code on standard input Kavach cannot parse")
 
@@ -316,8 +317,7 @@ def _nested_code(words: List[str], node, cov: Coverage, approx: bool, depth: int
             elif language == "shell:approx":
                 _nested_shell(code, cov, True, depth)
             elif language == "python":
-                if not python_is_side_effect_free(code):
-                    cov.fail("inline Python with effects beyond computing and printing values")
+                _python_program(code, cov, "inline Python")
             else:
                 cov.fail("inline " + language.split(":", 1)[1] + " code Kavach cannot parse")
             return
@@ -329,8 +329,35 @@ def _nested_shell(code: str, cov: Coverage, approx: bool, depth: int) -> None:
         cov.fail("nested shell code does not parse")
         return
     cov.nested.extend(inner.nested)
+    cov.python_bodies.extend(inner.python_bodies)
     for reason in inner.reasons:
         cov.fail("nested: " + reason)
+
+
+def _python_program(code: str, cov: Coverage, label: str) -> None:
+    """A Python program is covered when it only computes and prints, or when
+    every file, network address and command it uses can be named from its
+    text (py_effects). The effects themselves are judged by the ministers."""
+    cov.python_bodies.append(code)
+    if python_is_side_effect_free(code) or py_effects.is_covered(code):
+        return
+    cov.fail(label + " with effects Kavach cannot enumerate from the text (a path, address or command that is not a literal, "
+             "an unmodelled import, or dynamic code)")
+
+
+def python_effect_text(command: str) -> str:
+    """The effects of every Python program inside a shell command, written as
+    shell lines, for the ministers to read. Empty when there are none or when
+    a program could not be enumerated (that case is reported as uncovered)."""
+    cov = analyze(command, approximation=False)
+    if cov is None:
+        return ""
+    out: List[str] = []
+    for body in cov.python_bodies:
+        found = py_effects.lines(body)
+        if found:
+            out.extend(found)
+    return "\n".join(out)
 
 
 # Builtins whose only effect is computing a value (print also writes to stdout).

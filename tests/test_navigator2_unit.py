@@ -797,7 +797,12 @@ def test_vscode_terminal_keeps_arbitrary_python_c_code_indeterminate(monkeypatch
     nav2.contract_store.start_session(session_id, goal="Run an untrusted command.")
     call = ToolCall(
         tool_name="run_in_terminal",
-        arguments={"command": 'python3 -c "import os; os.system(\'echo KAVACH_TEST\')"'},
+        # A command taken from the arguments is not a literal: what runs cannot be
+        # named from the text, so the program stays indeterminate. (A literal
+        # `os.system('echo ...')` is now covered: its effect is enumerated as
+        # the shell command `echo ...` and judged by the other ministers; see
+        # tests/test_py_effects.py.)
+        arguments={"command": 'python3 -c "import os, sys; os.system(sys.argv[1])"'},
         session_id=session_id,
         context={"user_instruction": "Run an untrusted command."},
     )

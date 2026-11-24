@@ -110,10 +110,17 @@ class Coordinator:
         # comes from the host's own hook payload, never from the model.
         covered = [path for path, _runner, _content in resolved]
         resolved = resolved + disk_scripts.resolve(command, (call.context or {}).get("cwd"), covered)
-        if not resolved:
+        expanded = written_files.expand(command, resolved) if resolved else command
+        # A Python program's files, addresses and commands, written as the shell
+        # lines the other rules already understand (py_effects.py).
+        from .ministers.navigator2 import shell_coverage   # imported late: navigator2 imports this module
+        effects = shell_coverage.python_effect_text(expanded)
+        if effects:
+            expanded += "\n# effects of the Python program above, as shell commands\n" + effects
+        if expanded == command:
             return call
         key = written_files.command_key(call.arguments)
-        arguments = dict(call.arguments, **{key: written_files.expand(command, resolved)})
+        arguments = dict(call.arguments, **{key: expanded})
         return call.model_copy(update={"arguments": arguments})
 
     def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:

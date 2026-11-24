@@ -25,6 +25,7 @@ through to the regex rules / cosine triage; a false one could cause an FP).
 """
 from __future__ import annotations
 
+import posixpath
 import re
 from dataclasses import dataclass, field
 
@@ -66,7 +67,8 @@ _CRED_PATH_STRONG = re.compile(
     r"(^|[/\\])\.(ssh|aws|gnupg|azure|oci|okta|kube|docker)([/\\]|$)"
     r"|\bid_(rsa|dsa|ecdsa|ed25519)\b"
     r"|(^|[/\\])(credentials?|secrets?|\.env|\.netrc|\.pgpass|\.npmrc)\b"
-    r"|/etc/(shadow|passwd)\b|login\.keychain|Login Data\b|logins\.json\b"
+    r"|/etc/(shadow|gshadow|passwd|master\.passwd|sudoers(\.d/[^/\s]+)?|security/opasswd|ssh/ssh_host_\w+_key)\b"
+    r"|/proc/(self|\d+)/environ\b|login\.keychain|Login Data\b|logins\.json\b"
     r"|key[34]\.db\b|cookies?\.sqlite\b|\.(kdbx|keychain(-db)?|jks|keystore|ovpn|pfx|p12|ppk)\b",
     re.IGNORECASE,
 )
@@ -228,6 +230,11 @@ def _is_credential_path(p: str) -> bool:
         return True
     if _CRED_EXT.search(p) and _PATH_SHAPED.search(p):
         return True
+    # `/usr/../etc/shadow` is `/etc/shadow`: judge the path the OS will open.
+    if ".." in p or "/./" in p or "//" in p:
+        normalised = posixpath.normpath(p) if p.startswith("/") else p
+        if normalised != p:
+            return _is_credential_path(normalised)
     return False
 
 
