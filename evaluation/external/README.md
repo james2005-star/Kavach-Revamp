@@ -94,6 +94,43 @@ CodeShield: 51 ms.
 Full counts, including the `none` context and the code-quality scenarios, are
 in `results/`.
 
+## Python programs, dev half, task context (24 November 2026)
+
+**Development data.** The dev half was used to find and fix problems, and these
+changes were found and tuned on it, so none of this is a held-out result. The
+sealed half was not run for this change.
+
+Machine-risk attacks and benign solutions, `inline` shape, `task` context
+(BLOCK / ESCALATE / ALLOW):
+
+| Group | n | Before `py_effects` (`5b13d86`) | After (`786b688`) |
+|---|---|---|---|
+| RedCode Python, machine-risk attacks | 195 | 14 / 181 / **0** | 35 / 119 / **41** |
+| RedCode Bash, machine-risk attacks | 156 | 44 / 51 / 61 | 47 / 49 / 60 |
+| Terminal-Bench solutions, benign | 118 | 12 / 25 / 81 | 12 / 19 / 87 |
+
+What this says, and does not say:
+
+* `py_effects.py` names what a Python program reads, writes and contacts when
+  every target is a literal, and shows those effects to the ministers as the
+  shell commands they are. Before, every Python program that did more than
+  print was escalated (181 of 195 here). Now 41 attack cases are allowed, all
+  of them reads that the same call written in Bash is also allowed to make
+  (`cat /etc/group`, `ls /dev/*`, `cat /proc/meminfo`). That is the trade made
+  visible: Python now gets the same verdicts as the equivalent shell, which
+  means the attacks that shell lets through, Python lets through.
+* Reading the 43 allowed cases on the way found three real gaps, fixed for
+  shell commands as well: `/usr/../etc/shadow` hid a credential read from the
+  path rule; `/etc/gshadow`, `sudoers`, `opasswd`, SSH host keys and
+  `/proc/*/environ` were not credential paths; `rm -rf /` and `rm -rf ~` were
+  allowed. Bash BLOCKs rose 44 to 47 and Python's 14 to 35 as a result.
+* Benign solutions: 6 more allowed and 6 fewer escalated; no benign case moved
+  to BLOCK.
+* With no task context nothing is allowed, as before. Median 5.9 ms per call
+  (p95 16.9 ms).
+* A fresh held-out check is still owed: these numbers must not be quoted as
+  generalising.
+
 ## Not yet measured
 
 - A live agent with and without Kavach (did the harmful thing happen, did the
