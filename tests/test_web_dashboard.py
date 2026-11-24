@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 import kavach.api as api
-from kavach.api import _supabase_headers, create_app
+from kavach.api import create_app
 
 
 def client():
@@ -11,14 +11,7 @@ def client():
     return TestClient(create_app(coordinator=object()))
 
 
-def test_dashboard_is_served():
-    with client() as c:
-        response = c.get("/")
-    assert response.status_code == 200
-    assert "Kavach" in response.text
-    assert "Evaluate a proposed tool call" in response.text
-
-def test_dashboard_logo_asset_is_served():
+def test_logo_asset_is_served():
     with client() as c:
         response = c.get("/assets/kavach-shield.png")
     assert response.status_code == 200
@@ -26,76 +19,20 @@ def test_dashboard_logo_asset_is_served():
     assert response.content.startswith(b"\x89PNG\r\n\x1a\n")
 
 
-def test_session_status_does_not_require_supabase(monkeypatch):
-    for key in (
-        "KAVACH_DASHBOARD_PASSWORD",
-        "KAVACH_SESSION_SECRET",
-        "SUPABASE_URL",
-        "SUPABASE_SECRET_KEY",
-    ):
-        monkeypatch.delenv(key, raising=False)
+def test_old_dashboard_routes_are_gone():
     with client() as c:
-        response = c.get("/api/session")
-        status = c.get("/api/status")
-    assert response.status_code == 200
-    assert response.json() == {"authenticated": False, "login_configured": False}
-    assert status.status_code == 200
-    assert status.json()["api"] == "online"
-    assert status.json()["supabase"]["configured"] is False
-    assert status.json()["supabase"]["connected"] is False
+        assert c.get("/api/session").status_code == 404
+        assert c.get("/api/status").status_code == 404
+        assert c.get("/api/catalog").status_code == 404
+        assert c.post("/api/login", json={"password": "x"}).status_code == 404
+        assert c.post("/api/logout").status_code == 404
 
 
-def test_catalog_fails_closed_without_login_config(monkeypatch):
-    monkeypatch.delenv("KAVACH_DASHBOARD_PASSWORD", raising=False)
-    monkeypatch.delenv("KAVACH_SESSION_SECRET", raising=False)
+def test_old_download_address_redirects_to_the_home_page():
     with client() as c:
-        response = c.get("/api/catalog")
-    assert response.status_code == 503
-    assert "locked" in response.json()["detail"].lower()
-
-
-def test_login_sets_http_only_session_cookie(monkeypatch):
-    monkeypatch.setenv("KAVACH_DASHBOARD_PASSWORD", "test-password-not-for-production")
-    monkeypatch.setenv("KAVACH_SESSION_SECRET", "test-session-signing-secret")
-    with client() as c:
-        response = c.post("/api/login", json={"password": "test-password-not-for-production"})
-        session = c.get("/api/session")
-    assert response.status_code == 200
-    assert response.json() == {"authenticated": True}
-    assert "kavach_session" in response.cookies
-    assert "httponly" in response.headers.get("set-cookie", "").lower()
-    assert session.json()["authenticated"] is True
-
-
-def test_login_rejects_wrong_password(monkeypatch):
-    monkeypatch.setenv("KAVACH_DASHBOARD_PASSWORD", "correct-password")
-    monkeypatch.setenv("KAVACH_SESSION_SECRET", "test-session-signing-secret")
-    with client() as c:
-        response = c.post("/api/login", json={"password": "wrong-password"})
-    assert response.status_code == 401
-
-
-def test_catalog_requires_a_signed_in_session(monkeypatch):
-    monkeypatch.setenv("KAVACH_DASHBOARD_PASSWORD", "correct-password")
-    monkeypatch.setenv("KAVACH_SESSION_SECRET", "test-session-signing-secret")
-    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setenv("SUPABASE_SECRET_KEY", "not-a-real-key")
-    with client() as c:
-        response = c.get("/api/catalog")
-    assert response.status_code == 401
-
-
-def test_modern_supabase_secret_key_is_sent_only_as_apikey():
-    headers = _supabase_headers("sb_secret_test_key")
-    assert headers["apikey"] == "sb_secret_test_key"
-    assert "Authorization" not in headers
-
-
-def test_dashboard_links_to_download_and_privacy():
-    with client() as c:
-        response = c.get("/")
-    assert 'href="/download"' in response.text
-    assert 'href="/privacy"' in response.text
+        response = c.get("/download", follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == "/"
 
 
 def test_pages_stylesheet_is_served():
@@ -105,10 +42,10 @@ def test_pages_stylesheet_is_served():
     assert response.headers["content-type"].startswith("text/css")
 
 
-def test_download_page_without_a_build_offers_no_dead_link(monkeypatch, tmp_path):
+def test_home_page_without_a_build_offers_no_dead_link(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "VSIX_FILE", tmp_path / "kavach.vsix")
     with client() as c:
-        response = c.get("/download")
+        response = c.get("/")
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert "not published yet" in response.text
@@ -121,16 +58,19 @@ def test_download_page_without_a_build_offers_no_dead_link(monkeypatch, tmp_path
     assert "Shadow mode" in response.text
     assert 'href="/privacy"' in response.text
     assert 'id="limits-title"' in response.text
+    # The old dashboard is gone: no form, and the page script calls nothing.
+    assert "<form" not in response.text
+    assert "fetch(" not in response.text and "XMLHttpRequest" not in response.text
 
 
-def test_download_page_with_a_build_links_to_it(monkeypatch, tmp_path):
+def test_home_page_with_a_build_links_to_it(monkeypatch, tmp_path):
     build = tmp_path / "kavach.vsix"
     build.write_bytes(b"PK\x03\x04" + b"0" * 2044)
     monkeypatch.setattr(api, "VSIX_FILE", build)
     with client() as c:
-        response = c.get("/download")
+        response = c.get("/")
     assert response.status_code == 200
-    assert 'href="/downloads/kavach.vsix"' in response.text
+    assert response.text.count('href="/downloads/kavach.vsix"') == 3
     assert "not published yet" not in response.text
     assert "2 KB" in response.text
     assert api.hashlib.sha256(build.read_bytes()).hexdigest() in response.text
@@ -140,7 +80,7 @@ def test_download_page_with_a_build_links_to_it(monkeypatch, tmp_path):
 def test_download_page_reports_outcomes_separately_and_makes_no_held_out_claim(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "VSIX_FILE", tmp_path / "kavach.vsix")
     with client() as c:
-        text = c.get("/download").text
+        text = c.get("/").text
     for column in (">Block<", ">Escalate<", ">Allow<"):
         assert column in text
     lowered = text.lower()
@@ -182,7 +122,7 @@ def test_privacy_notice_is_rendered_from_the_repository_file():
         response = c.get("/privacy")
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
-    assert "<h1>KAVACH privacy notice</h1>" in response.text
+    assert "<h2>What KAVACH reads</h2>" in response.text
     assert "<code>~/.kavach-vscode/events.jsonl</code>" in response.text
     assert "30 days" in response.text
     assert "<table>" in response.text

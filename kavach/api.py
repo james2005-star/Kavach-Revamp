@@ -1,45 +1,31 @@
 """
-Kavach's API and small same-origin dashboard.
-Supabase credentials are read only from the server environment and never returned to clients.
+Kavach's API, plus the small website that offers the extension download and the privacy notice.
 """
 from __future__ import annotations
 
 import hashlib
-import hmac
+import html
 import logging
-import os
 import re
-import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-import httpx
-from fastapi import FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from .agents import AgentLinkError
 from .coordinator import Coordinator
 from .schemas import MINISTER_NAMES, Decision, Observation, ObservationDecision, ToolCall
 
 log = logging.getLogger("kavach.api")
-WEB_INDEX = Path(__file__).resolve().parents[1] / "web" / "index.html"
 WEB_LOGO = Path(__file__).resolve().parents[1] / "web" / "assets" / "kavach-shield.png"
-SESSION_COOKIE = "kavach_session"
-SESSION_MAX_AGE = 8 * 60 * 60
-CATALOG_COLUMNS = (
-    "id,record_key,minister,definition_type,definition_id,l1_intent,l2_mechanism,"
-    "l3_surface,category,source_citation,technique_ids,source_url,source_license,"
-    "provenance_flags,repo_path,git_ref,origin_status,review_status,notes"
-)
-SEARCH_COLUMNS = ("definition_id", "l1_intent", "l2_mechanism", "l3_surface", "category")
-
-
-class LoginRequest(BaseModel):
-    password: str = Field(min_length=1, max_length=512)
-
-
+WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+WEB_DOWNLOAD = WEB_ROOT / "download.html"
+WEB_PRIVACY = WEB_ROOT / "privacy.html"
+WEB_PAGES_CSS = WEB_ROOT / "assets" / "pages.css"
+VSIX_FILE = WEB_ROOT / "downloads" / "kavach.vsix"
+PRIVACY_NOTICE = Path(__file__).resolve().parents[1] / "PRIVACY.md"
 def build_default_coordinator() -> Coordinator:
     from .ministers.channel import ChannelMinister
     from .ministers.executor import ExecutorMinister
@@ -57,50 +43,106 @@ def build_default_coordinator() -> Coordinator:
     return coordinator
 
 
-def _dashboard_auth_configured() -> bool:
-    return bool(os.getenv("KAVACH_DASHBOARD_PASSWORD") and os.getenv("KAVACH_SESSION_SECRET"))
+def _human_size(size: int) -> str:
+    if size < 1024:
+        return "%d bytes" % size
+    if size < 1024 * 1024:
+        return "%.0f KB" % (size / 1024)
+    return "%.1f MB" % (size / (1024 * 1024))
 
 
-def _supabase_configured() -> bool:
-    return bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SECRET_KEY"))
+_vsix_digest_cache: dict[tuple[str, int, int], str] = {}
 
 
-def _session_token(secret: str, expires_at: int) -> str:
-    payload = str(expires_at)
-    signature = hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).hexdigest()
-    return payload + "." + signature
+def _vsix_sha256(path: Path) -> str:
+    stat = path.stat()
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _vsix_digest_cache:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        _vsix_digest_cache.clear()
+        _vsix_digest_cache[key] = digest.hexdigest()
+    return _vsix_digest_cache[key]
 
 
-def _valid_session(request: Request) -> bool:
-    secret = os.getenv("KAVACH_SESSION_SECRET")
-    token = request.cookies.get(SESSION_COOKIE, "")
-    if not secret or not token or "." not in token:
-        return False
-    try:
-        expiry_text, supplied_signature = token.split(".", 1)
-        expiry = int(expiry_text)
-    except (ValueError, TypeError):
-        return False
-    if expiry <= int(time.time()):
-        return False
-    expected = _session_token(secret, expiry).split(".", 1)[1]
-    return hmac.compare_digest(supplied_signature, expected)
+def _download_page(template: str, vsix: Path) -> str:
+    """Keep the download block that matches whether the build is published."""
+    available = vsix.is_file()
+    drop = "missing" if available else "available"
+    page = re.sub(r"<!--vsix:%s-->.*?<!--/vsix:%s-->\n?" % (drop, drop), "", template, flags=re.S)
+    if available:
+        page = page.replace("{{VSIX_SIZE}}", _human_size(vsix.stat().st_size))
+        page = page.replace("{{VSIX_SHA256}}", _vsix_sha256(vsix))
+    return page
 
 
-def _count_from_content_range(value: str | None) -> int | None:
-    if not value or "/" not in value:
-        return None
-    total = value.rsplit("/", 1)[1]
-    return int(total) if total.isdigit() else None
+def _md_inline(text: str) -> str:
+    text = html.escape(text, quote=False)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(
+        r"\[([^\]]+)\]\(((?:https?://|/)[^)\s\"]*)\)", r'<a href="\2">\1</a>', text
+    )
 
 
-def _supabase_headers(secret_key: str) -> dict[str, str]:
-    # Supabase's modern sb_secret_* keys are not JWTs. Send them only in
-    # apikey; using Authorization: Bearer causes Invalid JWT errors.
-    return {
-        "apikey": secret_key,
-        "Accept": "application/json",
-    }
+def _render_markdown(source: str) -> str:
+    """The small Markdown subset PRIVACY.md uses: headings, paragraphs,
+    "-" lists, pipe tables, code spans, bold and links. Everything is escaped first."""
+    out: list[str] = []
+    paragraph: list[str] = []
+    items: list[str] = []
+    rows: list[list[str]] = []
+
+    def flush() -> None:
+        if paragraph:
+            out.append("<p>" + _md_inline(" ".join(paragraph)) + "</p>")
+            paragraph.clear()
+        if items:
+            out.append("<ul>" + "".join("<li>" + _md_inline(item) + "</li>" for item in items) + "</ul>")
+            items.clear()
+        if rows:
+            head, body = rows[0], rows[1:]
+            out.append(
+                '<div class="table-scroll"><table><thead><tr>'
+                + "".join("<th>" + _md_inline(cell) + "</th>" for cell in head)
+                + "</tr></thead><tbody>"
+                + "".join(
+                    "<tr>" + "".join("<td>" + _md_inline(cell) + "</td>" for cell in row) + "</tr>"
+                    for row in body
+                )
+                + "</tbody></table></div>"
+            )
+            rows.clear()
+
+    for raw in source.splitlines():
+        line = raw.strip()
+        heading = re.match(r"(#{1,3})\s+(.*)", line)
+        if not line:
+            flush()
+        elif heading:
+            flush()
+            level = len(heading.group(1))
+            out.append("<h%d>%s</h%d>" % (level, _md_inline(heading.group(2)), level))
+        elif line.startswith("|"):
+            if paragraph or items:
+                flush()
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if not all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+                rows.append(cells)
+        elif line.startswith("- "):
+            if paragraph or rows:
+                flush()
+            items.append(line[2:])
+        elif items and raw.startswith("  "):
+            items[-1] += " " + line
+        else:
+            if items or rows:
+                flush()
+            paragraph.append(line)
+    flush()
+    return "\n".join(out)
 
 
 def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
@@ -114,173 +156,61 @@ def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
         yield
 
     app = FastAPI(
-        title="Kavach Agent Safety Console",
+        title="Kavach",
         version="0.2.0",
-        description="Evaluate proposed agent tool calls and browse the protected rules catalogue.",
+        description="Evaluate proposed agent tool calls. Also serves the extension download page and privacy notice.",
         lifespan=lifespan,
     )
 
     @app.get("/", include_in_schema=False)
-    def dashboard() -> FileResponse:
-        if not WEB_INDEX.is_file():
-            raise HTTPException(status_code=404, detail="Dashboard assets are not installed.")
-        return FileResponse(WEB_INDEX, media_type="text/html")
+    def download_page() -> HTMLResponse:
+        if not WEB_DOWNLOAD.is_file():
+            raise HTTPException(status_code=404, detail="The download page is not installed.")
+        page = _download_page(WEB_DOWNLOAD.read_text(encoding="utf-8"), VSIX_FILE)
+        return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
+
+    @app.get("/download", include_in_schema=False)
+    def download_redirect() -> RedirectResponse:
+        # The download page is the home page; keep the old address working.
+        return RedirectResponse("/", status_code=308)
 
     @app.get("/assets/kavach-shield.png", include_in_schema=False)
-    def dashboard_logo() -> FileResponse:
+    def site_logo() -> FileResponse:
         if not WEB_LOGO.is_file():
-            raise HTTPException(status_code=404, detail="Dashboard logo is not installed.")
+            raise HTTPException(status_code=404, detail="The site logo is not installed.")
         return FileResponse(WEB_LOGO, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+
+    @app.get("/assets/pages.css", include_in_schema=False)
+    def pages_stylesheet() -> FileResponse:
+        if not WEB_PAGES_CSS.is_file():
+            raise HTTPException(status_code=404, detail="Page styles are not installed.")
+        return FileResponse(WEB_PAGES_CSS, media_type="text/css", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/downloads/kavach.vsix", include_in_schema=False)
+    def download_vsix() -> FileResponse:
+        if not VSIX_FILE.is_file():
+            raise HTTPException(status_code=404, detail="The KAVACH extension build is not published yet.")
+        return FileResponse(
+            VSIX_FILE,
+            media_type="application/vsix",
+            filename="kavach.vsix",
+            headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.get("/privacy", include_in_schema=False)
+    def privacy_notice() -> HTMLResponse:
+        if not WEB_PRIVACY.is_file() or not PRIVACY_NOTICE.is_file():
+            raise HTTPException(status_code=404, detail="The privacy notice is not installed.")
+        page = WEB_PRIVACY.read_text(encoding="utf-8").replace(
+            "<!--PRIVACY_CONTENT-->", _render_markdown(PRIVACY_NOTICE.read_text(encoding="utf-8"))
+        )
+        return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
     @app.get("/health")
     def health() -> dict[str, Any]:
         ai = getattr(state["coordinator"], "ai", None)
         return {"status": "ok", "ministers": list(MINISTER_NAMES),
                 "ai_evidence": ai.mode if ai is not None else "off"}
-
-    @app.get("/api/session")
-    def session_status(request: Request) -> dict[str, bool]:
-        return {
-            "authenticated": _valid_session(request),
-            "login_configured": _dashboard_auth_configured(),
-        }
-
-    @app.post("/api/login")
-    def login(payload: LoginRequest, request: Request, response: Response) -> dict[str, bool]:
-        configured_password = os.getenv("KAVACH_DASHBOARD_PASSWORD")
-        session_secret = os.getenv("KAVACH_SESSION_SECRET")
-        if not configured_password or not session_secret:
-            raise HTTPException(
-                status_code=503,
-                detail="Dashboard login is not configured on the server yet.",
-            )
-        if not hmac.compare_digest(payload.password, configured_password):
-            raise HTTPException(status_code=401, detail="Incorrect password.")
-        expiry = int(time.time()) + SESSION_MAX_AGE
-        is_https = request.url.scheme == "https" or os.getenv("RENDER_EXTERNAL_URL", "").startswith("https://")
-        response.set_cookie(
-            key=SESSION_COOKIE,
-            value=_session_token(session_secret, expiry),
-            max_age=SESSION_MAX_AGE,
-            httponly=True,
-            secure=is_https,
-            samesite="lax",
-            path="/",
-        )
-        return {"authenticated": True}
-
-    @app.post("/api/logout")
-    def logout(response: Response) -> dict[str, bool]:
-        response.delete_cookie(
-            key=SESSION_COOKIE, path="/", httponly=True, secure=True, samesite="lax"
-        )
-        # Also clear a local HTTP cookie used in development.
-        response.delete_cookie(
-            key=SESSION_COOKIE, path="/", httponly=True, secure=False, samesite="lax"
-        )
-        return {"authenticated": False}
-
-    @app.get("/api/status")
-    async def integration_status() -> dict[str, Any]:
-        result: dict[str, Any] = {
-            "api": "online",
-            "catalog_login_configured": _dashboard_auth_configured(),
-            "supabase": {"configured": _supabase_configured(), "connected": False, "records": None},
-        }
-        if not _supabase_configured():
-            return result
-
-        base_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-        secret_key = os.getenv("SUPABASE_SECRET_KEY", "")
-        try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                reply = await client.get(
-                    base_url + "/rest/v1/minister_definitions",
-                    params={"select": "id"},
-                    headers={
-                        **_supabase_headers(secret_key),
-                        "Range-Unit": "items",
-                        "Range": "0-0",
-                        "Prefer": "count=exact",
-                    },
-                )
-                reply.raise_for_status()
-            result["supabase"] = {
-                "configured": True,
-                "connected": True,
-                "records": _count_from_content_range(reply.headers.get("content-range")),
-            }
-        except (httpx.HTTPError, ValueError):
-            # Do not send upstream error bodies or headers to the browser.
-            log.warning("Supabase connectivity check failed.")
-            result["supabase"] = {"configured": True, "connected": False, "records": None}
-        return result
-
-    @app.get("/api/catalog")
-    async def catalog(
-        request: Request,
-        minister: str | None = Query(default=None, pattern="^(VAULT|EXECUTOR|CHANNEL|NAVIGATOR)$"),
-        search: str = Query(default="", max_length=100),
-        page: int = Query(default=1, ge=1, le=1000),
-    ) -> dict[str, Any]:
-        if not _dashboard_auth_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="The private rules catalogue is locked until dashboard login is configured.",
-            )
-        if not _valid_session(request):
-            raise HTTPException(status_code=401, detail="Sign in to view the rules catalogue.")
-        if not _supabase_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Supabase is not configured on the server. Add SUPABASE_URL and SUPABASE_SECRET_KEY.",
-            )
-
-        base_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-        secret_key = os.getenv("SUPABASE_SECRET_KEY", "")
-        page_size = 50
-        offset = (page - 1) * page_size
-        params: dict[str, str] = {
-            "select": CATALOG_COLUMNS,
-            "order": "minister.asc,definition_type.asc,record_key.asc",
-            "limit": str(page_size),
-            "offset": str(offset),
-        }
-        if minister:
-            params["minister"] = "eq." + minister
-        # Restrict filter characters so user input cannot add PostgREST filter clauses.
-        safe_search = re.sub(r"[^a-zA-Z0-9 _./:-]", " ", search).strip()
-        if safe_search:
-            params["or"] = "(" + ",".join(
-                field + ".ilike.*" + safe_search + "*" for field in SEARCH_COLUMNS
-            ) + ")"
-
-        try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                reply = await client.get(
-                    base_url + "/rest/v1/minister_definitions",
-                    params=params,
-                    headers={
-                        **_supabase_headers(secret_key),
-                        "Range-Unit": "items",
-                        "Range": str(offset) + "-" + str(offset + page_size - 1),
-                        "Prefer": "count=exact",
-                    },
-                )
-                reply.raise_for_status()
-                rows = reply.json()
-            if not isinstance(rows, list):
-                raise ValueError("Unexpected catalogue response.")
-        except (httpx.HTTPError, ValueError):
-            log.warning("Supabase catalogue query failed.")
-            raise HTTPException(status_code=502, detail="Supabase could not complete the catalogue request.")
-
-        return {
-            "records": rows,
-            "total": _count_from_content_range(reply.headers.get("content-range")),
-            "page": page,
-            "page_size": page_size,
-        }
 
     def check(call: ToolCall) -> Decision:
         return state["coordinator"].evaluate(call)
