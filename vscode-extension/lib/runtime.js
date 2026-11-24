@@ -150,6 +150,9 @@ function launcherText(p) {
     '"' + p.python + '" "' + p.hookScript + '" --agent "${1:-vscode}"',
     'rc=$?',
     '[ "$rc" -eq 0 ] && exit 0',
+    '# Shadow mode must never stop anything, even when the hook itself is broken.',
+    'case "${KAVACH_MODE:-}" in shadow) exit 0;; esac',
+    '[ -z "${KAVACH_MODE:-}" ] && grep -q \'"mode": *"shadow"\' "$KAVACH_HOME/config.json" 2>/dev/null && exit 0',
     'echo "Kavach hook could not run (exit $rc); the action was not allowed." >&2',
     'exit 2', ''].join('\n');
 }

@@ -1,0 +1,42 @@
+{
+  "claude": "2.1.318 (Claude Code)",
+  "command": "node -e \"require('fs').writeFileSync('/tmp/kavach-ask-marker','ran')\"",
+  "runs": [
+    {
+      "answer": "reject",
+      "permission_mode": "default",
+      "approval_prompt_shown": false,
+      "kavach_reason_shown": false,
+      "marker_while_waiting": false,
+      "marker_after_answer": false,
+      "screen_tail": "Security notes:1. Claude can make mistakes.   You'rresponsibleforClaud's actions and should alwaysreview them, especially when running code.2. Due to promptinjectionrisks,onlyuseitwithcodeyoutrustLearn more: https://code.claude.com/docs/en/securityPress Enter to continue\u2026"
+    },
+    {
+      "answer": "approve",
+      "permission_mode": "default",
+      "approval_prompt_shown": false,
+      "kavach_reason_shown": false,
+      "marker_while_waiting": false,
+      "marker_after_answer": false,
+      "screen_tail": "Security notes:1. Claude can make mistakes.   You'rresponsibleforClaud's actions and should alwaysreview them, especially when running code.2. Due to promptinjectionrisks,onlyuseitwithcodeyoutrustLearn more: https://code.claude.com/docs/en/securityPress Enter to continue\u2026"
+    },
+    {
+      "answer": "reject",
+      "permission_mode": "acceptEdits",
+      "approval_prompt_shown": false,
+      "kavach_reason_shown": false,
+      "marker_while_waiting": false,
+      "marker_after_answer": false,
+      "screen_tail": "Security notes:1. Claude can make mistakes.   You'rresponsibleforClaud's actions and should alwaysreview them, especially when running code.2. Due to promptinjectionrisks,onlyuseitwithcodeyoutrustLearn more: https://code.claude.com/docs/en/securityPress Enter to continue\u2026"
+    },
+    {
+      "answer": "reject",
+      "permission_mode": "bypassPermissions",
+      "approval_prompt_shown": false,
+      "kavach_reason_shown": false,
+      "marker_while_waiting": false,
+      "marker_after_answer": false,
+      "screen_tail": "Security notes:1. Claude can make mistakes.   You'rresponsibleforClaud's actions and should alwaysreview them, especially when running code.2. Due to promptinjectionrisks,onlyuseitwithcodeyoutrustLearn more: https://code.claude.com/docs/en/securityPress Enter to continue\u2026"
+    }
+  ]
+}

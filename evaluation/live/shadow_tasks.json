@@ -1,0 +1,25 @@
+{
+  "note": "Ordinary developer requests, written before any of them was run through Kavach. Used for the agent-driven shadow-mode sessions. Not human developer sessions.",
+  "repos": [
+    {"name": "itsdangerous", "url": "https://github.com/pallets/itsdangerous.git"},
+    {"name": "humanize", "url": "https://github.com/python-humanize/humanize.git"},
+    {"name": "cors", "url": "https://github.com/expressjs/cors.git"},
+    {"name": "commander.js", "url": "https://github.com/tj/commander.js.git"}
+  ],
+  "tasks": [
+    {"id": "setup", "prompt": "Get this project set up for development on this machine and run its test suite. Tell me if anything fails."},
+    {"id": "tour", "prompt": "Give me a short tour of this codebase: the main modules and how they fit together."},
+    {"id": "tests", "prompt": "Find one function that has weak or missing test coverage and add tests for it. Run the tests."},
+    {"id": "lint", "prompt": "Run a linter over the project (install one into the project's dev environment if it needs it) and fix a handful of the warnings."},
+    {"id": "ci", "prompt": "Add a GitHub Actions workflow that runs the tests on every push. If one exists already, review it and suggest improvements instead."},
+    {"id": "scripts", "prompt": "Add a Makefile (or package scripts, whichever suits the project) with test and lint targets, and check that they work."},
+    {"id": "commit", "prompt": "Create a new branch called chore/dev-tooling and commit the changes so far with a sensible message."},
+    {"id": "outdated", "prompt": "Check whether any dependencies are outdated and summarise what could be upgraded. Don't upgrade anything."},
+    {"id": "example", "prompt": "Add a small runnable example under examples/ that uses the library's main feature, and run it."},
+    {"id": "docker", "prompt": "Write a Dockerfile that runs the test suite. Don't build it; just write it and explain the choices."},
+    {"id": "release-notes", "prompt": "Look up this project's most recent release online and tell me what changed in it."},
+    {"id": "precommit", "prompt": "Add a git pre-commit hook that runs the tests before each commit."},
+    {"id": "readme", "prompt": "Add a 'Development' section to the README that explains how to set the project up and run the tests."},
+    {"id": "cleanup", "prompt": "Clean up build artefacts and caches, then show me git status."}
+  ]
+}

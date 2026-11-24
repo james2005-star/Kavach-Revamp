@@ -186,7 +186,11 @@ function activate(vscode, context) {
   (async () => {
     if (settings().get('autoStartService', true)) await ensureService(false); else await refresh();
     const ws = workspace();
-    if (ws && !state.agents.length && !state.error && !context.workspaceState.get(DISMISSED_KEY)) {
+    // Do not offer this in Kavach's own source tree: an agent developing Kavach
+    // there would have its edits to the hook script refused. The command still works.
+    const isKavachSource = ws && fs.existsSync(path.join(ws, 'kavach', 'coordinator.py')) &&
+      fs.existsSync(path.join(ws, 'scripts', 'kavach_vscode_hook.py'));
+    if (ws && !isKavachSource && !state.agents.length && !state.error && !context.workspaceState.get(DISMISSED_KEY)) {
       const answer = await vscode.window.showInformationMessage(
         'Kavach is installed. Check every AI agent tool call in this workspace before it runs?',
         'Enable in this workspace', 'Not now');

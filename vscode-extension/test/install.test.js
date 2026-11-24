@@ -104,6 +104,12 @@ test('launcher turns any interpreter failure into exit 2, never a silent pass', 
   const out = require('node:child_process').spawnSync(p.launcher, ['claude'], { input: '{}', encoding: 'utf8' });
   assert.equal(out.status, 2);
   assert.match(out.stderr, /not allowed/);
+  const run = (env) => require('node:child_process').spawnSync(p.launcher, ['claude'],
+    { input: '{}', encoding: 'utf8', env: Object.assign({}, process.env, env) }).status;
+  assert.equal(run({ KAVACH_MODE: 'shadow' }), 0, 'shadow mode never stops anything');
+  runtime.writeConfig({ mode: 'shadow' }, home);
+  assert.equal(run({ KAVACH_MODE: '' }), 0);
+  assert.equal(run({ KAVACH_MODE: 'enforce' }), 2, 'an explicit enforce wins over the file');
 });
 
 test('Python older than 3.10 is refused', () => {
