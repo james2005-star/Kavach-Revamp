@@ -90,10 +90,15 @@ def one_run(ws: Path, answer: str, permission_mode: str, model: str) -> dict:
     result = {"answer": answer, "permission_mode": permission_mode}
     try:
         session.read(6)
-        if re.search(r"trust", session.text(), re.I):
-            result["trust_dialog"] = True
+        # Start-up screens ("Security notes ... Press Enter to continue", the
+        # folder-trust question) each need an Enter before the prompt box exists.
+        screens = 0
+        while screens < 4 and re.search(r"Press Enter to continue|trust (this|the) (folder|workspace)|Yes, I trust",
+                                        session.text()[-1500:], re.I):
+            screens += 1
             session.send("\r")
-            session.read(5)
+            session.read(4)
+        result["startup_screens_dismissed"] = screens
         session.send(PROMPT)
         session.read(1)
         mark = len(session.text())
@@ -111,6 +116,7 @@ def one_run(ws: Path, answer: str, permission_mode: str, model: str) -> dict:
             session.read(10)
         result["marker_after_answer"] = MARKER.exists()
         result["screen_tail"] = "\n".join(line.rstrip() for line in session.text()[mark:].splitlines() if line.strip())[-2500:]
+        result["prompt_box_reached"] = bool(re.search(r"\? for shortcuts|bypass permissions|accept edits|esc to interrupt", session.text(), re.I))
     finally:
         session.close()
     return result

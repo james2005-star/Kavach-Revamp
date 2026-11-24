@@ -11,6 +11,49 @@ This integration connects VS Code's **Local agent harness** **PreToolUse** hook 
 
 VS Code agent hooks are currently a Preview feature. This first integration intentionally supports the **Local harness only**; hook payloads and enforcement differ across Local, Copilot-on-Agent-Host, Claude, and Codex harnesses. It does not claim to intercept every tool invocation across all VS Code harnesses or external apps.
 
+## One-click install, and Claude Code
+
+The `.vsix` in `vscode-extension/` (download page: the site's `/`) installs
+everything the manual steps below do. On start-up it copies the service into
+`~/.kavach`, creates a private Python environment (Python 3.10+ is needed on the
+machine), starts the service on `127.0.0.1:8088`, and offers to enable
+Kavach in the open workspace. Enabling writes:
+
+* `.github/hooks/kavach.json`: all eight events, PascalCase names, for VS Code
+  agent mode (the hook output carries the decision both nested under
+  `hookSpecificOutput`, which the Local harness reads, and at the top level,
+  which the Copilot harness reads).
+* `.claude/settings.local.json`: the same eight events for Claude Code, merged
+  into any existing settings and removed again on disable. `PreToolUse` is
+  registered with `onFailure: "block"` and no matcher, so it covers every tool.
+
+The status bar shows `KAVACH: active` only when the service has just answered
+`/health` as Kavach, `unavailable` when it has not (with a note that tool calls
+are being denied), `shadow` in shadow mode, `off here` when the service runs but
+the workspace has no hooks. `kavach-setup` (`vscode-extension/bin/`) does the same
+from a shell for Claude Code users without the extension.
+
+Settings are written to `~/.kavach/config.json` and read by the hook on every
+call; environment variables win. `KAVACH_MODE=shadow` makes the hook run every
+check, write the usual audit entries (tagged `mode: shadow`, `would_be: allow|deny|ask`)
+and return no decision, so the agent is never stopped, prompted or messaged.
+`KAVACH_ALLOW_ACTION=defer` (the default for Claude Code) makes an ALLOW return no
+decision, so Claude Code's own permission prompts still apply: Kavach adds
+restrictions, it does not approve on the user's behalf. Audit entries older than
+30 days are removed (`KAVACH_AUDIT_RETENTION_DAYS`).
+
+Formats were checked against the hosts' current documentation on 24 November
+2026: Claude Code <https://code.claude.com/docs/en/hooks>; VS Code
+<https://code.visualstudio.com/docs/agent-customization/hooks>; the Copilot hook
+reference <https://docs.github.com/en/copilot/reference/hooks-reference>. VS Code
+labels its Local harness deprecated (to be removed February 2027); the Copilot
+harness shares the file location and event names.
+
+What has been run live: Claude Code (seven scenarios, see
+`evaluation/live/README.md`). What has not: **VS Code agent mode with GitHub
+Copilot** (the extension installs and the service starts, but no Copilot agent
+session has been driven), Windows, Linux.
+
 ## Components
 
 - **scripts/kavach_vscode_hook.py**: stdlib-only hook bridge. It reads hook JSON from stdin and writes VS Code's documented JSON decision to stdout.
