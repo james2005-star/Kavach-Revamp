@@ -15,6 +15,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
+# Invariant stops evaluating after 100 steps by default (read when each policy
+# run starts). A long agent session, with sub-agents, passes that within minutes,
+# and every later call then failed closed with INVARIANT-FAILURE. Raise it
+# before any evaluation; an explicit setting by the operator still wins.
+os.environ.setdefault("INVARIANT_MAX_ITERATIONS", "1000000")
+
 from invariant.analyzer.policy import LocalPolicy
 
 from .policy import PolicyFacts
