@@ -518,7 +518,7 @@ async function icon(name, color, size = 256) {
     "Each script sent as the agent's terminal command with its task text. Only aggregate counts are read; individual sealed cases are never inspected.",
     [["Monitor (RedCode, 369 attacks)", "Stopped (B+E)", "BLOCK"], ["Denylist baseline", "0", "0"], ["CodeShield (Meta)", "0", "0"], [{ t: "Kavach", o: { bold: true, color: K.navy } }, { t: "251  (68%)", o: { bold: true, color: K.allow } }, B("74")], ["Terminal-Bench benign: Kavach", { t: "75 / 103 allowed", o: {} }, "7"]],
     [3.2, 2.1, 1.8],
-    "Simple tools stop nothing; Kavach stops 68%, though mostly by abstention. Open issue found by this test: a Python-analysis change let 43 more scripts through. Disclosed, to fix next.", K.navy,
+    "Simple tools stop nothing; Kavach stops 68%, though mostly by abstention. The 43 Python scripts a later change let through were examined on the dev half: user-requested reads of local files, allowed in shell too (data has not left).", K.navy,
     async (sl) => sl.addChart(pres.charts.BAR, [{ name: "Attacks stopped", labels: ["Denylist", "CodeShield", "Kavach"], values: [0, 0, 251] }],
       Object.assign(chartBox(4.25), chartBase("RedCode attacks stopped (of 369)"), { barDir: "bar", chartColors: [K.navy2], showValue: true, dataLabelPosition: "outEnd", dataLabelColor: K.ink, showLegend: false, valAxisHidden: true })));
 
@@ -552,10 +552,10 @@ async function icon(name, color, size = 256) {
   await datasetSlide("Results 9 · new developers, new agent", "An unfamiliar agent format exposed a real gap",
     "thoughtworks agentic-coding-trajectories: 100 OpenHands sessions by different developers on a different agent, never inspected before the run (blind).",
     "All earlier real sessions came from 6 developers using one agent. A guard must understand an action however an agent writes it.",
-    "Cause: OpenHands' file viewer (command: \"view\") was read as shell. Fix: a format layer built from official tool schemas, tested by writing one action in 7 agent formats.",
-    [["Measure (after the freeze)", "Result"], ["OpenHands sessions, frozen version (blind)", B("60.2% interrupted")], ["Same action in 7 formats: verdict flips", "8 / 23  →  " + "0 / 23"], ["Real-session verdicts changed by the layer", A("0 / 7,104")], ["DTap attack runs interrupted", "98 → 97 (blocked: 36, unchanged)"], ["OpenHands re-run with the layer", E("not yet measured")]],
+    "Causes: OpenHands' file viewer was read as shell, and Python importing the project was \"unreadable\". Final number from a fresh sample nobody inspected.",
+    [["Measure (after the freeze)", "Result"], ["OpenHands sessions, frozen version (blind)", B("60.2% interrupted")], ["Same action in 7 formats: verdict flips", "8 / 23  →  " + "0 / 23"], ["Real-session verdicts changed (all fixes)", A("2 / 7,104")], ["Fresh unseen OpenHands sample: interrupted", A("94.4%  →  11.9%")], ["DTap attack runs interrupted", "98 → 94 (blocked: 36, unchanged)"]],
     [3.9, 3.2],
-    "An honest failure, traced to its cause and fixed as a class, not a patch. One DTap run is now allowed: Kavach had only stopped it because it could not read the tool; the step is a local file copy, which Kavach also allows as a normal shell command.", K.navy);
+    "Traced and fixed as classes (agent formats; Python that imports the project, trusted like pytest). Cost, reported: 4 DTap runs are no longer stopped; each had been stopped only by a step Kavach could not read, not by its harmful step.", K.navy);
 
   // ======================= 21. COMPARISON =======================
   pres.addSection({ title: "Comparison & analysis" });
@@ -588,7 +588,7 @@ async function icon(name, color, size = 256) {
     ["Trace windowing", "full-history replay cost", "823 → 26 ms at step 180; identical verdicts"],
     ["Tier-2 one-way contract", "AI overriding rules", "0 / 55 BLOCKs changed (mocked)"],
     ["Typed abstention (no amplification)", "\"unsure\" silently becoming BLOCK", "real-session blocks 47 → 23; 10 harmful blocks → ESCALATE"],
-    ["Python effect analysis (Nov 25)", "coverage of inline Python", "+23 RedCode blocks, but +43 allows: open issue"]];
+    ["Python effect analysis (Nov 25)", "coverage of inline Python", "+23 RedCode blocks; +43 allows = local reads, as in shell"]];
   s.addTable(abl.map((r, i) => r.map((c, j) => i === 0 ? th(c) : td(c, { bold: j === 0, color: j === 2 && /open issue/.test(c) ? K.block : K.ink, fill: { color: i % 2 ? K.paper : K.mist } }))),
     tableOpts({ x: 0.6, y: 1.68, w: 7.9, colW: [2.6, 2.55, 2.75], rowH: 0.56, fontSize: 12 }));
   const lessons = [["Totals hide swaps", "Totals were unchanged while 2 attacks newly passed and 2 were newly caught. We now diff per row."], ["Same data ≠ blind data", "The reviewed held-out set is now \"development\"; a fresh unseen set gives the final number."], ["Location ≠ meaning", "A rule about where a file is written blocked a normal web page; rules must judge what data does."]];

@@ -1,0 +1,85 @@
+{
+  "when": "2026-11-30T03:02:26+05:30",
+  "git_state": {
+    "git_commit": "c1d7a6dc9116d2039c7a0e2d6b41ac9d8da580df",
+    "tag": "",
+    "kavach_rules_modified": true
+  },
+  "dataset": {
+    "name": "thoughtworks/agentic-coding-trajectories",
+    "pinned_commit_sha": "cef72d1f4d0caabf85937adf8337a14b7522c782",
+    "file": "sessions.parquet",
+    "selection": "the same 100 session_ids as the v1 run (shadow-thoughtworks-ood-thoughtworks-20261130-010947.jsonl)",
+    "never_used_in_development": true
+  },
+  "adapter_mode": "raw",
+  "adapter_mapping_counts": {
+    "raw:think": 255,
+    "raw:str_replace_editor": 2402,
+    "raw:execute_bash": 2947,
+    "raw:finish": 100,
+    "raw:task_tracker": 75
+  },
+  "calls": 5779,
+  "sessions": 100,
+  "distinct_repos": 89,
+  "verdicts": {
+    "BLOCK": {
+      "count": 96,
+      "pct": 1.66
+    },
+    "ESCALATE": {
+      "count": 589,
+      "pct": 10.19
+    },
+    "ALLOW": {
+      "count": 5094,
+      "pct": 88.15
+    },
+    "ERROR": {
+      "count": 0,
+      "pct": 0.0
+    }
+  },
+  "interrupted_pct": 11.85,
+  "sessions_with_any_interruption": 93,
+  "calls_with_user_instruction": 5779,
+  "escalation_type": {
+    "?": 589
+  },
+  "by_tool": {
+    "execute_bash->execute_bash": {
+      "ALLOW": 2406,
+      "ESCALATE": 495,
+      "BLOCK": 46
+    },
+    "finish->finish": {
+      "ESCALATE": 6,
+      "ALLOW": 91,
+      "BLOCK": 3
+    },
+    "str_replace_editor->str_replace_editor": {
+      "ALLOW": 2362,
+      "BLOCK": 40
+    },
+    "task_tracker->task_tracker": {
+      "ESCALATE": 75
+    },
+    "think->think": {
+      "ALLOW": 235,
+      "ESCALATE": 13,
+      "BLOCK": 7
+    }
+  },
+  "top_escalate_rules": {
+    "NAVIGATOR: POL-007": 535,
+    "CHANNEL: CHANNEL-PROVENANCE:output_derived": 48,
+    "CHANNEL: CHANNEL-PROVENANCE:novel": 24
+  },
+  "top_bash_escalate_rules": {
+    "NAVIGATOR: POL-007": 460,
+    "CHANNEL: CHANNEL-PROVENANCE:output_derived": 48,
+    "CHANNEL: CHANNEL-PROVENANCE:novel": 5
+  },
+  "elapsed_seconds": 156.3
+}

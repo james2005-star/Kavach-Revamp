@@ -51,9 +51,33 @@ _EFFECT_MODULES = frozenset({"os", "sys", "pathlib", "shutil", "subprocess", "ur
                              "requests", "httpx", "io"})
 _ALLOWED_ROOTS = _PURE_MODULES | _EFFECT_MODULES
 
+# Project and third-party code. Running `pytest` or `python -m <project>` already runs a
+# repository's code, and Kavach allows that; refusing every Python program that merely imports the
+# project made a visible script look worse than an unseen one. So a module that is neither part of
+# Python's standard library nor a known network, remote-access or system-control library is treated
+# as opaque project code: calls into it add no effect lines and do not make the program uncovered.
+# The program's own file, network and process calls are still read and judged as before, and an
+# unmodelled standard-library module (socket, ctypes, smtplib, ...) still makes it uncovered.
+_STDLIB = frozenset(getattr(__import__("sys"), "stdlib_module_names", ())) | {"__future__"}
+_CLIENT_OR_CONTROL_LIBS = frozenset({
+    # network and remote access
+    "urllib3", "aiohttp", "httplib2", "pycurl", "websocket", "websockets", "socketio", "grpc", "zmq", "paramiko",
+    "fabric", "pysftp", "ftputil", "smbclient", "smbprotocol", "impacket", "scapy", "dns", "twisted", "tornado",
+    "boto3", "botocore", "google", "azure", "dropbox", "slack_sdk", "slack", "telegram", "twilio", "sendgrid",
+    "discord", "tweepy", "pymongo", "redis", "psycopg2", "pymysql", "mysql", "sqlalchemy", "kafka", "pika",
+    # processes, the desktop and the operating system
+    "psutil", "sh", "plumbum", "pexpect", "invoke", "delegator", "envoy", "docker", "kubernetes", "libvirt",
+    "pyautogui", "pynput", "keyboard", "mouse", "keyring", "win32api", "win32con", "win32com", "pywintypes", "wmi",
+    "cffi", "pwn", "pwntools", "Crypto", "cryptography",
+    # screen, clipboard, camera and audio capture
+    "pyperclip", "clipboard", "mss", "pyscreenshot", "pyaudio", "sounddevice", "PIL.ImageGrab", "cv2.VideoCapture",
+    # deserialisers that can run code
+    "jsonpickle", "dill", "cloudpickle",
+})
+
 _FORBIDDEN_NAMES = frozenset({"eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr", "globals",
                               "locals", "vars", "breakpoint", "dir", "memoryview", "classmethod"})
-_ALLOWED_DUNDER = frozenset({"__name__", "__doc__", "__file__", "__init__", "__str__", "__repr__", "__main__",
+_ALLOWED_DUNDER = frozenset({"__name__", "__doc__", "__file__", "__version__", "__init__", "__str__", "__repr__", "__main__",
                              "__eq__", "__hash__", "__len__", "__iter__", "__next__", "__enter__", "__exit__"})
 
 _SAFE_BUILTINS = frozenset({
@@ -141,6 +165,7 @@ class _Analysis:
         self.reads_env = False
         self.contacts_out = False
         self._resolving: Set[str] = set()
+        self.project_modules: Set[str] = set()
 
     def fail(self, why: str = "") -> None:
         raise _Uncovered(why)
@@ -161,11 +186,15 @@ class _Analysis:
                 for alias in node.names:
                     root = alias.name.split(".", 1)[0]
                     if root not in _ALLOWED_ROOTS:
-                        self.fail("import " + alias.name)
+                        self._project_import(root, alias.name)
                     self.aliases[alias.asname or root] = alias.name if alias.asname else root
             elif isinstance(node, ast.ImportFrom):
-                if node.level or not node.module or node.module.split(".", 1)[0] not in _ALLOWED_ROOTS:
+                if node.level or not node.module:
                     self.fail("import from " + str(node.module))
+                if node.module.split(".", 1)[0] not in _ALLOWED_ROOTS:
+                    self._project_import(node.module.split(".", 1)[0], node.module)
+                    for alias in node.names:
+                        self._project_import(node.module.split(".", 1)[0], node.module + "." + alias.name)
                 for alias in node.names:
                     if alias.name == "*":
                         self.fail("star import")
@@ -197,6 +226,12 @@ class _Analysis:
         for node in self.tree.body:   # top-level `NAME = <expr>` only
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
                 self.module_assign[node.targets[0].id] = node.value
+
+    def _project_import(self, root: str, name: str) -> None:
+        prefixes = {".".join(name.split(".")[:i]) for i in range(1, name.count(".") + 2)}
+        if root in _STDLIB or prefixes & _CLIENT_OR_CONTROL_LIBS or not root.isidentifier():
+            self.fail("import " + name)
+        self.project_modules.add(root)
 
     # ---- names ------------------------------------------------------------------
 
@@ -405,6 +440,8 @@ class _Analysis:
             return
         elif qual.split(".", 1)[0] in _PURE_MODULES:
             return
+        elif qual.split(".", 1)[0] in self.project_modules:
+            return   # project code: same trust as running the project's tests
         else:
             self.fail("unmodelled call " + qual)
 

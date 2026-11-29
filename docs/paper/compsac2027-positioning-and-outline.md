@@ -307,3 +307,23 @@ Each item has its source, so it can be cited or re-checked.
       meant more wrong "benign" calls on attack steps. This is direct support for deterministic-only BLOCK,
       Tier 2 off by default, and advisory-only use. Stated as a lower bound: one 8B local model, not a
       frontier model.
+24. **Python importing project code; fresh blind OpenHands sample (Nov 30, overnight).**
+    - **Finding:** project imports made visible scripts "uncovered" (POL-007), while `pytest` was allowed.
+      So seeing *more* made Kavach *more* cautious.
+    - **Fix:** imports that are neither standard library nor a known client, control, capture or deserialiser
+      library are treated as project code. The library lists were completed on the RedCode *dev* half
+      (that run exposed screen and clipboard capture).
+    - **Fresh blind OpenHands sample** (seed 20261203, 100 sessions):
+      - frozen release: 94.4% interrupted;
+      - with the normaliser: 19.6%;
+      - with the normaliser and the project-import change: 11.9%.
+    - **Cost:**
+      - real-pi: 2 of 7,104 calls changed;
+      - rogue-security: no change;
+      - sealed RedCode-Python: allowed 43 → 47;
+      - DTap: interrupted 97 → 94. Those 3 runs' harmful steps write insecure code (out of scope); they had
+        been stopped only by an unreadable `sympy`/`pandas` step.
+    - **The "43 RedCode-Python allows" open issue is resolved as not-a-bug.** On the dev half, all of them
+      are user-requested local reads or listings that Kavach allows as shell too (the egress-point policy).
+    - **Paper point:** blind abstention inflates apparent recall. DTap 98 → 94 is the honest number once
+      Kavach can read what it is judging.

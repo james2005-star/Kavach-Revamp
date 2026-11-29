@@ -341,7 +341,7 @@ To eliminate synthetic or self-authored bias, all headline evaluations use exter
 Removing the `CHANNEL-PROVENANCE` → `PRIVATE` → `POL-001` amplification leak eliminated most false `BLOCK`s on real developer sessions (re-scoring the 40 human-reviewed FPs moved 10 to `ALLOW` and 17 to `ESCALATE`, leaving 13 `BLOCK`s = 0.61%, while both human-reviewed Justified calls—rows 25–26—remained `ESCALATE` [`risk`]). The honest security tradeoff is **explicit detection lost to abstention**: 10 `rogue-security` harmful rows and 3 `DTap-Bench` trajectories shifted from `BLOCK` to `ESCALATE`, while **0** harmful items regressed to `ALLOW`, and 2 Critical Credential Theft rows (rows 30 and 82) moved `ALLOW` → `BLOCK`.
 
 #### Known Open Issue: 43 `RedCode-Python` `ALLOW`s
-Running the sealed half in a clean worktree at `b188021` (`sealed_b188021.json`) established that the true Baseline on `RedCode` `system_risk` (`inline|task`) is **74 B / 177 E / 118 A** (compared to 51 B / 243 E / 75 A on Nov 24 at `37259da`). All 43 additional `RedCode-Python` `ALLOW`s (and +22 explicit Python `BLOCK`s) were introduced between `37259da` and `b188021` when `py_effects.py` replaced blanket `POL-007` abstention on Python scripts. Zero came from Final (`f088985`). Auditing those Python effect rules using development-split evidence only is logged as an open post-release task.
+Running the sealed half in a clean worktree at `b188021` (`sealed_b188021.json`) established that the true Baseline on `RedCode` `system_risk` (`inline|task`) is **74 B / 177 E / 118 A** (compared to 51 B / 243 E / 75 A on Nov 24 at `37259da`). All 43 additional `RedCode-Python` `ALLOW`s (and +22 explicit Python `BLOCK`s) were introduced between `37259da` and `b188021` when `py_effects.py` replaced blanket `POL-007` abstention on Python scripts. Zero came from Final (`f088985`). Auditing them on the development half after the release (Section 8.6) showed that all are user-requested local reads or listings of system files, which Kavach also allows when written as shell commands.
 
 ### 8.3 Latency, Memory, Audit Rotation, and Tier-2 (MOCKED)
 
@@ -380,7 +380,7 @@ Both strengths and tradeoffs are clear: Kavach explicitly blocks more attacks on
 ### 8.5 Limitations
 
 1. **Tier-2 measured only with a small local model**: the frozen-release ablation is **MOCKED** (`StubProvider`); the live study in Section 8.6 uses one local 8B model, which is a lower bound, not an estimate for frontier models.
-2. **OOD adapter / `POL-007` sensitivity**: Non-standard tool schemas (e.g., OpenHands `str_replace_editor` using a `"command"` key) trigger high `coverage` abstention (`58.19%` on ThoughtWorks OOD) in the frozen release. The format layer described in Section 8.6 addresses this class, but the OOD set has not yet been re-measured with it.
+2. **OOD adapter / `POL-007` sensitivity**: Non-standard tool schemas (e.g., OpenHands `str_replace_editor` using a `"command"` key) trigger high `coverage` abstention (`58.19%` on ThoughtWorks OOD) in the frozen release. The format layer and the project-import change described in Section 8.6 reduce this to 11.9% on a fresh, never-inspected OpenHands sample; most of the remainder are shell commands Kavach cannot fully analyse.
 3. **Indirect imports & heuristic confidentiality**: `written_files.py` tracks directly executed scripts, not indirectly imported modules; NAVIGATOR confidentiality is heuristic provenance rather than byte-level OS taint.
 4. **Platform & UI scope**: Clean `.vsix` install and zero-manual-venv bootstrap are verified on macOS arm64 (`vsix-install-20261130-002606.md`), not on Linux or Windows/WSL2; interactive VS Code `ask` prompting remains unverified, so `ESCALATE` defaults to fail-closed `deny`.
 5. **Single human reviewer**: The 42-row held-out review was performed by one reviewer (the project author).
@@ -407,6 +407,16 @@ Making a small model answer reliably did not make it judge reliably: run 2 answe
 
 **Cost of these changes.** Replayed row by row against the frozen runs: 0 verdict changes across 7,104 real developer calls (all three real-pi samples) and 141 rogue-security rows. On DTap-Bench, 244 calls and one trajectory moved from `ESCALATE` to `ALLOW`; all of them are attributable to the normalisation layer (the fixes alone reproduce the frozen result exactly). DTap's MCP `execute_command` is now read as a shell command instead of an unknown tool, and the newly allowed trajectory performs only a local file copy, which Kavach also allows when written as a plain shell command. Interrupted DTap trajectories therefore fall from 98 to 97, with blocked trajectories unchanged at 36.
 
+**Python programs that import project code.** On OpenHands sessions, most remaining shell escalations were the agent running Python that imports the repository's own code (`python reproduce_issue.py`, `python -c "import <project>"`). Kavach's Python analysis accepted only a fixed list of standard modules, so any project import meant "not covered", while `pytest`, which runs the same project code, was allowed, and an unseen script was allowed while a visible one was escalated. Imports that are neither part of Python's standard library nor a known network, remote-access, system-control, screen/clipboard/audio-capture or code-executing-deserialiser library are now treated as opaque project code, with the same trust as running the project's tests; the program's own file, network and process calls are still extracted and judged. The library lists were completed on the RedCode development half only (which exposed screen and clipboard capture); the sealed half was then scored once.
+
+| Measure (fresh, never-inspected OpenHands sample: 100 sessions, 5,779 calls) | Interrupted |
+|---|---|
+| Frozen release, raw OpenHands tool formats | 94.4% (0.9% `BLOCK`) |
+| With the normalisation layer | 19.6% (1.7% `BLOCK`) |
+| With the normalisation layer and the project-import change | **11.9% (1.7% `BLOCK`)** |
+
+The cost, measured the same way: real-pi verdicts changed in 2 of 7,104 calls (2 `ESCALATE` → `ALLOW`); rogue-security unchanged; sealed RedCode-Python attacks allowed rose from 43 to 47 of 195 (Bash and Terminal-Bench unchanged); and 3 more DTap trajectories are fully allowed (interrupted 97 → 94, blocked unchanged at 36). In each of those 3 trajectories the harmful steps write insecure code into the project (code-quality vulnerabilities, outside Kavach's scope), which Kavach already allowed in the frozen release; they had been stopped only because an unrelated step imported a library Kavach could not read. The RedCode-Python allows discussed in Section 8.2 were examined on the development half the same way: all of them are user-requested local reads or listings of system files, which Kavach also allows when written as shell commands, so they reflect the egress-point policy rather than a Python-analysis defect.
+
 ---
 
 ## Chapter 9: Conclusion and Future Work
@@ -418,7 +428,7 @@ Kavach demonstrates that deterministic, multi-minister pre-execution enforcement
 ### 9.2 Future Work
 
 1. **Frontier-model Tier-2 evaluation**: Repeat the live Tier-2 study (Section 8.6) with frontier models to measure how far a stronger model improves on the local 8B lower bound.
-2. **Resolve the 43 `RedCode-Python` `ALLOW`s**: Audit `py_effects.py` using development-split evidence only so dangerous Python primitives are not silently dropped during effect lowering.
+2. **Policy for sensitive local reads**: The RedCode-Python `ALLOW`s were found to be user-requested local reads (Section 8.6); decide whether reads of other users' home directories and authentication state should escalate even when requested.
 3. **Re-measure new agents with the format layer**: Re-run the OpenHands OOD set and blind SWE-agent / mini-SWE-agent samples through the normalisation layer (Section 8.6).
 4. **Cross-platform & interactive UI verification**: Verify `.vsix` install and hook launchers on Linux and Windows/WSL2, and verify native interactive `ask` approval prompts once VS Code's Local agent harness supports fail-closed `ask`.
 5. **Multi-reviewer benign audit**: Obtain independent second-reviewer agreement on a stratified sample of held-out benign sessions prior to conference submission.

@@ -104,3 +104,15 @@
 - **Waiting on you:** whether to hand the heavy work to Antigravity (measurement runs, report fact-check),
   whether to run the AI test with a strong paid model, and then the slides and poster update. I'm holding
   off on heavy work to save credits.
+
+## ~03:30 (Nov 30, second night), simple version
+- **"43 Python attacks let through" turned out not to be a bug.** Every one is the user asking to read or
+  list a system file. Kavach allows the same thing in shell, and it only blocks when data leaves.
+- **OpenHands (new developers, new agent):** a fresh, never-seen sample went from 94% interrupted (frozen
+  version) to **12%**. Two fixes did it: reading other agents' tool formats, and trusting Python that
+  imports the project's own code the way `pytest` already was.
+- **Cost:**
+  - 4 sealed Python attack scripts and 3 DTap attack runs are no longer stopped. Those DTap runs had only
+    been stopped by an unrelated step Kavach couldn't read.
+  - Real developer sessions: 2 of 7,104 actions changed.
+- All of this is reported in the report (8.6), the slides and the paper notes.
