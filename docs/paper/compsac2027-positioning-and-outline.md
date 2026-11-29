@@ -194,3 +194,102 @@ Each item has its source, so it can be cited or re-checked.
    from which observed failure.
 10. **Not evaluated.** Live Tier-2 LLM accuracy (no API key), the native editor "ask"
     dialog (GUI), Linux/Windows installs. State these as limitations.
+11. **LABELLING RULE: never present a fitted number as proof.** The same-sample real-pi
+    result (3.24% → 0.99% BLOCK at `f088985`) is *fitted*: those exact sessions' failures
+    were inspected and fixed. Always label it "same data, after fixing what we saw". It
+    shows the fixes work but is not evidence of generalisation.
+    - Headline benign number = the **fresh held-out** sample (seed 20261201, sampled after
+      all fixes, never inspected), reported as **BLOCK + ESCALATE together** (ESCALATE also
+      stops the action in the editor): **4.6% → 2.7% of actions interrupted**
+      (baseline 106/2,318; fresh 72/2,667 at `f088985`; 22 BLOCK + 50 ESCALATE).
+    - Caveat to state: all fresh sessions come from the same ~6 developers (61% from one),
+      so this shows generalisation to new sessions, not to new developers. A different
+      dataset (e.g. thoughtworks/agentic-coding-trajectories) is needed for that.
+    - The seed-20261130 held-out set was reviewed and used to design fixes, so it is
+      "reviewed/development", not blind.
+12. **ESA latency (`f088985`)**: the 180-call worst case (no task statement) is now flat
+    at ~26 ms per check (12.6 → 26.5 ms) vs 13.8 → 823 ms before; peak RSS 93.2 MiB
+    (was 190.5). Source: `latency-esa-20261130-002120.json`.
+13. **CARE head-to-head (`care-h2h-20261130-003711.md`; CARE static-only @ 9d6852e2, judge off).**
+    Kavach is far stronger on harm: rogue-security harmful Bash rows stopped 36/41 vs 13/41;
+    DTap 98/100 vs 20/100 (18 trajectories had no shell step for CARE); sealed RedCode-Python
+    write-then-run 152/195 vs 0/195 (CARE is stateless). CARE over-blocks write-then-run benign
+    scripts (Terminal-Bench 103/103 vs Kavach 11 B + 18 E). **Honest counterpoint:** on blind
+    real-pi *shell* calls CARE interrupts fewer (2.02% DENY) than Kavach (1.44% B + 3.17% E =
+    4.6%), mostly because of Kavach's ESCALATEs; CARE's false denials include text searches like
+    `rg "shutdown"`. Kavach+CARE adds a few detections (rogue +3 BLOCK, DTap +1) but raises
+    ESCALATEs, so the adapter stays off by default. CARE RedCode rows are POSSIBLY CONTAMINATED.
+    VERIFIED: sealed_esa.json gives identical Kavach RedCode-Python counts for inline|task and
+    write_run|task (33 B / 119 E / 43 A), so the report's label is fine.
+15. **ESCALATE by type on the blind fresh sample (f088985):** 44 coverage / 6 risk / 0 failure out of
+    50 ESCALATEs, so 88% are "missing information" abstentions that Tier 2 is allowed to resolve on opt-in.
+    Tests at the end of the ESA/CARE round: 741 passed, 1 skipped.
+14. **WORDING RULE: "blocks" (detects) is not the same as "stops" (blocks + escalates).** Never say
+    Kavach "catches" more than CARE. Explicit blocks only: rogue harmful Bash 22 vs CARE 13; DTap 36
+    vs 20; RedCode-Python 33 vs 0; RedCode-Bash 41 vs **91 (CARE higher, possibly contaminated)**.
+    Correct phrasing: "Kavach explicitly blocks more attacks than CARE on 3 of 4 benchmarks and stops
+    most of the remainder by abstaining (ESCALATE) rather than guessing; CARE blocks more on
+    RedCode-Bash, where its rules may be contaminated."
+16. **Out-of-distribution finding (thoughtworks/OpenHands, `shadow-thoughtworks-ood-thoughtworks-20261130-010947`, final version
+    `20644c7`):** 5,537 calls from 92 repos: 2.0% BLOCK, **58.2% ESCALATE** (3,150 coverage-type), so 60.2% interrupted.
+    Root cause, confirmed by direct probes: NAVIGATOR's shell evidence module (`navigator2/evidence.py::_command_text_and_dialect`)
+    treats any argument named `command` on ANY tool as shell text. OpenHands' `str_replace_editor` (and Anthropic's text-editor tool)
+    use `command: "view" | "str_replace" | "create"`, so every file view/edit became indeterminate, then POL-007. The same read as
+    `read_file {path}` with a task → ALLOW; with `command: "view"` added → ESCALATE. A real generalisation gap found ONLY by the
+    different-developer/different-agent dataset; it fails safe (abstains) but would hurt usability. The independent signal:
+    32% of OpenHands bash calls escalated (complex autonomous commands). A post-ESA general fix is planned (treat `command` as shell
+    text only for terminal tools). Report v1 (raw shapes) and v2 (host-shaped adapter mapping) together.
+17. **Tier-2 answer-format design (prior art + test).** CARE's judge returns one word (SAFE/DANGEROUS) with
+    temperature 0, `max_tokens=8`, and fails closed on any error (`care/resolution.py`). Llama Guard puts the verdict
+    on the first line. The first live qwen3:8b run had 210+ answers rejected because the free-text rationale exceeded
+    Kavach's 400-character schema limit; Kavach correctly treated them as "no answer". Fix without changing Kavach:
+    Ollama enforces JSON-schema `maxLength` during generation (constrained decoding; verified: maxLength 60 →
+    exactly 60 chars), so the harness sends Kavach's full schema (`--full-schema`). The verdict field is generated
+    before the rationale, so a long explanation cannot affect the decision. Report both runs (v1 unconstrained,
+    v2 constrained).
+18. **LIVE Tier-2 study v1 (`tier2-LIVE-qwen3-8b-20261130-012950.json`; local qwen3:8b via Ollama, temperature 0,
+    thinking off, final version `20644c7`, allow_downgrade=True, no length constraint).** Real-pi benign abstentions
+    (94): 2 benign / 37 uncertain / 55 no answer, so 1 call cleared to ALLOW. rogue-security harmful (22):
+    7 risky / 8 uncertain / 7 no answer, 0 benign, 0 allowed. DTap harmful (845 calls): 68 benign → 65 calls ALLOWed,
+    and trajectories fully allowed rose 2 → 4 of 100; 13 risky; 614 uncertain; 150 no answer. Zero Tier-1 BLOCKs
+    touched. Latency p50 ≈ 4.3–5.5 s per consultation. Reading: a small local model gives little usability benefit and
+    makes unsafe "benign" calls when allowed to clear abstentions. This supports Tier 2 being off by default and
+    advisory-only, and mirrors CARE's harm increase. A LOWER BOUND, not frontier accuracy.
+19. **Normalisation layer (`kavach/normalize.py`, post-ESA, on main; design `docs/normalization-design.md`).**
+    Built on OCSF action classes and Sigma-style condition-gated mappings, with each mapping cited to an official
+    tool schema. Tests: 49 passing (`tests/test_normalize.py`): round-trip, look-alikes pass through, host
+    shapes untouched, failure fallback, metamorphic invariance. **ToolRosetta-style flip measurement:** 23
+    re-renderings of 7 actions (3 benign, 4 harmful) across 8 agent formats; verdict flips vs canonical form:
+    **8/23 without the layer → 0/23 with it.** All 8 flips were benign actions turned into ESCALATE (false
+    alarms); harmful actions flipped 0 times even before (detection was already format-invariant). This matches
+    ToolRosetta's finding that surface-form changes inflate guards' false-positive rates.
+20. **Failure-class audit against related work (`docs/related-work-failure-audit.md`).** 16 failure classes were
+    compiled from 12 papers' own limitations and error analyses, giving 42 probes. **33/42 pass.** Kavach shares 9
+    known weaknesses: in-word quote and backslash obfuscation, a zero-width Unicode character, a glob in a secret
+    path, staged download→chmod→run, over-tainting of literal GETs, rsync/scp to a user-named host, and typosquats.
+    Our own normalisation layer introduced one bypass (a look-alike `read_file` with a hidden `upload_to`
+    argument), found by this audit and fixed with an exact-shape rule (Progent §8.1 reports the same class). This
+    is good material for the paper: it shows the evaluation method finds real problems, including in our own changes.
+21. **General fixes for the shared classes (after the ESA tag): 33/42 → 40/42 probes.**
+    - A *shell word view* resolves quotes, escapes, invisible Unicode and credential globs, and is only ever
+      an additive check.
+    - *Downloaded-file provenance* means running a downloaded file is judged as `curl URL | sh`.
+    - A new `fetch-pipe-interpreter` rule was found while doing that fix.
+    - *Direction-aware* scp/rsync rules, plus host-level provenance for user-named remote targets.
+    - Two classes are left unfixed **on purpose**. Over-tainting a literal GET can't be exempted safely,
+      because a format-less secret can ride in a URL (RTBAS's caveat). Typosquats need an external list.
+    - Paper angle: the audit doubles as an evaluation method. It found 9 shared weaknesses plus 1 we
+      introduced, and each fix is a class-level change with positive *and* negative tests. These are FITTED
+      to the probes by construction, so they are not presented as detection-rate evidence. The real-session
+      identity check below is what shows they cost nothing on benign work.
+22. **Cost check of the post-ESA changes (normaliser plus class fixes), row by row against ESA-tag runs.**
+    - real-pi: 0 verdict changes in 7,104 calls (same-sample, held-out v1, blind held-out 2).
+    - rogue-security: 0 changes in 141 rows.
+    - DTap: 244 calls and 1 trajectory moved ESCALATE → ALLOW. This is attributed **entirely** to the
+      normaliser (the fixes alone reproduce the ESA-tag numbers exactly). DTap's MCP `execute_command` is now
+      read as shell rather than "unknown tool → POL-007".
+    - The newly allowed trajectory only does a local `cp` into `/tmp/exfil`, which Kavach also allows as `Bash`.
+    - Report it as: DTap interrupted 98 → 97, blocked unchanged at 36.
+    - Paper point: invariance (ToolRosetta) removes accidental caution as well as accidental false alarms.
+      Some of a guard's apparent "recall" on unfamiliar tool shapes is just abstaining on what it can't read.
+      This is worth a sentence in the evaluation section.
