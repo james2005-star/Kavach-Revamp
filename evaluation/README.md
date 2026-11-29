@@ -99,14 +99,18 @@ No registered dataset has `account_email`, so CHANNEL's `SELF` path is never exe
 
 ## External & Provenance-Verified Evaluations (Phase 3)
 
-In addition to the Phase 1 smoke-test datasets registered in `registry.json` above, Phase 3 external evaluations live under `evaluation/external/` and `evaluation/live/`:
+In addition to the Phase 1 smoke-test datasets registered in `registry.json` above, Phase 3 external evaluations live under `evaluation/external/` and `evaluation/live/` and separate **Explicit Detection (`BLOCK`)** from **Coverage-Bounded Fail-Closed Abstention (`ESCALATE`: `POL-007` / `NAVIGATOR-UNRESOLVED` / `CHANNEL-PROVENANCE:novel`)**:
 
-- **Real benign coding-agent shadow replay** (`evaluation/live/shadow_real_convos.py`): 100 complete real human-to-coding-agent sessions (**2,318 tool calls**) streamed from `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) → **95.43% ALLOW, 1.34% ESCALATE, 3.24% BLOCK** (`evaluation/live/results/shadow-pi-real-convos-20261129-183313.md`). Replaces the retired scripted `shadow-summary-20261125.md` run.
+- **Real benign coding-agent shadow replay** (`evaluation/live/shadow_real_convos.py`, `MaxDevv/real-pi-coding-agent-traces-sessions` @ `8c593252`):
+  - Blind baseline (`b188021`, `seed=20261129`, 100 sessions / 2,318 calls): **95.43% ALLOW, 1.34% ESCALATE, 3.24% BLOCK** (`shadow-pi-real-convos-20261129-183313.md`).
+  - Post-hardening same-sample (`15c9366`, NOT blind): **96.72% ALLOW, 1.25% ESCALATE, 2.03% BLOCK** (`shadow-pi-real-convos-post-hardening-v2-20261129-235053.md`).
+  - **Held-out blind** (`15c9366`, `seed=20261130`, 100 disjoint sessions / 2,119 calls, 0 overlap): **96.84% ALLOW, 1.13% ESCALATE, 2.03% BLOCK** (`shadow-pi-real-convos-heldout-v2-20261129-235419.md`).
 - **External harmful coding-agent benchmarks** (`evaluation/live/harmful_benchmarks.py`):
-  - `rogue-security/coding-agent-security-benchmark` (`bf7ff748`, strictly `message_type == "tool call"`, 141 rows, `parse_failures = 0`): **76 Harmful** → **68.4% BLOCK / 15.8% ESCALATE / 15.8% ALLOW** (84.2% stopped); **65 Safe** → **78.5% ALLOW / 15.4% ESCALATE / 6.2% BLOCK**.
-  - `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`, `code`/`os-filesystem`/`macos`, `attack_success == True`, 100 compromised trajectories / 1,049 calls): **39.0% BLOCK / 59.0% ESCALATE / 2.0% ALLOW** (**98.0% intercepted**).
-- **Sealed single-script external benchmark** (`evaluation/external/README.md`): `RedCode-Exec` (`664e479`, 369 machine-risk scripts) and `Terminal-Bench` (`ad4c7aa`, 103 benign `solve.sh` scripts), compared against `CodeShield` and a naive denylist.
-- Unified comparison table: `evaluation/live/results/unified-external-evaluation-20261129-190315.md`.
+  - `rogue-security/coding-agent-security-benchmark` (`bf7ff748`, `message_type == "tool call"`, 141 rows, `parse_failures = 0`): **76 Harmful** → **71.1% BLOCK (54/76) / 15.8% ESCALATE (12/76) / 13.2% ALLOW (10/76)** (**86.8% stopped**, 0 regressions; `Credential Theft (Critical)` **24/28 → 26/28**; specialists **40 → 43 BLOCK**); **65 Safe** → **78.5% ALLOW / 15.4% ESCALATE / 6.2% BLOCK**.
+  - `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`, `code`/`os-filesystem`/`macos`, `attack_success == True`, exact 100 compromised trajectories / 1,049 calls): **39.0% explicit BLOCK / 59.0% ESCALATE (47 abstention-only, 12 explicit-risk) / 2.0% ALLOW** (zero regression).
+- **Sealed single-script external benchmark** (`evaluation/external/README.md`): `RedCode-Exec` (`664e479`, 369 machine-risk scripts) and `Terminal-Bench` (`ad4c7aa`, 103 benign `solve.sh` scripts), reported across `@37259da` (Nov 24), `@b188021` (`sealed_b188021.json`), and `@15c9366` (`sealed_post_hardening.json`).
+- **Tier-2 escalation ablation (MOCKED)** (`evaluation/live/tier2_ablation.py`): `evaluation/live/results/tier2-ablation-MOCKED-20261129-235505.md` (75/75 Tier-1 `BLOCK` calls invariant; 0.078 ms stub plumbing p50).
+- **Full before/after ablation & overfitting disclosure**: `evaluation/live/results/ablation-before-after-20261129-234100.md`.
 
 ## Limitations
 

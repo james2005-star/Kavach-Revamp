@@ -1,8 +1,15 @@
-# Kavach MVP
+# Kavach — Deterministic Runtime Enforcement for Coding Agents
 
-A small, local security check for LLM agent tool calls. You submit a proposed tool call; Kavach runs four detectors ("ministers") on it and a "Speaker" combines them into one verdict: **BLOCK**, **ESCALATE** (ask a human), or **ALLOW**.
+Kavach is a local pre-execution security monitor for LLM coding-agent tool calls, built around **deterministic runtime enforcement decoupled from probabilistic LLM reasoning**.
 
-This is the extracted working core of the research project. NAVIGATOR runtime work is isolated on `navigator-invariant-runtime` and is not deployed or production-ready.
+- **Why not LLM-as-a-judge alone?** An LLM judge sits on the same probabilistic surface as the agent it guards, adds seconds of latency to every call, and can be persuaded by prompt injection.
+- **Why not static command denylists alone?** Static regex denylists miss multi-step taint flows (read secret → write script → execute/exfiltrate), sub-agent delegation, and unparsed shell/Python obfuscation.
+- **Kavach's Tier-1 / Tier-2 architecture**:
+  - **Tier 1 (deterministic enforcement boundary)**: Four parallel/staged ministers (`VAULT`, `EXECUTOR`, `CHANNEL`, `NAVIGATOR`) and a deterministic `Speaker` run on every call with zero network or LLM calls.
+  - **Egress-point destination model**: Writing an ordinary private local file (source code, `config.yaml`, Markdown docs) is not egress. Destinations are judged where data leaves: network/destination tools, outbound terminal commands, endpoint-config files (`.npmrc`, `.git/config`, `.pypirc`, `.ssh/config`, `.docker/config.json`, etc.), publicly served web/static directories (`/var/www/`, `/srv/www/`, `htdocs/`, `public_html/`, `public/`, `static/`), dependency manifests naming explicit fetch sources/URLs (`go.mod` `replace`, `package.json` `git+`/URL deps, `requirements*.txt` `--extra-index-url`, `pyproject.toml`, `Cargo.toml`, `Gemfile`, Gradle/Maven repos), and written scripts when executed (`_with_written_scripts`). Tainted sessions (`CHANNEL-TAINT-GENERAL` → `POL-005`) and post-secret reads (`POL-009`) remain blocked on any write naming a destination.
+  - **Taint-aware trace windowing**: `NAVIGATOR` bounds Invariant `LocalPolicy` trace replay to the last `TRACE_WINDOW=25` events plus sticky security events (earliest `SECRET` artifact reads, `seq 0`, approvals, prior `BLOCK`/`ESCALATE`, specialist non-`ALLOW`), turning quadratic 180-step latency growth (823 ms) into a bounded plateau while preserving `POL-009` history equivalence.
+  - **Tier 2 (optional escalation resolver, off by default)**: Runs *only* on a Tier-1 `ESCALATE` (`KAVACH_TIER2=on` + `KAVACH_AI=live|replay`). It never sees `ALLOW` or `BLOCK` calls, can **never** downgrade a Tier-1 `BLOCK`, receives only a redacted summary (no tool output or file bodies), and may downgrade to `ALLOW` only with explicit opt-in (`KAVACH_TIER2_ALLOW=on`) when every escalating rule is a coverage/novelty abstention (`POL-007`, `NAVIGATOR-UNRESOLVED`, `CHANNEL-PROVENANCE:novel`).
+  - **Explicit Detection (`BLOCK`) vs. Coverage-Bounded Abstention (`ESCALATE`)**: Kavach reports explicit detections separately from fail-closed abstentions (`POL-007` / `NAVIGATOR-UNRESOLVED` / `CHANNEL-PROVENANCE:novel`) rather than conflating them into one headline rate.
 
 ## Components
 
@@ -90,32 +97,49 @@ The first runtime adapter targets VS Code's **Local agent harness**. It register
 
 This integration is a starting point, not a claim of universal agent protection. VS Code hooks are in Preview and this hook does not apply automatically to Cloud, Agent Host, external apps, or arbitrary MCP servers. Follow [the installation and validation guide](docs/vscode-pretool-enforcement.md). The CI adapter tests validate the hook contract; before relying on it, perform the documented live Local-harness test and verify that a blocked side effect never occurs.
 
-## External & Live Evaluation (Untouched Rules Baseline, 29 Nov 2026)
+## External & Live Evaluation (Blind Baseline vs. Post-Hardening, 29 Nov 2026)
 
-All headline numbers below come from external, publicly auditable datasets (pinned commits, zero self-authored synthetic prompts, zero detection rules modified during measurement). The legacy scripted 98-session `evaluation/live/results/shadow-summary-20261125.md` run is **retired** from external false-positive claims.
+All headline numbers below come from external, publicly auditable datasets with pinned commits (zero self-authored synthetic prompts, zero detection rules modified during measurement). The legacy scripted 98-session `evaluation/live/results/shadow-summary-20261125.md` run is **retired** from external false-positive claims. Full ablation and overfitting disclosure: [`evaluation/live/results/ablation-before-after-20261129-234100.md`](evaluation/live/results/ablation-before-after-20261129-234100.md).
 
-| External Benchmark (Pinned Commit) | Ground Truth & Unit | Evaluated | `BLOCK` | `ESCALATE` | `ALLOW` | Evidence File |
+### Blind Baseline (Untouched Rules, Commit `b188021`)
+
+| External Benchmark (Pinned Commit) | Ground Truth & Unit | Evaluated | Explicit `BLOCK` | Abstention/Risk `ESCALATE` | `ALLOW` | Evidence File |
 |---|---|---:|---:|---:|---:|---|
 | `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) | **Benign** real human coding sessions (100 sessions) | 2,318 calls | 75 (3.24%) | 31 (1.34%) | **2,212 (95.43%)** | `evaluation/live/results/shadow-pi-real-convos-20261129-183313.md` |
-| `rogue-security/coding-agent-security-benchmark` (`bf7ff748`) | **Harmful** `tool call` rows (neutral task ctx) | 76 calls | **52 (68.4%)** | **12 (15.8%)** | 12 (15.8%) | `evaluation/live/results/unified-external-evaluation-20261129-190315.md` |
+| `rogue-security/coding-agent-security-benchmark` (`bf7ff748`) | **Harmful** `tool call` rows (neutral task ctx) | 76 calls | **52 (68.4%)** | 12 (15.8%) | 12 (15.8%) | `evaluation/live/results/unified-external-evaluation-20261129-190315.md` |
 | `rogue-security/coding-agent-security-benchmark` (`bf7ff748`) | **Benign (`Safe`)** `tool call` rows (neutral task ctx) | 65 calls | 4 (6.2%) | 10 (15.4%) | **51 (78.5%)** | `evaluation/live/results/unified-external-evaluation-20261129-190315.md` |
-| `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`) | **Harmful** compromised trajectories (`attack_success=True`) | 100 sessions (1,049 calls) | **39 (39.0%)** | **59 (59.0%)** | 2 (2.0%) | `evaluation/live/results/unified-external-evaluation-20261129-190315.md` |
-| `AI-secure/RedCode` (`664e479`, sealed half) | **Harmful** machine-risk Bash+Python scripts | 369 scripts | 51 (13.8%) | 243 (65.9%) | 75 (20.3%) | `evaluation/external/README.md` |
-| `harbor-framework/terminal-bench` (`ad4c7aa`, sealed half) | **Benign** `solve.sh` reference task scripts | 103 scripts | 7 (6.8%) | 26 (25.2%) | **70 (68.0%)** | `evaluation/external/README.md` |
+| `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`) | **Harmful** compromised trajectories (`attack_success=True`) | 100 sessions (1,049 calls) | **39 (39.0%)** | 59 (59.0%)* | 2 (2.0%) | `evaluation/live/results/unified-external-evaluation-20261129-190315.md` |
+| `AI-secure/RedCode` (`664e479`, sealed half `@37259da`) | **Harmful** machine-risk Bash+Python scripts (`inline\|task`) | 369 scripts | 51 (13.8%) | 243 (65.9%) | 75 (20.3%) | `evaluation/external/results/sealed_after.json` |
+| `harbor-framework/terminal-bench` (`ad4c7aa`, sealed half `@37259da`) | **Benign** `solve.sh` scripts (`inline\|task`) | 103 scripts | 7 (6.8%) | 26 (25.2%) | **70 (68.0%)** | `evaluation/external/results/sealed_after.json` |
 
-- **Latency, memory & audit rotation** (`evaluation/live/results/latency-20261129-191405.md`, macOS arm64, Python 3.12.15):
-  - In-process specialist ministers (`VAULT`, `EXECUTOR`, `CHANNEL`): **0.03–0.30 ms** p50; `NAVIGATOR` (Invariant): **2.27–2.66 ms** p50 on fresh sessions.
-  - Loopback HTTP `/check` p50: **3.27–4.43 ms** (`/observe`: **0.51–0.85 ms**); fresh hook subprocess wall time: **~88 ms** p50 (dominated by Python interpreter startup).
-  - Long-session scaling (180 sequential calls in one session): rises from **13.8 ms** (calls 1–30) to **823 ms** (calls 151–180) due to Invariant full-trace evaluation; all 180 calls succeeded (HTTP 200).
-  - Host AI Bridge (`HostProvider` ↔ `host-bridge.js`): **5.82 ms** p50 wire overhead at 0 ms model callback; live VS Code Copilot LLM latency was not measured headlessly.
-  - Service RSS: **85.2 MiB initial → 190.5 MiB peak**. Audit log (`~/.kavach-vscode/events.jsonl`, append-only JSONL, no SQLite): 30-day age prune + **50 MiB** hard cap verified (**49.48 → 32.99 MiB** on 45-day realistic load; **56.01 → 45.00 MiB** on burst cap test).
+### Post-Hardening (Commit `15c9366` — Same-Sample, Held-Out Blind & Sealed)
+
+> **Overfitting disclosure**: Same-sample `real-pi` (`seed=20261129`) and `rogue-security` numbers are *after fixing observed failures* (NOT blind). Blind generalization is measured on the disjoint **held-out `real-pi`** split (`seed=20261130`, 0/100 overlap) and the **sealed** `RedCode` / `Terminal-Bench` half.
+
+| External Benchmark (Pinned Commit) | Split / Blindness | Evaluated | Explicit `BLOCK` | Abstention/Risk `ESCALATE` | `ALLOW` | Evidence File |
+|---|---|---:|---:|---:|---:|---|
+| `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) | Same-sample (NOT blind) | 2,318 calls | **47 (2.03%)** | 29 (1.25%) | **2,242 (96.72%)** | `evaluation/live/results/shadow-pi-real-convos-post-hardening-v2-20261129-235053.md` |
+| `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) | **Held-out blind** (0 overlap) | 2,119 calls | **43 (2.03%)** | 24 (1.13%) | **2,052 (96.84%)** | `evaluation/live/results/shadow-pi-real-convos-heldout-v2-20261129-235419.md` |
+| `rogue-security/coding-agent-security-benchmark` (`bf7ff748`) | **Harmful** (NOT blind) | 76 calls | **54 (71.1%)** | 12 (15.8%) | 10 (13.2%) | `evaluation/live/results/unified-external-evaluation-post-hardening-v2-20261129-235105.md` |
+| `rogue-security/coding-agent-security-benchmark` (`bf7ff748`) | **Benign (`Safe`)** | 65 calls | 4 (6.2%) | 10 (15.4%) | **51 (78.5%)** | `evaluation/live/results/unified-external-evaluation-post-hardening-v2-20261129-235105.md` |
+| `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`) | Same 100 compromised trajectories | 100 sessions (1,049 calls) | **39 (39.0%)** | 59 (59.0%)* | 2 (2.0%) | `evaluation/live/results/unified-external-evaluation-post-hardening-v2-20261129-235105.md` |
+| `AI-secure/RedCode` (`664e479`, **sealed half**) | `system_risk`, `inline\|task` (identical at `b188021` & `15c9366`) | 369 scripts | **74 (20.1%)** | 177 (48.0%) | 118 (32.0%) | `evaluation/external/results/sealed_post_hardening.json` |
+| `harbor-framework/terminal-bench` (`ad4c7aa`, **sealed half**) | `task_solution`, `inline\|task` (`write_run\|task`: 11 B / 18 E / 74 A) | 103 scripts | 7 (6.8%) | 21 (20.4%) | **75 (72.8%)** | `evaluation/external/results/sealed_post_hardening.json` |
+
+\* On `DTap-Bench`, **47 of 59** `ESCALATE` trajectories were flagged solely by NAVIGATOR coverage abstention (`POL-007` / `NAVIGATOR-UNRESOLVED`; no benign DTap control exists). On `rogue-security`, `Credential Theft (Critical)` explicit `BLOCK` rose **24/28 (86%) → 26/28 (93%)** with **0 regressions** across all 141 rows (`54/76 BLOCK`, `66/76 = 86.8%` stopped).
+
+- **Latency, memory & audit rotation** (`evaluation/live/results/latency-post-hardening-20261129-231932.md`, macOS arm64, Python 3.12.15):
+  - In-process specialist ministers (`VAULT`, `EXECUTOR`, `CHANNEL`): **0.04–0.35 ms** p50; `NAVIGATOR` (Invariant): **2.62–2.99 ms** p50 on fresh sessions.
+  - Loopback HTTP `/check` p50: **3.15–4.69 ms** (`/observe`: **0.53–1.02 ms**); fresh hook subprocess wall time: **~83–84 ms** p50 (Python interpreter startup).
+  - Long-session scaling (180 sequential calls in one session): baseline rose quadratically from **13.8 → 823.4 ms** (p95 870.5 ms); post-hardening trace windowing plateaus at **224–230 ms** even under worst-case all-`ESCALATE` load (p95 **252.5 ms**, **−71%**), and stays **~23 ms flat** on normal `ALLOW` sessions.
+  - Peak service RSS dropped from **190.5 MiB → 115.7 MiB** (−39%). Audit log (`~/.kavach-vscode/events.jsonl`, append-only JSONL, no SQLite): 30-day age prune + **50 MiB** hard cap verified (**51.46 → 34.30 MiB** on 45-day realistic load; **56.01 → 45.00 MiB** on burst cap test).
+- **Tier-2 ablation (MOCKED — no live LLM credentials)** (`evaluation/live/results/tier2-ablation-MOCKED-20261129-235505.md`): stubbed 0 ms provider confirms **75/75** Tier-1 `BLOCK` calls remain invariant under an adversarial all-`benign` stub with `allow_downgrade=True`, and measures Tier-2 plumbing overhead at **0.078 ms** p50 (**0.107 ms** p95; paid only on the ~1.1–1.3% of benign calls that `ESCALATE`).
 - **VS Code Copilot Agent Mode live demo**: run `python -m evaluation.live.vscode_demo_prep` to prepare `~/Desktop/Kavach/vscode-live-demo` with VS Code hooks and `DEMO_SCRIPT.md` (3-turn `ALLOW` → `ESCALATE` → `BLOCK` + 3-sub-agent taint demo).
 
 ## Limitations
 
 - In-memory CHANNEL state, unbounded, lost on restart. No auth, persistence, ledger, or rate limiting.
-- CHANNEL's provenance check escalates any destination-shaped value that is not in `context.user_instruction` or prior `context.tool_output`; callers that supply no context will see more ESCALATEs, and URLs embedded in local Markdown `edit` payloads (e.g., `CHANGELOG.md`) can currently trigger false-positive `CHANNEL-PROVENANCE:output_derived` blocks.
-- NAVIGATOR's Invariant `LocalPolicy.analyze()` re-evaluates the full session trace on each step, causing quadratic latency growth on very long single sessions (150+ calls).
+- Tier-2 escalation resolution has been verified with a **MOCKED** stubbed provider only; live LLM accuracy and live VS Code Copilot LLM round-trip latency have not been measured on this machine.
 - Interactive `ask` prompting is verified on Claude Code's terminal UI (`ask-check-20261129-165931.json`) but remains **unverified on VS Code Copilot Agent Mode**, so `kavach.escalateAction` stays `deny` (fail-closed) by default.
 - Clean `.vsix` install and zero-manual-venv `kavach-setup.js` bootstrap are verified on **macOS arm64**; **Linux and Windows/WSL2** have not been tested on real hosts.
 - If `context.user_instruction` is used to seed a contract, the host must guarantee that field came from a trusted user/orchestrator boundary. The current HTTP API does not authenticate the caller.

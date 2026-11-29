@@ -499,9 +499,10 @@ def main() -> int:
     parser.add_argument("--long-session", type=int, default=300)
     parser.add_argument("--bridge-delay", type=int, nargs="*", default=[0, 800])
     parser.add_argument("--out", default=str(Path(__file__).parent / "results"))
+    parser.add_argument("--tag", default="", help="label inserted before the timestamp in output file names (e.g. post-hardening)")
     args = parser.parse_args()
 
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = (f"{args.tag}-" if args.tag else "") + datetime.now().strftime("%Y%m%d-%H%M%S")
     result: dict = {"timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
                     "machine": {"platform": platform.platform(), "processor": platform.processor(),
                                 "python": sys.version.split()[0], "cpu_count": os.cpu_count()},

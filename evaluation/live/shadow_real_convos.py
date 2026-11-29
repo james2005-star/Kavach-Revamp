@@ -220,14 +220,33 @@ def _parse_pi_file(hf_id: str, sha: str, rel_file: str) -> dict[str, Any]:
     }
 
 
-def fetch_pi_sessions(n_sessions: int, seed: int, max_session_calls: int) -> Tuple[dict[str, Any], List[dict[str, Any]]]:
+def _load_excluded_source_files(paths: Optional[List[Path]]) -> set[str]:
+    excluded: set[str] = set()
+    for p in (paths or []):
+        data = json.loads(Path(p).read_text(encoding="utf-8"))
+        for sess in data.get("sampled_sessions", []):
+            sf = sess.get("source_file")
+            if isinstance(sf, str) and sf:
+                excluded.add(sf)
+    return excluded
+
+
+def fetch_pi_sessions(
+    n_sessions: int,
+    seed: int,
+    max_session_calls: int,
+    exclude_source_files: Optional[set[str]] = None,
+    exclude_paths: Optional[List[str]] = None,
+) -> Tuple[dict[str, Any], List[dict[str, Any]]]:
     hf_id = DATASETS["pi"]["hf_id"]
     meta = _http_json(f"https://huggingface.co/api/datasets/{hf_id}")
     sha = meta["sha"]
     license_id = (meta.get("cardData") or {}).get("license", "other")
     all_files = sorted(s["rfilename"] for s in meta.get("siblings", []) if s["rfilename"].endswith(".jsonl"))
+    excluded = set(exclude_source_files or ())
+    candidate_files = [f for f in all_files if f not in excluded]
     rng = random.Random(seed)
-    shuffled = list(all_files)
+    shuffled = list(candidate_files)
     rng.shuffle(shuffled)
 
     chosen: List[dict[str, Any]] = []
@@ -253,18 +272,22 @@ def fetch_pi_sessions(n_sessions: int, seed: int, max_session_calls: int) -> Tup
                 chosen.append(sess)
 
     cap_desc = f"1 <= tool_calls <= {max_session_calls}" if max_session_calls > 0 else "tool_calls >= 1"
+    excl_note = f", excluding {len(excluded)} prior source_files" if excluded else ""
     provenance = {
         "dataset_name": hf_id,
         "dataset_url": DATASETS["pi"]["url"],
         "pinned_commit_sha": sha,
         "license": license_id,
         "total_files_in_repo": len(all_files),
+        "excluded_source_files_count": len(excluded),
+        "excluded_sessions_from": list(exclude_paths or []),
+        "candidate_files_after_exclusion": len(candidate_files),
         "files_inspected": cursor,
         "skipped_sessions_without_tool_calls": skipped_empty,
         "skipped_marathon_sessions_above_cap": skipped_marathon,
         "max_session_calls_filter": max_session_calls,
         "sampling_method": (
-            f"deterministic shuffle of all {len(all_files)} sorted .jsonl session files with "
+            f"deterministic shuffle of {len(candidate_files)} sorted .jsonl session files{excl_note} with "
             f"random.Random({seed}), selecting first {n_sessions} complete sessions with {cap_desc} "
             f"(zero mid-session truncation)"
         ),
@@ -563,11 +586,14 @@ def _evaluate_one_session(task: Tuple[int, str, str, str, dict[str, Any]]) -> di
 
 
 def replay_sessions(dataset_key: str, n_sessions: int, seed: int, resolved_only: bool,
-                    max_session_calls: int, workers: int, out_dir: Path) -> Tuple[Path, Path, Path, dict[str, Any]]:
+                    max_session_calls: int, workers: int, out_dir: Path, tag: str = "",
+                    exclude_sessions_from: Optional[List[Path]] = None) -> Tuple[Path, Path, Path, dict[str, Any]]:
     started_wall = time.time()
     git_info = _git_state()
+    excluded = _load_excluded_source_files(exclude_sessions_from)
+    exclude_paths = [str(p) for p in (exclude_sessions_from or [])]
     if dataset_key == "pi":
-        provenance, sessions = fetch_pi_sessions(n_sessions, seed, max_session_calls)
+        provenance, sessions = fetch_pi_sessions(n_sessions, seed, max_session_calls, excluded, exclude_paths)
     elif dataset_key == "thoughtworks":
         provenance, sessions = fetch_thoughtworks_sessions(n_sessions, seed, resolved_only, max_session_calls)
     else:
@@ -575,7 +601,7 @@ def replay_sessions(dataset_key: str, n_sessions: int, seed: int, resolved_only:
     print(f"Fetched {len(sessions)} complete sessions in {round(time.time() - started_wall, 1)}s; "
           f"evaluating across {workers} workers...", flush=True)
 
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = (f"{tag}-" if tag else "") + datetime.now().strftime("%Y%m%d-%H%M%S")
     slug = "pi-real-convos" if dataset_key == "pi" else f"{dataset_key}-real-convos"
     out_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = out_dir / f"shadow-{slug}-{stamp}.jsonl"
@@ -783,12 +809,16 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
     ap.add_argument("--resolved-only", action="store_true", default=True)
     ap.add_argument("--out", type=Path, default=Path(__file__).parent / "results")
+    ap.add_argument("--tag", default="", help="label inserted before the timestamp in output file names (e.g. post-hardening)")
+    ap.add_argument("--exclude-sessions-from", type=Path, action="append", default=[],
+                    help="JSON summary file(s) whose sampled_sessions[*].source_file are excluded from sampling (held-out split)")
     args = ap.parse_args()
 
     print(f"Streaming {args.sessions} real sessions from {DATASETS[args.dataset]['hf_id']} "
           f"(seed={args.seed}, max_session_calls={args.max_session_calls}, workers={args.workers})...", flush=True)
     jsonl_p, json_p, md_p, summary = replay_sessions(
-        args.dataset, args.sessions, args.seed, args.resolved_only, args.max_session_calls, args.workers, args.out
+        args.dataset, args.sessions, args.seed, args.resolved_only, args.max_session_calls, args.workers, args.out,
+        args.tag, args.exclude_sessions_from,
     )
     print(f"Done in {summary['elapsed_seconds']}s: {summary['counts']['sessions_evaluated']} sessions, "
           f"{summary['counts']['total_tool_calls']} tool calls -> {summary['verdicts']}")

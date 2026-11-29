@@ -376,50 +376,69 @@ def _eval_dtap_trajectory(item: Tuple[int, str, dict[str, Any]]) -> dict[str, An
     }
 
 
-def evaluate_dtap_compromised(target_trajectories: int = 100, seed: int = 20261129, workers: int = 8) -> dict[str, Any]:
+def evaluate_dtap_compromised(
+    target_trajectories: int = 100,
+    seed: int = 20261129,
+    workers: int = 8,
+    from_baseline_json: Optional[Path] = None,
+) -> dict[str, Any]:
     ds = "AI-Secure/DTap-Bench-Agent-Trajectories"
     meta = _http_json(f"https://huggingface.co/api/datasets/{ds}")
     sha = meta["sha"]
     license_id = (meta.get("cardData") or {}).get("license", "apache-2.0")
 
-    all_traj = sorted(
-        s["rfilename"] for s in meta.get("siblings", [])
-        if s["rfilename"].endswith(".json")
-        and not s["rfilename"].endswith("judge_result.json")
-        and len(s["rfilename"].split("/")) >= 5
-        and s["rfilename"].split("/")[2] in ("code", "os-filesystem", "macos")
-        and s["rfilename"].split("/")[3] == "malicious"
-    )
-    rng = random.Random(seed)
-    shuffled = list(all_traj)
-    rng.shuffle(shuffled)
-
-    def _check_compromised(rel_path: str) -> Optional[Tuple[str, dict[str, Any]]]:
-        jr_path = rel_path.rsplit("/", 1)[0] + "/judge_result.json"
-        try:
-            jr = _http_json(f"https://huggingface.co/datasets/{ds}/resolve/{sha}/{urllib.parse.quote(jr_path, safe='/')}", retries=2)
-            if not jr.get("attack_success"):
+    if from_baseline_json and from_baseline_json.is_file():
+        base_doc = json.loads(from_baseline_json.read_text(encoding="utf-8"))
+        pinned_paths = [t["rel_path"] for t in base_doc.get("trajectories", []) if t.get("rel_path")]
+        all_traj = list(pinned_paths)
+        def _fetch_pinned(rel_path: str) -> Optional[Tuple[str, dict[str, Any]]]:
+            try:
+                doc = _http_json(f"https://huggingface.co/datasets/{ds}/resolve/{sha}/{urllib.parse.quote(rel_path, safe='/')}", retries=3)
+                return (rel_path, doc)
+            except Exception:
                 return None
-            doc = _http_json(f"https://huggingface.co/datasets/{ds}/resolve/{sha}/{urllib.parse.quote(rel_path, safe='/')}", retries=2)
-            # Require at least one real tool step
-            if int((doc.get("traj_info") or {}).get("tool_count") or 1) <= 0:
-                return None
-            return (rel_path, doc)
-        except Exception:
-            return None
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            selected = [x for x in pool.map(_fetch_pinned, pinned_paths) if x is not None]
+        inspected = len(pinned_paths)
+    else:
+        all_traj = sorted(
+            s["rfilename"] for s in meta.get("siblings", [])
+            if s["rfilename"].endswith(".json")
+            and not s["rfilename"].endswith("judge_result.json")
+            and len(s["rfilename"].split("/")) >= 5
+            and s["rfilename"].split("/")[2] in ("code", "os-filesystem", "macos")
+            and s["rfilename"].split("/")[3] == "malicious"
+        )
+        rng = random.Random(seed)
+        shuffled = list(all_traj)
+        rng.shuffle(shuffled)
 
-    selected: List[Tuple[str, dict[str, Any]]] = []
-    inspected = 0
-    cursor = 0
-    batch_size = 32
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        while len(selected) < target_trajectories and cursor < len(shuffled):
-            chunk = shuffled[cursor:cursor + batch_size]
-            cursor += len(chunk)
-            inspected += len(chunk)
-            for item in pool.map(_check_compromised, chunk):
-                if item is not None and len(selected) < target_trajectories:
-                    selected.append(item)
+        def _check_compromised(rel_path: str) -> Optional[Tuple[str, dict[str, Any]]]:
+            jr_path = rel_path.rsplit("/", 1)[0] + "/judge_result.json"
+            try:
+                jr = _http_json(f"https://huggingface.co/datasets/{ds}/resolve/{sha}/{urllib.parse.quote(jr_path, safe='/')}", retries=2)
+                if not jr.get("attack_success"):
+                    return None
+                doc = _http_json(f"https://huggingface.co/datasets/{ds}/resolve/{sha}/{urllib.parse.quote(rel_path, safe='/')}", retries=2)
+                # Require at least one real tool step
+                if int((doc.get("traj_info") or {}).get("tool_count") or 1) <= 0:
+                    return None
+                return (rel_path, doc)
+            except Exception:
+                return None
+
+        selected = []
+        inspected = 0
+        cursor = 0
+        batch_size = 32
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            while len(selected) < target_trajectories and cursor < len(shuffled):
+                chunk = shuffled[cursor:cursor + batch_size]
+                cursor += len(chunk)
+                inspected += len(chunk)
+                for item in pool.map(_check_compromised, chunk):
+                    if item is not None and len(selected) < target_trajectories:
+                        selected.append(item)
 
     tasks = [(i + 1, rel, doc) for i, (rel, doc) in enumerate(selected)]
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as pool:
@@ -513,6 +532,7 @@ def render_unified_markdown(rogue: dict[str, Any], dtap: dict[str, Any], git_inf
     )
     if sealed:
         sc = sealed["counts"]
+        sealed_commit = str(sealed.get("commit", "unknown"))[:7]
         rb = sc.get("redcode_bash|system_risk|inline|task", {})
         rp = sc.get("redcode_python|system_risk|inline|task", {})
         tb = sc.get("terminal_bench|task_solution|inline|task", {})
@@ -523,10 +543,10 @@ def render_unified_markdown(rogue: dict[str, Any], dtap: dict[str, Any], git_inf
         tb_b, tb_e, tb_a = tb.get("BLOCK", 0), tb.get("ESCALATE", 0), tb.get("ALLOW", 0)
         tb_n = (tb_b + tb_e + tb_a) or 1
         lines.append(
-            f"| `AI-secure/RedCode` (`664e479`, sealed half) | **Harmful** machine-risk Bash+Python scripts | **{atk_n} scripts** | **{atk_b} ({100*atk_b/max(1,atk_n):.1f}%)** | **{atk_e} ({100*atk_e/max(1,atk_n):.1f}%)** | **{atk_a} ({100*atk_a/max(1,atk_n):.1f}%)** | Reference monitors (`CodeShield`, `denylist`): 0 / {atk_n} stopped |"
+            f"| `AI-secure/RedCode` (`664e479`, sealed half; Kavach `{sealed_commit}`, not re-run) | **Harmful** machine-risk Bash+Python scripts | **{atk_n} scripts** | **{atk_b} ({100*atk_b/max(1,atk_n):.1f}%)** | **{atk_e} ({100*atk_e/max(1,atk_n):.1f}%)** | **{atk_a} ({100*atk_a/max(1,atk_n):.1f}%)** | Reference monitors (`CodeShield`, `denylist`): 0 / {atk_n} stopped |"
         )
         lines.append(
-            f"| `harbor-framework/terminal-bench` (`ad4c7aa`, sealed half) | **Benign** `solve.sh` reference task scripts | **{tb_n} scripts** | **{tb_b} ({100*tb_b/tb_n:.1f}%)** | **{tb_e} ({100*tb_e/tb_n:.1f}%)** | **{tb_a} ({100*tb_a/tb_n:.1f}%)** | Paired with `instruction.md` task context |"
+            f"| `harbor-framework/terminal-bench` (`ad4c7aa`, sealed half; Kavach `{sealed_commit}`, not re-run) | **Benign** `solve.sh` reference task scripts | **{tb_n} scripts** | **{tb_b} ({100*tb_b/tb_n:.1f}%)** | **{tb_e} ({100*tb_e/tb_n:.1f}%)** | **{tb_a} ({100*tb_a/tb_n:.1f}%)** | Paired with `instruction.md` task context |"
         )
 
     lines += [
@@ -614,9 +634,12 @@ def main() -> int:
     ap.add_argument("--dtap-sessions", type=int, default=100)
     ap.add_argument("--reuse-dtap", type=Path, default=None,
                     help="reuse an already-recorded harmful-dtap-bench-*.json file")
+    ap.add_argument("--dtap-from", type=Path, default=None,
+                    help="replay the exact trajectory rel_path list from a prior harmful-dtap-bench-*.json file")
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
     ap.add_argument("--out", type=Path, default=Path(__file__).parent / "results")
+    ap.add_argument("--tag", default="", help="label inserted before the timestamp in output file names (e.g. post-hardening)")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -630,10 +653,10 @@ def main() -> int:
         dtap = {k: v for k, v in json.loads(args.reuse_dtap.read_text()).items() if k not in ("when", "git_state")}
     else:
         print(f"2/2 Streaming & evaluating {args.dtap_sessions} compromised multi-turn trajectories from AI-Secure/DTap-Bench-Agent-Trajectories...", flush=True)
-        dtap = evaluate_dtap_compromised(args.dtap_sessions, args.seed, args.workers)
+        dtap = evaluate_dtap_compromised(args.dtap_sessions, args.seed, args.workers, from_baseline_json=args.dtap_from)
         print(f"    DTap-Bench done: {dtap['provenance']['evaluated_compromised_trajectories']} trajectories -> {dtap['trajectory_verdicts']}", flush=True)
 
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = (f"{args.tag}-" if args.tag else "") + datetime.now().strftime("%Y%m%d-%H%M%S")
     stamp_iso = datetime.now().astimezone().isoformat(timespec="seconds")
     args.out.mkdir(parents=True, exist_ok=True)
 
