@@ -92,3 +92,15 @@
   before). But it let more attacks through: 7 of 100 compromised agents got fully through, against 4 in run 1
   and 2 with no AI. It cleared 5 of 94 unsure developer actions. It never touched a BLOCK. Conclusion
   unchanged and stronger: keep the AI off by default and advice-only.
+
+## ~04:00, check-in
+- **Antigravity:** nothing new since its CARE commit (`a6833a6`) and report draft (`fb81af8`).
+- **Integrity:** the ESA tag still points to `20644c7`. Baseline result files (`*20261129-18*`, `*20261129-19*`,
+  `sealed_*`) are unchanged.
+- **Code changes since the tag:** the optional CARE adapter (off by default), plus my normalisation layer and
+  class fixes. Those were requested, tested, and checked to give 0 verdict changes on real sessions.
+- **My queue:** all background runs are done, verified, committed and pushed (regenerated held-out, OOD v1,
+  Tier-2 runs 1 and 2).
+- **Waiting on you:** whether to hand the heavy work to Antigravity (measurement runs, report fact-check),
+  whether to run the AI test with a strong paid model, and then the slides and poster update. I'm holding
+  off on heavy work to save credits.
