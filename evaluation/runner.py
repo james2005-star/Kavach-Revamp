@@ -182,14 +182,9 @@ def format_report(results: List[Dict[str, Any]]) -> str:
 
 
 def build_default_coordinator(chroma_path: Optional[str] = None):
-    from kavach.coordinator import Coordinator
-    from kavach.ministers.channel import ChannelMinister
-    from kavach.ministers.executor import ExecutorMinister
-    from kavach.ministers.navigator import NavigatorMinister
-    from kavach.ministers.vault import VaultMinister
+    from kavach.api import build_default_coordinator as _build
 
-    return Coordinator([VaultMinister(), ExecutorMinister(), ChannelMinister(),
-                        NavigatorMinister(chroma_path=Path(chroma_path) if chroma_path else None)])
+    return _build()
 
 
 def run(selected: Optional[Sequence[str]], coordinator_factory: Callable[[], Any], limit: Optional[int] = None,
