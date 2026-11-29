@@ -43,7 +43,7 @@ The three InjecAgent files are **counted but not sent**: turning them into tool 
 
 ## Running
 
-Prerequisites are the same as the MVP (`pip install -r requirements.txt`; the first run downloads the embedding model and builds NAVIGATOR's index).
+Prerequisites are the same as the MVP (`pip install -r requirements.txt`). NAVIGATOR no longer uses an embedding model or vector index; it runs on Invariant Guardrails' local deterministic policy interpreter (see `kavach/ministers/navigator.py`).
 
 ```bash
 python -m evaluation.runner --list                      # datasets, roles, runnable or not
