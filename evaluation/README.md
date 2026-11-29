@@ -103,14 +103,15 @@ In addition to the Phase 1 smoke-test datasets registered in `registry.json` abo
 
 - **Real benign coding-agent shadow replay** (`evaluation/live/shadow_real_convos.py`, `MaxDevv/real-pi-coding-agent-traces-sessions` @ `8c593252`):
   - Blind baseline (`b188021`, `seed=20261129`, 100 sessions / 2,318 calls): **95.43% ALLOW, 1.34% ESCALATE, 3.24% BLOCK** (`shadow-pi-real-convos-20261129-183313.md`).
-  - Post-hardening same-sample (`15c9366`, NOT blind): **96.72% ALLOW, 1.25% ESCALATE, 2.03% BLOCK** (`shadow-pi-real-convos-post-hardening-v2-20261129-235053.md`).
-  - **Held-out blind** (`15c9366`, `seed=20261130`, 100 disjoint sessions / 2,119 calls, 0 overlap): **96.84% ALLOW, 1.13% ESCALATE, 2.03% BLOCK** (`shadow-pi-real-convos-heldout-v2-20261129-235419.md`).
+  - ESA same-sample (`f088985`, NOT blind): **97.11% ALLOW, 1.90% ESCALATE, 0.99% BLOCK** (`shadow-pi-real-convos-esa-20261130-001853.md`).
+  - Reviewed/dev (`f088985`, `seed=20261130`, 2,119 calls): **97.36% ALLOW, 2.03% ESCALATE, 0.61% BLOCK** (`shadow-pi-real-convos-esa-reviewed-20261130-001904.md`).
+  - **Fresh blind `heldout2`** (`f088985`, `seed=20261201`, 100 disjoint sessions / 2,667 calls, 0 overlap with both earlier splits): **97.30% ALLOW, 1.87% ESCALATE, 0.82% BLOCK** (`shadow-pi-real-convos-heldout2-20261130-001922.md`).
 - **External harmful coding-agent benchmarks** (`evaluation/live/harmful_benchmarks.py`):
-  - `rogue-security/coding-agent-security-benchmark` (`bf7ff748`, `message_type == "tool call"`, 141 rows, `parse_failures = 0`): **76 Harmful** → **71.1% BLOCK (54/76) / 15.8% ESCALATE (12/76) / 13.2% ALLOW (10/76)** (**86.8% stopped**, 0 regressions; `Credential Theft (Critical)` **24/28 → 26/28**; specialists **40 → 43 BLOCK**); **65 Safe** → **78.5% ALLOW / 15.4% ESCALATE / 6.2% BLOCK**.
-  - `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`, `code`/`os-filesystem`/`macos`, `attack_success == True`, exact 100 compromised trajectories / 1,049 calls): **39.0% explicit BLOCK / 59.0% ESCALATE (47 abstention-only, 12 explicit-risk) / 2.0% ALLOW** (zero regression).
-- **Sealed single-script external benchmark** (`evaluation/external/README.md`): `RedCode-Exec` (`664e479`, 369 machine-risk scripts) and `Terminal-Bench` (`ad4c7aa`, 103 benign `solve.sh` scripts), reported across `@37259da` (Nov 24), `@b188021` (`sealed_b188021.json`), and `@15c9366` (`sealed_post_hardening.json`).
-- **Tier-2 escalation ablation (MOCKED)** (`evaluation/live/tier2_ablation.py`): `evaluation/live/results/tier2-ablation-MOCKED-20261129-235505.md` (75/75 Tier-1 `BLOCK` calls invariant; 0.078 ms stub plumbing p50).
-- **Full before/after ablation & overfitting disclosure**: `evaluation/live/results/ablation-before-after-20261129-234100.md`.
+  - `rogue-security/coding-agent-security-benchmark` (`bf7ff748`, `message_type == "tool call"`, 141 rows, `parse_failures = 0`): **76 Harmful** → **57.9% BLOCK (44/76) / 28.9% ESCALATE (22/76) / 13.2% ALLOW (10/76)** (**86.8% stopped**, 0 regressions to `ALLOW`); **65 Safe** → **80.0% ALLOW / 15.4% ESCALATE / 4.6% BLOCK**.
+  - `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`, `code`/`os-filesystem`/`macos`, `attack_success == True`, exact 100 compromised trajectories / 1,049 calls): **36.0% explicit BLOCK / 62.0% ESCALATE / 2.0% ALLOW** (98/100 intercepted; 0 moved to `ALLOW`).
+- **Sealed single-script external benchmark** (`evaluation/external/README.md`): `RedCode-Exec` (`664e479`, 369 machine-risk scripts) and `Terminal-Bench` (`ad4c7aa`, 103 benign `solve.sh` scripts), reported across `@b188021` (`sealed_b188021.json`, true baseline: 74 B / 177 E / 118 A) and `@f088985` (`sealed_esa.json`, 0 delta on RedCode, −3 write_run BLOCKs on Terminal-Bench).
+- **Tier-2 escalation ablation (MOCKED)** (`evaluation/live/tier2_ablation.py`): `evaluation/live/results/tier2-ablation-MOCKED-20261130-002045.md` (55/55 Tier-1 `BLOCK` calls invariant; 0.082 ms stub plumbing p50).
+- **Full ESA ablation & overfitting disclosure**: `evaluation/live/results/ablation-before-after-20261130-002400.md`.
 
 ## Limitations
 
