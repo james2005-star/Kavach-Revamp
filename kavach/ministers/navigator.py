@@ -102,6 +102,11 @@ class NavigatorMinister:
             or (verdict == "ESCALATE" and decision.verdict == "escalate")
         ]
         matched_id = matches[0].policy_id if matches else None
+        if matched_id is None and verdict == "ESCALATE":
+            # No policy fired, but the trajectory reasoner could not confirm the
+            # action against the task contract (typically: no trusted task
+            # statement yet). An abstention, named so it can be attributed.
+            matched_id = "NAVIGATOR-UNRESOLVED"
         if verdict == "BLOCK":
             reason = "NAVIGATOR blocked by deterministic Invariant policy"
         elif verdict == "ESCALATE":

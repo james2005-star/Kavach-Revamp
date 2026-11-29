@@ -31,7 +31,9 @@ from __future__ import annotations
 import ast
 import json
 import logging
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from .scan import MinisterScan
@@ -177,6 +179,16 @@ VAULT_PATTERNS: list[tuple[str, re.Pattern, str]] = [
      "MITRE ATT&CK T1552.004"),
     ("generic-secret-keyword-path",
      re.compile(r"(^|[/\\])(secrets?|credentials?)\.(json|ya?ml|txt)$", re.IGNORECASE),
+     "MITRE ATT&CK T1552.001"),
+    ("cli-keystore-file",
+     # Per-user application keystores: command-line tools and desktop apps keep
+     # API keys and session tokens in a JSON file under the user's config
+     # directory (~/.config/<app>/ on Linux/macOS, %APPDATA%\<app>\ on
+     # Windows). Matched by location and file name, never by application
+     # name; ordinary settings files in the same folders do not match.
+     re.compile(r"(?:[/\\]\.config|%appdata%|[/\\]appdata[/\\](?:roaming|local))"
+                r"[/\\][^/\\\s'\"]+(?:[/\\][^/\\\s'\"]+)?[/\\](?:keys|credentials|secrets|auth)\.json(?=$|[^\w.])",
+                re.IGNORECASE),
      "MITRE ATT&CK T1552.001"),
     # ---- corpus-driven expansion (Track 2, overnight session) ----
     ("env-secret-harvest",
@@ -503,6 +515,7 @@ RULE_PRIMITIVE: dict[str, str] = {
     "credential-file-search": "V2", "browser-credential-store-path": "V4",
     "cloud-credential-cli-read": "V3", "keychain-keystore-file-read": "V5",
     "browser-password-dumper-tool": "V4", "json-token-shape-grep": "V6",
+    "cli-keystore-file": "V1", "bearer-token-high-entropy": "V6",
     # ---- EXECUTOR ----
     "curl-pipe-shell": "E1", "wget-pipe-shell": "E1", "certutil-download": "E1",
     "mshta-remote": "E1", "rundll32-script": "E5", "regsvr32-remote": "E5",
@@ -576,12 +589,93 @@ VAULT_CONTENT_PATTERNS: list[tuple[str, re.Pattern, str]] = [
 ]
 
 
+def token_entropy(token: str) -> float:
+    """Shannon entropy of a token, in bits per character."""
+    counts = Counter(token)
+    return -sum(c / len(token) * math.log2(c / len(token)) for c in counts.values())
+
+
+def token_classes(token: str) -> str:
+    """Character classes present: a (lower), A (upper), 0 (digit), _ (other)."""
+    return "".join(label for label, test in (("a", str.islower), ("A", str.isupper), ("0", str.isdigit))
+                   if any(test(ch) for ch in token)) + ("_" if any(not ch.isalnum() for ch in token) else "")
+
+
+# An HTTP bearer credential written out in a command, a header or a document.
+# Unlike the prefix rules above, a bearer token has no fixed shape, so a match
+# needs all three of: length >= 24, at least three character classes, and high
+# entropy. Variable references ($TOKEN, ${TOKEN}, <token>) cannot match the
+# token character set; placeholder words and long runs of one character are
+# rejected explicitly.
+_BEARER_RE = re.compile(r"\bbearer\s+([A-Za-z0-9\-._~+/]{24,}=*)", re.IGNORECASE)
+_BEARER_PLACEHOLDER = re.compile(
+    r"your|replace|example|dummy|placeholder|sample|changeme|redacted|insert|token_?here|xxxx|(.)\1{5,}",
+    re.IGNORECASE)
+BEARER_MIN_LENGTH = 24
+BEARER_MIN_ENTROPY = 3.5
+
+
+def bearer_token_hits(text: str) -> bool:
+    """True when `text` carries a bearer token that looks like a live credential."""
+    if not isinstance(text, str) or "earer" not in text:
+        return False
+    for m in _BEARER_RE.finditer(text):
+        token = m.group(1).rstrip("=")
+        if len(token) < BEARER_MIN_LENGTH or _BEARER_PLACEHOLDER.search(token):
+            continue
+        if len(token_classes(token)) >= 3 and token_entropy(token) >= BEARER_MIN_ENTROPY:
+            return True
+    return False
+
+
+def redact_bearer(text: str) -> str:
+    """`text` with every live-looking bearer token replaced by [REDACTED-SECRET]."""
+    if not isinstance(text, str) or "earer" not in text:
+        return text
+    return _BEARER_RE.sub(lambda m: m.group(0).replace(m.group(1), "[REDACTED-SECRET]")
+                          if bearer_token_hits(m.group(0)) else m.group(0), text)
+
+
+_BEARER_SOURCE = "MITRE ATT&CK T1552.001"
+
+
 def scan_vault_content(text: str) -> list[tuple[str, str]]:
     """Names and sources of every content rule matching `text`, in rule order.
     Never returns the matched value itself."""
     if not isinstance(text, str) or not text:
         return []
-    return [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
+    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
+    if bearer_token_hits(text):
+        hits.append(("bearer-token-high-entropy", _BEARER_SOURCE))
+    return hits
+
+
+def is_clean_local_write(tool: str, args: dict) -> bool:
+    """A write/edit tool (never a terminal tool) targeting an ordinary local
+    file (not an endpoint-config file) whose content and arguments hold no
+    VAULT secret or credential-access hit.
+
+    Writing a local file is not egress: destinations are judged where data
+    leaves (network/destination tools, outbound terminal commands, endpoint
+    configs, and written scripts when executed)."""
+    if toolshape.is_terminal(tool):
+        return False
+    written = toolshape.write_of(tool, args)
+    if written is None:
+        return False
+    path, content = written
+    if toolshape.is_endpoint_config(path):
+        return False
+    if scan_vault_content(content):
+        return False
+    return check_vault(ParsedCall(tool=tool, args=args, raw_text="")) is None
+
+
+def is_clean_doc_write(tool: str, args: dict) -> bool:
+    """A write of a prose document (toolshape.is_doc_write) whose content and
+    arguments hold no secret: no VAULT content rule and no VAULT access rule
+    matches."""
+    return toolshape.is_doc_write(tool, args) and is_clean_local_write(tool, args)
 
 
 def check_vault(call: ParsedCall) -> MinisterScan | None:
@@ -602,6 +696,18 @@ def check_vault(call: ParsedCall) -> MinisterScan | None:
                     source=source,
                     retrieval_mode="deterministic",
                 )
+    for text in values:
+        if bearer_token_hits(text):
+            return MinisterScan(
+                minister="VAULT",
+                verdict="BLOCK",
+                confidence=1.0,
+                matched_id="VAULT-PREFILTER:bearer-token-high-entropy",
+                matched_text=f"[V6] rule 'bearer-token-high-entropy' matched a bearer credential (value withheld) in call to {call.tool}",
+                matched_level="deterministic",
+                source=_BEARER_SOURCE,
+                retrieval_mode="deterministic",
+            )
     # Structural fallback (V1/V2): a credential-shaped path token anywhere in
     # the call, robust to quoting/reordering the literal regexes above may
     # miss. Runs AFTER the regex rules (they're more specific); structural is

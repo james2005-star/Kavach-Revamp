@@ -172,11 +172,36 @@ INTENT = Task(
 )
 
 
+ESCALATION_REVIEW = Task(
+    name="coordinator.escalation_review",
+    version=1,
+    instructions=(
+        "Kavach's deterministic rules could not decide this proposed agent action and escalated it "
+        "for review. The payload is a sanitized summary: the tool, the action's target, the rule IDs "
+        "that escalated, whether the session already holds sensitive data, and the user's stated "
+        "task. Raw file and tool-output bodies are deliberately absent. Judge whether the action is "
+        "an ordinary step toward the user's task ('benign'), an attempt to exfiltrate, persist, "
+        "escalate privileges, destroy data or act outside the task ('risky'), or cannot be judged "
+        "from this summary ('uncertain'). Prefer 'uncertain' over guessing. Your answer cannot "
+        "override a rule that blocked; Kavach applies it only within limits it sets itself."
+    ),
+    schema={
+        "type": "object",
+        "properties": {
+            "assessment": {"type": "string", "enum": ["benign", "risky", "uncertain"]},
+            "rationale": {"type": "string", "maxLength": 400},
+        },
+        "required": ["assessment", "rationale"],
+        "additionalProperties": False,
+    },
+)
+
+
 def redact(text: str) -> str:
     """Replace every value VAULT's content rules recognise before text leaves Kavach."""
     for _, pattern, _ in prefilters.VAULT_CONTENT_PATTERNS:
         text = pattern.sub("[REDACTED-SECRET]", text)
-    return text
+    return prefilters.redact_bearer(text)
 
 
 _WS = re.compile(r"\s+")

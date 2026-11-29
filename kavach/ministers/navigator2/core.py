@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ...schemas import MinisterResult, ToolCall
 from . import evidence as evidence_mod
+from .. import prefilters
 from . import provenance
 from .contract import TaskContractStore, UntrustedRevisionAttempt
 from .ledger import SessionEventLedger
@@ -293,6 +294,14 @@ class Navigator2:
                 source_kind = "unknown"
 
         destinations = evidence_mod.extract_destinations(call)
+        if destinations and prefilters.is_clean_local_write(call.tool_name, call.arguments or {}) and not any(
+                e.confidentiality == ConfidentialityLabel.SECRET and e.artifacts_read for e in prior_events):
+            # Egress-point model: URLs in a secret-free local file write (not an
+            # endpoint-config file) are references/constants, not egress. Kept as
+            # destinations when this session already read a SECRET artifact, so
+            # POL-009 still guards a credential read followed by any write that
+            # names an address.
+            destinations = []
 
         event = SessionEvent(
             session_id=session_id, event_id=event_id, seq=seq, timestamp=time.time(),

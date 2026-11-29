@@ -104,7 +104,7 @@ from dataclasses import dataclass, field
 
 from .scan import MinisterScan
 from .prefilters import ParsedCall, parse_call, _flatten_arg_values
-from . import fs_rules
+from . import fs_rules, prefilters
 from .. import toolshape
 
 
@@ -842,7 +842,12 @@ def check_provenance(
         # argument values, so a genuinely novel tool (e.g. send_transaction)
         # isn't silently invisible to provenance. See
         # _general_destination_values()'s docstring for the full finding.
-        values = _general_destination_values(call)
+        # Egress-point model: writing a secret-free local file (not an
+        # endpoint-config file) is not egress; URLs in source/config/docs are
+        # references or constants until a network/terminal tool runs them.
+        # The taint check above still sees every value, so a session holding
+        # sensitive data is still blocked.
+        values = [] if prefilters.is_clean_local_write(call.tool, call.args) else _general_destination_values(call)
         if toolshape.is_terminal(call.tool):
             # In a shell command a bare number is a size or a port, not a phone
             # number or an account, so only URLs, hosts and addresses count.

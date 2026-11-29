@@ -10,13 +10,12 @@ the value, and a positive answer can only raise the verdict to ESCALATE.
 
 from __future__ import annotations
 
-import math
 import re
-from collections import Counter
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 from . import prefilters, scan_to_result
+from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -29,14 +28,8 @@ _SECRET_NAME = re.compile(r"secret|token|passw(or)?d|pwd|api[_-]?key|access[_-]?
 _HEX_OR_UUID = re.compile(r"^(?:[0-9a-fA-F]+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$")
 
 
-def _entropy(token: str) -> float:
-    counts = Counter(token)
-    return -sum(c / len(token) * math.log2(c / len(token)) for c in counts.values())
-
-
-def _classes(token: str) -> str:
-    return "".join(label for label, test in (("a", str.islower), ("A", str.isupper), ("0", str.isdigit))
-                   if any(test(ch) for ch in token)) + ("_" if any(not ch.isalnum() for ch in token) else "")
+_entropy = prefilters.token_entropy   # shared with the bearer-token rule
+_classes = prefilters.token_classes
 
 
 @dataclass(frozen=True)
@@ -95,6 +88,17 @@ class VaultMinister:
     def check(self, call: ToolCall) -> MinisterResult:
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text())
         result = scan_to_result(prefilters.check_vault(parsed), self.name, redact_match=True)
+        if result.verdict == "ALLOW" and toolshape.is_doc_write(call.tool_name, call.arguments):
+            # A secret value written into a prose document (README, CHANGELOG,
+            # docs/*.md) is about to be committed, published or shared.
+            hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
+            if hits:
+                return MinisterResult(
+                    minister=self.name, verdict="ESCALATE", confidence=1.0,
+                    reason="VAULT found a secret value in a document being written (match text withheld)",
+                    matched_id=f"VAULT-CONTENT:{hits[0][0]}",
+                    diagnostics={"level": "deterministic", "rules": [n for n, _ in hits], "source": hits[0][1]},
+                )
         if result.verdict == "ALLOW" and self.ai.enabled:
             return self._ai_candidates("\n".join(_strings(call.arguments)), "tool call") or result
         return result

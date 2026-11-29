@@ -55,7 +55,8 @@ class _DomainStats:
 
 
 class Coordinator:
-    def __init__(self, ministers: Sequence[Any], registry: Optional[AgentRegistry] = None):
+    def __init__(self, ministers: Sequence[Any], registry: Optional[AgentRegistry] = None,
+                 tier2: Optional[Any] = None):
         names = sorted(m.name for m in ministers)
         if names != sorted(MINISTER_NAMES):
             raise ValueError(f"Coordinator needs exactly {MINISTER_NAMES}, got {names}")
@@ -65,6 +66,9 @@ class Coordinator:
         self._stats: Dict[str, _DomainStats] = {}
         self._written = written_files.WrittenFiles()
         self._stats_lock = threading.Lock()
+        # Optional Tier-2 escalation resolver (kavach/tier2.py); consulted only
+        # after the deterministic Speaker verdict is ESCALATE.
+        self.tier2 = tier2
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -80,6 +84,10 @@ class Coordinator:
         with self.registry.domain_lock(domain):
             results = self._run_all(self._with_written_scripts(domain, scoped))
             sv = speaker.decide(results.values())
+            tier2 = self._tier2(domain, scoped, sv, results)
+            if tier2 is not None:
+                sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
+                                            f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
             self._record_decision(domain, call.tool_name, sv, results)
 
         return Decision(
@@ -91,7 +99,28 @@ class Coordinator:
             agent_id=call.agent_id,
             domain_id=domain,
             agent_depth=node.depth,
+            tier2=tier2.as_dict() if tier2 is not None else None,
         )
+
+    def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
+        """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
+        BLOCK or an ALLOW: it is not called for them, and any outcome that
+        would lower a verdict past what tier2.py permits is discarded."""
+        if self.tier2 is None or sv.verdict != "ESCALATE" or any(r.verdict == "BLOCK" for r in results.values()):
+            return None
+        try:
+            from . import tier2 as tier2_mod
+            summary = tier2_mod.build_summary(call.tool_name, call.arguments, call.context or {}, results,
+                                              self.summary(domain).holds_sensitive_data)
+            outcome = self.tier2.resolve(sv.verdict, summary)
+        except Exception as e:
+            log.error("Tier 2 raised %s; Tier-1 ESCALATE stands", type(e).__name__)
+            return None
+        if outcome is None or outcome.verdict not in ("BLOCK", "ESCALATE", "ALLOW"):
+            return None
+        if outcome.verdict == "ALLOW" and not outcome.downgrade_permitted:
+            return None
+        return outcome
 
     def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
         """Remember what write tools put in files, and when a terminal call runs

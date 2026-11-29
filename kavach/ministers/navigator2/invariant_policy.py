@@ -13,7 +13,7 @@ import os
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 # Invariant stops evaluating after 100 steps by default (read when each policy
 # run starts). A long agent session, with sub-agents, passes that within minutes,
@@ -27,6 +27,24 @@ from .policy import PolicyFacts
 from .schemas import ConfidentialityLabel, PolicyDecision, SessionEvent
 
 _POLICY_PATH = Path(__file__).with_name("policies.iv")
+
+# Taint-aware trace windowing. Invariant re-evaluates the whole trace on every
+# call, so replaying full history made each check cost grow with session length
+# (13.8 ms at calls 1-30 to 823 ms at calls 151-180 in the 2026-11-29 latency
+# run). Only one rule reads history at all: POL-009 asks whether ANY earlier
+# event touched a sensitive artifact (`__kavach_sensitive_artifact`). Every
+# other historical message carries only False flags and cannot change a
+# verdict. So the trace keeps (a) the last TRACE_WINDOW events, (b) sticky
+# security-relevant events of any age, and (c) one summary marker standing in
+# for the clean events it replaced. Sticky events are: sensitive-artifact
+# events (the POL-009 premise; keeping one is sufficient, the earliest are
+# kept), the session's first event (the task's opening action), approval
+# and system events, any event NAVIGATOR blocked or escalated, and any event a specialist
+# (VAULT, CHANNEL, EXECUTOR) did not allow. The Python-side history used for
+# approval matching is never compacted.
+TRACE_WINDOW = 25
+STICKY_CAP = 64
+_TRUSTED_SOURCES = frozenset({"approval", "system"})
 
 _RULES = {
     "POL-001": ("block", "Sensitive information is being sent to a destination not authorized by the task contract."),
@@ -55,7 +73,12 @@ class InvariantPolicyEngine:
 
     ENGINE_VERSION = "invariant-ai/0.3.5+kavach.1"
 
-    def __init__(self, policy_path: Optional[Path] = None) -> None:
+    def __init__(self, policy_path: Optional[Path] = None, trace_window: Optional[int] = TRACE_WINDOW,
+                 sticky_cap: int = STICKY_CAP) -> None:
+        """trace_window=None replays full history (the pre-windowing behaviour)."""
+        self.trace_window = trace_window
+        self.sticky_cap = sticky_cap
+        self.last_compaction: Tuple[int, int] = (0, 0)   # (events kept, events compacted)
         path = Path(policy_path or _POLICY_PATH)
         if not path.is_file():
             raise FileNotFoundError("NAVIGATOR Invariant policy file is missing")
@@ -154,6 +177,48 @@ class InvariantPolicyEngine:
         }
 
     @staticmethod
+    def is_sticky(event: SessionEvent) -> bool:
+        if InvariantPolicyEngine._historical_flags(event)["__kavach_sensitive_artifact"]:
+            return True
+        if event.seq == 0 or event.source_kind in _TRUSTED_SOURCES:
+            return True
+        if event.disposition in ("block", "escalate"):
+            return True
+        return any(v not in (None, "ALLOW") for k, v in event.legacy_minister_results.items() if k != "NAVIGATOR")
+
+    def compact_history(self, events: List[SessionEvent]) -> Tuple[List[SessionEvent], int]:
+        """(events to replay, number of clean events compacted away), in
+        original order. No-op when windowing is off or history is short."""
+        window = self.trace_window
+        if window is None or len(events) <= window:
+            return list(events), 0
+        older, recent = events[:-window], events[-window:]
+        sensitive = [e for e in older if self._historical_flags(e)["__kavach_sensitive_artifact"]]
+        other = [e for e in older if self.is_sticky(e) and not self._historical_flags(e)["__kavach_sensitive_artifact"]]
+        keep_sensitive = sensitive[: max(1, self.sticky_cap // 2)]
+        keep_other = other[-max(0, self.sticky_cap - len(keep_sensitive)):] if self.sticky_cap > len(keep_sensitive) else []
+        kept_ids = {e.event_id for e in keep_sensitive} | {e.event_id for e in keep_other}
+        kept = [e for e in older if e.event_id in kept_ids]
+        return kept + list(recent), len(older) - len(kept)
+
+    @staticmethod
+    def _compaction_marker(count: int) -> dict:
+        # Stands in for compacted clean events; its flags are all False, so it
+        # can satisfy no rule.
+        return {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [{
+                "id": "kavach-compacted-history",
+                "type": "function",
+                "function": {"name": "__kavach_compacted_history", "arguments": {
+                    "__kavach_current": False, "__kavach_sensitive_artifact": False,
+                    "__kavach_compacted_events": count,
+                }},
+            }],
+        }
+
+    @staticmethod
     def _trace_message(event: SessionEvent, flags: dict) -> dict:
         # Only fixed booleans, the tool name, and event ID enter the policy trace.
         # Raw arguments, file paths, tool output, and destination strings are omitted.
@@ -169,10 +234,10 @@ class InvariantPolicyEngine:
 
     def evaluate_all(self, facts: PolicyFacts) -> List[PolicyDecision]:
         current = self._trace_message(facts.event, self._current_flags(facts))
-        past = [
-            self._trace_message(event, self._historical_flags(event))
-            for event in facts.session_history
-        ]
+        replay, compacted = self.compact_history(list(facts.session_history))
+        self.last_compaction = (len(replay), compacted)
+        past = [self._compaction_marker(compacted)] if compacted else []
+        past += [self._trace_message(event, self._historical_flags(event)) for event in replay]
         try:
             # LocalPolicy contains mutable evaluation caches; share safely across sessions.
             with self._lock:
