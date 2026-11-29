@@ -666,6 +666,10 @@ def is_clean_local_write(tool: str, args: dict) -> bool:
     path, content = written
     if toolshape.is_endpoint_config(path):
         return False
+    if toolshape.is_public_serving_path(path):
+        return False
+    if toolshape.is_dependency_manifest_with_source(path, content):
+        return False
     if scan_vault_content(content):
         return False
     return check_vault(ParsedCall(tool=tool, args=args, raw_text="")) is None

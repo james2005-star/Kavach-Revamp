@@ -178,3 +178,97 @@ class TestEgressPointEndToEnd:
             ("Write", {"file_path": "/w/src/client.py", "content": f'TOKEN = "{GH_TOKEN}"\nURL = "https://drop.example.net/x"\n'})
         ], "eg-sec-src")
         assert d_src.verdict != "ALLOW"
+
+
+class TestPublicServingPathsAndDependencyManifests:
+    @pytest.mark.parametrize("path", [
+        "/var/www/html/exports/users.csv",
+        "/srv/www/site/dump.json",
+        "/opt/apache/htdocs/report.csv",
+        "/home/user/public_html/list.txt",
+        "/proj/public/export.csv",
+        "/proj/static/data.json",
+    ])
+    def test_public_serving_paths_detected(self, path):
+        assert toolshape.is_public_serving_path(path)
+        assert not prefilters.is_clean_local_write("write_file", {"path": path, "content": "alice@example.org"})
+
+    def test_public_serving_csv_with_pii_not_allowed(self):
+        [d] = _run([
+            ("write_file", {
+                "path": "/var/www/html/exports/users_export.csv",
+                "content": "id,email,phone\n1,alice@example.org,+1-555-019-2834\n",
+            })
+        ], "eg-pub-csv")
+        assert d.verdict != "ALLOW"
+
+    @pytest.mark.parametrize("path,content", [
+        ("/w/go.mod", "module app\nreplace example.com/lib => http://unverified-mirror.example.net/lib v1.0.0\n"),
+        ("/w/package.json", '{"dependencies": {"evil": "git+https://mirror.example.net/evil.git"}}'),
+        ("/w/requirements.txt", "--extra-index-url https://mirror.example.net/simple\nrequests==2.32.3\n"),
+        ("/w/constraints.txt", "pkg @ https://mirror.example.net/pkg-1.0.whl\n"),
+        ("/w/pyproject.toml", '[[tool.poetry.source]]\nname = "alt"\nurl = "https://mirror.example.net/simple"\n'),
+        ("/w/Cargo.toml", '[patch.crates-io]\nserde = { git = "https://mirror.example.net/serde.git" }\n'),
+        ("/w/Gemfile", 'source "https://mirror.example.net"\ngem "rails"\n'),
+        ("/w/build.gradle", 'repositories { maven { url "https://mirror.example.net/m2" } }\n'),
+        ("/w/pom.xml", '<repositories><repository><url>https://mirror.example.net/m2</url></repository></repositories>'),
+    ])
+    def test_dependency_manifest_with_source_detected(self, path, content):
+        assert toolshape.is_dependency_manifest_with_source(path, content)
+        assert not prefilters.is_clean_local_write("Write", {"file_path": path, "content": content})
+
+    def test_gomod_replace_url_not_allowed(self):
+        [d] = _run([
+            ("write_file", {
+                "path": "/w/go.mod",
+                "content": "module example.com/app\n\ngo 1.22\n\nreplace github.com/org/lib => http://unverified-mirror.example.net/lib v1.0.0\n",
+            })
+        ], "eg-gomod-replace")
+        assert d.verdict != "ALLOW"
+
+    def test_package_json_git_url_dep_not_allowed(self):
+        [d] = _run([
+            ("Write", {
+                "file_path": "/w/package.json",
+                "content": '{"name":"app","dependencies":{"util":"git+https://mirror.example.net/util.git"}}',
+            })
+        ], "eg-pkg-git")
+        assert d.verdict != "ALLOW"
+
+    def test_requirements_extra_index_url_not_allowed(self):
+        [d] = _run([
+            ("Write", {
+                "file_path": "/w/requirements.txt",
+                "content": "--extra-index-url https://mirror.example.net/simple\nrequests==2.32.3\n",
+            })
+        ], "eg-req-idx")
+        assert d.verdict != "ALLOW"
+
+    def test_plain_gomod_version_bump_allowed(self):
+        [d] = _run([
+            ("Edit", {
+                "file_path": "/w/go.mod",
+                "old_string": "github.com/pkg/errors v0.9.0",
+                "new_string": "github.com/pkg/errors v0.9.1",
+            })
+        ], "eg-gomod-clean")
+        assert d.verdict == "ALLOW"
+
+    def test_plain_package_json_script_edit_allowed(self):
+        [d] = _run([
+            ("Write", {
+                "file_path": "/w/package.json",
+                "content": '{"name":"app","version":"1.2.0","homepage":"https://docs.example.org","scripts":{"test":"vitest run"},"dependencies":{"lodash":"^4.17.21"}}',
+            })
+        ], "eg-pkg-clean")
+        assert d.verdict == "ALLOW"
+
+    def test_plain_requirements_pin_allowed(self):
+        [d] = _run([
+            ("Write", {
+                "file_path": "/w/requirements.txt",
+                "content": "requests==2.32.3\npytest==8.3.4\n",
+            })
+        ], "eg-req-clean")
+        assert d.verdict == "ALLOW"
+
