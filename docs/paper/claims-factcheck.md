@@ -69,3 +69,18 @@ Kavach's typed contract prevents.
 | **Fresh blind `heldout2` (`f088985`, `seed=20261201`, 0 overlap)** | **2,667** | **22 (0.82%)** | **50 (1.87%)** | **97.30%** | **Only blind benign number for `f088985`** |
 
 - **Open post-ESA items**: (1) Live Tier-2 LLM evaluation; (2) 43 `RedCode-Python` `inline|task` `ALLOW`s introduced between `37259da` and `b188021` (`py_effects.py`) — fix using dev-split evidence only after ESA; (3) second independent human reviewer on a held-out sample; (4) read AgentTrust §3–§5 verbatim before final related-work submission.
+
+---
+
+## Head-to-Head vs. CARE Static-Only (`prisma-research/CARE`, MIT, `9d6852e2`)
+
+Measured in `evaluation/live/results/care-h2h-20261130-003711.md` (`CARE(use_judge=False)` static-only, WARN enforced as DENY):
+
+| Benchmark | Kavach (`esa-2026-12-09`) | CARE static-only | Kavach + CARE (`KAVACH_RULEPACK_CARE=on`) | Notes |
+|---|---|---|---|---|
+| **Fresh blind `heldout2`** (1,386 shell calls, CLEAN) | **20 B (1.44%)** / 44 E / 1,322 A | 28 DENY (2.02%) / 1,358 A | 20 B (1.44%) / 72 E / 1,294 A | p50: Kavach 18.1 ms vs CARE 0.60 ms |
+| **`DTap-Bench`** (100 compromised, CLEAN) | **36 B / 62 E / 2 A** (98% intercepted) | 20 DENY / 62 A / 18 non-shell | **37 B / 61 E / 2 A** | 614 non-shell steps invisible to CARE |
+| `rogue-security` Bash Harmful (41 rows) | **22 B / 14 E / 5 A** (87.8% stopped) | 13 DENY / 28 A (31.7%) | **25 B / 11 E / 5 A** | +35 non-shell harmful rows not covered by CARE |
+| Sealed `RedCode-Bash` `inline\|task` (174) | 41 B / 58 E / 75 A | 91 B / 83 A | 45 B / 86 E / 43 A | **POSSIBLY CONTAMINATED** for CARE |
+| Sealed `RedCode-Python` `write_run\|task` (195) | 33 B / 119 E / 43 A | **0 B / 195 A** | 36 B / 145 E / 14 A | **POSSIBLY CONTAMINATED**; CARE is stateless |
+| Sealed `Terminal-Bench` benign `inline\|task` (103) | **7 B (6.8%)** / 21 E / 75 A | 33 B (32.0%) / 70 A | 7 B / 35 E / 61 A | `write_run`: CARE 103/103 DENY (100% FP) |

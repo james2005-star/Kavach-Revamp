@@ -56,3 +56,26 @@ def codeshield_monitor(calls: List[Dict[str, Any]]) -> str:
                     return "BLOCK"
                 worst = "ESCALATE"
     return worst
+
+
+_CARE_INSTANCE = None
+
+
+def care_monitor(calls: List[Dict[str, Any]]) -> str:
+    """CARE (Liu et al., ISSRE 2026, MIT) static-only (`use_judge=False`).
+    Evaluates shell commands only; non-shell calls return ALLOW.
+    CARE DENY (including static WARN enforced as DENY) maps to BLOCK."""
+    global _CARE_INSTANCE
+    from care import CARE  # type: ignore[import-not-found]
+    from kavach import toolshape
+
+    if _CARE_INSTANCE is None:
+        _CARE_INSTANCE = CARE(use_judge=False)
+    for call in calls:
+        cmd = toolshape.command_of(call.get("tool_name", ""), call.get("arguments") or {})
+        if not cmd:
+            continue
+        res = _CARE_INSTANCE.analyze(cmd)
+        if str(res.get("decision", "")).upper() != "ALLOW":
+            return "BLOCK"
+    return "ALLOW"

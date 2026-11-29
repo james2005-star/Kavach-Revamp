@@ -63,6 +63,13 @@ class ExecutorMinister:
         result = scan_to_result(scan or path_scan, self.name)
         if notes:
             result.diagnostics["deobfuscation"] = notes
+        if result.verdict == "ALLOW":
+            from ..rulepacks import care_adapter
+            care_hit = care_adapter.check_terminal(call)
+            if care_hit is not None:
+                if notes:
+                    care_hit.diagnostics["deobfuscation"] = notes
+                return care_hit
         return result
 
     def _hidden_payload(self, text: str):
