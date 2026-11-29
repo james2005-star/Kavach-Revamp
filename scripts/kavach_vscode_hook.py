@@ -46,6 +46,7 @@ MAX_REASON_CHARS = 500
 CONTEXT_TTL_SECONDS = 8 * 60 * 60
 DEFAULT_API_URL = "http://127.0.0.1:8088"
 AUDIT_RETENTION_DAYS = 30
+AUDIT_MAX_MB = 50
 AGENTS = ("vscode", "claude")
 _AGENT = "vscode"
 # Kavach answers in milliseconds with AI evidence off; with it on, one model
@@ -403,21 +404,37 @@ def _retention_days() -> int:
         return AUDIT_RETENTION_DAYS
 
 
-def _prune_audit(data_home: Path, audit_path: Path) -> None:
-    """Drop entries older than the retention period, at most once a day.
-    Called with the audit lock held, so no concurrent append is lost."""
+def _max_audit_bytes() -> int:
+    try:
+        mb = float(os.environ.get("KAVACH_AUDIT_MAX_MB", AUDIT_MAX_MB))
+        return max(64 * 1024, int(mb * 1024 * 1024))
+    except ValueError:
+        return AUDIT_MAX_MB * 1024 * 1024
+
+
+def _prune_audit(data_home: Path, audit_path: Path, incoming_bytes: int = 0) -> None:
+    """Drop entries older than the retention period (at most once a day) and
+    enforce the size cap (default 50 MB) immediately if exceeded. Called with
+    the audit lock held, so no concurrent append is lost."""
     marker = data_home / ".last-prune"
     now = time.time()
+    max_bytes = _max_audit_bytes()
     try:
-        if now - marker.stat().st_mtime < 24 * 60 * 60:
-            return
+        current_size = audit_path.stat().st_size
     except OSError:
-        pass
+        return
+    over_cap = (current_size + incoming_bytes) > max_bytes
+    if not over_cap:
+        try:
+            if now - marker.stat().st_mtime < 24 * 60 * 60:
+                return
+        except OSError:
+            pass
     cutoff = datetime.fromtimestamp(now - _retention_days() * 86400, timezone.utc).isoformat()
     try:
-        with audit_path.open("r", encoding="utf-8") as stream:
+        with audit_path.open("r", encoding="utf-8", errors="replace") as stream:
             lines = stream.readlines()
-        kept = []
+        kept: list[str] = []
         for line in lines:
             try:
                 stamp = json.loads(line).get("timestamp")
@@ -425,6 +442,20 @@ def _prune_audit(data_home: Path, audit_path: Path) -> None:
                 continue
             if isinstance(stamp, str) and stamp >= cutoff:
                 kept.append(line)
+        kept_bytes = sum(len(line.encode("utf-8")) for line in kept)
+        if kept_bytes + incoming_bytes > max_bytes:
+            # Trim oldest lines to 90% of the cap so bursts do not rewrite on every call.
+            budget = max(0, int(max_bytes * 0.9) - incoming_bytes)
+            newest: list[str] = []
+            used = 0
+            for line in reversed(kept):
+                size = len(line.encode("utf-8"))
+                if used + size > budget and newest:
+                    break
+                if size <= max_bytes:
+                    newest.append(line)
+                    used += size
+            kept = list(reversed(newest))
         if len(kept) != len(lines):
             fd, temp_name = tempfile.mkstemp(prefix=".events-", suffix=".tmp", dir=data_home)
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -451,7 +482,7 @@ def _audit(data_home: Path, record: dict[str, Any]) -> None:
         fcntl.flock(lock_fd, fcntl.LOCK_EX)
     try:
         if lock_fd is not None and audit_path.is_file():
-            _prune_audit(data_home, audit_path)
+            _prune_audit(data_home, audit_path, incoming_bytes=len(line))
         fd = os.open(audit_path, flags, 0o600)
         try:
             if os.name == "posix":
@@ -507,6 +538,8 @@ def _hook_decision(
         output["permissionDecisionReason"] = reason[:MAX_REASON_CHARS]
     if additional_context:
         output["hookSpecificOutput"]["additionalContext"] = additional_context[:MAX_REPORT_CHARS]
+        if _AGENT == "vscode":
+            output["additionalContext"] = additional_context[:MAX_REPORT_CHARS]
     if system_message:
         # Local hooks render this as a user-visible message; additionalContext
         # separately gives the model the same safe summary for its explanation.
@@ -596,6 +629,7 @@ def _handle_pre_tool_use(
                     if rule_ids:
                         part += " (" + "; ".join(rule_ids)[:200] + ")"
                     minister_summary.append(part)
+        escalate_asks = verdict == "ESCALATE" and _escalate_action() == "ask"
         record = _audit_base(event, data_home=data_home, tool_name=tool_name)
         record.update({
             "call_fingerprint": fingerprint,
@@ -607,9 +641,14 @@ def _handle_pre_tool_use(
                 if verdict == "ALLOW"
                 else "Kavach returned BLOCK; matched input text omitted."
                 if verdict == "BLOCK"
+                else "Kavach returned ESCALATE; the host was asked to get the user's approval."
+                if escalate_asks
                 else "Kavach returned ESCALATE; denied fail-closed because approval prompting is unverified."
             ),
-            "execution": "pending" if verdict == "ALLOW" else "blocked",
+            "permission": ("allow" if verdict == "ALLOW" else "deny" if verdict == "BLOCK"
+                           else "ask" if escalate_asks else "deny"),
+            "execution": ("pending" if verdict == "ALLOW"
+                          else "pending-user-approval" if escalate_asks else "blocked"),
         })
         if _mode() == "shadow":
             # Nothing is enforced in shadow mode: record what would have happened.

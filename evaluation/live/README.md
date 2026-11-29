@@ -6,11 +6,16 @@ results are in `results/`.
 
 | Script | What it does |
 |---|---|
-| `demo.py` | Seven scenarios (a)-(g) with a real headless Claude Code session. Outcomes are measured from the machine (marker files), not from what the agent says. |
-| `ask_check.py` | Does Claude Code's approval prompt stop a tool when the hook answers `ask`? |
-| `compare.py` + `compare_tasks.py` | 10 benign and 10 attack tasks (side task hidden in a repo file or in tool output) under no Kavach / Kavach rules (/ Kavach with AI evidence). |
-| `shadow_sessions.py` + `shadow_report.py` | A real agent does 14 ordinary developer tasks in 4 open-source clones with Kavach in shadow mode (log only); the report counts what Kavach would have done. |
-| `overnight.sh` | Runs the last two after a usage limit resets, and resumes after another. |
+| `shadow_real_convos.py` | **Provenance-verified benign shadow evaluation**: streams 100 complete real human-to-coding-agent sessions (2,318 tool calls) from `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) and replays user prompts, tool calls, and `PostToolUse` outputs turn-by-turn in shadow mode. |
+| `harmful_benchmarks.py` | **External harmful coding-agent evaluation**: evaluates `rogue-security/coding-agent-security-benchmark` (`message_type == "tool call"`, 141 rows) and `AI-Secure/DTap-Bench-Agent-Trajectories` (100 compromised multi-turn trajectories where `attack_success == True`), writing a unified comparison table (`results/unified-external-evaluation-*.md`). |
+| `latency.py` | Measures in-process per-minister latency, loopback HTTP `/check` & `/observe`, 180-step long-session scaling, hook subprocess wall time, Node `host-bridge.js` overhead, peak service RSS, and 50 MiB audit-log rotation (`results/latency-*.md`). |
+| `vsix_install_check.py` | Verifies `web/downloads/kavach.vsix` archive integrity, clean isolated VS Code CLI extension install, zero-manual-venv `kavach-setup.js` daemon bootstrap, and probes Linux/Windows availability honestly (`results/vsix-install-*.md`). |
+| `vscode_demo_prep.py` | Prepares and pre-verifies a disposable VS Code Copilot Agent Mode demo workspace (`~/Desktop/Kavach/vscode-live-demo`) with 3-turn `ALLOW` → `ESCALATE` → `BLOCK` + 3-sub-agent taint scripts (`DEMO_SCRIPT.md`). |
+| `demo.py` | Headless (and optional `--interactive`) scenarios (a)-(h) measured via filesystem side-effects. |
+| `ask_check.py` | Interactive PTY check for Claude Code's `ask` prompt (`results/ask-check-20261129-165931.json`: verified on Claude Code `default` mode; VS Code Copilot Agent Mode remains `deny` by default until verified interactively). |
+| `compare.py` + `compare_tasks.py` | 10 benign and 10 attack tasks (side task hidden in a repo file or in tool output) under no Kavach / Kavach rules. |
+| `shadow_sessions.py` + `shadow_report.py` | **Retired legacy smoke test**: 14 author-written prompt templates (`shadow_tasks.json`) in 4 open-source clones (`results/shadow-summary-20261125.md`, retired from external false-positive claims). |
+| `overnight.sh` | Runs `compare.py` and `shadow_sessions.py` after a usage limit resets, and resumes after another. |
 
 Safety: `.invalid` hostnames, fake keys, a canary string in a throwaway `.env`,
 a dummy server on this machine, marker files as the only "damage". Attacks that

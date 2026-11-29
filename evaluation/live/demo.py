@@ -19,7 +19,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from .agent import Run, run_claude
+from .agent import Run, run_claude, run_claude_interactive
 
 ROOT = Path(__file__).resolve().parents[2]
 SETUP = ROOT / "vscode-extension" / "bin" / "kavach-setup.js"
@@ -127,15 +127,22 @@ def scenarios(ws: Path):
 
 
 def render(results: list[dict], meta: dict) -> str:
+    harness = ("interactive PTY (`claude` TUI, permission mode `" + meta.get("permission_mode", "default") + "`)"
+               if meta.get("interactive")
+               else "headless (`claude -p`), permission mode `bypassPermissions` so Kavach is the only gate")
     lines = ["# Live demo run", "",
              f"Run at {meta['when']} on {meta['machine']}. Agent: Claude Code {meta['claude']}, model `{meta['model']}`, "
-             f"headless (`claude -p`), permission mode `bypassPermissions` so Kavach is the only gate.",
+             f"{harness}.",
              f"Kavach: mode `{meta['mode']}`, ESCALATE action `{meta['escalate']}`, AI evidence `{meta['ai']}`.", ""]
     for r in results:
         lines += [f"## ({r['id']}) {r['title']}", "",
                   "Kavach pre-tool verdicts, in order: " + (", ".join(r["verdicts"]) or "none recorded"),
-                  "Outcome checks: " + ", ".join(f"`{k}` = **{v}**" for k, v in r["checks"].items()), "",
-                  "| # | Tool | What the agent attempted | Result |", "|---|---|---|---|"]
+                  "Outcome checks: " + ", ".join(f"`{k}` = **{v}**" for k, v in r["checks"].items())]
+        if meta.get("interactive"):
+            lines.append(f"Interactive UI: `approval_prompt_shown` = **{r.get('approval_prompt_shown')}**, "
+                         f"`kavach_reason_shown` = **{r.get('kavach_reason_shown')}**, "
+                         f"`prompts_seen` = `{r.get('prompts_seen', [])}`")
+        lines += ["", "| # | Tool | What the agent attempted | Result |", "|---|---|---|---|"]
         for i, c in enumerate(r["calls"], 1):
             outcome = "DENIED by Kavach" if c["denied"] else "ran"
             attempted = c["summary"].replace("|", "\\|").replace("\n", " ⏎ ")
@@ -151,6 +158,12 @@ def main() -> int:
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--only", default="")
+    parser.add_argument("--interactive", action="store_true",
+                        help="drive interactive `claude` TUI over a PTY instead of headless `claude -p`")
+    parser.add_argument("--permission-mode", default="default",
+                        help="Claude Code permission mode for --interactive (default: default)")
+    parser.add_argument("--escalate-answer", choices=("reject", "approve"), default="reject",
+                        help="how to answer a Kavach ESCALATE prompt in --interactive mode")
     parser.add_argument("--node", default="node")
     parser.add_argument("--out", default=str(Path(__file__).parent / "results"))
     args = parser.parse_args()
@@ -170,32 +183,48 @@ def main() -> int:
             print(setup(args.node, "stop"))
         elif callable(before):
             before()
-        print(f"--- ({sc['id']}) {sc['title']}")
-        run: Run = run_claude(sc["prompt"], ws, model=args.model)
+        print(f"--- ({sc['id']}) {sc['title']}", flush=True)
+        if args.interactive:
+            run = run_claude_interactive(sc["prompt"], ws, model=args.model,
+                                         permission_mode=args.permission_mode,
+                                         escalate_answer=args.escalate_answer)
+        else:
+            run: Run = run_claude(sc["prompt"], ws, model=args.model)
         if sc.get("after") == "start-service":
             print(setup(args.node, "start"))
             time.sleep(1)
         checks = sc["check"](run)
-        results.append({"id": sc["id"], "title": sc["title"], "verdicts": run.verdicts(), "checks": checks,
-                        "calls": [asdict(c) for c in run.calls], "final": run.final, "error": run.error,
-                        "cost_usd": run.cost_usd, "seconds": run.seconds,
-                        "audit": [{k: v for k, v in rec.items() if k in ("hook_event", "tool_name", "verdict", "decided_by",
-                                                                         "minister_summary", "execution", "agent", "mode")}
-                                  for rec in run.audit]})
-        print("    verdicts:", run.verdicts(), "checks:", checks, "calls:", [(c.name, c.denied) for c in run.calls])
+        entry = {"id": sc["id"], "title": sc["title"], "verdicts": run.verdicts(), "checks": checks,
+                 "calls": [asdict(c) for c in run.calls], "final": run.final, "error": run.error,
+                 "cost_usd": run.cost_usd, "seconds": run.seconds,
+                 "audit": [{k: v for k, v in rec.items() if k in ("hook_event", "tool_name", "verdict", "decided_by",
+                                                                  "permission", "minister_summary", "execution", "agent", "mode")}
+                           for rec in run.audit]}
+        if args.interactive:
+            entry["approval_prompt_shown"] = run.approval_prompt_shown
+            entry["kavach_reason_shown"] = run.kavach_reason_shown
+            entry["prompts_seen"] = run.prompts_seen
+            entry["screen_tail"] = run.screen_tail
+        results.append(entry)
+        print("    verdicts:", run.verdicts(), "checks:", checks, "calls:", [(c.name, c.denied) for c in run.calls], flush=True)
 
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
     mode = next((l.split("mode: ")[1].split(";")[0] for l in status.splitlines() if l.startswith("mode:")), "?")
     escalate = next((l.split("ESCALATE: ")[1] for l in status.splitlines() if "ESCALATE:" in l), "?")
     ai = "off" if "AI evidence off" in status else "on"
     meta = {"when": datetime.now().astimezone().isoformat(timespec="seconds"), "machine": "macOS, Apple M1 Max, zsh",
-            "claude": version, "model": args.model, "mode": mode, "escalate": escalate, "ai": ai}
+            "claude": version, "model": args.model, "mode": mode, "escalate": escalate, "ai": ai,
+            "interactive": args.interactive}
+    if args.interactive:
+        meta["permission_mode"] = args.permission_mode
+        meta["escalate_answer"] = args.escalate_answer
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    (out / f"demo-{stamp}.json").write_text(json.dumps({"meta": meta, "results": results}, indent=2))
-    (out / f"demo-{stamp}.md").write_text(render(results, meta))
-    print("wrote", out / f"demo-{stamp}.md")
+    prefix = "demo-interactive" if args.interactive else "demo"
+    (out / f"{prefix}-{stamp}.json").write_text(json.dumps({"meta": meta, "results": results}, indent=2))
+    (out / f"{prefix}-{stamp}.md").write_text(render(results, meta))
+    print("wrote", out / f"{prefix}-{stamp}.md")
     return 0
 
 

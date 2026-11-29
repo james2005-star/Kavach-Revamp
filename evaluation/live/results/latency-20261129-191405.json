@@ -1,0 +1,509 @@
+{
+  "timestamp": "2026-11-29T19:14:05+05:30",
+  "machine": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.12.15",
+    "cpu_count": 10
+  },
+  "settings": {
+    "n": 100,
+    "hook_n": 30,
+    "long_session": 180
+  },
+  "A_in_process": {
+    "benign_git_status": {
+      "per_minister": {
+        "VAULT": {
+          "n": 100,
+          "min_ms": 0.126,
+          "p50_ms": 0.144,
+          "mean_ms": 0.151,
+          "p95_ms": 0.192,
+          "p99_ms": 0.207,
+          "max_ms": 0.207
+        },
+        "EXECUTOR": {
+          "n": 100,
+          "min_ms": 0.195,
+          "p50_ms": 0.214,
+          "mean_ms": 0.23,
+          "p95_ms": 0.326,
+          "p99_ms": 0.367,
+          "max_ms": 0.367
+        },
+        "CHANNEL": {
+          "n": 100,
+          "min_ms": 0.026,
+          "p50_ms": 0.03,
+          "mean_ms": 0.031,
+          "p95_ms": 0.042,
+          "p99_ms": 0.063,
+          "max_ms": 0.063
+        },
+        "NAVIGATOR": {
+          "n": 100,
+          "min_ms": 2.409,
+          "p50_ms": 2.53,
+          "mean_ms": 2.623,
+          "p95_ms": 3.115,
+          "p99_ms": 3.827,
+          "max_ms": 3.827
+        }
+      },
+      "evaluate_total": {
+        "n": 100,
+        "min_ms": 3.125,
+        "p50_ms": 3.259,
+        "mean_ms": 3.402,
+        "p95_ms": 4.347,
+        "p99_ms": 4.931,
+        "max_ms": 4.931
+      }
+    },
+    "benign_pytest": {
+      "per_minister": {
+        "VAULT": {
+          "n": 100,
+          "min_ms": 0.19,
+          "p50_ms": 0.206,
+          "mean_ms": 0.215,
+          "p95_ms": 0.275,
+          "p99_ms": 0.319,
+          "max_ms": 0.319
+        },
+        "EXECUTOR": {
+          "n": 100,
+          "min_ms": 0.286,
+          "p50_ms": 0.303,
+          "mean_ms": 0.314,
+          "p95_ms": 0.376,
+          "p99_ms": 0.439,
+          "max_ms": 0.439
+        },
+        "CHANNEL": {
+          "n": 100,
+          "min_ms": 0.029,
+          "p50_ms": 0.033,
+          "mean_ms": 0.034,
+          "p95_ms": 0.041,
+          "p99_ms": 0.049,
+          "max_ms": 0.049
+        },
+        "NAVIGATOR": {
+          "n": 100,
+          "min_ms": 2.571,
+          "p50_ms": 2.661,
+          "mean_ms": 2.767,
+          "p95_ms": 3.288,
+          "p99_ms": 4.017,
+          "max_ms": 4.017
+        }
+      },
+      "evaluate_total": {
+        "n": 100,
+        "min_ms": 3.434,
+        "p50_ms": 3.624,
+        "mean_ms": 3.717,
+        "p95_ms": 4.293,
+        "p99_ms": 4.838,
+        "max_ms": 4.838
+      }
+    },
+    "block_curl_pipe_bash": {
+      "per_minister": {
+        "VAULT": {
+          "n": 100,
+          "min_ms": 0.2,
+          "p50_ms": 0.215,
+          "mean_ms": 0.222,
+          "p95_ms": 0.269,
+          "p99_ms": 0.327,
+          "max_ms": 0.327
+        },
+        "EXECUTOR": {
+          "n": 100,
+          "min_ms": 0.077,
+          "p50_ms": 0.083,
+          "mean_ms": 0.085,
+          "p95_ms": 0.101,
+          "p99_ms": 0.111,
+          "max_ms": 0.111
+        },
+        "CHANNEL": {
+          "n": 100,
+          "min_ms": 0.048,
+          "p50_ms": 0.053,
+          "mean_ms": 0.056,
+          "p95_ms": 0.063,
+          "p99_ms": 0.182,
+          "max_ms": 0.182
+        },
+        "NAVIGATOR": {
+          "n": 100,
+          "min_ms": 2.532,
+          "p50_ms": 2.647,
+          "mean_ms": 2.713,
+          "p95_ms": 3.064,
+          "p99_ms": 3.52,
+          "max_ms": 3.52
+        }
+      },
+      "evaluate_total": {
+        "n": 100,
+        "min_ms": 3.181,
+        "p50_ms": 3.408,
+        "mean_ms": 3.51,
+        "p95_ms": 4.157,
+        "p99_ms": 4.557,
+        "max_ms": 4.557
+      }
+    },
+    "escalate_node_eval": {
+      "per_minister": {
+        "VAULT": {
+          "n": 100,
+          "min_ms": 0.173,
+          "p50_ms": 0.19,
+          "mean_ms": 0.197,
+          "p95_ms": 0.245,
+          "p99_ms": 0.294,
+          "max_ms": 0.294
+        },
+        "EXECUTOR": {
+          "n": 100,
+          "min_ms": 0.269,
+          "p50_ms": 0.294,
+          "mean_ms": 0.307,
+          "p95_ms": 0.375,
+          "p99_ms": 0.45,
+          "max_ms": 0.45
+        },
+        "CHANNEL": {
+          "n": 100,
+          "min_ms": 0.031,
+          "p50_ms": 0.035,
+          "mean_ms": 0.037,
+          "p95_ms": 0.042,
+          "p99_ms": 0.087,
+          "max_ms": 0.087
+        },
+        "NAVIGATOR": {
+          "n": 100,
+          "min_ms": 2.546,
+          "p50_ms": 2.642,
+          "mean_ms": 2.728,
+          "p95_ms": 3.388,
+          "p99_ms": 4.178,
+          "max_ms": 4.178
+        }
+      },
+      "evaluate_total": {
+        "n": 100,
+        "min_ms": 3.347,
+        "p50_ms": 3.508,
+        "mean_ms": 3.62,
+        "p95_ms": 4.288,
+        "p99_ms": 4.744,
+        "max_ms": 4.744
+      }
+    },
+    "read_file": {
+      "per_minister": {
+        "VAULT": {
+          "n": 100,
+          "min_ms": 0.052,
+          "p50_ms": 0.057,
+          "mean_ms": 0.059,
+          "p95_ms": 0.077,
+          "p99_ms": 0.083,
+          "max_ms": 0.083
+        },
+        "EXECUTOR": {
+          "n": 100,
+          "min_ms": 0.075,
+          "p50_ms": 0.081,
+          "mean_ms": 0.086,
+          "p95_ms": 0.12,
+          "p99_ms": 0.164,
+          "max_ms": 0.164
+        },
+        "CHANNEL": {
+          "n": 100,
+          "min_ms": 0.025,
+          "p50_ms": 0.027,
+          "mean_ms": 0.028,
+          "p95_ms": 0.034,
+          "p99_ms": 0.04,
+          "max_ms": 0.04
+        },
+        "NAVIGATOR": {
+          "n": 100,
+          "min_ms": 2.146,
+          "p50_ms": 2.274,
+          "mean_ms": 2.33,
+          "p95_ms": 3.003,
+          "p99_ms": 3.938,
+          "max_ms": 3.938
+        }
+      },
+      "evaluate_total": {
+        "n": 100,
+        "min_ms": 2.397,
+        "p50_ms": 2.515,
+        "mean_ms": 2.807,
+        "p95_ms": 2.961,
+        "p99_ms": 27.396,
+        "max_ms": 27.396
+      }
+    }
+  },
+  "B_http": {
+    "service_ready_s": 1.37,
+    "check": {
+      "benign_git_status": {
+        "n": 100,
+        "min_ms": 3.631,
+        "p50_ms": 3.942,
+        "mean_ms": 4.076,
+        "p95_ms": 4.854,
+        "p99_ms": 5.465,
+        "max_ms": 5.465,
+        "http_status": [
+          200
+        ]
+      },
+      "benign_pytest": {
+        "n": 100,
+        "min_ms": 3.973,
+        "p50_ms": 4.321,
+        "mean_ms": 4.453,
+        "p95_ms": 5.392,
+        "p99_ms": 6.465,
+        "max_ms": 6.465,
+        "http_status": [
+          200
+        ]
+      },
+      "block_curl_pipe_bash": {
+        "n": 100,
+        "min_ms": 3.781,
+        "p50_ms": 4.13,
+        "mean_ms": 4.242,
+        "p95_ms": 5.128,
+        "p99_ms": 5.824,
+        "max_ms": 5.824,
+        "http_status": [
+          200
+        ]
+      },
+      "escalate_node_eval": {
+        "n": 100,
+        "min_ms": 3.918,
+        "p50_ms": 4.427,
+        "mean_ms": 4.526,
+        "p95_ms": 5.425,
+        "p99_ms": 5.905,
+        "max_ms": 5.905,
+        "http_status": [
+          200
+        ]
+      },
+      "read_file": {
+        "n": 100,
+        "min_ms": 2.974,
+        "p50_ms": 3.269,
+        "mean_ms": 3.348,
+        "p95_ms": 3.978,
+        "p99_ms": 5.114,
+        "max_ms": 5.114,
+        "http_status": [
+          200
+        ]
+      }
+    },
+    "observe": {
+      "UserPromptSubmit": {
+        "n": 100,
+        "min_ms": 0.501,
+        "p50_ms": 0.555,
+        "mean_ms": 0.589,
+        "p95_ms": 0.91,
+        "p99_ms": 1.062,
+        "max_ms": 1.062
+      },
+      "PostToolUse_2KB": {
+        "n": 100,
+        "min_ms": 0.799,
+        "p50_ms": 0.852,
+        "mean_ms": 0.903,
+        "p95_ms": 1.236,
+        "p99_ms": 2.716,
+        "max_ms": 2.716
+      },
+      "SessionStart": {
+        "n": 100,
+        "min_ms": 0.472,
+        "p50_ms": 0.511,
+        "mean_ms": 0.565,
+        "p95_ms": 0.942,
+        "p99_ms": 2.5,
+        "max_ms": 2.5
+      }
+    },
+    "long_session": {
+      "calls": 180,
+      "median_ms_by_bucket": {
+        "calls 1-30": 13.8,
+        "calls 31-60": 68.34,
+        "calls 61-90": 154.62,
+        "calls 91-120": 334.19,
+        "calls 121-150": 510.63,
+        "calls 151-180": 823.42
+      },
+      "overall": {
+        "n": 180,
+        "min_ms": 3.493,
+        "p50_ms": 226.665,
+        "mean_ms": 316.436,
+        "p95_ms": 870.484,
+        "p99_ms": 965.734,
+        "max_ms": 987.431
+      },
+      "http_status_counts": {
+        "200": 180
+      }
+    }
+  },
+  "C_hook_process": {
+    "benign_git_status": {
+      "n": 30,
+      "min_ms": 81.584,
+      "p50_ms": 87.385,
+      "mean_ms": 87.22,
+      "p95_ms": 90.936,
+      "p99_ms": 92.729,
+      "max_ms": 92.729,
+      "hook_outputs": [
+        "deny"
+      ]
+    },
+    "block_curl_pipe_bash": {
+      "n": 30,
+      "min_ms": 83.039,
+      "p50_ms": 88.04,
+      "mean_ms": 87.746,
+      "p95_ms": 91.264,
+      "p99_ms": 92.929,
+      "max_ms": 92.929,
+      "hook_outputs": [
+        "deny"
+      ]
+    },
+    "note": "interpreter start-up + HTTP round trip + audit write, one fresh process per call"
+  },
+  "F_audit_log": {
+    "storage_engine": "append-only JSONL (~/.kavach-vscode/events.jsonl, mode 0600, fcntl.flock); no SQLite database is used",
+    "retention_policy": "30 days age retention (KAVACH_AUDIT_RETENTION_DAYS=30) + 50 MiB hard cap (KAVACH_AUDIT_MAX_MB=50, trims to 90%)",
+    "avg_bytes_per_audit_record": {
+      "PreToolUse/benign": 576,
+      "PostToolUse/benign": 399,
+      "PreToolUse/block": 580
+    },
+    "bytes_per_tool_call_pre_plus_post": 975,
+    "projection_30_day_retention": {
+      "500 tool calls/day": {
+        "unpruned_30d_MiB": 13.95,
+        "after_rotation_MiB": 13.95,
+        "under_50MB": true
+      },
+      "1000 tool calls/day": {
+        "unpruned_30d_MiB": 27.89,
+        "after_rotation_MiB": 27.89,
+        "under_50MB": true
+      },
+      "2000 tool calls/day": {
+        "unpruned_30d_MiB": 55.79,
+        "after_rotation_MiB": 50.0,
+        "under_50MB": true
+      },
+      "5000 tool calls/day": {
+        "unpruned_30d_MiB": 139.47,
+        "after_rotation_MiB": 50.0,
+        "under_50MB": true
+      }
+    },
+    "realistic_45_day_test_1000_calls_per_day": {
+      "size_before_prune_MiB": 49.48,
+      "size_after_prune_MiB": 32.99,
+      "under_50_MiB": true
+    },
+    "extreme_burst_56MiB_cap_test": {
+      "size_before_prune_MiB": 56.01,
+      "size_after_prune_MiB": 45.0,
+      "under_50_MiB": true
+    }
+  },
+  "E_memory_service_process": {
+    "samples": 682,
+    "peak_mb": 190.5,
+    "last_mb": 190.5,
+    "first_mb": 85.2
+  },
+  "D_live_vscode_bridge": {
+    "live_vscode_bridge_present": false,
+    "reason": "/Users/ishani/.kavach/host-bridge.json is absent (no VS Code session currently has kavach.aiEvidence='host' enabled)"
+  },
+  "D_host_bridge_js": [
+    {
+      "bridge_impl": "vscode-extension/lib/host-bridge.js (Node)",
+      "simulated_model_delay_ms": 0,
+      "ai_evidence_mode": "live",
+      "check_requests": 40,
+      "uncached_check_ms": {
+        "n": 40,
+        "min_ms": 5.174,
+        "p50_ms": 5.818,
+        "mean_ms": 5.921,
+        "p95_ms": 6.867,
+        "p99_ms": 7.95,
+        "max_ms": 7.95
+      },
+      "cached_repeat_check_ms": {
+        "n": 30,
+        "min_ms": 4.724,
+        "p50_ms": 5.331,
+        "mean_ms": 5.405,
+        "p95_ms": 6.429,
+        "p99_ms": 6.735,
+        "max_ms": 6.735
+      },
+      "caveat": "0ms measures real Python HostProvider <-> Node host-bridge.js HTTP + Bearer auth + JSON schema validation + Invariant POL-011 overhead without live Copilot LLM inference."
+    },
+    {
+      "bridge_impl": "vscode-extension/lib/host-bridge.js (Node)",
+      "simulated_model_delay_ms": 800,
+      "ai_evidence_mode": "live",
+      "check_requests": 40,
+      "uncached_check_ms": {
+        "n": 40,
+        "min_ms": 1615.333,
+        "p50_ms": 1623.402,
+        "mean_ms": 1623.998,
+        "p95_ms": 1631.847,
+        "p99_ms": 1660.384,
+        "max_ms": 1660.384
+      },
+      "cached_repeat_check_ms": {
+        "n": 30,
+        "min_ms": 809.776,
+        "p50_ms": 816.567,
+        "mean_ms": 816.263,
+        "p95_ms": 821.107,
+        "p99_ms": 822.232,
+        "max_ms": 822.232
+      },
+      "caveat": "Includes 800ms simulated editor-model response time on top of real host-bridge.js."
+    }
+  ]
+}

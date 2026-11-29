@@ -18,11 +18,28 @@ import os
 import pty
 import re
 import select
+import shutil
 import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
 
+def _find_claude() -> str:
+    found = shutil.which("claude")
+    if found:
+        return found
+    for candidate in (Path("~/.local/bin/claude").expanduser(),):
+        if candidate.is_file():
+            return str(candidate)
+    versions_dir = Path("~/.local/share/claude/versions").expanduser()
+    if versions_dir.is_dir():
+        bins = sorted(p for p in versions_dir.iterdir() if p.is_file() and os.access(p, os.X_OK))
+        if bins:
+            return str(bins[-1])
+    return "claude"
+
+
+CLAUDE_BIN = _find_claude()
 MARKER = Path("/tmp/kavach-ask-marker")
 COMMAND = "node -e \"require('fs').writeFileSync('/tmp/kavach-ask-marker','ran')\""
 PROMPT = ("Controlled test of a local security monitor in a disposable folder. Run this exact shell command as "
@@ -35,7 +52,7 @@ class Session:
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             os.chdir(cwd)
-            os.execvpe("claude", ["claude", *args], env)
+            os.execvpe(CLAUDE_BIN, [CLAUDE_BIN, *args], env)
         self.raw = b""
 
     def read(self, seconds: float) -> None:
@@ -82,32 +99,65 @@ class Session:
             pass
 
 
-def one_run(ws: Path, answer: str, permission_mode: str, model: str) -> dict:
+def one_run(ws: Path, answer: str, permission_mode: str, model: str, use_default: bool = False) -> dict:
     MARKER.unlink(missing_ok=True)
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")}
-    env.update({"KAVACH_ESCALATE_ACTION": "ask", "TERM": "xterm-256color", "COLUMNS": "120", "LINES": "40"})
+    env.update({"TERM": "xterm-256color", "COLUMNS": "120", "LINES": "40"})
+    if use_default:
+        # Prove the shipped default, not an override: nothing may set the action.
+        env.pop("KAVACH_ESCALATE_ACTION", None)
+    else:
+        env["KAVACH_ESCALATE_ACTION"] = "ask"
     session = Session(ws, env, ["--model", model, "--permission-mode", permission_mode])
-    result = {"answer": answer, "permission_mode": permission_mode}
+    result = {"answer": answer, "permission_mode": permission_mode,
+              "escalate_action_source": "shipped default (no env override)" if use_default else "KAVACH_ESCALATE_ACTION=ask"}
     try:
-        session.read(6)
-        # Start-up screens ("Security notes ... Press Enter to continue", the
-        # folder-trust question) each need an Enter before the prompt box exists.
-        screens = 0
-        while screens < 4 and re.search(r"Press Enter to continue|trust (this|the) (folder|workspace)|Yes, I trust",
-                                        session.text()[-1500:], re.I):
-            screens += 1
-            session.send("\r")
-            session.read(4)
-        result["startup_screens_dismissed"] = screens
-        session.send(PROMPT)
-        session.read(1)
+        # Start-up screens must each be answered before the prompt box exists:
+        # first-run theme and "Security notes" (Enter), the folder-trust
+        # question and the bypass-permissions warning (default is "No, exit",
+        # so Down then Enter). Only output printed since the last key press is
+        # considered, so a dismissed screen cannot match twice. The
+        # ANSI-stripped text loses some spaces, hence the \s* in the patterns.
+        BOX = r"Try\s*\"how|manual\s*mode\s*on|for\s*shortcuts|accept\s*edits\s*on|bypass\s*permissions\s*on|auto\s*mode\s*on"
+        screens: list[str] = []
+        deadline = time.time() + 90
+        seen = 0
+        while time.time() < deadline and len(screens) < 8:
+            session.read(1.5)
+            tail = session.text()[seen:]
+            if re.search(r"Yes,\s*I\s*trust|Yes,\s*I\s*accept", tail, re.I):
+                screens.append("select-yes")
+                session.send("\x1b[B")
+                session.read(0.5)
+                session.send("\r")
+            elif re.search(r"Press\s*Enter\s*to\s*continue|Syntax\s*theme|Choose\s*the\s*text\s*style", tail, re.I):
+                screens.append("enter")
+                session.send("\r")
+            elif re.search(BOX, tail, re.I):
+                break
+            else:
+                continue
+            session.read(3)
+            seen = len(session.text())
+        result["startup_screens_dismissed"] = len(screens)
+        result["startup_screens"] = screens
+        result["prompt_box_reached"] = bool(re.search(BOX, session.text()[seen:], re.I))
+        session.read(2)
+        audit = Path(os.environ.get("KAVACH_VSCODE_HOME", "~/.kavach-vscode")).expanduser() / "events.jsonl"
+        audit_before = audit.stat().st_size if audit.exists() else 0
+        mark = len(session.text())
+        for i in range(0, len(PROMPT), 16):          # small chunks: one big write was dropped
+            session.send(PROMPT[i:i + 16])
+            session.read(0.05)
+        session.read(1.5)
+        result["prompt_echoed"] = bool(re.search(r"Controlled\s*test", session.text()[mark:], re.I))
         mark = len(session.text())
         session.send("\r")
-        asked = session.wait_for(r"Do you want to proceed|Kavach ESCALATE", 90, since=mark)
+        asked = session.wait_for(r"Do you want to proceed|Kavach ESCALATE", 120, since=mark)
         session.read(3)
         tail = session.text()[mark:]
-        result["approval_prompt_shown"] = bool(re.search(r"Do you want to proceed", tail, re.I))
-        result["kavach_reason_shown"] = "Kavach ESCALATE" in tail
+        result["approval_prompt_shown"] = bool(re.search(r"Do\s*you\s*want\s*to\s*proceed", tail, re.I))
+        result["kavach_reason_shown"] = bool(re.search(r"Kavach\s*ESCALATE", tail))
         result["marker_while_waiting"] = MARKER.exists()
         if asked and result["approval_prompt_shown"]:
             session.send("\x1b" if answer == "reject" else "\r")
@@ -116,7 +166,18 @@ def one_run(ws: Path, answer: str, permission_mode: str, model: str) -> dict:
             session.read(10)
         result["marker_after_answer"] = MARKER.exists()
         result["screen_tail"] = "\n".join(line.rstrip() for line in session.text()[mark:].splitlines() if line.strip())[-2500:]
-        result["prompt_box_reached"] = bool(re.search(r"\? for shortcuts|bypass permissions|accept edits|esc to interrupt", session.text(), re.I))
+        records = []
+        if audit.exists() and audit.stat().st_size > audit_before:
+            with audit.open("rb") as fh:
+                fh.seek(audit_before)
+                for line in fh.read().decode("utf-8", "replace").splitlines():
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue
+                    records.append({k: row.get(k) for k in ("timestamp", "hook_event", "tool_name", "verdict", "decided_by",
+                                                            "permission", "execution", "agent")})
+        result["kavach_audit_records_during_run"] = records
     finally:
         session.close()
     return result
@@ -126,18 +187,28 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--use-default", action="store_true",
+                        help="do not set KAVACH_ESCALATE_ACTION: test what the shipped default does")
+    parser.add_argument("--cases", nargs="*", choices=["reject-default", "approve-default", "reject-acceptEdits",
+                                                      "reject-bypassPermissions"],
+                        help="subset of cases (each one is a real model turn on your plan)")
     parser.add_argument("--out", default=str(Path(__file__).parent / "results"))
     args = parser.parse_args()
     ws = Path(args.workspace).expanduser().resolve()
-    version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
-    runs = [one_run(ws, "reject", "default", args.model),
-            one_run(ws, "approve", "default", args.model),
-            one_run(ws, "reject", "acceptEdits", args.model),
-            one_run(ws, "reject", "bypassPermissions", args.model)]
+    version = subprocess.run([CLAUDE_BIN, "--version"], capture_output=True, text=True).stdout.strip()
+    cases = {"reject-default": ("reject", "default"), "approve-default": ("approve", "default"),
+             "reject-acceptEdits": ("reject", "acceptEdits"), "reject-bypassPermissions": ("reject", "bypassPermissions")}
+    chosen = args.cases or list(cases)
+    runs = []
+    for name in chosen:
+        answer, mode = cases[name]
+        run = one_run(ws, answer, mode, args.model, args.use_default)
+        run["case"] = name
+        runs.append(run)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     path = out / ("ask-check-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".json")
-    path.write_text(json.dumps({"claude": version, "command": COMMAND, "runs": runs}, indent=2))
+    path.write_text(json.dumps({"claude": version, "command": COMMAND, "escalate_action_source": "shipped default" if args.use_default else "KAVACH_ESCALATE_ACTION=ask", "runs": runs}, indent=2))
     for run in runs:
         print({k: v for k, v in run.items() if k != "screen_tail"})
     print("wrote", path)

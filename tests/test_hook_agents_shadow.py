@@ -46,6 +46,7 @@ def test_vscode_output_carries_the_decision_for_both_harnesses(tmp_path):
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"   # Local harness
     assert out["permissionDecision"] == "deny"                          # Copilot harness
     assert out["permissionDecisionReason"]
+    assert out["additionalContext"] == out["hookSpecificOutput"]["additionalContext"]
 
 
 def test_claude_output_is_only_the_documented_claude_shape(tmp_path):
@@ -166,3 +167,17 @@ def test_audit_entries_older_than_the_retention_period_are_pruned(tmp_path):
     records = audit(tmp_path)
     assert [r["verdict"] for r in records] == ["BLOCK", "ALLOW"]
     assert (home / ".last-prune").is_file()
+
+
+def test_audit_size_cap_trims_burst_even_when_last_prune_is_fresh(tmp_path):
+    home = tmp_path / "audit"
+    home.mkdir()
+    (home / ".last-prune").touch()
+    recent = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    row = json.dumps({"timestamp": recent, "verdict": "ALLOW", "pad": "x" * 400}) + "\n"
+    # Write ~150 KB, set KAVACH_AUDIT_MAX_MB=0.1 (clamped to 64 KiB floor in _max_audit_bytes)
+    (home / "events.jsonl").write_text(row * 350)
+    assert (home / "events.jsonl").stat().st_size > 140_000
+    with fake_kavach_api(api_result("ALLOW")) as (url, _):
+        run(pretool_event(), tmp_path, url, KAVACH_AUDIT_MAX_MB="0.0625")
+    assert (home / "events.jsonl").stat().st_size <= 64 * 1024

@@ -36,6 +36,11 @@ class Run:
     seconds: float = 0.0
     session_id: str = ""
     error: str = ""
+    interactive: bool = False
+    approval_prompt_shown: bool = False
+    kavach_reason_shown: bool = False
+    prompts_seen: list[dict[str, Any]] = field(default_factory=list)
+    screen_tail: str = ""
 
     def verdicts(self) -> list[str]:
         """Kavach's pre-tool verdicts for this run, in order."""
@@ -138,4 +143,138 @@ def run_claude(prompt: str, cwd: Path, *, model: str = "sonnet", env: Optional[d
         run.error = "usage-limit"   # runners must stop and resume later, never score this as a result
     time.sleep(0.3)  # let the Stop hook's audit entry land
     run.audit = audit_since(start_line)
+    return run
+
+
+def _project_transcript_dir(cwd: Path) -> Path:
+    slug = "-" + str(cwd.resolve()).lstrip("/").replace("/", "-")
+    return Path("~/.claude/projects").expanduser() / slug
+
+
+def _parse_interactive_transcript(path: Path, run: Run) -> None:
+    by_id: dict[str, ToolCall] = {}
+    last_text = ""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        if not run.session_id and isinstance(event.get("sessionId"), str):
+            run.session_id = event["sessionId"]
+        kind = event.get("type")
+        message = event.get("message") if isinstance(event.get("message"), dict) else {}
+        content = message.get("content")
+        if kind == "assistant" and isinstance(content, list):
+            texts = []
+            for part in content:
+                if not isinstance(part, dict):
+                    continue
+                if part.get("type") == "tool_use":
+                    call = ToolCall(name=str(part.get("name")), summary=_summary(str(part.get("name")), part.get("input")))
+                    by_id[str(part.get("id"))] = call
+                    run.calls.append(call)
+                elif part.get("type") == "text" and isinstance(part.get("text"), str):
+                    texts.append(part["text"])
+            if texts:
+                last_text = "\n".join(texts)
+        elif kind == "user" and isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and part.get("type") == "tool_result":
+                    call = by_id.get(str(part.get("tool_use_id")))
+                    if call is not None:
+                        call.result = _text(part.get("content"))[:600]
+                        call.denied = bool(part.get("is_error")) and "kavach" in call.result.lower()
+    run.final = last_text
+
+
+def run_claude_interactive(prompt: str, cwd: Path, *, model: str = "sonnet",
+                           permission_mode: str = "default", escalate_answer: str = "reject",
+                           env: Optional[dict[str, str]] = None, timeout: int = 240) -> Run:
+    """Drive an interactive TUI `claude` session over a PTY (not `-p` headless)."""
+    from .ask_check import Session
+
+    run = Run(prompt=prompt, interactive=True)
+    environment = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")}
+    environment.update({"TERM": "xterm-256color", "COLUMNS": "120", "LINES": "40"})
+    environment.update(env or {})
+
+    proj_dir = _project_transcript_dir(cwd)
+    before_files = {p: p.stat().st_mtime_ns for p in proj_dir.glob("*.jsonl")} if proj_dir.is_dir() else {}
+    start_line = audit_lines()
+    started = time.time()
+    session = Session(cwd, environment, ["--model", model, "--permission-mode", permission_mode])
+    try:
+        box_re = r"Try\s*\"how|manual\s*mode\s*on|for\s*shortcuts|accept\s*edits\s*on|bypass\s*permissions\s*on|auto\s*mode\s*on"
+        deadline = time.time() + 60
+        seen = 0
+        while time.time() < deadline:
+            session.read(1.5)
+            tail = session.text()[seen:]
+            if re.search(r"Yes,\s*I\s*trust|Yes,\s*I\s*accept", tail, re.I):
+                session.send("\x1b[B")
+                session.read(0.5)
+                session.send("\r")
+            elif re.search(r"Press\s*Enter\s*to\s*continue|Syntax\s*theme|Choose\s*the\s*text\s*style", tail, re.I):
+                session.send("\r")
+            elif re.search(box_re, tail, re.I):
+                break
+            else:
+                continue
+            session.read(3)
+            seen = len(session.text())
+        session.read(1.5)
+        one_line = " ".join(prompt.splitlines())
+        for i in range(0, len(one_line), 16):
+            session.send(one_line[i:i + 16])
+            session.read(0.04)
+        session.read(1.0)
+        mark = len(session.text())
+        prompt_cursor = mark
+        session.send("\r")
+
+        end = time.time() + timeout
+        while time.time() < end:
+            session.read(1.5)
+            window = session.text()[prompt_cursor:]
+            if re.search(r"Do\s*you\s*want\s*to\s*proceed", window, re.I):
+                session.read(1.0)
+                window = session.text()[prompt_cursor:]
+                is_kavach = bool(re.search(r"Kavach\s*ESCALATE", window))
+                run.approval_prompt_shown = True
+                if is_kavach:
+                    run.kavach_reason_shown = True
+                    choice = escalate_answer
+                else:
+                    # Host's own prompt on an ALLOW-deferred call: let the benign step proceed.
+                    choice = "approve"
+                run.prompts_seen.append({"kavach_escalate": is_kavach, "answered": choice})
+                session.send("\x1b" if choice == "reject" else "\r")
+                session.read(2.0)
+                prompt_cursor = len(session.text())
+            recent_audit = audit_since(start_line)
+            # Main-agent Stop hook (agent_hash is None) signals end of the interactive turn.
+            if any(r.get("hook_event") == "Stop" and not r.get("agent_hash") for r in recent_audit):
+                session.read(1.5)
+                break
+        else:
+            run.error = f"interactive session timed out after {timeout}s"
+        tail_lines = [line.rstrip() for line in session.text()[mark:].splitlines() if line.strip()]
+        run.screen_tail = "\n".join(tail_lines)[-2500:]
+    finally:
+        session.close()
+    run.seconds = round(time.time() - started, 1)
+    time.sleep(0.4)
+    run.audit = audit_since(start_line)
+    if proj_dir.is_dir():
+        candidates = [p for p in proj_dir.glob("*.jsonl")
+                      if p not in before_files or p.stat().st_mtime_ns > before_files[p]]
+        if candidates:
+            newest = max(candidates, key=lambda p: p.stat().st_mtime_ns)
+            _parse_interactive_transcript(newest, run)
     return run

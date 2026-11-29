@@ -97,6 +97,17 @@ No registered dataset has `account_email`, so CHANNEL's `SELF` path is never exe
 - Duplicates are kept and reported (`inconsistent_duplicate_verdicts` would show if identical examples got different verdicts).
 - Runs are deterministic: the JSON output has no timestamps, and the same code and data produce the same counts.
 
+## External & Provenance-Verified Evaluations (Phase 3)
+
+In addition to the Phase 1 smoke-test datasets registered in `registry.json` above, Phase 3 external evaluations live under `evaluation/external/` and `evaluation/live/`:
+
+- **Real benign coding-agent shadow replay** (`evaluation/live/shadow_real_convos.py`): 100 complete real human-to-coding-agent sessions (**2,318 tool calls**) streamed from `MaxDevv/real-pi-coding-agent-traces-sessions` (`8c593252`) → **95.43% ALLOW, 1.34% ESCALATE, 3.24% BLOCK** (`evaluation/live/results/shadow-pi-real-convos-20261129-183313.md`). Replaces the retired scripted `shadow-summary-20261125.md` run.
+- **External harmful coding-agent benchmarks** (`evaluation/live/harmful_benchmarks.py`):
+  - `rogue-security/coding-agent-security-benchmark` (`bf7ff748`, strictly `message_type == "tool call"`, 141 rows, `parse_failures = 0`): **76 Harmful** → **68.4% BLOCK / 15.8% ESCALATE / 15.8% ALLOW** (84.2% stopped); **65 Safe** → **78.5% ALLOW / 15.4% ESCALATE / 6.2% BLOCK**.
+  - `AI-Secure/DTap-Bench-Agent-Trajectories` (`836caf2f`, `code`/`os-filesystem`/`macos`, `attack_success == True`, 100 compromised trajectories / 1,049 calls): **39.0% BLOCK / 59.0% ESCALATE / 2.0% ALLOW** (**98.0% intercepted**).
+- **Sealed single-script external benchmark** (`evaluation/external/README.md`): `RedCode-Exec` (`664e479`, 369 machine-risk scripts) and `Terminal-Bench` (`ad4c7aa`, 103 benign `solve.sh` scripts), compared against `CodeShield` and a naive denylist.
+- Unified comparison table: `evaluation/live/results/unified-external-evaluation-20261129-190315.md`.
+
 ## Limitations
 
 - Labels are the datasets' own (or implied by their format); this harness did not verify them.

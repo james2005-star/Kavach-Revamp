@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-11-29T21:11:21+05:30",
+  "host": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.15",
+    "node": "v26.5.0"
+  },
+  "vsix_archive": {
+    "vsix_path": "/Users/ishani/Desktop/Kavach-Revamp/web/downloads/kavach.vsix",
+    "vsix_size_bytes": 290889,
+    "version": "0.2.0",
+    "escalate_default_in_manifest": "deny",
+    "archive_file_count": 67,
+    "missing_required_files": [],
+    "ok": true
+  },
+  "macos_vscode_cli_install": {
+    "tested": true,
+    "code_binary": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+    "vscode_version": [
+      "1.129.1",
+      "8a7abeba6e03ea3af87bfbce9a1b7e48fed567b8"
+    ],
+    "install_exit_code": 0,
+    "install_stdout": "Installing extensions...\nExtension 'kavach.vsix' was successfully installed.",
+    "installed_extensions": [
+      "ishani018.kavach@0.2.0"
+    ],
+    "ok": true
+  },
+  "macos_clean_daemon_setup": {
+    "tested": true,
+    "manual_virtualenv_steps": 0,
+    "install_and_start_seconds": 11.79,
+    "enable_exit_code": 0,
+    "enable_output": "Installing the Kavach service files\u2026\nCreating a private Python environment with Python 3.12\u2026\nInstalling Python packages (first run only; this can take a few minutes)\u2026\nwrote /var/folders/7q/sh41rxbx6td35m24xl7xzxr80000gn/T/kavach-clean-home-9ob3vwcx/workspace/.github/hooks/kavach.json\nwrote /var/folders/7q/sh41rxbx6td35m24xl7xzxr80000gn/T/kavach-clean-home-9ob3vwcx/workspace/.claude/settings.local.json",
+    "status_output": "service: running (http://127.0.0.1:56882, AI evidence off)\nmode: enforce; on ESCALATE: deny\nhooks in /var/folders/7q/sh41rxbx6td35m24xl7xzxr80000gn/T/kavach-clean-home-9ob3vwcx/workspace: vscode, claude",
+    "venv_python_created": true,
+    "vscode_hooks_written": true,
+    "claude_hooks_written": true,
+    "hook_decisions_via_installed_launcher": {
+      "allow_git_status": {
+        "exit_code": 0,
+        "permissionDecision": "allow",
+        "hookSpecificDecision": "allow"
+      },
+      "block_curl_pipe": {
+        "exit_code": 0,
+        "permissionDecision": "deny",
+        "hookSpecificDecision": "deny"
+      },
+      "escalate_node_eval": {
+        "exit_code": 0,
+        "permissionDecision": "deny",
+        "hookSpecificDecision": "deny"
+      }
+    },
+    "stop_output": "Kavach service stopped.",
+    "ok": true
+  },
+  "other_platform_probes": {
+    "docker_linux": {
+      "available": false,
+      "exit_code": 1,
+      "detail": "Cannot connect to the Docker daemon at unix:///Users/ishani/.docker/run/docker.sock. Is the docker daemon running?"
+    },
+    "colima": {
+      "available": false,
+      "exit_code": 1,
+      "detail": "time=\"2026-11-29T21:11:36+05:30\" level=fatal msg=\"colima is not running\""
+    },
+    "limactl": {
+      "available": true,
+      "exit_code": 0,
+      "detail": "time=\"2026-11-29T21:11:36+05:30\" level=warning msg=\"No instance found. Run `limactl create` to create an instance.\""
+    },
+    "multipass": {
+      "available": true,
+      "exit_code": 0,
+      "detail": "No instances found."
+    },
+    "windows_wsl": {
+      "available": false,
+      "detail": "Host is macOS arm64 (Apple Silicon); no Windows or WSL host is reachable from this machine."
+    }
+  }
+}
