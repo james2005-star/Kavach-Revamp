@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from . import deobfuscate, fs_rules, prefilters, scan_to_result
+from . import deobfuscate, fs_rules, prefilters, scan_to_result, shell_words
 from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, ToolCall
@@ -54,6 +54,14 @@ class ExecutorMinister:
             rule = _rule_hit(resolved) if resolved != command else None
             if rule:
                 return self._block(rule, ["shell-variables"], {"via": "deterministic"})
+            # `c'u'r"l" … | bash`, `c\url`, a zero-width character, `cat ~/.a?s/cred*`: check the rules
+            # again on the words as the shell reads them. Only a BLOCK here counts (adds, never removes).
+            view = shell_words.canonical_view(resolved)
+            if view != resolved:
+                parsed_view = prefilters.ParsedCall(tool="bash", args={"command": view}, raw_text=view)
+                vscan = prefilters.check_executor(parsed_view) or prefilters.check_vault(parsed_view)
+                if vscan is not None and vscan.verdict == "BLOCK":
+                    return self._block(vscan.matched_id, ["shell-words"], {"via": "deterministic"})
         for text in _code_texts(call):
             hit, note = self._hidden_payload(text)
             if hit is not None:

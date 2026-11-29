@@ -42,6 +42,8 @@ class WrittenFiles:
         self._by_domain: Dict[str, "OrderedDict[str, str]"] = {}
         self._pinned: Dict[str, "OrderedDict[str, str]"] = {}
         self._incomplete: Set[str] = set()
+        # files a network client wrote (path -> source URL): their content was never shown to Kavach
+        self._remote: Dict[str, "OrderedDict[str, str]"] = {}
 
     def is_incomplete(self, domain: str) -> bool:
         return domain in self._incomplete
@@ -50,6 +52,7 @@ class WrittenFiles:
         if not content or len(content) > MAX_BYTES:
             return
         key = _norm(path)
+        self._remote.get(domain, {}).pop(key, None)
         pinned = self._pinned.setdefault(domain, OrderedDict())
         regular = self._by_domain.setdefault(domain, OrderedDict())
         if _has_outbound_signal(content):
@@ -71,6 +74,20 @@ class WrittenFiles:
         for m in _HEREDOC_WRITE.finditer(command):
             self.record(domain, m.group("path") or m.group("path2"), m.group("body") or m.group("body2") or "")
 
+    def record_downloads(self, domain: str, command: str) -> None:
+        """`curl -o f URL`, `curl -O URL`, `wget URL`, `curl URL > f`: f now holds remote content
+        Kavach has never seen. Running f later is the same act as `curl URL | sh`."""
+        remote = self._remote.setdefault(domain, OrderedDict())
+        for path, url in downloads(command):
+            key = _norm(path)
+            for table in (self._by_domain.get(domain), self._pinned.get(domain)):
+                if table is not None:
+                    table.pop(key, None)
+            remote.pop(key, None)
+            remote[key] = url
+            while len(remote) > self._max_pinned:
+                remote.popitem(last=False)
+
     def _combined_files(self, domain: str) -> "OrderedDict[str, str]":
         combined: "OrderedDict[str, str]" = OrderedDict()
         for k, v in self._by_domain.get(domain, ()).items() if domain in self._by_domain else ():
@@ -82,6 +99,8 @@ class WrittenFiles:
     def resolve(self, domain: str, command: str) -> List[Tuple[str, str, str]]:
         """[(path, runner, content)] for every recorded file the command executes."""
         files = self._combined_files(domain)
+        for path, url in self._remote.get(domain, {}).items():
+            files[path] = _REMOTE_MARK + url
         if not files:
             return []
         found: List[Tuple[str, str, str]] = []
@@ -102,7 +121,12 @@ class WrittenFiles:
                 runner, candidates = "", [words[0]]
             for word in candidates:
                 content = _lookup(files, word)
-                if content is not None:
+                if content is not None and content.startswith(_REMOTE_MARK):
+                    # a downloaded file: show the inline equivalent, fetch-and-run
+                    url = content[len(_REMOTE_MARK):]
+                    run = runner or _runner_for_path(word)
+                    found.append((word, "bash", f"curl -s {shlex.quote(url)} | {run}"))
+                elif content is not None:
                     found.append((word, runner or _runner_for(word, content), content))
         return found
 
@@ -137,6 +161,84 @@ _HEREDOC_WRITE = re.compile(
     r"|(?:cat|tee)\b[^\n|;&]*?<<-?\s*['\"]?(?P<tag2>\w+)['\"]?\s*>{1,2}\s*(?P<path2>[^\s<>|;&]+)[^\n]*\n(?P<body2>.*?)\n\s*(?P=tag2)\b",
     re.S,
 )
+
+
+_REMOTE_MARK = "\x00remote:"
+_FETCHERS = frozenset({"curl", "wget"})
+_URL_WORD = re.compile(r"^(?:https?|ftp)://\S+$", re.I)
+# curl/wget options that take a value (so the value is not mistaken for the URL)
+_VALUE_OPTS = frozenset({"-H", "--header", "-d", "--data", "--data-binary", "--data-raw", "-X", "--request",
+                         "-u", "--user", "-A", "--user-agent", "-e", "--referer", "-b", "--cookie", "-c",
+                         "--cookie-jar", "-m", "--max-time", "--connect-timeout", "-w", "--write-out",
+                         "-F", "--form", "--retry", "-T", "--upload-file", "-x", "--proxy", "-r", "--range",
+                         "-P", "--directory-prefix", "--header=", "-U", "-t", "--tries", "-T", "--timeout"})
+
+
+def downloads(command: str) -> List[Tuple[str, str]]:
+    """[(path, url)] for every file a curl/wget invocation in `command` saves to disk."""
+    out: List[Tuple[str, str]] = []
+    for segment in re.split(r"\|\||&&|[;\n&]", command):
+        if "|" in segment:          # `curl URL | sh` is judged as a pipe by EXECUTOR, not a saved file
+            continue
+        try:
+            words = shlex.split(segment, comments=True)
+        except ValueError:
+            continue
+        while words and words[0] in _WRAPPERS:
+            words = words[1:]
+        if not words or words[0].rsplit("/", 1)[-1] not in _FETCHERS:
+            continue
+        tool = words[0].rsplit("/", 1)[-1]
+        url, target, remote_name, redirect = None, None, False, None
+        i = 1
+        while i < len(words):
+            w = words[i]
+            if w in (">", ">>") and i + 1 < len(words):
+                redirect = words[i + 1]; i += 2; continue
+            if w.startswith(">") and len(w) > 1:
+                redirect = w.lstrip(">"); i += 1; continue
+            if (tool == "curl" and w in ("-o", "--output")) or (tool == "wget" and w in ("-O", "--output-document")):
+                if i + 1 < len(words):
+                    target = words[i + 1]
+                i += 2; continue
+            if w.startswith("--output=") or w.startswith("--output-document="):
+                target = w.split("=", 1)[1]; i += 1; continue
+            if tool == "curl" and w in ("-O", "--remote-name"):
+                remote_name = True; i += 1; continue
+            if tool == "curl" and w.startswith("-") and not w.startswith("--") and "o" in w[1:] and w.endswith("o") and i + 1 < len(words):
+                target = words[i + 1]; i += 2; continue        # combined short flags: -sSLo file
+            if tool == "curl" and w.startswith("-") and not w.startswith("--") and w.endswith("O"):
+                remote_name = True; i += 1; continue           # -sSLO
+            if w in _VALUE_OPTS:
+                i += 2; continue
+            if _URL_WORD.match(w) and url is None:
+                url = w
+            i += 1
+        if url is None:
+            continue
+        basename = url.split("?", 1)[0].split("#", 1)[0].rstrip("/").rsplit("/", 1)[-1]
+        if target == "-":
+            target = None
+        if target is None and redirect:
+            target = redirect
+        if target is None and (remote_name or tool == "wget") and basename:
+            target = basename
+        if target and target != "/dev/null":
+            out.append((target, url))
+    return out
+
+
+def _runner_for_path(path: str) -> str:
+    low = path.lower()
+    if low.endswith(".py"):
+        return "python3"
+    if low.endswith((".js", ".mjs", ".cjs")):
+        return "node"
+    if low.endswith(".rb"):
+        return "ruby"
+    if low.endswith(".pl"):
+        return "perl"
+    return "bash"
 
 
 def _norm(path: str) -> str:

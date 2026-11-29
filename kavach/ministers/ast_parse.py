@@ -268,6 +268,8 @@ def is_network_fetch_to_disk(cmd: str, dialect: str | None = None) -> tuple[bool
     has_source = bool(r.urls or r.remote_hosts)
     if not has_source:
         return False, None, extracted.used_ast
+    if not r.urls and sp.remote_is_destination_only(list(extracted.words)):
+        return False, None, extracted.used_ast
     has_dest = bool(r.write_destinations) or r.has_redirect_write or has_disk_write_method
     if not has_dest and r.remote_hosts:
         if any(not sp._URL_RE.search(p) and "@" not in p for p in r.filepaths):

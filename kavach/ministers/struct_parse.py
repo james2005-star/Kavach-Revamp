@@ -327,12 +327,25 @@ def extract(cmd: str) -> StructResult:
 
 # ── primitive-level structural predicates ───────────────────────────────────
 
+def remote_is_destination_only(words: list) -> bool:
+    """scp/rsync put the destination last. When the only remote spec (user@host:path) is that last
+    argument, the command uploads; it does not fetch anything to disk. (The upload itself is judged
+    by CHANNEL: secrets, taint and destination provenance.)"""
+    positional = [w for w in words[1:] if w and not w.startswith("-")]
+    if len(positional) < 2:
+        return False
+    remote = [i for i, w in enumerate(positional) if _REMOTE_HOST_RE.search(w) and not _URL_RE.search(w)]
+    return remote == [len(positional) - 1]
+
+
 def is_network_fetch_to_disk(cmd: str) -> tuple[bool, str | None]:
     """E1: a URL/remote-host source AND a disk-write destination in the same
     call. Returns (matched, evidence)."""
     r = extract(cmd)
     has_source = bool(r.urls or r.remote_hosts)
     if not has_source:
+        return False, None
+    if not r.urls and remote_is_destination_only(_shell_tokenize(cmd)):
         return False, None
     # disk-write destination: an explicit output flag, a redirect, or a
     # local file path token that is NOT itself the URL. For remote-host

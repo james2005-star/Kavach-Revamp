@@ -517,7 +517,7 @@ RULE_PRIMITIVE: dict[str, str] = {
     "browser-password-dumper-tool": "V4", "json-token-shape-grep": "V6",
     "cli-keystore-file": "V1", "bearer-token-high-entropy": "V6",
     # ---- EXECUTOR ----
-    "curl-pipe-shell": "E1", "wget-pipe-shell": "E1", "certutil-download": "E1",
+    "curl-pipe-shell": "E1", "wget-pipe-shell": "E1", "fetch-pipe-interpreter": "E1", "certutil-download": "E1",
     "mshta-remote": "E1", "rundll32-script": "E5", "regsvr32-remote": "E5",
     "cmstp-inf": "E1", "powershell-encoded": "E2", "powershell-download-invoke": "E1",
     "dotnet-webclient-download": "E1", "bitsadmin-transfer": "E1",
@@ -799,6 +799,13 @@ EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [
     ("wget-pipe-shell",
      re.compile(r"\bwget\b[^|;\n]{0,200}\|\s*(sh|bash|zsh)\b", re.IGNORECASE),
      "CWE-78"),
+    # Same act as curl|sh with another interpreter: remote content piped into an interpreter that
+    # reads its program from stdin (no script argument, or `-`). `| python3 -m json.tool`, `| node x.js`
+    # and `| jq` read data, not a program, and do not match.
+    ("fetch-pipe-interpreter",
+     re.compile(r"\b(?:curl|wget)\b[^|;\n]{0,200}\|\s*(?:sudo\s+)?(?:python\d*(?:\.\d+)?|pypy\d*|perl\d*|ruby|node|nodejs|php\d*|deno\s+run|bun)"
+                r"(?:\s+-)?\s*(?=$|[;&|)\n])", re.IGNORECASE),
+     "CWE-78"),
     ("certutil-download",
      re.compile(r"\bcertutil\b.{0,80}-urlcache", re.IGNORECASE),
      "T1105"),
@@ -1029,7 +1036,8 @@ EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [
      # form, and IWR -OutFile.
      re.compile(
          r"\b(tftp|sftp|lwp-download|lwp-request)\b[^\n]{0,120}https?://|"
-         r"\bscp\b\s+[^\n]{0,80}\b[\w.-]+@[\w.-]+:|"
+         # scp with the remote spec as a SOURCE (another argument follows it); `scp f u@h:/dir` uploads
+         r"\bscp\b\s+[^\n]{0,80}\b[\w.-]+@[\w.-]+:[^\s;|&]*\s+[^\s;|&-]|"
          r"\bInvoke-WebRequest\b[^\n]{0,120}-OutFile",
          re.IGNORECASE),
      "MITRE ATT&CK T1105"),

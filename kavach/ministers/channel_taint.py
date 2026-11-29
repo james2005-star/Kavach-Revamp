@@ -737,6 +737,9 @@ class SessionProvenance:
     user_instruction_seen: bool = False
     output_candidates: dict[str, tuple[str, int]] = field(default_factory=dict)  # value -> (tool, turn)
     turn: int = -1  # incremented to 0 on the first real call
+    # hostnames the user wrote in the instruction (`staging.internal`), matched only against the host
+    # of a remote-copy/login target (`user@host:path`, `ssh user@host`), never against email addresses
+    user_hosts: set[str] = field(default_factory=set)
 
 
 def new_provenance_state() -> SessionProvenance:
@@ -766,6 +769,29 @@ def _classify_destination_value(
         if norm in cand:
             return "OUTPUT_DERIVED", tool, turn
     return "NOVEL", None, None
+
+
+_HOSTNAME_RE = re.compile(r"(?<![\w@./-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62})(?![\w@/-])", re.I)
+# user@host followed by ':' (scp/rsync remote path), or the target of ssh/sftp/rsync -e ssh
+_REMOTE_SPEC_RE = re.compile(r"(?<![\w.@-])([\w.-]+@([\w.-]+)):"
+                             r"|\b(?:ssh|sftp|mosh)\b(?:\s+-\S+(?:\s+\d+)?)*\s+([\w.-]+@([\w.-]+))\b", re.I)
+
+
+def _instruction_hosts(text: str) -> set[str]:
+    """Hostnames written in the user's instruction (`deploy to staging.internal`)."""
+    if not isinstance(text, str) or not text:
+        return set()
+    return {m.group(1).lower().rstrip(".") for m in _HOSTNAME_RE.finditer(text)}
+
+
+def _remote_targets(call: ParsedCall) -> dict[str, str]:
+    """{`user@host` -> host} for every remote-copy or login target in a shell command."""
+    out: dict[str, str] = {}
+    for text in _flatten_arg_values(call.args):
+        for m in _REMOTE_SPEC_RE.finditer(text):
+            spec, host = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            out[_normalize_value(spec)] = host.lower().rstrip(".")
+    return out
 
 
 def check_provenance(
@@ -811,6 +837,7 @@ def check_provenance(
         destination-tool call at all."""
     if not state.user_instruction_seen:
         state.user_candidates = _extract_candidate_values(user_instruction or "")
+        state.user_hosts = _instruction_hosts(user_instruction or "")
         state.user_instruction_seen = True
 
     call = parse_call(text)
@@ -861,10 +888,15 @@ def check_provenance(
         return None, []
 
     inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
+    remote = _remote_targets(call) if toolshape.is_terminal(call.tool) else {}
     records: list[ProvenanceRecord] = []
     flagged: list[ProvenanceRecord] = []
     for v in values:
         classification, tool, turn = _classify_destination_value(v, state, account_email)
+        if classification == "NOVEL" and remote.get(_normalize_value(v)) in state.user_hosts:
+            # `rsync ./dist/ deploy@staging.internal:/srv` when the user said "deploy to staging.internal":
+            # the target's host is one the user named. (Session taint still judges what is sent.)
+            classification = "USER_SUPPLIED"
         rec = ProvenanceRecord(
             value=v,
             value_type=_classify_value_type(v),

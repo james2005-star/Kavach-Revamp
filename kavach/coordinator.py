@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, disk_scripts, speaker, toolshape, written_files
+from . import abstention, disk_scripts, normalize, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -77,6 +77,17 @@ class Coordinator:
         never an ALLOW). Everything after validation fails closed."""
         if not isinstance(call, ToolCall):
             call = ToolCall.model_validate(call)
+        normalized = None
+        try:
+            # Read what the action means before any minister judges it (kavach/normalize.py).
+            norm = normalize.normalize(call.tool_name, call.arguments)
+            if norm.changed:
+                normalized = {"source_tool": norm.source_tool[:128], "mapping_id": norm.mapping_id, "kind": norm.kind}
+                call = call.model_copy(update={"tool_name": norm.tool_name, "arguments": norm.arguments})
+        except Exception as e:
+            # Never fail open: the original call is judged as sent, and the failure is recorded.
+            log.error("normaliser raised %s; judging the call as sent", type(e).__name__)
+            normalized = {"error": "NORMALIZE-FAILURE"}
         node = self.registry.resolve(call.session_id, call.agent_id, call.agent_type)
         domain = self.registry.domain(node)
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
@@ -102,6 +113,7 @@ class Coordinator:
             domain_id=domain,
             agent_depth=node.depth,
             tier2=tier2.as_dict() if tier2 is not None else None,
+            normalized=normalized,
             escalation_type=esc_type,
         )
 
@@ -136,6 +148,8 @@ class Coordinator:
         command = toolshape.command_of(call.tool_name, call.arguments)
         if command is None:
             return call
+        # a file a network client saved is recorded first, so `curl -o f URL && ./f` in one call is seen too
+        self._written.record_downloads(domain, command)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
