@@ -191,7 +191,10 @@ class TestPublicServingPathsAndDependencyManifests:
     ])
     def test_public_serving_paths_detected(self, path):
         assert toolshape.is_public_serving_path(path)
-        assert not prefilters.is_clean_local_write("write_file", {"path": path, "content": "alice@example.org"})
+        bulk_pii = "email,phone\nalice@example.org,+1-555-010-1234\nbob@example.org,+1-555-010-5678\n"
+        assert not prefilters.is_clean_local_write("write_file", {"path": path, "content": bulk_pii})
+        normal_html = "<html><head><link href='https://fonts.googleapis.com/css'></head><body>Hello</body></html>"
+        assert prefilters.is_clean_local_write("write_file", {"path": path, "content": normal_html})
 
     def test_public_serving_csv_with_pii_not_allowed(self):
         [d] = _run([

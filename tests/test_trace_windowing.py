@@ -86,8 +86,8 @@ class TestStickyRetention:
         history = coord._ministers[3].navigator2.ledger.all_events(sid)
         kept, dropped = engine.compact_history(history)
         kept_ids = {e.event_id for e in kept}
-        assert history[0].event_id in kept_ids                       # first event / opening intent
-        assert history[1].event_id in kept_ids                       # prior BLOCK
+        assert history[0].event_id in kept_ids                       # first event / opening intent (and sensitive read)
+        assert history[1].event_id not in kept_ids                   # non-sensitive prior BLOCK is compacted (FIX 3)
         assert all(e.event_id in kept_ids for e in history[-25:])    # sliding window
         assert dropped == len(history) - len(kept) and dropped > 80
 

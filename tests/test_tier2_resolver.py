@@ -86,11 +86,11 @@ class TestOnlyOnEscalate:
 
 
 class TestOutcomes:
-    def test_risky_raises_to_block(self):
+    def test_risky_keeps_escalate_deterministic_only_block(self):
         c, p = _coord("risky")
         d = _eval(c, "r1", ESCALATE_NO_CONTEXT)
-        assert d.verdict == "BLOCK" and d.decided_by == "Tier2"
-        assert d.tier2["tier1_verdict"] == "ESCALATE" and len(p.calls) == 1
+        assert d.verdict == "ESCALATE" and d.decided_by != "Tier2"
+        assert d.tier2["assessment"] == "risky" and d.tier2["tier1_verdict"] == "ESCALATE" and len(p.calls) == 1
 
     def test_uncertain_keeps_escalate(self):
         c, _ = _coord("uncertain", allow=True)

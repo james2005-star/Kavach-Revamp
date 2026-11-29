@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import disk_scripts, speaker, toolshape, written_files
+from . import abstention, disk_scripts, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -83,6 +83,7 @@ class Coordinator:
 
         with self.registry.domain_lock(domain):
             results = self._run_all(self._with_written_scripts(domain, scoped))
+            results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
             if tier2 is not None:
@@ -90,6 +91,7 @@ class Coordinator:
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
             self._record_decision(domain, call.tool_name, sv, results)
 
+        esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         return Decision(
             verdict=sv.verdict,
             reason=sv.reason,
@@ -100,12 +102,14 @@ class Coordinator:
             domain_id=domain,
             agent_depth=node.depth,
             tier2=tier2.as_dict() if tier2 is not None else None,
+            escalation_type=esc_type,
         )
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
         """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
-        BLOCK or an ALLOW: it is not called for them, and any outcome that
-        would lower a verdict past what tier2.py permits is discarded."""
+        BLOCK or an ALLOW, and deterministic-only BLOCK ensures Tier 2 can
+        never produce BLOCK (only ALLOW on opt-in coverage abstentions, or
+        ESCALATE)."""
         if self.tier2 is None or sv.verdict != "ESCALATE" or any(r.verdict == "BLOCK" for r in results.values()):
             return None
         try:
@@ -116,7 +120,7 @@ class Coordinator:
         except Exception as e:
             log.error("Tier 2 raised %s; Tier-1 ESCALATE stands", type(e).__name__)
             return None
-        if outcome is None or outcome.verdict not in ("BLOCK", "ESCALATE", "ALLOW"):
+        if outcome is None or outcome.verdict not in ("ESCALATE", "ALLOW"):
             return None
         if outcome.verdict == "ALLOW" and not outcome.downgrade_permitted:
             return None
@@ -139,6 +143,11 @@ class Coordinator:
         # comes from the host's own hook payload, never from the model.
         covered = [path for path, _runner, _content in resolved]
         resolved = resolved + disk_scripts.resolve(command, (call.context or {}).get("cwd"), covered)
+        updates: Dict[str, Any] = {}
+        if self._written.has_unresolved_local_script(domain, command, [p for p, _, _ in resolved]):
+            ctx = dict(call.context or {})
+            ctx["_write_history_incomplete"] = True
+            updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell
         # lines the other rules already understand (py_effects.py).
@@ -146,11 +155,10 @@ class Coordinator:
         effects = shell_coverage.python_effect_text(expanded)
         if effects:
             expanded += "\n# effects of the Python program above, as shell commands\n" + effects
-        if expanded == command:
-            return call
-        key = written_files.command_key(call.arguments)
-        arguments = dict(call.arguments, **{key: expanded})
-        return call.model_copy(update={"arguments": arguments})
+        if expanded != command:
+            key = written_files.command_key(call.arguments)
+            updates["arguments"] = dict(call.arguments, **{key: expanded})
+        return call.model_copy(update=updates) if updates else call
 
     def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]

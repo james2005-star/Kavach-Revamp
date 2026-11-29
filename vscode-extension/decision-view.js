@@ -99,13 +99,14 @@ function formatDecision(scenario, input) {
     return '| ' + name + ' | **' + minister.verdict + '** | ' + evidence + ' | ' + ministerExplanation(name, minister) + ' |';
   });
   const lines = [
-    '# ' + status + ' · ' + decision.decided_by,
+    '# ' + status + (decision.verdict === 'ESCALATE' && decision.escalation_type ? ' (' + decision.escalation_type + ')' : '') + ' · ' + decision.decided_by,
     '',
     '> LIVE API RESULT · SYNTHETIC PRE-FLIGHT INSPECTION',
     '',
     '**Scenario:** ' + scenario.title,
     '**Proposed tool:** `run_in_terminal`',
     '**Intent:** ' + scenario.intent,
+    ...(decision.verdict === 'ESCALATE' && decision.escalation_type ? ['**Escalation type:** `' + decision.escalation_type + '`'] : []),
     '',
     '| Minister | Verdict | Rule / policy | Explanation |',
     '|---|---|---|---|',

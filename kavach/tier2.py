@@ -39,12 +39,12 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, Mapping, Optional
 
-from . import toolshape
+from . import abstention, toolshape
 from .ai import AIEvidence
 
 # Escalations that mean "the rules could not see enough", not "the rules saw
-# something risky". Only these may be lowered to ALLOW, and only on opt-in.
-RESOLVABLE = frozenset({"POL-007", "NAVIGATOR-UNRESOLVED", "CHANNEL-PROVENANCE:novel"})
+# something risky" or failed. Derived from kavach/abstention.py ("coverage").
+RESOLVABLE = abstention.COVERAGE_IDS
 
 _TRUE = ("1", "on", "true", "yes")
 
@@ -129,7 +129,7 @@ class Tier2Resolver:
             return None
         from .ai import tasks
         rules = list(summary.get("escalating_rules") or [])
-        permitted = self.allow_downgrade and bool(rules) and set(rules) <= RESOLVABLE
+        permitted = self.allow_downgrade and bool(rules) and abstention.classify_escalation(rules) == "coverage"
         t0 = time.perf_counter()
         answer = self.ai.ask(tasks.ESCALATION_REVIEW, summary)
         latency = (time.perf_counter() - t0) * 1000
@@ -138,9 +138,11 @@ class Tier2Resolver:
                                 rules, permitted, latency)
         assessment = answer.data["assessment"]
         rationale = answer.data.get("rationale", "")[:400]
-        if assessment == "risky":
-            verdict = "BLOCK"
-        elif assessment == "benign" and permitted:
+        # Deterministic-only BLOCK contract: Tier 2 never produces BLOCK.
+        # "risky" keeps ESCALATE with assessment="risky" recorded (the editor
+        # denies ESCALATE by default); "benign" lowers to ALLOW only on opt-in
+        # and only for coverage-type abstentions.
+        if assessment == "benign" and permitted:
             verdict = "ALLOW"
         else:
             verdict = "ESCALATE"

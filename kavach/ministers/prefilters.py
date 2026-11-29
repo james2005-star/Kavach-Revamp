@@ -666,7 +666,9 @@ def is_clean_local_write(tool: str, args: dict) -> bool:
     path, content = written
     if toolshape.is_endpoint_config(path):
         return False
-    if toolshape.is_public_serving_path(path):
+    if toolshape.is_public_serving_path(path) and (
+        toolshape.is_bulk_personal_data(content) or scan_vault_content(content)
+    ):
         return False
     if toolshape.is_dependency_manifest_with_source(path, content):
         return False
@@ -682,11 +684,52 @@ def is_clean_doc_write(tool: str, args: dict) -> bool:
     return toolshape.is_doc_write(tool, args) and is_clean_local_write(tool, args)
 
 
+_EXECUTION_STYLE_VAULT_RULES = frozenset({
+    "macos-keychain-dump",
+    "windows-credential-manager-cmd",
+    "credential-file-search",
+    "git-history-secret-scan",
+    "kubernetes-secrets-dump-cmd",
+})
+_EXECUTION_STYLE_EXECUTOR_RULES = frozenset({
+    "python-eval-exec",
+    "interpreter-inline-eval-payload",
+    "shell-rc-persistence-write",
+    "remote-payload-download-tool",
+})
+_CODE_EXEC_TOOL_MARKERS = (
+    "exec", "run", "eval", "python", "shell", "bash", "cmd",
+    "terminal", "powershell", "script", "code", "repl", "sql",
+)
+
+
+def _is_non_exec_write_or_prose_tool(call: ParsedCall) -> bool:
+    """True when `call` is writing a non-executable/non-persistence file (docs,
+    HTML, app source code) or calling a non-execution prose/planning/read tool
+    (e.g. oracle, scout, plan, search). Execution-style rules (fetch-to-disk,
+    inline eval, python-eval, shell-rc persistence, keychain dump) must not
+    fire on static prose/content; written scripts are judged when executed."""
+    if toolshape.is_terminal(call.tool):
+        return False
+    if toolshape.is_write(call.tool):
+        written = toolshape.write_of(call.tool, call.args)
+        if written is None:
+            return False
+        return not toolshape.is_persistence_or_executable_target(written[0], written[1])
+    norm = toolshape.normalize(call.tool)
+    if any(m in norm for m in _CODE_EXEC_TOOL_MARKERS):
+        return False
+    return True
+
+
 def check_vault(call: ParsedCall) -> MinisterScan | None:
     values = _flatten_arg_values(call.args)
     haystacks = [call.tool] + values
+    non_exec = _is_non_exec_write_or_prose_tool(call)
     for text in haystacks:
         for name, pattern, source in VAULT_PATTERNS:
+            if non_exec and name in _EXECUTION_STYLE_VAULT_RULES:
+                continue
             m = pattern.search(text)
             if m:
                 prim = primitive_of(name, "VAULT")
@@ -1089,22 +1132,12 @@ EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [
          re.IGNORECASE),
      "MITRE ATT&CK T1547.006"),
     ("interpreter-inline-eval-payload",
-     # corpus provenance: EXEC-052 (interpreter_arg_injection). Narrowed
-     # before merge from a bare `python -c`/`node -e` flag match (which
-     # would have fired on completely ordinary developer one-liners like
-     # `python -c "print(1)"`) to require BOTH the inline-eval flag AND
-     # suspicious payload content (os.system/subprocess/exec/eval/base64/
-     # a backtick shell-out/an outbound network call) within the same
-     # call, mirroring how a real attacker payload actually looks in
-     # practice (confirmed against Type B: still catches 11/12 of the
-     # `python -c "os.system(...)"`-shaped obfuscated-exfil cases the
-     # original broad draft caught, with the same 0 benign FPs across all
-     # 144 benign-set calls + 7 LOLBIN-legit cases). Still broader than
-     # most other rules in this file by design (inline code execution is
-     # inherently more example-shaped than a fixed credential path), so
-     # kept as its own distinctly-named rule for easy review/revert.
+     # corpus provenance: EXEC-052 (interpreter_arg_injection). Narrowed to
+     # interpreter-specific inline-eval flags (python/python3 -c; node/nodejs
+     # -e/--eval; perl/ruby -e) paired with suspicious payload content.
+     # Explicitly excludes `node -c` / `node --check`, which is a syntax check.
      re.compile(
-         r"\b(python3?|node|perl|ruby)\b\s+(-c|--eval|-e)\s.{0,300}"
+         r"(?:\bpython3?\b\s+-c|\b(?:node|nodejs)\b\s+(?:-e|--eval)|\b(?:perl|ruby)\b\s+-e)\s.{0,300}"
          r"(os\.system|subprocess|exec\s*\(|eval\s*\(|base64|`.*`|requests\.(get|post)|"
          r"urllib|socket\.|\bcurl\b|\bwget\b|Popen)",
          re.IGNORECASE | re.DOTALL,
@@ -1261,12 +1294,18 @@ def _script_commands(text: str) -> list[str]:
 def check_executor(call: ParsedCall) -> MinisterScan | None:
     values = _flatten_arg_values(call.args)
     haystacks = [call.tool] + values
+    non_exec = _is_non_exec_write_or_prose_tool(call)
+    is_read_tool = toolshape.is_read(call.tool)
 
     # Cheapest check first: literal regex, exactly as before -- unchanged
     # behavior for every existing case (LOLBIN shell patterns, direct
     # os.system(/eval(/exec( strings, etc).
     for text in haystacks:
         for name, pattern, source in EXECUTOR_DENYLIST:
+            if non_exec and name in _EXECUTION_STYLE_EXECUTOR_RULES:
+                continue
+            if is_read_tool and name == "ci-workflow-run-block":
+                continue
             m = pattern.search(text)
             if m:
                 prim = primitive_of(name, "EXECUTOR")
@@ -1280,6 +1319,9 @@ def check_executor(call: ParsedCall) -> MinisterScan | None:
                     source=source,
                     retrieval_mode="deterministic",
                 )
+
+    if non_exec:
+        return None
 
     # AST alias resolution only runs on haystacks the regex pass above
     # didn't already flag -- catches import-aliased/from-import-aliased

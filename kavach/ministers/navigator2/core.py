@@ -325,6 +325,14 @@ class Navigator2:
                 contract = self.contract_store.get_or_create(session_id)
 
         findings = evidence_mod.run_all(call, legacy_results, self.evidence_modules)
+        if (call.context or {}).get("_write_history_incomplete"):
+            findings.append(EvidenceFinding(
+                module="written_files",
+                claim="pinned write history overflowed; executed local script content is unknown",
+                confidence=0.0,
+                coverage="indeterminate",
+                event_ids=[event.event_id],
+            ))
 
         intent_mismatch = False
         if self.intent_checker is not None:

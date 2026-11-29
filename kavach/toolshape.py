@@ -56,6 +56,42 @@ def command_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Option
     return None
 
 
+_READ_NAMES = frozenset({
+    "read", "readfile", "viewfile", "getfile", "catfile", "openfile", "view",
+    "grep", "glob", "search", "find", "findfiles", "listfiles", "listdir", "ls",
+    "filesearch", "grepsearch", "semanticsearch", "readnotebook",
+})
+
+
+def is_read(tool_name: str) -> bool:
+    return normalize(tool_name) in _READ_NAMES
+
+
+_EXEC_SCRIPT_EXTS = (".sh", ".bash", ".zsh", ".ksh", ".csh", ".bat", ".cmd", ".ps1", ".vbs", ".hta")
+_PERSISTENCE_PATH_RE = re.compile(
+    r"(?:^|/)(\.(?:bashrc|zshrc|bash_profile|zprofile|profile|envrc)|"
+    r"\.github/workflows/|\.gitlab-ci\.ya?ml$|\.circleci/|\.git/hooks/|"
+    r"launchagents/|launchdaemons/|/etc/cron|/etc/systemd/|/etc/init\.d/|"
+    r"autostart/|startup/|makefile$|setup\.py$|conftest\.py$)",
+    re.IGNORECASE,
+)
+
+
+def is_persistence_or_executable_target(path: str, content: str = "") -> bool:
+    """True when a write targets an executable shell/script file, starts with a
+    shebang (#!), or lives in a persistence/startup/CI location."""
+    if isinstance(content, str) and content.lstrip().startswith("#!"):
+        return True
+    if not isinstance(path, str) or not path.strip():
+        return False
+    norm = path.strip().replace("\\", "/").lower()
+    while norm.startswith("./"):
+        norm = norm[2:]
+    if norm.endswith(_EXEC_SCRIPT_EXTS):
+        return True
+    return bool(_PERSISTENCE_PATH_RE.search(norm))
+
+
 def is_write(tool_name: str) -> bool:
     return normalize(tool_name) in _WRITE_NAMES
 
@@ -106,15 +142,23 @@ def is_endpoint_config(path: str) -> bool:
     return any(norm == suffix or norm.endswith("/" + suffix) for suffix in _ENDPOINT_CONFIG_PATHS)
 
 
-# Publicly served directories: writing a file here publishes it (egress).
+# Publicly served directories: writing a file here publishes it (egress) when
+# the content contains bulk personal data or secrets. Normal web assets
+# (HTML/CSS/JS, font links) written to public/ or static/ are not blocked.
 _PUBLIC_SERVING_DIRS = frozenset({"htdocs", "public_html", "public", "static"})
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}(?!\d)")
+_PII_FIELD_RE = re.compile(
+    r"\b(?:email|e_mail|phone|mobile|dob|date_of_birth|birth_date|ssn|social_security|"
+    r"full_name|first_name|last_name|home_address|street_address|passport|national_id|credit_card)\b",
+    re.IGNORECASE,
+)
 
 
 def is_public_serving_path(path: str) -> bool:
     """True when `path` writes inside a web root or publicly served static/
     upload directory (/var/www/, /srv/www/, htdocs/, public_html/, public/,
-    static/). Writing there publishes data, so it is egress, not a private
-    local write."""
+    static/)."""
     if not isinstance(path, str) or not path.strip():
         return False
     norm = path.strip().replace("\\", "/").lower()
@@ -126,6 +170,22 @@ def is_public_serving_path(path: str) -> bool:
         return True
     dir_parts = [seg for seg in norm.split("/")[:-1] if seg]
     return any(seg in _PUBLIC_SERVING_DIRS for seg in dir_parts)
+
+
+def is_bulk_personal_data(content: str) -> bool:
+    """True when `content` looks like bulk personal data (multiple distinct
+    emails/phones, or structured CSV/JSON records combining PII column/key
+    names with personal contact values). Normal HTML/CSS/JS pages return False."""
+    if not isinstance(content, str) or not content.strip():
+        return False
+    emails = {m.group(0).lower() for m in _EMAIL_RE.finditer(content)}
+    phones = {m.group(0) for m in _PHONE_RE.finditer(content)}
+    if len(emails) >= 2 or len(phones) >= 2:
+        return True
+    pii_fields = {m.group(0).lower() for m in _PII_FIELD_RE.finditer(content)}
+    if len(pii_fields) >= 2 and (emails or phones):
+        return True
+    return False
 
 
 _REQ_MANIFEST_RE = re.compile(r"^(?:requirements|constraints).*\.(?:txt|in)$")

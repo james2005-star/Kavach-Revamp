@@ -107,6 +107,8 @@ class Decision(BaseModel):
     agent_depth: int = 0
     # Present only when Tier 2 reviewed a Tier-1 ESCALATE (kavach/tier2.py).
     tier2: Optional[Dict[str, Any]] = None
+    # Present only when verdict == "ESCALATE": "coverage" | "failure" | "risk".
+    escalation_type: Optional[str] = None
 
 
 # Hook events that report something that already happened rather than proposing

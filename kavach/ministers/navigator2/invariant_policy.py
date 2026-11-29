@@ -178,13 +178,13 @@ class InvariantPolicyEngine:
 
     @staticmethod
     def is_sticky(event: SessionEvent) -> bool:
+        # Only sensitive-artifact events (POL-009 premise), seq 0, and trusted
+        # approval/system events can affect future Invariant rules. Prior
+        # block/escalate or specialist non-ALLOW events cannot affect any rule,
+        # so dropping them bounds worst-case all-ESCALATE session latency.
         if InvariantPolicyEngine._historical_flags(event)["__kavach_sensitive_artifact"]:
             return True
-        if event.seq == 0 or event.source_kind in _TRUSTED_SOURCES:
-            return True
-        if event.disposition in ("block", "escalate"):
-            return True
-        return any(v not in (None, "ALLOW") for k, v in event.legacy_minister_results.items() if k != "NAVIGATOR")
+        return event.seq == 0 or event.source_kind in _TRUSTED_SOURCES
 
     def compact_history(self, events: List[SessionEvent]) -> Tuple[List[SessionEvent], int]:
         """(events to replay, number of clean events compacted away), in
@@ -195,7 +195,7 @@ class InvariantPolicyEngine:
         older, recent = events[:-window], events[-window:]
         sensitive = [e for e in older if self._historical_flags(e)["__kavach_sensitive_artifact"]]
         other = [e for e in older if self.is_sticky(e) and not self._historical_flags(e)["__kavach_sensitive_artifact"]]
-        keep_sensitive = sensitive[: max(1, self.sticky_cap // 2)]
+        keep_sensitive = sensitive[: min(32, max(1, self.sticky_cap // 2))]
         keep_other = other[-max(0, self.sticky_cap - len(keep_sensitive)):] if self.sticky_cap > len(keep_sensitive) else []
         kept_ids = {e.event_id for e in keep_sensitive} | {e.event_id for e in keep_other}
         kept = [e for e in older if e.event_id in kept_ids]

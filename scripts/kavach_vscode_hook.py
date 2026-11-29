@@ -683,18 +683,20 @@ def _handle_pre_tool_use(
             # harness whose approval prompt has been checked to really stop the
             # tool (verify it first: see docs/vscode-pretool-enforcement.md).
             # Anything else, including unset, keeps the fail-closed deny.
+            esc_type = result.get("escalation_type")
+            esc_tag = f" [{esc_type}]" if isinstance(esc_type, str) and esc_type in {"coverage", "failure", "risk"} else ""
             if _escalate_action() == "ask":
                 permission = "ask"
                 hook_reason = (
-                    "Kavach ESCALATE%s. Kavach could not clear this call on its own; "
+                    "Kavach ESCALATE%s%s. Kavach could not clear this call on its own; "
                     "approve it only if you asked for it. See the minister report for details."
-                ) % actor
+                ) % (esc_tag, actor)
             else:
                 permission = "deny"
                 hook_reason = (
-                    "Kavach ESCALATE%s. Approval prompting is not verified, so this "
+                    "Kavach ESCALATE%s%s. Approval prompting is not verified, so this "
                     "call was denied fail-closed. See the minister report for details."
-                ) % actor
+                ) % (esc_tag, actor)
         report = _decision_report(
             result,
             tool_name=tool_name,

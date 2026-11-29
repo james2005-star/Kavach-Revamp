@@ -48,8 +48,11 @@ def compute_label(call: ToolCall, legacy_minister_results: Optional[Dict[str, st
         confidentiality = ConfidentialityLabel.UNKNOWN
     elif legacy_minister_results.get("VAULT") not in (None, "ALLOW"):
         confidentiality = ConfidentialityLabel.SECRET
-    elif legacy_minister_results.get("CHANNEL") not in (None, "ALLOW"):
-        # CHANNEL already owns destination/PII-adjacent judgment; reused, not reinvented.
+    elif legacy_minister_results.get("CHANNEL") == "BLOCK":
+        # Only CHANNEL taint BLOCK (CHANNEL-TAINT*) indicates sensitive data flow;
+        # a CHANNEL provenance ESCALATE ("novel/output-derived destination") is an
+        # abstention/caution signal, never a sensitivity label (prevents POL-001
+        # from amplifying a provenance ESCALATE into a hard BLOCK).
         confidentiality = ConfidentialityLabel.PRIVATE
     elif all(v == "ALLOW" for v in legacy_minister_results.values()):
         confidentiality = ConfidentialityLabel.PUBLIC
