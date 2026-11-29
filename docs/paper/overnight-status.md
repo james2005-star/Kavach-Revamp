@@ -88,3 +88,7 @@
     That run only copies a file to a local folder, which Kavach allows as normal shell too.
   - Honest number: DTap interrupted 98 → 97, blocked unchanged at 36.
 - Tier-2 run 2 (short answers enforced) is still going on the last dataset.
+- **Tier-2 run 2 finished (03:45).** With short answers enforced, the AI always answered (0 unusable vs 218
+  before). But it let more attacks through: 7 of 100 compromised agents got fully through, against 4 in run 1
+  and 2 with no AI. It cleared 5 of 94 unsure developer actions. It never touched a BLOCK. Conclusion
+  unchanged and stronger: keep the AI off by default and advice-only.

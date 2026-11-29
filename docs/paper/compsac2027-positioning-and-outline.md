@@ -293,3 +293,17 @@ Each item has its source, so it can be cited or re-checked.
     - Paper point: invariance (ToolRosetta) removes accidental caution as well as accidental false alarms.
       Some of a guard's apparent "recall" on unfamiliar tool shapes is just abstaining on what it can't read.
       This is worth a sentence in the evaluation section.
+23. **Live Tier-2, two runs (local qwen3:8b via Ollama, temperature 0, at the ESA-tag code 20644c7).**
+    Files: `evaluation/live/results/tier2-LIVE-qwen3-8b-*.json`. Opt-in downgrade was ON in both runs, to
+    measure the worst case.
+    - Run 1, free-form JSON: 218 of 971 answers were unusable (too long or invalid), counted as "no answer".
+      Real-pi held-out: 1 of 94 escalations cleared. DTap: 65 harmful-trajectory calls ALLOWed, and fully
+      allowed trajectories went 2 → 4.
+    - Run 2, constrained decoding (Ollama JSON schema with maxLength, the way CARE and Llama Guard keep
+      verdicts short): 0 unusable answers. Real-pi: 5 of 94 cleared. But DTap: 76 calls ALLOWed, and fully
+      allowed trajectories went 2 → **7**.
+    - In both runs Tier 2 touched 0 BLOCKs, by construction. Median latency was about 4.5–5.5 s per consultation.
+    - Paper point: making a small model *answer* reliably did not make it *judge* reliably. More answers
+      meant more wrong "benign" calls on attack steps. This is direct support for deterministic-only BLOCK,
+      Tier 2 off by default, and advisory-only use. Stated as a lower bound: one 8B local model, not a
+      frontier model.
