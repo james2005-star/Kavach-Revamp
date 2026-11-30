@@ -213,6 +213,8 @@ class _Domain:
         self.incomplete = False
         self.incomplete_why: List[str] = []
         self.counter = 0
+        self.staged: Set[str] = set()                     # labelled files staged for a commit
+        self.written: Set[str] = set()                    # labelled files this session wrote or copied
 
     def mark_incomplete(self, why: str) -> None:
         self.incomplete = True
@@ -257,7 +259,7 @@ def _clean_word(word: str) -> str:
 
 
 def _looks_like_path(word: str) -> bool:
-    return bool(word) and not word.startswith("-") and "://" not in word and (
+    return bool(word) and not word.startswith("-") and "://" not in word and not any(c.isspace() for c in word) and (
         "/" in word or "." in word) and not re.match(r"^[\w.-]+@[\w.-]+:", word)
 
 
@@ -312,9 +314,43 @@ def _stages(tokens: List[str]) -> Tuple[List[List[str]], List[str]]:
     return out, targets
 
 
+_MAX_JOIN = 64
+
+
+def _balanced(text: str) -> bool:
+    try:
+        shlex.split(text, comments=False)
+        return True
+    except ValueError:
+        return False
+
+
 def _segments(command: str) -> List[str]:
+    """Simple commands, split at `;`, `&&`, `||` and newlines like CHANNEL does,
+    except that a separator inside an open quote does not split (a quoted
+    argument may hold newlines: `--data 'a\nb'`). Pieces with an unclosed quote
+    are joined with the following pieces (at most _MAX_JOIN)."""
     from .ministers import channel_taint as ct
-    return [s for s in ct._COMMAND_SEPARATOR.split(command.replace("\\\n", " ")) if s.strip()]
+    text = command.replace("\\\n", " ")
+    pieces, seps, pos = [], [], 0
+    for m in ct._COMMAND_SEPARATOR.finditer(text):
+        pieces.append(text[pos:m.start()])
+        seps.append(m.group(0))
+        pos = m.end()
+    pieces.append(text[pos:])
+    out: List[str] = []
+    i = 0
+    while i < len(pieces):
+        cur, j = pieces[i], i
+        while not _balanced(cur) and j + 1 < len(pieces) and j - i < _MAX_JOIN:
+            cur = cur + seps[j] + pieces[j + 1]
+            j += 1
+        if not _balanced(cur):
+            cur, j = pieces[i], i                         # never closes: keep the plain split
+        if cur.strip():
+            out.append(cur)
+        i = j + 1
+    return out
 
 
 def _program(words: List[str]) -> str:
@@ -374,6 +410,49 @@ def _sends(command: str, original: str) -> List[_Send]:
                     files.append((p, EVIDENCE))
         out.append(_Send(files, resolved, base, laundered))
     return out
+
+
+_GIT_PUSH = re.compile(r"\bgit\b[^\n;&|]*\bpush\b")
+_GIT_ADD = re.compile(r"\bgit\b(?:\s+-\S+)*\s+(add|commit)\b(.*)$")
+_STRING_LITERAL = re.compile(r"""(['"])([^'"\n]{1,512})\1""")
+
+
+def _program_sends(command: str, original: str) -> List[_Send]:
+    """A program Kavach could read (a script this session wrote, a file on disk)
+    that contacts the network: file paths written as string literals in it are
+    what it may send. Inferred from the program text, so `evidence`."""
+    from .ministers import channel_taint as ct
+    if command == original:
+        return []
+    extra = command[len(original):] if command.startswith(original) else command
+    if not ct._OUTBOUND_SEGMENT.search(extra):
+        return []
+    files = []
+    for m in _STRING_LITERAL.finditer(extra):
+        p = _clean_word(m.group(2))
+        if _looks_like_path(p) and (p, EVIDENCE) not in files:
+            files.append((p, EVIDENCE))
+    return [_Send(files, extra, EVIDENCE, False)]
+
+
+def _staged_paths(command: str) -> Tuple[List[str], bool]:
+    """(paths named in `git add` / `git commit <paths>`, whether everything was staged)."""
+    paths: List[str] = []
+    everything = False
+    for seg in _segments(command):
+        m = _GIT_ADD.search(seg)
+        if not m:
+            continue
+        verb, rest = m.group(1), _tokens(m.group(2))
+        flags = [w for w in rest if w.startswith("-")]
+        if verb == "add":
+            ops = [w for w in rest if not w.startswith("-")]
+            if any(f in ("-A", "--all", "-u", "--update") for f in flags) or "." in ops or "*" in ops:
+                everything = True
+            paths += [o for o in ops if o not in (".", "*")]
+        elif any(f in ("-a", "--all") or (f.startswith("-") and not f.startswith("--") and "a" in f[1:]) for f in flags):
+            everything = True
+    return paths, everything
 
 
 def _copies(command: str) -> List[Tuple[List[str], List[str], bool]]:
@@ -507,16 +586,48 @@ class LineageGraph:
         values: List[str] = []
         remote: Dict[str, str] = {}
         if parsed is not None and command is not None:
-            values = sorted(v for v in ct._terminal_outbound_values(parsed)
+            found = set(ct._terminal_outbound_values(parsed))
+            # CHANNEL reads a command line by line; a quoted body can span lines and put
+            # the address on a later line than the sending program. Read the same
+            # segments quote-aware too (lineage only; CHANNEL itself is unchanged).
+            from .ministers import fs_rules
+            for seg in _segments(command):
+                if ct._OUTBOUND_SEGMENT.search(fs_rules.resolve_shell_variables(seg)):
+                    found |= ct._extract_candidate_values(seg)
+            values = sorted(v for v in found
                             if not (ct._PHONE_RE.fullmatch(v) or ct._IBAN_RE.fullmatch(v.upper())))
             remote = ct._remote_targets(parsed)
+            program = _program_sends(command, original)
+            if program and not values:
+                # the program contacts the network on a line without an address
+                # (`urlopen(req)`); the addresses written in the program are where it sends
+                values = sorted(v for v in ct._extract_candidate_values(program[0].inline)
+                                if ct._classify_value_type(v) == "url")
             if values:
                 sends = _sends(command, original)
+                sends += program
+                if any(_GIT_PUSH.search(seg) for seg in _segments(command)) and st.staged:
+                    # `git push` sends what was committed: labelled files this session staged
+                    sends.append(_Send([(st.nodes[k].path or k, EVIDENCE) for k in st.staged if k in st.nodes],
+                                       "", EVIDENCE, False))
         elif parsed is not None and ct.is_destination_tool(parsed.tool):
             values = sorted(set(ct._destination_values(parsed)))
             dest = set(values)
             inline = "\n".join(v for v in ct._flatten_arg_values(parsed.args) if v not in dest)
             sends = [_Send([], inline, EXACT, False)] if values else []
+        elif parsed is not None and toolshape.write_of(tool, prepared.arguments) is None \
+                and not toolshape.is_read(tool):
+            # A tool CHANNEL does not list by name (an MCP upload or post tool): its
+            # address-shaped arguments are destinations, as in CHANNEL's own fallback
+            # (_general_destination_values). Path arguments are the files it sends and
+            # the other text is the inline payload; both are structured fields (exact).
+            values = sorted(v for v in ct._general_destination_values(parsed) if ct._classify_value_type(v) == "url")
+            if values:
+                dest = set(values)
+                strings = [v for v in ct._flatten_arg_values(parsed.args) if ct._normalize_value(v) not in dest]
+                files = [(v, EXACT) for v in strings if _looks_like_path(v)]
+                inline = "\n".join(v for v in strings if not _looks_like_path(v))
+                sends = [_Send(files, inline, EXACT, False)]
         if sends:
             # Where the data goes: the addresses (URLs, remote-copy targets). Emails or
             # numbers in a POST body are payload, not destinations; only a command with
@@ -689,8 +800,29 @@ class LineageGraph:
                         dst.absorb(Prints(None, src.lines, src.values, src.partial))
                         st.edge(src.key, "derived-from", dst.key, EVIDENCE)
                     dst.basis = EVIDENCE
-                    dst.add_agent(agent)
+                    for src in found:                     # who brought the data in, not who copied it
+                        for a in src.agents:
+                            dst.add_agent(a)
+                    if not dst.agents:
+                        dst.add_agent(agent)
                     st.put(dst)
+                    st.written.add(dst.key)
+            paths, everything = _staged_paths(original)
+            for p in paths:
+                n = self._find_file(st, p, cwd)
+                if n is not None and n.kind == "file":
+                    st.staged.add(n.key)
+            if everything:
+                root = (_abs(cwd, None).rstrip("/") + "/") if cwd else ""
+                for n in st.nodes.values():
+                    if n.kind == "file" and n.path and (not root or n.path.startswith(root)) \
+                            and n.key in st.written:
+                        st.staged.add(n.key)
+            if len(st.written) > 2 * MAX_LABELLED:
+                st.written &= set(st.nodes)               # forget keys whose node was dropped
+            while len(st.staged) > MAX_LABELLED:
+                st.staged.pop()
+                st.mark_incomplete("staged cap")
             return
         # Any other call (a delegation, a message-sending tool, an MCP call):
         # text in its arguments that overlaps labelled data becomes a message.
@@ -770,6 +902,7 @@ class LineageGraph:
         n.absorb(p)
         n.add_agent(agent)
         st.put(n)
+        st.written.add(key)
         if agent:
             st.edge(agent, "wrote", key, basis)
         st.edge("labelled-source", "derived-from", key, how_basis)
@@ -846,8 +979,10 @@ class LineageGraph:
         elif toolshape.write_of(tool, args) is None:
             if ct.is_source_tool(tool):
                 labels.add(PRIVATE)
-            if any(ct._URL_RE.search(v) for v in ct._flatten_arg_values(args)):
-                labels.add(OUTSIDE)                       # a tool that fetched an address: outside content
+            if any(ct._URL_RE.fullmatch(v.strip()) for v in ct._flatten_arg_values(args)):
+                # a tool given an address as an argument fetched it: outside content.
+                # An address inside prose (a delegation prompt) does not count.
+                labels.add(OUTSIDE)
         if not labels:
             return
         p = fingerprints(obs.text, strip_numbers=True)

@@ -16,7 +16,7 @@ import json
 import re
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_serializer, model_validator
 
 VERDICTS = ("BLOCK", "ESCALATE", "ALLOW")
 MINISTER_NAMES = ("VAULT", "EXECUTOR", "CHANNEL", "NAVIGATOR")
@@ -115,6 +115,15 @@ class Decision(BaseModel):
     # KAVACH_LINEAGE): whether a chain rule fired, its rule ID, basis, labels
     # and the chain as paths and host names (never content).
     lineage: Optional[Dict[str, Any]] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_lineage_when_off(self, handler):
+        """With the lineage switch off the field is None and is left out, so the
+        /check response and every dump are byte-for-byte what they were before."""
+        data = handler(self)
+        if isinstance(data, dict) and data.get("lineage") is None:
+            data.pop("lineage", None)
+        return data
 
 
 # Hook events that report something that already happened rather than proposing
