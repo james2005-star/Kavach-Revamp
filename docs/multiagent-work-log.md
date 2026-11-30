@@ -602,3 +602,8 @@ re-run by us), and the counts in the result files.
   agreed retirement of POL-001. That is not one of M3's listed causes. Both are still ESCALATE.
 - **The bar was not moved. The chain stopped here.** Steps 5–9 did not start.
 - **Morning report:** `docs/morning-report-2026-12-01.md`.
+
+### Decisions (user, 2026-12-01 morning)
+- The two rows under M3 are accepted as a consequence of the agreed merge. **Phase 2 is accepted.**
+- New ministers are built first (`docs/ministers-phase3-prereg.md`, bars written before the work).
+  After that: replay, Hills data, map and briefing, then the rewrite of the deliverables.
