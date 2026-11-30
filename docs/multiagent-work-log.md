@@ -453,3 +453,14 @@ A code review of the ministers found six problems.
 - **To resume:** restart ministers phase 1 first (audit with derivations, baseline, ablation of
   hardcoded names, name-free replacement, registry plan), then follow
   `docs/overnight-plan-2026-12-01.md`.
+
+### Resumed (2026-12-01) with one more rule from the user
+- Rules written for our own corpus are treated as overfitted. New or expanded rules must come from
+  real external security sources (overnight plan rule 14).
+- Ministers phase 1 restarted on `ministers-rework`. It now also:
+  - flags every corpus-derived rule;
+  - checks each one for independent external support;
+  - documents what `kavach/data/kavach_corpus_v1.json` is;
+  - measures, as an ablation, how today's numbers change with the unsupported corpus rules switched
+    off.
+- The replay, the Overseer check v2 and the Hills helper stay stopped until the ministers are fixed.

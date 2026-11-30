@@ -45,6 +45,12 @@ morning report says why.
 13. No patchwork fixing. Minister changes are design changes: one rule registry with required fields,
     and a small decision table (rule class × action kind × context → verdict). No one-off regex edits
     to make cases pass.
+14. New rules and minister expansions come only from real external sources: published standards and
+    maintained rule sets (MITRE ATT&CK, CWE, CAPEC, GTFOBins, LOLBAS, Atomic Red Team, Sigma, gitleaks,
+    OWASP, official tool documentation) or real external datasets and incident reports, with the exact
+    ID or link recorded. Never from cases we wrote and never from a benchmark's test items. Existing
+    rules that came only from our own corpus are flagged, then kept only if an external source
+    supports them, rewritten from that source, or retired.
 
 ## Fact-check routine for each result
 
