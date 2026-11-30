@@ -39,6 +39,12 @@ morning report says why.
 11. Never generate what we do not have. A missing number, file or result is written as "not
     available" or "not measured". No estimates presented as results, no made-up examples standing in
     for real ones, no new self-made test data as evidence.
+12. Every minister rule is traced to how and where it was derived: an external standard with its exact
+    ID, an own-corpus case, or an observed failure in a named run. If the origin cannot be found it is
+    written as "origin not recorded". Cited standard IDs are checked against the official lists.
+13. No patchwork fixing. Minister changes are design changes: one rule registry with required fields,
+    and a small decision table (rule class × action kind × context → verdict). No one-off regex edits
+    to make cases pass.
 
 ## Fact-check routine for each result
 
