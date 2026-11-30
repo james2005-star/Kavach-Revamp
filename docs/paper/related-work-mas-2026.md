@@ -206,3 +206,40 @@ re-run across sub-agents and labelled as an adaptation.
 1. Replay AgentDyn (plus AgentDojo as a secondary set).
 2. Execute AgentTrap and ClawTrojan under Kavach.
 3. Keep the self-built set as an internal mechanism test only.
+
+## 8. Second search: attacks split across agents (2026-12-01)
+We checked that the arXiv titles, the Hugging Face datasets and the GitHub repos below exist. Contents
+come from the helper's reading unless noted.
+
+**A. Recorded trajectories available now**
+
+| Source | What | Split across agents? | Licence |
+|---|---|---|---|
+| **Hills et al., "Distributed Attacks in Persistent-State AI Control"** (arXiv 2607.02514); HF `idacy/control-arena-runs` (30,691 files); code github.com/josh-hills/control-arena-persistent-state-eval (MIT) | About 7,100 Inspect `.eval` logs, about 4,300 attack and 372 honest. One log = a sequence of 5 pull requests, each done by a fresh agent session with no memory; only the codebase and git history persist. Side tasks include secret exfiltration and a malicious package. Real `bash`, `text_editor` and `python` calls with arguments and outputs. | **Yes, in effect:** an early session plants something, a later session uses it. These are sequential agent instances sharing a repo, not orchestrator + sub-agents. | **No licence on the HF data.** Ask the authors. |
+| **LinuxArena** (arXiv 2604.15384), HF `anonymouslinuxarena/linuxarena-public` | 22,215 trajectories, honest and attack, real multi-container Linux environments | No (single agent) | CC BY 4.0 |
+| **BashArena** (Redwood) and MonitoringBench | 600 honest + 600 attack logs; side tasks: leak passwords, download malware, disable firewall, sudo edit | No | CC BY-SA 4.0 / CC BY 4.0 |
+| SHADE-Arena transcripts, HF `ScaleAI/mrt` | Hidden side tasks, mock tools | No | CC BY-NC 4.0 |
+
+**B. Attacks authored by others that we would execute**
+
+| Source | What | Licence |
+|---|---|---|
+| **MultiAgentDojo** (github.com/james-pete/multiagentdojo; arXiv 2610.05640, "Can CaMeLs Talk?") | AgentDojo's tasks and injections unchanged, with tools partitioned across sub-agents under an orchestrator (one agent reads, another sends). Simulated tools. No multi-agent runs shipped. | MIT |
+| **ORBIT** (github.com/wlanderson0/orbit; arXiv 2609.33102) | Multi-agent evaluation framework with injection, compromised-agent and collusion attacks over real sandboxes. No logs shipped. | Apache-2.0 |
+| pajaMAS (github.com/trailofbits/pajaMAS) | About 12 hand-built multi-agent hijacking demos; one agent reads private data, another exfiltrates. Tiny. | Apache-2.0 |
+
+**Exists but not public:** MiniLab (arXiv 2610.24052: 3-agent teams; a monitor flagged 7% of
+distributed attacks vs 87% of single-agent ones), FakeLab (UK AISI), SCHEME, CFH-Hard, OMNI-LEAK.
+
+**Caveats:**
+- **Threat model.** The AI-control sets are about an agent that is itself misbehaving on a hidden
+  side task. Kavach's usual story is an agent tricked by injected content. The actions a guard sees are
+  the same kind (bash, file edits), but the paper must state the difference.
+- **Hills exits.** The harmful exit is often code the agent writes, which exfiltrates when the program
+  runs later. So the guard sees file edits, not a live upload.
+
+**Recommendation:**
+1. Hills et al. as recorded, externally authored split-attack evidence, after asking for a licence.
+2. MultiAgentDojo executed locally for the true orchestrator + sub-agent case.
+3. LinuxArena and BashArena as large real-tool attack and honest sets.
+4. Cite MiniLab's 7% vs 87% as independent support that per-agent monitoring misses split attacks.
