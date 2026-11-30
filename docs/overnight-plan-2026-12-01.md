@@ -1,0 +1,46 @@
+# Overnight plan, 1 December 2026
+
+The user's instruction: do the work in order overnight, document everything, and fact-check every
+result. This file is the order of work and the rules for it. Results go into
+`docs/multiagent-work-log.md` as each step finishes.
+
+## Order
+
+| Step | What | Depends on | Branch |
+|---|---|---|---|
+| 1 | Ministers phase 1: audit every rule, reproduce the baseline, ablation of the hardcoded benchmark names, replace them with name-free evidence, re-measure | none | `ministers-rework` |
+| 2 | Read the three running results: SWE-chat replay (today's Kavach on real sessions), Overseer quick check v2, Hills baseline | none | `multiagent-groundwork` |
+| 3 | Write pass/fail bars for ministers phase 2, before any phase 2 code | steps 1 and 2 | docs |
+| 4 | Ministers phase 2: severity levels, reading vs sending vs mentioning, one read-then-send model, fewer NAVIGATOR abstentions | step 3 | `ministers-rework` |
+| 5 | Re-measure on all practice data, row by row, with every changed row explained | step 4 | `ministers-rework` |
+| 6 | Join the map and the briefing card onto the fixed ministers | step 5 | new branch from `ministers-rework` |
+| 7 | Test the briefing on practice halves: Hills, SWE-chat, AgentDyn | step 6 | same |
+| 8 | Morning report: what was done, every number, what failed, what needs a decision | all | docs |
+
+A step that fails its bar stops the chain at that point. The later steps do not start, and the
+morning report says why.
+
+## Rules for the night
+
+1. `main` and tag `esa-2026-12-09` (→ `20644c7`) are never changed. Nothing is merged into `main`.
+2. Sealed halves are never opened or downloaded: SWE-chat sealed, AgentDyn sealed, Hills sealed, the
+   self-built sealed set, RedCode sealed files.
+3. The blind-baseline result files (`*20261129-*`, `sealed_*.json`) are never modified.
+4. No benchmark strings, vendor names or dataset tool names in any rule. Every rule change is a
+   general class with a positive and a negative test.
+5. Bars are written before a test runs and are not moved afterwards.
+6. Everything measured on data we have looked at is labelled FITTED. BLOCK and ESCALATE are always
+   reported separately.
+7. A helper's report is not a result until its numbers have been checked against the result files.
+8. Real people's session content never goes into the repo; counts only.
+9. Branches may be pushed to GitHub as a backup. Nothing else is published.
+10. A decision that belongs to the user (for example, changing a rule's verdict when the evidence is
+    mixed, or anything about licences) is written into the morning report and not taken.
+
+## Fact-check routine for each result
+
+- Open the result file and compare the headline numbers with the helper's report.
+- Re-run the tests on the branch.
+- Confirm the pre-registration file's fingerprint is unchanged.
+- Confirm `git status` on `main`'s checkout shows no change under `kavach/`.
+- Note anything that could not be checked.
