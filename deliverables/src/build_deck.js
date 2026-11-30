@@ -563,13 +563,14 @@ async function icon(name, color, size = 256) {
   const Y = { t: "✓", o: { color: K.allow, bold: true, align: "center", fontSize: 16 } }, N = { t: "✗", o: { color: K.block, bold: true, align: "center", fontSize: 16 } }, P = (t) => ({ t, o: { color: K.esc, align: "center", fontSize: 12 } });
   const cmp = [
     ["Property", "Denylist / scanner", "LLM judge (LlamaFirewall, GuardAgent)", "CARE (ISSRE 2026)", "AgentTrust (2026)", "Kavach"],
-    ["Deterministic final decision", Y, N, P("LLM on WARN"), P("LLM on review"), Y],
-    ["Explicit \"not sure\" verdict", N, N, N, Y, Y],
-    ["AI can relax a rule's flag", { t: "–", o: { align: "center" } }, Y, Y, Y, { t: "only coverage gaps, opt-in", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
+    ["Deterministic final decision", Y, N, P("LLM on WARN"), Y, Y],
+    ["Explicit \"not sure\" verdict", N, N, N, P("review, untyped"), { t: "typed reason", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
+    ["Rules protected from AI override", { t: "–", o: { align: "center" } }, N, N, Y, { t: "✓ (opt-in exception)", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
+
     ["Memory across steps", N, P("partial"), N, P("chains"), Y],
     ["Sub-agent tree", N, N, N, N, Y],
     ["Beyond shell (files, web, MCP)", P("varies"), Y, N, Y, Y],
-    ["Real-trace false positives", N, N, P("30 cmds"), N, Y],
+    ["Real-trace false positives", N, N, P("curated cmds"), N, Y],
   ];
   s.addTable(cmp.map((r, i) => r.map((c, j) => {
     if (i === 0) return th(c, { fontSize: 12, align: j ? "center" : "left", fill: { color: j === 5 ? K.saffron : K.navy }, color: j === 5 ? K.ink : K.paper });
@@ -686,7 +687,7 @@ async function icon(name, color, size = 256) {
   s = content("Closing"); head(s, "References", "IEEE-style references");
   const refs = [
     "E. Debenedetti et al., \"Defeating prompt injections by design (CaMeL),\" arXiv:2503.18813, 2025.",
-    "T. Shi et al., \"Progent: Programmable privilege control for LLM agents,\" arXiv:2504.11703, 2025.",
+    "T. Shi et al., \"Progent: Securing AI agents with privilege control,\" arXiv:2504.11703, 2025.",
     "M. Costa et al., \"Securing AI agents with information-flow control (FIDES),\" arXiv:2505.23643, 2025.",
     "S. Chennabasappa et al., \"LlamaFirewall: An open source guardrail system for building secure AI agents,\" arXiv:2505.03574, 2025.",
     "Y. Liu et al., \"CARE: Pre-execution command verification for shell-executing LLM agents,\" in Proc. IEEE ISSRE, 2026.",
