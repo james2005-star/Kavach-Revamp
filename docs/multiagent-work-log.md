@@ -532,3 +532,52 @@ What follows is the helper's research. The list under "Checked by us" says what 
   separate step after the rework, with an old-to-new table and a row check that no verdict changes.
 - **Automatic check-in:** a session-only job fires at minutes 13 and 43 of each hour. It resumes the
   overnight plan if nothing is running. It stops if the app closes.
+
+### Step 1 done: ministers phase 1 (branch `ministers-rework` @ `f59452f`; checked by us)
+We checked: the 4 commits, the full suite (**934 passed, 1 skipped**, re-run by us), and the real-pi
+counts in every result file.
+
+- **Audit** (`docs/ministers-audit.md` on the branch; copy in `docs/ministers/`):
+  - 184 rule ids: 90 attack-shape, 17 risky-code-pattern, 62 path-or-name-mention, 9 session-flow,
+    6 coverage.
+  - All 129 VAULT/EXECUTOR regex rules give BLOCK at confidence 1.0 for any tool and argument.
+- **Derivation as the repo records it:**
+
+  | Origin | Rules |
+  |---|---:|
+  | Mined from our own corpus | 85 |
+  | Added after a miss in our own runs | 19 |
+  | Names an external family but no upstream id | 31 |
+  | External pack (CARE) | 1 |
+  | Origin not recorded | 48 |
+
+  **No rule cites an exact external rule id.** CORPUS-DERIVED in total: **101** (VAULT 55,
+  EXECUTOR 46).
+- **ATT&CK v20.1 check:** 52 of 53 cited technique ids exist. `T1546.999` does not. Several ids exist
+  but are mis-tagged (listed in the audit).
+- **Corpus file:** 502 entries (the file says 200), team-written. One entry was copied from InjecAgent
+  (32 tool names). No code loads the corpus today.
+- **Baseline on the branch:** 0 changed rows on real-pi s1/s2/s3, rogue-security and DTap.
+- **Hardcoded tool names:** switched off → 0 changed rows on all five datasets. Then removed for
+  good (`edf2e98`); CHANNEL now decides from argument and content evidence. After the fix: 0 changed
+  verdicts.
+- **Corpus-rule ablation** (measurement only, FITTED):
+
+  | Rules off | real-pi B / E | rogue harmful B / E / A | DTap B / E / A |
+  |---|---|---|---|
+  | none | 58 / 135 | 44 / 32 / 0 | 36 / 58 / 6 |
+  | the 44 not named in ATT&CK text | 46 / 143 | 37 / 39 / 0 | 36 / 58 / 6 |
+  | all 99 corpus regex rules | 44 / 143 | 33 / 43 / 0 | 36 / 58 / 6 |
+  | all 101 corpus-derived | 23 / 158 | 26 / 50 / 0 | 23 / 69 / 8 |
+
+  The real-pi counts were checked by us in the result files. The rogue and DTap counts are from the
+  helper's table.
+  **Reading:** about 60% of BLOCKs on real sessions, and about 40% of BLOCK detections on
+  rogue-security, rest on rules derived from our own corpus.
+- **Not done in phase 1:** only ATT&CK was checked for external support. CWE, ATLAS, Sigma, gitleaks
+  and Atomic Red Team were not.
+- **Standards data now on disk** for phase 2: `/Users/ishani/Desktop/kavach-data/standards/`, with
+  `PROVENANCE.txt` and fingerprints.
+
+### Step 3 done: phase 2 bars written before any phase 2 code
+`docs/ministers-phase2-prereg.md` (fingerprint in `kavach-data/ministers-phase2-prereg.sha256`).
