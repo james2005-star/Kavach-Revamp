@@ -389,3 +389,18 @@ Each item has its source, so it can be cited or re-checked.
       trajectories BLOCK 36 → 23 (ESCALATE 58 → 69, ALLOW 6 → 8).
     - Caveat for the paper: every dataset here has been looked at before; these are regression and attribution
       measurements, not blind results.
+29. **Ministers rework, Phase 2 (2026-12-01, branch `ministers-rework`; FITTED data throughout).**
+    Docs: `docs/ministers-phase2-report.md`, `docs/ministers-phase2-rows.md`. Pre-registered bars M1 to M6.
+    - Every live rule (140 ids) cites an item opened in official data (ATT&CK v20.1, ATLAS 5.6.0, CWE 5.0,
+      Sigma, gitleaks, Atomic Red Team) and a test re-finds each citation. 71 rule ids retired for lack of a
+      verified source, 38 rewritten from a source, 4 expansions off by default.
+    - One decision table (rule row x action kind x workspace side) replaces per-rule verdicts; one
+      read-then-send model in CHANNEL (NAVIGATOR POL-001 / POL-009 retired).
+    - BLOCK / ESCALATE / ALLOW before -> after: real-pi 58 / 135 / 6,911 -> 8 / 170 / 6,926;
+      rogue-security harmful (no context) 44 / 32 / 0 -> 29 / 47 / 0; rogue-security safe 3 / 62 / 0 ->
+      2 / 63 / 0; DTap 36 / 58 / 6 -> 23 / 69 / 8. No row became stricter; all 112 changed entries are
+      attributed (0 unexplained).
+    - Honest reading for the paper: removing unsourced rules cut blocks on real developer work by 50 of 58
+      and cut BLOCK-level detection on the two attack sets by about a third; most of those attacks are
+      still stopped as typed abstentions. One judgement call on bar M3 (2 rows) and the OpenHands benign
+      re-run (HTTP 429) are open.

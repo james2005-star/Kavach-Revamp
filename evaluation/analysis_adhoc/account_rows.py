@@ -46,8 +46,8 @@ def rule_ids(rules):
 
 
 def _stage_d_applied():
-    from kavach.ministers.navigator2 import invariant_policy
-    return "POL-009" not in invariant_policy._RULES
+    """--before-stage-d: the comparison is of two runs that both still had POL-001 / POL-009."""
+    return "--before-stage-d" not in sys.argv
 
 
 def explain(rid, noted_after):
@@ -63,6 +63,10 @@ def explain(rid, noted_after):
                      "CHANNEL's rule and is unchanged")
     if rid == "POL-005":
         return "-", "POL-005 only repeats another minister's BLOCK; it left because that BLOCK left"
+    if rid == "CHANNEL-TAINT-GENERAL:read-then-send":
+        return "a", ("CHANNEL-TAINT-GENERAL:read-then-send no longer fires: the session's SECRET evidence had been set by an old "
+                     "secret-value content rule on a tool output; those rules were retired and replaced by the gitleaks "
+                     "definitions, which do not match that output")
     if rid in ("POL-007", "NAVIGATOR-UNRESOLVED") or rid.startswith("CHANNEL-PROVENANCE") or rid.startswith("CHANNEL-TAINT"):
         return "-", f"{rid} is a per-call abstention / flow result; it is recomputed from the calls that remain"
     if entry is None:
