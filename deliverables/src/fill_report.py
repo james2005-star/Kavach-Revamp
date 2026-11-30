@@ -6,6 +6,15 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Pt
 
+import json as _json
+import os as _os
+PAGES = _json.load(open("pages.json")) if _os.path.exists("pages.json") else {}
+
+
+def pg(key):
+    return str(PAGES[key]) if key in PAGES else ""
+
+
 TITLE = "KAVACH: A Deterministic Runtime Security Boundary for AI Coding Agents"
 SHORT = "KAVACH: Deterministic Runtime Security for AI Coding Agents"
 TEAM_ID = "PW26_RB_03"
@@ -219,20 +228,37 @@ set_toc_cell(toc.rows[3].cells[1], LIT)
 icell = toc.rows[1].cells[1]
 icell._element.append(copy.deepcopy(lit_sub))
 set_toc_cell(icell, INTRO)
-for ri in (2, 3):
+# page numbers come from the paginated report (compute_pages.py -> pages.json); chapter rows are 1..9
+for ri in range(1, 10):
     c = toc.rows[ri].cells[2]
-    c.paragraphs[0].runs[0].text = ""  # page numbers are filled when the full report is paginated
+    p = c.paragraphs[0]
+    if p.runs:
+        p.runs[0].text = pg(f"chapter {ri}")
+        for r in p.runs[1:]:
+            r.text = ""
+    else:
+        p.add_run(pg(f"chapter {ri}"))
+    for r in p.runs:
+        r.bold = True
+ref_row = toc.rows[10]
+cells = ref_row.cells
+p = cells[-1].paragraphs[0]
+(p.runs[0].__setattr__("text", pg("references")) if p.runs else p.add_run(pg("references")))
+# the report has no appendices: drop the template's appendix rows
+for r in list(toc.rows)[11:]:
+    if "APPENDIX" in r.cells[0].text.upper():
+        r._tr.getparent().remove(r._tr)
 
 
 def fill_list(table, rows):
     tmpl = copy.deepcopy(table.rows[1]._tr)
     for r in list(table.rows)[1:]:
         r._tr.getparent().remove(r._tr)
-    for no, title in rows:
+    for no, title, page in rows:
         tr = copy.deepcopy(tmpl)
         table._tbl.append(tr)
         row = table.rows[-1]
-        for cell, text in zip(row.cells, (no, title, "")):
+        for cell, text in zip(row.cells, (no, title, page)):
             p = cell.paragraphs[0]
             if p.runs:
                 p.runs[0].text = text
@@ -240,18 +266,18 @@ def fill_list(table, rows):
                 p.add_run(text)
 
 
-fill_list(d.tables[2], [
-    ("5.1", "System architecture of Kavach"), ("5.2", "Decision pipeline for a single tool call"),
-    ("6.1", "Egress-point and taint data-flow enforcement"), ("6.2", "Taint-aware trace windowing"),
-    ("6.3", "Tier-2 escalation contract"), ("7.1", "Live demonstration in VS Code (Copilot and Claude Code)"),
-    ("8.1", "Interruptions on real developer sessions"), ("8.2", "DTap-Bench outcomes per trajectory"),
-    ("8.3", "Long-session latency per check")])
-fill_list(d.tables[3], [
-    ("3.1", "Comparison of Kavach with existing guardrails"), ("4.1", "Functional and non-functional requirements"),
-    ("8.1", "Evaluation datasets and the question each answers"), ("8.2", "Real developer sessions (same data, fitted)"),
-    ("8.3", "Fresh unseen sessions (blind)"), ("8.4", "Human review of blocked calls"),
-    ("8.5", "rogue-security results"), ("8.6", "DTap-Bench results"), ("8.7", "Sealed RedCode and Terminal-Bench results"),
-    ("8.8", "Three-way comparison with CARE"), ("8.9", "Performance measurements"), ("8.10", "Ablation study")])
+FIGURES = [("5.1", "Kavach two-tier pre-execution enforcement architecture"),
+           ("5.2", "Agent-tree domain resolution and cross-agent taint propagation")]
+TABLES = [("3.1", "Comparison of Kavach with existing guardrail approaches"),
+          ("7.1", "Repository modules and their responsibilities"),
+          ("8.1", "Baseline vs. Final results on every benchmark"),
+          ("8.2", "What actually stopped each DTap-Bench attack"),
+          ("8.3", "Long-session latency per step bucket"),
+          ("8.4", "Three-way comparison with CARE"),
+          ("8.5", "Live Tier-2 study with a local model"),
+          ("8.6", "Fresh OpenHands sample after the post-freeze fixes")]
+fill_list(d.tables[2], [(no, t, pg("figure " + no)) for no, t in FIGURES])
+fill_list(d.tables[3], [(no, t, pg("table " + no)) for no, t in TABLES])
 # trailing filler paragraphs after the last table create an empty page
 body = d.element.body
 for e in reversed(list(body)):

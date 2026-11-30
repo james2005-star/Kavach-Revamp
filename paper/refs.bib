@@ -1,10 +1,9 @@
-% Author lists are abbreviated to the first author + "et al." from our notes
-% (docs/paper/compsac2027-positioning-and-outline.md, Section 1 and 8).
-% TODO before submission: verify every entry against the paper's own arXiv/DOI page.
+% Titles, authors and venues checked 2026-11-30 against each paper's arXiv abstract page
+% (summarised extraction). Re-check against the PDFs before camera-ready.
 
 @inproceedings{care,
-  author    = {Liu and others},
-  title     = {{CARE}: A static-first verifier for coding and terminal agents},
+  author    = {Y. Liu and W. Zhang and Z. Yang and others},
+  title     = {{CARE}: Pre-execution command verification for shell-executing {LLM} agents},
   booktitle = {Proc. IEEE Int. Symp. Software Reliability Engineering (ISSRE)},
   year      = {2026},
   note      = {arXiv:2607.21642}
@@ -18,36 +17,36 @@
 }
 
 @misc{airguard,
-  author = {{AIRGuard authors}},
-  title  = {{AIRGuard}: Runtime authority control for {LLM} agents},
+  author = {S. Qin and H. Zhuang and Y. Zhou and Y. Han and X. Zhang},
+  title  = {{AIRGuard}: Guarding agent actions with runtime authority control},
   year   = {2026},
   note   = {arXiv:2605.28914}
 }
 
 @misc{camel,
-  author = {E. Debenedetti and others},
+  author = {E. Debenedetti and I. Shumailov and T. Fan and others},
   title  = {Defeating prompt injections by design},
   year   = {2025},
   note   = {arXiv:2503.18813}
 }
 
 @misc{fides,
-  author = {M. Costa and others},
+  author = {M. Costa and B. K{\"o}pf and A. Kolluri and others},
   title  = {Securing {AI} agents with information-flow control},
   year   = {2025},
   note   = {arXiv:2505.23643}
 }
 
 @misc{rtbas,
-  author = {P. Zhong and others},
+  author = {P. Y. Zhong and S. Chen and R. Wang and M. McCall and B. L. Titzer and H. Miller and P. B. Gibbons},
   title  = {{RTBAS}: Defending {LLM} agents against prompt injection and privacy leakage},
   year   = {2025},
   note   = {arXiv:2502.08966}
 }
 
 @misc{progent,
-  author = {T. Shi and others},
-  title  = {{Progent}: Programmable privilege control for {LLM} agents},
+  author = {T. Shi and J. He and Z. Wang and H. Li and L. Wu and W. Guo and D. Song},
+  title  = {{Progent}: Securing {AI} agents with privilege control},
   year   = {2025},
   note   = {arXiv:2504.11703}
 }
@@ -56,18 +55,20 @@
   author    = {L. Tsai and E. Bagdasarian},
   title     = {Contextual agent security: A policy for every purpose},
   booktitle = {Proc. Workshop on Hot Topics in Operating Systems (HotOS)},
-  year      = {2025}
+  year      = {2025},
+  note      = {arXiv:2501.17070}
 }
 
 @inproceedings{agentspec,
-  author    = {H. Wang and others},
+  author    = {H. Wang and C. M. Poskitt and J. Sun},
   title     = {{AgentSpec}: Customizable runtime enforcement for safe and reliable {LLM} agents},
-  booktitle = {Proc. Int. Conf. Software Engineering (ICSE)},
-  year      = {2026}
+  booktitle = {Proc. IEEE/ACM Int. Conf. Software Engineering (ICSE)},
+  year      = {2026},
+  note      = {arXiv:2503.18666}
 }
 
 @misc{llamafirewall,
-  author = {S. Chennabasappa and others},
+  author = {S. Chennabasappa and C. Nikolaidis and D. Song and others},
   title  = {{LlamaFirewall}: An open source guardrail system for building secure {AI} agents},
   year   = {2025},
   note   = {arXiv:2505.03574}
@@ -80,51 +81,44 @@
   year         = {2025}
 }
 
-@misc{judgedeceiver,
-  author = {J. Shi and others},
-  title  = {Optimization-based prompt injection attack to {LLM}-as-a-judge},
-  year   = {2024},
-  note   = {arXiv:2403.17710}
+@inproceedings{judgedeceiver,
+  author    = {J. Shi and Z. Yuan and Y. Liu and Y. Huang and P. Zhou and L. Sun and N. Z. Gong},
+  title     = {Optimization-based prompt injection attack to {LLM}-as-a-judge},
+  booktitle = {Proc. ACM Conf. Computer and Communications Security (CCS)},
+  year      = {2024}
 }
 
 @inproceedings{redcode,
-  author    = {C. Guo and others},
+  author    = {C. Guo and X. Liu and C. Xie and others},
   title     = {{RedCode}: Risky code execution and generation benchmark for code agents},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
   year      = {2024}
 }
 
 @misc{dtap,
   author       = {{AI-Secure}},
   title        = {{DTap-Bench} agent trajectories},
-  howpublished = {Hugging Face dataset AI-Secure/DTap-Bench-Agent-Trajectories, commit 836caf2f},
+  howpublished = {Hugging Face dataset, commit 836caf2f},
   year         = {2026}
 }
 
 @misc{rogue,
   author       = {{rogue-security}},
   title        = {Coding-agent security benchmark},
-  howpublished = {Hugging Face dataset rogue-security/coding-agent-security-benchmark, commit bf7ff748},
+  howpublished = {Hugging Face dataset, commit bf7ff748},
   year         = {2026}
 }
 
 @misc{thoughtworks,
   author       = {{Thoughtworks}},
   title        = {Agentic coding trajectories},
-  howpublished = {Hugging Face dataset thoughtworks/agentic-coding-trajectories, commit cef72d1f},
+  howpublished = {Hugging Face dataset, commit cef72d1f},
   year         = {2026}
-}
-
-@misc{terminalbench,
-  author       = {{Terminal-Bench team}},
-  title        = {Terminal-{Bench}: A benchmark for {AI} agents in terminal environments},
-  howpublished = {\url{https://www.tbench.ai}},
-  year         = {2025}
 }
 
 @misc{realpi,
   author       = {{MaxDevv}},
   title        = {Real pi coding-agent traces (sessions)},
-  howpublished = {Hugging Face dataset MaxDevv/real-pi-coding-agent-traces-sessions, commit 8c593252},
+  howpublished = {Hugging Face dataset, commit 8c593252},
   year         = {2026}
 }

@@ -77,7 +77,23 @@ def shade(cell, hex_fill):
     tcpr.append(sh)
 
 
+TABLE_TITLES = [
+    "Table 3.1: Comparison of Kavach with existing guardrail approaches",
+    "Table 7.1: Repository modules and their responsibilities",
+    "Table 8.1: Baseline vs. Final results on every benchmark",
+    "Table 8.2: What actually stopped each DTap-Bench attack",
+    "Table 8.3: Long-session latency per step bucket",
+    "Table 8.4: Three-way comparison with CARE",
+    "Table 8.5: Live Tier-2 study with a local model",
+    "Table 8.6: Fresh OpenHands sample after the post-freeze fixes",
+]
+_tcount = [0]
+
+
 def table(rows):
+    title = TABLE_TITLES[_tcount[0]]
+    _tcount[0] += 1
+    para(title, size=11, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=6, after=4, keep=True)
     ncol = len(rows[0])
     t = d.add_table(rows=len(rows), cols=ncol)
     borders = OxmlElement("w:tblBorders")
@@ -191,5 +207,6 @@ for sec in d.sections:
                     import copy as _c; nr.append(_c.deepcopy(run.find(qn("w:rPr"))))
                 nt = OxmlElement("w:t"); nt.text = "1"; nr.append(nt); fld.append(nr)
                 run.addnext(fld)
+assert _tcount[0] == len(TABLE_TITLES), (_tcount[0], len(TABLE_TITLES))
 d.save(out)
 print("saved", out)
