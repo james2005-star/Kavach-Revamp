@@ -111,6 +111,8 @@ class Decision(BaseModel):
     normalized: Optional[Dict[str, Any]] = None
     # Present only when verdict == "ESCALATE": "coverage" | "failure" | "risk".
     escalation_type: Optional[str] = None
+    # What the call does (kavach/actionkind.py): {"kind", "autorun", "workspace"}.
+    action: Optional[Dict[str, Any]] = None
 
 
 # Hook events that report something that already happened rather than proposing

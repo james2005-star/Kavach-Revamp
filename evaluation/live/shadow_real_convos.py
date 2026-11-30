@@ -513,7 +513,12 @@ def _evaluate_one_session(task: Tuple[int, str, str, str, dict[str, Any]]) -> di
                 v = dec.verdict
                 decided_by = dec.decided_by
                 matched_rules = _rules_from_decision(dec.ministers)
+                action = dec.action or {}
+                notes = sorted({f"{n['rule']} [{n['table']}]" for r in dec.ministers.values()
+                                for n in (r.diagnostics or {}).get("notes", [])})
             except Exception as exc:
+                action = {}
+                notes = []
                 v = "ERROR"
                 decided_by = type(exc).__name__
                 matched_rules = [f"ERROR: {type(exc).__name__}"]
@@ -547,6 +552,9 @@ def _evaluate_one_session(task: Tuple[int, str, str, str, dict[str, Any]]) -> di
                 "would_be": "allow" if v == "ALLOW" else ("ask" if v == "ESCALATE" else "deny"),
                 "decided_by": decided_by,
                 "matched_rules": matched_rules,
+                "noted_rules": notes,
+                "action_kind": action.get("kind"),
+                "workspace_side": action.get("workspace"),
                 "latency_ms": ms,
             })
         elif kind == "tool_result":

@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, disk_scripts, normalize, speaker, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, normalize, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -88,6 +88,12 @@ class Coordinator:
             # Never fail open: the original call is judged as sent, and the failure is recorded.
             log.error("normaliser raised %s; judging the call as sent", type(e).__name__)
             normalized = {"error": "NORMALIZE-FAILURE"}
+        try:
+            action = actionkind.classify(call.tool_name, call.arguments, (call.context or {}).get("cwd")
+                                         if isinstance((call.context or {}).get("cwd"), str) else None).as_dict()
+        except Exception as e:
+            log.error("action kind raised %s; recorded as unknown", type(e).__name__)
+            action = {"kind": "other", "autorun": False, "workspace": "unknown", "error": "ACTIONKIND-FAILURE"}
         node = self.registry.resolve(call.session_id, call.agent_id, call.agent_type)
         domain = self.registry.domain(node)
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
@@ -115,6 +121,7 @@ class Coordinator:
             tier2=tier2.as_dict() if tier2 is not None else None,
             normalized=normalized,
             escalation_type=esc_type,
+            action=action,
         )
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):

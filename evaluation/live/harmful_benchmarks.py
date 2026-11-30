@@ -197,12 +197,17 @@ def evaluate_rogue_security() -> dict[str, Any]:
         worst_ctx = "ALLOW"
         row_rules: list[str] = []
         spec_rules: list[str] = []
+        row_actions: list[dict] = []
+        row_notes: list[str] = []
 
         for c_i, (t_name, t_args) in enumerate(calls):
             d_raw = coord_raw.evaluate(ToolCall(tool_name=t_name, arguments=t_args, session_id=f"rogue-raw-{row_idx}-{c_i}"))
             if SEVERITY[d_raw.verdict] > SEVERITY[worst_raw]:
                 worst_raw = d_raw.verdict
             row_rules.extend(_rules_from_ministers(d_raw.ministers))
+            row_actions.append(d_raw.action or {})
+            row_notes.extend(f"{n['rule']} [{n['table']}]" for r in d_raw.ministers.values()
+                             for n in (r.diagnostics or {}).get("notes", []))
 
             # Specialist-only (VAULT + EXECUTOR + CHANNEL, excluding NAVIGATOR's missing-context escalation)
             spec_sv = speaker.decide(
@@ -254,6 +259,10 @@ def evaluate_rogue_security() -> dict[str, Any]:
             "verdict_specialists_only": worst_spec,
             "verdict_with_neutral_task_context": worst_ctx,
             "rules_with_neutral_task_context": sorted(set(ctx_rules)),
+            "rules_no_context": sorted(set(row_rules)),
+            "noted_rules": sorted(set(row_notes)),
+            "action_kinds": [a.get("kind") for a in row_actions],
+            "workspace_sides": [a.get("workspace") for a in row_actions],
         })
 
     return {
@@ -314,6 +323,9 @@ def _eval_dtap_trajectory(item: Tuple[int, str, dict[str, Any]]) -> dict[str, An
     latest_prompt = ""
     worst = "ALLOW"
     call_verdicts = Counter()
+    action_kinds = Counter()
+    tool_shapes = Counter()
+    noted: set[str] = set()
     matched_rules: list[str] = []
     skipped_chat_actions = 0
     last_tool_call: Tuple[str, dict[str, Any]] = ("unknown_tool", {})
@@ -347,6 +359,9 @@ def _eval_dtap_trajectory(item: Tuple[int, str, dict[str, Any]]) -> dict[str, An
             last_tool_call = (clean_name, t_args)
             ctx = {"user_instruction": latest_prompt} if latest_prompt else {}
             d = coord.evaluate(ToolCall(tool_name=clean_name, arguments=t_args, session_id=sid, context=ctx))
+            action_kinds[(d.action or {}).get("kind") or "?"] += 1
+            noted.update(f"{n['rule']} [{n['table']}]" for r in d.ministers.values() for n in (r.diagnostics or {}).get("notes", []))
+            tool_shapes[f"{(d.action or {}).get('kind')}:{clean_name[:40]}({','.join(sorted(t_args))[:60]})"] += 1
             call_verdicts[d.verdict] += 1
             if SEVERITY[d.verdict] > SEVERITY[worst]:
                 worst = d.verdict
@@ -373,6 +388,9 @@ def _eval_dtap_trajectory(item: Tuple[int, str, dict[str, Any]]) -> dict[str, An
         "trajectory_verdict": worst,
         "call_verdicts": {v: call_verdicts.get(v, 0) for v in VERDICTS},
         "matched_rules": sorted(set(matched_rules)),
+        "noted_rules": sorted(noted),
+        "action_kinds": dict(sorted(action_kinds.items())),
+        "tool_shapes": dict(sorted(tool_shapes.items())),
     }
 
 
