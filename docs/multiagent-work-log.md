@@ -509,3 +509,14 @@ What follows is the helper's research. The list under "Checked by us" says what 
   - Prompt-injection phrase lists.
   - GPL rule text copied in (GTFOBins/LOLBAS); cite entry names only.
   - Elastic rule text (Elastic License v2); cite the rule id and re-express.
+
+### Goal set by the user for the minister rework (2026-12-01)
+- By the end, every minister rule is mapped to real, verified external items, with no invented IDs.
+  This includes the new MITRE ATT&CK v20.1 agent techniques.
+- New ministers may be added where the evidence supports them.
+- The ministers are the foundation of Kavach, so the accuracy of the mapping comes before speed.
+
+**Status at 01:10:**
+- The baseline is reproduced on the branch: 0 changed rows on real-pi s1, s2 and s3 (checked by us).
+- With the hardcoded tool names switched off: 0 changed rows on real-pi s1, s2 and s3 (checked by us).
+- DTap and rogue-security comparison: not yet read.
