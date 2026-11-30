@@ -12,7 +12,7 @@
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\vb}{\textsc{Block}}
@@ -89,29 +89,60 @@ time-of-use races, runtimes that bypass the hook, and side effects inside third-
 % =====================================================================================
 \section{Design}\label{sec:design}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\begin{tikzpicture}[font=\footnotesize, node distance=3mm and 4mm,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, inner sep=2pt},
-  arr/.style={-{Stealth[length=2mm]}}]
-\node[box] (hook) {Editor hook\\(tool call)};
-\node[box, right=of hook] (norm) {Normalise\\formats};
-\node[box, right=8mm of norm, yshift=7mm] (vault) {Secrets};
-\node[box, below=1mm of vault] (exec) {Execution};
-\node[box, below=1mm of exec] (chan) {Data flow};
-\node[box, below=1mm of chan] (nav) {Session policy};
-\node[box, right=8mm of exec, yshift=-3mm] (spk) {Decision\\(severity max)};
-\node[box, below=6mm of spk, fill=gray!10] (t2) {Model tier\\(optional)};
+\definecolor{ink}{HTML}{1F2A5C}\definecolor{okc}{HTML}{1E7B4A}\definecolor{blk}{HTML}{B3261E}\definecolor{esc}{HTML}{B86E00}
+\begin{tikzpicture}[x=1cm,y=1cm, font=\footnotesize,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=white, align=center, minimum height=11mm, inner sep=3pt},
+  chk/.style={draw=ink!70, line width=0.5pt, rounded corners=2pt, fill=white, align=center, minimum width=3.3cm, minimum height=7.5mm, inner sep=2pt},
+  pill/.style={rounded corners=5.5mm, line width=0.8pt, minimum width=2.5cm, minimum height=8mm, font=\footnotesize\bfseries\scshape},
+  sub/.style={font=\scriptsize\color{black!65}},
+  arr/.style={-{Latex[length=2.2mm,width=1.6mm]}, line width=0.6pt, draw=ink},
+  darr/.style={-{Latex[length=2mm]}, line width=0.5pt, draw=ink!60, dashed}]
+% --- left: agent, hook, normaliser ---
+\node[box, minimum width=2.0cm] (agent) at (1.0,0) {\textbf{Coding agent}\\[-1pt]{\scriptsize\color{black!65}proposes a call}};
+\node[box, minimum width=2.0cm] (hook)  at (3.6,0)  {\textbf{Editor hook}\\[-1pt]{\scriptsize\color{black!65}VS Code, Claude}};
+\node[box, minimum width=2.0cm] (norm)  at (6.2,0) {\textbf{Normaliser}\\[-1pt]{\scriptsize\color{black!65}canonical format}};
+% --- Tier 1 container ---
+\node[chk] (c1) at (9.75, 1.35) {\textbf{Secrets}\\[-2pt]{\scriptsize\color{black!65}keys, tokens, credential paths}};
+\node[chk] (c2) at (9.75, 0.45) {\textbf{Execution}\\[-2pt]{\scriptsize\color{black!65}fetch-and-run, persistence}};
+\node[chk] (c3) at (9.75,-0.45) {\textbf{Data flow}\\[-2pt]{\scriptsize\color{black!65}where a destination came from}};
+\node[chk] (c4) at (9.75,-1.35) {\textbf{Session policy}\\[-2pt]{\scriptsize\color{black!65}rules over the whole session}};
+\begin{scope}[on background layer]
+\node[draw=ink!40, fill=ink!6, rounded corners=4pt, inner sep=6pt, fit=(c1)(c4)] (tier1) {};
+\end{scope}
+\node[font=\scriptsize\bfseries\color{ink}, anchor=south] at (tier1.north) {TIER 1 \,\textperiodcentered\, DETERMINISTIC CHECKERS};
+% --- session memory ---
+\node[draw=ink!40, fill=ink!3, rounded corners=3pt, minimum width=3.95cm, minimum height=8mm, align=center] (mem) at (9.75,-2.75)
+  {\textbf{Session memory}\\[-2pt]{\scriptsize\color{black!65}taint \textperiodcentered\ provenance \textperiodcentered\ written files}};
+\draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}, line width=0.5pt, draw=ink!60] (mem.north) -- (tier1.south);
+% --- decision ---
+\node[box, minimum width=2.0cm] (dec) at (13.1,0) {\textbf{Decision}\\[-1pt]{\scriptsize\color{black!65}most severe verdict}};
+% --- verdicts ---
+\tikzset{vd/.style={rounded corners=4pt, line width=0.8pt, minimum width=2.75cm, minimum height=9.5mm, align=center, inner sep=2pt}}
+\node[vd, draw=okc, fill=okc!9] (al) at (16.1, 1.3) {\textcolor{okc}{\textbf{\textsc{Allow}}}\\[-2pt]{\scriptsize\color{black!65}the call runs}};
+\node[vd, draw=blk, fill=blk!9] (bl) at (16.1, 0)   {\textcolor{blk}{\textbf{\textsc{Block}}}\\[-2pt]{\scriptsize\color{black!65}a rule proved harm}};
+\node[vd, draw=esc, fill=esc!11] (es) at (16.1,-1.3) {\textcolor{esc}{\textbf{\textsc{Escalate}}}\\[-2pt]{\scriptsize\color{black!65}coverage / failure / risk}};
+% --- tier 2 ---
+\node[draw=ink!60, dashed, line width=0.6pt, rounded corners=4pt, fill=white, minimum width=2.75cm, minimum height=9.5mm, align=center, inner sep=2pt] (t2) at (16.1,-2.75)
+  {\textbf{Tier 2: model}\\[-2pt]{\scriptsize\color{black!65}optional; may only raise}};
+% --- arrows ---
+\draw[arr] (agent) -- (hook);
 \draw[arr] (hook) -- (norm);
-\foreach \m in {vault,exec,chan,nav} \draw[arr] (norm.east) -- (\m.west);
-\foreach \m in {vault,exec,chan,nav} \draw[arr] (\m.east) -- (spk.west);
-\draw[arr] (spk) -- node[right, align=left]{only on\\\ve{}} (t2);
-\node[below=3mm of nav, xshift=8mm, align=center] {\scriptsize session memory: taint, provenance, written files};
+\foreach \c in {c1,c2,c3,c4} { \draw[arr] (norm.east) to[out=0,in=180] ($(\c.west)+(-0.15,0)$) -- (\c.west); }
+\foreach \c in {c1,c2,c3,c4} { \draw[line width=0.6pt, draw=ink] (\c.east) -- ($(\c.east)+(0.15,0)$) to[out=0,in=180] ($(dec.west)+(-0.1,0)$); }
+\draw[arr] ($(dec.west)+(-0.12,0)$) -- (dec.west);
+\draw[arr] (dec.east) to[out=0,in=180] (al.west);
+\draw[arr] (dec.east) -- (bl.west);
+\draw[arr] (dec.east) to[out=0,in=180] (es.west);
+\draw[darr] (es.south) -- (t2.north);
+\draw[darr] (t2.east) -- ++(0.28,0) |- (bl.east);
 \end{tikzpicture}
-\caption{Four rule-based checkers judge each call in fixed order; the decision step takes the most
-severe verdict. The model tier is consulted only on \ve{} and cannot remove or cause a \vb{}.}
+\caption{Each proposed tool call is normalised and judged by four deterministic checkers that share
+session memory; the decision step takes the most severe verdict. A \vb{} requires a rule that proved
+harm. The optional model tier is consulted only on \ve{} and can make a decision stricter, never looser.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 \subsection{Checkers and session memory}
 The guard runs locally as a service called by editor hooks (VS Code and Claude Code). Each call passes a
