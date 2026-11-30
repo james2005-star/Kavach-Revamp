@@ -124,6 +124,15 @@ What this means:
    ESA version, by design. Decide whether the ESA presents the frozen version (numbers already in
    your deck) or the reworked one (new numbers, some "not measured").
 10. **The Hills data has no licence.** Shall I draft an email to its authors?
+11. **Phase 2 is not backed up on GitHub.** GitHub's secret scanning refused the push of
+    `ministers-rework`, because the registry's test examples contain token-shaped strings (GitLab,
+    OpenAI and Slack formats) at `kavach/data/rule_registry.json` and
+    `evaluation/analysis_adhoc/derivation_table.py:434`. They are examples for the rules' positive
+    tests, not real keys as far as the helper's design goes, but I did not check each string. The phase
+    1 commits were pushed earlier; the 4 phase 2 commits exist only on this Mac. I did not bypass the
+    block. Options: approve the strings on GitHub's unblock pages, or have the examples built at test
+    time from harmless parts so no token-shaped string is stored.
+12. **The automatic check-in was cancelled** when the chain stopped, so it does not keep firing.
 
 ## 5. Where everything is
 
