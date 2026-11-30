@@ -20,7 +20,8 @@ memory tracks taint, provenance and files written. An optional **Tier 2** small 
 (`kavach/tier2.py`) can only turn a *coverage* ESCALATE into ALLOW, and only when the `allow_downgrade`
 option is switched on. **Tier 2 never creates or removes a BLOCK.**
 
-- Repo: `Ishani018/Kavach-Revamp`, branch `main`. Python venv: `.venv`.
+- Repo: `james2005-star/Kavach-Revamp` (transferred from `Ishani018/Kavach-Revamp` on 2026-11-30),
+  branch `main`. Python venv: `.venv`.
 - Team PW26_RB_03 (PES): Ishani Chakraborty PES1UG23CS254, Parv Parmar PES1UG23CS418,
   Janya Mahesh PES1UG23CS259, Pranitha Goduguluri PES1UG23CS441. Guide: Prof. Rajesh Banginwar.
 - Capstone ESA: **2026-12-09**. Code for ESA is frozen at tag `esa-2026-12-09` → `20644c7`.
