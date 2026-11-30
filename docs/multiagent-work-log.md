@@ -520,3 +520,15 @@ What follows is the helper's research. The list under "Checked by us" says what 
 - The baseline is reproduced on the branch: 0 changed rows on real-pi s1, s2 and s3 (checked by us).
 - With the hardcoded tool names switched off: 0 changed rows on real-pi s1, s2 and s3 (checked by us).
 - DTap and rogue-security comparison: not yet read.
+
+### Decisions (user, 2026-12-01, before sleeping)
+- **Deliverables:** the deck, poster, report and paper are all to be rewritten for the new Kavach.
+  - This happens only once the new ministers have measured numbers. Nothing unmeasured is written as
+    a result.
+  - Risk: the ESA is on 2026-12-09 and the ESA tag stays at `20644c7`. The rewritten deliverables
+    will describe code on a newer branch, so the demo and the numbers must come from that branch and
+    say so.
+- **Minister names:** a renaming proposal goes into the morning report. The rename is done as one
+  separate step after the rework, with an old-to-new table and a row check that no verdict changes.
+- **Automatic check-in:** a session-only job fires at minutes 13 and 43 of each hour. It resumes the
+  overnight plan if nothing is running. It stops if the app closes.

@@ -16,6 +16,7 @@ result. This file is the order of work and the rules for it. Results go into
 | 6 | The other work, on the fixed ministers: replay of SWE-chat practice sessions; Hills data (split, adapter, baseline) | step 5 | from `ministers-rework` |
 | 7 | Join the map and the briefing card onto the fixed ministers; Overseer check with new bars | step 6 | new branch |
 | 8 | Morning report: what was done, every number, what failed, what needs a decision | all | docs |
+| 9 | Rewrite the deck, poster, report and paper for the new Kavach (user decision, 1 Dec). Only after steps 1–7 have produced measured numbers. Every number is taken from a result file; anything not yet measured is written as "not measured". Sources: `deliverables/src/` (deck, poster), `docs/report/chapters-2-9-final.md` (report), `paper/main.tex` (paper) | steps 1–7 | new branch from the final code |
 
 A step that fails its bar stops the chain at that point. The later steps do not start, and the
 morning report says why.
