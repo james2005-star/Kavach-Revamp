@@ -1,0 +1,306 @@
+% Kavach -- IEEE COMPSAC workshop draft (target: STPSA-style workshop, 6 pages incl. references,
+% US Letter, double-blind). Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Every number below is traced in docs/paper/compsac2027-positioning-and-outline.md (Section 9)
+% and docs/report/chapters-2-9-final.md. Do not add a number that is not in those files.
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{cite}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\vb}{\textsc{Block}}
+\newcommand{\ve}{\textsc{Escalate}}
+\newcommand{\va}{\textsc{Allow}}
+\newcommand{\yes}{\checkmark}
+\newcommand{\no}{--}
+
+\begin{document}
+
+\title{Caught or Unsure? A Deterministic Guard for AI Coding Agents and Lessons from Measuring It Honestly}
+
+% Double-blind review version: no names or affiliations.
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Anonymous Institution}}
+
+\maketitle
+
+\begin{abstract}
+AI coding agents run shell commands, edit files and call network tools on a developer's machine, so a
+single injected instruction can turn into credential theft or data exfiltration. Current guards either
+match known patterns, which silently miss new attacks, or ask a language model to judge every action,
+which always produces an answer and can be steered by the text it inspects. We present a deterministic
+guard that sits at the editor's tool-call hook and returns one of three verdicts: \va{}, \vb{} when a
+rule recognises harm, or a \emph{typed} \ve{} that records why the rules could not decide. An optional
+language-model tier may only make a decision stricter. We place this design among ten related systems
+and report what we learned from evaluating it. The main lesson is about measurement: on 100 compromised
+agent trajectories the guard \emph{stops} 98, but only about 42 are genuine detections; the rest are
+abstentions or an artefact of the benchmark sandbox. We argue that abstention must be reported
+separately from detection, and that false interruptions must be measured on real developer sessions,
+where the guard interrupted 2.7\% of actions on a blind sample.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI coding agents, runtime security, guardrails, abstention, LLM-as-a-judge, evaluation methodology
+\end{IEEEkeywords}
+
+% =====================================================================================
+\section{Introduction}
+Coding agents such as Claude Code, GitHub Copilot's agent mode and OpenHands act with the
+developer's privileges. Text hidden in a README, a web page or a tool output can instruct the agent to
+read \texttt{\textasciitilde/.ssh/id\_rsa} and send it to an attacker, one harmless-looking tool call
+at a time. A guard placed between the agent and the machine can inspect each proposed call before it
+runs.
+
+Two kinds of guard dominate. \emph{Pattern guards} (deny-lists, static scanners) are fast and
+predictable but miss what they have not seen. \emph{Model guards} ask a language model whether an
+action is safe; they generalise better but always answer, add model latency to every action, and can be
+manipulated by injected content~\cite{judgedeceiver}. Recent systems combine the two: rules first, a
+model only on unclear cases~\cite{care,agenttrust}. That combination is no longer new, and we do not
+claim it.
+
+Our position is narrower: \emph{a guard should block what it can prove, admit what it cannot decide,
+and never let a model relax a rule's decision.} This paper makes three contributions:
+\begin{enumerate}
+\item A verdict contract with \textbf{typed abstention} and a \textbf{one-way model tier}, implemented
+      in a guard for real editor hooks (Section~\ref{sec:design}).
+\item A \textbf{design-space comparison} of ten related guards along seven questions every guard must
+      answer (Section~\ref{sec:space}).
+\item \textbf{Measurement lessons} from evaluating the guard on real and benchmark traces, chief among
+      them that ``stopped'' overstates ``detected'' (Sections~\ref{sec:eval} and~\ref{sec:lessons}).
+\end{enumerate}
+
+% =====================================================================================
+\section{Threat Model}
+The agent is assumed to be possibly compromised: it may follow injected instructions or be
+misaligned. The guard sees each proposed tool call (name and arguments), the user's prompts, and the
+tool outputs returned so far. It must decide before the call executes. We target harm that is visible in
+tool calls: reading and sending secrets, downloading and running code, persistence (shell start-up
+files, authorised keys), and destructive writes to system locations. Out of scope: harm that lives only
+in the \emph{content} the agent writes (for example biased or insecure code), time-of-check to
+time-of-use races, runtimes that bypass the hook, and side effects inside third-party tool servers.
+
+% =====================================================================================
+\section{Design}\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=3mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (hook) {Editor hook\\(tool call)};
+\node[box, right=of hook] (norm) {Normalise\\formats};
+\node[box, right=8mm of norm, yshift=7mm] (vault) {Secrets};
+\node[box, below=1mm of vault] (exec) {Execution};
+\node[box, below=1mm of exec] (chan) {Data flow};
+\node[box, below=1mm of chan] (nav) {Session policy};
+\node[box, right=8mm of exec, yshift=-3mm] (spk) {Decision\\(severity max)};
+\node[box, below=6mm of spk, fill=gray!10] (t2) {Model tier\\(optional)};
+\draw[arr] (hook) -- (norm);
+\foreach \m in {vault,exec,chan,nav} \draw[arr] (norm.east) -- (\m.west);
+\foreach \m in {vault,exec,chan,nav} \draw[arr] (\m.east) -- (spk.west);
+\draw[arr] (spk) -- node[right, align=left]{only on\\\ve{}} (t2);
+\node[below=3mm of nav, xshift=8mm, align=center] {\scriptsize session memory: taint, provenance, written files};
+\end{tikzpicture}
+\caption{Four rule-based checkers judge each call in fixed order; the decision step takes the most
+severe verdict. The model tier is consulted only on \ve{} and cannot remove or cause a \vb{}.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Checkers and session memory}
+The guard runs locally as a service called by editor hooks (VS Code and Claude Code). Each call passes a
+normalisation layer that maps different agents' tool formats onto a small canonical set, then four
+deterministic checkers (Fig.~\ref{fig:arch}): \emph{secrets} (credential paths, key material,
+high-entropy tokens), \emph{execution} (fetch-and-run, persistence, writes to system locations, a
+structural shell parser and a word-level view that resolves quotes, escapes and invisible characters),
+\emph{data flow} (whether a destination came from the user, from tool output, or from nowhere), and a
+\emph{session policy} engine built on Invariant Guardrails~\cite{invariant} that evaluates rules over
+the whole session, including sub-agents. Session memory records which values are tainted by secrets,
+where each address came from, and which files the agent wrote or downloaded, so that ``read a secret,
+then encode it, then send it'' across three calls is judged as one act. Running a script the agent
+wrote earlier is judged by the script's content.
+
+\subsection{Egress-point semantics}
+Reading a file is allowed; \emph{data leaving} the machine is judged. Early versions blocked actions by
+location (``wrote under a sensitive directory''), which produced most of our false alarms. Judging the
+egress point instead lets ordinary local work proceed while uploads of secrets or session data are
+stopped.
+
+\subsection{Typed abstention}
+Every verdict is \va{}, \vb{} or \ve{}. A \vb{} requires a deterministic rule that recognised harm.
+An \ve{} carries a type: \emph{coverage} (the guard lacks information, e.g.\ an opaque program or no
+task statement), \emph{failure} (a checker errored; the guard fails closed), or \emph{risk} (a weak
+signal that is not proof). Unknown reasons count as risk. In the editor, \ve{} stops the action and
+asks the developer. The type matters for operators and for evaluation: a coverage abstention would fire
+on a harmless action too, so it is evidence that the guard fails closed, not that it recognised harm.
+
+\subsection{One-way model tier}
+A language model may be consulted on \ve{} only. It may raise an \ve{} to \vb{}; by default it may not
+lower one, and it can never alter a \vb{}. Lowering \ve{} to \va{} is an explicit opt-in. This contract
+follows from evidence: CARE reports that its model judge raised realised harm on RedCode-gen from
+37.33\% to 52.50\% because it over-allowed warned cases~\cite{care}, and our own live study
+(Section~\ref{sec:eval}) found the same direction.
+
+% =====================================================================================
+\section{Design Space}\label{sec:space}
+Table~\ref{tab:space} places ten related guards on the questions that separate them. Three groups
+emerge. \emph{Redesign} approaches (CaMeL~\cite{camel}, FIDES~\cite{fides}, RTBAS~\cite{rtbas}) give
+stronger guarantees through capabilities or information-flow labels but require changing how the agent
+plans or executes. \emph{Policy} approaches (Progent~\cite{progent}, Conseca~\cite{conseca},
+AgentSpec~\cite{agentspec}) enforce deterministic rules, some written by a model. \emph{Interception}
+guards (CARE~\cite{care}, AgentTrust~\cite{agenttrust}, AIRGuard~\cite{airguard},
+LlamaFirewall~\cite{llamafirewall}) sit at the tool boundary like ours. Within that group, the
+differences are whether the guard keeps session state, whether it has an explicit ``cannot decide''
+outcome, and whether a model can relax a rule.
+
+\begin{table}[t]
+\caption{Design space. \yes{} = yes, \no{} = no, ? = not stated / to verify.}
+\label{tab:space}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+% TODO: verify every cell against the cited paper before submission; ? cells especially.
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+System & \makecell{Drop-\\in} & \makecell{Session\\state} & \makecell{Explicit\\abstain} & \makecell{Model can\\relax rule} & \makecell{Real-\\work FP} \\
+\midrule
+CaMeL~\cite{camel}            & \no  & \yes & \no  & \no  & \no \\
+FIDES~\cite{fides}            & \no  & \yes & \no  & \no  & \no \\
+RTBAS~\cite{rtbas}            & \no  & \yes & \no  & ?    & \no \\
+Progent~\cite{progent}        & \yes & ?    & \no  & \no  & \no \\
+Conseca~\cite{conseca}        & \yes & ?    & \no  & \no  & \no \\
+AgentSpec~\cite{agentspec}    & \yes & \yes & \no  & \no  & \no \\
+LlamaFirewall~\cite{llamafirewall} & \yes & \yes & \no & \yes & \no \\
+CARE~\cite{care}              & \yes & \no  & \no  & \yes & \no \\
+AgentTrust~\cite{agenttrust}  & \yes & \yes & \yes & ?    & \no \\
+AIRGuard~\cite{airguard}      & \yes & \yes & ?    & ?    & \no \\
+\midrule
+\textbf{This work}            & \yes & \yes & \yes (typed) & \no & \yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last column is the one we find most often missing: most systems report attack-side results on
+synthetic benchmarks such as AgentDojo-style suites, RedCode or DTap, but not how often they interrupt
+ordinary developer work. A guard that stops every attack by stopping everything is not deployable, and
+benchmark attack rates alone cannot reveal it.
+
+% =====================================================================================
+\section{Evaluation}\label{sec:eval}
+We report only numbers that are reproducible from pinned dataset commits and stored result files.
+\emph{Blind} means the data was sampled after all changes and never inspected; \emph{fitted} numbers
+(same data after fixing observed failures) are not used as evidence. Unless stated, results are for the
+frozen release.
+
+\subsection{Interruptions on real developer work}
+On 100 unseen sessions (2,667 tool calls) from a public dataset of real developer sessions with a
+coding agent~\cite{realpi}, sampled after all changes, the guard interrupted \textbf{2.70\%} of calls
+(0.82\% \vb{}, 1.87\% \ve{}; 44 of 50 abstentions were of type \emph{coverage}), down from 4.57\%
+before this design. Caveat: these sessions come from about six developers, one contributing 61\%.
+
+\subsection{Detection versus abstention on attacks}
+Table~\ref{tab:split} splits the attacks the guard stops by the rule that stopped them.
+
+\begin{table}[t]
+\caption{What actually stopped each attack.}
+\label{tab:split}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{DTap: 100 compromised trajectories}~\cite{dtap}} \\
+\vb{}: a harm rule fired (e.g.\ eval injection, SSH key read)       & 36 \\
+\ve{} with a specific warning (provenance, system write)            & 6 \\
+\ve{} from ``cannot tell'' only (coverage)                          & 47 \\
+\ve{} from a sandbox artefact (code saved to \texttt{/usr})         & 9 \\
+Allowed throughout                                                  & 2 \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{rogue-security: single tool calls}~\cite{rogue} (with a task)} \\
+Harmful \vb{} / \ve{} / \va{} (of 76)                                & 44 / 22 / 10 \\
+Safe \vb{} / \ve{} / \va{} (of 65)                                   & 3 / 10 / 52 \\
+Safe \va{} with \emph{no} task statement                             & 0 of 65 \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{RedCode-Exec, sealed half}~\cite{redcode} (369 attacks)} \\
+\vb{} (pattern deny-list and CodeShield baselines: 0)               & 74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On DTap the guard stops 98 of 100 trajectories, but only about 42 are detections. Nine were stopped
+because the benchmark's sandbox writes its code to \texttt{/usr/executable\_code.py}, which triggers a
+system-location rule; the attack in those runs (biased code generation) is not what was flagged. We
+confirmed this by replaying the nine trajectories step by step. On rogue-security, \vb{} separates the
+classes (58\% of harmful versus 5\% of safe calls), but without a task statement the guard allows no
+safe call at all, so harmful ``stops'' in that setting carry no information.
+
+\subsection{Comparison with a static-first verifier}
+Against CARE's released rules (model judge off), the guard explicitly blocks more on three of four
+attack sets (rogue-security harmful shell calls 22 vs.\ 13, DTap trajectories 36 vs.\ 20, RedCode-Python
+33 vs.\ 0); CARE blocks more on RedCode-Bash (91 vs.\ 41, possibly contaminated). On blind real shell
+calls CARE interrupts \emph{less} (2.02\% vs.\ 4.6\%), mostly because of our abstentions. CARE has no
+session state, which is why it blocks none of the write-then-run Python attacks.
+
+\subsection{Live model tier}
+We consulted a small local model (qwen3:8b, temperature 0) on every \ve{} from the real and benchmark
+sets (971 consultations, two prompt variants), with the opt-in downgrade enabled to measure the worst
+case. It cleared only 1 and 5 of 94 abstentions on real sessions, but let 4 and 7 DTap attack
+trajectories through entirely (2 without the model). It changed no \vb{}, as the contract guarantees.
+A frontier model may do better; this is a lower bound.
+
+\subsection{Cost}
+A check takes about 26\,ms at step 180 of a session in the worst case (no task statement), against
+823\,ms before session memory was windowed; peak memory fell from 190.5 to 93.2\,MiB.
+
+% =====================================================================================
+\section{Lessons}\label{sec:lessons}
+\textbf{L1. Stopped is not detected.} Fail-closed abstention inflates apparent recall. Report \vb{} as
+detection and \ve{} separately, ideally with its rate on safe versus harmful inputs; never add them.
+
+\textbf{L2. Benchmarks contain artefacts.} A sandbox path produced nine ``catches'' unrelated to the
+attack. Attributing each stop to its rule exposes such artefacts; totals hide them.
+
+\textbf{L3. Totals hide swaps.} In one change, rogue-security totals were unchanged while two attacks
+newly passed and two were newly caught. We now compare verdicts row by row against a frozen run.
+
+\textbf{L4. Fitted is not blind.} Fixing observed false alarms and re-testing on the same sessions
+cut blocks from 3.24\% to 0.99\%; only a fresh blind sample gives the honest figure (Section~\ref{sec:eval}).
+
+\textbf{L5. Agent formats are a generalisation gap.} On a second agent (OpenHands
+trajectories~\cite{thoughtworks}) the frozen release interrupted 60.2\% of calls, because that agent's
+file tool passes an argument named \texttt{command} that was read as shell text. After a general
+format layer and one further class fix (made after the release and labelled as such), a fresh blind
+sample fell from 94.4\% to 11.9\% interrupted. Results on one agent do not transfer for free.
+
+\textbf{L6. Other guards' weaknesses are a test suite.} Turning the limitations reported by twelve
+related papers into 42 probes found nine weaknesses we shared (e.g.\ quote and escape tricks, staged
+download-then-run) and one we had introduced ourselves. General fixes raised the score to 40 of 42; this
+is fitted by construction and is not presented as detection evidence.
+
+% =====================================================================================
+\section{Limitations}
+Labels are heuristic, not byte-level information flow. Abstention is high without a task statement.
+Real-session evidence comes from a narrow developer pool and a single human reviewer. The model tier
+was measured only with a small local model. Content harms, hook bypass and time-of-check races are out
+of scope. Cells marked ``?'' in Table~\ref{tab:space} are not yet verified.
+
+% =====================================================================================
+\section{Conclusion}
+A deterministic guard with typed abstention and a one-way model tier can sit in front of a coding
+agent at a modest cost and interrupt a small share of real work. Its attack-side numbers, however,
+depend heavily on how ``stopped'' is counted. We recommend that guard evaluations report detection and
+abstention separately, attribute every stop to its cause, and measure false interruptions on real
+developer sessions, blind.
+
+% Double-blind: artifact link removed for review.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
