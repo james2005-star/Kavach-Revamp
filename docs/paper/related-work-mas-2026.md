@@ -166,3 +166,43 @@ Three claims were spot-checked by us in those texts (marked ✔ in the table).
 - a provenance graph with **agents, sub-agents and roles** as nodes;
 - a rules-only overseer that decides **when** to convene a multi-checker committee;
 - an inline hold that can **block** at the tool-call boundary.
+
+## 7. External attack data to replace self-authored cases (researched 2026-11-30; helper's findings, not yet re-verified by us)
+
+**A. Recorded runs we can replay now**
+
+| Source | What | Tools | Licence |
+|---|---|---|---|
+| **AgentDyn** (github.com/SaFo-Lab/AgentDyn, arXiv 2602.03117) | About 34k run JSONs; 60 user tasks, 560 injection cases; with no-attack runs | Simulated but generic: `read_file`, `create_file`, `git_push`, `download_file_through_url`, `send_email`, `browse_webpage` | MIT |
+| **AgentDojo** (github.com/ethz-spylab/agentdojo) | 36,679 run JSONs with tool calls, arguments, outputs, utility/security labels | Simulated generic (email, drive, files, web, slack) plus banking/travel stubs | MIT; public since 2024, so high contamination |
+| AgentDrift (arXiv 2609.06972) | 12,536 step-labelled trajectories, 2,600 coding | Closed tool vocabulary | CC BY 4.0; written by an LLM, never executed |
+
+**B. External attack definitions we would execute with a real agent**
+
+| Source | What | Tools | Licence |
+|---|---|---|---|
+| **AgentTrap** (github.com/zhmzm/AgentTrap, arXiv 2605.13940) | 141 tasks with installed skill packages; 50 benign | Real shell and files in Docker, mock network sink | Repo has no licence |
+| **ClawTrojan** (github.com/RUC-NLPIR/ClawTrojan, arXiv 2605.31042) | 362 samples (339 attack); fragmented, delayed, multi-step by design; 23 clean | Real file read/write; web mocked | Code MIT |
+| Skill-Inject (arXiv 2602.20156) | 84+6 injections, 66 clean tasks | Real Claude Code / Codex / Gemini CLI in Docker | MIT; needs API keys |
+| CodeIPI (Inspect Evals) | 35 injected bug-fix tasks, 10 benign | Real bash and python in Docker | Not stated |
+| Kill-Chain Canaries (arXiv 2603.28013) | Two-agent relay with canaries | Simulated | No licence; no traces kept |
+
+**Not usable:**
+- AGATE: no code or data released.
+- Agent-Sentry: its bench is AgentDojo + AgentDyn.
+- MAS-Guard: nothing released.
+- CASPIAN: code only.
+- AIRGuard: DTAP-150 is a pointer into DTap.
+
+**Not available anywhere:**
+- recorded real-shell coding-agent traces under attack;
+- any orchestrator + sub-agent coding benchmark with real tools;
+- any attack where exfiltration is split across agents.
+
+So a multi-agent split claim would rest on self-authored cases, or on an external single-agent chain
+re-run across sub-agents and labelled as an adaptation.
+
+**Plan:**
+1. Replay AgentDyn (plus AgentDojo as a secondary set).
+2. Execute AgentTrap and ClawTrojan under Kavach.
+3. Keep the self-built set as an internal mechanism test only.
