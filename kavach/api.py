@@ -37,10 +37,10 @@ def build_default_coordinator() -> Coordinator:
     ai = from_env()
     if ai.enabled:
         log.info("AI evidence is %s (model %s)", ai.mode, ai.model)
-    from . import tier2
+    from . import lineage, tier2
 
     coordinator = Coordinator([VaultMinister(ai=ai), ExecutorMinister(ai=ai), ChannelMinister(ai=ai),
-                               NavigatorMinister(ai=ai)], tier2=tier2.from_env(ai))
+                               NavigatorMinister(ai=ai)], tier2=tier2.from_env(ai), lineage=lineage.from_env())
     coordinator.ai = ai
     return coordinator
 

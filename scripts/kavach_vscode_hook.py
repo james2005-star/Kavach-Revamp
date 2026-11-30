@@ -584,6 +584,12 @@ def _handle_pre_tool_use(
         # Where the host says the tool runs: lets Kavach read the Makefile or
         # script a command is about to execute.
         context["cwd"] = cwd
+    tool_use_id = event.get("tool_use_id")
+    if isinstance(tool_use_id, str) and tool_use_id.strip() and len(tool_use_id) <= 256:
+        # The host's id for this call. Only the lineage graph (KAVACH_LINEAGE)
+        # reads it, to link a delegation call to the sub-agent it starts; no
+        # minister reads this key, so verdicts are the same without it.
+        context["tool_use_id"] = tool_use_id.strip()
     if context:
         payload["context"] = context
 

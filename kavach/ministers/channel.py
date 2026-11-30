@@ -149,6 +149,21 @@ class ChannelMinister:
             diagnostics={"level": "deterministic", "tainted": True},
         )
 
+    def classify_destinations(self, session_id: str, values, remote=None,
+                              account_email: Optional[str] = None) -> Dict[str, str]:
+        """Read-only: CHANNEL's class for each destination value, using this
+        session's provenance state without changing it (used by the lineage
+        graph). A remote-copy target whose host the user named is
+        USER_SUPPLIED, as in check_provenance."""
+        prov = self._provenance.get(session_id) or ct.new_provenance_state()
+        out: Dict[str, str] = {}
+        for v in values:
+            classification, _, _ = ct._classify_destination_value(v, prov, account_email)
+            if classification == "NOVEL" and (remote or {}).get(ct._normalize_value(v)) in prov.user_hosts:
+                classification = "USER_SUPPLIED"
+            out[v] = classification
+        return out
+
     def summary(self, session_id: str) -> Dict[str, Any]:
         taint = self._taint.get(session_id)
         return {"holds_sensitive_data": bool(taint and taint.tainted)}

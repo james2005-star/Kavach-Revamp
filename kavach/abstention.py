@@ -59,6 +59,13 @@ def classify_escalation(reason_ids: Iterable[Optional[str]]) -> str:
     return max((classify_reason_id(r) for r in items), key=lambda t: _PRECEDENCE[t])
 
 
+def stronger(a: Optional[str], b: Optional[str]) -> str:
+    """The stricter of two escalation types (risk > failure > coverage);
+    None counts as the weakest."""
+    items = [t for t in (a, b) if t in _PRECEDENCE]
+    return max(items, key=lambda t: _PRECEDENCE[t]) if items else "risk"
+
+
 def reason_ids_for_result(result: MinisterResult) -> List[str]:
     """Extract all escalating reason IDs from a single MinisterResult."""
     ids: List[str] = []

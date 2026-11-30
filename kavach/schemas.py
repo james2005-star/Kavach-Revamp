@@ -111,6 +111,10 @@ class Decision(BaseModel):
     normalized: Optional[Dict[str, Any]] = None
     # Present only when verdict == "ESCALATE": "coverage" | "failure" | "risk".
     escalation_type: Optional[str] = None
+    # Present only when the lineage graph is switched on (kavach/lineage.py,
+    # KAVACH_LINEAGE): whether a chain rule fired, its rule ID, basis, labels
+    # and the chain as paths and host names (never content).
+    lineage: Optional[Dict[str, Any]] = None
 
 
 # Hook events that report something that already happened rather than proposing

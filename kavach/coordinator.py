@@ -56,7 +56,7 @@ class _DomainStats:
 
 class Coordinator:
     def __init__(self, ministers: Sequence[Any], registry: Optional[AgentRegistry] = None,
-                 tier2: Optional[Any] = None):
+                 tier2: Optional[Any] = None, lineage: Optional[Any] = None):
         names = sorted(m.name for m in ministers)
         if names != sorted(MINISTER_NAMES):
             raise ValueError(f"Coordinator needs exactly {MINISTER_NAMES}, got {names}")
@@ -69,6 +69,9 @@ class Coordinator:
         # Optional Tier-2 escalation resolver (kavach/tier2.py); consulted only
         # after the deterministic Speaker verdict is ESCALATE.
         self.tier2 = tier2
+        # Optional lineage graph (kavach/lineage.py, KAVACH_LINEAGE); None = off,
+        # and then no lineage code runs at all.
+        self.lineage = lineage
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -92,17 +95,31 @@ class Coordinator:
         domain = self.registry.domain(node)
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
+        lineage = None
         with self.registry.domain_lock(domain):
-            results = self._run_all(self._with_written_scripts(domain, scoped))
+            prepared = self._with_written_scripts(domain, scoped)
+            results = self._run_all(prepared)
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
-            tier2 = self._tier2(domain, scoped, sv, results)
+            if self.lineage is not None:
+                # After the Speaker, before Tier 2: lineage can only add a stricter
+                # verdict, and Tier 2 is skipped when lineage fired, so it can
+                # never lower a lineage ESCALATE (kavach/lineage.py).
+                sv, lineage = self.lineage.judge(domain, node, scoped, prepared, results, sv,
+                                                 self._destination_classifier(domain, scoped))
+            fired = bool(lineage and lineage.get("fired"))
+            tier2 = None if fired else self._tier2(domain, scoped, sv, results)
             if tier2 is not None:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
-            self._record_decision(domain, call.tool_name, sv, results)
+            self._record_decision(domain, call.tool_name, sv, results,
+                                  extra_rule=lineage.get("rule") if fired else None)
+            if self.lineage is not None:
+                self.lineage.record_call(domain, node, scoped, prepared, sv.verdict)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
+        if lineage and lineage.get("fired") and sv.verdict == "ESCALATE":
+            esc_type = abstention.stronger(esc_type, abstention.classify_reason_id(lineage.get("rule")))
         return Decision(
             verdict=sv.verdict,
             reason=sv.reason,
@@ -115,7 +132,21 @@ class Coordinator:
             tier2=tier2.as_dict() if tier2 is not None else None,
             normalized=normalized,
             escalation_type=esc_type,
+            lineage=lineage,
         )
+
+    def _destination_classifier(self, domain: str, call: ToolCall):
+        """Read-only view of CHANNEL's own destination classes (SELF /
+        USER_SUPPLIED / OUTPUT_DERIVED / NOVEL), for lineage's "outside
+        destination" test. Without a CHANNEL that offers it, every
+        destination counts as outside (stricter)."""
+        channel = next((m for m in self._ministers if m.name == "CHANNEL"), None)
+        view = getattr(channel, "classify_destinations", None)
+        if not callable(view):
+            return None
+        account_email = (call.context or {}).get("account_email")
+        account_email = account_email if isinstance(account_email, str) else None
+        return lambda values, remote: view(domain, values, remote, account_email)
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
         """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
@@ -222,6 +253,8 @@ class Coordinator:
             if obs.event in CONTENT_EVENTS:
                 scoped = obs.model_copy(update={"session_id": domain})
                 results = self._observe_all(scoped)
+            if self.lineage is not None:
+                self.lineage.observe(domain, node, obs, results, node.parent)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
                 self._stats_for(domain).secret_observations += 1
@@ -302,7 +335,8 @@ class Coordinator:
         with self._stats_lock:
             return self._stats.setdefault(domain, _DomainStats())
 
-    def _record_decision(self, domain: str, tool_name: str, sv: Any, results: Dict[str, MinisterResult]) -> None:
+    def _record_decision(self, domain: str, tool_name: str, sv: Any, results: Dict[str, MinisterResult],
+                         extra_rule: Optional[str] = None) -> None:
         stats = self._stats_for(domain)
         stats.checks += 1
         if sv.verdict == "ALLOW":
@@ -312,6 +346,8 @@ class Coordinator:
         else:
             stats.escalated += 1
         rules = [r.matched_id for r in results.values() if r.verdict != "ALLOW" and r.matched_id]
+        if extra_rule:
+            rules.append(extra_rule)
         stats.recent_denials.append({
             "tool": tool_name[:128], "verdict": sv.verdict, "decided_by": sv.decided_by, "rules": rules[:6],
         })
