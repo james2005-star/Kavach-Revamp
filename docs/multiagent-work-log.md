@@ -440,3 +440,16 @@ A code review of the ministers found six problems.
 6. Write a plan for P2–P5.
 
 **Caution:** the Overseer quick check v2 uses AgentDyn (AgentDojo-style tool names), so its result has to be read with P1 in mind.
+
+### State when work paused (2026-12-01, about 00:50, usage limit reached)
+- **Stopped by the user's choice:** the SWE-chat replay, the Overseer quick check v2 and the Hills
+  helper. None produced a final result. Their code and partial files remain:
+  `evaluation/replay/`, `evaluation/overseer_v2/`, `evaluation/hills/` (if created), and
+  `/Users/ishani/Desktop/kavach-data/{swechat-replay,overseer-v2,AgentDyn,Hills}/`. These are
+  uncommitted and unverified.
+- **Stopped because the usage limit was reached:** ministers phase 1 on branch `ministers-rework`
+  (worktree `/Users/ishani/Desktop/Kavach-Revamp-ministers`). It had begun the baseline reproduction.
+  No audit, ablation or fix result is available yet. Not measured.
+- **To resume:** restart ministers phase 1 first (audit with derivations, baseline, ablation of
+  hardcoded names, name-free replacement, registry plan), then follow
+  `docs/overnight-plan-2026-12-01.md`.
