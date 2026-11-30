@@ -341,3 +341,14 @@ Each item has its source, so it can be cited or re-checked.
     - **Paper rule:** BLOCK is the detection number; ESCALATE is reported separately with its rate on safe vs
       harmful rows (a "lift"), never added to recall. R-Judge will be scored this way, with the scorer committed
       before the labels are read.
+26. **Developer-reaction cross-check of false-alarm labels (Nov 30, `evaluation/live/block_outcome_check.py`).**
+    For each interrupted call, the original real-pi session is re-read: did the call run without error, and
+    was the developer's next message an objection? Objection patterns were fixed before running.
+    - Reviewed sessions (same 100 as the human review; 43 BLOCKs at `15c9366`): 39/43 ran OK with no objection.
+      The 4 others: 2 edits failed to apply, 2 drew "don't overwrite parallel local changes" (workflow, not
+      security). The 2 rows the human reviewer judged Justified (live API call with a secret) were accepted by
+      the developer: reviewer and developer disagree there.
+    - Blind heldout2 at ESA (72 interruptions: 22 B + 50 E): 56/72 ran OK with no objection; 10 tool errors;
+      7 pattern hits were follow-up questions ("wait, so ..."), not objections. 0 security objections.
+    - Files: `block-outcome-reviewed-sessions-blocks-*.json`, `block-outcome-blind-heldout2-esa-*.json`.
+    - Caveat: a proxy, not proof; developers can miss harm.

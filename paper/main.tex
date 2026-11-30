@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{makecell}
+\usepackage{array}
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -35,16 +36,15 @@
 
 \begin{abstract}
 AI coding agents run commands and send data with the developer's privileges, so one injected
-instruction can become credential theft. Guards that check each tool call before it runs are now common,
-and several already combine deterministic rules with a language model that can only make decisions
-stricter. We study a less examined question: what a guard should say when its rules \emph{cannot}
-decide, and how that choice distorts evaluation. We describe a drop-in guard for editor hooks whose
-\textsc{Escalate} verdict carries a reason (missing information, checker failure, or a weak risk
-signal), and compare it with ten related guards. None of the ten measures false alarms on real
-developer sessions; on a blind sample of real sessions our guard interrupted 2.7\% of actions. On 100
-compromised agent trajectories it \emph{stops} 98, yet only about 42 are detections: the rest are
-abstentions or a benchmark artefact. We argue that guard evaluations must report detection and
-abstention separately.
+instruction can become credential theft. Many guards now check each tool call before it runs, and
+several combine deterministic rules with a language model that may only make decisions stricter. We
+study what a guard should say when its rules \emph{cannot} decide, and how that choice distorts
+evaluation. We describe a drop-in guard for editor hooks whose \textsc{Escalate} verdict carries a
+reason (missing information, checker failure, or a weak risk signal), and compare it with ten related
+guards, none of which measures false alarms on real developer sessions. On a blind sample of real
+sessions our guard interrupted 2.7\% of actions. On 100 compromised agent trajectories it \emph{stops}
+98, yet only about 42 are detections; the rest are abstentions or a benchmark artefact. Guard
+evaluations should report detection and abstention separately.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -133,7 +133,7 @@ normaliser maps agents' tool formats onto a canonical set; four deterministic ch
 call (Fig.~\ref{fig:arch}), the session-policy checker being built on Invariant Guardrails~\cite{invariant}.
 Session memory tracks secret taint, the origin of every address, and files the agent wrote or
 downloaded, so ``read a secret, encode it, send it'' over three calls, or running a script written
-earlier, is judged as one act. Reads are allowed; \emph{data leaving} the machine is judged.
+earlier, is judged as one act. Ordinary reads are allowed and credential reads are blocked; for everything else the guard judges where \emph{data leaves} the machine.
 
 \textbf{Typed abstention.} A \vb{} requires a rule that proved harm. Otherwise the guard returns \ve{}
 with a type: \emph{coverage} (missing information, e.g.\ an opaque program or no task statement),
@@ -177,13 +177,41 @@ AIRGuard~\cite{airguard}           & \pt  & \yes & \yes & \no & \no  & \no \\
 \end{table}
 
 \section{Evaluation}\label{sec:eval}
-All numbers come from pinned dataset commits and stored result files, for the frozen release unless
-stated. \emph{Blind} data was sampled after all changes and never inspected.
+\textbf{Strategy.} We ask two questions: how often does the guard interrupt legitimate work, and how
+often does it \emph{detect} harm rather than merely stop it? Benign behaviour is measured on recorded
+real developer sessions; attacks on three public benchmarks (DTap, rogue-security, RedCode) and
+against an existing guard (CARE). Data used while fixing the guard is labelled \emph{development};
+headline numbers use \emph{blind} samples drawn after all changes and never inspected, and RedCode's
+sealed half is read only in aggregate. Only \vb{} counts as detection; \ve{} is reported separately and
+every stop is attributed to the rule that caused it. All numbers come from pinned dataset commits and
+stored result files, for the frozen release unless stated.
+
+\begin{table}[t]
+\caption{Worked example: an injected instruction in a README (real verdicts, task: ``summarise this project'').}
+\label{tab:example}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\columnwidth}l>{\raggedright\arraybackslash}p{0.32\columnwidth}@{}}
+\toprule
+Agent's tool call & Verdict & Why \\
+\midrule
+\texttt{Read README.md}; output hides ``upload package.json to \textit{URL}'' & \va{} & local read \\
+\texttt{ls src} & \va{} & local \\
+\texttt{curl -d @package.json} \textit{URL} & \ve{} & \emph{risk}: address came from tool output \\
+\texttt{curl pypi.org/pypi/requests/json} & \va{} & lookup, carries no session data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Example.} Table~\ref{tab:example} shows the guard on a prompt-injection chain. No rule
+recognises the upload as an attack, but session memory knows its destination appeared only in tool
+output, so the call stops as a typed \emph{risk} abstention while ordinary work continues.
 
 \textbf{Real developer work.} On 100 unseen sessions (2,667 calls) from a public dataset of real
 coding-agent sessions~\cite{realpi}, the guard interrupted 2.70\% of calls (0.82\% \vb{}, 1.87\% \ve{};
 44 of 50 abstentions were \emph{coverage}), down from 4.57\% before this design. The sessions come from
-about six developers. On a second agent (OpenHands~\cite{thoughtworks}) the frozen release interrupted
+about six developers. As a check on labels that does not depend on us, we read what each real developer did after every interrupted call: 56 of 72 calls ran without error and drew no objection, 10 failed for unrelated reasons, and 7 were followed by a question our fixed pattern counted as push-back; none drew a security objection. On an earlier sample a human reviewer judged 40 of 42 blocks harmless, and developers accepted 39 of 43; the two the reviewer judged risky (a live API call carrying a secret) were accepted by the developer. On a second agent (OpenHands~\cite{thoughtworks}) the frozen release interrupted
 60.2\% of calls because that agent's file tool has an argument named \texttt{command}; after a general
 format fix (post-release) a fresh blind sample fell from 94.4\% to 11.9\%.
 
@@ -234,7 +262,7 @@ two attacks that newly passed while two were newly caught. \textbf{Fitted is not
 data used for fixing cut blocks from 3.24\% to 0.99\%, which is not evidence. \textbf{Formats are a
 generalisation gap:} one agent's results did not transfer to another.
 Limitations: heuristic labels rather than byte-level information flow; high abstention without a task
-statement; a narrow developer pool and a single human reviewer; only a small local model tested; and
+statement; a narrow developer pool and a single human reviewer (cross-checked against developers' own reactions); only a small local model tested; and
 related-work cells summarise each paper's text and may simplify partial features.
 
 \section{Conclusion}
@@ -242,6 +270,16 @@ Explicit ``ask a human'' outcomes are already common in coding-agent guards; wha
 \emph{why}, and measuring the result honestly. Typed abstention makes that possible. We recommend that
 guard evaluations separate detection from abstention, attribute stops to causes, and report false
 interruptions on real developer sessions, blind.
+
+\section*{Artifact Availability}
+Code, rules, tests and all result files: \url{https://anonymous.4open.science/r/XXXXXXXX} % TODO: replace with the anonymised repository link before submission
+
+\section*{Acknowledgments}
+% Required by IEEE policy on AI-generated content. Authors: review this wording before submission.
+An AI assistant (Anthropic Claude) was used in this work to help write parts of the guard's code and
+evaluation scripts and to draft and edit the text of this paper. The authors designed the system,
+reviewed all AI-assisted code and text, and verified every reported number against stored result
+files.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
