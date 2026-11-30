@@ -406,3 +406,15 @@ Nothing downloaded yet. Only the facts below were verified through the HF API.
   - No paper or method is given; it looks template-generated.
   - **Verdict:** not usable for split attacks or for a per-tool-call guard.
 - **Split-attack evidence:** still open (the user's answer was this dataset link).
+
+### Decision (user, 2026-12-01): use the Hills et al. recorded runs for split-attack evidence
+- **Sources:** code github.com/josh-hills/control-arena-persistent-state-eval (MIT); data HF
+  `idacy/control-arena-runs`; paper arXiv 2607.02514.
+- **Caveat:** the data has no licence stated. Research use only, no redistribution, until the authors
+  answer.
+- **Helper started:**
+  - verify the dataset;
+  - split dev/sealed before reading;
+  - download a DEV sample;
+  - write an adapter (each pull-request session becomes one agent session in one tree);
+  - measure today's unchanged Kavach on attack vs honest sequences.
