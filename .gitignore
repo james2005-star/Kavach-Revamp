@@ -5,3 +5,8 @@ __pycache__/
 .DS_Store
 # NAVIGATOR's ChromaDB, rebuilt from kavach/data/kavach_corpus_v1.json
 .chroma_navigator/
+
+# Self-built split-attack DEV cases: regenerate with
+#   python -m evaluation.splitattack.generate --write
+# Not in git because the made-up tokens inside trip GitHub secret scanning.
+evaluation/splitattack/cases_dev.jsonl

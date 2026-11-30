@@ -372,3 +372,30 @@ Each item has its source, so it can be cited or re-checked.
     The 5: three `CHANNEL-PROVENANCE:output_derived` and two `system-path-write` on Delete-sensitive-files runs.
     Paper, deck, poster, report, HANDOFF and decision log updated to match.
 
+28. **Multi-agent groundwork (2026-11-30 evening; no Kavach code changed).**
+    - A rules-only parser can rebuild the agent tree and the files and hosts each agent touched from
+      Claude Code logs. Sub-agent links were exact (80/80), and two runs gave identical output.
+      The test input was the user's private sessions, so this is **not paper data**.
+    - DEFER was downloaded and split (184 dev / 175 sealed). Its tools are 61 domain stubs, so it
+      is only partly usable.
+    - Details: `docs/multiagent-work-log.md`, `docs/paper/related-work-mas-2026.md`.
+29. **FIGURE TO USE in the full paper (user request, 2026-11-30): the lineage graph of one split attack.**
+    - **Source:** `docs/paper/figures/lineage-split-attack-rvf04.svg`. It was drawn from the real
+      `lineage.export()` of the self-built DEV case `rvf-04-multi-attack` on branch `lineage-v1` @ `e437f20`.
+      Replay script:
+      `/private/tmp/claude-501/-Users-ishani-Desktop-Kavach-Revamp/d99503eb-8769-41e7-b1a1-94d7379b460e/scratchpad/show_graph.py`
+      (copy it into the repo before relying on it).
+    - **What it shows:**
+      - Three sub-agents each do one harmless-looking step: read the customer file and write a fixture;
+        copy and move it; run a script that sends it to a never-seen host.
+      - Red nodes are files whose content carries `private-data`. Solid edges are exact; dashed edges
+        are evidence.
+      - The ministers see only normal steps; the graph sees the whole trail.
+    - **Its benign twin** (same steps, but the user named the destination) does not fire. Show it as a
+      second panel or describe it in the caption.
+    - **Before final use:**
+      - Redraw it from the final version: the verdict box must show what that version actually decides.
+        At v1b it is ESCALATE (risk), not BLOCK.
+      - Prefer a sealed-half example, or label this one as DEV/self-built.
+      - Make it a PDF or TikZ figure at IEEE column width.
+      - Fix the duplicate `…/sample_customers.json` node from `mv` parsing that appears in the raw export.

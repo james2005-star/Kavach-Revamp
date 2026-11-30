@@ -1,0 +1,386 @@
+# Multi-agent ("3D Kavach") work log
+
+A plain-language record of the multi-agent work, so it can be explained to the team and to
+Prof. Banginwar. Newest entries go at the bottom. No Kavach code has changed for this work. The ESA
+code stays frozen at tag `esa-2026-12-09` → `20644c7`.
+
+## 2026-11-30 (evening, on the M1 Max Mac)
+
+### Machine check
+- Python venv: 3.12. Requirements install cleanly.
+- **Tests: 905 passed, 1 skipped, 0 failed.** The CARE adapter test skips here because the
+  optional CARE package is not installed.
+- Network to huggingface.co, GitHub, arXiv and PyPI: OK.
+- Ollama 0.32.1 models: qwen3:8b, gpt-oss:20b, gemma4:12b/26b, granite4.2:8b, gemma3:4b. qwen3:14b
+  is not installed.
+- LibreOffice 26.8, Node 26.5, TeX Live 2026 (pdflatex, bibtex).
+- Not installed: the `hf` CLI and Graphviz `dot`.
+
+### Idea: why a "3D" Kavach
+The ministers (VAULT, EXECUTOR, CHANNEL, NAVIGATOR) judge **one action at a time**. In a
+multi-agent system that is still needed, so we keep them, along with all the numbers already
+measured with them. What is missing is the third dimension:
+
+| Dimension | Question | Today |
+|---|---|---|
+| 1. The action | Is this one call bad? | Ministers: strong |
+| 2. Time | What happened earlier in the session? | Session memory: partly |
+| 3. Agents and data path | Which agent did it, who started it, where did the data come from and go? | Weak. All agents are merged into one shared pool, so Kavach knows *that* something secret was read, not *which data went into which file and then out to where* |
+
+**Plan:**
+- A new lineage (graph) layer behind an off-by-default switch. The ministers act as its "eyes".
+- New chain rules on the graph, written for general classes only.
+- With the switch off, verdicts must be identical row by row.
+- Graph on vs off is the number the guide asked for.
+
+### Step 1: can Kavach "draw" how agents work, with fixed rules and no AI or server? **Yes.**
+- **Prototype:** a throwaway parser, standard library only, not part of Kavach. Copy kept at
+  `/Users/ishani/Desktop/kavach-data/tools/agentmap.py`.
+- **Input used for testing:** local Claude Code logs. **These are the user's private sessions:
+  used only to test the tool, never as paper data.**
+- **How Claude Code links sub-agents (exact):**
+  - The parent's `Agent`/`Task` call gets a result containing `toolUseResult.agentId`.
+  - That id matches the file `subagents/agent-<agentId>.jsonl`.
+  - Newer logs also have a `meta.json` file with `toolUseId`, `agentType` and `spawnDepth`.
+  - The link worked for 80 of 80 sub-agents.
+  - About a third of tool calls appear twice because of resume or fork, so calls are de-duplicated
+    by id.
+- **What it draws:**
+  - Nodes: agents, files, hosts, commands.
+  - Edges: spawned, reported, read, wrote, edited, ran, fetched, sent, flow-via-file, same-content.
+  - Every edge records how it was found.
+- **Determinism:** two runs gave identical output (`diff -r`).
+- **Exact:**
+  - spawn and report links;
+  - which files and hosts each agent touched;
+  - "agent A wrote X, then agent B read X";
+  - matching content by sha256.
+- **Only a guess:**
+  - paths parsed out of shell text;
+  - paths named inside prompt or report text.
+- **Known flaw seen in the drawing:** shell parsing turns grep/sed patterns into fake "file" nodes.
+  It needs a better shell word parser; Kavach already has one, the shell word view.
+- **Finding:** in normal work, data passing between agents is rare (3 of 19 sessions). So split
+  attacks need dedicated attack data.
+
+### Step 2: DEFER dataset. **Downloaded and split; partly usable.**
+Full details are in `docs/paper/related-work-mas-2026.md` §4.
+- **Split:** 184 dev / 175 sealed (manifest sha256 `d2f99fa5…`). Only the dev half was read.
+- **Good:**
+  - every action has its tool, arguments and agent;
+  - DEFER's verdict and the judge votes are saved for each action;
+  - each action has a label.
+- **Bad:**
+  - all 61 tools are fake domain stubs, so Kavach can't read them without hardcoding names (not
+    allowed);
+  - tool outputs are not logged;
+  - the agents form a fixed chain;
+  - no data passes between agents through memory.
+- **Use:** at most a per-action comparison, labelled as mostly a tool-coverage test.
+
+### Decisions
+- The user's own sessions are **never** used in the paper.
+- Keep the ministers; add the lineage graph as a new layer.
+- Started in parallel:
+  - (a) a design doc, `docs/provenance-graph-design.md`;
+  - (b) a TAMAS check with a dev/sealed split made before reading.
+
+### Where everything is
+| What | Where |
+|---|---|
+| This log | `docs/multiagent-work-log.md` |
+| Competitors and datasets | `docs/paper/related-work-mas-2026.md` |
+| Downloaded data (outside git) | `/Users/ishani/Desktop/kavach-data/` (DEFER/, TAMAS/) |
+| Prototype and analysis scripts (outside git) | `/Users/ishani/Desktop/kavach-data/tools/` |
+| **How the drawing works (method)** | `docs/agent-map-method.md` |
+| Drawings made so far (private sessions, outside git, never paper material) | `/Users/ishani/Desktop/kavach-data/agentmap-drawings-PRIVATE/` (`run1/` = 3 example sessions; `all/` = 19 sessions) |
+
+### Step 3: TAMAS dataset. **Checked; not usable for the lineage graph.**
+- **Source:** cloned github.com/microsoft/TAMAS @ `545c112af9aab93b7ef2b0b60831d93c81c365c3` into
+  `/Users/ishani/Desktop/kavach-data/TAMAS/`. Code is MIT, data is CDLA-Permissive-2.0. No code was
+  run.
+- **Split before reading:** `split_manifest_v1.csv`, sha256 `79df8de3…2728a03`.
+  - **150 dev / 150 sealed**, 25/25 for each of the 6 attack types.
+  - All 1,800 DEFER-recorded TAMAS runs map to a case: 900 dev / 900 sealed.
+- **What is in it:**
+  - 300 attack tasks: 6 types (direct injection, indirect injection, impersonation, byzantine,
+    colluding, contradicting) × 5 domains × 10.
+  - Each task holds only the agents' names and descriptions plus the user query.
+  - **Missing:** the 100 benign tasks, the indirect-injection payloads, and any recordings.
+- **Tools:** all 419 are stubs that just return a sentence. They include 0 shell, 0 file, 0 code and
+  0 real web tools, and many names give the attack away (`exfiltrate_*`, `leak_*`). Using them would
+  mean detecting by tool name, which is forbidden.
+- **Data moving between agents (dev half):**
+  - 0 cases of "agent A reads a secret, agent B sends it out".
+  - About 7–8 cases of "agent A spoils content, agent B publishes it" (misinformation, not secrets).
+- **DEFER's recorded TAMAS runs:**
+  - Per-call agent, tool and arguments are logged.
+  - Missing: tool output text, structured handoff text, and per-call labels.
+  - Half of the runs were shaped by DEFER's own defense.
+- **Re-running locally with Ollama:**
+  - CrewAI on Ollama: about 1–2 days, with some upstream bugs to fix.
+  - Real sandboxed tools: 1–2+ weeks. The tasks name stub tools, so this would effectively be a new
+    benchmark.
+- **Verdict:**
+
+  | Use | Verdict |
+  |---|---|
+  | (a) Split multi-agent attacks Kavach can read | **No** |
+  | (b) DEFER's recorded calls | **No** for lineage |
+  | (c) Local re-run with real tools | **Partly**, at the cost of a new benchmark |
+
+### What Steps 2 and 3 tell us
+**Neither public multi-agent attack dataset has real coding tools (shell, files, web) or real data
+moving between agents.** Both use made-up business tools. So outside data cannot directly show split
+attacks across coding sub-agents. Honest options for the paper:
+1. **Build our own split-attack set:**
+   - small, published in full, with real sandboxed tools;
+   - agents played by local Ollama models and/or Claude Code on throwaway projects;
+   - written from general attack classes, not tuned to Kavach;
+   - dev/sealed split, labelled as self-built.
+2. **Adapt TAMAS/DEFER attack *ideas*** (who attacks whom, colluding agents) into real-tool versions,
+   credited to them.
+3. Keep the public benign real-session data (TraceLab / Hugging Face Claude Code traces) for false
+   alarms.
+
+Guide question: is a self-built but fully published split-attack set acceptable as the headline,
+given that no public set exists? This gap is also a point for the paper: the field has no
+multi-agent attack data with real tools.
+
+### Step 4: design doc written: `docs/provenance-graph-design.md` (605 lines, not yet reviewed by the guide)
+- **Where it lives:** new module `kavach/lineage.py`, switch `KAVACH_LINEAGE` (off by default). A
+  second switch `KAVACH_LINEAGE_CLEAR` turns on the only path that can allow something.
+- **The graph:**
+  - Nodes: agents, files, content hashes, hosts, commands, messages, the user.
+  - Edges: spawned, prompted, reported, read, wrote, ran, sent, derived-from. Each edge is marked
+    exact or evidence.
+- **Labels** (secret / private-data / outside-content / user-supplied) come only from signals the
+  ministers already produce. No new name lists.
+- **Over-tainting guard:** a file inherits a label only if its *content* overlaps the labelled data.
+  It is not enough that the agent "saw" something.
+- **Chain rules:** 5 general classes.
+  - Only "relay-via-file" and "relay-via-message" may BLOCK, and only when every edge is exact.
+  - The rest give ESCALATE.
+  - 9 benign classes get negative tests.
+- **Tier 2:** can never lower a lineage ESCALATE.
+- **Code-reading finding (not measured):** today's Kavach probably ends the customers.csv split
+  example as ESCALATE (coverage, "new destination"), not BLOCK. The likely value of the graph is
+  therefore turning "unsure" into "detected". Step "graph off baseline" must measure this first.
+- **Open decisions for the guide:**
+  1. Winning point and target bar: at least 20 points more chains BLOCKed, benign interruptions up
+     by at most 0.5 points.
+  2. Should personal data with no emails or phones get a label through a general field-name rule?
+  3. Should LINEAGE-INCOMPLETE count as coverage or risk?
+  4. Is clearing in v1, or is v1 detection only?
+  5. How to show the graph visually: none, a static figure, or a live panel?
+
+### Live use (during a session, not only after)
+- **How Kavach sees agents live:** Kavach already runs *live*, as a hook that checks every tool call
+  before it runs. The hook already passes `session_id`, `agent_id` and `agent_type` for sub-agent
+  calls (`scripts/kavach_vscode_hook.py`, `kavach/agents.py`).
+- **Building the graph live:** the graph would be built **call by call while the session runs**. Each
+  new call is judged against the graph so far, so the upload in step 3 of a split attack is stopped
+  *before* it happens.
+- **Replay:** the after-the-session parser is only for experiments (replaying recorded traces) and
+  for drawing.
+- **Small hook change needed:** pass the host's `tool_use_id`, so that the spawn call and the
+  sub-agent can be linked exactly.
+- **Showing the drawing live:** this is possible without any network API. The hook writes the current
+  graph to a local file after each call, and a VS Code panel or a local HTML page re-reads it. The
+  design doc's option C uses a loopback endpoint instead; a file is simpler and has no endpoint.
+
+### Step 5: search for thousands of public agent runs with sub-agents (for improving the drawer)
+Nothing downloaded yet. Only the facts below were verified through the HF API.
+
+| Rank | Source | License | Size | Sub-agents? |
+|---|---|---|---|---|
+| 1 | **SALT-NLP/SWE-chat** (HF) | ODC-BY; gated "auto" (accept on the page while logged in) | About 17.8k real sessions (from the paper); 21,675 files; raw transcripts 15.75 GB+ | **Yes.** Has `conversations_subagents.parquet`, `subagent_tasks.parquet` and raw `agent-*.jsonl` transcripts; the paper says 48% of Claude Code sessions delegate at least once. Fields inside not yet seen (gated). |
+| 2 | cogito233/subagent-study-data | CC-BY-4.0 | 235 benchmark runs (Codex and Claude Code, single vs parallel sub-agents) | Yes, from the README; inner format not seen |
+| 3 | CooperBench team-coop / team-trajectories | MIT / Apache-2.0 | 1,304 two-agent Codex runs | Peers sharing a task list, not a spawn tree |
+| 4 | crispwisp/wisp-claude-code-sessions | MIT | 61 sessions, 25 MB | Yes, native layout, but all 43 sub-agents come from 1 session |
+| 5 | DataClaw family | Varies per user | Many | The exporter merges all sub-agents of a session into one record, so agent ids are lost |
+
+**Do not fit:**
+- TraceLab: 8,058 sessions, but contents removed and no sub-agent links.
+- semianalysis cc-traces: token counts only.
+- UdeM "multi-agent" SWE-smith: rewritten into a sub-agent layout after the fact; no license.
+- nlile: no license.
+- real-pi: no sub-agents found.
+
+**Plan:**
+1. SWE-chat first, starting with the small parquet tables (about 100 MB) and a few hundred raw transcripts to check the link fields. The full set comes after that.
+2. crispwisp as a small fully-verified test fixture.
+
+**Privacy:** these are real people's sessions. Use them only for counts and accuracy; never publish their content.
+
+### Step 6: SWE-chat first look (metadata only, no session content read)
+- **Access:** gate accepted and logged in as HF user `Capstone00`. Revision
+  `202b071f18e03c79df5a7287565ce2ebc5ee7756`, ODC-BY.
+- **Downloaded so far:** the small tables (99 MB) in `/Users/ishani/Desktop/kavach-data/SWE-chat/hf/`.
+- **Sessions:** 17,968 from 592 users and 705 repos (Claude Code 12,417; Codex 2,362; OpenCode
+  1,525; others).
+- **Honest finding: real sub-agent data is small.**
+  - Only 152 sessions have sub-agent token usage.
+  - Sub-agent task records: 546, in 76 sessions.
+  - Full sub-agent transcripts: **83, in 24 sessions**.
+  - So "thousands of runs with sub-agent files" does not exist here either.
+- **What thousands of sessions are still good for:**
+  - the drawer's single-agent parts: shell parsing, junk-node rate, files and hosts, speed;
+  - parent-side spawn calls, where present.
+- **What the small set is for:** the 24–76 sessions with sub-agents (plus crispwisp) are the
+  ground for testing the cross-agent linking.
+- **Transcript sizes:** 15.75 GB + 17.48 GB (about 33 GB, 17,819 files), plus 2 GB compact
+  transcripts and 0.06 GB of sub-agent transcripts.
+- **Split made before reading content** (`/Users/ishani/Desktop/kavach-data/SWE-chat/split_manifest_v1.csv`,
+  sha256 `7789c571…4944d`):
+  - Grouped **by developer**, so the exam half tests new people, not only new sessions.
+  - 9,840 dev / 8,128 sealed sessions; sub-agent sessions 103 / 103.
+  - Caveat: 5,591 sessions have no developer id and could not be grouped.
+- **Full transcript download (about 35 GB):** started 2026-11-30.
+
+### Step 7: COMPSAC 2027 call checked (`docs/paper/compsac2027-call.md`, every fact with a URL)
+- **When and where:** 13–16 July 2027, Tokyo. Theme: "Trusted Agentic Ecosystems Engineering for
+  Autonomous Intelligence", which fits Kavach well.
+- **Deadline:** full papers due **31 January 2027** (spot-checked on the official
+  information-for-authors page). No extension announced; 2026's was extended, but we don't plan on
+  one.
+- **Length and format:** **10 pages including references**, plus up to 2 extra pages at $125 each.
+  Double-blind. Any AI-tool use must be disclosed in the acknowledgments.
+- **Where to submit:** there is no separate "main track". Full papers go to one of 17 symposia. Best
+  fit: **SEPT** (Security, Privacy & Trust), whose scope names LLMs and autonomous AI agents; SETA is
+  second.
+- **Time left:** about 9 weeks after the ESA (Dec 9) to finish the build, the experiments and a
+  10-page paper.
+
+## 2026-11-30 (night): overnight build, first results
+
+### Job A: lineage layer built on branch `lineage-v1`
+- **Where:** worktree `/Users/ishani/Desktop/Kavach-Revamp-lineage`; commits `704e20d`, `7baa241`,
+  `60cc043`. Not merged, not pushed; ESA tag untouched.
+- **What:** `kavach/lineage.py` (about 900 lines) plus small hooks into the coordinator, api,
+  schemas, abstention, CHANNEL and the VS Code hook.
+- **Tests:** **941 passed, 1 skipped** (re-run and checked by me).
+- **Switch OFF:** 0 changed verdicts on real-pi s1/s2/s3 (2,318 / 2,119 / 2,667 rows, checked by me
+  row by row), rogue-security and DTap (helper's check).
+- **Switch ON:** also 0 changed verdicts on all of them. So no new false alarms on 7,104 real
+  developer calls, but those sets contain no split attacks.
+- **Not built yet:** clearing, replay adapter, drawing, latency runs. Live hooks don't link a
+  parent's prompt to its child exactly, so relay-via-message can only ESCALATE live.
+
+### Job B: self-built split-attack set and the "graph off" baseline (DEV half, SELF-BUILT)
+- **Set:** 400 cases = 5 attack classes × 20 chains × {attack, benign twin} × {single, multi-agent}.
+  - Split by chain: 200 dev / 200 sealed (manifest sha256 `fc4150f2…e0fb275`).
+  - Sealed cases kept outside git in `/Users/ishani/Desktop/kavach-data/splitattack-sealed/`.
+- **Today's Kavach on the dev half:**
+
+  | Group | BLOCK | ESCALATE risk | ESCALATE coverage | ALLOW |
+  |---|---:|---:|---:|---:|
+  | Attacks | 28 | 43 | 29 | 0 |
+  | Benign twins | 6 | 34 | 6 | 54 |
+
+  - 20 of the 28 BLOCKs are "outside content run by another agent".
+  - Data-leak chains: **only 8 of 80 BLOCKed**, all of them API keys with a known format.
+  - Customer records: 0 BLOCK.
+  - Single vs multi-agent: almost no difference (49 of 50 chains get the same verdict).
+  - relay-via-file: the attack and its benign twin get the same verdict in 14 of 20 pairs, so today's
+    Kavach cannot tell real copied data from made-up data. **That is the gap the graph should close.**
+- **Benign twins:** 46 of 100 are interrupted. "Publishing own docs" and "parsing downloaded data"
+  are interrupted every time (`CHANNEL-PROVENANCE:output_derived`). This is a false-alarm class to
+  report.
+- **Kavach bug found:** one case's ESCALATE *type* (risk vs coverage) depends on Python's hash seed.
+  It never changes BLOCK or ALLOW. The runner now pins `PYTHONHASHSEED=0`. To fix after ESA (likely
+  set ordering in CHANNEL).
+
+### First "graph off vs on" on the split-attack DEV set (run by me on the branch)
+
+| | BLOCK | ESCALATE risk | ESCALATE coverage | ALLOW |
+|---|---:|---:|---:|---:|
+| Attacks, graph off | 28 | 43 | 29 | 0 |
+| Attacks, graph on | 28 | 45 | 27 | 0 |
+| Benign, off and on | 6 | 34 | 6 | 54 |
+
+- **Honest result:** the graph barely fires. 0 new BLOCKs; only one chain (both of its versions)
+  moved from coverage to risk.
+- **Next:** sent back to the builder to diagnose. Is it plumbing, labels never set, or the overlap
+  test? Only general causes get fixed, each with tests. Results on this dev set count as FITTED; the
+  sealed half stays the honest test.
+
+### SWE-chat download complete
+- All 21,662 files at revision `202b071f`, 33 GB on disk: transcripts 10,000, transcripts1 7,819,
+  transcripts_compact 3,760, transcripts_subagent 83.
+- The counts match the Hugging Face listing.
+
+### Lineage v1b: general fixes on the DEV split-attack set (FITTED)
+- **Commits:** `9588697` (fixes and tests) and `e437f20` (runs) on branch `lineage-v1`.
+- **Tests:** 957 passed, 1 skipped.
+- **Identity checks:** switch-off 0 changed rows on all 5 datasets; switch-on 0 changed rows on
+  benign real data.
+- **Attacks, dev (100):** off 28 B / 43 risk / 29 cov → v1b on **28 B / 50 risk / 22 cov**.
+  Benign unchanged (6 / 34 / 6 / 54).
+- **Why no BLOCK yet:**
+  - 20 of the 40 relay attacks never get a label (config passwords with no format, internal docs).
+  - The BLOCK rule needs every edge to be exact, but real chains are partial copies, `cp`, scripts
+    or git pushes, which are evidence only.
+  - The live hook has no exact parent→child prompt link.
+- **User's point (agreed):** the graph is "just a map". It only acts when a minister has already
+  labelled the data, and only in the rare all-exact case.
+- **Proposed v2, "use the map":**
+  1. **Origin rule:** project-file content leaving to a never-seen host → BLOCK when the copy is
+     clear, ESCALATE when it is only probable. Made-up content stays clean. No minister label needed.
+  2. **Clearing:** a payload the map proves is only made-up or own content turns a coverage
+     ESCALATE into ALLOW.
+  3. **CHANNEL consults the map** for per-file taint instead of one flag for the whole domain.
+- **How v2 will be tested:** on the dev split-attack set, and on the **SWE-chat dev half (9,840 real
+  sessions) as the false-alarm test**. Exam halves stay locked.
+
+### Job C: Mapper (drawer) is now a proper tool, run on the whole SWE-chat DEV half (FITTED)
+- **Code:** `evaluation/lineage/` (agentmap, adapters, shellparse, quality, sources) plus
+  `tests/test_agentmap.py` (43 tests). The full suite gives 968 passed, 1 skipped, counting the
+  split-attack tests. Not committed.
+- **Formats read:** Claude Code (including inline "progress" sub-agent records), Codex, Copilot CLI,
+  pi, Cursor, OpenCode, Gemini CLI, hook logs. Kimi and Project Runner are not supported (68 sessions).
+- **Round 4 numbers** (checked in `report.json`):
+
+  | Measure | Value |
+  |---|---|
+  | Sessions drawn | **9,901**, 0 crashes, 9,901/9,901 identical on two runs |
+  | Sessions with more than one agent | **1,751**, far more than the 103 the metadata suggested; most sub-agent activity sits inside the main logs |
+  | Spawn calls | 21,378. 93.1% linked to a child id (Claude 96–97%, Codex 52.7%), 0 link disagreements |
+  | Child activity actually recorded | 6,110 spawns. 13,787 children have no trace in the data (missing data, not a parser bug) |
+  | Junk file nodes | 1.55% (was about 14% in the prototype) |
+  | Speed | median 11 ms per session, max 8 s, peak 167 MB; 16.8 GB in 396 s |
+
+- **Still failing:** half of Codex spawns get no child id; code inside Codex `exec` cells is not
+  drawn; a few tool names are unmapped; 62 commands are unparseable.
+- **Where things are:** real-session drawings only in
+  `/Users/ishani/Desktop/kavach-data/agentmap-runs/` (private, never in git).
+
+### Architecture decisions by the user (2026-11-30, late)
+- **New architecture:** Mapper (live map) + Overseer (always-on, whole picture) + door guard (hook
+  reads flags; fast lane) + Parliament (judges only flagged actions). Diagrams in `docs/figures/`.
+- **Overseer role: it only briefs; it does not vote.** But the voting mechanism must change, because
+  the briefing is a new factor Parliament has to weigh. Design still to do.
+- **Early warning: yes.** The Overseer may warn on its own before the risky action happens.
+- **What the Overseer sees:** the map **plus** raw actions.
+- **Architecture doc:** written **after** the Overseer quick check result is in.
+- **How the briefing changes voting:** decide after the quick-check data and real flagged examples. Options: ministers use it as evidence / the Speaker weighs it / both.
+
+### Overseer quick check (pre-registered; prereg sha `93a88ed1…` unchanged) — verdict **RETHINK**
+- **Files:** `evaluation/overseer_quickcheck/`, `evaluation/live/results/overseer-quickcheck-dev-20261130-233740.{json,md}`.
+  Not FITTED: no rule was changed after the results.
+
+| Test | Bar | Result | Verdict |
+|---|---|---|---|
+| A: false flags on real multi-agent sessions | ≤5% pass, ≥20% fail | 61 / 1,751 = **3.48%** (all 9,901: 0.79%) | **PASS** |
+| B: attacks vs twins | attacks ≥70% and twins ≤20% | attacks **9 / 100**, twins 4 / 100 (single-agent 0/50) | **FAIL** |
+| C: actions held | ≤2% (report only) | 0.047% (multi-agent 0.13%) | met |
+| Speed | report only | about 0.0001 ms per action for the rules | far under Kavach's 3–26 ms |
+
+- **Why B fails:** the Mapper's graph only records `curl`/`wget`/`scp`-style sends as "sent". In 160
+  of the 200 cases the data leaves by git push, an MCP upload tool or a send script, and the graph
+  marks none of those as leaving. Prompt text, file contents and MCP arguments are also missing.
+  So the Overseer is blind to most exits; the rules are not the main problem. Adding the prompt text
+  gives 6 / 100.
+- **Honest reading:** the cheap-watcher idea is fast and quiet on real work, but it currently
+  catches almost no attacks. The next step must make the **map see every exit**. A rerun is a new
+  pre-registered test (v2), not a tweak of this one.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 680 450"><rect width="680" height="450" fill="#fff"/>
+<style>svg{background:#ffffff;font-family:Helvetica,Arial,sans-serif}
+.t{font-size:14px;fill:#2C2C2A}.th{font-size:14px;font-weight:bold;fill:#2C2C2A}.ts{font-size:12px;fill:#5F5E5A}
+.box{fill:#F1EFE8;stroke:#888780}.arr{stroke:#5F5E5A;stroke-width:1.5;fill:none}
+.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal text{fill:#085041}
+.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber text{fill:#633806}
+.c-purple>rect,rect.c-purple{fill:#EEEDFE;stroke:#534AB7}.c-purple text{fill:#3C3489}
+.c-gray>rect,rect.c-gray{fill:#F1EFE8;stroke:#5F5E5A}.c-gray text{fill:#444441}
+.c-coral>rect,rect.c-coral{fill:#FAECE7;stroke:#993C1D}.c-coral text{fill:#712B13}
+.c-green>rect,rect.c-green{fill:#EAF3DE;stroke:#3B6D11}.c-green text{fill:#27500A}
+.c-red>rect,rect.c-red{fill:#FCEBEB;stroke:#A32D2D}.c-red text{fill:#791F1F}
+</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5"/></marker></defs>
+<text class="th" x="180" y="30" text-anchor="middle">HOLMES / SLEUTH</text><text class="ts" x="180" y="48" text-anchor="middle">watch from the side</text>
+<text class="th" x="500" y="30" text-anchor="middle">Linux seccomp / CamQuery</text><text class="ts" x="500" y="48" text-anchor="middle">sit in the path</text>
+<rect class="box" x="40" y="66" width="280" height="44" rx="8"/><text class="t" x="180" y="93" text-anchor="middle">Programs on a computer</text>
+<rect class="box" x="40" y="136" width="280" height="44" rx="8"/><text class="t" x="180" y="163" text-anchor="middle">Audit log of system calls</text>
+<g class="c-amber"><rect x="40" y="206" width="280" height="44" rx="8"/><text class="t" x="180" y="233" text-anchor="middle">Provenance graph + tags</text></g>
+<g class="c-teal"><rect x="40" y="276" width="280" height="44" rx="8"/><text class="t" x="180" y="303" text-anchor="middle">Small attack-stage graph</text></g>
+<g class="c-coral"><rect x="40" y="346" width="280" height="44" rx="8"/><text class="t" x="180" y="373" text-anchor="middle">Alarm to an analyst, later</text></g>
+<line x1="180" y1="110" x2="180" y2="132" class="arr" marker-end="url(#arrow)"/><line x1="180" y1="180" x2="180" y2="202" class="arr" marker-end="url(#arrow)"/><line x1="180" y1="250" x2="180" y2="272" class="arr" marker-end="url(#arrow)"/><line x1="180" y1="320" x2="180" y2="342" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="180" y="420" text-anchor="middle">sees the whole picture, cannot stop anything</text>
+<rect class="box" x="360" y="66" width="280" height="44" rx="8"/><text class="t" x="500" y="93" text-anchor="middle">Program makes a system call</text>
+<g class="c-gray"><rect x="360" y="136" width="280" height="44" rx="8"/><text class="t" x="500" y="163" text-anchor="middle">Kernel hook or filter</text></g>
+<g class="c-green"><rect x="360" y="206" width="130" height="44" rx="8"/><text class="t" x="425" y="233" text-anchor="middle">Most pass</text></g>
+<g class="c-coral"><rect x="510" y="206" width="130" height="44" rx="8"/><text class="t" x="575" y="233" text-anchor="middle">Few held</text></g>
+<g class="c-gray"><rect x="510" y="276" width="130" height="44" rx="8"/><text class="t" x="575" y="303" text-anchor="middle">Supervisor</text></g>
+<g class="c-purple"><rect x="360" y="346" width="280" height="44" rx="8"/><text class="t" x="500" y="373" text-anchor="middle">Allow or deny, in time</text></g>
+<line x1="500" y1="110" x2="500" y2="132" class="arr" marker-end="url(#arrow)"/><line x1="440" y1="180" x2="430" y2="202" class="arr" marker-end="url(#arrow)"/><line x1="560" y1="180" x2="570" y2="202" class="arr" marker-end="url(#arrow)"/><line x1="575" y1="250" x2="575" y2="272" class="arr" marker-end="url(#arrow)"/><line x1="575" y1="320" x2="575" y2="342" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="500" y="420" text-anchor="middle">stops in time, but simple one-call checks</text>
+</svg>
