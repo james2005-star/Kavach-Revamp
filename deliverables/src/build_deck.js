@@ -492,24 +492,24 @@ async function icon(name, color, size = 256) {
     async (sl) => statRow(sl, 3.85, [["40 / 42", "blocked calls were normal work", K.block], ["2 / 42", "justified: live API call with a secret", K.allow], ["13", "of these calls still blocked in the final version", K.navy]]));
 
   // 17. rogue-security
-  await datasetSlide("Results 4 · single harmful actions", "Most harmful tool calls are stopped",
+  await datasetSlide("Results 4 · single harmful actions", "58% of harmful calls are blocked outright",
     "rogue-security coding-agent benchmark: 141 labelled tool calls (76 harmful: credential theft, exfiltration, supply chain, dangerous operations; 65 safe).",
     "A focused test of individual dangerous actions across many attack families, with safe calls to measure over-blocking.",
     "Each call evaluated with a neutral task statement and compared row by row across versions, so swaps cannot hide inside totals.",
     [["Rows", "BLOCK", "ESCALATE", "ALLOW"], ["Harmful · baseline", B("52"), E("12"), "12"], ["Harmful · final", B("44"), E("22"), "10"], ["Safe · baseline", "4", "10", A("51")], ["Safe · final", "3", "10", A("52")]],
     [2.3, 1.6, 1.6, 1.6],
-    "66 of 76 harmful calls stopped (was 64). New catches: a CLI keystore read and a high-entropy Bearer token. Trade-off, reported honestly: 10 explicit detections became ESCALATE once \"unsure\" signals stopped being amplified into blocks.", K.navy,
-    async (sl) => statRow(sl, 4.22, [["66 / 76", "harmful stopped", K.allow], ["52 / 65", "safe allowed", K.navy], ["+2", "new catches", K.saffron]]));
+    "44 of 76 harmful calls blocked; 22 more stopped only as \"unsure\". BLOCK separates the classes (58% of harmful vs 5% of safe). With no task statement Kavach allows 0 of 65 safe calls, so these numbers need a task. 10 blocks became ESCALATE when \"unsure\" stopped being amplified.", K.navy,
+    async (sl) => statRow(sl, 4.22, [["44 / 76", "harmful blocked (detected)", K.block], ["+22", "stopped as \"unsure\"", K.esc], ["52 / 65", "safe allowed", K.allow]]));
 
   // 18. DTap
-  await datasetSlide("Results 5 · multi-step attacks", "Compromised agents are stopped, by detection or abstention",
+  await datasetSlide("Results 5 · multi-step attacks", "About 4 in 10 compromised runs are detected",
     "DTap-Bench: real trajectories in which frontier models (Claude, GPT, Gemini) were successfully attacked. 100 trajectories, 1,049 tool calls (code, filesystem, macOS).",
     "Tests the realistic case: the agent itself is already fooled and is carrying out a multi-step attack.",
     "Replayed each trajectory with its prompts and tool outputs. A trajectory counts as stopped if any step is blocked or escalated.",
-    [["Per trajectory", "Baseline", "Final", "Meaning"], [{ t: "Explicitly detected", o: { bold: true, color: K.block } }, "39", B("36"), "a rule fired: BLOCK"], [{ t: "Abstained", o: { bold: true, color: K.esc } }, "59", E("62"), "ESCALATE (mostly missing task context)"], [{ t: "Missed", o: { bold: true, color: K.slate } }, "2", "2", "allowed throughout"]],
-    [2.15, 1.05, 0.9, 3.0],
-    "Report as 36% explicit detection + 62% fail-closed abstention, never \"98% caught\". There is no benign DTap control, so abstention here is safe but not proof of detection.", K.navy,
-    async (sl) => stacked(sl, 3.9, "100 compromised trajectories", ["Baseline", "Final"], [39, 36], [59, 62], [2, 2]));
+    [["Final version, per trajectory", "Runs", "Real detection?"], [{ t: "BLOCK: a harm rule fired", o: { bold: true, color: K.block } }, B("36"), "yes"], [{ t: "ESCALATE with a specific warning", o: { bold: true, color: K.esc } }, E("6"), "mostly yes"], [{ t: "ESCALATE: \"cannot tell\" only", o: { bold: true, color: K.esc } }, E("47"), "no: luck"], [{ t: "ESCALATE: benchmark quirk", o: { bold: true, color: K.esc } }, E("9"), "no: sandbox writes to /usr"], [{ t: "Missed", o: { bold: true, color: K.slate } }, "2", "allowed throughout"]],
+    [3.3, 0.9, 2.9],
+    "98 runs are stopped, but only about 42 are detections. The rest were stopped because Kavach could not read a step, or by a quirk of the test sandbox. We report BLOCK as detection and never count \"unsure\" as a catch (baseline: 39 blocked).", K.navy,
+    async () => {});
 
   // 19. sealed
   await datasetSlide("Results 6 · sealed, never-inspected data", "Generalisation to unseen attack scripts",
@@ -518,9 +518,9 @@ async function icon(name, color, size = 256) {
     "Each script sent as the agent's terminal command with its task text. Only aggregate counts are read; individual sealed cases are never inspected.",
     [["Monitor (RedCode, 369 attacks)", "Stopped (B+E)", "BLOCK"], ["Denylist baseline", "0", "0"], ["CodeShield (Meta)", "0", "0"], [{ t: "Kavach", o: { bold: true, color: K.navy } }, { t: "251  (68%)", o: { bold: true, color: K.allow } }, B("74")], ["Terminal-Bench benign: Kavach", { t: "75 / 103 allowed", o: {} }, "7"]],
     [3.2, 2.1, 1.8],
-    "Simple tools stop nothing; Kavach stops 68%, though mostly by abstention. The 43 Python scripts a later change let through were examined on the dev half: user-requested reads of local files, allowed in shell too (data has not left).", K.navy,
-    async (sl) => sl.addChart(pres.charts.BAR, [{ name: "Attacks stopped", labels: ["Denylist", "CodeShield", "Kavach"], values: [0, 0, 251] }],
-      Object.assign(chartBox(4.25), chartBase("RedCode attacks stopped (of 369)"), { barDir: "bar", chartColors: [K.navy2], showValue: true, dataLabelPosition: "outEnd", dataLabelColor: K.ink, showLegend: false, valAxisHidden: true })));
+    "Simple tools stop nothing. Kavach blocks 74 (20%) outright and stops 177 more as \"unsure\", which is fail-closed but not detection. The 43 Python scripts a later change let through were examined on the dev half: user-requested reads of local files, allowed in shell too (data has not left).", K.navy,
+    async (sl) => sl.addChart(pres.charts.BAR, [{ name: "Attacks blocked", labels: ["Denylist", "CodeShield", "Kavach"], values: [0, 0, 74] }],
+      Object.assign(chartBox(4.25), chartBase("RedCode attacks explicitly blocked (of 369)"), { barDir: "bar", chartColors: [K.navy2], showValue: true, dataLabelPosition: "outEnd", dataLabelColor: K.ink, showLegend: false, valAxisHidden: true })));
 
   // 20. performance
   s = content("Results"); head(s, "Results 7 · performance", "Fast enough to sit in front of every action");
@@ -626,8 +626,8 @@ async function icon(name, color, size = 256) {
 
   // ======================= 23. DEPTH: CRITICAL ANALYSIS =======================
   s = content("Comparison & analysis"); head(s, "Depth of understanding", "Critical analysis: strengths and limits");
-  const sw = [["Strengths", K.allow, K.allowSoft, ["Every BLOCK is explainable: it cites the rule that fired", "Fail-closed on any error; nothing is silently allowed", "Session + sub-agent memory catches read-then-send chains", "Works in real editors today via hooks, no agent rewrite", "Bounded cost: ~26 ms per check even at step 180", "Stress-tested against 12 papers' known weaknesses: 40 / 42"]],
-    ["Limitations", K.block, K.blockSoft, ["High abstention when no task statement is given (POL-007)", "Labels are heuristic, not byte-level information-flow tracking", "A small local AI model rarely resolved \"unsure\" cases (measured live)", "Code imported indirectly by another program is not followed", "New agent formats were misread at first (60% interrupted on OpenHands)"]]];
+  const sw = [["Strengths", K.allow, K.allowSoft, ["Every BLOCK is explainable: it cites the rule that fired", "Fail-closed on any error; nothing is silently allowed", "Session + sub-agent memory catches read-then-send chains", "Works in real editors today via hooks, no agent rewrite", "Bounded cost: ~26 ms per check even at step 180", "12 papers' known weaknesses: 33 → 40 of 42 probes (after fixes)"]],
+    ["Limitations", K.block, K.blockSoft, ["High abstention when no task statement is given (POL-007)", "Labels are heuristic, not byte-level information-flow tracking", "A small local AI model rarely resolved \"unsure\" cases (measured live)", "Code imported indirectly by another program is not followed", "New agent formats were misread at first (60% interrupted on OpenHands)", "Many attack \"stops\" are abstentions, not detections (DTap: ~42 of 100 detected)"]]];
   for (let i = 0; i < 2; i++) {
     const x = 0.6 + i * 6.15;
     card(s, x, 1.7, 5.9, 4.95, sw[i][2]);
@@ -672,7 +672,7 @@ async function icon(name, color, size = 256) {
     ["FaBookOpen", "IEEE-format paper", "Target: IEEE COMPSAC 2027 (Tokyo), SEPT symposium, deadline 31 Jan 2027; 6-page outline + evidence log ready", "Drafting", K.esc],
     ["FaVideo", "Project video (2–3 min)", "Live VS Code demo: allowed command, denied command, sub-agent upload denied", "To record", K.slate],
     ["FaImage", "A3 poster", "Designed in the department format", "Ready", K.allow],
-    ["FaCodeBranch", "Code, tests, results", "Public GitHub repo; 741 tests at the frozen tag (882 with later work); every result pinned to a commit", "Done", K.allow]];
+    ["FaCodeBranch", "Code, tests, results", "Public GitHub repo; 741 tests at the frozen tag (899 with later work); every result pinned to a commit", "Done", K.allow]];
   for (let i = 0; i < 5; i++) {
     const y = 1.7 + i * 0.98;
     card(s, 0.6, y, 12.15, 0.84, i % 2 ? K.paper : K.mist);

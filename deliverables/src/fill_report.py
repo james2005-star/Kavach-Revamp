@@ -146,8 +146,9 @@ ABSTRACT = [
     "Guardrails). Every decision is ALLOW, BLOCK, or a typed ESCALATE that records why the rules could not decide; an "
     "optional AI tier is consulted only on ESCALATE and can never cause or remove a block. Kavach runs locally as VS "
     "Code and Claude Code hooks. On 100 unseen real developer sessions it interrupted 2.7% of actions (4.6% at the "
-    "frozen baseline), it stopped 66 of 76 harmful tool calls in the rogue-security benchmark and 98 of 100 compromised "
-    "DTap-Bench trajectories (36 by explicit detection and 62 by fail-closed abstention), and its per-check cost stays "
+    "frozen baseline). It explicitly blocked 44 of 76 harmful tool calls in the rogue-security benchmark and 36 of 100 "
+    "compromised DTap-Bench trajectories; most other attacks were stopped by fail-closed abstention, which we report "
+    "separately and never count as detection. Its per-check cost stays "
     "near 26 ms even 180 steps into a session.",
 ]
 for p in d.paragraphs:

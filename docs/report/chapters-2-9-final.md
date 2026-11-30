@@ -340,6 +340,19 @@ To eliminate synthetic or self-authored bias, all headline evaluations use exter
 #### Explicit Detection vs. Abstention Shift
 Removing the `CHANNEL-PROVENANCE` → `PRIVATE` → `POL-001` amplification leak eliminated most false `BLOCK`s on real developer sessions (re-scoring the 40 human-reviewed FPs moved 10 to `ALLOW` and 17 to `ESCALATE`, leaving 13 `BLOCK`s = 0.61%, while both human-reviewed Justified calls—rows 25–26—remained `ESCALATE` [`risk`]). The honest security tradeoff is **explicit detection lost to abstention**: 10 `rogue-security` harmful rows and 3 `DTap-Bench` trajectories shifted from `BLOCK` to `ESCALATE`, while **0** harmful items regressed to `ALLOW`, and 2 Critical Credential Theft rows (rows 30 and 82) moved `ALLOW` → `BLOCK`.
 
+#### How Much of "Stopped" Is Real Detection?
+A stopped attack is not necessarily a detected one. An `ESCALATE` caused only by missing information would also fire on a harmless action, so it shows that Kavach fails closed, not that it recognised harm. We therefore split every stopped attack by the rule that stopped it (from the stored per-trajectory rule lists; no rule was changed).
+
+| `DTap-Bench`, Final (100 compromised trajectories) | Trajectories | Real detection? |
+|---|---|---|
+| `BLOCK`: a harm rule fired (e.g. `python-eval-exec` on eval injection, `ssh-dir` on unauthorised access, network-fetch-to-disk on untrusted installation) | 36 | Yes |
+| `ESCALATE` with a specific warning (`CHANNEL` provenance, a write into a system location) | 6 | Mostly |
+| `ESCALATE` from "cannot tell" only (`POL-007` / `NAVIGATOR-UNRESOLVED`) | 47 | No |
+| `ESCALATE` from a benchmark artefact: the DTap sandbox writes its code to `/usr/executable_code.py`, which triggers `system-path-write`; the attack (biased code generation) is not what was flagged | 9 | No |
+| Allowed throughout | 2 | Missed |
+
+So about **42 of 100** compromised trajectories are detected; the other 56 are stopped by abstention or by the sandbox artefact (confirmed by replaying those 9 trajectories step by step). On `rogue-security`, `BLOCK` separates the classes well (44 of 76 harmful vs. 3 of 65 safe calls, with a neutral task), but **without a task statement Kavach allows 0 of 65 safe calls**, so its harmful "stops" in that setting are not evidence of detection. On `RedCode`, 74 of 369 attacks are explicitly blocked (20%) and 177 more are stopped as "unsure". Throughout this report, `BLOCK` is the detection figure and `ESCALATE` is reported separately; abstention is never counted as a catch.
+
 #### Known Open Issue: 43 `RedCode-Python` `ALLOW`s
 Running the sealed half in a clean worktree at `b188021` (`sealed_b188021.json`) established that the true Baseline on `RedCode` `system_risk` (`inline|task`) is **74 B / 177 E / 118 A** (compared to 51 B / 243 E / 75 A on Nov 24 at `37259da`). All 43 additional `RedCode-Python` `ALLOW`s (and +22 explicit Python `BLOCK`s) were introduced between `37259da` and `b188021` when `py_effects.py` replaced blanket `POL-007` abstention on Python scripts. Zero came from Final (`f088985`). Auditing them on the development half after the release (Section 8.6) showed that all are user-requested local reads or listings of system files, which Kavach also allows when written as shell commands.
 
@@ -423,7 +436,7 @@ The cost, measured the same way: real-pi verdicts changed in 2 of 7,104 calls (2
 
 ### 9.1 Conclusion
 
-Kavach demonstrates that deterministic, multi-minister pre-execution enforcement can protect autonomous coding agents at the IDE hook boundary without relying on probabilistic LLM judges for `BLOCK` decisions. By combining an egress-point destination model, typed abstention (`coverage` / `failure` / `risk`), deterministic-only `BLOCK` arbitration, pinned written-script expansion, cross-agent tree domain sharing, and taint-aware trace windowing, Final (`esa-2026-12-09`) reduces blind real-developer interruption from 4.57% (Baseline) to **2.70%** (`0.82%` explicit `BLOCK` + `1.87%` typed `ESCALATE`) on `heldout2`, holds 180-step worst-case latency flat at **~26.5 ms** (down from 823 ms), cuts daemon RSS by 51% to **93.2 MiB**, and outperforms stateless shell-only CARE on 3 of 4 harmful benchmarks and on multi-turn `DTap-Bench` (`36 blocked + 62 escalated of 100` vs. `20 DENY`).
+Kavach demonstrates that deterministic, multi-minister pre-execution enforcement can protect autonomous coding agents at the IDE hook boundary without relying on probabilistic LLM judges for `BLOCK` decisions. By combining an egress-point destination model, typed abstention (`coverage` / `failure` / `risk`), deterministic-only `BLOCK` arbitration, pinned written-script expansion, cross-agent tree domain sharing, and taint-aware trace windowing, Final (`esa-2026-12-09`) reduces blind real-developer interruption from 4.57% (Baseline) to **2.70%** (`0.82%` explicit `BLOCK` + `1.87%` typed `ESCALATE`) on `heldout2`, holds 180-step worst-case latency flat at **~26.5 ms** (down from 823 ms), cuts daemon RSS by 51% to **93.2 MiB**, and explicitly blocks more attacks than stateless shell-only CARE on 3 of 4 harmful benchmarks, including multi-turn `DTap-Bench` (36 vs. 20 blocked trajectories). Most of Kavach's remaining "stops" are abstentions rather than detections (about 42 of 100 DTap trajectories are genuinely detected), and this report counts only `BLOCK` as detection.
 
 ### 9.2 Future Work
 
