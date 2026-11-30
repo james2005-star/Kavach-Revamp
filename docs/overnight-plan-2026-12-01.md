@@ -4,17 +4,17 @@ The user's instruction: do the work in order overnight, document everything, and
 result. This file is the order of work and the rules for it. Results go into
 `docs/multiagent-work-log.md` as each step finishes.
 
-## Order
+## Order (updated 1 Dec, after the user's instructions before sleeping)
 
 | Step | What | Depends on | Branch |
 |---|---|---|---|
-| 1 | Ministers phase 1: audit every rule, reproduce the baseline, ablation of the hardcoded benchmark names, replace them with name-free evidence, re-measure | none | `ministers-rework` |
-| 2 | Read the three running results: SWE-chat replay (today's Kavach on real sessions), Overseer quick check v2, Hills baseline | none | `multiagent-groundwork` |
+| 1 | Ministers phase 1: audit every rule with its derivation, reproduce the baseline, ablation of the hardcoded benchmark names and of unsupported corpus rules, name-free replacement, registry and decision-table plan | none | `ministers-rework` |
+| 2 | Research real external sources (standards, maintained rule sets, real datasets) that can ground minister rules; gap analysis; is a new minister justified? Output: `docs/minister-sources-research.md` | none (runs beside step 1) | `multiagent-groundwork` |
 | 3 | Write pass/fail bars for ministers phase 2, before any phase 2 code | steps 1 and 2 | docs |
-| 4 | Ministers phase 2: severity levels, reading vs sending vs mentioning, one read-then-send model, fewer NAVIGATOR abstentions | step 3 | `ministers-rework` |
+| 4 | Ministers phase 2: rule registry and decision table; severity levels; reading vs sending vs mentioning; one read-then-send model; corpus rules kept, rewritten from source, or retired; expansions and any new minister derived only from the step-2 sources, behind an off switch | step 3 | `ministers-rework` |
 | 5 | Re-measure on all practice data, row by row, with every changed row explained | step 4 | `ministers-rework` |
-| 6 | Join the map and the briefing card onto the fixed ministers | step 5 | new branch from `ministers-rework` |
-| 7 | Test the briefing on practice halves: Hills, SWE-chat, AgentDyn | step 6 | same |
+| 6 | The other work, on the fixed ministers: replay of SWE-chat practice sessions; Hills data (split, adapter, baseline) | step 5 | from `ministers-rework` |
+| 7 | Join the map and the briefing card onto the fixed ministers; Overseer check with new bars | step 6 | new branch |
 | 8 | Morning report: what was done, every number, what failed, what needs a decision | all | docs |
 
 A step that fails its bar stops the chain at that point. The later steps do not start, and the
