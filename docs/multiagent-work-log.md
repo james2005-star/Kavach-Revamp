@@ -393,3 +393,16 @@ Nothing downloaded yet. Only the facts below were verified through the HF API.
   (see `docs/paper/related-work-mas-2026.md` §7).
 - Running now: SWE-chat DEV replay into today's Kavach; Overseer quick check v2
   (`docs/overseer-quickcheck-v2-prereg.md`).
+
+### Decisions and checks (user, 2026-12-01)
+- **Early warning:** notice only. Nothing is stopped; the stop happens at the door.
+- **Build timing:** the briefing may be built now, on branch `lineage-v1` only, behind an off switch.
+- **Backup:** `lineage-v1` pushed to GitHub (not merged).
+- **Kaggle "AI Agent Evasion Dataset"** (cyberprince, MIT, 1,000 rows, May 2025), checked through the
+  Kaggle API description only:
+  - Each row is one text prompt with a label (700 malicious / 300 benign), an attack type and a
+    canned "expected response".
+  - No tool calls, no tool outputs, no agents or sub-agents, no data being read and later sent out.
+  - No paper or method is given; it looks template-generated.
+  - **Verdict:** not usable for split attacks or for a per-tool-call guard.
+- **Split-attack evidence:** still open (the user's answer was this dataset link).
