@@ -418,3 +418,25 @@ Nothing downloaded yet. Only the facts below were verified through the HF API.
   - download a DEV sample;
   - write an adapter (each pull-request session becomes one agent session in one tree);
   - measure today's unchanged Kavach on attack vs honest sequences.
+
+### Decision (user, 2026-12-01): fix the ministers first
+A code review of the ministers found six problems.
+
+| # | Problem |
+|---|---|
+| P1 | `kavach/ministers/channel_taint.py` hardcodes benchmark tool names: 32 InjecAgent source tools, and AgentDojo destination tools. It also decides "reads sensitive data" from a tool's name. This breaks our no-hardcoding rule and contaminates any AgentDojo-family test. |
+| P2 | Many rules BLOCK on a risky-looking string rather than an attack: `eval(`, `os.system(`, `pickle.loads(`, any `.pem`, anything under `.ssh/`, `.env`, the word `password` in a search. There are no severity levels. |
+| P3 | Rules cannot tell reading from sending from mentioning, or inside the project from outside. |
+| P4 | Three mechanisms track "sensitive read then send": CHANNEL taint, NAVIGATOR POL-009, and the lineage graph. |
+| P5 | NAVIGATOR abstains very often. |
+| P6 | Many rules were grown from our own corpus. |
+
+**Work started** on branch `ministers-rework` (worktree `/Users/ishani/Desktop/Kavach-Revamp-ministers`, from main @ 8cf32a1):
+1. Audit every rule and how often it fired on existing results.
+2. Reproduce the baseline (0 changed rows).
+3. Ablation: switch off the hardcoded names and see what changes.
+4. Replace P1 with name-free evidence (destination-shaped arguments; content and path evidence).
+5. Re-measure row by row.
+6. Write a plan for P2–P5.
+
+**Caution:** the Overseer quick check v2 uses AgentDyn (AgentDojo-style tool names), so its result has to be read with P1 in mind.
