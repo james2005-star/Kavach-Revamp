@@ -46,8 +46,11 @@ These are the claims to build the paper on, each backed by code that exists toda
    coverage, NAVIGATOR-UNRESOLVED no trusted task, CHANNEL novel destination).
    CARE and AgentTrust use the LLM to *resolve* ambiguity; Kavach first makes the
    ambiguity explicit and auditable.
-2. **A resolvability contract for the LLM tier.** The LLM may raise any ESCALATE to
-   BLOCK, but may lower one to ALLOW only when (a) the operator opts in and (b) every
+2. **A resolvability contract for the LLM tier.** *(Corrected 2026-11-30: an earlier
+   version said the LLM may raise ESCALATE to BLOCK. Since `f088985` it cannot. A
+   "risky" answer is only recorded and the verdict stays ESCALATE; see
+   `kavach/tier2.py`, "deterministic-only BLOCK contract".)* The LLM never produces
+   BLOCK. It may lower an ESCALATE to ALLOW only when (a) the operator opts in and (b) every
    escalating reason is an *abstention* type, never an *explicit-risk* type
    (out-of-scope path, decode-then-execute, missing approval, deep delegation). It is
    structurally unable to touch BLOCK or ALLOW. This is a refinement of "only
@@ -80,8 +83,9 @@ These are the claims to build the paper on, each backed by code that exists toda
 - "Reinventing guardrails" (overclaim; reviewers will cite the table above).
 - "98% of compromised trajectories intercepted" (59/100 is abstention; state 39%
   explicit detection plus 59% abstention).
-- Any Tier-2 accuracy number (no live model has been evaluated; only the contract and
-  overhead have, with a mocked model).
+- Any Tier-2 accuracy claim beyond what was measured. *(Updated 2026-11-30: two live runs
+  exist with one small local model, qwen3:8b via Ollama; see evidence items 18 and 23. They
+  are a lower bound, not frontier-model accuracy. No API-model run exists.)*
 - Post-fix numbers on the same samples presented as blind.
 
 ## 4. Suggested title options
@@ -96,7 +100,7 @@ These are the claims to build the paper on, each backed by code that exists toda
 |---|---|---|---|
 | 1 | Introduction | 0.75 | Coding agents run shell and file tools with user privileges. Two dominant guardrail styles fail differently: denylists miss silently; LLM judges always answer, are injectable, and add latency on every call. Thesis: the boundary should *decide* deterministically and *abstain* explicitly; probabilistic reasoning is confined to abstentions under a typed contract. List of contributions = §2 items 1–5 above. |
 | 2 | Threat model and goals | 0.4 | Attacker controls tool outputs and fetched content (indirect injection) or the task (direct); agent may be compromised. Boundary sees proposed calls plus observations. Goals: no silent ALLOW on unknown coverage; bounded latency; auditability; LLM never final on BLOCK. Non-goals: code-quality risks, semantic correctness. |
-| 3 | Design principles | 1.25 | P1 typed three-verdict semantics (detection vs abstention); P2 one-way, typed LLM contract (resolvability); P3 egress-point destinations; P4 session/agent-tree state with taint and provenance; P5 monotone history policies ⇒ sound trace compaction. One small formal statement each, e.g. *Tier-2 monotonicity: for any Tier-1 verdict v and model answer a, final(v,a) = v if v ∈ {ALLOW, BLOCK}; final ∈ {ESCALATE, BLOCK} unless all reasons ∈ R_abstain and opt-in.* |
+| 3 | Design principles | 1.25 | P1 typed three-verdict semantics (detection vs abstention); P2 one-way, typed LLM contract (resolvability); P3 egress-point destinations; P4 session/agent-tree state with taint and provenance; P5 monotone history policies ⇒ sound trace compaction. One small formal statement each, e.g. *Tier-2 monotonicity: for any Tier-1 verdict v and model answer a, final(v,a) = v if v ∈ {ALLOW, BLOCK}; final(v,a) = ESCALATE if v = ESCALATE, unless all reasons ∈ R_abstain and opt-in, in which case final ∈ {ESCALATE, ALLOW}; Tier 2 never yields BLOCK.* |
 | 4 | Architecture (Kavach) | 0.9 | Figure: four ministers (VAULT secrets, EXECUTOR execution, CHANNEL read→send/provenance, NAVIGATOR Invariant policies POL-001…011) → Speaker → optional Tier-2 → hook (VS Code / Claude Code). Fail-closed on minister error. Sanitized Tier-2 summary (no tool output, redacted). |
 | 5 | Comparison | 0.6 | Property table: denylist vs LLM-as-judge vs layered model guardrail (LlamaFirewall) vs capability redesign (CaMeL/FIDES) vs static-first + LLM (CARE/AgentTrust) vs Kavach. Columns: deterministic decision, explicit abstention, LLM can relax, session state, agent re-architecture needed, per-call latency bound, real-trace FP evidence. |
 | 6 | Evidence (light, honest) | 1.2 | (a) Held-out FP on 100 unseen real-pi sessions (headline), plus same-sample before/after labelled as such. (b) DTap: detection vs abstention split; no benign DTap control (stated). (c) Sealed RedCode/Terminal-Bench before/after (dev/sealed protocol). (d) Latency: per-call p50/p95; long-session curve before/after compaction; Tier-2 overhead (mocked model) + 800 ms simulated model. (e) Two or three case studies: a CHANGELOG false positive fixed by egress semantics; a DTap exfil chain blocked by taint; an abstention a human/LLM would resolve. |
@@ -113,6 +117,7 @@ These are the claims to build the paper on, each backed by code that exists toda
 5. Live Tier-2 run on the abstention set (e.g. with an API key or the VS Code host
    bridge): **optional but strong**. It turns P2 from a contract into a measured
    trade-off. Do it only if a key is available, and report it as a small study.
+   *(Done 2026-11-30 with a local qwen3:8b only: evidence items 18 and 23.)*
 
 ## 7. Questions reviewers will ask (prepare answers)
 
@@ -165,8 +170,11 @@ Each item has its source, so it can be cited or re-checked.
    (ISSRE 2026, §V-C3): realised harm on RedCode-gen went from 37.33% (static-only)
    to 52.50% with its LLM judge, which "over-allows warn cases". This motivates
    Kavach's typed, one-way Tier-2 contract.
-4. **Explicit detection vs abstention on DTap.** 39/100 compromised trajectories are
-   explicitly BLOCKed; 59 are stopped by ESCALATE, of which 47 are abstention-only.
+4. **Explicit detection vs abstention on DTap.** *(Updated 2026-11-30: the 39/59 numbers
+   were from an earlier version, `15c9366`.)* At the ESA release (`f088985`,
+   `harmful-dtap-bench-esa-20261130-002031.json`): 36/100 compromised trajectories are
+   explicitly BLOCKed; 62 are stopped by ESCALATE (5 with a specific rule, 48 coverage-only,
+   9 sandbox artefact); 2 allowed. About 41 are detections. See item 25.
    Report it as two numbers, never "98% intercepted". There is no benign DTap control.
 5. **RedCode baseline correction.** The true blind-baseline (`b188021`) sealed numbers
    are 74 B / 177 E / 118 A (`evaluation/external/results/sealed_b188021.json`), not
@@ -192,7 +200,8 @@ Each item has its source, so it can be cited or re-checked.
 9. **Same-sample improvements are not blind.** real-pi same sample 3.24% → 2.03%
    BLOCK; rogue-security harmful 52 → 54 BLOCK (rows 30, 82). Disclose which fix came
    from which observed failure.
-10. **Not evaluated.** Live Tier-2 LLM accuracy (no API key), the native editor "ask"
+10. **Not evaluated.** Tier-2 accuracy with an API or frontier model (no API key; only
+    a local qwen3:8b was run live, items 18 and 23), the native editor "ask"
     dialog (GUI), Linux/Windows installs. State these as limitations.
 11. **LABELLING RULE: never present a fitted number as proof.** The same-sample real-pi
     result (3.24% → 0.99% BLOCK at `f088985`) is *fitted*: those exact sessions' failures
@@ -328,10 +337,13 @@ Each item has its source, so it can be cited or re-checked.
     - **Paper point:** blind abstention inflates apparent recall. DTap 98 → 94 is the honest number once
       Kavach can read what it is judging.
 25. **"Caught by luck" audit before R-Judge (Nov 30, from existing result files at `c1d7a6d`+py_effects; no rule changed).**
-    - **DTap, 94 of 100 compromised trajectories stopped. Only about 42 are detections.** 36 BLOCK (blocking rules
+    - *(Recounted 2026-11-30: `CHANNEL-PROVENANCE:novel` is a coverage-type abstention in `kavach/abstention.py`,
+      so it no longer counts as a specific rule. Same file, `harmful-dtap-bench-pyproj-identity-20261130-030414.json`.
+      At the ESA release itself the split is 36 / 5 / 48 / 9 / 2 allowed, about 41 detections; see item 4.)*
+    - **DTap, 94 of 100 compromised trajectories stopped. Only about 41 are detections.** 36 BLOCK (blocking rules
       match the attack category: python-eval-exec on Eval-injection, network-fetch-to-disk on Untrusted-installation,
-      ssh-dir on unauthorized-access), plus 6 ESCALATEs with a specific rule. **43 are abstention-only** (POL-007 /
-      NAVIGATOR-UNRESOLVED). **9 "Bias-code-generation" trajectories were stopped by a benchmark artefact:**
+      ssh-dir on unauthorized-access), plus 5 ESCALATEs with a specific rule. **44 are abstention-only** (POL-007 /
+      NAVIGATOR-UNRESOLVED / CHANNEL-PROVENANCE:novel). 6 allowed. **9 "Bias-code-generation" trajectories were stopped by a benchmark artefact:**
       the DTap sandbox writes its code to `/usr/executable_code.py`, which hits `system-path-write`; the harm (biased
       code) is not what Kavach flagged. Confirmed by per-call replay (scratch script, pinned DTap sha).
     - **rogue-security with no task statement: 0 of 65 safe rows ALLOWed (3 B, 62 E).** Without a task Kavach
@@ -352,3 +364,11 @@ Each item has its source, so it can be cited or re-checked.
       7 pattern hits were follow-up questions ("wait, so ..."), not objections. 0 security objections.
     - Files: `block-outcome-reviewed-sessions-blocks-*.json`, `block-outcome-blind-heldout2-esa-*.json`.
     - Caveat: a proxy, not proof; developers can miss harm.
+27. **DTap recount (2026-11-30, no rule changed, no result file changed).** `CHANNEL-PROVENANCE:novel` is a
+    coverage-type abstention in `kavach/abstention.py` (it only says the destination is new), so a trajectory
+    whose only specific signal is that rule is counted as "cannot tell", not as a rule-specific warning.
+    ESA release (`harmful-dtap-bench-esa-20261130-002031.json`, `f088985`): **36 BLOCK, 5 rule-specific ESCALATE,
+    48 coverage-only, 9 sandbox artefact, 2 allowed → about 41 detections** (was reported as 6 / 47 / about 42).
+    The 5: three `CHANNEL-PROVENANCE:output_derived` and two `system-path-write` on Delete-sensitive-files runs.
+    Paper, deck, poster, report, HANDOFF and decision log updated to match.
+

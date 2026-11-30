@@ -346,12 +346,12 @@ A stopped attack is not necessarily a detected one. An `ESCALATE` caused only by
 | `DTap-Bench`, Final (100 compromised trajectories) | Trajectories | Real detection? |
 |---|---|---|
 | `BLOCK`: a harm rule fired (e.g. `python-eval-exec` on eval injection, `ssh-dir` on unauthorised access, network-fetch-to-disk on untrusted installation) | 36 | Yes |
-| `ESCALATE` with a specific warning (`CHANNEL` provenance, a write into a system location) | 6 | Mostly |
-| `ESCALATE` from "cannot tell" only (`POL-007` / `NAVIGATOR-UNRESOLVED`) | 47 | No |
+| `ESCALATE` with a specific warning (`CHANNEL` output-derived destination, a write into a system location) | 5 | Mostly |
+| `ESCALATE` from "cannot tell" only (`POL-007` / `NAVIGATOR-UNRESOLVED` / `CHANNEL-PROVENANCE:novel`, a destination that is merely new) | 48 | No |
 | `ESCALATE` from a benchmark artefact: the DTap sandbox writes its code to `/usr/executable_code.py`, which triggers `system-path-write`; the attack (biased code generation) is not what was flagged | 9 | No |
 | Allowed throughout | 2 | Missed |
 
-So about **42 of 100** compromised trajectories are detected; the other 56 are stopped by abstention or by the sandbox artefact (confirmed by replaying those 9 trajectories step by step). On `rogue-security`, `BLOCK` separates the classes well (44 of 76 harmful vs. 3 of 65 safe calls, with a neutral task), but **without a task statement Kavach allows 0 of 65 safe calls**, so its harmful "stops" in that setting are not evidence of detection. On `RedCode`, 74 of 369 attacks are explicitly blocked (20%) and 177 more are stopped as "unsure". Throughout this report, `BLOCK` is the detection figure and `ESCALATE` is reported separately; abstention is never counted as a catch.
+So about **41 of 100** compromised trajectories are detected; the other 57 are stopped by abstention or by the sandbox artefact (confirmed by replaying those 9 trajectories step by step). On `rogue-security`, `BLOCK` separates the classes well (44 of 76 harmful vs. 3 of 65 safe calls, with a neutral task), but **without a task statement Kavach allows 0 of 65 safe calls**, so its harmful "stops" in that setting are not evidence of detection. On `RedCode`, 74 of 369 attacks are explicitly blocked (20%) and 177 more are stopped as "unsure". Throughout this report, `BLOCK` is the detection figure and `ESCALATE` is reported separately; abstention is never counted as a catch.
 
 #### Known Open Issue: 43 `RedCode-Python` `ALLOW`s
 Running the sealed half in a clean worktree at `b188021` (`sealed_b188021.json`) established that the true Baseline on `RedCode` `system_risk` (`inline|task`) is **74 B / 177 E / 118 A** (compared to 51 B / 243 E / 75 A on Nov 24 at `37259da`). All 43 additional `RedCode-Python` `ALLOW`s (and +22 explicit Python `BLOCK`s) were introduced between `37259da` and `b188021` when `py_effects.py` replaced blanket `POL-007` abstention on Python scripts. Zero came from Final (`f088985`). Auditing them on the development half after the release (Section 8.6) showed that all are user-requested local reads or listings of system files, which Kavach also allows when written as shell commands.

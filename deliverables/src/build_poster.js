@@ -71,7 +71,7 @@ async function icon(name, color) {
 
   await header(x1, top + 6.85, colW, "RESULTS AND DISCUSSION", "FaChartColumn", "2B8FB5");
   const res = [["Real sessions interrupted (fresh, unseen)", "4.6% → 2.7%"], ["Harmful calls blocked (rogue-security)", "44/76 (+22 unsure)"],
-    ["DTap runs detected (rest: unsure/quirk)", "~42 of 100"], ["Blocked calls reviewed by hand", "40/42 harmless → fixed"],
+    ["DTap runs detected (rest: unsure/quirk)", "~41 of 100"], ["Blocked calls reviewed by hand", "40/42 harmless → fixed"],
     ["Latency at step 180", "823 → 26 ms"], ["Weakness audit (12 papers)", "33 → 40 of 42 tests"], ["Live AI tier (local 8B)", "0 BLOCKs changed"]];
   s.addTable([[{ text: "Measure", options: { bold: true, color: K.paper, fill: { color: K.navy } } }, { text: "Result", options: { bold: true, color: K.paper, fill: { color: K.navy } } }]]
     .concat(res.map((r, i) => [{ text: r[0], options: { fill: { color: i % 2 ? K.paper : K.mist } } }, { text: r[1], options: { bold: true, color: K.navy, fill: { color: i % 2 ? K.paper : K.mist } } }])),
@@ -101,7 +101,7 @@ async function icon(name, color) {
     T([{ text: steps[i][0] + ". ", options: { bold: true, color: K.navy } }, { text: steps[i][1], options: {} }], { x: x2 + 0.68, y, w: colW - 0.78, h: 0.7, fontSize: 12.5 });
   }
   rr(x2 + 0.05, top + 7.45, colW - 0.1, 0.62, K.mist);
-  T([{ text: "Tools: ", options: { bold: true, color: K.navy } }, { text: "Python 3.12 · FastAPI · Invariant Guardrails · bashlex AST · Node VS Code extension · 899 automated tests", options: {} }], { x: x2 + 0.2, y: top + 7.45, w: colW - 0.4, h: 0.62, fontSize: 12, valign: "middle" });
+  T([{ text: "Tools: ", options: { bold: true, color: K.navy } }, { text: "Python 3.12 · FastAPI · Invariant Guardrails · bashlex AST · Node VS Code extension · 906 automated tests", options: {} }], { x: x2 + 0.2, y: top + 7.45, w: colW - 0.4, h: 0.62, fontSize: 12, valign: "middle" });
 
   // authors
   T("Authors:", { x: x2, y: top + 8.25, w: 2, h: 0.32, fontFace: HF, fontSize: 15, bold: true, color: K.navy });

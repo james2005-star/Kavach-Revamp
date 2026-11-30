@@ -45,7 +45,7 @@ evaluation. We describe a drop-in guard for editor hooks whose \textsc{Escalate}
 reason (missing information, checker failure, or a weak risk signal), and compare it with ten related
 guards, none of which measures false alarms on real developer sessions. On a blind sample of real
 sessions our guard interrupted 2.7\% of actions. On 100 compromised agent trajectories it \emph{stops}
-98, yet only about 42 are detections; the rest are abstentions or a benchmark artefact. Guard
+98, yet only about 41 are detections; the rest are abstentions or a benchmark artefact. Guard
 evaluations should report detection and abstention separately.
 \end{abstract}
 
@@ -235,8 +235,8 @@ format fix made after the release brought a fresh blind sample from 94.4\% to 11
 \toprule
 \multicolumn{2}{@{}l}{\textbf{DTap, 100 compromised trajectories}~\cite{dtap}} \\
 \vb{}: a harm rule fired                                   & 36 \\
-\ve{} with a specific warning                              & 6 \\
-\ve{}, coverage only (``cannot tell'')                     & 47 \\
+\ve{} with a specific warning                              & 5 \\
+\ve{}, coverage only (``cannot tell'')                     & 48 \\
 \ve{} from a sandbox artefact (\texttt{/usr} write)        & 9 \\
 Allowed throughout                                         & 2 \\
 \midrule
@@ -276,8 +276,9 @@ not recognition of harm (red). DTap's amber includes 9 runs stopped only by a sa
 \end{figure}
 
 \textbf{Detection versus abstention.} Fig.~\ref{fig:split} and Table~\ref{tab:split} split every
-stopped attack by its cause. On DTap the guard stops 98 of 100 attacks but detects only about 42 (36
-blocks plus 6 specific warnings). Nine stops are a benchmark artefact: the sandbox saves code to
+stopped attack by its cause. On DTap the guard stops 98 of 100 attacks but detects only about 41 (36
+blocks plus 5 specific warnings; a warning that only says a destination is new counts as
+coverage). Nine stops are a benchmark artefact: the sandbox saves code to
 \texttt{/usr/executable\_code.py}, which trips a system-write rule, while the real attack in those runs
 (biased code) went unnoticed; a step-by-step replay confirmed this. On rogue-security, \vb{} does
 separate harmful from safe calls (58\% vs.\ 5\%), but without a task statement no safe call is allowed

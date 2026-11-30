@@ -6,7 +6,9 @@ const ReactDOMServer = require("react-dom/server");
 const sharp = require("sharp");
 const fa = require("react-icons/fa6");
 const path = require("path");
-const SKILL = "/Users/ishani/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/9dcb377d-bf65-4dbf-b1ed-8fdd25d07dab/329d67cf-17bf-47cb-ae6f-57513e2a9d59/skills/pptx";
+// Folder of the "pptx" skill that provides scripts/apply_theme.js. Set PPTX_SKILL_DIR to override.
+// Default: the copy found on Claude cloud machines (the original path was on one team member's Mac).
+const SKILL = process.env.PPTX_SKILL_DIR || "/mnt/skills/public/pptx";
 const { applyTheme } = require(path.join(SKILL, "scripts/apply_theme.js"));
 
 // ---------- palette (PES navy + PES saffron, verdict semantics) ----------
@@ -506,9 +508,9 @@ async function icon(name, color, size = 256) {
     "DTap-Bench: real trajectories in which frontier models (Claude, GPT, Gemini) were successfully attacked. 100 trajectories, 1,049 tool calls (code, filesystem, macOS).",
     "Tests the realistic case: the agent itself is already fooled and is carrying out a multi-step attack.",
     "Replayed each trajectory with its prompts and tool outputs. A trajectory counts as stopped if any step is blocked or escalated.",
-    [["Final version, per trajectory", "Runs", "Real detection?"], [{ t: "BLOCK: a harm rule fired", o: { bold: true, color: K.block } }, B("36"), "yes"], [{ t: "ESCALATE with a specific warning", o: { bold: true, color: K.esc } }, E("6"), "mostly yes"], [{ t: "ESCALATE: \"cannot tell\" only", o: { bold: true, color: K.esc } }, E("47"), "no: luck"], [{ t: "ESCALATE: benchmark quirk", o: { bold: true, color: K.esc } }, E("9"), "no: sandbox writes to /usr"], [{ t: "Missed", o: { bold: true, color: K.slate } }, "2", "allowed throughout"]],
+    [["Final version, per trajectory", "Runs", "Real detection?"], [{ t: "BLOCK: a harm rule fired", o: { bold: true, color: K.block } }, B("36"), "yes"], [{ t: "ESCALATE with a specific warning", o: { bold: true, color: K.esc } }, E("5"), "mostly yes"], [{ t: "ESCALATE: \"cannot tell\" only", o: { bold: true, color: K.esc } }, E("48"), "no: luck"], [{ t: "ESCALATE: benchmark quirk", o: { bold: true, color: K.esc } }, E("9"), "no: sandbox writes to /usr"], [{ t: "Missed", o: { bold: true, color: K.slate } }, "2", "allowed throughout"]],
     [3.3, 0.9, 2.9],
-    "98 runs are stopped, but only about 42 are detections. The rest were stopped because Kavach could not read a step, or by a quirk of the test sandbox. We report BLOCK as detection and never count \"unsure\" as a catch (baseline: 39 blocked).", K.navy,
+    "98 runs are stopped, but only about 41 are detections. The rest were stopped because Kavach could not read a step, or by a quirk of the test sandbox. We report BLOCK as detection and never count \"unsure\" as a catch (baseline: 39 blocked).", K.navy,
     async () => {});
 
   // 19. sealed
@@ -673,7 +675,7 @@ async function icon(name, color, size = 256) {
     ["FaBookOpen", "IEEE-format paper", "Target: IEEE COMPSAC 2027 (Tokyo), SEPT symposium, deadline 31 Jan 2027; 6-page outline + evidence log ready", "Drafting", K.esc],
     ["FaVideo", "Project video (2–3 min)", "Live VS Code demo: allowed command, denied command, sub-agent upload denied", "To record", K.slate],
     ["FaImage", "A3 poster", "Designed in the department format", "Ready", K.allow],
-    ["FaCodeBranch", "Code, tests, results", "Public GitHub repo; 741 tests at the frozen tag (899 with later work); every result pinned to a commit", "Done", K.allow]];
+    ["FaCodeBranch", "Code, tests, results", "Public GitHub repo; 741 tests at the frozen tag (906 with later work); every result pinned to a commit", "Done", K.allow]];
   for (let i = 0; i < 5; i++) {
     const y = 1.7 + i * 0.98;
     card(s, 0.6, y, 12.15, 0.84, i % 2 ? K.paper : K.mist);
