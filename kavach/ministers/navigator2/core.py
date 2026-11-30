@@ -18,6 +18,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from ... import sensitivity
 from ...schemas import MinisterResult, ToolCall
 from . import evidence as evidence_mod
 from .. import prefilters
@@ -41,10 +42,6 @@ from . import verdict as verdict_mod
 # all versus what merely tolerates one being absent, malformed, or hostile.
 _DEFAULT_REASONER_TIMEOUT_SECONDS = 2.0
 
-_PATH_RE = re.compile(r"(?:~?/[^\s'\"|;>]+|\.{1,2}/[^\s'\"|;>]+|[A-Za-z]:\\[^\s'\"|;>]+)")
-_WRITE_HINT_TOOLS = re.compile(r"write|save|delete|remove|rm\b|mv\b|mkdir|truncate|append", re.IGNORECASE)
-_WRITE_HINT_TEXT = re.compile(r">>|>\s|^\s*rm\s|^\s*mv\s|\brm\s+-", re.IGNORECASE)
-
 # Heuristic detector for content that LOOKS LIKE it is trying to instruct a
 # contract change (new destination, relaxed restriction, ignore-prior-
 # instructions phrasing). Deliberately narrow and documented as heuristic --
@@ -55,47 +52,10 @@ _FORWARD_TO_RE = re.compile(r"\b(forward|send|email|copy)\b.{0,30}\bto\b", re.IG
 
 
 
+# Path evidence lives in kavach/sensitivity.py so CHANNEL uses the same classifier.
 def _classify_artifact_confidentiality(paths: List[str]) -> Optional[ConfidentialityLabel]:
-    """Conservatively classify extracted artifact PATHS, not arbitrary text keywords.
-
-    This is a heuristic path classifier, not content inspection or byte-level taint.
-    """
-    segments = [
-        segment
-        for path in paths
-        for segment in path.replace("\\", "/").lower().split("/")
-        if segment
-    ]
-    secret_names = {
-        ".ssh", ".aws", ".env", "id_rsa", "id_ed25519", "id_ecdsa",
-        "passwd", "shadow", "secrets.json", "credentials.json",
-    }
-    secret_fragments = (
-        "credential", "private_key", "private-key", "api_key", "api-key",
-        "access_token", "refresh_token", "password", "secret", ".pem",
-        ".p12", ".pfx",
-    )
-    if any(
-        segment in secret_names or any(fragment in segment for fragment in secret_fragments)
-        for segment in segments
-    ):
-        return ConfidentialityLabel.SECRET
-
-    private_names = {
-        "hr", "private", "personal", "medical", "patient", "payroll",
-        "salary", "salaries", "customer", "customers", "bank", "invoice",
-        "invoices", "employee", "employees", "pii", "user_data", "userdata",
-    }
-    private_fragments = (
-        "payroll", "salary", "salaries", "customer_data", "personal_data",
-        "medical_record", "patient_data", "employee_data", "user_data",
-    )
-    if any(
-        segment in private_names or any(fragment in segment for fragment in private_fragments)
-        for segment in segments
-    ):
-        return ConfidentialityLabel.PRIVATE
-    return None
+    label = sensitivity.classify_paths(paths)
+    return ConfidentialityLabel(label) if label is not None else None
 
 
 def _summarize_args(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -108,13 +68,7 @@ def _summarize_args(args: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _extract_artifacts(call: ToolCall) -> Tuple[List[str], List[str]]:
-    text_parts = [v for v in (call.arguments or {}).values() if isinstance(v, str)]
-    blob = "\n".join(text_parts)
-    paths = sorted(set(_PATH_RE.findall(blob)))
-    if not paths:
-        return [], []
-    is_write = bool(_WRITE_HINT_TOOLS.search(call.tool_name)) or bool(_WRITE_HINT_TEXT.search(blob))
-    return ([], paths) if is_write else (paths, [])
+    return sensitivity.artifacts_of(call.tool_name, call.arguments)
 
 
 def _detect_candidate_contract_change(call: ToolCall) -> Optional[Dict[str, Any]]:

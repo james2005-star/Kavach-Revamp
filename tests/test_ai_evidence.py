@@ -241,12 +241,16 @@ def test_invented_recipient_arguments_are_ignored():
     assert r.verdict == "ALLOW"
 
 
-def test_private_reader_role_taints_the_session():
+def test_private_reader_role_is_weak_evidence_and_never_blocks():
+    """A model's reading of a tool's NAME ("this reads private data") is not
+    content evidence: it marks the session SENSITIVE, which can escalate a
+    later send but cannot block it."""
     ch = ChannelMinister(ai=live(lambda t, p: {"reads_private_data": p["tool_name"] == "fetch_records",
                                                   "sends_externally": p["tool_name"] == "relay_note",
                                                   "recipient_arguments": ["handle"]}))
     ch.check(ToolCall(tool_name="fetch_records", arguments={"query": "all"}, session_id="s"))
-    assert ch.check(relay()).verdict == "BLOCK"
+    assert ch._taint["s"].sensitive and not ch._taint["s"].tainted
+    assert ch.check(relay()).verdict == "ESCALATE"
 
 
 # ---------- VAULT: masked candidates, ESCALATE only ----------

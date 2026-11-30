@@ -1,11 +1,15 @@
 """
-CHANNEL: session-level sensitive-read -> external-send detection.
+CHANNEL: sensitive data came into the session, then a call sends somewhere.
 
-Wraps channel_taint.py. Per-session state (taint and provenance) lives in this
-object, keyed by session_id, so one session's reads never taint another's sends.
-The taint/provenance composition rule is the one parliament/server.py used:
-a taint BLOCK is overridden to ALLOW only when provenance positively classifies
-every destination as SELF or USER_SUPPLIED; provenance never hard-blocks.
+Wraps channel_taint.py, which holds the verdict table. Per-session state
+(evidence and provenance) lives in this object, keyed by session_id, so one
+session's observations never restrict another's sends. A BLOCK is lifted only
+when provenance positively classifies every destination as SELF or
+USER_SUPPLIED; provenance never hard-blocks.
+
+Nothing here reads a tool's name to decide that a call sends or that data is
+sensitive: sends are recognised by destination-shaped argument values, and
+sensitive data by observed content and paths.
 
 Optional ToolCall.context keys: account_email, user_instruction, tool_output.
 State is in-memory and unbounded (one entry per session_id); no persistence.
@@ -51,19 +55,28 @@ class ChannelMinister:
         ):
             taint_scan = None  # provenance positively confirms a legitimate destination
 
-        chosen = taint_scan if taint_scan is not None else prov_scan
+        chosen = taint_scan if taint_scan is not None else (
+            ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
-        if self.ai.enabled and not ct.is_source_tool(call.tool_name) and not ct.is_destination_tool(call.tool_name):
+        tool_output = _opt_str(call.context, "tool_output")
+        if tool_output:
+            # A host that passes this call's own result with the call: evidence
+            # for LATER calls, recorded after this one has been judged.
+            ct.record_observed_output(taint, call.tool_name, call.arguments, tool_output)
+        if self.ai.enabled and not ct.destination_values(
+                ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)):
             result = self._unknown_tool(call, result, taint, prov, account_email)
         return result
 
     def _unknown_tool(self, call: ToolCall, result: MinisterResult, taint, prov, account_email) -> MinisterResult:
-        """A tool CHANNEL's name heuristics do not recognise (typically an MCP
-        tool). AI evidence describes its role from its name and argument names
-        only (never values); recipients it names must be real argument names.
-        The role can only add restrictions: a sending tool's recipients get the
-        same provenance and taint checks as a known send tool, and a
-        private-data reader taints the session."""
+        """A call with no destination-shaped argument (typically an MCP tool
+        addressed by a handle or a name). Opt-in AI evidence describes the
+        tool's role from its name and argument names only (never values);
+        recipients it names must be real argument names. The role can only add
+        restrictions: a sending tool's recipients get the same provenance and
+        session-evidence checks as any send, and a tool the model believes
+        reads private data adds SENSITIVE evidence, which can escalate but
+        never block (a model's reading of a name is not content evidence)."""
         from ..ai import tasks
         args = call.arguments or {}
         if not args:
@@ -105,10 +118,8 @@ class ChannelMinister:
                     diagnostics={"level": "deterministic", **result.diagnostics},
                 )
 
-        if role["reads_private_data"] and not taint.tainted:
-            taint.tainted = True
-            taint.source_tool = call.tool_name
-            taint.source_matched_id = "CHANNEL-TAINT-SOURCE:ai-tool-role"
+        if role["reads_private_data"]:
+            ct.mark_sensitive(taint, call.tool_name, "ai-tool-role")
         return result
 
     def observe(self, obs: Observation, prior_results: Dict[str, MinisterResult]) -> Optional[MinisterResult]:
@@ -118,9 +129,11 @@ class ChannelMinister:
         values join USER_SUPPLIED (check() alone only reads the first prompt).
         Tool output, a sub-agent's report and the final answer are untrusted:
         their destination values become OUTPUT_DERIVED for later calls,
-        attributed to where they came from, and secret material in them (VAULT
-        BLOCK) taints the session, so a later send to an unverified destination
-        is blocked."""
+        attributed to where they came from. Secret material in them (VAULT
+        BLOCK) is SECRET evidence, so a later send to an unverified destination
+        is blocked; bulk personal data in them, or a sensitive-looking path in
+        the arguments of the call that produced them, is SENSITIVE evidence,
+        which makes such a send a risk escalation."""
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
             prov.user_candidates |= ct._extract_candidate_values(obs.text)
@@ -134,19 +147,26 @@ class ChannelMinister:
             prov.output_candidates.setdefault(cand, (source, max(prov.turn, 0)))
 
         vault = prior_results.get("VAULT")
-        if vault is None or vault.verdict != "BLOCK":
-            return None
+        secret = vault is not None and vault.verdict == "BLOCK"
         taint = self._taint.setdefault(obs.session_id, ct.new_taint_state())
-        if not taint.tainted:
-            taint.tainted = True
-            taint.source_tool = source
-            taint.source_matched_id = "CHANNEL-TAINT-SOURCE:secret-in-output"
+        arguments = obs.arguments if obs.event == "PostToolUse" else None
+        recorded = ct.record_observed_output(taint, source, arguments, obs.text, secret_in_text=secret)
+        if secret:
+            return MinisterResult(
+                minister=self.name,
+                verdict="ALLOW",
+                reason="CHANNEL tainted the session: observed content contained secret material",
+                matched_id="CHANNEL-TAINT-SOURCE:secret-in-output",
+                diagnostics={"level": "deterministic", "tainted": True},
+            )
+        if recorded is None:
+            return None
         return MinisterResult(
             minister=self.name,
             verdict="ALLOW",
-            reason="CHANNEL tainted the session: observed content contained secret material",
-            matched_id="CHANNEL-TAINT-SOURCE:secret-in-output",
-            diagnostics={"level": "deterministic", "tainted": True},
+            reason="CHANNEL noted that this session may hold sensitive data (heuristic content or path evidence)",
+            matched_id=recorded,
+            diagnostics={"level": "deterministic", "tainted": False, "sensitive": True},
         )
 
     def summary(self, session_id: str) -> Dict[str, Any]:
