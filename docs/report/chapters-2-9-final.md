@@ -33,7 +33,7 @@ A second research direction redesigns the agent architecture around formal secur
 Closest to Kavach are static-first runtime monitors that inspect tool calls before execution.
 
 - **CARE** (Liu et al., ISSRE 2026) [8] is a stateless, shell-only verifier combining AST parsing, a semantic command lexicon (~250 command heads across 9 risk classes), path-sensitivity checks, and 139 regex rules (92 MITRE ATT&CK, 31 GTFOBins, 16 manual). CARE emits binary final verdicts (`ALLOW` / `DENY`); provisional `WARN` commands are routed to an optional LLM judge unless a skip predicate fires (MITRE rule with confidence ≥ 0.80, high-risk semantic class ≥ 0.70, or sensitive path). Because CARE is stateless and shell-only, it cannot track cross-turn credential reads, written scripts executed in later turns, non-shell file/web/MCP tools, or sub-agent trees.
-- **AgentTrust** [9] mediates shell, file, HTTP, API, and database tools using ~170 YAML rules, 42 regex patterns, a 9-strategy shell normalizer, and 7 attack-chain detectors, returning `allow` / `warn` / `block` / `review` with an opt-in LLM reviewer that can only raise severity (verdicts are merged by maximum severity), the same direction as Kavach's Tier-2 contract. However, AgentTrust's own ablation reported that removing its session tracker had no measurable effect, it lacks taint/provenance tracking and sub-agent domain sharing, and its LLM review path does not type *why* an action was sent to review.
+- **AgentTrust** [9] mediates shell, file, HTTP, API, and database tools using ~170 YAML rules, 42 regex patterns, a 9-strategy shell normalizer, and 7 attack-chain detectors, returning `allow` / `warn` / `block` / `review` with an opt-in LLM judge whose output is merged by maximum severity, so it can only escalate. Each verdict carries a risk level, a confidence score and a free-text explanation, but no category saying why a call was sent to review. Kavach's Tier 2 differs: it never produces or removes a `BLOCK`, and may lower an `ESCALATE` to `ALLOW` only on opt-in and only for coverage-type abstentions. However, AgentTrust's own ablation reported that removing its session tracker had no measurable effect, it lacks taint/provenance tracking and sub-agent domain sharing, and its `review` verdict explains itself only in free text, without a machine-readable reason category.
 
 ### 3.4 Runtime Verification and Policy Languages: Invariant and AgentSpec
 
@@ -45,9 +45,9 @@ Declarative trace-policy engines bring formal runtime verification to agent traj
 |---|---|---|---|---|---|
 | Drop-in IDE hook boundary | Yes | No (runtime redesign) | Shell only | Yes | **Yes (VS Code & Claude Code hooks)** |
 | Tool coverage | Broad | Planner-dependent | Shell only | Multi-tool | **Shell, file, web, MCP, observations** |
-| Deterministic enforcement boundary | No | Yes | Static + LLM may allow WARN cases | Rules + untyped review | **Tier-1 deterministic; rule-only `BLOCK`** |
+| Deterministic enforcement boundary | No | Yes | Static + LLM may allow WARN cases | Rules + `review`; LLM may only escalate | **Tier-1 deterministic; rule-only `BLOCK`** |
 | Cross-turn & sub-agent state | No | Within custom runtime | Stateless | Session-scoped (no taint/sub-agent) | **Taint, provenance, written scripts, shared agent tree** |
-| Typed abstention | No | N/A | No (binary final `ALLOW`/`DENY`) | Untyped `review` | **`coverage` / `failure` / `risk` taxonomy** |
+| Typed abstention | No | N/A | No (binary final `ALLOW`/`DENY`) | `review` with text explanation, no reason category | **`coverage` / `failure` / `risk` taxonomy** |
 | Benign FP evaluation | Synthetic/benchmarks | Benchmarks | NL2Bash + 30 real cmds | Self-built scenarios | **Real human sessions (blind + OOD)** |
 
 ---

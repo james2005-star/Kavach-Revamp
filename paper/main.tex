@@ -59,7 +59,7 @@ guards miss what they have not seen; language-model judges always answer and can
 they inspect~\cite{judgedeceiver}. Recent guards therefore put deterministic rules first and use a model
 only on unclear cases~\cite{care,agenttrust}, and some only let the model \emph{raise} severity
 (AgentTrust merges verdicts by maximum severity~\cite{agenttrust}; in AIRGuard a model cannot allow an
-uncovered action~\cite{airguard}). We build on that design and do not claim it.
+uncovered action~\cite{airguard}). We do not claim the rules-first design; our guard's model tier is stricter still, never producing or removing a \vb{}.
 
 Our focus is the third outcome: when the rules cannot decide. We contribute
 (1)~a guard whose abstention is \textbf{typed} by reason and which keeps session memory across
@@ -105,7 +105,7 @@ which shows that none measures false alarms on real developer work (Section~\ref
 \node[vd, draw=esc, fill=esc!11] (es) at (16.1,-1.3) {\textcolor{esc}{\textbf{\textsc{Escalate}}}\\[-2pt]{\scriptsize\color{black!65}coverage / failure / risk}};
 % --- tier 2 ---
 \node[draw=ink!60, dashed, line width=0.6pt, rounded corners=4pt, fill=white, minimum width=2.75cm, minimum height=9.5mm, align=center, inner sep=2pt] (t2) at (16.1,-2.75)
-  {\textbf{Tier 2: model}\\[-2pt]{\scriptsize\color{black!65}optional; may only raise}};
+  {\textbf{Tier 2: model}\\[-2pt]{\scriptsize\color{black!65}optional; never sets Block}};
 % --- arrows ---
 \draw[arr] (agent) -- (hook);
 \draw[arr] (hook) -- (norm);
@@ -116,11 +116,11 @@ which shows that none measures false alarms on real developer work (Section~\ref
 \draw[arr] (dec.east) -- (bl.west);
 \draw[arr] (dec.east) to[out=0,in=180] (es.west);
 \draw[darr] (es.south) -- (t2.north);
-\draw[darr] (t2.east) -- ++(0.28,0) |- (bl.east);
+\draw[darr] (t2.east) -- ++(0.28,0) |- node[pos=0.22, right, font=\tiny\color{black!60}, rotate=90, anchor=north]{opt-in, coverage only} (al.east);
 \end{tikzpicture}
 \caption{Each proposed tool call is normalised and judged by four deterministic checkers that share
 session memory; the decision step takes the most severe verdict. A \vb{} requires a rule that proved
-harm. The optional model tier is consulted only on \ve{} and can make a decision stricter, never looser.}
+harm. The optional model tier sees only \ve{}: it never produces or removes a \vb{}, and may lower an \ve{} to \va{} only if the operator opts in and the reason is missing information.}
 \label{fig:arch}
 \end{figure*}
 \textbf{Threat model.} The agent may be compromised. The guard sees each proposed call, the user's
@@ -141,13 +141,12 @@ with a type: \emph{coverage} (missing information, e.g.\ an opaque program or no
 as risk. The editor stops the call and asks the developer. The type tells operators what to fix, and
 tells evaluators which stops are evidence: a coverage abstention would also fire on a harmless call.
 
-\textbf{Model tier.} An optional model sees only \ve{} cases and may raise them to \vb{}; lowering
-to \va{} is an explicit opt-in, and a \vb{} can never change.
+\textbf{Model tier.} An optional model sees only \ve{} cases. It never produces or removes a \vb{}: a ``risky'' answer is recorded and the call stays at \ve{}. Lowering to \va{} needs an explicit opt-in and applies only to coverage abstentions, never to failure or risk.
 
 \section{Comparison with Related Guards}\label{sec:space}
 Table~\ref{tab:space} summarises ten related systems, checked against each paper's text. Explicit
 ``ask a human'' outcomes are common (AgentTrust's \emph{review}, AIRGuard's \emph{ask}, Progent's and
-AgentSpec's user inspection), but none attaches a machine-readable reason to that outcome. Every system
+AgentSpec's user inspection). AgentTrust's \emph{review} carries a risk level, a confidence score and a free-text explanation, but none of the ten classifies \emph{why} the rules abstained (missing information, checker failure or a weak risk signal). Every system
 evaluates on benchmarks or author-built scenarios (AgentDojo, RedCode, DTap, in-house sets); none
 reports false alarms on recorded real developer sessions.
 
@@ -159,7 +158,7 @@ reports false alarms on recorded real developer sessions.
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-System & \makecell{Drop-\\in} & \makecell{Session\\state} & \makecell{Ask-\\human} & \makecell{Typed\\reason} & \makecell{Model can\\relax rule} & \makecell{Real-\\work FP} \\
+System & \makecell{Drop-\\in} & \makecell{Session\\state} & \makecell{Ask-\\human} & \makecell{Typed\\reason} & \makecell{Model can\\loosen} & \makecell{Real-\\work FP} \\
 \midrule
 CaMeL~\cite{camel}                 & \no  & \yes & \pt  & \no & \no  & \no \\
 FIDES~\cite{fides}                 & \no  & \yes & \no  & \no & \pt  & \no \\
@@ -172,7 +171,7 @@ CARE~\cite{care}                   & \yes & \no  & \no  & \no & \yes & \no \\
 AgentTrust~\cite{agenttrust}       & \yes & \yes & \yes & \no & \no  & \no \\
 AIRGuard~\cite{airguard}           & \pt  & \yes & \yes & \no & \no  & \no \\
 \midrule
-\textbf{This work}                 & \yes & \yes & \yes & \yes & \no & \yes \\
+\textbf{This work}                 & \yes & \yes & \yes & \yes & \pt & \yes \\
 \bottomrule
 \end{tabular}
 \end{table}

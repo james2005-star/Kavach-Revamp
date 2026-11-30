@@ -10,7 +10,8 @@ Tier 1 is the enforcement boundary. Tier 2 never sees a call Tier 1 allowed or
 blocked, so it can neither weaken a BLOCK nor add cost to the common case. On
 an ESCALATE it may:
 
-  * raise it to BLOCK       (the model judges the action risky);
+  * record "risky" and keep ESCALATE (Tier 2 never produces BLOCK; see the
+                            deterministic-only BLOCK contract below);
   * leave it at ESCALATE    (uncertain, no answer, timeout, or not permitted);
   * lower it to ALLOW       only when the operator opted in (allow_downgrade)
                             AND every rule that escalated is a coverage or

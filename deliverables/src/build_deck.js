@@ -563,9 +563,9 @@ async function icon(name, color, size = 256) {
   const Y = { t: "✓", o: { color: K.allow, bold: true, align: "center", fontSize: 16 } }, N = { t: "✗", o: { color: K.block, bold: true, align: "center", fontSize: 16 } }, P = (t) => ({ t, o: { color: K.esc, align: "center", fontSize: 12 } });
   const cmp = [
     ["Property", "Denylist / scanner", "LLM judge (LlamaFirewall, GuardAgent)", "CARE (ISSRE 2026)", "AgentTrust (2026)", "Kavach"],
-    ["Deterministic final decision", Y, N, P("LLM on WARN"), Y, Y],
-    ["Explicit \"not sure\" verdict", N, N, N, P("review, untyped"), { t: "typed reason", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
-    ["Rules protected from AI override", { t: "–", o: { align: "center" } }, N, N, Y, { t: "✓ (opt-in exception)", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
+    ["Deterministic final decision", Y, N, P("LLM on WARN"), P("LLM may escalate"), Y],
+    ["Explicit \"not sure\" verdict", N, N, P("WARN → AI judge"), P("review + text, no type"), { t: "typed reason", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
+    ["Rules protected from AI override", { t: "–", o: { align: "center" } }, N, P("DENY yes, WARN no"), Y, { t: "✓ (opt-in exception)", o: { color: K.allow, align: "center", fontSize: 12, bold: true } }],
 
     ["Memory across steps", N, P("partial"), N, P("chains"), Y],
     ["Sub-agent tree", N, N, N, N, Y],
