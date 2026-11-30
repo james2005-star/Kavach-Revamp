@@ -36,6 +36,9 @@ morning report says why.
 9. Branches may be pushed to GitHub as a backup. Nothing else is published.
 10. A decision that belongs to the user (for example, changing a rule's verdict when the evidence is
     mixed, or anything about licences) is written into the morning report and not taken.
+11. Never generate what we do not have. A missing number, file or result is written as "not
+    available" or "not measured". No estimates presented as results, no made-up examples standing in
+    for real ones, no new self-made test data as evidence.
 
 ## Fact-check routine for each result
 
