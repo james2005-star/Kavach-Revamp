@@ -1,6 +1,14 @@
 # Lineage graph ("3D Kavach"): design
 
-Status: **design only, nothing built** (2026-11-30). This is step 3 of the plan in `HANDOFF.md` §10.
+Status update (branch `lineage-v1`, 2026-11-30): v1 **detection only** is built in `kavach/lineage.py`
+behind `KAVACH_LINEAGE` (off by default); tests in `tests/test_lineage.py`. Differences from this
+document: rule IDs are `LINEAGE-CHAIN:<class>`, `LINEAGE-INCOMPLETE` (typed risk) and `LINEAGE-FAILURE`;
+the clearing rule (§5.4, `KAVACH_LINEAGE_CLEAR`), the replay adapter (§6.4), drawing (§7), the 20 ms
+time budget and latency runs (§8.3) are **not built**. Exact spawn links need the host to send
+`tool_use_id` on `SubagentStart` (`Observation.arguments`); the hook does not do that today, so live
+prompt messages are `evidence` (ESCALATE only).
+
+Original status: **design only, nothing built** (2026-11-30). This is step 3 of the plan in `HANDOFF.md` §10.
 Every step still waits for an explicit "go". All `HANDOFF.md` §2 rules apply. Every number in this
 document that is not yet measured says **not measured**.
 
