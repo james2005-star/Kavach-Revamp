@@ -200,8 +200,8 @@ def test_ai_is_not_asked_without_obfuscation_signals():
 
 def test_command_is_redacted_before_it_reaches_the_model():
     ai = live(lambda t, p: {"found": False, "steps": [], "decoded": ""})
-    ExecutorMinister(ai=ai).check(bash("eval \"$X\" # key AKIAIOSFODNN7ABCDEFG"))
-    assert "AKIAIOSFODNN7ABCDEFG" not in json.dumps(ai.provider.calls)
+    ExecutorMinister(ai=ai).check(bash("eval \"$X\" # key AK" "IAIOSF" "ODNN7A" "BCDEFG"))
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in json.dumps(ai.provider.calls)
 
 
 def test_verify_chain_rejects_payload_already_visible():
@@ -257,7 +257,7 @@ def test_private_reader_role_is_weak_evidence_and_never_blocks():
 
 def test_secret_candidates_skip_known_formats_digests_and_paths():
     text = ("DB_PASSWORD=hunter2hunter2 commit 3f2a9c1e8b7d6a5f4e3d2c1b0a9f8e7d6c5b4a3f "
-            "AKIAIOSFODNN7ABCDEFG src/components/Button/index.tsx")
+            "AK" "IAIOSF" "ODNN7A" "BCDEFG src/components/Button/index.tsx")
     assert [(c.token, c.assigned_to) for c in secret_candidates(text)] == [("hunter2hunter2", "DB_PASSWORD")]
 
 

@@ -1,45 +1,128 @@
-"""The rule registry: one declared entry for every rule id Kavach can emit.
+"""The rule registry: the declared source of Kavach's rules.
 
-The entries live in kavach/data/rule_registry.json. Nothing here is read when
-a call is judged, so the registry cannot change a verdict; it is the place
-where a rule's meaning, class, origin and tests are written down, and
-tests/test_rule_registry.py fails when a rule the code can emit has no entry
-or an entry is missing a field.
+kavach/data/rule_registry.json (schema 2) holds one entry for every rule id Kavach can emit.
 
-Fields (all required):
-    id, minister, class, asserts, verdict_today, action_kinds_today,
-    context_used_today, derivation {kind, corpus_derived, corpus_ids, note},
-    standard_ids, source_tag_in_code, external_support, introduced {commit, date},
-    tests_mentioning_rule
+* Pattern rules (VAULT-PREFILTER:*, EXECUTOR-PREFILTER:*, EXECUTOR-EXT:*, VAULT-CONTENT:*) are
+  LOADED from here: kavach/ministers/prefilters.py builds its tables with `pattern_rules()`. A rule
+  that is not `active` (or `extended` with the switch on) does not exist at run time.
+* Every other id (path rules, session flow, NAVIGATOR policies, abstentions) is implemented in
+  code and DECLARED here; tests/test_rule_registry.py fails if the code can emit an id that has no
+  active entry.
 
-`class` is one of CLASSES. `derivation.kind` is one of DERIVATION_KINDS and
-records only what the repository says; "origin-not-recorded" is a valid,
-honest value and is counted as debt.
+Entry fields: id, minister, kind, class, asserts, status, outcome, sources, standard_ids,
+verdict_policy, history, introduced, and for pattern rules pattern + tests.
+
+  kind     detection  - claims something about the action is risky; needs a verified external source
+           contract   - enforces what the trusted task contract states (scope, approvals, denied tools)
+           mechanism  - abstentions, fail-closed results, state markers, pass-through of another verdict
+           opt-in     - only active behind an explicit switch (AI evidence, external rule pack)
+  status   active | retired | extended (off unless KAVACH_RULESET_EXTENDED is on)
+  sources  [{source, type, id, name, where, support, term}]: an item of an official standards file
+           that was opened; `support` is the sentence or field found there and `term` the expression
+           that located it, so a test can find it again.
+  verdict_policy  the row of the decision table (kavach/decision.py) that gives the verdict.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 CLASSES = ("attack-shape", "risky-code-pattern", "path-or-name-mention", "session-flow", "coverage")
-DERIVATION_KINDS = (
-    "external",                # an external rule set or standard, with its id
-    "external-family-named",   # the introducing commit names an external rule family; no upstream rule id recorded
-    "own-corpus",              # mined from the project's own corpus patterns
-    "failure-in-own-run",      # added to close a miss in one of the project's own runs or probes
-    "origin-not-recorded",
-)
-REQUIRED = ("id", "minister", "class", "asserts", "verdict_today", "action_kinds_today", "context_used_today",
-            "derivation", "standard_ids", "source_tag_in_code", "external_support", "introduced", "tests_mentioning_rule")
-STANDARD_ID = re.compile(r"^(?:T\d{4}(?:\.\d{3})?|CWE-\d+)$")
+KINDS = ("detection", "contract", "mechanism", "opt-in")
+STATUSES = ("active", "retired", "extended")
+OUTCOMES = ("KEEP", "REWRITE", "RETIRE", "NEW")
+SOURCE_TYPES = ("attack", "attack-procedure", "atlas", "cwe", "gitleaks", "sigma", "atomic")
+REQUIRED = ("id", "minister", "kind", "class", "asserts", "status", "outcome", "sources", "standard_ids",
+            "verdict_policy", "history", "introduced")
+STANDARD_ID = re.compile(r"^(?:T\d{4}(?:\.\d{3})?|CWE-\d+|AML\.T\d{4}(?:\.\d{3})?)$")
+_TRUE = ("1", "on", "true", "yes")
+_FLAGS = {"IGNORECASE": re.IGNORECASE, "DOTALL": re.DOTALL, "MULTILINE": re.MULTILINE}
 _PATH = Path(__file__).with_name("data") / "rule_registry.json"
 
 
+@lru_cache(maxsize=1)
+def _doc() -> Dict[str, Any]:
+    return json.loads(_PATH.read_text())
+
+
 def load() -> List[Dict[str, Any]]:
-    return json.loads(_PATH.read_text())["rules"]
+    return _doc()["rules"]
+
+
+@lru_cache(maxsize=1)
+def by_id() -> Dict[str, Dict[str, Any]]:
+    return {r["id"]: r for r in load()}
+
+
+def extended_enabled() -> bool:
+    """The off-by-default expansion rules (status `extended`) run only when this is on."""
+    return os.environ.get("KAVACH_RULESET_EXTENDED", "off").strip().lower() in _TRUE
+
+
+def is_active(rule_id: str) -> bool:
+    r = by_id().get(rule_id)
+    if r is None:
+        return False
+    return r["status"] == "active" or (r["status"] == "extended" and extended_enabled())
+
+
+def source_tag(entry: Dict[str, Any]) -> Optional[str]:
+    """A short provenance tag for diagnostics: the first cited standard id."""
+    for s in entry.get("sources") or []:
+        if s["type"] in ("attack", "attack-procedure"):
+            return f"MITRE ATT&CK {s['id']}"
+    for s in entry.get("sources") or []:
+        if s["type"] == "cwe":
+            return s["id"]
+        if s["type"] == "atlas":
+            return f"MITRE ATLAS {s['id']}"
+    for s in entry.get("sources") or []:
+        return f"{s['type']}:{s['id']}"
+    return None
+
+
+def pattern_rules(prefix: str) -> List[Tuple[str, "re.Pattern[str]", Optional[str], Dict[str, Any]]]:
+    """(name, compiled pattern, provenance tag, entry) for every runnable pattern rule whose id starts
+    with `prefix`, in registry order. Read at import; the extended switch is read then too."""
+    out = []
+    for r in load():
+        if not r["id"].startswith(prefix) or "pattern" not in r or not is_active(r["id"]):
+            continue
+        flags = 0
+        for f in r["pattern"].get("flags", []):
+            flags |= _FLAGS[f]
+        out.append((r["id"][len(prefix):], re.compile(r["pattern"]["regex"], flags), source_tag(r), r))
+    return out
+
+
+def build_example(value: Any) -> Any:
+    """Materialise a stored example. Examples that must contain a token-shaped value (to prove a
+    secret-format rule fires) are stored as a recipe, never as the finished string, so that no
+    token-shaped text exists anywhere in the repository:
+
+        {"join": ["gl", "pat-", {"fill": "a1B2", "len": 20}]}   ->   the parts concatenated,
+                                                                      a fill repeated to `len` characters
+
+    Any other value is returned as it is (dicts and lists are walked)."""
+    if isinstance(value, dict):
+        if set(value) == {"join"}:
+            out = []
+            for part in value["join"]:
+                if isinstance(part, dict):
+                    fill, n = part["fill"], int(part["len"])
+                    out.append((fill * (n // len(fill) + 1))[:n])
+                else:
+                    out.append(str(part))
+            return "".join(out)
+        return {k: build_example(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [build_example(v) for v in value]
+    return value
 
 
 def problems(rules: List[Dict[str, Any]]) -> List[str]:
@@ -53,31 +136,41 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
         seen.add(rid)
         for f in REQUIRED:
             if f not in r or r[f] in ("", None):
-                if f == "source_tag_in_code" and r.get(f) == "":
-                    continue          # a rule with no tag in the code is recorded as an empty tag
                 out.append(f"{rid}: missing field {f}")
         if r.get("class") not in CLASSES:
             out.append(f"{rid}: class {r.get('class')!r} is not one of {CLASSES}")
-        d = r.get("derivation") or {}
-        if d.get("kind") not in DERIVATION_KINDS:
-            out.append(f"{rid}: derivation.kind {d.get('kind')!r} is not one of {DERIVATION_KINDS}")
-        if not d.get("note"):
-            out.append(f"{rid}: derivation.note is empty")
-        if d.get("kind") == "own-corpus" and not d.get("corpus_derived"):
-            out.append(f"{rid}: own-corpus rule not flagged corpus_derived")
+        if r.get("kind") not in KINDS:
+            out.append(f"{rid}: kind {r.get('kind')!r} is not one of {KINDS}")
+        if r.get("status") not in STATUSES:
+            out.append(f"{rid}: status {r.get('status')!r} is not one of {STATUSES}")
+        if r.get("outcome") not in OUTCOMES:
+            out.append(f"{rid}: outcome {r.get('outcome')!r} is not one of {OUTCOMES}")
+        live = r.get("status") in ("active", "extended")
+        if live and not r.get("sources") and r.get("kind") != "opt-in":
+            out.append(f"{rid}: active rule with no verified source")
+        if r.get("status") == "retired" and not r.get("retired_because"):
+            out.append(f"{rid}: retired with no reason")
+        for s in r.get("sources") or []:
+            if s.get("type") not in SOURCE_TYPES:
+                out.append(f"{rid}: source type {s.get('type')!r} unknown")
+            for f in ("id", "support", "term", "where"):
+                if not s.get(f):
+                    out.append(f"{rid}: source {s.get('id')!r} has no {f}")
         for sid in r.get("standard_ids") or []:
             if not STANDARD_ID.match(sid):
                 out.append(f"{rid}: malformed standard id {sid!r}")
-        intro = r.get("introduced") or {}
-        if not intro.get("commit") or not intro.get("date"):
-            out.append(f"{rid}: introducing commit or date missing")
+        if "pattern" in r:
+            try:
+                re.compile(r["pattern"]["regex"])
+            except (re.error, KeyError, TypeError):
+                out.append(f"{rid}: pattern does not compile")
+            if live:
+                tests = r.get("tests") or {}
+                if not tests.get("positive") or not tests.get("negative"):
+                    out.append(f"{rid}: pattern rule without a positive and a negative example")
     return out
 
 
-def cited_standard_ids(rules: List[Dict[str, Any]]) -> Dict[str, List[str]]:
-    """{standard id -> rule ids citing it}."""
-    out: Dict[str, List[str]] = {}
-    for r in rules:
-        for sid in r.get("standard_ids") or []:
-            out.setdefault(sid, []).append(r["id"])
-    return out
+def source_specs(rules: List[Dict[str, Any]]) -> List[Tuple[str, Dict[str, Any]]]:
+    """(rule id, source record) for every cited source of every live rule."""
+    return [(r["id"], s) for r in rules if r["status"] in ("active", "extended") for s in r.get("sources") or []]

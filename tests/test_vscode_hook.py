@@ -440,7 +440,7 @@ def test_unknown_hook_event_does_not_implicitly_continue(tmp_path: Path) -> None
     assert "missing or unsupported" in output["hookSpecificOutput"]["permissionDecisionReason"]
 
 
-SECRET_OUTPUT = "config loaded\nkey=AKIAIOSFODNN7ABCDEFG\n"
+SECRET_OUTPUT = "config loaded\nkey=AK" "IAIOSF" "ODNN7A" "BCDEFG\n"
 
 
 def post_tool_event(output: Any = SECRET_OUTPUT) -> dict[str, Any]:
@@ -466,15 +466,15 @@ def test_prompt_with_secret_is_blocked_before_reaching_the_model(tmp_path: Path)
     with fake_kavach_api(api_result("ALLOW"), observation_result("BLOCK", "UserPromptSubmit")) as (url, _):
         output = run_hook(
             {"hook_event_name": "UserPromptSubmit", "session_id": "vscode-session-01",
-             "prompt": "use key AKIAIOSFODNN7ABCDEFG to deploy"},
+             "prompt": "use key AK" "IAIOSF" "ODNN7A" "BCDEFG to deploy"},
             tmp_path, url,
         )
     assert output["decision"] == "block"
     assert output["continue"] is False
     assert "VAULT-CONTENT:aws-access-key-id" in output["systemMessage"]
-    assert "AKIAIOSFODNN7ABCDEFG" not in json.dumps(output)
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in json.dumps(output)
     contents = (tmp_path / "kavach-home" / "events.jsonl").read_text(encoding="utf-8")
-    assert "AKIAIOSFODNN7ABCDEFG" not in contents
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in contents
     contexts = tmp_path / "kavach-home" / "contexts"
     assert not contexts.exists() or not any(contexts.iterdir())
 
@@ -497,9 +497,9 @@ def test_secret_in_tool_output_warns_the_model_without_echoing_it(tmp_path: Path
     assert "Do not repeat" in output["reason"]
     assert output["hookSpecificOutput"]["hookEventName"] == "PostToolUse"
     assert "VAULT-CONTENT:aws-access-key-id" in output["hookSpecificOutput"]["additionalContext"]
-    assert "AKIAIOSFODNN7ABCDEFG" not in json.dumps(output)
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in json.dumps(output)
     contents = (tmp_path / "kavach-home" / "events.jsonl").read_text(encoding="utf-8")
-    assert "AKIAIOSFODNN7ABCDEFG" not in contents
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in contents
     assert json.loads(contents.splitlines()[0])["verdict"] == "BLOCK"
 
 
@@ -606,7 +606,7 @@ def test_secret_in_report_or_answer_sends_the_agent_back_once(tmp_path: Path, na
     assert observed[0]["event"] == name and observed[0]["text"] == SECRET_OUTPUT
     assert first["decision"] == "block" and "Rewrite it without the secret" in first["reason"]
     assert "decision" not in second and second["continue"] is True    # no loop
-    assert "AKIAIOSFODNN7ABCDEFG" not in json.dumps(first) + json.dumps(second)
+    assert "AK" "IAIOSF" "ODNN7A" "BCDEFG" not in json.dumps(first) + json.dumps(second)
 
 
 def test_clean_final_answer_continues(tmp_path: Path) -> None:

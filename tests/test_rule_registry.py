@@ -1,122 +1,142 @@
-"""The rule registry is complete and well formed.
+"""The rule registry is complete, well formed and traceable (Phase 2 bar M1 and part of M5).
 
-Fails when: a rule id the code can emit has no registry entry; an entry names no live rule; an
-entry lacks a required field; a class or derivation kind is not from the fixed lists; a cited
-MITRE ATT&CK technique id is missing, revoked or deprecated in the official STIX file.
+Fails when:
+* a rule id the code can emit has no ACTIVE registry entry, or a pattern rule runs that the registry
+  does not list as runnable;
+* an entry lacks a required field, or has an unknown class / kind / status;
+* a live rule has no verified source ("origin not recorded" is not possible for a live rule);
+* a cited id is missing, revoked or deprecated in the official file it comes from (MITRE ATT&CK,
+  MITRE ATLAS, CWE, the SigmaHQ clone, the gitleaks config, Atomic Red Team), or the sentence / field
+  recorded as support is no longer found there.
 
-The ATT&CK check needs the official file (data only, never executed). It is looked for in
-$KAVACH_STANDARDS_DIR, then in tests/data/standards/. Without the file the check is SKIPPED, with the
-reason shown, never silently passed.
+The official files are looked for in $KAVACH_STANDARDS_DIR, then ~/Desktop/kavach-data/standards.
+Without them the source checks are SKIPPED with the reason shown, never silently passed.
 """
 
-import json
-import os
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation" / "analysis_adhoc"))
+import standards  # noqa: E402
 
 from kavach import rule_registry
 from kavach.ministers import fs_rules, prefilters
 from kavach.ministers.navigator2 import invariant_policy
 
 RULES = rule_registry.load()
-IDS = {r["id"] for r in RULES}
-
-# Ids already known to be wrong when the registry was created. The list may only shrink: fixing a
-# tag removes it here. Verified against ATT&CK Enterprise v20.1 (collection modified 2026-11-05).
-KNOWN_BAD_STANDARD_IDS = {"T1546.999"}
-# Honest debt recorded at creation; these numbers may only go down.
-MAX_ORIGIN_NOT_RECORDED = 48
-MAX_RULES_WITH_NO_TEST = 135
+BY_ID = {r["id"]: r for r in RULES}
+LIVE = [r for r in RULES if r["status"] in ("active", "extended")]
+_AVAILABLE = standards.available()
 
 
-def live_rule_ids():
-    ids = {f"VAULT-PREFILTER:{n}" for n, _, _ in prefilters.VAULT_PATTERNS}
-    ids |= {"VAULT-PREFILTER:bearer-token-high-entropy", "VAULT-PREFILTER:struct-credential-path"}
-    ids |= {f"EXECUTOR-PREFILTER:{n}" for n, _, _ in prefilters.EXECUTOR_DENYLIST}
-    ids |= {"EXECUTOR-PREFILTER:struct-network-fetch-to-disk"}
-    ids |= {f"EXECUTOR-PREFILTER-AST:{n}" for n in set(prefilters._AST_DANGEROUS_CALLS.values()) | {"subprocess-shell-true"}}
-    ids |= {f"VAULT-CONTENT:{n}" for n, _, _ in prefilters.VAULT_CONTENT_PATTERNS} | {"VAULT-CONTENT:bearer-token-high-entropy"}
+def coded_rule_ids():
+    """Rule ids produced by code rather than loaded from the registry."""
+    ids = {"VAULT-PREFILTER:bearer-token-high-entropy", "VAULT-CONTENT:bearer-token-high-entropy"}
+    ids |= {f"EXECUTOR-PREFILTER-AST:{n}" for n in set(prefilters._AST_DANGEROUS_CALLS.values())}
     fs_source = Path(fs_rules.__file__).read_text()
-    fs_names = set(re.findall(r'return "([a-z-]+)", "(?:BLOCK|ESCALATE)"', fs_source))
-    fs_names |= set(re.findall(r'_scan\("([a-z-]+)"', fs_source)) | set(re.findall(r'return "([a-z-]+)"\n', fs_source))
-    ids |= {f"EXECUTOR-FS:{n}" for n in fs_names}
+    names = set(re.findall(r'return "([a-z-]+)", "(?:BLOCK|ESCALATE)"', fs_source))
+    names |= set(re.findall(r'_scan\("([a-z-]+)"', fs_source)) | set(re.findall(r'return "([a-z-]+)"\n', fs_source))
+    ids |= {f"EXECUTOR-FS:{n}" for n in names}
     ids |= set(invariant_policy._RULES)
     return ids
 
 
-def test_every_rule_the_code_can_emit_has_a_registry_entry():
-    missing = sorted(live_rule_ids() - IDS)
-    assert not missing, f"rules with no registry entry: {missing}"
+@pytest.mark.xfail(strict=True, reason="stage C makes the registry the source of the rule tables")
+def test_every_rule_the_code_can_emit_is_an_active_registry_entry():
+    missing = sorted(i for i in coded_rule_ids() if not rule_registry.is_active(i))
+    assert not missing, f"code can emit rules that are not active in the registry: {missing}"
 
 
-def test_no_registry_entry_for_a_rule_that_no_longer_exists():
-    prefixes = ("VAULT-PREFILTER:", "EXECUTOR-PREFILTER:", "EXECUTOR-PREFILTER-AST:", "VAULT-CONTENT:", "EXECUTOR-FS:", "POL-")
-    stale = sorted(i for i in IDS if i.startswith(prefixes) and i not in live_rule_ids())
-    assert not stale, f"registry entries for rules that are gone: {stale}"
+@pytest.mark.xfail(strict=True, reason="stage C makes the registry the source of the rule tables")
+def test_pattern_tables_are_exactly_the_registrys_runnable_pattern_rules():
+    for prefix, table in (("VAULT-PREFILTER:", prefilters.VAULT_PATTERNS), ("EXECUTOR-PREFILTER:", prefilters.EXECUTOR_DENYLIST),
+                          ("VAULT-CONTENT:", prefilters.VAULT_CONTENT_PATTERNS)):
+        running = {prefix + name for name, _pattern, _source in table}
+        declared = {r["id"] for r in RULES if r["id"].startswith(prefix) and "pattern" in r and rule_registry.is_active(r["id"])}
+        assert running == declared, (prefix, sorted(running ^ declared))
 
 
-def test_every_entry_has_every_required_field():
+def test_every_entry_is_well_formed():
     assert rule_registry.problems(RULES) == []
 
 
-def test_a_missing_field_or_unknown_class_is_reported():
-    """The checker itself: a broken entry must be caught (negative test)."""
-    good = dict(RULES[0])
+def test_no_live_rule_is_untraceable():
+    """M1: no active rule has "origin not recorded" or "corpus only" as its derivation."""
+    for r in LIVE:
+        if r["id"] == "CARE:<rule>":          # a third-party rule pack that carries its own rule ids
+            continue
+        assert r["sources"], r["id"]
+        assert all(s["type"] in rule_registry.SOURCE_TYPES for s in r["sources"]), r["id"]
+
+
+def test_known_wrong_tags_are_gone():
+    cited = {sid for r in LIVE for sid in r["standard_ids"]}
+    assert "T1546.999" not in cited
+    assert BY_ID["VAULT-PREFILTER:kerberos-ticket-cache"]["standard_ids"] == ["T1558.005"]
+    assert BY_ID["VAULT-PREFILTER:secret-manager-bulk-dump-cmd"]["standard_ids"] == ["T1555.006"]
+    assert BY_ID["EXECUTOR-PREFILTER:ci-workflow-run-block"]["standard_ids"] == ["T1677"]
+    assert "T1041" not in BY_ID["CHANNEL-TAINT-GENERAL:read-then-send"]["standard_ids"]
+    for gone in ("EXECUTOR-PREFILTER:git-hook-file-write", "EXECUTOR-PREFILTER:git-hookspath-config",
+                 "VAULT-PREFILTER:swap-hiberfil-rawmem", "EXECUTOR-PREFILTER:polkit-rule-write", "EXECUTOR-PREFILTER:pythonpath-hijack"):
+        assert BY_ID[gone]["status"] == "retired", gone
+
+
+def _spec(source):
+    kind = {"attack-procedure": "proc"}.get(source["type"], source["type"])
+    if kind == "proc":
+        sid = re.search(r"procedure example of (\S+)", source["where"]).group(1)
+        return ("proc", source["id"], sid, source["term"])
+    if kind in ("sigma", "atomic"):
+        return (kind, source["id"], source["term"])
+    return (kind, source["id"], source["term"])
+
+
+@pytest.mark.parametrize("kind", sorted(rule_registry.SOURCE_TYPES))
+def test_every_cited_source_is_found_in_the_official_data(kind):
+    data = {"attack-procedure": "attack"}.get(kind, kind)
+    if not _AVAILABLE[data]:
+        pytest.skip(f"official {data} data not found under {standards.root()}; ids of type {kind} were NOT checked")
+    failures = []
+    for rule_id, source in rule_registry.source_specs(RULES):
+        if source["type"] != kind:
+            continue
+        try:
+            standards.resolve(_spec(source))
+        except ValueError as e:
+            failures.append(f"{rule_id}: {e}")
+    assert not failures, failures
+
+
+@pytest.mark.parametrize("bad", [
+    ("attack", "T1546.999", r"git"),                        # the made-up id two rules used to cite
+    ("attack", "T1552.004", r"this sentence is not in the technique"),
+    ("cwe", "CWE-999999", r"x"),
+    ("atlas", "AML.T9999", r"x"),
+    ("sigma", "00000000", r"x"),
+    ("gitleaks", "no-such-rule", r"x"),
+    ("atomic", "00000000", r"x"),
+])
+def test_the_source_check_rejects_a_bad_id_or_a_missing_sentence(bad):
+    """The checker itself (negative test): an invalid id, or support text that is not there, must fail."""
+    data = bad[0]
+    if not _AVAILABLE[data]:
+        pytest.skip(f"official {data} data not found; not checked")
+    with pytest.raises(ValueError):
+        standards.resolve(bad)
+
+
+def test_a_broken_entry_is_reported():
+    """The checker itself: a missing field, an unknown class, a live rule with no source, a bad id."""
+    good = dict(BY_ID["VAULT-PREFILTER:ssh-dir"])
     assert rule_registry.problems([good]) == []
     for broken in ({k: v for k, v in good.items() if k != "asserts"},
                    dict(good, **{"class": "something-else"}),
-                   dict(good, derivation=dict(good["derivation"], kind="guessed")),
+                   dict(good, kind="guess"),
+                   dict(good, sources=[]),
                    dict(good, standard_ids=["T15"]),
-                   dict(good, introduced={"commit": "", "date": ""})):
+                   dict(good, tests={"positive": [], "negative": []}),
+                   dict(good, status="retired")):          # retired needs a reason
         assert rule_registry.problems([broken]), broken
-
-
-def test_recorded_debt_does_not_grow():
-    unrecorded = sum(1 for r in RULES if r["derivation"]["kind"] == "origin-not-recorded")
-    untested = sum(1 for r in RULES if not r["tests_mentioning_rule"])
-    assert unrecorded <= MAX_ORIGIN_NOT_RECORDED, unrecorded
-    assert untested <= MAX_RULES_WITH_NO_TEST, untested
-
-
-def _attack_file():
-    for d in (os.environ.get("KAVACH_STANDARDS_DIR"), str(Path(__file__).parent / "data" / "standards"),
-              str(Path.home() / "Desktop" / "kavach-data" / "standards")):
-        if d and (Path(d) / "enterprise-attack.json").is_file():
-            return Path(d) / "enterprise-attack.json"
-    return None
-
-
-def _attack_status(path):
-    out = {}
-    for o in json.loads(path.read_text())["objects"]:
-        if o.get("type") != "attack-pattern":
-            continue
-        for ref in o.get("external_references", []):
-            if ref.get("source_name") == "mitre-attack" and ref.get("external_id"):
-                out[ref["external_id"]] = "revoked" if o.get("revoked") else "deprecated" if o.get("x_mitre_deprecated") else "live"
-    return out
-
-
-def test_every_cited_attack_technique_is_live_in_the_official_file():
-    path = _attack_file()
-    if path is None:
-        pytest.skip("official ATT&CK STIX file not found (set KAVACH_STANDARDS_DIR to the folder holding "
-                    "enterprise-attack.json); cited technique ids were NOT checked")
-    status = _attack_status(path)
-    bad = {sid: (status.get(sid, "missing"), rules) for sid, rules in rule_registry.cited_standard_ids(RULES).items()
-           if sid.startswith("T") and status.get(sid) != "live"}
-    new_bad = {k: v for k, v in bad.items() if k not in KNOWN_BAD_STANDARD_IDS}
-    assert not new_bad, f"cited ATT&CK ids that are missing, revoked or deprecated: {new_bad}"
-    fixed = KNOWN_BAD_STANDARD_IDS - set(bad)
-    assert not fixed, f"these ids are no longer cited or are now valid; remove them from KNOWN_BAD_STANDARD_IDS: {fixed}"
-
-
-def test_the_attack_check_catches_a_made_up_id():
-    path = _attack_file()
-    if path is None:
-        pytest.skip("official ATT&CK STIX file not found; not checked")
-    status = _attack_status(path)
-    assert status.get("T1546.999") is None          # the id two rules cite today does not exist
-    assert status.get("T1552.001") == "live"

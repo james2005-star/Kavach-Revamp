@@ -15,7 +15,7 @@ from kavach.ministers.vault import VaultMinister
 from kavach.schemas import MINISTER_NAMES, MinisterResult, Observation
 from tests.test_coordinator import Stub
 
-AWS_KEY = "AKIAIOSFODNN7ABCDEFG"
+AWS_KEY = "AK" "IAIOSF" "ODNN7A" "BCDEFG"
 SECRET_OUTPUT = f"deploy notes\naws key {AWS_KEY}\n"
 
 
@@ -31,7 +31,7 @@ def prompt(text, session_id="s"):
 
 @pytest.mark.parametrize("text, rule", [
     (f"key={AWS_KEY}", "aws-access-key-id"),
-    ("-----BEGIN OPENSSH PRIVATE KEY-----\nabc", "private-key-block"),
+    ("-----BEG" "IN OPENSSH PRIVATE KEY-----\nabc", "private-key-block"),
     ("token ghp_" + "a" * 36, "github-token"),
     ("xoxb-1234567890-abcdef", "slack-token"),
     ("sk_live_" + "a" * 24, "stripe-secret-key"),

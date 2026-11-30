@@ -32,3 +32,24 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## gitleaks (secret value formats)
+
+`kavach/data/rule_registry.json` contains 17 regular expressions taken unchanged from the default
+configuration of gitleaks (`config/gitleaks.toml`, https://github.com/gitleaks/gitleaks), used as
+Kavach's `VAULT-CONTENT:*` rules. Each entry names the gitleaks rule id it comes from.
+
+gitleaks is distributed under the MIT License. Copyright (c) 2019 Zachary Rice.
+
+## SigmaHQ rules (cited, not copied)
+
+Some registry entries cite SigmaHQ detection rules (https://github.com/SigmaHQ/sigma) by rule id,
+title and author as the external definition a Kavach rule follows. Sigma rules are licensed under the
+Detection Rule License (DRL) 1.1. Kavach does not include the rule files; each citation keeps the
+rule's id and author as the licence asks.
+
+## MITRE ATT&CK, MITRE ATLAS, CWE (cited)
+
+Registry entries quote single sentences from MITRE ATT&CK (c) The MITRE Corporation, MITRE ATLAS and
+CWE as the support for a rule, with the technique or weakness id. This work is reproduced and
+distributed with the permission of The MITRE Corporation under their terms of use.
