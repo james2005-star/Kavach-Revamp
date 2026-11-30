@@ -1,0 +1,3 @@
+# Third-party papers kept locally only (re-download from arXiv: 2607.21642 CARE, 2605.04785 AgentTrust)
+*.pdf
+*.txt

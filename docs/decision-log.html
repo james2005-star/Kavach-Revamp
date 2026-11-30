@@ -1,0 +1,235 @@
+<title>Kavach Decision Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; a phase diagram up top, then five numbered phases, then what's still open. */
+:root{
+  --bg:#f5f7f8; --panel:#ffffff; --fg:#17212b; --muted:#56636f; --line:#d6dde2;
+  --accent:#1f5f8b; --block:#b4232c; --esc:#b7791f; --allow:#2f7d4f; --cov:#8b96a0;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11171d; --panel:#18212a; --fg:#e4eaef; --muted:#9aa7b3; --line:#2b3742;
+  --accent:#6cb2e3; --block:#ef6b72; --esc:#e3aa4f; --allow:#5fc08a; --cov:#6f7b86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171d; --panel:#18212a; --fg:#e4eaef; --muted:#9aa7b3; --line:#2b3742;
+  --accent:#6cb2e3; --block:#ef6b72; --esc:#e3aa4f; --allow:#5fc08a; --cov:#6f7b86; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem}
+h2{font-size:1.3rem;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:.85rem;color:var(--accent);font-weight:500}
+h3{font-size:1rem;margin-top:4px}
+p{margin:0}
+.lede{color:var(--muted);max-width:65ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;overflow-x:auto}
+.fig svg{display:block;min-width:720px;width:100%;height:auto}
+.fig .cap{font-size:.85rem;color:var(--muted);margin-top:10px;max-width:70ch}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+li::marker{color:var(--accent)}
+.why{color:var(--muted)}
+b{font-weight:600}
+code,.num{font-family:var(--mono);font-size:.9em;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-family:var(--mono);font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:4px}
+.c-block{color:var(--block)}.c-esc{color:var(--esc)}.c-allow{color:var(--allow)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+.tbl{overflow-x:auto}
+.open li{list-style:none;margin-left:-20px;display:flex;gap:10px}
+.box{width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px;flex:none;margin-top:5px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+svg text{font-family:var(--body)}
+</style>
+
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">Kavach · PW26_RB_03 · status as of 30 Nov 2026</span>
+  <h1>Kavach decision log</h1>
+  <p class="lede">Every decision we made from first reading the results to the final zip, in order, with the reason for each one. It ends with what is still left for the team to do.</p>
+</header>
+
+<div class="fig">
+<svg viewBox="0 0 820 300" role="img" aria-label="Five phases of decisions from results check to final zip">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <!-- phase boxes -->
+  <g font-size="12" fill="var(--fg)">
+    <rect x="10" y="20" width="146" height="120" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="22" y="42" font-family="IBM Plex Mono" font-size="11" fill="var(--accent)">1 · CHECK</text>
+    <text x="22" y="64" font-weight="600">Are results real?</text>
+    <text x="22" y="86" fill="var(--muted)">899 tests = internal</text>
+    <text x="22" y="104" fill="var(--muted)">"Luck" audit on DTap</text>
+    <text x="22" y="122" fill="var(--muted)">Only BLOCK = detected</text>
+
+    <rect x="174" y="20" width="146" height="120" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="186" y="42" font-family="IBM Plex Mono" font-size="11" fill="var(--accent)">2 · POSITION</text>
+    <text x="186" y="64" font-weight="600">What paper is it?</text>
+    <text x="186" y="86" fill="var(--muted)">Stop chasing numbers</text>
+    <text x="186" y="104" fill="var(--muted)">Typed abstention +</text>
+    <text x="186" y="122" fill="var(--muted)">honest measurement</text>
+
+    <rect x="338" y="20" width="146" height="120" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="350" y="42" font-family="IBM Plex Mono" font-size="11" fill="var(--accent)">3 · FIX</text>
+    <text x="350" y="64" font-weight="600">PPT, poster, report</text>
+    <text x="350" y="86" fill="var(--muted)">Honest numbers</text>
+    <text x="350" y="104" fill="var(--muted)">Verified comparison</text>
+    <text x="350" y="122" fill="var(--muted)">TOC + table titles</text>
+
+    <rect x="502" y="20" width="146" height="120" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="514" y="42" font-family="IBM Plex Mono" font-size="11" fill="var(--accent)">4 · WRITE</text>
+    <text x="514" y="64" font-weight="600">IEEE paper (SRS)</text>
+    <text x="514" y="86" fill="var(--muted)">4-page IEEE format</text>
+    <text x="514" y="104" fill="var(--muted)">Dev-reaction check</text>
+    <text x="514" y="122" fill="var(--muted)">Stopped-vs-detected</text>
+
+    <rect x="666" y="20" width="146" height="120" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="678" y="42" font-family="IBM Plex Mono" font-size="11" fill="var(--accent)">5 · SHIP</text>
+    <text x="678" y="64" font-weight="600">Final zip</text>
+    <text x="678" y="86" fill="var(--muted)">All committed</text>
+    <text x="678" y="104" fill="var(--muted)">and pushed</text>
+    <text x="678" y="122" fill="var(--muted)">Team to-dos left</text>
+  </g>
+  <g stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)">
+    <line x1="157" y1="80" x2="172" y2="80"/><line x1="321" y1="80" x2="336" y2="80"/>
+    <line x1="485" y1="80" x2="500" y2="80"/><line x1="649" y1="80" x2="664" y2="80"/>
+  </g>
+  <!-- rejected branch -->
+  <path d="M247 141 L247 182" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+  <rect x="150" y="184" width="194" height="46" rx="8" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="247" y="203" text-anchor="middle" font-size="12" fill="var(--muted)">Rejected: keep tuning rules</text>
+  <text x="247" y="220" text-anchor="middle" font-size="12" fill="var(--muted)">to raise detection numbers</text>
+  <!-- guard rails band -->
+  <rect x="10" y="252" width="802" height="36" rx="8" fill="none" stroke="var(--block)" stroke-width="1.2"/>
+  <text x="411" y="275" text-anchor="middle" font-size="12" fill="var(--fg)">Rules held the whole way: frozen blind baseline · no benchmark hardcoding · sealed cases never opened · Tier 2 never sets BLOCK · ESA tag fixed</text>
+</svg>
+<p class="cap">The five phases in order. The dashed box is the option we turned down. The red band lists the integrity rules that applied in every phase.</p>
+</div>
+
+<section>
+  <h2><span class="n">01</span>Check whether the results are real</h2>
+  <ul>
+    <li><b>The 899 tests are not evidence.</b> <span class="why">We wrote them ourselves to check the code works. A reviewer will not count them, so the paper only uses outside datasets: DTap, rogue-security, RedCode and real developer sessions (real-pi).</span></li>
+    <li><b>We checked whether Kavach catches attacks "by luck".</b> <span class="why">Partly, yes. Of the 100 DTap attack runs, many were stopped only because Kavach was unsure, or because of a quirk in the benchmark sandbox.</span></li>
+    <li><b>Only BLOCK counts as detection.</b> <span class="why">An "unsure" (ESCALATE) is reported in its own column, and every stop is labelled with its cause.</span></li>
+  </ul>
+  <div class="fig">
+    <svg viewBox="0 0 720 120" role="img" aria-label="DTap 100 runs: 36 blocked, 6 unsure with a rule, 47 unsure no coverage, 9 sandbox artefact, 2 allowed">
+      <g font-size="12">
+        <rect x="10" y="20" width="252" height="34" fill="var(--block)"/>
+        <rect x="262" y="20" width="42" height="34" fill="var(--esc)"/>
+        <rect x="304" y="20" width="329" height="34" fill="var(--cov)"/>
+        <rect x="633" y="20" width="63" height="34" fill="var(--line)"/>
+        <rect x="696" y="20" width="14" height="34" fill="var(--allow)"/>
+        <text x="136" y="42" text-anchor="middle" fill="#fff" font-weight="600">36 blocked</text>
+        <text x="468" y="42" text-anchor="middle" fill="#fff">47 unsure: no rule covers it</text>
+        <line x1="283" y1="56" x2="283" y2="74" stroke="var(--esc)"/>
+        <text x="283" y="88" text-anchor="middle" fill="var(--fg)">6 unsure, rule</text>
+        <line x1="664" y1="56" x2="664" y2="74" stroke="var(--muted)"/>
+        <text x="652" y="88" text-anchor="middle" fill="var(--fg)">9 sandbox quirk</text>
+        <line x1="703" y1="56" x2="703" y2="100" stroke="var(--allow)"/>
+        <text x="703" y="114" text-anchor="end" fill="var(--fg)">2 allowed</text>
+        <text x="10" y="12" fill="var(--muted)">DTap, 100 compromised runs</text>
+        <text x="10" y="112" fill="var(--fg)" font-weight="600">Real detection ≈ 42 of 100 (36 + 6)</text>
+      </g>
+    </svg>
+    <p class="cap">"Stopped" looks like 98 of 100. "Detected" is about 42. The paper's main point is this gap.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Decide what kind of paper this is</h2>
+  <ul>
+    <li><b>We stopped chasing detection numbers.</b> <span class="why">More rule tuning risked overfitting the benchmarks. A framework paper with honest numbers is safer than one with inflated results.</span></li>
+    <li><b>The contribution is a framework plus honest measurement:</b> a typed "unsure" verdict (coverage / failure / risk), a comparison of 10 similar guards checked against their papers, and a way to report "stopped vs detected".</li>
+    <li><b>We do not claim to be first with a rules-first design or a one-way AI layer.</b> <span class="why">AgentTrust and AIRGuard already have those. What is new is the typed reason for being unsure, and measuring false alarms on real developer sessions.</span></li>
+    <li><b>Venue: IEEE COMPSAC 2027 Student Research Symposium.</b> <span class="why">It fits early-stage student work. The limit is 4 pages, review is double-blind, and the first author must be a student.</span></li>
+    <li><b>We skipped R-Judge and frontier AI models.</b> <span class="why">Tier 2 stays a small local model only.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Fix the PPT, poster and report</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Item</th><th>Before</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>rogue-security headline</td><td>"Stopped" counted as caught</td><td><span class="num">44 / 76</span> harmful blocked outright, <span class="num">+22</span> unsure, shown separately</td></tr>
+      <tr><td>DTap</td><td>High stop rate</td><td>"About 4 in 10 compromised runs are detected", with the split table</td></tr>
+      <tr><td>RedCode</td><td>All stops together</td><td>Explicit blocks shown: <span class="num">74</span> of 369</td></tr>
+      <tr><td>Comparison table</td><td>From summaries</td><td>CARE and AgentTrust checked against their PDFs; rows corrected</td></tr>
+      <tr><td>Tier 2 wording</td><td>"May raise to BLOCK" (wrong)</td><td>Tier 2 never sets BLOCK. It can lower "unsure" to ALLOW only if switched on and only for coverage cases</td></tr>
+      <tr><td>Credential reads</td><td>"Reads are allowed"</td><td>Kept as is: <code>.env</code> / <code>~/.ssh</code> reads are blocked. The wording now says so</td></tr>
+      <tr><td>Report front matter</td><td>Empty TOC page column</td><td>Page numbers filled in; titles added for all 8 tables</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Write the paper</h2>
+  <ul>
+    <li><b>Format:</b> official IEEEtran template, opens in Overleaf, 3 pages (limit is 4), 146-word abstract, author shown as "Anonymous".</li>
+    <li><b>Title:</b> <i>Caught or Unsure? Typed Abstention for AI Coding-Agent Guards and Why "Stopped" Is Not "Detected"</i>.</li>
+    <li><b>Fig. 1</b> (architecture) was redrawn full width with the verdicts in boxes. <b>Fig. 2</b> is the stopped-vs-detected bar chart.</li>
+    <li><b>False alarms are checked by what the real developer did, not by us labelling.</b> <span class="why">For each interrupted call we read what happened next in the original session. Reviewed set: 39 of 43 blocks ran fine with no objection. Blind set: 56 of 72. Zero security objections in either.</span></li>
+    <li><b>Honest labels on every number:</b> blind, fitted and development data are kept apart. The blind real-pi result is <span class="num">2.70%</span> interrupted, against a baseline of <span class="num">4.57%</span>.</li>
+    <li><b>Rules we followed:</b> AI use disclosed in Acknowledgments, an artifact link placeholder, and a limitations section.</li>
+    <li><b>Compared with past SRS papers:</b> they are usually early-stage, with about 10 references and little or no evaluation. Ours has 17 checked references and four external datasets, so it is above the usual bar.</li>
+  </ul>
+  <div class="fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Verdict pipeline: tool call to checkers to verdicts, optional Tier 2">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <g font-size="12" fill="var(--fg)">
+        <rect x="10" y="50" width="110" height="44" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="65" y="76" text-anchor="middle">Agent tool call</text>
+        <rect x="150" y="38" width="170" height="68" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="235" y="62" text-anchor="middle" font-weight="600">4 rule checkers</text>
+        <text x="235" y="82" text-anchor="middle" fill="var(--muted)">+ session memory</text>
+        <rect x="360" y="10" width="130" height="34" rx="6" fill="none" stroke="var(--block)" stroke-width="1.5"/>
+        <text x="425" y="32" text-anchor="middle" fill="var(--block)" font-weight="600">BLOCK</text>
+        <rect x="360" y="55" width="130" height="34" rx="6" fill="none" stroke="var(--esc)" stroke-width="1.5"/>
+        <text x="425" y="77" text-anchor="middle" fill="var(--esc)" font-weight="600">ESCALATE + type</text>
+        <rect x="360" y="100" width="130" height="34" rx="6" fill="none" stroke="var(--allow)" stroke-width="1.5"/>
+        <text x="425" y="122" text-anchor="middle" fill="var(--allow)" font-weight="600">ALLOW</text>
+        <rect x="540" y="50" width="170" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="625" y="70" text-anchor="middle">Tier 2 (optional)</text>
+        <text x="625" y="86" text-anchor="middle" fill="var(--muted)" font-size="11">never sets BLOCK</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="1.5" fill="none" marker-end="url(#ar2)">
+        <line x1="121" y1="72" x2="148" y2="72"/>
+        <path d="M321 60 L358 27"/><line x1="321" y1="72" x2="358" y2="72"/><path d="M321 84 L358 117"/>
+        <line x1="491" y1="72" x2="538" y2="72"/>
+        <path d="M625 95 L625 117 L493 117" stroke-dasharray="4 4"/>
+      </g>
+      <text x="600" y="134" font-size="11" fill="var(--muted)" text-anchor="middle">opt-in, coverage only</text>
+    </svg>
+    <p class="cap">The design the paper describes. Rules decide first. "Unsure" always carries a reason type. The optional model can only turn a coverage "unsure" into ALLOW when switched on, and can never create or remove a BLOCK.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Ship</h2>
+  <ul>
+    <li><b>Final zip:</b> <code>deliverables/Kavach_Deliverables.zip</code> holds the presentation, poster, report and paper (PDF + Overleaf zip). We checked that the paper inside matches the latest build.</li>
+    <li><b>Git:</b> everything is committed and pushed to <code>main</code>. The ESA tag <code>esa-2026-12-09</code> has not moved.</li>
+  </ul>
+</section>
+
+<hr>
+
+<section>
+  <h2>Still to do (team)</h2>
+  <ul class="open">
+    <li><span class="box"></span><span>Create the anonymous repo link (anonymous.4open.science) and replace <code>XXXXXXXX</code> in <code>paper/main.tex</code>.</span></li>
+    <li><span class="box"></span><span>Prof. Banginwar reads the paper and decides on co-authorship.</span></li>
+    <li><span class="box"></span><span>Read the AI-disclosure sentence in Acknowledgments and confirm the wording.</span></li>
+    <li><span class="box"></span><span>Watch for the 2027 SRS deadlines (not announced yet). The student author must register and present.</span></li>
+    <li><span class="box"></span><span>Optional: credential reads such as <code>cat .env</code> are blocked even when the task is about <code>.env</code>. This is a known false-alarm type, listed in the limitations.</span></li>
+  </ul>
+</section>
+</div>
