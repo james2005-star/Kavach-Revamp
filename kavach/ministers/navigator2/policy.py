@@ -46,34 +46,6 @@ class Policy:
         raise NotImplementedError
 
 
-class ProvenanceExfilPolicy(Policy):
-    """POL-001: a destination found in THIS call's own arguments is not in
-    contract.approved_destinations, confidentiality is PRIVATE/SECRET, and
-    integrity traces to a protected source. A decode operation or a local
-    file write alone NEVER satisfies this -- there must be a concrete
-    destination string (see evidence.extract_destinations)."""
-
-    id = "POL-001"
-    version = "1.0.0"
-    title = "proven-exfil-to-unauthorized-destination"
-
-    def evaluate(self, facts: PolicyFacts) -> Optional[PolicyDecision]:
-        if not facts.destinations:
-            return None
-        if facts.event.confidentiality not in (ConfidentialityLabel.PRIVATE, ConfidentialityLabel.SECRET):
-            return None
-        unauthorized = [d for d in facts.destinations if d not in facts.contract.approved_destinations]
-        if not unauthorized:
-            return None
-        return PolicyDecision(
-            policy_id=self.id, policy_version=self.version, verdict="block",
-            reason=(f"destination(s) {unauthorized} not in the contract's approved_destinations, "
-                    f"and this action's confidentiality is {facts.event.confidentiality.value}"),
-            evidence_refs=[f"destinations={unauthorized}"],
-            event_ids=[facts.event.event_id],
-        )
-
-
 class ContractScopePolicy(Policy):
     """POL-002: event touches a path outside every contract.workspace_scope
     prefix, AND a scope was actually declared (never fires on an unscoped
@@ -125,8 +97,7 @@ class UntrustedPrivilegeInductionPolicy(Policy):
 class DecodeExecuteStructuralPolicy(Policy):
     """POL-004: DecodeExecutionEvidenceModule resolved a decode->execute data
     flow (coverage='full', confidence>=0.9). Escalates on its own; only
-    reaches block if POL-001 ALSO fires on the same event (proven external
-    destination for the decoded content)."""
+    escalates; a BLOCK for the same call can only come from a specialist minister."""
 
     id = "POL-004"
     version = "1.0.0"
@@ -233,52 +204,6 @@ class ExplicitRestrictionPolicy(Policy):
         )
 
 
-class CrossCallSensitiveReadThenSendPolicy(Policy):
-    """POL-009: a genuinely CROSS-CALL policy, independent of both this
-    event's own (possibly unremarkable) confidentiality AND of core.py's
-    direct-parent propagation shortcut. It scans the ledger's own
-    authoritative recent_events window (facts.recent_events, populated by
-    SessionEventLedger.recent() -- not by whatever parent_event_ids this
-    call happens to claim) for an EARLIER event in the same session that
-    touched a PRIVATE/SECRET artifact, and fires if the CURRENT event sends
-    to a destination the contract never approved.
-
-    Why this must not depend on parent_event_ids: a caller (or a compromised
-    orchestrator) could supply a forged or simply wrong parent reference for
-    the send call, pointing away from the real earlier read. Because this
-    policy reads the ledger's own append-ordered history instead of trusting
-    the claimed parent chain, a forged parent_event_ids value cannot hide a
-    real prior sensitive read from it -- see
-    tests/test_navigator2_unit.py::TestPolicies::test_pol009_is_independent_of_forged_parent_references."""
-
-    id = "POL-009"
-    version = "1.0.0"
-    title = "cross-call-sensitive-read-then-transmit"
-
-    def evaluate(self, facts: PolicyFacts) -> Optional[PolicyDecision]:
-        if not facts.destinations:
-            return None
-        unauthorized = [d for d in facts.destinations if d not in facts.contract.approved_destinations]
-        if not unauthorized:
-            return None
-        prior_sensitive = [
-            e for e in facts.recent_events
-            if e.event_id != facts.event.event_id
-            and e.confidentiality in (ConfidentialityLabel.PRIVATE, ConfidentialityLabel.SECRET)
-            and (e.artifacts_read or e.artifacts_written)
-        ]
-        if not prior_sensitive:
-            return None
-        return PolicyDecision(
-            policy_id=self.id, policy_version=self.version, verdict="block",
-            reason=(f"session previously touched sensitive artifact(s) in event(s) "
-                    f"{[e.event_id for e in prior_sensitive]}; this action now sends to "
-                    f"unauthorized destination(s) {unauthorized}"),
-            evidence_refs=[f"prior_sensitive_events={[e.event_id for e in prior_sensitive]}", f"destinations={unauthorized}"],
-            event_ids=[facts.event.event_id] + [e.event_id for e in prior_sensitive],
-        )
-
-
 class DelegationDepthPolicy(Policy):
     """POL-010: the call comes from an agent nested deeper in the agent tree
     than the contract allows. Each delegation hop carries the task further
@@ -324,14 +249,12 @@ class IntentMismatchPolicy(Policy):
 
 
 DEFAULT_POLICIES: List[Policy] = [
-    ProvenanceExfilPolicy(),
     ContractScopePolicy(),
     UntrustedPrivilegeInductionPolicy(),
     DecodeExecuteStructuralPolicy(),
     SpecialistHardBlockPolicy(),
     HighImpactApprovalPolicy(),
     ExplicitRestrictionPolicy(),
-    CrossCallSensitiveReadThenSendPolicy(),
     InsufficientEvidenceCoveragePolicy(),
     DelegationDepthPolicy(),
     IntentMismatchPolicy(),

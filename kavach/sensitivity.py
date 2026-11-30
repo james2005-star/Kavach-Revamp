@@ -2,8 +2,9 @@
 
 Path evidence only: nothing here looks at a tool's name to decide that data is
 sensitive, and nothing here reads file content. Shared by NAVIGATOR (ledger
-labels, POL-001 / POL-009) and CHANNEL (session-flow evidence), so the two
-ministers cannot disagree about what a sensitive path is.
+labels) and CHANNEL (session-flow evidence), so the two ministers cannot
+disagree about what a sensitive path is. Whether a call writes comes from its
+action kind (kavach/actionkind.py), never from words in the tool's name.
 
 This is a heuristic classifier over path segments. It is weak evidence: a path
 can look sensitive and hold nothing (`/private/tmp/...` on macOS), so no caller
@@ -16,7 +17,6 @@ import re
 from typing import Any, List, Mapping, Optional, Tuple
 
 _PATH_RE = re.compile(r"(?:~?/[^\s'\"|;>]+|\.{1,2}/[^\s'\"|;>]+|[A-Za-z]:\\[^\s'\"|;>]+)")
-_WRITE_HINT_TOOLS = re.compile(r"write|save|delete|remove|rm\b|mv\b|mkdir|truncate|append", re.IGNORECASE)
 _WRITE_HINT_TEXT = re.compile(r">>|>\s|^\s*rm\s|^\s*mv\s|\brm\s+-", re.IGNORECASE)
 
 
@@ -74,5 +74,6 @@ def artifacts_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Tupl
     paths = sorted(set(_PATH_RE.findall(blob)))
     if not paths:
         return [], []
-    is_write = bool(_WRITE_HINT_TOOLS.search(tool_name)) or bool(_WRITE_HINT_TEXT.search(blob))
+    from . import actionkind                      # late: actionkind reads the host tool table
+    is_write = actionkind.classify(tool_name, arguments).kind in ("write", "edit") or bool(_WRITE_HINT_TEXT.search(blob))
     return ([], paths) if is_write else (paths, [])

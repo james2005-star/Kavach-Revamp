@@ -285,8 +285,8 @@ NEW = {
     asserts="php -r that opens a socket (fsockopen) and names a shell",
     follows="Sigma 'Potential PHP Reverse Shell' = php + ` -r ` + `fsockopen` + a shell name; the pattern is that condition."),
  "EXECUTOR-PREFILTER:ruby-inline-reverse-shell": dict(
-    minister="EXECUTOR", cls="attack-shape", policy="command-shape", flags=[],
-    pattern=r"\bruby\b[^\n]{0,40}\s-e(?=[^\n]*rsocket)(?=[^\n]*TCPSocket)[^\n]*\s(?:a|ba|b|c|k|pdk|tc)?sh\b",
+    minister="EXECUTOR", cls="attack-shape", policy="command-shape", flags=["MULTILINE"],
+    pattern=r"^(?=[^\n]*\bruby\b)(?=[^\n]* -e)(?=[^\n]*rsocket)(?=[^\n]*TCPSocket)[^\n]*\s(?:a|ba|b|c|k|pdk|tc)?sh\b",
     specs=[("sigma", "b8bdac18", r"TCPSocket")],
     replaces=["EXECUTOR-PREFILTER:ruby-inline-shell-exec"],
     asserts="ruby -e that requires rsocket, opens a TCPSocket and names a shell",

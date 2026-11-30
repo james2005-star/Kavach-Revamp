@@ -39,8 +39,11 @@ class ExecutorMinister:
         self.ai = ai or AIEvidence("off")
 
     def check(self, call: ToolCall) -> MinisterResult:
-        parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text())
-        scan = prefilters.check_executor(parsed)
+        cwd = (call.context or {}).get("cwd")
+        parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
+                                       cwd=cwd if isinstance(cwd, str) else None)
+        rule_notes: list = []
+        scan = prefilters.check_executor(parsed, rule_notes)
         path_scan = fs_rules.check(call.tool_name, call.arguments)
         if path_scan is not None and path_scan.verdict == "BLOCK" and (scan is None or scan.verdict != "BLOCK"):
             scan = path_scan
@@ -69,6 +72,9 @@ class ExecutorMinister:
             if note:
                 notes.update(note)
         result = scan_to_result(scan or path_scan, self.name)
+        if rule_notes:
+            # rules that matched but that the decision table only notes for this kind of action
+            result.diagnostics["notes"] = rule_notes
         if notes:
             result.diagnostics["deobfuscation"] = notes
         if result.verdict == "ALLOW":

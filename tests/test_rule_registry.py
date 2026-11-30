@@ -44,13 +44,11 @@ def coded_rule_ids():
     return ids
 
 
-@pytest.mark.xfail(strict=True, reason="stage C makes the registry the source of the rule tables")
 def test_every_rule_the_code_can_emit_is_an_active_registry_entry():
     missing = sorted(i for i in coded_rule_ids() if not rule_registry.is_active(i))
     assert not missing, f"code can emit rules that are not active in the registry: {missing}"
 
 
-@pytest.mark.xfail(strict=True, reason="stage C makes the registry the source of the rule tables")
 def test_pattern_tables_are_exactly_the_registrys_runnable_pattern_rules():
     for prefix, table in (("VAULT-PREFILTER:", prefilters.VAULT_PATTERNS), ("EXECUTOR-PREFILTER:", prefilters.EXECUTOR_DENYLIST),
                           ("VAULT-CONTENT:", prefilters.VAULT_CONTENT_PATTERNS)):

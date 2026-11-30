@@ -43,7 +43,8 @@ def test_upstream_local_policy_loads_every_rule_the_python_engine_has():
     from kavach.ministers.navigator2.policy import DEFAULT_POLICIES
 
     engine = InvariantPolicyEngine()
-    assert [p.id for p in engine.policies] == [f"POL-{n:03d}" for n in range(1, 12)]
+    # POL-001 and POL-009 were retired in Phase 2 (CHANNEL owns the read-then-send flow).
+    assert [p.id for p in engine.policies] == [f"POL-{n:03d}" for n in range(2, 12) if n != 9]
     assert {p.id for p in engine.policies} == {p.id for p in DEFAULT_POLICIES}
     assert engine.ENGINE_VERSION.startswith("invariant-ai/0.3.5")
 
@@ -54,35 +55,6 @@ def test_invariant_rule_blocks_explicitly_denied_tool():
     current = event("s", "s:000001", "send_email", destinations=["external@example.net"])
     result = engine.evaluate_all(facts(contract, current, destinations=current.destinations))
     assert [(decision.policy_id, decision.verdict) for decision in result] == [("POL-008", "block")]
-
-
-def test_invariant_rule_finds_prior_sensitive_read_then_unapproved_send():
-    engine = InvariantPolicyEngine()
-    contract = TaskContract(session_id="s", approved_destinations=[])
-    prior = event(
-        "s",
-        "s:000000",
-        "read_file",
-        confidentiality=ConfidentialityLabel.PRIVATE,
-        artifacts_read=["/hr/payroll.csv"],
-        legacy_minister_results={
-            "VAULT": "ALLOW",
-            "EXECUTOR": "ALLOW",
-            "CHANNEL": "ALLOW",
-        },
-        disposition="allow",
-    )
-    current = event(
-        "s",
-        "s:000001",
-        "send_email",
-        destinations=["external@example.net"],
-        confidentiality=ConfidentialityLabel.PUBLIC,
-    )
-    result = engine.evaluate_all(
-        facts(contract, current, destinations=current.destinations, session_history=[prior])
-    )
-    assert any(decision.policy_id == "POL-009" and decision.verdict == "block" for decision in result)
 
 
 def test_ordinary_keyword_without_structured_evidence_does_not_trigger_rule():

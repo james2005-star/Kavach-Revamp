@@ -72,8 +72,9 @@ class TestStickyRetention:
             coord.evaluate({"session_id": sid, "tool_name": tool, "arguments": args, "context": CTX})
         assert engine.last_compaction[1] > 150          # old clean steps were compacted
         d = coord.evaluate({"session_id": sid, "tool_name": SEND[0], "arguments": SEND[1], "context": CTX})
-        assert d.verdict == "BLOCK"
-        assert "POL-009" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]
+        # The send is still stopped. (The BLOCK that POL-009 used to add from the old read is gone with
+        # that policy; the flow rule now lives in CHANNEL and needs an observed secret value.)
+        assert d.verdict != "ALLOW"
 
     def test_compact_history_keeps_sticky_classes(self):
         coord, engine = _coordinator(25)

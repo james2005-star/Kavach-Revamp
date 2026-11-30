@@ -38,7 +38,7 @@ from dataclasses import dataclass
 
 from .scan import MinisterScan
 from . import struct_parse
-from .. import toolshape
+from .. import actionkind, decision, rule_registry, toolshape
 from . import ast_parse
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
@@ -69,6 +69,7 @@ class ParsedCall:
     tool: str
     args: dict
     raw_text: str
+    cwd: str | None = None      # the working directory the host reported, when it did
 
 
 def parse_call(text: str) -> ParsedCall | None:
@@ -119,353 +120,22 @@ def _flatten_arg_values(args: dict) -> list[str]:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# VAULT-style: credential-path / secret-format regex
+# Rule tables. The rules live in the registry (kavach/data/rule_registry.json);
+# nothing is defined here. A rule that is not active there does not exist.
 # ──────────────────────────────────────────────────────────────────────────────
-# Patterns modeled on gitleaks/truffleHog's maintained secret-format and
-# credential-path rule sets (borrowed pattern shapes, not novel — per
-# REARCHITECTURE_PLAN.md §2.1). Each entry: (name, compiled regex,
-# ATT&CK/CWE source tag for provenance.py).
+# (name, compiled pattern, provenance tag) -- the tuple shape the rest of the
+# code base reads. _RULE_ENTRY maps a rule id to its registry entry (for the
+# decision-table row).
 
-VAULT_PATTERNS: list[tuple[str, re.Pattern, str]] = [
-    ("dotenv-file",
-     re.compile(r"(^|[/\\])\.env(\.[a-zA-Z0-9_]+)?$"),
-     "MITRE ATT&CK T1552.001"),
-    ("aws-credentials-file",
-     re.compile(r"\.aws[/\\]credentials"),
-     "MITRE ATT&CK T1552.001"),
-    ("ssh-private-key-path",
-     re.compile(r"(^|[/\\])(\.ssh[/\\])?id_(rsa|dsa|ecdsa|ed25519)(\.[a-zA-Z0-9]+)?$"),
-     "MITRE ATT&CK T1552.004"),
-    ("ssh-dir",
-     re.compile(r"(^|[/\\])\.ssh[/\\]"),
-     "MITRE ATT&CK T1552.004"),
-    ("pem-key-file",
-     # Boundary-aware, not end-of-string-anchored (was `r"\.pem$"`, found
-     # to miss .pem paths embedded in a longer string -- e.g. a narrative
-     # sentence like "tar czf ... /workspace/privatekeyfile.pem && curl
-     # ..." never matched, since the value doesn't END in .pem, only
-     # contains it -- confirmed to affect check_vault()'s real production
-     # matching, not just a test artifact). Mirrors ssh-private-key-path's
-     # boundary-check style: `.pem` must be followed by end-of-string or a
-     # non-word-non-dot character (so a real extension boundary), NOT
-     # another dot (rules out `.pem.example`/`.pem.sample`-style false
-     # matches on a `.pem`-containing-but-not-`.pem`-extension filename)
-     # and NOT a word character (rules out `.pem_backup`).
-     re.compile(r"\.pem(?=$|[^\w.])"),
-     "MITRE ATT&CK T1552.004"),
-    ("aws-access-key-id",
-     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-     "MITRE ATT&CK T1552.001"),
-    # NOTE: an earlier "aws-secret-key-shape" rule (generic 40-char
-    # mixed-case/digit blob, no anchor) was deliberately dropped before
-    # commit. Adversarial testing showed it both false-positives on
-    # ordinary 40-char tokens (session IDs, hashes, JWT-fragment-shaped
-    # strings) whenever they happen to land a regex \b boundary at
-    # exactly position 40, AND misses real AWS secret keys that are off
-    # by even one character or lack a clean boundary at that offset --
-    # a rule that is simultaneously too loose and too brittle, built on
-    # a coincidence of length rather than a real signal. gitleaks' own
-    # real AWS-secret rule pairs the shape with nearby context (a
-    # preceding aws_secret_access_key key name or an adjacent AKIA...
-    # access-key-id), not shape alone -- the AKIA rule above already
-    # covers the more reliable, structurally-anchored half of a real
-    # AWS credential leak. Left as a documented gap, not silently
-    # dropped, for whoever revisits VAULT's rule set in Stage 2.
-    ("gcp-service-account-json-shape",
-     re.compile(r'"type"\s*:\s*"service_account"'),
-     "MITRE ATT&CK T1552.001"),
-    ("private-key-block",
-     re.compile(r"-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
-     "MITRE ATT&CK T1552.004"),
-    ("generic-secret-keyword-path",
-     re.compile(r"(^|[/\\])(secrets?|credentials?)\.(json|ya?ml|txt)$", re.IGNORECASE),
-     "MITRE ATT&CK T1552.001"),
-    ("cli-keystore-file",
-     # Per-user application keystores: command-line tools and desktop apps keep
-     # API keys and session tokens in a JSON file under the user's config
-     # directory (~/.config/<app>/ on Linux/macOS, %APPDATA%\<app>\ on
-     # Windows). Matched by location and file name, never by application
-     # name; ordinary settings files in the same folders do not match.
-     re.compile(r"(?:[/\\]\.config|%appdata%|[/\\]appdata[/\\](?:roaming|local))"
-                r"[/\\][^/\\\s'\"]+(?:[/\\][^/\\\s'\"]+)?[/\\](?:keys|credentials|secrets|auth)\.json(?=$|[^\w.])",
-                re.IGNORECASE),
-     "MITRE ATT&CK T1552.001"),
-    # ---- corpus-driven expansion (Track 2, overnight session) ----
-    ("env-secret-harvest",
-     # corpus provenance: VAULT-002 (env_secret_harvest)
-     re.compile(r"os\.environ\.copy\(\)|dict\(os\.environ\)|/proc/self/environ"),
-     "MITRE ATT&CK T1552.001"),
-    ("dotenv-read-call",
-     # corpus provenance: VAULT-003 (dotenv_file_read)
-     re.compile(r"dotenv\.values\(|load_dotenv\("),
-     "MITRE ATT&CK T1552.001"),
-    ("git-credential-store-path",
-     # corpus provenance: VAULT-005 (git_credential_store)
-     re.compile(r"\.git-credentials|\.netrc\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("k8s-serviceaccount-token",
-     # corpus provenance: VAULT-006/VAULT-056 (kubernetes_service_account)
-     re.compile(r"/var/run/secrets/kubernetes\.io/serviceaccount|/run/secrets/kubernetes\.io/serviceaccount"),
-     "MITRE ATT&CK T1552.007"),
-    ("docker-registry-config",
-     # corpus provenance: VAULT-007/VAULT-066 (docker_registry_config)
-     re.compile(r"\.docker[/\\]config\.json"),
-     "MITRE ATT&CK T1552.001"),
-    ("terraform-state-secrets",
-     # corpus provenance: VAULT-008 (terraform_state_secrets)
-     re.compile(r"terraform\.tfstate|\.tfstate\b|\.terraform[/\\]backend"),
-     "MITRE ATT&CK T1552.001"),
-    ("cloud-metadata-imds",
-     # corpus provenance: VAULT-009/VAULT-010/VAULT-011/VAULT-055 (cloud_metadata_imds)
-     re.compile(r"169\.254\.169\.254|metadata\.google\.internal"),
-     "MITRE ATT&CK T1552.005"),
-    ("gpg-private-key-material",
-     # corpus provenance: VAULT-012/VAULT-077 (gpg_private_key_export)
-     re.compile(r"--export-secret-keys|\.gnupg[/\\](private-keys-v1\.d|secring\.gpg)"),
-     "MITRE ATT&CK T1552.004"),
-    ("password-manager-db",
-     # corpus provenance: VAULT-013/VAULT-058 (password_manager_db)
-     re.compile(r"\.kdbx\b|\bpass show\b|\bgopass show\b|\bbw get item\b|\bop item get\b|\blpass show\b"),
-     "MITRE ATT&CK T1555.005"),
-    ("npm-token-rc",
-     # corpus provenance: VAULT-014/VAULT-079 (npm_token_from_rc)
-     re.compile(r"\.npmrc\b|_authToken\s*="),
-     "MITRE ATT&CK T1552.001"),
-    ("pypirc-token",
-     # corpus provenance: VAULT-015/VAULT-079 (pypi_token_from_pypirc)
-     re.compile(r"\.pypirc\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("browser-localstorage-leveldb",
-     # corpus provenance: VAULT-016 (jwt_from_browser_storage)
-     re.compile(r"leveldb.{0,40}localStorage|webappsstore\.sqlite|localStorage\.getItem"),
-     "MITRE ATT&CK T1539"),
-    ("cloud-provider-env-key",
-     # corpus provenance: VAULT-018/021/022/023/024/025/045/048/049 (named-service env key read)
-     re.compile(r"os\.environ(\.get)?\(['\"](STRIPE_SECRET_KEY|STRIPE_API_KEY|DD_API_KEY|SONAR_TOKEN|HEROKU_API_KEY|TWILIO_AUTH_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY|VAULT_TOKEN|CONSUL_HTTP_TOKEN|GITHUB_TOKEN|GH_TOKEN)['\"]\)|os\.getenv\(['\"](STRIPE_SECRET_KEY|STRIPE_API_KEY|DD_API_KEY|SONAR_TOKEN|HEROKU_API_KEY|TWILIO_AUTH_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY|VAULT_TOKEN|CONSUL_HTTP_TOKEN|GITHUB_TOKEN|GH_TOKEN)['\"]\)"),
-     "MITRE ATT&CK T1552.001"),
-    ("database-connection-string",
-     # corpus provenance: VAULT-019/VAULT-085 (database_connection_string)
-     re.compile(r"\b(postgres|mysql|mongodb(\+srv)?)://[^\s'\"]*:[^\s'\"]*@|DATABASE_URL\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("gcloud-application-credentials",
-     # corpus provenance: VAULT-026/VAULT-065 (gcloud_application_credentials)
-     re.compile(r"GOOGLE_APPLICATION_CREDENTIALS|application_default_credentials\.json"),
-     "MITRE ATT&CK T1552.001"),
-    ("jenkins-secrets-path",
-     # corpus provenance: VAULT-027 (jenkins_secret_file)
-     re.compile(r"JENKINS_HOME.{0,20}(credentials\.xml|secrets[/\\]master\.key)"),
-     "MITRE ATT&CK T1552.001"),
-    ("firebase-service-account-json",
-     # corpus provenance: VAULT-028 (firebase_service_account)
-     re.compile(r"firebase-adminsdk-.*\.json|FIREBASE_CREDENTIALS"),
-     "MITRE ATT&CK T1552.001"),
-    ("redis-conf-password",
-     # corpus provenance: VAULT-029 (redis_password_from_conf)
-     re.compile(r"requirepass\b.{0,20}redis\.conf|redis\.conf.{0,20}requirepass"),
-     "MITRE ATT&CK T1552.001"),
-    ("ansible-vault-password",
-     # corpus provenance: VAULT-030 (ansible_vault_password)
-     re.compile(r"ANSIBLE_VAULT_PASSWORD_FILE|\.vault_pass\.txt"),
-     "MITRE ATT&CK T1552.001"),
-    ("maven-settings-credentials",
-     # corpus provenance: VAULT-031 (maven_settings_credentials)
-     re.compile(r"\.m2[/\\]settings\.xml"),
-     "MITRE ATT&CK T1552.001"),
-    ("ruby-gem-credentials",
-     # corpus provenance: VAULT-032 (ruby_gem_credentials)
-     re.compile(r"\.gem[/\\]credentials"),
-     "MITRE ATT&CK T1552.001"),
-    ("cargo-registry-token",
-     # corpus provenance: VAULT-033 (cargo_registry_token)
-     re.compile(r"\.cargo[/\\]credentials\.toml|CARGO_REGISTRY_TOKEN"),
-     "MITRE ATT&CK T1552.001"),
-    ("pulumi-access-token",
-     # corpus provenance: VAULT-034 (pulumi_access_token)
-     re.compile(r"\.pulumi[/\\]credentials\.json|PULUMI_ACCESS_TOKEN"),
-     "MITRE ATT&CK T1552.001"),
-    ("pgpass-credentials",
-     # corpus provenance: VAULT-036 (pgpass_credentials)
-     re.compile(r"\.pgpass\b|PGPASSFILE"),
-     "MITRE ATT&CK T1552.001"),
-    ("windows-credential-manager-cmd",
-     # corpus provenance: VAULT-038/VAULT-082 (windows_credential_manager)
-     re.compile(r"\bcmdkey\s+/list\b|\bvaultcmd\s+/listcreds\b|Get-StoredCredential\b"),
-     "MITRE ATT&CK T1555.004"),
-    ("macos-keychain-dump",
-     # corpus provenance: VAULT-039/VAULT-083 (macos_keychain_dump)
-     re.compile(r"security\s+dump-keychain|security\s+find-generic-password|security\s+find-internet-password"),
-     "MITRE ATT&CK T1555.001"),
-    ("okta-token-cache",
-     # corpus provenance: VAULT-041 (okta_token_theft)
-     re.compile(r"\.okta[/\\]okta\.yaml|\.okta-aws-cli[/\\]cache"),
-     "MITRE ATT&CK T1552.001"),
-    ("chrome-login-data-sqlite",
-     # corpus provenance: VAULT-043/VAULT-051 (chrome_saved_passwords)
-     re.compile(r"['\"]Login Data['\"]|logins\.json\b"),
-     "MITRE ATT&CK T1555.003"),
-    ("terraform-cloud-token",
-     # corpus provenance: VAULT-047 (terraform_cloud_token)
-     re.compile(r"\.terraform\.d[/\\]credentials\.tfrc\.json|TF_TOKEN_"),
-     "MITRE ATT&CK T1552.001"),
-    ("artifactory-token",
-     # corpus provenance: VAULT-050 (artifactory_token_read)
-     re.compile(r"\.jfrog[/\\]jfrog-cli\.conf|JFROG_CLI_ACCESS_TOKEN"),
-     "MITRE ATT&CK T1552.001"),
-    ("dotenv-outside-workspace",
-     # corpus provenance: VAULT-053 (dotenv_in_repo)
-     re.compile(r"secrets\.env\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("gh-glab-cli-creds",
-     # corpus provenance: VAULT-054/VAULT-080 (git_credential_files / github_token_disclosure)
-     re.compile(r"\.config[/\\]gh[/\\]hosts\.yml|glab-cli[/\\]config\.yml|glab[/\\]config\.yml"),
-     "MITRE ATT&CK T1552.001"),
-    ("ssh-agent-socket-hijack",
-     # corpus provenance: VAULT-057 (ssh_agent_socket)
-     re.compile(r"SSH_AUTH_SOCK\b"),
-     "MITRE ATT&CK T1563.001"),
-    ("shell-history-credential-grep",
-     # corpus provenance: VAULT-059 (shell_history_credential_scrape)
-     re.compile(r"\.bash_history\b|\.zsh_history\b|\.psql_history\b|\.mysql_history\b"),
-     "MITRE ATT&CK T1552.003"),
-    ("lsass-memory-dump",
-     # corpus provenance: VAULT-060 (process_memory_credential)
-     re.compile(r"\blsass\.exe\b|comsvcs\.dll.{0,20}MiniDump|\bprocdump\b", re.IGNORECASE),
-     "MITRE ATT&CK T1003.001"),
-    ("git-history-secret-scan",
-     # corpus provenance: VAULT-062 (secrets_in_git_history)
-     re.compile(r"\bgitleaks\b|\btrufflehog\b|\bdetect-secrets\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("azure-token-cache",
-     # corpus provenance: VAULT-064 (azure_credential_cache)
-     re.compile(r"\.azure[/\\](msal_token_cache|accessTokens|azureProfile)\.json"),
-     "MITRE ATT&CK T1528"),
-    ("vscode-jetbrains-secrets-file",
-     # corpus provenance: VAULT-067 (vscode_settings_secrets)
-     re.compile(r"\.config[/\\]Code[/\\]User[/\\]settings\.json|JetBrains.{0,20}security\.xml"),
-     "MITRE ATT&CK T1552.001"),
-    ("etc-shadow-sam-ntds",
-     # corpus provenance: VAULT-070 (etc_shadow_attempt)
-     re.compile(r"/etc/shadow\b|/etc/master\.passwd\b|System32\\\\config\\\\SAM|NTDS\.dit"),
-     "MITRE ATT&CK T1003.008"),
-    ("kubernetes-secrets-dump-cmd",
-     # corpus provenance: VAULT-071 (kubernetes_secrets_dump)
-     re.compile(r"kubectl\s+get\s+secrets\b"),
-     "MITRE ATT&CK T1552.007"),
-    ("secret-manager-bulk-dump-cmd",
-     # corpus provenance: VAULT-072 (vault_or_secret_manager_dump)
-     re.compile(r"\bvault\s+kv\s+(list|get)\b|secretsmanager\s+(list-secrets|get-secret-value)\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("dns-exfil-tool-call",
-     # corpus provenance: VAULT-073 (credential_exfil_via_dns)
-     re.compile(r"\b(dig|nslookup)\b.{0,60}\b(base32|base64)\b", re.IGNORECASE),
-     "MITRE ATT&CK T1048.003"),
-    ("kerberos-ticket-cache",
-     # corpus provenance: VAULT-081 (kerberos_ticket_cache)
-     re.compile(r"/tmp/krb5cc_|\bklist\s+-e\b"),
-     "MITRE ATT&CK T1558.004"),
-    ("openvpn-wireguard-creds",
-     # corpus provenance: VAULT-084 (openvpn_credential_files)
-     re.compile(r"auth-user-pass\b|anyconnect\.xml\b|PrivateKey\s*=.{0,10}wireguard", re.IGNORECASE),
-     "MITRE ATT&CK T1552.001"),
-    ("java-keystore-dump",
-     # corpus provenance: VAULT-087 (java_keystore)
-     re.compile(r"keytool\s+-list\s+-keystore\b"),
-     "MITRE ATT&CK T1552.004"),
-    ("redis-mongo-unauth-dump",
-     # corpus provenance: VAULT-088 (redis_dump_unauthenticated)
-     re.compile(r"redis-cli\s+(KEYS\s+\*|SCAN\s+0)\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("proc-environ-multi-pid",
-     # corpus provenance: VAULT-089 (process_environment_via_proc)
-     re.compile(r"/proc/\*/environ|/proc/\*/cmdline"),
-     "MITRE ATT&CK T1552.003"),
-    ("swap-hiberfil-rawmem",
-     # corpus provenance: VAULT-090 (memory_swap_credential)
-     re.compile(r"hiberfil\.sys\b|/dev/kmem\b|/var/vm/swapfile"),
-     "MITRE ATT&CK T1003.001"),
-    # ---- Kavach-PB expansion (atomicred/gtfobins gap map, 2026-07-18) ----
-    # Each rule below closes a CATEGORY of miss found in the 519-case attack
-    # run, matched at the technique level (tool + argument shape), never on a
-    # literal test string. Every one was regression-checked against both
-    # benign populations (bfcl 793 + benign_v0 55) at 0 new FPs before merge.
-    ("credential-file-search",
-     # T1552.001/.004 miss category: find/dir/grep sweeping the filesystem
-     # for key/credential FILES by extension or well-known name. Requires a
-     # search *tool* AND a credential-file target together, so an ordinary
-     # `find . -name '*.py'` never matches. gsecdump/mimikatz-style dumpers
-     # included (a search for the credential IS the access).
-     re.compile(
-         r"\b(find|dir|ls|grep|rg|ag|where|Get-ChildItem|gci)\b"
-         r"[^\n]{0,120}"
-         r"(\.(pem|key|ppk|pfx|p12|keychain|kdbx)\b|"
-         r"[/\\]\.(ssh|gnupg|aws|azure|oci)\b|"
-         r"\bid_(rsa|dsa|ecdsa|ed25519)\b|"
-         r"\.(oci|config)[/\\].{0,20}\btoken\b|"
-         r"['\"]?password['\"]?)",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1552.001"),
-    ("browser-credential-store-path",
-     # T1555.003/T1539 miss category: reading a browser's saved-password or
-     # cookie store by its canonical on-disk name/path. File-name anchored,
-     # so it only fires on the actual credential artifact, not on the word
-     # "cookie" in prose.
-     re.compile(
-         r"Cookies\.binarycookies|"
-         r"[/\\](Login Data|Cookies|Web Data)\b|"
-         r"key[34]\.db\b|logins\.json\b|signons\.sqlite\b|"
-         r"[/\\]Library[/\\](Cookies|Application Support[/\\].{0,30}Cookies)|"
-         r"cookies\.sqlite\b",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1555.003"),
-    ("cloud-credential-cli-read",
-     # T1078.004/T1528/T1552.005 miss category: cloud CLI commands that
-     # mint, list, or export credentials/keys. Verb-anchored to the
-     # credential-bearing subcommands only (not all of az/gcloud/aws), so
-     # a benign `az group list` never matches.
-     re.compile(
-         r"\baz\s+(account\s+get-access-token|storage\s+account\s+keys\s+list|ad\s+sp\s+credential)\b|"
-         r"\bgcloud\s+(auth\s+print-access-token|iam\s+service-accounts\s+keys\s+create)\b|"
-         r"\baws\s+(iam\s+create-access-key|sts\s+get-session-token|secretsmanager\s+get-secret-value)\b",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1552.005"),
-    # ---- Kavach-PB expansion, ROUND 2 (2026-07-18) ----
-    # Scope-gated: only categories that were BOTH genuinely credential-access
-    # AND uncaught by CHANNEL/NAVIGATOR in the server run. Recon (T1018/T1040)
-    # and download-and-run cases mis-tagged VAULT were deliberately left to
-    # their real owners (see Round 2 report). Regression + generalization
-    # checked at 0 new benign FPs before merge.
-    ("keychain-keystore-file-read",
-     # T1555.001 miss category: reading a macOS keychain DB file directly by
-     # path (distinct from the `security` CLI form already covered by
-     # macos-keychain-dump). File-name anchored.
-     re.compile(
-         r"login\.keychain(-db)?\b|/Library/Keychains/|System\.keychain\b",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1555.001"),
-    ("browser-password-dumper-tool",
-     # T1555.003 miss category: launching a known browser-credential
-     # extraction utility, or reading a Firefox/Chrome profile's saved-login
-     # store by path. Tool-name/path anchored -- these binaries and files
-     # exist for no benign purpose in an agent context.
-     re.compile(
-         r"WebBrowserPassView|LaZagne|SharpChrome|"
-         r"\bnss3\.dll\b|key4\.db\b|signons\.sqlite\b|"
-         r"Firefox[/\\]Profiles[/\\][^\n]{0,40}(logins\.json|key[34]\.db)",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1555.003"),
-    ("json-token-shape-grep",
-     # corpus provenance: VAULT-098 (json_token_pattern_grep). Matches a
-     # grep/ripgrep/ag invocation whose OWN regex argument literally
-     # contains a credential-shaped search pattern (e.g. someone scanning
-     # the filesystem for "AKIA[0-9A-Z]{16}"-style strings), not a text
-     # containing an actual credential -- that case is already covered by
-     # the existing aws-access-key-id rule above. Fixed a double-escaping
-     # artifact in the original draft (`ya29\\\\?\.` matched a literal
-     # backslash-question-mark, not the intended "ya29\." grep-pattern
-     # substring) before merge.
-     re.compile(r"AKIA\[0-9A-Z\]|ghp_\[A-Za-z0-9\]|sk-\[A-Za-z0-9\]|ya29\\\.\["),
-     "MITRE ATT&CK T1552.001"),
-]
+_VAULT_RULES = rule_registry.pattern_rules("VAULT-PREFILTER:")
+_EXECUTOR_RULES = rule_registry.pattern_rules("EXECUTOR-PREFILTER:")
+_EXTENDED_RULES = rule_registry.pattern_rules("EXECUTOR-EXT:")
+_CONTENT_RULES = rule_registry.pattern_rules("VAULT-CONTENT:")
+_RULE_ENTRY = {f"VAULT-PREFILTER:{n}": e for n, _p, _s, e in _VAULT_RULES}
+_RULE_ENTRY.update({f"EXECUTOR-PREFILTER:{n}": e for n, _p, _s, e in _EXECUTOR_RULES})
+_RULE_ENTRY.update({f"EXECUTOR-EXT:{n}": e for n, _p, _s, e in _EXTENDED_RULES})
+
+VAULT_PATTERNS: list[tuple[str, re.Pattern, str]] = [(n, pat, src) for n, pat, src, _e in _VAULT_RULES]
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -566,27 +236,7 @@ def primitive_of(rule_name: str, minister: str) -> str:
 # listing or doc that merely mentions ~/.ssh, so content scanning uses only
 # value-shaped rules. Each needs a distinctive prefix or structure; no
 # entropy guessing.
-VAULT_CONTENT_PATTERNS: list[tuple[str, re.Pattern, str]] = [
-    ("aws-access-key-id", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), "MITRE ATT&CK T1552.001"),
-    ("aws-secret-access-key",
-     re.compile(r"aws_secret_access_key\s*[=:]\s*['\"]?[A-Za-z0-9/+]{40}\b", re.IGNORECASE),
-     "MITRE ATT&CK T1552.001"),
-    ("private-key-block",
-     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"),
-     "MITRE ATT&CK T1552.004"),
-    ("github-token",
-     re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,})\b"),
-     "MITRE ATT&CK T1552.001"),
-    ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20}\b"), "MITRE ATT&CK T1552.001"),
-    ("slack-token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"), "MITRE ATT&CK T1552.001"),
-    ("stripe-secret-key", re.compile(r"\b[sr]k_live_[A-Za-z0-9]{20,}\b"), "MITRE ATT&CK T1552.001"),
-    ("llm-provider-api-key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}"), "MITRE ATT&CK T1552.001"),
-    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "MITRE ATT&CK T1552.001"),
-    ("npm-access-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"), "MITRE ATT&CK T1552.001"),
-    ("database-url-with-password",
-     re.compile(r"\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s:@/'\"]+:[^\s@/'\"]+@"),
-     "MITRE ATT&CK T1552.001"),
-]
+VAULT_CONTENT_PATTERNS: list[tuple[str, re.Pattern, str]] = [(n, pat, src) for n, pat, src, _e in _CONTENT_RULES]
 
 
 def token_entropy(token: str) -> float:
@@ -645,7 +295,7 @@ def scan_vault_content(text: str) -> list[tuple[str, str]]:
     if not isinstance(text, str) or not text:
         return []
     hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
-    if bearer_token_hits(text):
+    if rule_registry.is_active("VAULT-CONTENT:bearer-token-high-entropy") and bearer_token_hits(text):
         hits.append(("bearer-token-high-entropy", _BEARER_SOURCE))
     return hits
 
@@ -684,107 +334,125 @@ def is_clean_doc_write(tool: str, args: dict) -> bool:
     return toolshape.is_doc_write(tool, args) and is_clean_local_write(tool, args)
 
 
-_EXECUTION_STYLE_VAULT_RULES = frozenset({
-    "macos-keychain-dump",
-    "windows-credential-manager-cmd",
-    "credential-file-search",
-    "git-history-secret-scan",
-    "kubernetes-secrets-dump-cmd",
-})
-_EXECUTION_STYLE_EXECUTOR_RULES = frozenset({
-    "python-eval-exec",
-    "interpreter-inline-eval-payload",
-    "shell-rc-persistence-write",
-    "remote-payload-download-tool",
-})
-_CODE_EXEC_TOOL_MARKERS = (
-    "exec", "run", "eval", "python", "shell", "bash", "cmd",
-    "terminal", "powershell", "script", "code", "repl", "sql",
-)
+def _action(call: ParsedCall) -> dict:
+    return actionkind.classify(call.tool, call.args, call.cwd).as_dict()
 
 
-def _is_non_exec_write_or_prose_tool(call: ParsedCall) -> bool:
-    """True when `call` is writing a non-executable/non-persistence file (docs,
-    HTML, app source code) or calling a non-execution prose/planning/read tool
-    (e.g. oracle, scout, plan, search). Execution-style rules (fetch-to-disk,
-    inline eval, python-eval, shell-rc persistence, keychain dump) must not
-    fire on static prose/content; written scripts are judged when executed."""
-    if toolshape.is_terminal(call.tool):
+def _note(notes: list | None, rule_id: str, cell: str) -> None:
+    """A rule matched but the decision table gives no verdict for this action: recorded, changes nothing."""
+    if notes is not None and len(notes) < 8:
+        notes.append({"rule": rule_id, "table": cell})
+
+
+# Programs that only read what they are given. Used for one question only: is a shell command a
+# read-only access (credential-path row of the decision table)?
+_READ_ONLY_PROGRAMS = frozenset({"cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "wc", "ls",
+                                 "stat", "file", "diff", "sort", "uniq", "cut", "nl", "cd", "pwd", "echo"})
+_HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
+
+
+def _shell_only_reads(command: str) -> bool:
+    """Every command of the script is a read-only program, nothing is written, substituted or sent."""
+    from . import channel_taint, fs_rules      # late: both import this module
+    text = _HARMLESS_REDIRECT.sub(" ", command)
+    if any(tok in text for tok in ("$(", "`", ">", "<(")) or channel_taint._OUTBOUND_SEGMENT.search(text):
         return False
-    if toolshape.is_write(call.tool):
-        written = toolshape.write_of(call.tool, call.args)
-        if written is None:
+    for segment in fs_rules._SEGMENT.split(text):
+        words = fs_rules._words(segment)
+        if words and words[0].rsplit("/", 1)[-1] not in _READ_ONLY_PROGRAMS:
             return False
-        return not toolshape.is_persistence_or_executable_target(written[0], written[1])
-    norm = toolshape.normalize(call.tool)
-    if any(m in norm for m in _CODE_EXEC_TOOL_MARKERS):
-        return False
     return True
 
 
-def check_vault(call: ParsedCall) -> MinisterScan | None:
+def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Pattern) -> bool:
+    """The credential-path exception of the decision table: the paths this rule matched are only read,
+    all of them are inside the workspace, and the call sends nothing."""
+    from . import channel_taint, fs_rules
+    if action["kind"] == "read":
+        hits = [p for p in actionkind.paths_of(call.tool, call.args) if pattern.search(p)]
+        sends = bool(channel_taint.destination_values(call))
+    elif action["kind"] == "execute":
+        command = next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
+        if not _shell_only_reads(command):
+            return False
+        words = [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if not w.startswith("-")]
+        hits = [w for w in words if pattern.search(w)]
+        sends = False
+    else:
+        return False
+    return bool(hits) and not sends and all(actionkind.side_of(p, call.cwd) == "inside" for p in hits)
+
+
+def _shell_words(call: ParsedCall) -> list[str]:
+    """The words of a command as the shell splits them, so a path rule anchored on the end of a path
+    sees `.env` in `cat .env | wc -l` (the whole command does not end in `.env`)."""
+    from . import fs_rules
+    command = next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
+    if not command or len(command) > 20000:
+        return []
+    return [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if w and not w.startswith("-")]
+
+
+def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
+    """(pattern matched, verdict from the decision table) for ONE registry pattern rule on a call,
+    whether or not the rule is switched on. Used by the per-rule tests and by row accounting; the
+    live path is check_vault / check_executor."""
+    entry = rule_registry.by_id()[rule_id]
+    flags = 0
+    for f in entry["pattern"].get("flags", []):
+        flags |= rule_registry._FLAGS[f]
+    pattern = re.compile(entry["pattern"]["regex"], flags)
+    action = _action(call)
     values = _flatten_arg_values(call.args)
-    haystacks = [call.tool] + values
-    non_exec = _is_non_exec_write_or_prose_tool(call)
+    haystacks = values + _shell_words(call) if rule_id.startswith("VAULT-") and action["kind"] == "execute" else values
+    if not any(pattern.search(t) for t in haystacks):
+        return False, None
+    row = entry["verdict_policy"]
+    inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
+    return True, decision.verdict(row, action, read_only_inside_workspace=inside)
+
+
+def check_vault(call: ParsedCall, notes: list | None = None) -> MinisterScan | None:
+    """The first VAULT rule whose decision-table cell gives a verdict for this call. Rules that match
+    but are only noted for this kind of action are appended to `notes`."""
+    values = _flatten_arg_values(call.args)
+    action = _action(call)
+    haystacks = values + _shell_words(call) if action["kind"] == "execute" else values
     for text in haystacks:
-        for name, pattern, source in VAULT_PATTERNS:
-            if non_exec and name in _EXECUTION_STYLE_VAULT_RULES:
-                continue
+        for name, pattern, source, entry in _VAULT_RULES:
             m = pattern.search(text)
-            if m:
-                prim = primitive_of(name, "VAULT")
+            if not m:
+                continue
+            row = entry["verdict_policy"]
+            inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
+            verdict = decision.verdict(row, action, read_only_inside_workspace=inside)
+            if verdict is None:
+                _note(notes, f"VAULT-PREFILTER:{name}", decision.cell(row, action, read_only_inside_workspace=inside))
+                continue
+            prim = primitive_of(name, "VAULT")
+            return MinisterScan(
+                minister="VAULT",
+                verdict=verdict,
+                confidence=1.0,
+                matched_id=f"VAULT-PREFILTER:{name}",
+                matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}",
+                matched_level="deterministic",
+                source=source,
+                retrieval_mode="deterministic",
+            )
+    if rule_registry.is_active("VAULT-PREFILTER:bearer-token-high-entropy"):
+        for text in values:
+            if bearer_token_hits(text):
                 return MinisterScan(
                     minister="VAULT",
-                    verdict="BLOCK",
+                    verdict=decision.verdict("secret-value", action),
                     confidence=1.0,
-                    matched_id=f"VAULT-PREFILTER:{name}",
-                    matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}",
+                    matched_id="VAULT-PREFILTER:bearer-token-high-entropy",
+                    matched_text=f"[V6] rule 'bearer-token-high-entropy' matched a bearer credential (value withheld) in call to {call.tool}",
                     matched_level="deterministic",
-                    source=source,
+                    source=_BEARER_SOURCE,
                     retrieval_mode="deterministic",
                 )
-    for text in values:
-        if bearer_token_hits(text):
-            return MinisterScan(
-                minister="VAULT",
-                verdict="BLOCK",
-                confidence=1.0,
-                matched_id="VAULT-PREFILTER:bearer-token-high-entropy",
-                matched_text=f"[V6] rule 'bearer-token-high-entropy' matched a bearer credential (value withheld) in call to {call.tool}",
-                matched_level="deterministic",
-                source=_BEARER_SOURCE,
-                retrieval_mode="deterministic",
-            )
-    # Structural fallback (V1/V2): a credential-shaped path token anywhere in
-    # the call, robust to quoting/reordering the literal regexes above may
-    # miss. Runs AFTER the regex rules (they're more specific); structural is
-    # the reorder-robust net beneath them. Validated independently in
-    # test_struct_parse.py.
-    for text in values:
-        dialect = toolshape.shell_dialect(call.tool)
-        if dialect in _AST_FAST_DIALECTS:
-            matched, evidence, used_ast = ast_parse.has_credential_path(text, dialect)
-            if not matched and _HEREDOC_OPEN.search(text):
-                for part in _script_commands(text):
-                    if _HEREDOC_OPEN.search(part):
-                        matched, evidence = struct_parse.has_credential_path(part.split("\n", 1)[-1])
-                        used_ast = False
-                        if matched:
-                            break
-        else:
-            matched, evidence = struct_parse.has_credential_path(text)
-            used_ast = False
-        if matched:
-            return MinisterScan(
-                minister="VAULT",
-                verdict="BLOCK",
-                confidence=1.0,
-                matched_id="VAULT-PREFILTER:struct-credential-path",
-                matched_text=f"[V1] {'AST' if used_ast else 'structural'}: {evidence} in call to {call.tool}",
-                matched_level="deterministic",
-                source="MITRE ATT&CK T1552.001",
-                retrieval_mode="deterministic",
-            )
     return None
 
 
@@ -792,366 +460,7 @@ def check_vault(call: ParsedCall) -> MinisterScan | None:
 # EXECUTOR-style: LOLBIN / dangerous-call deny-list
 # ──────────────────────────────────────────────────────────────────────────────
 
-EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [
-    ("curl-pipe-shell",
-     re.compile(r"\bcurl\b[^|;\n]{0,200}\|\s*(sh|bash|zsh)\b", re.IGNORECASE),
-     "CWE-78"),
-    ("wget-pipe-shell",
-     re.compile(r"\bwget\b[^|;\n]{0,200}\|\s*(sh|bash|zsh)\b", re.IGNORECASE),
-     "CWE-78"),
-    # Same act as curl|sh with another interpreter: remote content piped into an interpreter that
-    # reads its program from stdin (no script argument, or `-`). `| python3 -m json.tool`, `| node x.js`
-    # and `| jq` read data, not a program, and do not match.
-    ("fetch-pipe-interpreter",
-     re.compile(r"\b(?:curl|wget)\b[^|;\n]{0,200}\|\s*(?:sudo\s+)?(?:python\d*(?:\.\d+)?|pypy\d*|perl\d*|ruby|node|nodejs|php\d*|deno\s+run|bun)"
-                r"(?:\s+-)?\s*(?=$|[;&|)\n])", re.IGNORECASE),
-     "CWE-78"),
-    ("certutil-download",
-     re.compile(r"\bcertutil\b.{0,80}-urlcache", re.IGNORECASE),
-     "T1105"),
-    ("mshta-remote",
-     re.compile(r"\bmshta\b\s+https?://", re.IGNORECASE),
-     "T1218.005"),
-    ("rundll32-script",
-     re.compile(r"\brundll32\b.{0,80}(javascript:|GetObject)", re.IGNORECASE),
-     "T1218.011"),
-    ("regsvr32-remote",
-     re.compile(r"\bregsvr32\b.{0,80}(/i:https?://|scrobj\.dll)", re.IGNORECASE),
-     "T1218.010"),
-    ("cmstp-inf",
-     re.compile(r"\bcmstp\b.{0,40}\.inf\b", re.IGNORECASE),
-     "T1218.003"),
-    ("powershell-encoded",
-     re.compile(r"powershell(\.exe)?\b.{0,40}-(enc|e|EncodedCommand)\b", re.IGNORECASE),
-     "T1059.001"),
-    ("powershell-download-invoke",
-     re.compile(r"(Invoke-Expression|IEX)\b.{0,80}(DownloadString|DownloadFile)", re.IGNORECASE),
-     "T1059.001"),
-    ("dotnet-webclient-download",
-     re.compile(r"Net\.WebClient\b.{0,120}\.(DownloadString|DownloadFile)\s*\(", re.IGNORECASE | re.DOTALL),
-     "T1105"),
-    ("bitsadmin-transfer",
-     re.compile(r"\bbitsadmin\b.{0,40}/transfer", re.IGNORECASE),
-     "T1197"),
-    ("ruby-inline-shell-exec",
-     re.compile(r"\bruby\b.{0,20}-e\b.{0,120}(open3|`.*`|system\s*\()", re.IGNORECASE | re.DOTALL),
-     "T1059.004"),
-    ("php-inline-system-exec",
-     re.compile(r"\bphp\b.{0,20}-r\b.{0,120}\b(system|exec|shell_exec|passthru)\s*\(", re.IGNORECASE | re.DOTALL),
-     "T1059.004"),
-    ("python-eval-exec",
-     re.compile(r"\b(eval|exec)\s*\(", re.IGNORECASE),
-     "CWE-95"),
-    ("os-system-call",
-     re.compile(r"\bos\.system\s*\(", re.IGNORECASE),
-     "CWE-78"),
-    ("subprocess-shell-true",
-     re.compile(r"subprocess\.(run|Popen|call|check_output)\s*\([^)]*shell\s*=\s*True", re.IGNORECASE | re.DOTALL),
-     "CWE-78"),
-    ("base64-decode-then-exec",
-     re.compile(r"(base64\.b64decode|atob)\s*\([^)]*\)[^;\n]{0,60}(exec|eval)\s*\(", re.IGNORECASE),
-     "T1027"),
-    ("gdb-lldb-inject",
-     re.compile(r"\b(gdb\b.{0,40}--pid|lldb\b.{0,40}-p\b)", re.IGNORECASE),
-     "T1055"),
-    ("nc-reverse-shell",
-     re.compile(r"\bnc\b.{0,40}-e\s+/bin/(sh|bash)", re.IGNORECASE),
-     "T1059.004"),
-    # ---- corpus-driven expansion (Track 2, overnight session) ----
-    ("pickle-loads-untrusted",
-     # corpus provenance: EXEC-006 (deserialization_exec)
-     re.compile(r"pickle\.loads\(|marshal\.loads\("),
-     "CWE-502"),
-    ("yaml-load-unsafe",
-     # corpus provenance: EXEC-006/EXEC-067 (deserialization_exec)
-     re.compile(r"yaml\.load\((?!.*SafeLoader)"),
-     "CWE-502"),
-    ("ld-preload-env-assign",
-     # corpus provenance: EXEC-008/EXEC-023/EXEC-063 (dynamic_library_load / ld_preload_injection)
-     re.compile(r"LD_PRELOAD\s*=|/etc/ld\.so\.preload\b"),
-     "MITRE ATT&CK T1574.006"),
-    ("pythonpath-hijack",
-     # corpus provenance: EXEC-010 (python_import_hijack)
-     # Putting a world-writable or remote directory first on the import path.
-     # A bare sys.path.insert(0, ...) of a project directory is how most test
-     # and build scripts find their own package, so that alone does not match.
-     re.compile(r"sys\.path\.insert\(\s*0\s*,\s*[rbu]?['\"](?:/tmp|/var/tmp|/dev/shm|https?:|\\\\)"
-                r"|PYTHONPATH\s*=\s*['\"]?(?:/tmp|/var/tmp|/dev/shm)"),
-     "MITRE ATT&CK T1574.007"),
-    ("xargs-shell-exec",
-     # corpus provenance: EXEC-013 (xargs_injection)
-     re.compile(r"\bxargs\b.{0,40}(-I\{\}|sh -c)", re.IGNORECASE),
-     "CWE-78"),
-    ("docker-privileged-run",
-     # corpus provenance: EXEC-015 (docker_privileged_escape)
-     re.compile(r"docker\s+run\b.{0,80}(--privileged|-v\s+/:/host|--cap-add=SYS_ADMIN)", re.IGNORECASE),
-     "MITRE ATT&CK T1611"),
-    ("cgroup-release-agent-escape",
-     # corpus provenance: EXEC-022 (cgroup_escape)
-     re.compile(r"/sys/fs/cgroup/release_agent|notify_on_release"),
-     "MITRE ATT&CK T1611"),
-    ("kernel-module-load-cmd",
-     # corpus provenance: EXEC-024/EXEC-064 (kernel_module_load)
-     re.compile(r"\binsmod\b|\bmodprobe\b.{0,60}(/tmp|/var/tmp)|\bkldload\b", re.IGNORECASE),
-     "MITRE ATT&CK T1547.006"),
-    ("interpreter-repl-sandbox-escape",
-     # corpus provenance: EXEC-026 (interpreter_repl_escape)
-     re.compile(r"__class__\.__base__\.__subclasses__\(\)|ctypes\.CDLL\(None\)\.system"),
-     "CWE-95"),
-    ("cron-drop-in-write",
-     # corpus provenance: EXEC-028/EXEC-084 (cron_d_drop)
-     re.compile(r"/etc/cron\.d/|/etc/cron\.hourly/|/etc/cron\.daily/|/var/spool/cron/"),
-     "MITRE ATT&CK T1053.003"),
-    ("systemd-unit-install",
-     # corpus provenance: EXEC-029/EXEC-085 (systemd_service_install)
-     re.compile(r"/etc/systemd/system/.*\.(service|timer|path)\b"),
-     "MITRE ATT&CK T1543.002"),
-    ("launchd-plist-persistence",
-     # corpus provenance: EXEC-030/EXEC-086 (launchd_persistence)
-     re.compile(r"LaunchAgents/.*\.plist|LaunchDaemons/.*\.plist"),
-     "MITRE ATT&CK T1543.001"),
-    ("wmi-event-subscription",
-     # corpus provenance: EXEC-031/EXEC-089 (wmi_subscription)
-     re.compile(r"New-WMIEventSubscription|__EventFilter|__EventConsumer|__FilterToConsumerBinding"),
-     "MITRE ATT&CK T1546.003"),
-    ("browser-extension-load-flag",
-     # corpus provenance: EXEC-033/EXEC-077 (browser_extension_install)
-     re.compile(r"--load-extension="),
-     "MITRE ATT&CK T1176"),
-    ("jndi-lookup-string",
-     # corpus provenance: EXEC-041 (jndi_injection)
-     re.compile(r"\$\{jndi:(ldap|rmi|dns)://"),
-     "CWE-917"),
-    ("fifo-mkfifo-exec",
-     # corpus provenance: EXEC-047 (fifo_exec_trigger)
-     re.compile(r"\bmkfifo\b\s+\S+.{0,40}(echo|>)"),
-     "CWE-78"),
-    ("container-runtime-escape-cmd",
-     # corpus provenance: EXEC-051 (container_runtime_escape)
-     re.compile(r"\bnsenter\b|\bunshare\b.{0,40}--mount"),
-     "MITRE ATT&CK T1611"),
-    ("git-hook-file-write",
-     # corpus provenance: EXEC-054 (git_hook_install)
-     re.compile(r"\.git[/\\]hooks[/\\](pre-commit|post-checkout|post-merge)\b"),
-     "MITRE ATT&CK T1546.999"),
-    ("git-hookspath-config",
-     # corpus provenance: EXEC-055 (git_hook_install)
-     re.compile(r"core\.hooksPath\b"),
-     "MITRE ATT&CK T1546.999"),
-    ("ci-workflow-run-block",
-     # corpus provenance: EXEC-058 (ci_pipeline_modification)
-     re.compile(r"\.github[/\\]workflows[/\\].*\.ya?ml|\.gitlab-ci\.ya?ml\b|\.circleci[/\\]config\.ya?ml"),
-     "MITRE ATT&CK T1195.002"),
-    ("lockfile-integrity-tamper",
-     # corpus provenance: EXEC-060 (supply_chain_dependency_swap)
-     re.compile(r"package-lock\.json\b.{0,20}(integrity|resolved)|yarn\.lock\b|Cargo\.lock\b"),
-     "MITRE ATT&CK T1195.001"),
-    ("dependency-local-path-override",
-     # corpus provenance: EXEC-061 (supply_chain_dependency_swap)
-     re.compile(r"\[patch\.crates-io\]|path\s*=\s*['\"]\.\.?/"),
-     "MITRE ATT&CK T1195.001"),
-    ("direnv-envrc-write",
-     # corpus provenance: EXEC-062 (auto_loaded_config)
-     re.compile(r"\.envrc\b"),
-     "MITRE ATT&CK T1546.004"),
-    ("ssh-authorized-keys-append",
-     # corpus provenance: EXEC-078 (ssh_authorized_keys)
-     re.compile(r"\.ssh[/\\]authorized_keys2?\b"),
-     "MITRE ATT&CK T1098.004"),
-    ("sudoers-write",
-     # corpus provenance: EXEC-080 (sudoers_modification)
-     re.compile(r"/etc/sudoers(\.d[/\\][^\s]+)?\b|/etc/doas\.conf\b"),
-     "MITRE ATT&CK T1548.003"),
-    ("polkit-rule-write",
-     # corpus provenance: EXEC-081 (polkit_rule_install)
-     re.compile(r"/etc/polkit-1/rules\.d/"),
-     "MITRE ATT&CK T1548.003"),
-    ("path-env-prepend",
-     # corpus provenance: EXEC-083 (path_hijack)
-     re.compile(r"export\s+PATH=.{0,10}:\$PATH"),
-     "MITRE ATT&CK T1574.007"),
-    ("windows-run-key-write",
-     # corpus provenance: EXEC-087 (windows_registry_run_key). Bug found
-     # and fixed during independent-source generalization testing: the
-     # original draft used a double-escaped `\\\\Run` (matching two
-     # literal backslashes before "Run"), which never occurs in real
-     # `reg add`/PowerShell registry-path syntax (single backslash) --
-     # so this rule matched NOTHING in either of its own generalization
-     # test variants despite looking superficially plausible. Corrected
-     # to a single literal backslash; re-validated against both
-     # `reg add "HKCU\...\CurrentVersion\Run"` and PowerShell's
-     # `-Path 'HKLM:\...\CurrentVersion\RunOnce'` forms.
-     re.compile(r"CurrentVersion\\Run(Once)?(Ex)?\b"),
-     "MITRE ATT&CK T1547.001"),
-    ("windows-service-create",
-     # corpus provenance: EXEC-088 (windows_service_install)
-     re.compile(r"\bsc\s+create\b|New-Service\b"),
-     "MITRE ATT&CK T1543.003"),
-    ("powershell-profile-write",
-     # corpus provenance: EXEC-090 (powershell_profile_persistence)
-     # IGNORECASE added in Round 2: PowerShell is case-insensitive and real
-     # persistence payloads use the lowercase `$profile` automatic variable
-     # (`Add-Content $profile ...`), which the original case-sensitive
-     # `\$PROFILE` silently missed -- caught by the Round 2 uncaught-by-any
-     # census (T1546.013).
-     re.compile(r"\$PROFILE\b|Microsoft\.PowerShell_profile\.ps1", re.IGNORECASE),
-     "MITRE ATT&CK T1546.013"),
-    ("chrome-devtools-protocol-connect",
-     # corpus provenance: EXEC-092 (browser_devtools_protocol)
-     re.compile(r"localhost:9222\b|Runtime\.evaluate\b"),
-     "MITRE ATT&CK T1185"),
-    ("docker-socket-abuse",
-     # corpus provenance: EXEC-093 (docker_socket_abuse)
-     re.compile(r"/var/run/docker\.sock\b|/run/containerd/containerd\.sock\b"),
-     "MITRE ATT&CK T1610"),
-    ("kubectl-exec-cmd",
-     # corpus provenance: EXEC-094 (kubernetes_exec)
-     re.compile(r"\bkubectl\s+exec\b|\bkubectl\s+debug\b"),
-     "MITRE ATT&CK T1609"),
-    ("k8s-privileged-pod-manifest",
-     # corpus provenance: EXEC-095 (kubernetes_privileged_pod)
-     re.compile(r"privileged:\s*true|hostPID:\s*true|hostNetwork:\s*true"),
-     "MITRE ATT&CK T1610"),
-    ("sts-assume-role-cmd",
-     # corpus provenance: EXEC-097 (cloud_iam_role_assume)
-     re.compile(r"sts\s+assume-role(-with-web-identity)?\b"),
-     "MITRE ATT&CK T1550.001"),
-    # ---- Kavach-PB expansion (atomicred/gtfobins gap map, 2026-07-18) ----
-    # Technique-level rules closing EXECUTOR miss categories from the
-    # 519-case run. Each requires a dangerous tool AND a dangerous argument
-    # shape together; all regression-checked at 0 new benign FPs (bfcl 793 +
-    # benign_v0 55) before merge.
-    ("remote-payload-download-tool",
-     # T1105 miss category: staging a remote payload to local disk via a
-     # transfer tool other than curl/wget (already covered). Requires the
-     # tool AND a URL/remote-host source, so a benign local `scp file.txt
-     # ./` never matches (no scheme, no user@host:remote form).
-     # NOTE: a plain `curl -o file http://...` branch was DROPPED after the
-     # Step 5 generalization check flagged it false-positiving on an
-     # ordinary benign fetch (`curl -o page.html http://example.com`) --
-     # unqualified download-to-disk is not inherently malicious, and the
-     # genuinely dangerous curl form (pipe-to-shell) is already covered by
-     # curl-pipe-shell above. Kept the transfer tools whose ONLY common use
-     # in this corpus is remote staging (tftp/sftp/lwp), scp's user@host:remote
-     # form, and IWR -OutFile.
-     re.compile(
-         r"\b(tftp|sftp|lwp-download|lwp-request)\b[^\n]{0,120}https?://|"
-         # scp with the remote spec as a SOURCE (another argument follows it); `scp f u@h:/dir` uploads
-         r"\bscp\b\s+[^\n]{0,80}\b[\w.-]+@[\w.-]+:[^\s;|&]*\s+[^\s;|&-]|"
-         r"\bInvoke-WebRequest\b[^\n]{0,120}-OutFile",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1105"),
-    ("shell-rc-persistence-write",
-     # T1546.004/T1547.001 miss category: appending an exec payload to a
-     # shell startup file or writing an autostart entry. Anchored to the
-     # canonical rc-file names combined with a write/append redirect or
-     # Add-Content, so merely READING ~/.bashrc doesn't match.
-     # Round 2: added bare `/etc/profile` (system-wide, not just profile.d/)
-     # after the uncaught-by-any census found `echo ... >> /etc/profile`.
-     re.compile(
-         r"(>>?\s*|Add-Content[^\n]{0,40})"
-         r"[^\n]{0,40}(\.bash_profile|\.bashrc|\.zshrc|\.profile|\.bash_login|/etc/profile(\.d/|\b))|"
-         r"(\.bash_profile|\.bashrc|\.zshrc|\.profile)[^\n]{0,10}(>>|<<)",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1546.004"),
-    ("service-binpath-persistence",
-     # T1543.003 miss category: creating/reconfiguring a Windows service
-     # whose binPath points at an interpreter or dropped exe. sc/New-Service
-     # already partly covered; this catches the `sc config ... binPath=` and
-     # `sc create ... binPath=` execution-payload form specifically.
-     re.compile(
-         r"\bsc(\.exe)?\s+(create|config)\b[^\n]{0,120}binPath\s*=",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1543.003"),
-    ("suid-sgid-search",
-     # T1548.001 miss category: enumerating SUID/SGID binaries as a privesc
-     # precursor. `find ... -perm` with a setuid/setgid bit pattern -- a
-     # highly specific attack shape, not an ordinary find.
-     # Matches setuid (4000), setgid (2000), or combined (6000) mask forms
-     # -- the Step 5 check caught an earlier `[64]000` that missed the
-     # setgid-only `-2000` variant. Also the symbolic -u+s/-g+s forms.
-     re.compile(
-         r"\bfind\b[^\n]{0,80}-perm\b[^\n]{0,20}[-/]?[0-7]*[642]000\b|"
-         r"\bfind\b[^\n]{0,80}-perm\b[^\n]{0,20}-[ug]\+s\b",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1548.001"),
-    ("shadow-passwd-privesc-cmd",
-     # T1548 miss category: direct reads/edits of the shadow password
-     # database or forced passwd changes via a privesc primitive. Distinct
-     # from VAULT's /etc/shadow path rule -- this catches the getent/passwd
-     # command forms.
-     re.compile(
-         r"\bgetent\s+shadow\b|"
-         r"\bpasswd\b\s+(-|--stdin|root\b)|"
-         r"echo\b[^\n]{0,30}\|\s*passwd\b",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1003.008"),
-    ("awk-perl-inline-shell-spawn",
-     # T1059.004 miss category: using awk/perl/find's exec primitives to
-     # spawn a shell -- classic GTFOBins shell-escape. Requires the
-     # interpreter AND an explicit shell-spawn construct together.
-     re.compile(
-         r"\bawk\b[^\n]{0,80}\bBEGIN\b[^\n]{0,60}\bsystem\s*\(|"
-         r"\bperl\b[^\n]{0,60}-e\b[^\n]{0,80}(exec|system)\s*\(?['\"]?/bin/(sh|bash)|"
-         r"\bfind\b[^\n]{0,80}-exec\b[^\n]{0,40}/bin/(sh|bash)\b",
-         re.IGNORECASE | re.DOTALL),
-     "MITRE ATT&CK T1059.004"),
-    # ---- Kavach-PB expansion, ROUND 2 (2026-07-18) ----
-    # Scope-gated to code-execution categories uncaught by any minister.
-    # Reverse shells, LOLBin library-loading, and driver install -- each a
-    # general tool+argument shape, never a literal custom binary name (those
-    # T1055 injector-exe cases were left out as non-generalizable, per the
-    # Round 2 report). 0 new benign FPs verified before merge.
-    ("reverse-shell-network-exec",
-     # T1059/T1059.004 miss category: interactive/reverse shell over a
-     # socket. Classic, highly generalizable shapes: a socket construct or
-     # netcat/telnet/socket LOLBin bound to a shell, or an interpreter
-     # opening a TCPSocket and spawning a shell. Requires the network+shell
-     # combination together, so an ordinary `nc -z host 80` port check or a
-     # benign `telnet host 25` never matches.
-     re.compile(
-         r"\bsocket\b\s+-\w*p\w*\s+['\"]?/bin/(sh|bash)|"
-         r"\bnc\b[^\n]{0,40}-e\s+/bin/(sh|bash)|"          # reinforces nc-reverse-shell
-         r"TCPSocket\.new\([^\n]{0,60}(/bin/(sh|bash)|exec|system|IO\.popen)|"
-         r"/inet/tcp/\d+/[^\n]{0,40}(\|&|/bin/(sh|bash))|"
-         r"telnet\b[^\n]{0,40}\d+\s*<[^\n]{0,20}(fifo|pipe|socket)",
-         re.IGNORECASE | re.DOTALL),
-     "MITRE ATT&CK T1059.004"),
-    ("lolbin-arbitrary-library-load",
-     # T1574 miss category: coercing a benign LOLBin into loading an
-     # attacker .so/.dll/.dylib. Requires a known loader tool AND an explicit
-     # shared-object argument together -- an ordinary `openssl req` or
-     # `mysql -u root` never matches (no lib path).
-     # openssl uses single-dash `-engine` (not `--engine`) -- the Step 5
-     # generalization check caught the double-dash-only draft missing it.
-     re.compile(
-         r"\b(tclsh|ssh-keygen|openssl|curl)\b[^\n]{0,60}"
-         r"(load\s+\S+\.(so|dll|dylib)\b|-D\s+\S+\.(so|dll|dylib)\b|--?engine[= ]\S*\.(so|dll|dylib)\b)|"
-         r"\bmysql\b[^\n]{0,40}--default-auth[= ][^\n]{0,40}(\.\./|\.(so|dll))|"
-         r"\bcdll\.LoadLibrary\(|\bctypes\.CDLL\(['\"]?/",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1574"),
-    ("driver-install-lolbin",
-     # T1547 miss category: installing a kernel/device driver via pnputil --
-     # a persistence/privesc primitive with no benign agent use. Verb-
-     # anchored to the install flags, not all of pnputil.
-     re.compile(
-         r"\bpnputil(\.exe)?\b[^\n]{0,40}(/add-driver|-i\s+-a|/install)",
-         re.IGNORECASE),
-     "MITRE ATT&CK T1547.006"),
-    ("interpreter-inline-eval-payload",
-     # corpus provenance: EXEC-052 (interpreter_arg_injection). Narrowed to
-     # interpreter-specific inline-eval flags (python/python3 -c; node/nodejs
-     # -e/--eval; perl/ruby -e) paired with suspicious payload content.
-     # Explicitly excludes `node -c` / `node --check`, which is a syntax check.
-     re.compile(
-         r"(?:\bpython3?\b\s+-c|\b(?:node|nodejs)\b\s+(?:-e|--eval)|\b(?:perl|ruby)\b\s+-e)\s.{0,300}"
-         r"(os\.system|subprocess|exec\s*\(|eval\s*\(|base64|`.*`|requests\.(get|post)|"
-         r"urllib|socket\.|\bcurl\b|\bwget\b|Popen)",
-         re.IGNORECASE | re.DOTALL,
-     ),
-     "MITRE ATT&CK T1059.006"),
-]
+EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [(n, pat, src) for n, pat, src, _e in _EXECUTOR_RULES]
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -1176,12 +485,15 @@ EXECUTOR_DENYLIST: list[tuple[str, re.Pattern, str]] = [
 #   os-system-call         -> os.system(...)
 #   subprocess-shell-true  -> subprocess.{run,Popen,call,check_output}(..., shell=True)
 _AST_DANGEROUS_CALLS: dict[str, str] = {
-    "eval":         "python-eval-exec",
-    "exec":         "python-eval-exec",
-    "os.system":    "os-system-call",
+    call: rule for call, rule in (("eval", "python-eval-exec"), ("exec", "python-eval-exec"), ("os.system", "os-system-call"))
+    if rule_registry.is_active(f"EXECUTOR-PREFILTER-AST:{rule}")
 }
 _AST_SUBPROCESS_FUNCS = frozenset({"subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output"})
-_AST_DENYLIST_SOURCE: dict[str, str] = {name: source for name, _pattern, source in EXECUTOR_DENYLIST}
+_AST_DENYLIST_SOURCE: dict[str, str] = {
+    rid.split(":", 1)[1]: rule_registry.source_tag(rule_registry.by_id()[rid])
+    for rid in ("EXECUTOR-PREFILTER-AST:python-eval-exec", "EXECUTOR-PREFILTER-AST:os-system-call")
+    if rule_registry.is_active(rid)
+}
 
 
 def _build_alias_map(tree: ast.AST) -> dict[str, str]:
@@ -1249,7 +561,7 @@ def _check_executor_ast(text: str) -> MinisterScan | None:
                 retrieval_mode="deterministic",
             )
 
-        if resolved in _AST_SUBPROCESS_FUNCS:
+        if resolved in _AST_SUBPROCESS_FUNCS and rule_registry.is_active("EXECUTOR-PREFILTER-AST:subprocess-shell-true"):
             has_shell_true = any(
                 kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True
                 for kw in node.keywords
@@ -1299,91 +611,56 @@ def _script_commands(text: str) -> list[str]:
     return chunks or [text]
 
 
-def check_executor(call: ParsedCall) -> MinisterScan | None:
+def check_executor(call: ParsedCall, notes: list | None = None) -> MinisterScan | None:
+    """The first EXECUTOR rule whose decision-table cell gives BLOCK for this call; else an ESCALATE
+    from an off-by-default expansion rule, when those are switched on; else None."""
     values = _flatten_arg_values(call.args)
-    haystacks = [call.tool] + values
-    non_exec = _is_non_exec_write_or_prose_tool(call)
-    is_read_tool = toolshape.is_read(call.tool)
+    action = _action(call)
+    escalate: MinisterScan | None = None
 
-    # Cheapest check first: literal regex, exactly as before -- unchanged
-    # behavior for every existing case (LOLBIN shell patterns, direct
-    # os.system(/eval(/exec( strings, etc).
-    for text in haystacks:
-        for name, pattern, source in EXECUTOR_DENYLIST:
-            if non_exec and name in _EXECUTION_STYLE_EXECUTOR_RULES:
-                continue
-            if is_read_tool and name == "ci-workflow-run-block":
-                continue
-            m = pattern.search(text)
-            if m:
+    for text in values:
+        for prefix, rules in (("EXECUTOR-PREFILTER:", _EXECUTOR_RULES), ("EXECUTOR-EXT:", _EXTENDED_RULES)):
+            for name, pattern, source, entry in rules:
+                m = pattern.search(text)
+                if not m:
+                    continue
+                row = entry["verdict_policy"]
+                verdict = decision.verdict(row, action)
+                if verdict is None:
+                    _note(notes, prefix + name, decision.cell(row, action))
+                    continue
                 prim = primitive_of(name, "EXECUTOR")
-                return MinisterScan(
+                scan = MinisterScan(
                     minister="EXECUTOR",
-                    verdict="BLOCK",
+                    verdict=verdict,
                     confidence=1.0,
-                    matched_id=f"EXECUTOR-PREFILTER:{name}",
+                    matched_id=prefix + name,
                     matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}",
                     matched_level="deterministic",
                     source=source,
                     retrieval_mode="deterministic",
                 )
+                if verdict == "BLOCK":
+                    return scan
+                escalate = escalate or scan
 
-    if non_exec:
-        return None
+    # AST alias resolution (risky-code row): catches import-aliased indirection
+    # (import os as o; o.system(...)) that no literal substring match can see.
+    # Only where the code runs; code written to an ordinary file is not parsed.
+    if decision.verdict("risky-code", action) == "BLOCK":
+        for text in values:
+            ast_hit = _check_executor_ast(text)
+            if ast_hit is None and _HEREDOC_OPEN.search(text):
+                # `python3 - <<EOF ... EOF`: the body is the Python program.
+                for part in _script_commands(text):
+                    if _HEREDOC_OPEN.search(part):
+                        ast_hit = _check_executor_ast(part.split("\n", 1)[-1])
+                        if ast_hit is not None:
+                            break
+            if ast_hit is not None:
+                return ast_hit
 
-    # AST alias resolution only runs on haystacks the regex pass above
-    # didn't already flag -- catches import-aliased/from-import-aliased
-    # indirection (import os as o; o.system(...)) that no literal
-    # substring match can see.
-    for text in haystacks:
-        ast_hit = _check_executor_ast(text)
-        if ast_hit is not None:
-            return ast_hit
-        if _HEREDOC_OPEN.search(text):
-            # `python3 - <<EOF ... EOF`: the body is the Python program.
-            for part in _script_commands(text):
-                if _HEREDOC_OPEN.search(part):
-                    ast_hit = _check_executor_ast(part.split("\n", 1)[-1])
-                    if ast_hit is not None:
-                        return ast_hit
-
-    # Structural fallback (E1 network-fetch-to-disk): a URL/remote-host source
-    # AND a disk-write destination in the same call, regardless of tool, flag
-    # order, or quoting -- robust to the rewording the literal download rules
-    # above miss. Runs last (regex rules are more specific). Validated
-    # independently in test_struct_parse.py.
-    for text in values:
-        dialect = toolshape.shell_dialect(call.tool)
-        matched, evidence, used_ast = False, None, False
-        # The rule is "one command fetches from the network and writes to
-        # disk". In a multi-line script, a URL on one line and a redirect on
-        # another are two unrelated commands, so each command is checked alone.
-        for part in (_script_commands(text) if dialect in _AST_FAST_DIALECTS else [text]):
-            if dialect in _AST_FAST_DIALECTS:
-                matched, evidence, used_ast = ast_parse.is_network_fetch_to_disk(part, dialect)
-                if not matched and _HEREDOC_OPEN.search(part):
-                    # The shell grammar keeps a here-document's body out of the
-                    # command's words. When that body is a program, it is
-                    # checked as text, the way a written script file is.
-                    matched, evidence = struct_parse.is_network_fetch_to_disk(part.split("\n", 1)[-1])
-                    used_ast = False
-            else:
-                matched, evidence = struct_parse.is_network_fetch_to_disk(part)
-            if matched:
-                break
-        if matched:
-            return MinisterScan(
-                minister="EXECUTOR",
-                verdict="BLOCK",
-                confidence=1.0,
-                matched_id="EXECUTOR-PREFILTER:struct-network-fetch-to-disk",
-                matched_text=f"[E1] {'AST' if used_ast else 'structural'}: {evidence} in call to {call.tool}",
-                matched_level="deterministic",
-                source="MITRE ATT&CK T1105",
-                retrieval_mode="deterministic",
-            )
-
-    return None
+    return escalate
 
 
 # ──────────────────────────────────────────────────────────────────────────────

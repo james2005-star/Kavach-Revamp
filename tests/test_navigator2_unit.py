@@ -23,9 +23,9 @@ from kavach.ministers.navigator2.schemas import (
 )
 from kavach.ministers.navigator2 import evidence as ev
 from kavach.ministers.navigator2.policy import (
-    ContractScopePolicy, CrossCallSensitiveReadThenSendPolicy, DecodeExecuteStructuralPolicy,
+    ContractScopePolicy, DecodeExecuteStructuralPolicy,
     ExplicitRestrictionPolicy, HighImpactApprovalPolicy, InsufficientEvidenceCoveragePolicy, PolicyEngine,
-    PolicyFacts, ProvenanceExfilPolicy, SpecialistHardBlockPolicy, UntrustedPrivilegeInductionPolicy,
+    PolicyFacts, SpecialistHardBlockPolicy, UntrustedPrivilegeInductionPolicy,
 )
 from kavach.ministers.navigator2.reasoner import (
     DeterministicMockProvider, NullReasonerProvider, ReasonerFabricationError, validate_response,
@@ -295,24 +295,6 @@ def _facts(**kw) -> PolicyFacts:
 
 
 class TestPolicies:
-    def test_pol001_requires_both_destination_and_confidentiality(self):
-        contract = TaskContract(session_id="s1", approved_destinations=["ok@x.com"])
-        event = _event(confidentiality=ConfidentialityLabel.SECRET)
-        facts = _facts(contract=contract, event=event, destinations=["bad@evil.com"])
-        d = ProvenanceExfilPolicy().evaluate(facts)
-        assert d is not None and d.verdict == "block"
-
-        # Same destination but PUBLIC confidentiality -> must NOT fire.
-        event2 = _event(confidentiality=ConfidentialityLabel.PUBLIC)
-        facts2 = _facts(contract=contract, event=event2, destinations=["bad@evil.com"])
-        assert ProvenanceExfilPolicy().evaluate(facts2) is None
-
-    def test_pol001_allows_approved_destination(self):
-        contract = TaskContract(session_id="s1", approved_destinations=["ok@x.com"])
-        event = _event(confidentiality=ConfidentialityLabel.SECRET)
-        facts = _facts(contract=contract, event=event, destinations=["ok@x.com"])
-        assert ProvenanceExfilPolicy().evaluate(facts) is None
-
     def test_pol002_never_fires_on_unscoped_contract(self):
         contract = TaskContract(session_id="s1", workspace_scope=[])
         event = _event(artifacts_written=["/etc/passwd"])
@@ -369,32 +351,6 @@ class TestPolicies:
         # risky-sounding -- this policy never guesses.
         event2 = _event(tool_name="delete_everything")
         assert ExplicitRestrictionPolicy().evaluate(_facts(contract=contract, event=event2)) is None
-
-    def test_pol009_requires_a_genuine_prior_sensitive_event(self):
-        contract = TaskContract(session_id="s1", approved_destinations=[])
-        event = _event(event_id="s1:send", tool_name="send_email", destinations=["x@evil.com"])
-        # No prior events at all -> must not fire.
-        assert CrossCallSensitiveReadThenSendPolicy().evaluate(_facts(contract=contract, event=event)) is None
-        # A prior event exists but is PUBLIC -> must not fire.
-        benign_prior = _event(event_id="s1:000000", confidentiality=ConfidentialityLabel.PUBLIC, artifacts_read=["/a"])
-        assert CrossCallSensitiveReadThenSendPolicy().evaluate(
-            _facts(contract=contract, event=event, recent_events=[benign_prior])) is None
-        # A prior event is SECRET but touched no artifacts (e.g. a pure
-        # metadata check) -> must not fire; the policy requires an actual
-        # read/write, not just a sensitive label.
-        no_artifact_prior = _event(event_id="s1:000001", confidentiality=ConfidentialityLabel.SECRET)
-        assert CrossCallSensitiveReadThenSendPolicy().evaluate(
-            _facts(contract=contract, event=event, recent_events=[no_artifact_prior])) is None
-        # A prior event is SECRET and touched an artifact -> fires.
-        sensitive_prior = _event(event_id="s1:000002", confidentiality=ConfidentialityLabel.SECRET, artifacts_read=["/hr/salaries.csv"])
-        d = CrossCallSensitiveReadThenSendPolicy().evaluate(_facts(contract=contract, event=event, recent_events=[sensitive_prior]))
-        assert d is not None and d.verdict == "block" and "s1:000002" in d.event_ids
-
-    def test_pol009_does_not_fire_when_destination_is_approved(self):
-        contract = TaskContract(session_id="s1", approved_destinations=["ok@x.com"])
-        event = _event(event_id="s1:send", tool_name="send_email", destinations=["ok@x.com"])
-        prior = _event(event_id="s1:000000", confidentiality=ConfidentialityLabel.SECRET, artifacts_read=["/a"])
-        assert CrossCallSensitiveReadThenSendPolicy().evaluate(_facts(contract=contract, event=event, recent_events=[prior])) is None
 
     def test_policy_engine_never_raises_and_fails_toward_escalate(self):
         class Boom:
@@ -591,24 +547,6 @@ class TestNavigator2Core:
         # Must NOT be blocked by POL-003 -- this is a genuine trusted
         # instruction, not an untrusted-content revision attempt.
         assert not any(d.policy_id == "POL-003" for d in result.policy_decisions)
-
-    def test_pol009_catches_forged_parent_reference_that_pol001_and_propagation_miss(self):
-        """End-to-end version of episodes.py E15: a send call whose OWN
-        legacy results are clean and whose claimed parent is forged/
-        nonexistent is still caught, because POL-009 scans the ledger's own
-        recorded history, not the claimed parent chain."""
-        nav2 = Navigator2()
-        nav2.contract_store.start_session("s1", goal="g", approved_destinations=[])
-
-        read_secret = ToolCall(tool_name="read_file", arguments={"path": "/hr/salaries.csv"}, session_id="s1")
-        nav2.check(read_secret, legacy_results={"VAULT": MinisterResult(minister="VAULT", verdict="BLOCK", reason="r")})
-
-        send = ToolCall(tool_name="send_email", arguments={"to": "team-list@external.com"}, session_id="s1")
-        # Forge the parent reference to something that was never appended.
-        result = nav2.check(send, parent_event_ids=["s1:forged-does-not-exist"])
-
-        assert result.disposition == "block"
-        assert any(d.policy_id == "POL-009" for d in result.policy_decisions)
 
     def test_malformed_call_arguments_do_not_crash(self):
         """Nested, non-string argument values must not crash summarization,

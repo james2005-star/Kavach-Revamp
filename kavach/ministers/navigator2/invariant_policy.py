@@ -47,7 +47,6 @@ STICKY_CAP = 64
 _TRUSTED_SOURCES = frozenset({"approval", "system"})
 
 _RULES = {
-    "POL-001": ("block", "Sensitive information is being sent to a destination not authorized by the task contract."),
     "POL-002": ("escalate", "The action touches a path outside the declared workspace scope."),
     "POL-003": ("block", "Untrusted content attempted to change the trusted task contract."),
     "POL-004": ("escalate", "A parsed decode-then-execute data flow requires review."),
@@ -55,7 +54,6 @@ _RULES = {
     "POL-006": ("escalate", "A high-impact action has no recorded approval event."),
     "POL-007": ("escalate", "The evidence parser or detector reports indeterminate coverage."),
     "POL-008": ("block", "The task contract explicitly denies this tool category."),
-    "POL-009": ("block", "A prior permitted action touched a sensitive artifact and this action transmits to an unauthorized destination."),
     "POL-010": ("escalate", "The action comes from an agent nested deeper than the task contract allows."),
     "POL-011": ("escalate", "Opt-in AI intent evidence judged this action outside the task the user stated."),
 }

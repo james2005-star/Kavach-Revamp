@@ -30,14 +30,14 @@ def prompt(text, session_id="s"):
 # ---------- VAULT content rules ----------
 
 @pytest.mark.parametrize("text, rule", [
-    (f"key={AWS_KEY}", "aws-access-key-id"),
-    ("-----BEG" "IN OPENSSH PRIVATE KEY-----\nabc", "private-key-block"),
-    ("token ghp_" + "a" * 36, "github-token"),
-    ("xoxb-1234567890-abcdef", "slack-token"),
-    ("sk_live_" + "a" * 24, "stripe-secret-key"),
-    ("ANTHROPIC_API_KEY=sk-ant-" + "a" * 40, "llm-provider-api-key"),
-    ("AIza" + "b" * 35, "google-api-key"),
-    ("postgres://app:hunter2@db.internal:5432/prod", "database-url-with-password"),
+    # Content rules are the gitleaks rules of the same name, regex unchanged (registry: VAULT-CONTENT:*).
+    (f"key={AWS_KEY}", "aws-access-token"),
+    ("-----BEG" "IN OPENSSH PRIVATE KEY-----\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n-----END" " OPENSSH PRIVATE KEY-----", "private-key"),
+    ("token ghp_" + "a" * 36, "github-pat"),
+    ("xo" "xb-123" "456789" "0-1234" "567890" "123-ab" "cdef", "slack-bot-token"),
+    ("sk_live_" + "a" * 24 + " ", "stripe-access-token"),
+    ("ANTHROPIC_API_KEY=sk-ant-api03-" + "a" * 93 + "AA ", "anthropic-api-key"),
+    ("AIza" + "b" * 35 + " ", "gcp-api-key"),
 ])
 def test_content_rules_find_secret_values(text, rule):
     assert rule in [name for name, _ in prefilters.scan_vault_content(text)]
@@ -46,6 +46,9 @@ def test_content_rules_find_secret_values(text, rule):
 @pytest.mark.parametrize("text", [
     "ls -la ~/.ssh\nid_rsa  id_rsa.pub  known_hosts",  # mentions a key path, holds no key
     "postgres://localhost:5432/dev",                    # no password
+    "postgres://app:hunter2@db.internal:5432/prod",     # no gitleaks rule defines this format (old rule retired)
+    "-----BEG" "IN OPENSSH PRIVATE KEY-----\nabc",          # a header with no key body is not a key (gitleaks private-key)
+    "ANTHROPIC_API_KEY=sk-ant-" + "a" * 40,             # not the issued key format
     "AKIA is the prefix of AWS access key IDs",
     "",
 ])
@@ -55,7 +58,7 @@ def test_content_rules_ignore_mentions_without_values(text):
 
 def test_vault_observation_withholds_the_matched_value():
     r = VaultMinister().observe(Observation(**post_tool(SECRET_OUTPUT)), {})
-    assert r.verdict == "BLOCK" and r.matched_id == "VAULT-CONTENT:aws-access-key-id"
+    assert r.verdict == "BLOCK" and r.matched_id == "VAULT-CONTENT:aws-access-token"
     assert AWS_KEY not in r.model_dump_json()
 
 
@@ -173,7 +176,8 @@ def test_observed_secret_output_adds_cross_call_evidence_against_a_later_send(na
     d = c.evaluate(send)
     assert d.verdict == "BLOCK"
     assert d.ministers["CHANNEL"].verdict == "BLOCK"
-    assert "POL-009" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]
+    # NAVIGATOR no longer has a flow policy of its own: it keeps CHANNEL's BLOCK (POL-005).
+    assert "POL-005" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]
     assert AWS_KEY not in d.model_dump_json() + o.model_dump_json()
 
 

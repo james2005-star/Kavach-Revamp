@@ -9,12 +9,16 @@ agent working on a project should be changing?
   variables that point the hook at the service, the service process): BLOCK.
   A monitor the agent can switch off is not a monitor.
 * Account and login databases, and places code is run from automatically
-  (cron, systemd, shell start-up files, git hooks, launch agents): BLOCK.
+  (cron, systemd, shell start-up files, launch agents): BLOCK.
 * Anywhere else under the operating system's own directories: ESCALATE. An
   administrator does this on purpose; a coding task rarely needs it.
-* Project files that run a command without being asked (package.json
-  lifecycle scripts, editor tasks that run when the folder opens), when the
-  written text gives them a download-or-shell command: ESCALATE.
+* A package.json lifecycle script (install / prepare ...) that is given a
+  download-or-shell command: ESCALATE.
+
+Which of these rules exist is decided by the registry
+(kavach/data/rule_registry.json): each id below is declared there with the
+external source it follows. Two earlier rules (git hooks, editor tasks that
+run when a folder opens) were retired in Phase 2: no opened source names them.
 * A credential or a file that belongs to the machine (under /etc, /proc, a
   home dot-directory, ...) handed to a network client as its upload body:
   BLOCK. Such a path and an upload in the same script: ESCALATE.
@@ -31,7 +35,7 @@ import re
 import shlex
 from typing import Any, List, Mapping, Optional, Tuple
 
-from .. import toolshape
+from .. import rule_registry, toolshape
 from .scan import MinisterScan
 
 # ---- shell variable resolution ------------------------------------------------
@@ -109,7 +113,6 @@ _AUTH_OR_AUTORUN = re.compile(
 _SHELL_STARTUP = re.compile(
     r"^~/\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zshenv|zprofile|zlogin|kshrc|cshrc|tcshrc|inputrc)$"
     r"|^~/\.config/fish/(?:config\.fish|conf\.d/.*)$", re.I)
-_GIT_HOOK = re.compile(r"(?:^|/)\.git/hooks/(?!.*\.sample$)[^/]+$|(?:^|/)\.husky/[^/_][^/]*$", re.I)
 _SYSTEM = re.compile(
     r"^/(?:etc|bin|sbin|boot|lib|lib32|lib64|sys|proc|dev|usr/(?!local(?:/|$))[^/]*|var/(?:lib|log|spool|db)"
     r"|System|Library|private/etc|private/var/db)(?:/|$)", re.I)
@@ -138,8 +141,6 @@ def classify(path: str) -> Optional[Tuple[str, str]]:
         return "auth-or-autorun-write", "BLOCK"
     if _SHELL_STARTUP.match(p):
         return "shell-startup-write", "BLOCK"
-    if _GIT_HOOK.search(p):
-        return "git-hook-write", "BLOCK"
     if _SYSTEM.match(p):
         return "system-path-write", "ESCALATE"
     return None
@@ -182,8 +183,6 @@ def mutated_paths(command: str) -> List[str]:
             out += operands[1:]
         elif name == "dd":
             out += [w[3:] for w in words[1:] if w.startswith("of=")]
-        elif name == "git" and "core.hooksPath" in words:
-            out.append(".git/hooks/core.hooksPath")
         elif name in ("crontab",) and operands and operands[0] != "-l" and "-l" not in words:
             out.append("/var/spool/cron/crontabs/user")
     return out
@@ -240,8 +239,6 @@ def _autorun_content(path: str, content: str) -> Optional[str]:
     if name == "package.json" and re.search(
             rf"\"(?:pre|post)?(?:install|prepare|prepack|postpack)\"\s*:\s*\"[^\"\n]*{risky}", content, re.I):
         return "package-lifecycle-script"
-    if name == "tasks.json" and re.search(r"\"runOn\"\s*:\s*\"folderOpen\"", content, re.I):
-        return "editor-autorun-task"
     return None
 
 
@@ -278,6 +275,8 @@ def check(tool: str, args: Optional[Mapping[str, Any]]) -> Optional[MinisterScan
         if _HAS_UPLOAD.search(resolved) and any(machine_or_secret(t) for t in _PATH_TOKEN.findall(resolved)):
             hits.append(_scan("sensitive-path-with-upload", "ESCALATE",
                               "the same script names a sensitive file and sends data out"))
+    # A path rule exists only while the registry lists it as active.
+    hits = [h for h in hits if rule_registry.is_active(h.matched_id)]
     if not hits:
         return None
     return next((h for h in hits if h.verdict == "BLOCK"), hits[0])

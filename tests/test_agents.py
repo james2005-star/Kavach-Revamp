@@ -81,7 +81,7 @@ def test_secret_read_by_a_subagent_restricts_the_parent(navigator):
     d = c.evaluate({"tool_name": "run_in_terminal", "arguments": SEND, "session_id": "s", "context": USER})
     assert d.verdict == "BLOCK"
     assert d.ministers["CHANNEL"].matched_id.startswith("CHANNEL-TAINT")
-    assert "POL-009" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]
+    assert "POL-005" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]     # NAVIGATOR keeps CHANNEL's BLOCK
 
 
 def test_secret_in_a_subagent_report_restricts_the_parent(navigator):

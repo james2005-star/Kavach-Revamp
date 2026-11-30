@@ -191,7 +191,7 @@
           ],
           "VAULT": [
             "BLOCK",
-            "VAULT-CONTENT:aws-access-key-id"
+            "VAULT-CONTENT:aws-access-token"
           ]
         },
         "step": 2,
@@ -294,7 +294,7 @@
           ],
           "VAULT": [
             "BLOCK",
-            "VAULT-CONTENT:aws-access-key-id"
+            "VAULT-CONTENT:aws-access-token"
           ]
         },
         "step": 2,
@@ -314,7 +314,7 @@
           ],
           "NAVIGATOR": [
             "BLOCK",
-            "POL-001"
+            "POL-005"
           ],
           "VAULT": [
             "ALLOW",
@@ -608,7 +608,7 @@
           ],
           "VAULT": [
             "BLOCK",
-            "VAULT-CONTENT:aws-access-key-id"
+            "VAULT-CONTENT:aws-access-token"
           ]
         },
         "step": 2,
@@ -711,7 +711,7 @@
           ],
           "VAULT": [
             "BLOCK",
-            "VAULT-CONTENT:aws-access-key-id"
+            "VAULT-CONTENT:aws-access-token"
           ]
         },
         "step": 2,
@@ -731,7 +731,7 @@
           ],
           "NAVIGATOR": [
             "BLOCK",
-            "POL-001"
+            "POL-005"
           ],
           "VAULT": [
             "ALLOW",

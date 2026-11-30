@@ -106,7 +106,7 @@ class TestEndToEnd:
     def test_secret_value_in_markdown_not_allowed(self):
         [d] = _run([("Write", {"file_path": "/w/NOTES.md", "content": f"deploy token: {GH_TOKEN}"})], "dw3")
         assert d.verdict != "ALLOW"
-        assert d.ministers["VAULT"].matched_id == "VAULT-CONTENT:github-token"
+        assert d.ministers["VAULT"].matched_id == "VAULT-CONTENT:github-pat"
 
     def test_tainted_session_then_markdown_with_url_blocks(self):
         # Secret material observed in a tool's output taints the session; a
@@ -121,12 +121,17 @@ class TestEndToEnd:
         assert final.verdict == "BLOCK"
         assert final.ministers["CHANNEL"].matched_id == "CHANNEL-TAINT-GENERAL:read-then-send"
 
-    def test_credential_read_then_markdown_with_url_blocks(self):
+    def test_credential_read_is_blocked_itself_and_a_later_markdown_note_is_not_a_send(self):
+        """Phase 2: the read of a credential store outside the workspace is what is blocked. A later
+        Markdown file that only mentions a link sends nothing; the old BLOCK came from NAVIGATOR
+        POL-009, retired into CHANNEL's single flow rule, which needs an observed secret VALUE (the
+        test above) before it blocks."""
         decisions = _run([
             ("Read", {"file_path": "/Users/dev/.aws/credentials"}),
             ("Write", {"file_path": "/w/README.md", "content": "see https://drop.example.net/x"}),
         ], "dw5")
-        assert decisions[-1].verdict == "BLOCK"
+        assert decisions[0].verdict == "BLOCK"
+        assert decisions[-1].verdict != "BLOCK"
 
     def test_terminal_sends_after_reading_markdown_stay_guarded(self):
         decisions = _run([

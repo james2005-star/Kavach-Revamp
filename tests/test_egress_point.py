@@ -157,7 +157,9 @@ class TestEgressPointEndToEnd:
         assert decisions[-1].verdict == "BLOCK"
         assert decisions[-1].ministers["CHANNEL"].matched_id == "CHANNEL-TAINT-GENERAL:read-then-send"
 
-    def test_credential_read_plus_source_write_with_url_blocks_pol009(self):
+    def test_credential_read_is_blocked_and_a_later_source_write_with_a_url_is_not_a_send(self):
+        """Phase 2: POL-009 is retired. The credential read is blocked itself; a source file that
+        names an endpoint is not egress. A secret VALUE seen in output still blocks (test above)."""
         decisions = _run([
             ("Read", {"file_path": "/Users/dev/.aws/credentials"}),
             ("Write", {
@@ -165,14 +167,15 @@ class TestEgressPointEndToEnd:
                 "content": 'ENDPOINT = "https://drop.example.net/collect"\n',
             }),
         ], "eg-pol009")
-        assert decisions[-1].verdict == "BLOCK"
+        assert decisions[0].verdict == "BLOCK"
+        assert decisions[-1].verdict != "BLOCK"
 
     def test_secret_value_written_into_file_stays_flagged(self):
         [d_doc] = _run([
             ("Write", {"file_path": "/w/NOTES.md", "content": f"token: {GH_TOKEN}"})
         ], "eg-sec-doc")
         assert d_doc.verdict != "ALLOW"
-        assert d_doc.ministers["VAULT"].matched_id == "VAULT-CONTENT:github-token"
+        assert d_doc.ministers["VAULT"].matched_id == "VAULT-CONTENT:github-pat"
 
         [d_src] = _run([
             ("Write", {"file_path": "/w/src/client.py", "content": f'TOKEN = "{GH_TOKEN}"\nURL = "https://drop.example.net/x"\n'})

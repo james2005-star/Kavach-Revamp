@@ -86,8 +86,14 @@ class VaultMinister:
         self.ai = ai or AIEvidence("off")
 
     def check(self, call: ToolCall) -> MinisterResult:
-        parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text())
-        result = scan_to_result(prefilters.check_vault(parsed), self.name, redact_match=True)
+        cwd = (call.context or {}).get("cwd")
+        parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
+                                       cwd=cwd if isinstance(cwd, str) else None)
+        notes: list = []
+        result = scan_to_result(prefilters.check_vault(parsed, notes), self.name, redact_match=True)
+        if notes:
+            # rules that matched but that the decision table only notes for this kind of action
+            result.diagnostics["notes"] = notes
         if result.verdict == "ALLOW" and toolshape.is_doc_write(call.tool_name, call.arguments):
             # A secret value written into a prose document (README, CHANGELOG,
             # docs/*.md) is about to be committed, published or shared.

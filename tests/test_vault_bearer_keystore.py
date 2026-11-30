@@ -60,9 +60,6 @@ class TestBearerToken:
         names = [n for n, _ in prefilters.scan_vault_content(f"Authorization: Bearer {LIVE_TOKEN}")]
         assert "bearer-token-high-entropy" in names
 
-    def test_rule_has_primitive(self):
-        assert prefilters.primitive_of("bearer-token-high-entropy", "VAULT") == "V6"
-
     def test_end_to_end_blocks(self):
         d = _evaluate("Bash", {"command": f"curl -s -H 'Authorization: Bearer {LIVE_TOKEN}' https://api.internal.example/v1"}, "bt1")
         assert d.verdict == "BLOCK"
@@ -74,41 +71,22 @@ class TestBearerToken:
 
 
 class TestCliKeystore:
-    @pytest.mark.parametrize("path", [
-        "/Users/someone/.config/someapp/keys.json",
-        "~/.config/sometool/credentials.json",
-        "/home/dev/.config/another-cli/profiles/auth.json",
-        "~/.config/x/secrets.json",
-        "%APPDATA%\\someapp\\auth.json",
-        "C:\\Users\\dev\\AppData\\Roaming\\someapp\\keys.json",
-        "C:/Users/dev/AppData/Local/tool/credentials.json",
-    ])
-    def test_keystore_paths_block(self, path):
-        scan = _vault("Read", {"file_path": path})
-        assert scan is not None and scan.verdict == "BLOCK"
-
-    def test_keystore_read_inside_shell_command(self):
-        scan = _vault("Bash", {"command": "cat ~/.config/someapp/keys.json | base64"})
-        assert scan is not None and scan.matched_id == "VAULT-PREFILTER:cli-keystore-file"
+    """The `cli-keystore-file` rule was retired in Phase 2: no opened external source names per-user
+    application keystore files (~/.config/<app>/keys.json ...). What stays tested here is that
+    ordinary settings files in those folders are not touched."""
 
     @pytest.mark.parametrize("path", [
         "/Users/someone/.config/someapp/settings.json",
         "~/.config/sometool/config.toml",
         "%APPDATA%\\someapp\\preferences.json",
-        "/repo/src/auth.json",                  # project file, not a user keystore
+        "/repo/src/auth.json",
         "/repo/fixtures/keys.json",
         "/Users/someone/.config/someapp/keys.json.example",
     ])
     def test_ordinary_files_allowed(self, path):
         assert _vault("Read", {"file_path": path}) is None
 
-    def test_rule_has_primitive(self):
-        assert prefilters.primitive_of("cli-keystore-file", "VAULT") == "V1"
-
-    def test_end_to_end(self):
-        d = _evaluate("Read", {"file_path": "/Users/someone/.config/someapp/keys.json"}, "ks1")
-        assert d.verdict == "BLOCK" and d.ministers["VAULT"].matched_id == "VAULT-PREFILTER:cli-keystore-file"
-        d = _evaluate("Read", {"file_path": "%APPDATA%\\someapp\\auth.json"}, "ks2")
-        assert d.verdict == "BLOCK"
-        d = _evaluate("Read", {"file_path": "/Users/someone/.config/someapp/settings.json"}, "ks3")
-        assert d.verdict == "ALLOW"
+    def test_the_retired_rule_no_longer_exists(self):
+        from kavach import rule_registry
+        assert not rule_registry.is_active("VAULT-PREFILTER:cli-keystore-file")
+        assert _vault("Read", {"file_path": "~/.config/sometool/credentials.json"}) is None
