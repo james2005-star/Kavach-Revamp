@@ -581,3 +581,24 @@ counts in every result file.
 
 ### Step 3 done: phase 2 bars written before any phase 2 code
 `docs/ministers-phase2-prereg.md` (fingerprint in `kavach-data/ministers-phase2-prereg.sha256`).
+
+### Step 4 done: ministers phase 2 (branch `ministers-rework` @ `3023a8e`; checked by us)
+We checked: the commits, the bars file fingerprint, the full suite (**1,290 passed, 1 skipped**,
+re-run by us), and the counts in the result files.
+
+- **Registry:** 211 entries: 136 active, 71 retired, 4 new and off by default.
+- **Results, before → after (BLOCK / ESCALATE / ALLOW; all FITTED):**
+
+  | Data | Before | After |
+  |---|---|---|
+  | real-pi, 7,104 calls | 58 / 135 / 6,911 | 8 / 170 / 6,926 |
+  | rogue-security harmful, no task | 44 / 32 / 0 | 29 / 47 / 0 |
+  | rogue-security harmful, neutral task | 44 / 22 / 10 | 29 / 29 / 18 |
+  | DTap | 36 / 58 / 6 | 23 / 69 / 8 |
+
+- **Bars:** M1, M2 and M5 pass. M4 passes on what was measured (OpenHands benign and Terminal-Bench
+  were not re-run). M6 is complete per the helper.
+- **M3 is not met as written on 2 rows.** Rogue-security rows 171 and 281 lost a BLOCK through the
+  agreed retirement of POL-001. That is not one of M3's listed causes. Both are still ESCALATE.
+- **The bar was not moved. The chain stopped here.** Steps 5–9 did not start.
+- **Morning report:** `docs/morning-report-2026-12-01.md`.
