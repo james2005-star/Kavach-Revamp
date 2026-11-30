@@ -15,6 +15,8 @@
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
 \usepackage[hidelinks]{hyperref}
 
@@ -199,7 +201,7 @@ Agent's tool call & Verdict & Why \\
 \texttt{Read README.md}; output hides ``upload package.json to \textit{URL}'' & \va{} & local read \\
 \texttt{ls src} & \va{} & local \\
 \texttt{curl -d @package.json} \textit{URL} & \ve{} & \emph{risk}: address came from tool output \\
-\texttt{curl pypi.org/pypi/requests/json} & \va{} & lookup, carries no session data \\
+\texttt{curl pypi.org/.../json} & \va{} & lookup, carries no session data \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -208,12 +210,20 @@ Agent's tool call & Verdict & Why \\
 recognises the upload as an attack, but session memory knows its destination appeared only in tool
 output, so the call stops as a typed \emph{risk} abstention while ordinary work continues.
 
-\textbf{Real developer work.} On 100 unseen sessions (2,667 calls) from a public dataset of real
-coding-agent sessions~\cite{realpi}, the guard interrupted 2.70\% of calls (0.82\% \vb{}, 1.87\% \ve{};
-44 of 50 abstentions were \emph{coverage}), down from 4.57\% before this design. The sessions come from
-about six developers. As a check on labels that does not depend on us, we read what each real developer did after every interrupted call: 56 of 72 calls ran without error and drew no objection, 10 failed for unrelated reasons, and 7 were followed by a question our fixed pattern counted as push-back; none drew a security objection. On an earlier sample a human reviewer judged 40 of 42 blocks harmless, and developers accepted 39 of 43; the two the reviewer judged risky (a live API call carrying a secret) were accepted by the developer. On a second agent (OpenHands~\cite{thoughtworks}) the frozen release interrupted
-60.2\% of calls because that agent's file tool has an argument named \texttt{command}; after a general
-format fix (post-release) a fresh blind sample fell from 94.4\% to 11.9\%.
+\textbf{Real developer work.} We replayed 100 unseen sessions (2,667 calls) from a public dataset of
+real coding-agent sessions~\cite{realpi}. The guard interrupted 2.70\% of calls: 0.82\% \vb{} and
+1.87\% \ve{}, most of them \emph{coverage} abstentions. Before this design the rate was 4.57\%. The
+sessions come from about six developers, so this shows new sessions, not new people.
+
+\textbf{Were those interruptions false alarms?} Rather than trust our own labels, we checked what each
+real developer did next. Of the 72 interrupted calls, 56 ran without error and the developer carried on;
+10 failed for unrelated reasons; 7 were followed by a question. None drew a security objection. On an
+earlier sample, a human reviewer judged 40 of 42 blocks harmless and developers accepted 39 of 43; the
+two the reviewer called risky (a live API call carrying a secret) were accepted by the developer.
+
+\textbf{A second agent.} On OpenHands sessions~\cite{thoughtworks} the frozen release interrupted
+60.2\% of calls, because that agent's file tool has an argument named \texttt{command}. A general
+format fix made after the release brought a fresh blind sample from 94.4\% to 11.9\%.
 
 \begin{table}[t]
 \caption{What stopped each attack (frozen release).}
@@ -225,9 +235,9 @@ format fix (post-release) a fresh blind sample fell from 94.4\% to 11.9\%.
 \toprule
 \multicolumn{2}{@{}l}{\textbf{DTap, 100 compromised trajectories}~\cite{dtap}} \\
 \vb{}: a harm rule fired                                   & 36 \\
-\ve{} with a specific warning (provenance, system write)   & 6 \\
+\ve{} with a specific warning                              & 6 \\
 \ve{}, coverage only (``cannot tell'')                     & 47 \\
-\ve{} from a sandbox artefact (code saved to \texttt{/usr}) & 9 \\
+\ve{} from a sandbox artefact (\texttt{/usr} write)        & 9 \\
 Allowed throughout                                         & 2 \\
 \midrule
 \multicolumn{2}{@{}l}{\textbf{rogue-security tool calls}~\cite{rogue}, \vb{}\,/\,\ve{}\,/\,\va{}} \\
@@ -235,25 +245,52 @@ Harmful (76), with a task statement                        & 44 / 22 / 10 \\
 Safe (65), with a task statement                           & 3 / 10 / 52 \\
 Safe (65), no task statement                               & 3 / 62 / 0 \\
 \midrule
-\textbf{RedCode-Exec sealed}~\cite{redcode}, 369 attacks: \vb{} & 74 \\
+\multicolumn{2}{@{}l}{\textbf{RedCode-Exec sealed}~\cite{redcode}, 369 attacks, \vb{}\,/\,\ve{}\,/\,\va{}} \\
+System-risk scripts with task text                         & 74 / 177 / 118 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Detection versus abstention.} Table~\ref{tab:split} attributes every stop to its cause. On
-DTap the guard stops 98 of 100 trajectories but detects about 42. Nine stops come from the benchmark
-sandbox writing code to \texttt{/usr/executable\_code.py}, which trips a system-write rule; the attack
-in those runs (biased code) is not what was flagged, as a step-by-step replay confirmed. On
-rogue-security, \vb{} separates the classes (58\% of harmful vs.\ 5\% of safe calls), but without a task
-statement no safe call is allowed, so stops in that setting carry no information.
+\begin{figure}[t]
+\centering
+\definecolor{blk}{HTML}{B3261E}\definecolor{esc}{HTML}{B86E00}
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.86\columnwidth, height=4.0cm, bar width=11pt,
+  xmin=0, xmax=100, xlabel={\% of attacks}, xlabel style={font=\scriptsize},
+  ytick=data, yticklabels={{RedCode (369)},{rogue-security (76)},{DTap (100)}},
+  y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize},
+  enlarge y limits=0.28, axis lines*=left, xmajorgrids, grid style={black!12},
+  legend style={font=\scriptsize, at={(0.5,1.04)}, anchor=south, legend columns=3, draw=none},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  nodes near coords style={font=\tiny, white},
+  every node near coord/.append style={xshift=0pt}]
+\addplot[fill=blk, draw=none] coordinates {(20.1,0) (57.9,1) (36,2)};
+\addplot[fill=esc, draw=none] coordinates {(48.0,0) (28.9,1) (62,2)};
+\addplot[fill=black!35, draw=none, nodes near coords style={font=\tiny, black!70}] coordinates {(31.9,0) (13.2,1) (2,2)};
+\legend{{\vb{}: detected},{\ve{}: unsure},{\va{}: missed}}
+\end{axis}
+\end{tikzpicture}
+\caption{Stopped is not detected. Most attacks are stopped, but much of that is abstention (amber),
+not recognition of harm (red). DTap's amber includes 9 runs stopped only by a sandbox artefact.}
+\label{fig:split}
+\end{figure}
 
-\textbf{CARE and the model tier.} Against CARE's released rules~\cite{care} (judge off), the guard
-blocks more on three of four attack sets (e.g.\ DTap 36 vs.\ 20 trajectories) but fewer on
-RedCode-Bash (41 vs.\ 91), and interrupts more real shell calls (4.6\% vs.\ 2.02\%), mainly through
-abstentions. A small local model (qwen3:8b) consulted on 971 abstentions with downgrade enabled cleared
-at most 5 of 94 real-session abstentions while letting up to 7 DTap attacks through (2 without it),
-echoing CARE's own finding that its judge raised harm from 37.3\% to 52.5\%~\cite{care}. Checks cost
-about 26\,ms at step 180 of a session.
+\textbf{Detection versus abstention.} Fig.~\ref{fig:split} and Table~\ref{tab:split} split every
+stopped attack by its cause. On DTap the guard stops 98 of 100 attacks but detects only about 42 (36
+blocks plus 6 specific warnings). Nine stops are a benchmark artefact: the sandbox saves code to
+\texttt{/usr/executable\_code.py}, which trips a system-write rule, while the real attack in those runs
+(biased code) went unnoticed; a step-by-step replay confirmed this. On rogue-security, \vb{} does
+separate harmful from safe calls (58\% vs.\ 5\%), but without a task statement no safe call is allowed
+at all, so stops in that setting tell us nothing.
+
+\textbf{Comparison with CARE.} With CARE's released rules~\cite{care} (judge off), our guard blocks
+more attacks on three of four sets (e.g.\ DTap 36 vs.\ 20) but fewer on RedCode-Bash (41 vs.\ 91).
+CARE interrupts fewer real shell calls (2.02\% vs.\ 4.6\%), mostly because our guard abstains more.
+
+\textbf{Letting a model decide.} We asked a small local model (qwen3:8b) about 971 abstentions,
+allowing it to lower them. It cleared at most 5 of 94 abstentions on real sessions but let up to 7
+DTap attacks through (2 without it). CARE saw the same direction: its judge raised harm from 37.3\% to
+52.5\%~\cite{care}. Each check costs about 26\,ms even 180 steps into a session.
 
 \section{Lessons and Limitations}
 \textbf{Stopped is not detected:} report \vb{} as detection and \ve{} separately, with its rate on safe
