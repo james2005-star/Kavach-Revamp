@@ -372,3 +372,20 @@ Each item has its source, so it can be cited or re-checked.
     The 5: three `CHANNEL-PROVENANCE:output_derived` and two `system-path-write` on Delete-sensitive-files runs.
     Paper, deck, poster, report, HANDOFF and decision log updated to match.
 
+28. **Ministers rework, Phase 1 (2026-12-01, branch `ministers-rework`; FITTED data throughout).**
+    Docs: `docs/ministers-audit.md`, `docs/ministers-ablation-rows.md`, `docs/ministers-rework-plan.md`.
+    - Rule inventory: 184 rule ids; 90 attack-shape, 17 risky-code-pattern, 62 path-or-name-mention, 9 session-flow,
+      6 coverage. All 129 VAULT/EXECUTOR regex rules return BLOCK at confidence 1.0 for any tool and any argument.
+    - Derivation as recorded in the repository: 85 rules mined from the project's own corpus, 19 added after a
+      miss in the project's own runs or probes, 31 name an external rule family without an upstream rule id,
+      48 have no recorded origin, 1 external rule pack. No rule cites an exact external rule id.
+    - ATT&CK Enterprise v20.1 check: 52 of 53 cited technique ids are live; `T1546.999` (two git-hook rules) does
+      not exist. CWE ids not checked (no CWE list on the machine).
+    - CHANNEL's hardcoded benchmark tool names were removed (commit `edf2e98`). Switching them off first, as an
+      ablation, changed 0 rows on real-pi s1/s2/s3, rogue-security and DTap: the headline numbers did not depend
+      on them. After the fix: 0 changed verdicts; 3 DTap trajectories have one relabelled rule id.
+    - Corpus-rule ablation (local patch, not committed): with all 101 corpus-derived rules off, real-pi BLOCK
+      58 → 23 (ESCALATE 135 → 158), rogue harmful no-context BLOCK 44 → 26 (ESCALATE 32 → 50, ALLOW 0), DTap
+      trajectories BLOCK 36 → 23 (ESCALATE 58 → 69, ALLOW 6 → 8).
+    - Caveat for the paper: every dataset here has been looked at before; these are regression and attribution
+      measurements, not blind results.

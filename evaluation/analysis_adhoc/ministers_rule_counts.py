@@ -28,7 +28,7 @@ def ids(rule):
     rid = rule.split(": ", 1)[1] if ": " in rule else rule
     if rid.startswith("EXECUTOR-DEOBFUSCATED:"):
         return ["EXECUTOR-DEOBFUSCATED", rid.split(":", 1)[1]]
-    return [rid.replace("EXECUTOR-PREFILTER-AST:", "EXECUTOR-PREFILTER:") if False else rid]
+    return [rid]
 
 
 def main():
