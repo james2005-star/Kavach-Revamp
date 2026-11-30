@@ -464,3 +464,48 @@ A code review of the ministers found six problems.
   - measures, as an ablation, how today's numbers change with the unsupported corpus rules switched
     off.
 - The replay, the Overseer check v2 and the Hills helper stay stopped until the ministers are fixed.
+
+### Step 2 done: external sources for minister rules (`docs/minister-sources-research.md`)
+What follows is the helper's research. The list under "Checked by us" says what we confirmed ourselves.
+
+**Checked by us against official data:**
+- **MITRE ATT&CK Enterprise is version 20.1** (collection modified 2026-11-05; file kept at
+  `/Users/ishani/Desktop/kavach-data/standards/enterprise-attack.json`). It contains AI-agent
+  techniques: `T1698` Indirect Prompt Injection, `T1699` Direct Prompt Injection, `T1700` AI-Enabled
+  Exfiltration, `T1685.007` Impair Autonomous Defenses, `T1027.018` Invisible Unicode. Tactics
+  `TA0005` Stealth and `TA0112` Defense Impairment exist.
+- **Kavach cites a technique that does not exist.** `kavach/ministers/prefilters.py` lines 936 and
+  940 tag two git-hook rules with `T1546.999`. It is not in ATT&CK; `T1546` is.
+- **`prefilters.py` has 85 "corpus provenance" comments** (36 of them EXEC-…).
+- **gitleaks ships 222 rules** (official `gitleaks.toml`). Kavach has 11 secret-value patterns.
+- **`CVE-2026-25725` exists** in OSV (a Claude Code sandbox escape through `settings.json`). ATLAS
+  contains `AML.T0081` (Modify AI Agent Configuration).
+
+**Not confirmed by us:**
+- `CVE-2025-54135` and `CVE-2025-54136` were not found by a direct OSV lookup. They may be listed
+  under GHSA ids. Unverified.
+- The ATLAS data file we fetched reports version 5.6.0, not the "2026.11" in the helper's report.
+  Unverified.
+- Elastic rule ids were not opened by us.
+
+**The helper's gap analysis (from reading rule code, not from running Kavach):**
+
+| Coverage | Risk classes |
+|---|---|
+| Covered | Credential paths; execution and persistence; classic OS and container escape |
+| Partly | Token values; exfiltration staging; supply chain; destructive actions; cloud control plane; privacy; instruction integrity |
+| Not covered | Agent-configuration tampering; resource abuse; hiding actions (history or log clearing) |
+
+**The helper's recommendations:**
+- **Derivation base:** ATT&CK v20.1 as the ID spine, with a test that every cited ID exists. Add ATLAS,
+  vendor advisories from GHSA/OSV, and Sigma Linux/macOS high and critical rules. Use Atomic Red Team
+  as positives for measuring. Use gitleaks formats and the OpenSSF malicious-packages data.
+- **New ministers:**
+  - Agent-configuration integrity has the strongest case, but only for ESCALATE: no public benign
+    corpus exists to measure its false alarms.
+  - Supply chain is justified as an exact-name lookup.
+- **Do not adopt:**
+  - SOC rule sets wholesale, because they assume servers.
+  - Prompt-injection phrase lists.
+  - GPL rule text copied in (GTFOBins/LOLBAS); cite entry names only.
+  - Elastic rule text (Elastic License v2); cite the rule id and re-express.
