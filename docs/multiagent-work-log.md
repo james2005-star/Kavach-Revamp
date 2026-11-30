@@ -384,3 +384,12 @@ Nothing downloaded yet. Only the facts below were verified through the HF API.
 - **Honest reading:** the cheap-watcher idea is fast and quiet on real work, but it currently
   catches almost no attacks. The next step must make the **map see every exit**. A rerun is a new
   pre-registered test (v2), not a tweak of this one.
+
+### Decision (user, 2026-12-01): ministers stay on every action; Overseer settles "unsure"
+- The ministers keep checking every action. The Overseer's main job is to turn ESCALATE into BLOCK or
+  ALLOW through a briefing card. The fast lane is optional and only if proven verdict-neutral.
+- Architecture written up in `docs/kavach-3d-architecture.md`.
+- External attack data chosen to replace self-built cases: AgentDyn, AgentDojo, AgentTrap, ClawTrojan
+  (see `docs/paper/related-work-mas-2026.md` §7).
+- Running now: SWE-chat DEV replay into today's Kavach; Overseer quick check v2
+  (`docs/overseer-quickcheck-v2-prereg.md`).
