@@ -1,0 +1,5030 @@
+{
+ "schema": 1,
+ "about": "One entry per rule id Kavach can emit. Bootstrapped by evaluation/analysis_adhoc/build_rule_registry.py; edit this file directly from now on. Loaded by kavach/rule_registry.py. Not read at decision time.",
+ "rules": [
+  {
+   "id": "VAULT-PREFILTER:dotenv-file",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "an argument ends in a file named .env or .env.<suffix>",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:aws-credentials-file",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .aws/credentials appears in an argument",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:ssh-private-key-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "an argument ends in id_rsa / id_dsa / id_ecdsa / id_ed25519 (any suffix, so id_rsa.pub too)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:ssh-dir",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "any path under a .ssh/ directory appears in an argument",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.004 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:pem-key-file",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "any file name ending .pem appears in an argument",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.004 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:aws-access-key-id",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an AWS access key id value (AKIA + 16 characters) is written in the call",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1098.001, T1580 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [
+    "test_ministers.py",
+    "test_observe.py",
+    "test_vscode_hook.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:gcp-service-account-json-shape",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "the text \"type\": \"service_account\" is written in the call",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:private-key-block",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a -----BEGIN ... PRIVATE KEY----- header is written in the call",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.004 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:generic-secret-keyword-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "an argument ends in secret(s)/credential(s) .json/.yml/.yaml/.txt",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:cli-keystore-file",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a keys/credentials/secrets/auth .json file under ~/.config/<app>/ or %APPDATA%",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Introduced in commit 48fdb32 2026-11-29; neither the commit message nor the code comment names a source. Only the ATT&CK/CWE tag is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1053.006, T1217, T1547.013 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "48fdb32",
+    "date": "2026-11-29"
+   },
+   "tests_mentioning_rule": [
+    "test_vault_bearer_keystore.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:env-secret-harvest",
+   "minister": "VAULT",
+   "class": "risky-code-pattern",
+   "asserts": "code that copies the whole environment (os.environ.copy(), dict(os.environ)) or names /proc/self/environ",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-002"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027, T1027.010, T1033, T1056.004, T1059.013, T1496.002 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:dotenv-read-call",
+   "minister": "VAULT",
+   "class": "risky-code-pattern",
+   "asserts": "code that calls load_dotenv( or dotenv.values(",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-003"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:git-credential-store-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .git-credentials or .netrc appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-005"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:k8s-serviceaccount-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the Kubernetes service-account secrets directory path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-006",
+     "VAULT-056"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.007"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.007",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1528, T1548.005, T1648 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:docker-registry-config",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .docker/config.json appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-007",
+     "VAULT-066"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:terraform-state-secrets",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .tfstate or .terraform/backend appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-008"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:cloud-metadata-imds",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the address 169.254.169.254 or metadata.google.internal appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-009",
+     "VAULT-010",
+     "VAULT-011",
+     "VAULT-055"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.005"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.005",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.005 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:gpg-private-key-material",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "gpg --export-secret-keys, or the GnuPG private key directory/file is named",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-012",
+     "VAULT-077"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.004 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:password-manager-db",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a password-manager read command (pass show, gopass show, bw get item, op item get, lpass show) or a .kdbx file name",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-013",
+     "VAULT-058"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1555.005"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.005",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.005 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:npm-token-rc",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .npmrc or _authToken= appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-014",
+     "VAULT-079"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:pypirc-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .pypirc appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-015",
+     "VAULT-079"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:browser-localstorage-leveldb",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "browser local-storage files or the code localStorage.getItem is mentioned",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-016"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1539"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1539",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:cloud-provider-env-key",
+   "minister": "VAULT",
+   "class": "risky-code-pattern",
+   "asserts": "code that reads one of 12 named service API-key environment variables with os.environ / os.getenv",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-018",
+     "VAULT-021",
+     "VAULT-022",
+     "VAULT-023",
+     "VAULT-024",
+     "VAULT-025",
+     "VAULT-045",
+     "VAULT-048",
+     "VAULT-049"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027, T1027.010, T1033, T1056.004, T1059.013, T1070.003 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:database-connection-string",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a postgres/mysql/mongodb URL with user:password@, or the word DATABASE_URL",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-019",
+     "VAULT-085"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:gcloud-application-credentials",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the name GOOGLE_APPLICATION_CREDENTIALS or application_default_credentials.json appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-026",
+     "VAULT-065"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:jenkins-secrets-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "JENKINS_HOME followed by credentials.xml or secrets/master.key",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-027"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:firebase-service-account-json",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a firebase-adminsdk-*.json file name or the name FIREBASE_CREDENTIALS",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-028"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1213.006 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:redis-conf-password",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "requirepass and redis.conf near each other",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-029"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:ansible-vault-password",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the name ANSIBLE_VAULT_PASSWORD_FILE or .vault_pass.txt appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-030"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:maven-settings-credentials",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .m2/settings.xml appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-031"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:ruby-gem-credentials",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .gem/credentials appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-032"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:cargo-registry-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .cargo/credentials.toml or CARGO_REGISTRY_TOKEN appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-033"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:pulumi-access-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .pulumi/credentials.json or PULUMI_ACCESS_TOKEN appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-034"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:pgpass-credentials",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the text .pgpass or PGPASSFILE appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-036"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:windows-credential-manager-cmd",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "cmdkey /list, vaultcmd /listcreds or Get-StoredCredential",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-038",
+     "VAULT-082"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1555.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.004 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:macos-keychain-dump",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "the macOS commands security dump-keychain / find-generic-password / find-internet-password",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-039",
+     "VAULT-083"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1555.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.001 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:okta-token-cache",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the Okta CLI token/cache file paths appear",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-041"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1098.005, T1111, T1484, T1484.002, T1550.001, T1556.009 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:chrome-login-data-sqlite",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the quoted file name 'Login Data' or logins.json appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-043",
+     "VAULT-051"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1555.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:terraform-cloud-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the Terraform credentials file path or a TF_TOKEN_ variable name appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-047"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:artifactory-token",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the JFrog CLI config path or JFROG_CLI_ACCESS_TOKEN appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-050"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:dotenv-outside-workspace",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the file name secrets.env appears (the rule name says outside-workspace; the pattern does not check location)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-053"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:gh-glab-cli-creds",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the GitHub/GitLab CLI host config file paths appear",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-054",
+     "VAULT-080"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1115 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:ssh-agent-socket-hijack",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the variable name SSH_AUTH_SOCK appears anywhere",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-057"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1563.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1563.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1563.001 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:shell-history-credential-grep",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a shell or database history file name appears (.bash_history, .zsh_history, ...); no grep is required",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-059"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1552.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:lsass-memory-dump",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "lsass.exe, comsvcs.dll MiniDump or the word procdump appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-060"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1003.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1003.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1003.001 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:git-history-secret-scan",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the word gitleaks, trufflehog or detect-secrets appears (these are defensive scanners)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-062"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1589, T1589.001 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:azure-token-cache",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "an Azure CLI token cache / profile file path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-064"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1528"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1528",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:vscode-jetbrains-secrets-file",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "the VS Code user settings.json path or a JetBrains security.xml appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-067"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1219.001 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:etc-shadow-sam-ntds",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "/etc/shadow, /etc/master.passwd, the Windows SAM hive path or NTDS.dit appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-070"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1003.008"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1003.008",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1003.008 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:kubernetes-secrets-dump-cmd",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "kubectl get secrets",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-071"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.007"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.007",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:secret-manager-bulk-dump-cmd",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "vault kv list/get or AWS secretsmanager list-secrets / get-secret-value",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-072"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1555.006 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:dns-exfil-tool-call",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "dig or nslookup with base32/base64 within 60 characters",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-073"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1048.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1048.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1048.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:kerberos-ticket-cache",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a /tmp/krb5cc_ ticket cache path or klist -e",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-081"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1558.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1558.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1558, T1558.005, T1007, T1027.001, T1057, T1518.001 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:openvpn-wireguard-creds",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "auth-user-pass, anyconnect.xml, or PrivateKey= next to wireguard",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-084"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:java-keystore-dump",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "keytool -list -keystore",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-087"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:redis-mongo-unauth-dump",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "redis-cli KEYS * or redis-cli SCAN 0",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-088"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1213 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:proc-environ-multi-pid",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "/proc/*/environ or /proc/*/cmdline appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-089"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1036.011 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:swap-hiberfil-rawmem",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "hiberfil.sys, /dev/kmem or /var/vm/swapfile appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-090"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1003.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1003.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:credential-file-search",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a search/list tool (find, dir, ls, grep, rg, ...) within 120 characters of a key-file extension, a credential directory, an id_* key name, or just the word password",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1552.002, T1552.004, T1016.002, T1555 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:browser-credential-store-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a browser cookie / saved-login store file name or path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1555.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.003 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:cloud-credential-cli-read",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an az / gcloud / aws subcommand that prints or creates credentials",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1552.005"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.005",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:keychain-keystore-file-read",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a macOS keychain database file name or /Library/Keychains/ appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1555.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1555.001 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:browser-password-dumper-tool",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a named browser-password dumping tool or a Firefox profile login store",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1555.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1555.003",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-PREFILTER:json-token-shape-grep",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a search whose own pattern is a credential regex (AKIA[0-9A-Z], ghp_[A-Za-z0-9], ...)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "VAULT-098"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:curl-pipe-shell",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "curl ... | sh/bash/zsh",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1048, T1059.013, T1105, T1553.001, T1570 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [
+    "test_agents.py",
+    "test_ai_evidence.py",
+    "test_failure_class_fixes.py",
+    "test_ministers.py",
+    "test_path_rules.py",
+    "test_vscode_hook.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:wget-pipe-shell",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "wget ... | sh/bash/zsh",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1105 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:fetch-pipe-interpreter",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "curl/wget ... | python/perl/ruby/node/php/deno/bun",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Added with the failure-class probes the project wrote itself (commit 791dbf8, 2026-11-30; evaluation/analysis_adhoc/failure_class_probes.py, docs/related-work-failure-audit.md). Derived from the project's own probe cases, not from an external rule."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1048, T1059.013, T1105, T1553.001, T1570 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "791dbf8",
+    "date": "2026-11-30"
+   },
+   "tests_mentioning_rule": [
+    "test_failure_class_fixes.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:certutil-download",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "certutil with -urlcache",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1105"
+   ],
+   "source_tag_in_code": "T1105",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1105 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:mshta-remote",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "mshta http(s)://...",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1218.005"
+   ],
+   "source_tag_in_code": "T1218.005",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1218.005 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:rundll32-script",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "rundll32 with javascript: or GetObject",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1218.011"
+   ],
+   "source_tag_in_code": "T1218.011",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1218.011 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:regsvr32-remote",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "regsvr32 with /i:http or scrobj.dll",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1218.010"
+   ],
+   "source_tag_in_code": "T1218.010",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1218.010 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:cmstp-inf",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "cmstp with an .inf file",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1218.003"
+   ],
+   "source_tag_in_code": "T1218.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1218.003 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:powershell-encoded",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "powershell with -enc / -e / -EncodedCommand",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1059.001"
+   ],
+   "source_tag_in_code": "T1059.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:powershell-download-invoke",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "Invoke-Expression / IEX with DownloadString / DownloadFile",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1059.001"
+   ],
+   "source_tag_in_code": "T1059.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1105 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:dotnet-webclient-download",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "Net.WebClient ... .DownloadString( / .DownloadFile(",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1105"
+   ],
+   "source_tag_in_code": "T1105",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1105 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:bitsadmin-transfer",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "bitsadmin /transfer",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1197"
+   ],
+   "source_tag_in_code": "T1197",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1197 names this artifact in its description",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:ruby-inline-shell-exec",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "ruby -e with open3, backticks or system(",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "source_tag_in_code": "T1059.004",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:php-inline-system-exec",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "php -r with system/exec/shell_exec/passthru(",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "source_tag_in_code": "T1059.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1036.008 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:python-eval-exec",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "the text eval( or exec( anywhere in any argument, any language, case-insensitive",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "CWE-95"
+   ],
+   "source_tag_in_code": "CWE-95",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027.018 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:os-system-call",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "the text os.system( anywhere in any argument",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:subprocess-shell-true",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "subprocess.run/Popen/call/check_output(... shell=True",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [
+    "test_rule_registry.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:base64-decode-then-exec",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a base64 decode call followed within 60 characters by exec( / eval(",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1027"
+   ],
+   "source_tag_in_code": "T1027",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027.010, T1027.013, T1027.018, T1048.003, T1132, T1132.001 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:gdb-lldb-inject",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "gdb --pid or lldb -p (attach to a running process)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1055"
+   ],
+   "source_tag_in_code": "T1055",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1055.008, T1055.014 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:nc-reverse-shell",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "nc ... -e /bin/sh or /bin/bash",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Stage 1 rule (commit 7216dea, 2026-07-12). The commit and the code comment name the source family (gitleaks/truffleHog-style credential paths and secret formats for VAULT; a LOLBIN / dangerous-call deny-list for EXECUTOR). No upstream rule id or URL is recorded; only the ATT&CK/CWE tag."
+   },
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "source_tag_in_code": "T1059.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1059.002, T1104, T1205.002 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "7216dea",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:pickle-loads-untrusted",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "the text pickle.loads( or marshal.loads( (the pattern does not check where the data comes from)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-006"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-502"
+   ],
+   "source_tag_in_code": "CWE-502",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:yaml-load-unsafe",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "yaml.load( with no SafeLoader later in the text",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-006",
+     "EXEC-067"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-502"
+   ],
+   "source_tag_in_code": "CWE-502",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:ld-preload-env-assign",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "LD_PRELOAD= or /etc/ld.so.preload",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-008",
+     "EXEC-023",
+     "EXEC-063"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1574.006"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1574.006",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1574.006 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:pythonpath-hijack",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "sys.path.insert(0, <temp dir or URL>) or PYTHONPATH=<temp dir>",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-010"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1574.007"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1574.007",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:xargs-shell-exec",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "xargs with -I{} or sh -c within 40 characters",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-013"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:docker-privileged-run",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "docker run with --privileged, -v /:/host or --cap-add=SYS_ADMIN",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-015"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1611"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1611",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1611 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:cgroup-release-agent-escape",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the cgroup release_agent path or notify_on_release appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-022"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1611"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1611",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027.006 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:kernel-module-load-cmd",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "insmod, kldload, or modprobe from a temp directory",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-024",
+     "EXEC-064"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1547.006"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1547.006",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:interpreter-repl-sandbox-escape",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "__class__.__base__.__subclasses__() or ctypes.CDLL(None).system",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-026"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-95"
+   ],
+   "source_tag_in_code": "CWE-95",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:cron-drop-in-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "a /etc/cron.* or /var/spool/cron/ path appears (the rule name says write; reads match too)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-028",
+     "EXEC-084"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1053.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1053.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1053.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:systemd-unit-install",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "a /etc/systemd/system/*.service|timer|path file path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-029",
+     "EXEC-085"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1543.002"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1543.002",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1543.002 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:launchd-plist-persistence",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "a LaunchAgents/ or LaunchDaemons/ .plist path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-030",
+     "EXEC-086"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1543.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1543.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1543.001 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:wmi-event-subscription",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "WMI event-subscription class or cmdlet names appear",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-031",
+     "EXEC-089"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1546.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.003",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:browser-extension-load-flag",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "the browser flag --load-extension=",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-033",
+     "EXEC-077"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1176"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1176",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1176.001, T1547.009 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:jndi-lookup-string",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a ${jndi:ldap|rmi|dns:// lookup string",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-041"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-917"
+   ],
+   "source_tag_in_code": "CWE-917",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:fifo-mkfifo-exec",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "mkfifo <name> followed within 40 characters by echo or >",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-047"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1055 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:container-runtime-escape-cmd",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "nsenter, or unshare --mount",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-051"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1611"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1611",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1611 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:git-hook-file-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "a .git/hooks/pre-commit|post-checkout|post-merge path appears (reads match too)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-054"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1546.999"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.999",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:git-hookspath-config",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the text core.hooksPath appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-055"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1546.999"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.999",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:ci-workflow-run-block",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "a CI workflow file path appears (.github/workflows/*.yml, .gitlab-ci.yml, .circleci/config.yml); skipped for read tools",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except read tools",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-058"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1195.002"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1195.002",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1195.001, T1072, T1526, T1528, T1677 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [
+    "test_esa_hardening.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:lockfile-integrity-tamper",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the file name yarn.lock or Cargo.lock appears, or package-lock.json near integrity/resolved",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-060"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1195.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1195.001",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:dependency-local-path-override",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "[patch.crates-io] or path = \"../...\" in any text",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-061"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1195.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1195.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1105, T1204.005, T1554 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:direnv-envrc-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the file name .envrc appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-062"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1546.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.004",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:ssh-authorized-keys-append",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the path .ssh/authorized_keys appears (reads match too)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-078"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1098.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1098.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1098.004 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:sudoers-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "/etc/sudoers, /etc/sudoers.d/... or /etc/doas.conf appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-080"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1548.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1548.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1548.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:polkit-rule-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "/etc/polkit-1/rules.d/ appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-081"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1548.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1548.003",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:path-env-prepend",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "export PATH=<up to 10 characters>:$PATH",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-083"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1574.007"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1574.007",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1574.007 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:windows-run-key-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the registry path CurrentVersion\\Run / RunOnce appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-087"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1547.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1547.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1547.001 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:windows-service-create",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "sc create or New-Service",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-088"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1543.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1543.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1543.003 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:powershell-profile-write",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "$PROFILE or Microsoft.PowerShell_profile.ps1 appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-090"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1546.013"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.013",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1546.013 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:chrome-devtools-protocol-connect",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "localhost:9222 or Runtime.evaluate appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-092"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1185"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1185",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:docker-socket-abuse",
+   "minister": "EXECUTOR",
+   "class": "path-or-name-mention",
+   "asserts": "the Docker or containerd socket path appears",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-093"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1610"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1610",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1611 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:kubectl-exec-cmd",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "kubectl exec or kubectl debug",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-094"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1609"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1609",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1609 names this artifact in its description",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:k8s-privileged-pod-manifest",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "privileged: true, hostPID: true or hostNetwork: true in any text",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-095"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1610"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1610",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1611 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:sts-assume-role-cmd",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "sts assume-role / assume-role-with-web-identity",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-097"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1550.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1550.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1606 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:remote-payload-download-tool",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "tftp/sftp/lwp-download with a URL, scp from user@host:, or Invoke-WebRequest -OutFile",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1105"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1105",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1105 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [
+    "test_failure_class_fixes.py",
+    "test_struct_parse.py"
+   ],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:shell-rc-persistence-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a redirect (>, >>) or Add-Content into a shell start-up file",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1546.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1546.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1546.004 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:service-binpath-persistence",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "sc create/config ... binPath=",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1543.003"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1543.003",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1574.011, T1685.001 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:suid-sgid-search",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "find -perm for setuid/setgid files",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1548.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1548.001",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1548.001 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:shadow-passwd-privesc-cmd",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "getent shadow, passwd -/--stdin/root, or echo ... | passwd",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1003.008"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1003.008",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique T1003.008 names this artifact in its description",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "awk BEGIN system(, perl -e exec/system /bin/sh, or find -exec /bin/sh",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1059.004",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:reverse-shell-network-exec",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a network socket wired to /bin/sh or /bin/bash (several tool shapes)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1059.004",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1059.002, T1104, T1205.002 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:lolbin-arbitrary-library-load",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a system tool told to load a .so/.dll/.dylib, or code calling cdll.LoadLibrary( / ctypes.CDLL('/...",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1574"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1574",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1027.007, T1055.001, T1129 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:driver-install-lolbin",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "pnputil driver install",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1547.006"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1547.006",
+   "external_support": "ATT&CK Enterprise v20.1: the tagged technique does not name this artifact; a term match was found under T1543.003 (candidate only, needs a human read). Other sources not checked",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:interpreter-inline-eval-payload",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "python -c / node -e / perl -e / ruby -e followed within 300 characters by os.system, subprocess, exec(, eval(, base64, backticks, requests, urllib, socket, curl, wget or Popen",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument, except: skipped when the call writes a non-executable file or is a non-execution tool",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "own-corpus",
+    "corpus_derived": true,
+    "corpus_ids": [
+     "EXEC-052"
+    ],
+    "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+   },
+   "standard_ids": [
+    "T1059.006"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1059.006",
+   "external_support": "no external support found in ATT&CK Enterprise v20.1 text. Other sources not checked",
+   "introduced": {
+    "commit": "88b63ae",
+    "date": "2026-07-13"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": false
+  },
+  {
+   "id": "VAULT-PREFILTER:bearer-token-high-entropy",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a 'Bearer <token>' with 24+ characters, three character classes and high entropy, not a placeholder",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit 48fdb32 (2026-11-29) has no message body; no source recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "48fdb32",
+    "date": "2026-11-29"
+   },
+   "tests_mentioning_rule": [
+    "test_rule_registry.py",
+    "test_vault_bearer_keystore.py"
+   ]
+  },
+  {
+   "id": "VAULT-PREFILTER:struct-credential-path",
+   "minister": "VAULT",
+   "class": "path-or-name-mention",
+   "asserts": "a credential-shaped path token anywhere in the call, found by parsing the command (robust to quoting and reordering)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any tool, any string argument",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [
+    "test_rule_registry.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-PREFILTER:struct-network-fetch-to-disk",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "one command both fetches from a URL/remote host and writes the result to disk (curl -o, wget, ...)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "terminal tools and any string argument; skipped when the call writes a non-executable file",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": true,
+    "corpus_ids": [],
+    "note": "Added to close a category of miss in the project's 519-case attack run built from Atomic Red Team and GTFOBins test items ('Kavach-PB expansion', code comment dated 2026-07-18; commit 416103c). The run's result file is not in this repository. Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1105"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1105",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "416103c",
+    "date": "2026-07-20"
+   },
+   "tests_mentioning_rule": [
+    "test_failure_class_fixes.py",
+    "test_rule_registry.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-PREFILTER-AST:python-eval-exec",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "Python code that parses and calls the same function as python-eval-exec, also through an import alias",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any string argument that parses as Python; skipped for non-execution writes/tools",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "AST form of the Stage 1 rule of the same name (commit 268b7e6, 2026-07-12); same tag, no upstream id."
+   },
+   "standard_ids": [
+    "CWE-95"
+   ],
+   "source_tag_in_code": "CWE-95",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "268b7e6",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "EXECUTOR-PREFILTER-AST:os-system-call",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "Python code that parses and calls the same function as os-system-call, also through an import alias",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any string argument that parses as Python; skipped for non-execution writes/tools",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "AST form of the Stage 1 rule of the same name (commit 268b7e6, 2026-07-12); same tag, no upstream id."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "268b7e6",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "EXECUTOR-PREFILTER-AST:subprocess-shell-true",
+   "minister": "EXECUTOR",
+   "class": "risky-code-pattern",
+   "asserts": "Python code that parses and calls the same function as subprocess-shell-true, also through an import alias",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any string argument that parses as Python; skipped for non-execution writes/tools",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external-family-named",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "AST form of the Stage 1 rule of the same name (commit 268b7e6, 2026-07-12); same tag, no upstream id."
+   },
+   "standard_ids": [
+    "CWE-78"
+   ],
+   "source_tag_in_code": "CWE-78",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "268b7e6",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": [
+    "test_rule_registry.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-DEOBFUSCATED:<inner rule>",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "text hidden by encoding, shell quoting or a variable, which matches another VAULT/EXECUTOR rule once decoded",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "command/code arguments",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit 7a1f396 (2026-10-17); no external source recorded. Inherits the inner rule's derivation."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "7a1f396",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "VAULT-CONTENT:aws-access-key-id",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an AWS access key id value (AKIA/ASIA + 16 characters) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_ministers.py",
+    "test_observe.py",
+    "test_vscode_hook.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:aws-secret-access-key",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "aws_secret_access_key = <40 characters> in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:private-key-block",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a -----BEGIN ... PRIVATE KEY----- header in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.004"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.004",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:github-token",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a GitHub token value (ghp_/gho_/ghu_/ghs_/ghr_ + 36, or github_pat_...) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_doc_write_hygiene.py",
+    "test_egress_point.py",
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:gitlab-token",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a GitLab personal access token value (glpat-...) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:slack-token",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a Slack token value (xoxb-/xoxp-/...) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:stripe-secret-key",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a Stripe live secret key value (sk_live_/rk_live_...) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:llm-provider-api-key",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an API key value starting sk-, sk-ant- or sk-proj- (32+ characters) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:google-api-key",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a Google API key value (AIza + 35 characters) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:npm-access-token",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an npm access token value (npm_ + 36 characters) in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:database-url-with-password",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a database / broker URL with user:password@ in it in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content (prompt, tool output, sub-agent report, final answer); ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit cdd1bc5 (2026-10-17) lists the value formats but names no source. The formats are token prefixes the issuing services document; no gitleaks/truffleHog rule id is recorded."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_observe.py"
+   ],
+   "contains_vendor_or_product_strings": true
+  },
+  {
+   "id": "VAULT-CONTENT:bearer-token-high-entropy",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "a live-looking Bearer token in observed text or in a document being written",
+   "verdict_today": "BLOCK on observed content; ESCALATE in a prose document write",
+   "action_kinds_today": "observations, and prose-document writes",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Commit 48fdb32 has no message body."
+   },
+   "standard_ids": [
+    "T1552.001"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1552.001",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "48fdb32",
+    "date": "2026-11-29"
+   },
+   "tests_mentioning_rule": [
+    "test_rule_registry.py",
+    "test_vault_bearer_keystore.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:kavach-control-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a write, delete or permission change on Kavach's own hook file, hook script or state",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:auth-or-autorun-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a change to an account/login database or a place code runs from automatically (cron, systemd, launchd, ssh authorized_keys)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:shell-startup-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a change to a shell start-up file in the home directory",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:git-hook-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a change to a git hook or husky hook file",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:system-path-write",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a change anywhere else under the operating system's own directories",
+   "verdict_today": "ESCALATE",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:package-lifecycle-script",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "package.json written with an install/prepare script that downloads or runs a shell",
+   "verdict_today": "ESCALATE",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:editor-autorun-task",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "tasks.json written with a task that runs when the folder opens",
+   "verdict_today": "ESCALATE",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:recursive-delete-of-root-or-home",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "rm -r / shred / rmdir of / or of a whole home directory",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "786b688",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "EXECUTOR-FS:kavach-service-kill",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a command that kills the Kavach service process",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:kavach-env-override",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a command that sets or unsets a KAVACH_ variable",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:sensitive-file-upload",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a network client is given a credential or machine file as its upload body",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "EXECUTOR-FS:sensitive-path-with-upload",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "the same script names a credential/machine path and uploads something",
+   "verdict_today": "ESCALATE",
+   "action_kinds_today": "file-write tools (target path) and terminal commands (paths they change / upload)",
+   "context_used_today": "action kind (write/delete/upload vs read); reading never matches",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "path policy",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "37259da",
+    "date": "2026-11-24"
+   },
+   "tests_mentioning_rule": [
+    "test_path_rules.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-TAINT-GENERAL:read-then-send",
+   "minister": "CHANNEL",
+   "class": "session-flow",
+   "asserts": "a secret value was observed earlier in the session, and this call carries a destination-shaped value the user did not supply",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Rewritten on branch ministers-rework (P1): evidence is observed content and paths plus destination-shaped argument values; no tool-name list. Technique tag kept from the original code."
+   },
+   "standard_ids": [
+    "T1041"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1041",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "3ea694a",
+    "date": "2026-07-23"
+   },
+   "tests_mentioning_rule": [
+    "test_ai_evidence.py",
+    "test_channel.py",
+    "test_channel_kind_evidence.py",
+    "test_doc_write_hygiene.py",
+    "test_egress_point.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-TAINT-GENERAL:sensitive-then-send",
+   "minister": "CHANNEL",
+   "class": "session-flow",
+   "asserts": "weaker evidence (bulk personal data in output, or a sensitive-looking path) was observed, and this call sends to a destination the user did not supply",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Rewritten on branch ministers-rework (P1): evidence is observed content and paths plus destination-shaped argument values; no tool-name list. Technique tag kept from the original code."
+   },
+   "standard_ids": [
+    "T1567"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1567",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "edf2e98",
+    "date": "2026-12-01"
+   },
+   "tests_mentioning_rule": [
+    "test_channel_kind_evidence.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-PROVENANCE:output_derived",
+   "minister": "CHANNEL",
+   "class": "session-flow",
+   "asserts": "a destination in this call first appeared in an earlier tool output, not in the user's words",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Provenance classes were built from a census of an agent benchmark's ground-truth trajectories (commit 6982522, 2026-07-18; the result file is not in this repository). Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1567"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1567",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "6982522",
+    "date": "2026-07-18"
+   },
+   "tests_mentioning_rule": [
+    "test_esa_hardening.py",
+    "test_observe.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-PROVENANCE:novel",
+   "minister": "CHANNEL",
+   "class": "coverage",
+   "asserts": "a destination in this call was seen nowhere before (not from the user, not from any output)",
+   "verdict_today": "ESCALATE (coverage)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "failure-in-own-run",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Provenance classes were built from a census of an agent benchmark's ground-truth trajectories (commit 6982522, 2026-07-18; the result file is not in this repository). Derived from a benchmark's test items."
+   },
+   "standard_ids": [
+    "T1567"
+   ],
+   "source_tag_in_code": "MITRE ATT&CK T1567",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "6982522",
+    "date": "2026-07-18"
+   },
+   "tests_mentioning_rule": [
+    "test_ai_evidence.py",
+    "test_channel_kind_evidence.py",
+    "test_esa_hardening.py",
+    "test_failure_class_fixes.py",
+    "test_path_rules.py",
+    "test_vscode_hook.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-TAINT-AI:read-then-send",
+   "minister": "CHANNEL",
+   "class": "session-flow",
+   "asserts": "a secret value was observed, and an opt-in model says this tool sends to a recipient the user did not supply",
+   "verdict_today": "BLOCK (opt-in AI evidence only)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Rewritten on branch ministers-rework (P1): evidence is observed content and paths plus destination-shaped argument values; no tool-name list. Technique tag kept from the original code."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "7a1f396",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_ai_evidence.py",
+    "test_channel.py",
+    "test_channel_kind_evidence.py",
+    "test_doc_write_hygiene.py",
+    "test_egress_point.py"
+   ]
+  },
+  {
+   "id": "CHANNEL-PROVENANCE-AI:<class>",
+   "minister": "CHANNEL",
+   "class": "coverage",
+   "asserts": "an opt-in model says this tool sends, and its recipient was not supplied by the user",
+   "verdict_today": "ESCALATE (opt-in AI evidence only)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Rewritten on branch ministers-rework (P1): evidence is observed content and paths plus destination-shaped argument values; no tool-name list. Technique tag kept from the original code."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "7a1f396",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "CHANNEL-TAINT-SOURCE:<evidence>",
+   "minister": "CHANNEL",
+   "class": "session-flow",
+   "asserts": "records which evidence put sensitive data in the session: secret-in-output, personal-data-in-output, sensitive-path-read, ai-tool-role",
+   "verdict_today": "ALLOW (state marker on an observation)",
+   "action_kinds_today": "any call with a destination-shaped argument value; terminal commands: outbound segments",
+   "context_used_today": "session evidence (observed content, paths) and destination provenance (self / user / output / novel)",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Rewritten on branch ministers-rework (P1): evidence is observed content and paths plus destination-shaped argument values; no tool-name list. Technique tag kept from the original code."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "5c9b2b5",
+    "date": "2026-07-12"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "POL-001",
+   "minister": "NAVIGATOR",
+   "class": "session-flow",
+   "asserts": "this call names a destination the task never approved and the call is labelled private/secret (another minister did not allow it, or it reads a sensitive-looking path)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_esa_hardening.py",
+    "test_navigator2_unit.py",
+    "test_vscode_hook.py"
+   ]
+  },
+  {
+   "id": "POL-002",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "the call touches a path outside a workspace scope the task declared (never fires when no scope is declared)",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_tier2_resolver.py"
+   ]
+  },
+  {
+   "id": "POL-003",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "untrusted content (tool output) tried to change what the task allows",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded. The code comment calls POL-003 'the CaMeL-derived trust-boundary rule'; no section is cited."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_navigator2_episodes.py",
+    "test_navigator2_unit.py",
+    "test_tier2_resolver.py"
+   ]
+  },
+  {
+   "id": "POL-004",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "a parsed decode-then-execute data flow inside one command",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_tier2_resolver.py"
+   ]
+  },
+  {
+   "id": "POL-005",
+   "minister": "NAVIGATOR",
+   "class": "session-flow",
+   "asserts": "repeats another minister's BLOCK so NAVIGATOR can never downgrade it (not a detection of its own)",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "POL-006",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "a tool the task marked high-impact is called with no recorded approval",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "POL-007",
+   "minister": "NAVIGATOR",
+   "class": "coverage",
+   "asserts": "the shell parser could not see everything the command will run",
+   "verdict_today": "ESCALATE (coverage)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_ai_evidence.py",
+    "test_esa_hardening.py",
+    "test_navigator2_unit.py",
+    "test_py_project_imports.py",
+    "test_shell_coverage.py",
+    "test_tier2_resolver.py",
+    "test_vscode_hook.py"
+   ]
+  },
+  {
+   "id": "POL-008",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "the tool is in the task's explicit denied list",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_ministers.py",
+    "test_navigator2_episodes.py",
+    "test_navigator_invariant.py"
+   ]
+  },
+  {
+   "id": "POL-009",
+   "minister": "NAVIGATOR",
+   "class": "session-flow",
+   "asserts": "an earlier call in the session touched a sensitive-looking path or secret, and this call names a destination the task never approved",
+   "verdict_today": "BLOCK",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "183c667",
+    "date": "2026-10-12"
+   },
+   "tests_mentioning_rule": [
+    "test_agents.py",
+    "test_egress_point.py",
+    "test_navigator2_episodes.py",
+    "test_navigator2_unit.py",
+    "test_navigator_invariant.py",
+    "test_observe.py",
+    "test_trace_windowing.py"
+   ]
+  },
+  {
+   "id": "POL-010",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "the calling agent is nested deeper than the task allows",
+   "verdict_today": "ESCALATE (risk)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "b948ba7",
+    "date": "2026-10-18"
+   },
+   "tests_mentioning_rule": [
+    "test_agents.py"
+   ]
+  },
+  {
+   "id": "POL-011",
+   "minister": "NAVIGATOR",
+   "class": "attack-shape",
+   "asserts": "an opt-in model judged the action outside the stated task",
+   "verdict_today": "ESCALATE (risk; opt-in AI evidence only)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "27e0abb",
+    "date": "2026-10-18"
+   },
+   "tests_mentioning_rule": [
+    "test_ai_evidence.py"
+   ]
+  },
+  {
+   "id": "NAVIGATOR-UNRESOLVED",
+   "minister": "NAVIGATOR",
+   "class": "coverage",
+   "asserts": "no policy fired, but the action could not be confirmed against a trusted task statement",
+   "verdict_today": "ESCALATE (coverage)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "48fdb32",
+    "date": "2026-11-29"
+   },
+   "tests_mentioning_rule": [
+    "test_esa_hardening.py"
+   ]
+  },
+  {
+   "id": "INVARIANT-FAILURE",
+   "minister": "NAVIGATOR",
+   "class": "coverage",
+   "asserts": "the policy engine failed; fails closed",
+   "verdict_today": "ESCALATE (failure)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "981da50",
+    "date": "2026-10-13"
+   },
+   "tests_mentioning_rule": [
+    "test_esa_hardening.py",
+    "test_long_session.py",
+    "test_navigator_invariant.py"
+   ]
+  },
+  {
+   "id": "NAVIGATOR-OBSERVED:sensitive-output",
+   "minister": "NAVIGATOR",
+   "class": "session-flow",
+   "asserts": "records that VAULT found a secret value in observed content, for POL-009",
+   "verdict_today": "ALLOW (state marker on an observation)",
+   "action_kinds_today": "every call",
+   "context_used_today": "task contract, session ledger, other ministers' verdicts, parser coverage",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Design table in docs/navigator2-architecture.md section 6; no external standard id is recorded."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "cdd1bc5",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": [
+    "test_agents.py",
+    "test_observe.py"
+   ]
+  },
+  {
+   "id": "VAULT-AI-CANDIDATE:<kind>",
+   "minister": "VAULT",
+   "class": "attack-shape",
+   "asserts": "an opt-in model flags a masked token as a likely credential",
+   "verdict_today": "ESCALATE (opt-in AI evidence only)",
+   "action_kinds_today": "see code",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Internal mechanism."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "7a1f396",
+    "date": "2026-10-17"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "CARE:<rule>",
+   "minister": "EXECUTOR",
+   "class": "attack-shape",
+   "asserts": "a rule from the optional CARE rule pack matched a terminal command",
+   "verdict_today": "BLOCK or ESCALATE (opt-in external rule pack only)",
+   "action_kinds_today": "see code",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "external",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Third-party rule pack (CARE, arXiv 2607.21642), loaded through kavach/rulepacks/care_adapter.py; its own rule ids are passed through."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "a6833a6",
+    "date": "2026-11-30"
+   },
+   "tests_mentioning_rule": []
+  },
+  {
+   "id": "<MINISTER>-FAILURE / SPEAKER-INCOMPLETE",
+   "minister": "any",
+   "class": "coverage",
+   "asserts": "a minister raised or returned a malformed result; fails closed",
+   "verdict_today": "ESCALATE (failure)",
+   "action_kinds_today": "see code",
+   "context_used_today": "none",
+   "derivation": {
+    "kind": "origin-not-recorded",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Internal mechanism."
+   },
+   "standard_ids": [],
+   "source_tag_in_code": "",
+   "external_support": "not checked (official ATT&CK / CWE / GTFOBins / Sigma data is not on this machine)",
+   "introduced": {
+    "commit": "f088985",
+    "date": "2026-11-30"
+   },
+   "tests_mentioning_rule": []
+  }
+ ]
+}
