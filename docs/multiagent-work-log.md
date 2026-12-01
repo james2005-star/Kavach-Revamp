@@ -1133,3 +1133,16 @@ links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is
   must-not-BLOCK test.
   - A rule that cannot separate its twin may not BLOCK that kind of action.
   - Bars: real work must not get noisier; harmful rows ending ALLOW must not rise.
+
+### Twin search started in parallel (user request, 2026-12-01 about 13:30)
+- A second helper prepares the twin for every rule while the licence fix runs. It changes no code.
+- **Outputs:** `docs/twin-ledger-candidates.json` and `docs/twin-ledger-candidates.md`.
+- **Source order,** as pre-registered:
+  1. the rule's own source (Sigma false positives and filters, gitleaks allow-lists, technique text);
+  2. public fixtures or official docs;
+  3. hand-written, and labelled as such.
+- **Reality check:** for each rule, how often it fired on the SWE-chat DEV replay and on what kind of
+  action. This shows whether the twin's kind of action really occurs in honest work. DEV half only,
+  counts only.
+- **Read-only shell utilities:** any list must come from an opened official source.
+- **Merge:** the step 1 helper has been told to verify each candidate before merging it.
