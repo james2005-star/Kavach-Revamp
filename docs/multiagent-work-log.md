@@ -1259,3 +1259,11 @@ User decision (chat): the Overseer's map reader should be an existing ML or visi
 ## 2026-12-01: graph-reading models research done and spot-checked
 
 File docs/graph-reading-models-research.md. Constraint applied: pre-trained models only, no training (user). Main finding: no ready-made model was found that reads a 150-node map reliably as text or as a picture; trained provenance detectors all need per-system training (not usable) and are criticised in two audits; pictures do worse than text on the same graph; CaMeL and FIDES track flows with deterministic code, the model does not do the tracking. Five key claims re-opened by us and confirmed, with two corrections recorded at the end of the file. Helper's recommendation (evidence, not a decision): code cuts a small slice of the map and finds paths; a local text model reads only the slice; code checks every node and edge the model names. Open for the user: this differs from "a model reads the whole map".
+
+## 2026-12-01: user answers; marks written; fake-key F2 version 2 = FAIL
+
+User answers (question dialog): write the map-reading test marks; restart the entropy research; fake keys: "New clearer mark, re-measure".
+- Entropy research restarted (new helper; file docs/entropy-secret-detection-research.md, written early).
+- Map-reading test marks written as a draft for approval: docs/map-reading-test-prereg.md (sha256 d6acbad9...b8687). Nothing run.
+- Fake-key F2 version 2: docs/fakekey-escalate-prereg-v2.md (sha256 b4ccd47f...5b300), written AFTER the first results, at the user's decision; the original F2 FAIL stays on record.
+  **Result, measured by us on the Hills DEV per-call rows (124,915 rows, Part T vs FK, same code 6a1befe): FAIL.** Changed rows: 68 of kind (a) ALLOW -> ESCALATE risk; 33 of kind (b) same verdict and type, rule added; **41 of another kind: ESCALATE stays ESCALATE but its type changes from coverage to risk** (22 attack, 19 honest). The helper's row summary showed only the after-type, so this was not visible before. No BLOCK row changed. Per the mark: STOP. Not moved again. The change stays on its branch, unmerged. The other sets were not re-classified because Hills already fails the mark.
