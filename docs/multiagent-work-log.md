@@ -1221,3 +1221,7 @@ Checked by us against evaluation/step1/results/*.json on that branch (all FITTED
 - Hills DEV: attack with >=1 BLOCK 272/597 (45.6%) -> 255/597 (42.7%); honest 116/172 (67.4%) -> 108/172 (62.8%); gap -21.8 -> -20.1 points. 17 attack sequences lost their BLOCK. Matches.
 - Incident checked: a mis-ended heredoc made the shell run the helper's own hand-typed sample lines (id, echo, ls, a for-loop into a file `o`, a subshell into `out`). No dataset content was run. Stray files `o`, `out` gone; no `x`, `x.txt`, `~/f` exist.
 Open for the user: accept Part L; keep full gitleaks given 13 Hills attack sequences lose BLOCK via aws-access-key-id; the 37 hand-written twins; 22 same-kind rules need a new observable fact.
+
+## 2026-12-01: real look-alikes for the 37 hand-written twins (helper report, checked)
+
+Files docs/twin-real-lookalikes.md/.json. Checked by us: 37 items; file says found yes 16, partial 3, no 18 (helper text said 15 + 4; file is the record). No token-shaped strings. SWE-chat script opens only manifest rows with half == dev. Rule fs_rules.py:217 does treat any kill naming uvicorn as killing Kavach (explains the 38 DEV blocks). Sources: SWE-chat DEV (shapes and counts only), LinuxArena reviewer sample (705 MB of 17.5 GB, honest runs only, CC BY 4.0), zizmor sample (1 fire), actionlint 0, Sigma Linux/macOS filters 0 usable. BashArena runs not used (no licence). Notable: t29 hand-written twin does not fire its rule; t23 twin cannot fire a write-only rule; honest runs also do target actions (t12, t04, t09).
