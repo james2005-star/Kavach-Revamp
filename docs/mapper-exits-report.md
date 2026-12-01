@@ -163,7 +163,7 @@ Runs: `mapper-exits-after-final/` (exits), `mapper-exits-full-final/` (two-run q
 | send | - | Mapper reads it as Other | 153 | 32 (20.92%) | 123 (80.39%) |
 | edit | - | Mapper reads it as Other | 151 | 0 | 84 (55.63%) |
 | execute | - | MCP tool | 142 | 94 (66.2%) | 135 (95.07%) |
-| all other rows (8) | | | 257 | 132 | 156 |
+| all other rows (10) | | | 267 | 108 | 158 |
 
 The "not compared" counts are the same as before (19,780 made-up code-cell calls; 266 calls whose
 arguments are a plain string; 68 sessions in an unread format).
