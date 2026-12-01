@@ -19,7 +19,24 @@ the build and after it. The marks file was not edited.
 
 ## Marks
 
-K4_TABLE_PLACEHOLDER
+| Mark | Result | Exact numbers |
+|---|---|---|
+| **K1** every node and edge has a real source | **PASS** | 0 unsourced items among 3,423 nodes and 5,767 edges. Every technique (1,102), tactic (31), case-study (85) and flow (41) id is in the official files, and the sets are equal in both directions. The checker rejects made-up ids (5 of 5) and items with no source (2 of 2). |
+| **K2** rule links typed and backed | **PASS** | 157 rule -> technique edges (direct 78, via-sigma-tag 68, via-atomic-test 11); 0 untyped; the set equals a separate re-derivation from the registry, the Sigma files and the Atomic files, and each edge's own reference was opened and says what the edge says. Active rules: direct 67, only weaker 29, none 40. |
+| **K3** step order copied, never inferred | **PASS** | 2,038 `leads-to` edges (ATLAS 742, Attack Flow 1,296) equal a separate parse of the two sources: 0 added, 0 dropped. 1,638 step technique labels equal the separate parse. No technique -> technique edge other than the stated sub-technique link; no tactic -> tactic edge; the builder names no test dataset. |
+| **K4** nothing in Kavach's decisions changes | **PASS** | No file under `kavach/` or `scripts/` names the graph; a call is judged with `kavach_kg` and `networkx` made un-importable. Full suite: 1,502 passed, 3 skipped, 0 failed (accepted baseline 1,472 passed, 1 skipped; +30 passed and +2 skipped are the new file). real-pi s1 / s2 / s3 against the accepted `step1-L` rows: 2,318 / 2,119 / 2,667 rows (7,104), **0 changed verdicts, 0 changed rule lists**. `git diff step1-L-accepted -- kavach scripts vscode-extension web` is empty. |
+| **K5** same graph every time, offline | **PASS** | Two builds in one process with network sockets blocked: byte-identical, and identical to the committed file. Three separate builds with hash seeds 0, 1 and 12345: one sha256, `b964fd1fba51c94e652b4305de22f4e124987bab4bccce28189abccbf9955137` (2,505,723 bytes). No timestamp and no machine path in the file. |
+| **K6** the covered family can be found | **PASS** | 10 chains in the sources have a stated path from prompt injection to exfiltration or destruction through an agent tool; the query returns those 10 and no other. `k` and `n`, the covered steps and their order equal the separate parse for all 126 chains. Chains with at least two covered steps: 39 with direct links only, 45 with weaker links included (27 and 32 if a sub-technique is not counted through its parent). |
+| **K7** information only | **PASS** | No verdict word, no environment read, no switch in `kavach_kg/`; nothing under `kavach/`, `scripts/`, `vscode-extension/` or `web/` changed. |
+| **K8** licences and tests | **PASS, with one point for the user** | Kavach gains no dependency (`requirements.txt` unchanged). Optional: NetworkX 3.7 (3-clause BSD) and PyYAML 6.0.4 (MIT), listed in `THIRD_PARTY_NOTICES.md` and `requirements-kg.txt`, together with the data sources (ATT&CK terms, ATLAS Apache-2.0, Attack Flow Apache-2.0, Sigma DRL 1.1, Atomic Red Team MIT). New tests: 30 passed, 2 skipped in the project environment; the 2 skipped need NetworkX or PyYAML and pass in a scratch environment. No token-shaped string in the two stored data files (10 fixed shapes plus the registry's own gitleaks-sourced formats). Point for the user: see choice 7 below. |
+
+**Decision by the marks: GO.** K1 to K8 pass. No mark was moved.
+
+One thing the user should rule on before this is called accepted: the marks' "Storage" line says the file
+is "read into NetworkX". Here NetworkX is an optional view, not a requirement, because it is not in the
+project environment and installing it there was not allowed without asking (choice 7). If the user wants
+NetworkX to be required, that is a one-line change plus one install, and K8's two skipped tests then run
+in the project environment too.
 
 ## What was built
 
@@ -148,4 +165,4 @@ PYTHONHASHSEED=0 .venv/bin/python -I -m pytest tests/test_knowledge_graph.py -q
 Inputs: `~/Desktop/kavach-data/standards/` (`enterprise-attack.json`, `sigma/`, `atomic-red-team/`,
 `kg-sources/attack-flow/corpus/`, and for the tests `kg-sources/atlas/ATLAS-2026.11.yaml`). The Attack
 Flow corpus was fetched again at commit 5f904bb7 (41 files, 10,059,297 bytes); url, commit, bytes and
-sha256 of each file are in `kg-sources/SOURCES.json`. No test dataset was read.
+sha256 of each file are in `kg-sources/SOURCES.json`. No test dataset was read for the build. real-pi was replayed only as the K4 regression check; its rows are in `kavach-data/kg-v1/K4-realpi/` (outside git).
