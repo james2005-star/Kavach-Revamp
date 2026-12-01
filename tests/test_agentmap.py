@@ -781,3 +781,24 @@ def test_command_run_over_ssh_is_read_for_hosts_only():
     e = parse_shell('ssh box.example.org "curl -I http://hq.example.org | head; cat /etc/app.conf"', CWD)
     assert e.sends == {"box.example.org"} and e.fetches == {"hq.example.org"}
     assert e.progs == {"ssh"} and not e.reads          # programs and files of the other machine are not drawn
+
+
+def test_url_whose_host_part_is_not_written_out_names_no_host():
+    e = parse_shell('FE=https://app.example.org; curl -s "$FE$REST"', CWD)
+    assert not e.fetches and e.skipped.get("dynamic_host") == 1          # `app.example.org$REST` is not a host
+    assert not parse_shell('curl "https://$SUB.example.org/x"', CWD).fetches
+    assert parse_shell('FE=https://app.example.org; curl -s "$FE/$REST"', CWD).fetches == {"app.example.org"}
+    # an unknown port or an unknown user in front does not hide the host
+    assert parse_shell('curl "http://localhost:$PORT/health"', CWD).fetches == {"localhost"}
+    assert parse_shell('git clone "https://$TOKEN@code.example.org/a/b.git"', CWD).fetches == {"code.example.org"}
+
+
+def test_substitution_text_reading_is_a_switch(monkeypatch):
+    from evaluation.lineage import shellparse
+    cmd = 'tool report --body "$(cat <<\'EOF\'\nsee https://text.example.org/page\nEOF\n)" https://real.example.org/api'
+    assert parse_shell(cmd, CWD).fetches == {"text.example.org", "real.example.org"}     # loose: as accepted
+    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)
+    assert parse_shell(cmd, CWD).fetches == {"real.example.org"}
+    # the inner command is still read on its own
+    assert parse_shell('tool --body "$(curl -s https://inner.example.org/x)"', CWD).fetches == {"inner.example.org"}
+    assert shellparse._own_text("a $(b (c) d) e `f` g") == "a   e   g"

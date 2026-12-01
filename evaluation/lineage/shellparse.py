@@ -544,6 +544,13 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
                    "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"}}
 # A host name or address as a program argument (after `user@` and before `:path`).
 _HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
+# How a URL written inside a `$( .. )` of an argument is read (`gh pr create --body "$(cat <<EOF .. EOF)"`):
+#   loose  (default; what the accepted Mapper did): the substitution's text counts as the argument's text,
+#          so a URL mentioned in such a message is drawn as a host the program was pointed at.
+#   strict (AGENTMAP_SUBSTITUTION_TEXT=strict): that text belongs to the inner command only.
+# Strict is the more correct reading. It is not the default because it removes edges rather than adding
+# missing ones, which the exits step (docs/mapper-exits-report.md) measured but did not decide.
+STRICT_SUBSTITUTION_TEXT = os.environ.get("AGENTMAP_SUBSTITUTION_TEXT", "loose") == "strict"
 _VAR_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
 _ASSIGN_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 # Shell built-ins that declare variables: their NAME=value arguments are assignments, not places contacted.
@@ -695,10 +702,57 @@ def _text_hosts(text: str) -> List[str]:
     return out
 
 
+_URL_AUTHORITY = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*://([^/?#]*)")
+
+
+def _own_text(text: str) -> str:
+    """The word without the text of its `$( .. )` and backtick substitutions. What is written inside a
+    substitution belongs to the inner command (which is read on its own), not to this argument: a URL in
+    a message built with `"$(cat <<EOF .. EOF)"` is a mention, not a place this program is pointed at."""
+    if "$(" not in text and "`" not in text:
+        return text
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text.startswith("$(", i):
+            depth, j = 0, i + 1
+            while j < n:
+                if text[j] == "(":
+                    depth += 1
+                elif text[j] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            out.append(" ")
+            i = j + 1
+        elif text[i] == "`":
+            j = text.find("`", i + 1)
+            out.append(" ")
+            i = n if j < 0 else j + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
 def _urls(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[str]:
+    """URLs among the words. With `ctx`, variables holding a written-out value are put in first, and the
+    text of command substitutions is left out. A URL whose host part still holds an expansion
+    (`https://$SUB.example.org`, `https://host$REST`) names no known host and is not returned."""
     out = []
     for w in words:
-        out.extend(URL_RE.findall((ctx.expand(w) if ctx is not None else w).text))
+        text = w.text
+        if ctx is not None and w.dynamic:
+            text = ctx.expand(w).text
+            if STRICT_SUBSTITUTION_TEXT:
+                text = _own_text(text)
+        for u in URL_RE.findall(text):
+            m = _URL_AUTHORITY.match(u)
+            host_part = m.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if m else ""
+            if ctx is not None and ("$" in host_part or "`" in host_part):
+                ctx.skip("dynamic_host")
+                continue
+            out.append(u)
     return out
 
 
