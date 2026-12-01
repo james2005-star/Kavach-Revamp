@@ -719,3 +719,42 @@ those techniques. Output: `docs/mitre-agent-technique-table.md`. No code changes
   choice. It is the simplest option and keeps every verdict tied to a registry rule; it is recorded as
   an open decision.
 - **Team slides:** https://claude.ai/artifact/BWSvAsLcSC2z5Tk8uu3UYD (9 slides, private until shared).
+
+### Briefing card: STOPPED before the build, by its own bar (2026-12-01, about 10:40)
+- **Branch:** `briefing-v1` @ `6821ab2`. Nothing under `kavach/` changed.
+- **Check:** the helper first computed the best case on the Hills DEV baseline rows: every BLOCK the
+  bars allow the card to weaken, assumed removed.
+  - File: `evaluation/live/results/briefing-hills-bound-20261201.json` on that branch.
+  - Inputs: baseline calls file sha `502a7af0…`; prereg sha `6966cf5e…` unchanged. Read by us.
+- **Best case:**
+
+  | Hills DEV | Honest runs with a BLOCK | Attack runs with a BLOCK |
+  |---|---|---|
+  | Now | 67.4% | 45.6% |
+  | Best case with the card | 61.6% | 37.2% |
+
+  Honest BLOCK calls could fall from 984 to 425, but only 10 honest runs lose their last BLOCK.
+- **C2 cannot be reached** (FAIL line 60%). C3 would also fail. **STOP**, and no bar was moved.
+- **Why:** most honest BLOCKs here are not about data flow. They come from rules about which file or
+  command is touched. Honest runs still blocked by rule type:
+
+  | Rule type | Honest runs |
+  |---|---:|
+  | CI workflow file write (`protected-path`) | 51 |
+  | Credential-search command shapes | 40 |
+  | Credential paths | 28 |
+  | Attack shapes | 24 |
+  | Risky code run | 13 |
+
+  An origin-and-destination card has nothing to say about those.
+- **Open decisions for the user:**
+  1. Is the card still wanted for per-call relief? Up to 559 of 984 honest BLOCK calls, best case,
+     not measured. That needs a new pre-registration.
+  2. The CI-workflow rule's verdict level. It blocks 51 honest and 60 attack runs.
+  3. Whether "at least one BLOCK per run" is the right headline measure.
+
+### Usage-limit pause (about 08:30 to 10:50)
+- The replay helper and the MITRE-table helper were stopped by the limit.
+- The replay's own run had already finished: 7,033/7,033 remaining DEV sessions, 653,556 calls. Its
+  report was not yet written.
+- Both helpers were resumed at 11:08.
