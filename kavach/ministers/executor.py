@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from . import deobfuscate, fs_rules, prefilters, scan_to_result, shell_words
+from . import agent_config, deobfuscate, fs_rules, prefilters, scan_to_result, shell_words
 from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, ToolCall
@@ -71,7 +71,12 @@ class ExecutorMinister:
                 return hit
             if note:
                 notes.update(note)
-        result = scan_to_result(scan or path_scan, self.name)
+        # Phase 3 rule classes: off unless their switch is on, ESCALATE at most, and looked at only
+        # when nothing above matched, so they can never replace or weaken an existing verdict.
+        optional_scan = None
+        if scan is None and path_scan is None:
+            optional_scan = agent_config.check(call.tool_name, call.arguments, parsed.cwd)
+        result = scan_to_result(scan or path_scan or optional_scan, self.name)
         if rule_notes:
             # rules that matched but that the decision table only notes for this kind of action
             result.diagnostics["notes"] = rule_notes

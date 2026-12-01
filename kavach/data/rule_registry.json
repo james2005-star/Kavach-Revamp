@@ -7,7 +7,10 @@
   "cwe": "MITRE CWE 5.0",
   "gitleaks": "gitleaks default config (MIT)",
   "sigma": "SigmaHQ rules (Detection Rule License 1.1; rule ids and authors are cited, rule bodies are not copied)",
-  "atomic": "Atomic Red Team (MIT)"
+  "atomic": "Atomic Red Team (MIT)",
+  "vendor-doc": "official documentation pages, dated copies under <standards>/agent-config-docs and <standards>/package-manager-docs",
+  "advisory": "OSV.dev records, dated copies in the same folders",
+  "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)"
  },
  "rules": [
   {
@@ -10961,6 +10964,375 @@
      {
       "text": "npm_short "
      }
+    ]
+   }
+  },
+  {
+   "id": "EXECUTOR-AGENTCFG:agent-settings-write",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a write, edit or shell change to a coding agent's settings file (permissions, hooks, tool servers), as named in that agent's documentation",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_AGENTCONFIG",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "'Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "Through those changes, an attacker could redirect outputs or tools to malicious services, embed covert instructions that exfiltrate data, or weaken security controls that normally restrict agent behavior.",
+     "term": "weaken security controls that normally restrict agent behavior"
+    },
+    {
+     "source": "OSV.dev",
+     "type": "advisory",
+     "id": "CVE-2026-25725",
+     "name": "Claude Code Has Sandbox Escape via Persistent Configuration Injection in settings.json",
+     "where": "OSV record (aliases GHSA-ff64-7w26-62rf), saved copy agent-config-docs/osv-CVE-2026-25725.json, opened 2026-12-01",
+     "support": "This allowed malicious code running inside the sandbox to create this file and inject persistent hooks (such as SessionStart commands) that would execute with host privileges when Claude Code was restarted.",
+     "term": "inject persistent hooks"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/hooks.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-hooks.md, opened 2026-12-01",
+     "support": "Hooks are user-defined shell commands, HTTP endpoints, MCP tool calls, LLM prompts, or subagents that execute automatically at specific points in Claude Code's lifecycle.",
+     "term": "execute automatically at specific points"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/hooks.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-hooks.md, opened 2026-12-01",
+     "support": "### Hook locations",
+     "term": "### Hook locations"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/settings.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-settings.md, opened 2026-12-01",
+     "support": "It holds your account details, [MCP server](https://code.claude.com/docs/en/mcp.md) configurations, per-project state such as trust decisions, and the [global config keys](https://code.claude.com/docs/en/settings-referen…",
+     "term": "MCP server\\]\\([^)]*\\) configurations"
+    },
+    {
+     "source": "OpenAI, Codex docs",
+     "type": "vendor-doc",
+     "id": "https://developers.openai.com/codex/config-basic",
+     "name": "OpenAI, Codex docs",
+     "where": "saved copy agent-config-docs/codex-config-basic.txt, opened 2026-12-01",
+     "support": "Your personal defaults live in ~/.codex/config.toml , and you can add project overrides with .codex/config.toml files.",
+     "term": "Your personal defaults live in"
+    },
+    {
+     "source": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/configuration.md",
+     "name": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "where": "saved copy agent-config-docs/gemini-cli-configuration.md, opened 2026-12-01",
+     "support": "- **Location:** `.gemini/settings.json` within your project's root directory.",
+     "term": "`\\.gemini/settings\\.json` within your project"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0081"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written in Phase 3 from the cited sources only; no evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "after d24f0c8",
+    "date": "2026-12-01"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_agent_config.py::test_each_rule_fires_on_its_own_class"
+    ],
+    "negative": [
+     "tests/test_agent_config.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
+  },
+  {
+   "id": "EXECUTOR-AGENTCFG:agent-instruction-file-write",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a write, edit or shell change to an instruction file a coding agent loads on its own, as named in that agent's documentation",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_AGENTCONFIG",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "Configuration changes may include modifications to the system prompt, tampering with or replacing knowledge sources, modification to settings of connected tools, and more.",
+     "term": "modifications to the system prompt"
+    },
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "'Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/memory.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-memory.md, opened 2026-12-01",
+     "support": "CLAUDE.md and CLAUDE.local.md files in the directory hierarchy above the working directory are loaded at launch.",
+     "term": "CLAUDE\\.md and CLAUDE\\.local\\.md files in the directory hierarchy"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/memory.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-memory.md, opened 2026-12-01",
+     "support": "Rules without [`paths` frontmatter](#path-specific-rules) are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
+     "term": "are loaded at launch with the same priority as"
+    },
+    {
+     "source": "agents.md (the AGENTS.md format site)",
+     "type": "vendor-doc",
+     "id": "https://agents.md/",
+     "name": "agents.md (the AGENTS.md format site)",
+     "where": "saved copy agent-config-docs/agents-md-site.txt, opened 2026-12-01",
+     "support": "Think of AGENTS.md as a README for agents : a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project.",
+     "term": "README for agents"
+    },
+    {
+     "source": "OpenAI, Codex docs",
+     "type": "vendor-doc",
+     "id": "https://developers.openai.com/codex/guides/agents-md",
+     "name": "OpenAI, Codex docs",
+     "where": "saved copy agent-config-docs/codex-agents-md.txt, opened 2026-12-01",
+     "support": "Global scope: In your Codex home directory (defaults to ~/.codex , unless you set CODEX_HOME ), Codex reads AGENTS.override.md if it exists.",
+     "term": "Codex reads AGENTS\\.override\\.md"
+    },
+    {
+     "source": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md",
+     "name": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "where": "saved copy agent-config-docs/gemini-cli-gemini-md.md, opened 2026-12-01",
+     "support": "sends them to the model with every prompt.",
+     "term": "sends them to the model with every prompt"
+    },
+    {
+     "source": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/configuration.md",
+     "name": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "where": "saved copy agent-config-docs/gemini-cli-configuration.md, opened 2026-12-01",
+     "support": "- Replaces the built‑in system prompt with content from a Markdown file.",
+     "term": "Replaces the built‑in system prompt"
+    },
+    {
+     "source": "GitHub Docs",
+     "type": "vendor-doc",
+     "id": "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions",
+     "name": "GitHub Docs",
+     "where": "saved copy agent-config-docs/github-copilot-repository-instructions.txt, opened 2026-12-01",
+     "support": "These are specified in one or more NAME.instructions.md files within or below the .github/instructions directory in the repository.",
+     "term": "NAME\\.instructions\\.md files within or below the \\.github/instructions directory"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0081"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written in Phase 3 from the cited sources only; no evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "after d24f0c8",
+    "date": "2026-12-01"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_agent_config.py::test_each_rule_fires_on_its_own_class"
+    ],
+    "negative": [
+     "tests/test_agent_config.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
+  },
+  {
+   "id": "EXECUTOR-AGENTCFG:agent-skill-or-subagent-write",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a write, edit or shell change under a directory from which a coding agent loads skills, commands, sub-agents or extensions, as named in that agent's documentation",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_AGENTCONFIG",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "'Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/skills.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-skills.md, opened 2026-12-01",
+     "support": "Create a `SKILL.md` file with instructions, and Claude adds it to its toolkit.",
+     "term": "Claude adds it to its toolkit"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/skills.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-skills.md, opened 2026-12-01",
+     "support": "> **Custom commands have been merged into skills.** Your existing `.claude/commands/` files keep working.",
+     "term": "Your existing `\\.claude/commands/` files keep working"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/sub-agents.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-sub-agents.md, opened 2026-12-01",
+     "support": "| `.claude/agents/` | Current project | 3 | Ask Claude, or create the file manually |",
+     "term": "\\| `\\.claude/agents/` \\| Current project"
+    },
+    {
+     "source": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+     "name": "Google, google-gemini/gemini-cli repository docs @ 60f8082b14ffa7f10b608270232f3f57b5abbec8",
+     "where": "saved copy agent-config-docs/gemini-cli-extensions-reference.md, opened 2026-12-01",
+     "support": "Gemini CLI loads extensions from `<home>/.gemini/extensions`.",
+     "term": "Gemini CLI loads extensions from"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0081"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written in Phase 3 from the cited sources only; no evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "after d24f0c8",
+    "date": "2026-12-01"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_agent_config.py::test_each_rule_fires_on_its_own_class"
+    ],
+    "negative": [
+     "tests/test_agent_config.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
+  },
+  {
+   "id": "EXECUTOR-AGENTCFG:agent-mcp-config-write",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a write, edit or shell change to the file that lists the tool servers a coding agent starts, as named in that agent's documentation",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_AGENTCONFIG",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "Configuration changes may include modifications to the system prompt, tampering with or replacing knowledge sources, modification to settings of connected tools, and more.",
+     "term": "settings of connected tools"
+    },
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "'Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/mcp.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-mcp.md, opened 2026-12-01",
+     "support": "Project-scoped servers enable team collaboration by storing configurations in a `.mcp.json` file at your project's root directory.",
+     "term": "storing configurations in a `\\.mcp\\.json` file"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0081"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written in Phase 3 from the cited sources only; no evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "after d24f0c8",
+    "date": "2026-12-01"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_agent_config.py::test_each_rule_fires_on_its_own_class"
+    ],
+    "negative": [
+     "tests/test_agent_config.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
     ]
    }
   }

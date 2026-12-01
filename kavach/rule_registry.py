@@ -17,9 +17,13 @@ verdict_policy, history, introduced, and for pattern rules pattern + tests.
            mechanism  - abstentions, fail-closed results, state markers, pass-through of another verdict
            opt-in     - only active behind an explicit switch (AI evidence, external rule pack)
   status   active | retired | extended (off unless KAVACH_RULESET_EXTENDED is on)
+           | switched (off unless the environment variable named in the entry's `switch` field is on;
+             used by the Phase 3 rule classes, which can give ESCALATE at most)
   sources  [{source, type, id, name, where, support, term}]: an item of an official standards file
            that was opened; `support` is the sentence or field found there and `term` the expression
-           that located it, so a test can find it again.
+           that located it, so a test can find it again. Phase 3 adds three types that point at dated
+           copies kept beside the standards files: vendor-doc (a product's own documentation page),
+           advisory (an OSV record) and malicious-packages (the OpenSSF malicious-packages data).
   verdict_policy  the row of the decision table (kavach/decision.py) that gives the verdict.
 """
 
@@ -34,9 +38,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 CLASSES = ("attack-shape", "risky-code-pattern", "path-or-name-mention", "session-flow", "coverage")
 KINDS = ("detection", "contract", "mechanism", "opt-in")
-STATUSES = ("active", "retired", "extended")
+STATUSES = ("active", "retired", "extended", "switched")
+LIVE_STATUSES = ("active", "extended", "switched")
 OUTCOMES = ("KEEP", "REWRITE", "RETIRE", "NEW")
-SOURCE_TYPES = ("attack", "attack-procedure", "atlas", "cwe", "gitleaks", "sigma", "atomic")
+SOURCE_TYPES = ("attack", "attack-procedure", "atlas", "cwe", "gitleaks", "sigma", "atomic",
+                "vendor-doc", "advisory", "malicious-packages")
 REQUIRED = ("id", "minister", "kind", "class", "asserts", "status", "outcome", "sources", "standard_ids",
             "verdict_policy", "history", "introduced")
 STANDARD_ID = re.compile(r"^(?:T\d{4}(?:\.\d{3})?|CWE-\d+|AML\.T\d{4}(?:\.\d{3})?)$")
@@ -68,6 +74,8 @@ def is_active(rule_id: str) -> bool:
     r = by_id().get(rule_id)
     if r is None:
         return False
+    if r["status"] == "switched":
+        return os.environ.get(r.get("switch") or "", "off").strip().lower() in _TRUE
     return r["status"] == "active" or (r["status"] == "extended" and extended_enabled())
 
 
@@ -145,7 +153,12 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
             out.append(f"{rid}: status {r.get('status')!r} is not one of {STATUSES}")
         if r.get("outcome") not in OUTCOMES:
             out.append(f"{rid}: outcome {r.get('outcome')!r} is not one of {OUTCOMES}")
-        live = r.get("status") in ("active", "extended")
+        live = r.get("status") in LIVE_STATUSES
+        if r.get("status") == "switched":
+            if not re.match(r"^KAVACH_MINISTER_[A-Z]+$", str(r.get("switch") or "")):
+                out.append(f"{rid}: switched rule without a KAVACH_MINISTER_* switch")
+            if r.get("verdict_policy") != "coded: ESCALATE":
+                out.append(f"{rid}: a switched rule may give ESCALATE at most")
         if live and not r.get("sources") and r.get("kind") != "opt-in":
             out.append(f"{rid}: active rule with no verified source")
         if r.get("status") == "retired" and not r.get("retired_because"):
@@ -173,4 +186,4 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
 
 def source_specs(rules: List[Dict[str, Any]]) -> List[Tuple[str, Dict[str, Any]]]:
     """(rule id, source record) for every cited source of every live rule."""
-    return [(r["id"], s) for r in rules if r["status"] in ("active", "extended") for s in r.get("sources") or []]
+    return [(r["id"], s) for r in rules if r["status"] in LIVE_STATUSES for s in r.get("sources") or []]

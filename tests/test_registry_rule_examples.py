@@ -19,7 +19,7 @@ from kavach.api import build_default_coordinator
 from kavach.ministers import fs_rules, prefilters
 
 RULES = rule_registry.load()
-LIVE = [r for r in RULES if r["status"] in ("active", "extended")]
+LIVE = [r for r in RULES if r["status"] in rule_registry.LIVE_STATUSES]
 PATTERN = [r for r in LIVE if "pattern" in r and not r["id"].startswith("VAULT-CONTENT:")]
 CONTENT = [r for r in LIVE if r["id"].startswith("VAULT-CONTENT:") and "pattern" in r]
 CODED = [r for r in LIVE if "pattern" not in r]

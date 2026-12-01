@@ -28,7 +28,7 @@ from kavach.ministers.navigator2 import invariant_policy
 
 RULES = rule_registry.load()
 BY_ID = {r["id"]: r for r in RULES}
-LIVE = [r for r in RULES if r["status"] in ("active", "extended")]
+LIVE = [r for r in RULES if r["status"] in rule_registry.LIVE_STATUSES]
 _AVAILABLE = standards.available()
 
 

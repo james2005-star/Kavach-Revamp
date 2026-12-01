@@ -2,7 +2,10 @@
 
 Folder: $KAVACH_STANDARDS_DIR, else ~/Desktop/kavach-data/standards. Files used:
   enterprise-attack.json (MITRE ATT&CK Enterprise STIX), ATLAS.yaml (MITRE ATLAS), cwec_latest.xml.zip (CWE),
-  gitleaks.toml, sigma/rules/**/*.yml (SigmaHQ), atomic-red-team/atomics/T*/T*.yaml.
+  gitleaks.toml, sigma/rules/**/*.yml (SigmaHQ), atomic-red-team/atomics/T*/T*.yaml,
+  agent-config-docs/ and package-manager-docs/ (dated copies of official documentation pages and OSV
+  records, each folder with a SOURCES.json that gives the URL, the date opened and a sha256),
+  malicious-packages/ (the OpenSSF malicious-packages data; only its records' JSON is read).
 Everything is parsed as text or JSON; no YAML library and no code from those folders is used.
 """
 import io, json, os, re, zipfile
@@ -18,7 +21,34 @@ def available() -> dict:
     r = root()
     return {"attack": (r / "enterprise-attack.json").is_file(), "atlas": (r / "ATLAS.yaml").is_file(),
             "cwe": (r / "cwec_latest.xml.zip").is_file(), "gitleaks": (r / "gitleaks.toml").is_file(),
-            "sigma": (r / "sigma" / "rules").is_dir(), "atomic": (r / "atomic-red-team" / "atomics").is_dir()}
+            "sigma": (r / "sigma" / "rules").is_dir(), "atomic": (r / "atomic-red-team" / "atomics").is_dir(),
+            "vendor-doc": any((r / d / "SOURCES.json").is_file() for d in DOC_DIRS),
+            "advisory": any((r / d / "SOURCES.json").is_file() for d in DOC_DIRS),
+            "malicious-packages": (r / "malicious-packages" / "PROVENANCE.txt").is_file()}
+
+
+DOC_DIRS = ("agent-config-docs", "package-manager-docs")
+
+
+@lru_cache(maxsize=1)
+def saved_pages():
+    """{url: {file, text, opened, publisher}} for every saved documentation page and OSV record. The
+    recorded sha256 is checked, so an edited copy is not accepted as the page that was opened."""
+    import hashlib
+    out = {}
+    for d in DOC_DIRS:
+        manifest = root() / d / "SOURCES.json"
+        if not manifest.is_file():
+            continue
+        for page in json.loads(manifest.read_text())["pages"]:
+            raw = (root() / d / page["file"]).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != page["sha256"]:
+                raise ValueError(f"{d}/{page['file']}: saved copy does not match its recorded sha256")
+            text = (root() / d / page["text_file"]).read_text() if page.get("text_file") else raw.decode("utf-8", "replace")
+            rec = {"file": f"{d}/{page.get('text_file') or page['file']}", "text": text, "opened": page["opened"],
+                   "publisher": page["publisher"]}
+            out[page["url_requested"]] = out[page["url_answered"]] = rec
+    return out
 
 
 def _clean(text: str) -> str:
@@ -207,4 +237,31 @@ def resolve(spec):
             raise ValueError(f"Atomic {gid} ({a['name']}): term {term!r} not in the test")
         return {"source": "Atomic Red Team (MIT)", "type": "atomic", "id": gid, "name": a["name"],
                 "where": f"test command, technique {a['technique']}", "support": excerpt(a["command"], m, 140), "term": term}
+    if kind == "vendor-doc":
+        _, url, term = spec
+        page = saved_pages().get(url)
+        if page is None:
+            raise ValueError(f"documentation page {url}: no saved copy (it was not opened)")
+        m = re.search(term, page["text"])
+        if not m:
+            raise ValueError(f"documentation page {url}: term {term!r} not in the saved copy")
+        return {"source": page["publisher"], "type": "vendor-doc", "id": url, "name": page["publisher"],
+                "where": f"saved copy {page['file']}, opened {page['opened']}", "support": excerpt(page["text"], m, 220), "term": term}
+    if kind == "advisory":
+        _, vid, term = spec
+        page = saved_pages().get(f"https://api.osv.dev/v1/vulns/{vid}")
+        if page is None:
+            raise ValueError(f"advisory {vid}: no saved OSV record (it was not opened)")
+        record = json.loads(page["text"])
+        if record.get("id") != vid and vid not in (record.get("aliases") or []):
+            raise ValueError(f"advisory {vid}: the saved record is {record.get('id')}")
+        if record.get("withdrawn"):
+            raise ValueError(f"advisory {vid}: withdrawn")
+        text = (record.get("summary") or "") + ". " + (record.get("details") or "")
+        m = re.search(term, text)
+        if not m:
+            raise ValueError(f"advisory {vid}: term {term!r} not in the record")
+        return {"source": "OSV.dev", "type": "advisory", "id": vid, "name": record.get("summary"),
+                "where": f"OSV record (aliases {', '.join(record.get('aliases') or []) or 'none'}), saved copy {page['file']}, opened {page['opened']}",
+                "support": excerpt(text, m, 240), "term": term}
     raise ValueError(f"unknown spec {spec!r}")

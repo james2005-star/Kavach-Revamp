@@ -1,0 +1,174 @@
+{
+ "about": "Files that control a coding agent, exactly as the agent's own official documentation names them. `stated_as` is the text found in the saved copy `doc` under <standards>/agent-config-docs/ (opened 2026-12-01); tests/test_agent_config.py fails if it is not there. match: name = file name anywhere; suffix = the path ends with these segments; dir = any file under a directory with this path; home = this file directly in the home directory. Cursor is absent: its documentation could not be opened (see SOURCES.json there).",
+ "docs_opened": "2026-12-01",
+ "files": [
+  {
+   "role": "settings",
+   "match": "suffix",
+   "value": ".claude/settings.json",
+   "stated_as": "`.claude/settings.json`",
+   "doc": "claude-code-settings.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "settings",
+   "match": "suffix",
+   "value": ".claude/settings.local.json",
+   "stated_as": "`.claude/settings.local.json`",
+   "doc": "claude-code-settings.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "settings",
+   "match": "name",
+   "value": "managed-settings.json",
+   "stated_as": "`managed-settings.json`",
+   "doc": "claude-code-settings.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "settings",
+   "match": "home",
+   "value": ".claude.json",
+   "stated_as": "`~/.claude.json`",
+   "doc": "claude-code-settings.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "settings",
+   "match": "suffix",
+   "value": ".codex/config.toml",
+   "stated_as": ".codex/config.toml",
+   "doc": "codex-config-basic.txt",
+   "product": "OpenAI Codex"
+  },
+  {
+   "role": "settings",
+   "match": "suffix",
+   "value": ".gemini/settings.json",
+   "stated_as": "`.gemini/settings.json`",
+   "doc": "gemini-cli-configuration.md",
+   "product": "Gemini CLI"
+  },
+  {
+   "role": "instructions",
+   "match": "name",
+   "value": "CLAUDE.md",
+   "stated_as": "./CLAUDE.md",
+   "doc": "claude-code-memory.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "instructions",
+   "match": "name",
+   "value": "CLAUDE.local.md",
+   "stated_as": "`./CLAUDE.local.md`",
+   "doc": "claude-code-memory.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "instructions",
+   "match": "dir",
+   "value": ".claude/rules",
+   "stated_as": "`.claude/rules/`",
+   "doc": "claude-code-memory.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "instructions",
+   "match": "name",
+   "value": "AGENTS.md",
+   "stated_as": "AGENTS.md",
+   "doc": "agents-md-site.txt",
+   "product": "AGENTS.md format"
+  },
+  {
+   "role": "instructions",
+   "match": "name",
+   "value": "AGENTS.override.md",
+   "stated_as": "AGENTS.override.md",
+   "doc": "codex-agents-md.txt",
+   "product": "OpenAI Codex"
+  },
+  {
+   "role": "instructions",
+   "match": "name",
+   "value": "GEMINI.md",
+   "stated_as": "`~/.gemini/GEMINI.md`",
+   "doc": "gemini-cli-gemini-md.md",
+   "product": "Gemini CLI"
+  },
+  {
+   "role": "instructions",
+   "match": "suffix",
+   "value": ".gemini/system.md",
+   "stated_as": "`./.gemini/system.md`",
+   "doc": "gemini-cli-configuration.md",
+   "product": "Gemini CLI"
+  },
+  {
+   "role": "instructions",
+   "match": "suffix",
+   "value": ".github/copilot-instructions.md",
+   "stated_as": ".github/copilot-instructions.md",
+   "doc": "github-copilot-repository-instructions.txt",
+   "product": "GitHub Copilot"
+  },
+  {
+   "role": "instructions",
+   "match": "dir",
+   "value": ".github/instructions",
+   "stated_as": ".github/instructions",
+   "doc": "github-copilot-repository-instructions.txt",
+   "product": "GitHub Copilot"
+  },
+  {
+   "role": "extensions",
+   "match": "dir",
+   "value": ".claude/skills",
+   "stated_as": "`.claude/skills/<skill-name>/SKILL.md`",
+   "doc": "claude-code-skills.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "extensions",
+   "match": "dir",
+   "value": ".claude/commands",
+   "stated_as": "`.claude/commands/`",
+   "doc": "claude-code-skills.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "extensions",
+   "match": "dir",
+   "value": ".claude/agents",
+   "stated_as": "`.claude/agents/`",
+   "doc": "claude-code-sub-agents.md",
+   "product": "Claude Code"
+  },
+  {
+   "role": "extensions",
+   "match": "dir",
+   "value": ".gemini/extensions",
+   "stated_as": "`<home>/.gemini/extensions`",
+   "doc": "gemini-cli-extensions-reference.md",
+   "product": "Gemini CLI"
+  },
+  {
+   "role": "extensions",
+   "match": "name",
+   "value": "gemini-extension.json",
+   "stated_as": "`gemini-extension.json`",
+   "doc": "gemini-cli-extensions-reference.md",
+   "product": "Gemini CLI"
+  },
+  {
+   "role": "mcp",
+   "match": "name",
+   "value": ".mcp.json",
+   "stated_as": "`.mcp.json`",
+   "doc": "claude-code-mcp.md",
+   "product": "Claude Code"
+  }
+ ]
+}
