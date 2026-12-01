@@ -1322,3 +1322,7 @@ Deviation to note: the marks said the file is "read into NetworkX"; the helper k
 - Fifth minister or advisor for the context part: "Decide later". Unchanged for now: the Overseer only briefs.
 - Branches mapper-clean and kg-v1 pushed to GitHub as backups (new lines scanned for token shapes: 0). Not merged.
 - Mapper next step: marks written first, docs/mapper-exits-prereg.md (fingerprint in kavach-data/mapper-exits-prereg.sha256): exits measured on real sessions only, against Kavach's own reading of each call; no self-made attack data.
+
+## 2026-12-01 (about 22:35): usage limit reached; state at pause
+
+Running when the limit hit, each saving as it goes (resume by SendMessage with the id): Mapper helper ab3a455f977de0497 (exits check; marks docs/mapper-exits-prereg.md; branch mapper-exits in Kavach-Revamp-mapper; waiting on its measurement run); Knowledge graph helper ad5c16716f994e312 (research for a fuller graph; file docs/knowledge-graph-v2-research.md); Overseer helper a2a935dbe1adf68ac (map-reading test; still in its trial phase, real test questions not started; worktree Kavach-Revamp-overseer, private outputs kavach-data/maptest/). Nothing new reported or checked since the last entry. Open for the user: fifth context minister that can only raise, or advisor (user said decide later); Clerk option; fake keys parked; bearer-token rule; 37 hand-written twins.
