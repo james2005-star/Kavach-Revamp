@@ -935,3 +935,25 @@ does not support that. The morning report has been corrected.
   - Most web quotes came through a summarising fetch tool and must be re-read before the paper.
   - Several items are marked UNVERIFIED.
   - Nothing was run, so every effect on our data is an expectation, not a measurement.
+
+### Direction from the user (2026-12-01, midday)
+- **Scope:** Kavach is a security system for multi-agent systems, not only a per-action guard.
+  Checking what agent-written code will do is in scope.
+- **Mapper and Overseer:** keeping a file's whole current state across sessions and agents, and
+  judging that state, is their purpose.
+- **Rules as a knowledge graph:** rule definitions and the session map should both be knowledge graphs:
+  "see what's related to what, see what's almost the same as a predefined node in our rules but
+  something seems off".
+- **The two pattern-reviewer questions** (how far to build; whether replay data may write exceptions)
+  were not answered. They wait for the research below.
+- **Two research helpers started (no code changes):**
+  1. `docs/split-attack-codeflow-research.md`:
+     - what Hills et al. found about detecting distributed attacks;
+     - code-level taint analysis (CodeQL, Semgrep, Joern, Pysa);
+     - judging cumulative state versus the diff;
+     - suspicious new dependencies;
+     - telling honest sends from malicious ones.
+  2. `docs/rule-knowledge-graph-research.md`:
+     - security knowledge graphs that already exist (ATT&CK STIX relations, D3FEND, CAPEC/CWE, ATLAS);
+     - matching observed graphs against pattern graphs, including near-matches (Poirot, HOLMES);
+     - rules as small graphs with a safe twin and distinguishing facts.
