@@ -1060,3 +1060,63 @@ paper.
   - a licence check of our current dependencies;
   - advisories about AI coding agents and MCP pulled from OSV/GHSA, with their CWE ids and counts;
   - a reuse map: what each existing project supplies and what is left for us to build.
+
+### Build-on inventory done (`docs/build-on-inventory.md`)
+**Checked by us:**
+- bashlex's licence from the installed package metadata: GPLv3+.
+- zizmor, tree-sitter-bash and py-tree-sitter are MIT (GitHub API).
+- The Hills link-tracker file is 93 lines.
+
+**Finding 1, a licence problem to fix:**
+- `bashlex` is **GPL-3.0-or-later**. Kavach is MIT.
+- It is imported in `kavach/ministers/ast_parse.py`, `navigator2/shell_coverage.py` and
+  `navigator2/evidence.py`.
+- `THIRD_PARTY_NOTICES.md` does not list it.
+- The helper's suggested replacement: tree-sitter-bash + py-tree-sitter (both MIT, maintained).
+- This is not legal advice. It needs a decision.
+
+**Finding 2:** the Hills "link-tracker" is an LLM prompt, not code. Its vocabulary is portable:
+- capability types: ENV, NET, FILE, FUNC;
+- data types: sensitive, config, user, system, aggregated;
+- flows, and an alert when sensitive data reaches a network destination.
+
+There is no deterministic extractor to reuse. The repo is MIT.
+
+**Finding 3:** the current ATLAS release is 2026.11 (format 6.2.0). Its case-study steps have `leads-to`
+links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is not re-checked by us.
+
+**Recommendations (helper's judgement):**
+- Call zizmor (MIT) for workflow files.
+- Keep gitleaks formats as data.
+- Use Python `ast` + tree-sitter for an in-process code-flow pass.
+- Use NetworkX (BSD) for graphs.
+- Borrow Semgrep's `ruleid:` / `ok:` test convention for twins.
+- Align Mapper field names with OpenTelemetry GenAI.
+- Do not use, for licence reasons: octoscan, ShellCheck, truffleHog, igraph, Semgrep registry rules,
+  the CodeQL CLI.
+- No public HOLMES, Poirot or SLEUTH code was found.
+
+**Advisories about AI agents** (raw data in `/Users/ishani/Desktop/kavach-data/standards/agent-advisories/`):
+- **731 unique advisories, 402 for the named products.** Hundreds, not thousands.
+- Largest named groups:
+
+  | Product group | Advisories |
+  |---|---:|
+  | MCP SDKs | 90 |
+  | LangChain | 66 |
+  | MCP servers | 48 |
+  | Copilot | 41 |
+  | Claude Code | 38 |
+  | Cursor | 33 |
+
+- Most frequent CWEs: CWE-78, CWE-918, CWE-22, CWE-94, CWE-770.
+- Of 132 coding-agent advisories, 111 fall in groups Kavach could see part of. Only 20 (approval bypass
+  by command shape) are one visible action end to end.
+- These counts are the helper's. Grouping used titles and CWE ids only. NVD was not queried.
+
+**What stays ours to build (helper's reuse map):**
+- the reader's fact mapping;
+- the agent-settings and instruction-file readers;
+- a deterministic flow extractor;
+- the Mapper and Overseer;
+- the twin for every rule.
