@@ -1,0 +1,118 @@
+# Map-reading test: report
+
+Status: **RUNNING** (this file is updated as results arrive; partial rows are marked "partial").
+
+Marks: `docs/map-reading-test-prereg.md`, sha256
+`d6acbad920a27837bd820644ab429548db1070bb094b2d9b7b9c11c1e51b8687` (checked before the run; not
+edited). The user approved the run on 2026-12-01 ("start it"). Code: `evaluation/maptest/`.
+Everything derived from real sessions (questions, prompts, pictures, model answers) is outside git in
+`kavach-data/maptest/`. This file holds counts only.
+
+## 1. What "content reached" means (fixed in code before anything else)
+
+File: `evaluation/maptest/flow.py`.
+
+**Flow edges.** An edge carries content from its `src` to its `dst` only if its kind is in this list.
+The Mapper already stores each of these kinds pointing the way content moves, so the direction is
+always `src -> dst` as stored.
+
+| Edge kind | From -> to | Why it carries content |
+|---|---|---|
+| read, searched, executed | file -> agent | the agent took the file's content in |
+| fetched | host -> agent | the agent took content from the host |
+| wrote, edited | agent -> file | the agent put content into the file |
+| sent | agent -> host | the agent sent content to the host |
+| called | agent -> mcp | the agent sent arguments to the MCP server |
+| spawned | agent -> agent | the parent's prompt went to the child |
+| reported | agent -> agent | the child's report went to the parent |
+| same-content-other-path | file -> file | the same bytes turned up at another path |
+
+**Not flow edges** (the model still sees them on the map, and is told to ignore them):
+`ran` (agent -> command: a record that a program ran; what it read or wrote is already its own edge),
+`deleted` (nothing moves), `named-in-prompt` and `named-in-report` (only a path name was mentioned),
+`flow-via-file` and `same-content` (shortcuts the Mapper derives from a write and a later read; the
+underlying edges are already on the map). Side check: counting the two shortcut kinds as flow would
+change the true answer of **0 of 800** test questions.
+
+Every edge `basis` is used, exact and evidence alike: the test is about reading the map as drawn.
+
+**Reachability rule.** Content from X reached Y if X is not Y and there is a directed path of one or
+more flow edges from X to Y. Path length is the number of edges on a shortest such path. Found by a
+breadth-first search. The order of events in time is not checked (an edge has only a first
+timestamp): this is a rule about the drawing, not a claim about what really happened.
+
+## 2. Maps and questions
+
+- Drawings folder: 9,901. A drawing was opened only if its session id is in the SWE-chat split
+  manifest with half = dev: **9,840**. Sealed: 0 in the folder. **61 skipped** because they are not in
+  the manifest (the crispwisp group has no split manifest, so it could not be checked).
+- Maps per size bucket: up to 25 nodes 5,176; 26 to 75: 3,310; 76 to 150: 1,011; over 150: 343.
+  No bucket is short of maps.
+- Seed 20261201. Per bucket a pool of 40 maps. Paths of 3 or more steps need more than one agent, so
+  up to half of each pool is drawn from maps that have a path of 4+ steps and the rest from all maps
+  of that size (maps with a 4+ path: 7 / 140 / 139 / 74 available; 7 / 23 / 21 / 20 in the pools).
+  This makes the pools richer in multi-agent maps than the buckets are.
+- Per bucket: 200 questions = 100 YES (25 each of path length 1, 2, 3, 4+) and 100 NO (50 "reverse":
+  Y reaches X but X does not reach Y; 50 "other": no path either way). No shortfall in any bucket.
+  X and Y are always nodes with at least one flow edge.
+- Different maps actually used: 32 (up to 25), 40, 40, 40. All at least 30.
+- Question set: 800 questions, sha256
+  `fa742e0a4d217a277dd2425d890a5b156f7fbff36fce8bf009a79266ce5e68ff`, saved before any model call.
+- 32 separate debug questions from 8 maps that are in no pool were used for prompt debugging and
+  the timing probe. No test question was used for tuning.
+
+## 3. Arms and prompts
+
+Nodes are shown by short codes (A = agent, F = file, H = host, C = command, M = mcp, numbered in a
+seeded shuffle), with kind and a cleaned, shortened, quoted name. The model answers with codes.
+The prompt says which edge kinds carry content and that text inside names is data. The same prompt
+text is used for every model.
+
+- **Arm A, whole map as text:** every node and every edge (flow and non-flow), then the question.
+- **Arm B, whole map as a picture:** matplotlib + networkx (graphviz is not installed). Two layouts of
+  the same map on the same 1536 x 1536 canvas: "spring" (force-directed, fixed seed) and "circle"
+  (all nodes on one circle). Solid dark arrows = flow edges; thin grey dashed arrows = other edges.
+- **Arm C, slice as text:** nodes within 2 flow edges (either direction) of X or of Y, plus every
+  edge of any kind between kept nodes. Nothing marks the answer path. The true answer is still the
+  whole-map answer.
+
+Answer format asked for: `ANSWER: YES` plus `PATH: code -> code -> ...`, or `ANSWER: NO`, and nothing
+else. **Strict parsing**: exactly one ANSWER line, no other text; anything else is "unparsed" and
+counts as wrong. A lenient reading is shown as a side number only.
+
+PROMPT_FACTS_PLACEHOLDER
+
+## 4. Models and settings
+
+Local only, Ollama 0.32.1 at localhost:11434, no other network use. Text arms: `qwen3:8b`,
+`gemma4:12b`, `gpt-oss:20b`, `gemma4:26b` (run in that order, smaller first). Picture arm:
+`qwen2.5vl:3b`. Temperature 0, seed 1, one question per call, no chat history. Each model's own
+default thinking setting. Output cap 4,096 tokens (thinking included); 900 s limit per question.
+A capped, timed-out or too-long question counts as wrong. Machine: Apple M1 Max, 32 GB, shared with
+other helpers that also use Ollama, so the times are noisy.
+
+TIMING_PLACEHOLDER
+
+## 5. How each mark is applied (fixed before the first test call)
+
+- **R1.** Right = the strictly parsed answer equals the path-search answer on the whole map.
+  PASS 95% or more; FAIL under 85% or less than 20 points above "always NO"; else UNCLEAR.
+- **R2.** Over every answer parsed as YES, right or wrong. A named path is "fully real" if every
+  named node is on the whole map and every named step has an edge on the map from the first node to
+  the second (any kind). A YES with no well-formed PATH line counts as a path that is not real.
+  Invented share = (invented nodes + invented steps) / (named nodes + named steps). PASS: fully real
+  95% or more and invented share 1% or less. Side counts, not the mark: paths that truly join X to Y
+  by flow edges.
+- **R3.** Median wall-clock seconds per question. PASS 10 s or less, else "background use only".
+- **R4.** Arm B: R1 with layout "spring" minus R1 with layout "circle".
+- **Usable at a size** = R1 PASS and R2 PASS. A failed mark is not moved.
+
+## 6. Results
+
+<!-- RESULTS:BEGIN (written by score.py) -->
+(no results yet)
+<!-- RESULTS:END -->
+
+## 7. Reading the result
+
+(to be written when the run ends)
