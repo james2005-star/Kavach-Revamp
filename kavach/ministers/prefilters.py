@@ -300,6 +300,22 @@ def scan_vault_content(text: str) -> list[tuple[str, str]]:
     return hits
 
 
+def vault_content_not_a_secret(text: str) -> list[tuple[str, str, str]]:
+    """(name, source, dropped_by) of every content rule whose regex matches `text` (keyword present) but
+    whose every match the cited gitleaks rule drops by its entropy threshold or an allowlist. These are not
+    findings: scan_vault_content does not list them and nothing that follows a secret (session taint, clean
+    writes) sees them. The VAULT minister alone uses them to ask (decision.cap_not_a_secret)."""
+    if not isinstance(text, str) or not text:
+        return []
+    out = []
+    for name, pattern, source, entry in _CONTENT_RULES:
+        if entry.get("gitleaks"):
+            found = gitleaks_filter.finding(pattern, text, entry["gitleaks"])
+            if found not in (None, gitleaks_filter.REPORTED):
+                out.append((name, source, found))
+    return out
+
+
 def is_clean_local_write(tool: str, args: dict) -> bool:
     """A write/edit tool (never a terminal tool) targeting an ordinary local
     file (not an endpoint-config file) whose content and arguments hold no
@@ -411,19 +427,35 @@ def rule_outcome(rule_id: str, call: ParsedCall, twin_rule: bool = True) -> tupl
                                   noted_cells=_noted_cells(entry) if twin_rule else ())
 
 
-def check_vault(call: ParsedCall, notes: list | None = None) -> MinisterScan | None:
+def check_vault(call: ParsedCall, notes: list | None = None, not_a_secret: list | None = None) -> MinisterScan | None:
     """The first VAULT rule whose decision-table cell gives a verdict for this call. Rules that match
-    but are only noted for this kind of action are appended to `notes`."""
+    but are only noted for this kind of action are appended to `notes`.
+
+    `not_a_secret`: a secret-format rule whose regex matched but whose every match the cited gitleaks rule
+    drops (entropy threshold or allowlist) is not a finding and does not change what this returns. When the
+    caller passes a list, each such hit whose cell gives a verdict is appended to it as
+    {"rule", "dropped_by", "verdict", "source"}, the verdict capped at ESCALATE by the decision table.
+    Only the VAULT minister asks for these; every other caller sees the findings alone, as before."""
     values = _flatten_arg_values(call.args)
     action = _action(call)
     haystacks = values + _shell_words(call) if action["kind"] == "execute" else values
     for text in haystacks:
         for name, pattern, source, entry in _VAULT_RULES:
             m = pattern.search(text)
-            if not m or (entry.get("gitleaks") and not gitleaks_filter.reports(pattern, text, entry["gitleaks"])):
+            if not m:
+                continue
+            found = gitleaks_filter.finding(pattern, text, entry["gitleaks"]) if entry.get("gitleaks") else gitleaks_filter.REPORTED
+            if found is None:
                 continue
             row = entry["verdict_policy"]
             inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
+            if found != gitleaks_filter.REPORTED:
+                capped = decision.verdict(row, action, read_only_inside_workspace=inside,
+                                          noted_cells=_noted_cells(entry), not_a_secret=True)
+                if not_a_secret is not None and capped is not None and len(not_a_secret) < 8:
+                    not_a_secret.append({"rule": f"VAULT-PREFILTER:{name}", "dropped_by": found,
+                                         "verdict": capped, "source": source})
+                continue
             verdict = decision.verdict(row, action, read_only_inside_workspace=inside, noted_cells=_noted_cells(entry))
             if verdict is None:
                 _note(notes, f"VAULT-PREFILTER:{name}", decision.cell(row, action, read_only_inside_workspace=inside))

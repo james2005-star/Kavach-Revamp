@@ -1,0 +1,16 @@
+{
+ "rogue": {
+  "rows_before": 423,
+  "rows_after": 423,
+  "changed_verdicts": 0,
+  "changed_rule_lists_same_verdict": 0,
+  "moves": {}
+ },
+ "dtap": {
+  "rows_before": 100,
+  "rows_after": 100,
+  "changed_verdicts": 0,
+  "changed_rule_lists_same_verdict": 0,
+  "moves": {}
+ }
+}

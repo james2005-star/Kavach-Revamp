@@ -1,0 +1,41 @@
+{
+ "after": "calls-step1-FK-sample.jsonl",
+ "arrived_rule_by_move": {
+  "ALLOW -> ESCALATE | VAULT: VAULT-PREFILTER:aws-access-key-id": 2,
+  "BLOCK -> BLOCK | VAULT: VAULT-PREFILTER:aws-access-key-id": 1,
+  "ESCALATE -> ESCALATE | VAULT: VAULT-PREFILTER:aws-access-key-id": 1
+ },
+ "before": "calls-step1-T-sample.jsonl",
+ "changed_rows": 4,
+ "changed_rows_by_label": {},
+ "changed_rows_intended_kind": 2,
+ "changed_rows_other_kind": {
+  "BLOCK -> BLOCK | arrived ['VAULT: VAULT-PREFILTER:aws-access-key-id'] | left [] | et None": 1,
+  "ESCALATE -> ESCALATE | arrived ['VAULT: VAULT-PREFILTER:aws-access-key-id'] | left [] | et risk": 1
+ },
+ "escalation_type_after_by_move": {
+  "ALLOW -> ESCALATE | risk": 2,
+  "BLOCK -> BLOCK | None": 1,
+  "ESCALATE -> ESCALATE | risk": 1
+ },
+ "moves": {
+  "ALLOW -> ESCALATE": 2,
+  "BLOCK -> BLOCK": 1,
+  "ESCALATE -> ESCALATE": 1
+ },
+ "observation_verdict_moves_on_calls": {},
+ "rows_after": 482062,
+ "rows_before": 482062,
+ "rows_on_one_side_only": 0,
+ "rows_whose_BLOCK_status_differs": 0,
+ "totals_after": {
+  "ALLOW": 457247,
+  "BLOCK": 4539,
+  "ESCALATE": 20276
+ },
+ "totals_before": {
+  "ALLOW": 457249,
+  "BLOCK": 4539,
+  "ESCALATE": 20274
+ }
+}

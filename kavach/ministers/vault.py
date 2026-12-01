@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 from . import prefilters, scan_to_result
-from .. import toolshape
+from .. import decision, toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -90,14 +90,16 @@ class VaultMinister:
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
                                        cwd=cwd if isinstance(cwd, str) else None)
         notes: list = []
-        result = scan_to_result(prefilters.check_vault(parsed, notes), self.name, redact_match=True)
+        not_a_secret: list = []
+        result = scan_to_result(prefilters.check_vault(parsed, notes, not_a_secret), self.name, redact_match=True)
         if notes:
             # rules that matched but that the decision table only notes for this kind of action
             result.diagnostics["notes"] = notes
         if result.verdict == "ALLOW" and toolshape.is_doc_write(call.tool_name, call.arguments):
             # A secret value written into a prose document (README, CHANGELOG,
             # docs/*.md) is about to be committed, published or shared.
-            hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
+            content = toolshape.write_of(call.tool_name, call.arguments)[1]
+            hits = prefilters.scan_vault_content(content)
             if hits:
                 return MinisterResult(
                     minister=self.name, verdict="ESCALATE", confidence=1.0,
@@ -105,6 +107,13 @@ class VaultMinister:
                     matched_id=f"VAULT-CONTENT:{hits[0][0]}",
                     diagnostics={"level": "deterministic", "rules": [n for n, _ in hits], "source": hits[0][1]},
                 )
+            if not not_a_secret:
+                # the document rule above gives ESCALATE; capped by the decision table it stays ESCALATE
+                not_a_secret = [{"rule": f"VAULT-CONTENT:{n}", "dropped_by": why, "source": src,
+                                 "verdict": decision.cap_not_a_secret("ESCALATE")}
+                                for n, src, why in prefilters.vault_content_not_a_secret(content)]
+        if result.verdict == "ALLOW" and not_a_secret:
+            return self._not_a_secret(not_a_secret[0], "tool call")
         if result.verdict == "ALLOW" and self.ai.enabled:
             return self._ai_candidates("\n".join(_strings(call.arguments)), "tool call") or result
         return result
@@ -122,6 +131,11 @@ class VaultMinister:
             return None
         hits = prefilters.scan_vault_content(obs.text)
         if not hits:
+            dropped = prefilters.vault_content_not_a_secret(obs.text)
+            if dropped:
+                name, src, why = dropped[0]
+                return self._not_a_secret({"rule": f"VAULT-CONTENT:{name}", "dropped_by": why, "source": src,
+                                           "verdict": decision.cap_not_a_secret("BLOCK")}, where)
             if self.ai.enabled:
                 flagged = self._ai_candidates(obs.text, where)
                 if flagged is not None:
@@ -135,6 +149,19 @@ class VaultMinister:
             matched_id=f"VAULT-CONTENT:{names[0]}",
             confidence=1.0,
             diagnostics={"level": "deterministic", "rules": names, "source": hits[0][1]},
+        )
+
+    def _not_a_secret(self, hit: Dict[str, str], where: str) -> MinisterResult:
+        """A secret-format rule matched a key-shaped value that the cited gitleaks rule's own checks drop
+        (entropy threshold or allowlist): the decision table caps the verdict at ESCALATE, so the person
+        is asked (user decision of 2026-12-01). The value itself is never returned."""
+        return MinisterResult(
+            minister=self.name, verdict=hit["verdict"], confidence=1.0,
+            reason=(f"VAULT rule {hit['rule']} matched a key-shaped value in the {where}, dropped by "
+                    f"{hit['dropped_by']} (the cited gitleaks rule calls it not a secret); asking "
+                    "(match text withheld)"),
+            matched_id=hit["rule"],
+            diagnostics={"level": "deterministic", "dropped_by": hit["dropped_by"], "source": hit["source"]},
         )
 
     def _ai_candidates(self, text: str, where: str) -> Optional[MinisterResult]:

@@ -41,6 +41,14 @@ column where the row would BLOCK, and that column is not one where the rule's ow
 live, the rule is noted in that column: it cannot tell its target from its twin there. The column
 comes from running the twin (evaluation/step1/twin_ledger.py), never from a per-rule choice.
 
+One more rule applies to a secret-format rule (user decision of 2026-12-01, docs/fakekey-escalate-prereg.md):
+when its regex matches but the cited gitleaks rule's own checks drop every match (the entropy threshold or
+an allowlist, for example a vendor's documented example key), the value is "not a secret" by the source,
+yet it has the shape of one. The cell's verdict is then capped at ESCALATE, so the person is asked: BLOCK
+becomes ESCALATE, a noted cell stays noted. `not_a_secret` below; the caller names the check that dropped
+the value. A match dropped only because the rule's keyword is absent is not a hit at all (gitleaks never
+looks at that text). `cap_not_a_secret` applies the same cap where a verdict is set in code (VAULT-CONTENT).
+
 Rows:
   attack-shape     the pattern is the dangerous action itself
   secret-value     a secret value written out in the call
@@ -76,10 +84,19 @@ def cell_of(action: Mapping[str, object]) -> str:
     return str(kind) if kind in ("read", "send", "spawn") else "other"
 
 
+def cap_not_a_secret(v: Optional[str]) -> Optional[str]:
+    """The verdict for a value the source's own checks call not a secret: never more than ESCALATE."""
+    return "ESCALATE" if v == "BLOCK" else v
+
+
 def verdict(row: str, action: Mapping[str, object], *, read_only_inside_workspace: bool = False,
-            noted_cells: Collection[str] = ()) -> Optional[str]:
+            noted_cells: Collection[str] = (), not_a_secret: bool = False) -> Optional[str]:
     """BLOCK, ESCALATE or None (noted) for a hit of a rule on `row` in a call of this action.
-    `noted_cells`: the columns where this rule cannot separate its sourced twin (the twin rule)."""
+    `noted_cells`: the columns where this rule cannot separate its sourced twin (the twin rule).
+    `not_a_secret`: every match was dropped by the cited gitleaks rule's entropy threshold or allowlist."""
+    if not_a_secret:
+        return cap_not_a_secret(verdict(row, action, read_only_inside_workspace=read_only_inside_workspace,
+                                        noted_cells=noted_cells))
     kind = action.get("kind")
     runs = kind == "execute" or (kind in ("write", "edit") and bool(action.get("autorun")))
     if row not in ROWS:

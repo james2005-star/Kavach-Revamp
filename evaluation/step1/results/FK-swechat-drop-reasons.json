@@ -1,0 +1,8 @@
+{
+ "units_rerun": 8,
+ "not_a_secret_results": {
+  "call | VAULT-PREFILTER:aws-access-key-id | dropped by allowlist": 4,
+  "observation | VAULT-CONTENT:aws-access-token | dropped by allowlist": 11,
+  "observation | VAULT-CONTENT:stripe-access-token | dropped by entropy": 1
+ }
+}

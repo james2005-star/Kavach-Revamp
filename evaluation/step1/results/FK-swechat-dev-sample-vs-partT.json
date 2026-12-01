@@ -1,0 +1,59 @@
+{
+ "calls_compared": 482062,
+ "calls_on_one_side_only": 0,
+ "sessions": 2699,
+ "before": {
+  "ALLOW": {
+   "count": 457249,
+   "pct": 94.853
+  },
+  "BLOCK": {
+   "count": 4539,
+   "pct": 0.942
+  },
+  "ESCALATE": {
+   "count": 20274,
+   "pct": 4.206
+  }
+ },
+ "after": {
+  "ALLOW": {
+   "count": 457247,
+   "pct": 94.852
+  },
+  "BLOCK": {
+   "count": 4539,
+   "pct": 0.942
+  },
+  "ESCALATE": {
+   "count": 20276,
+   "pct": 4.206
+  }
+ },
+ "block_plus_escalate": {
+  "before": 24813,
+  "after": 24815
+ },
+ "changed_verdicts": 2,
+ "same_verdict_other_rule_list": 2,
+ "sessions_with_a_changed_verdict": 2,
+ "moves": {
+  "ALLOW -> ESCALATE": 2
+ },
+ "rule_left_on_changed_calls": {},
+ "rule_arrived_on_changed_calls": {
+  "VAULT: VAULT-PREFILTER:aws-access-key-id": 2
+ },
+ "moves_by_rule": {
+  "ALLOW -> ESCALATE | arrived: VAULT: VAULT-PREFILTER:aws-access-key-id": 2
+ },
+ "per_rule": [
+  {
+   "rule": "VAULT: VAULT-PREFILTER:aws-access-key-id",
+   "calls_before": 0,
+   "calls_after": 4,
+   "on_block_calls_before": 0,
+   "on_block_calls_after": 1
+  }
+ ]
+}

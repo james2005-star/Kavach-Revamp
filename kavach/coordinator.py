@@ -230,7 +230,8 @@ class Coordinator:
                 scoped = obs.model_copy(update={"session_id": domain})
                 results = self._observe_all(scoped)
             vault = results.get("VAULT")
-            if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
+            if vault is not None and vault.verdict == "BLOCK" and vault.matched_id \
+                    and vault.matched_id.startswith("VAULT-CONTENT:"):    # a found secret, not a dropped look-alike
                 self._stats_for(domain).secret_observations += 1
             summary = self.summary(domain)
 

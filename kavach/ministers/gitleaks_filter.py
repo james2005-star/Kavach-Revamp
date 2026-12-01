@@ -12,6 +12,10 @@ kavach/data/gitleaks_global_allowlist.json). This module applies that data the w
   * a finding is dropped when the global allowlist or one of the rule's allowlists allows it: a regex
     matches the target (the secret, the whole match, or the line), or the secret contains a stopword.
 
+`finding` also says WHY a match that the regex found is not a finding (entropy or allowlist), so the
+decision table can ask about a key-shaped value instead of staying silent (decision.py, `not_a_secret`).
+A text without the rule's keyword is not looked at, as in gitleaks.
+
 Not applied: allowlist entries that are file paths or commits. A content scan has no file path, so an
 allowlist that needs one (condition AND with paths) never allows, and a paths-only allowlist is skipped.
 """
@@ -92,25 +96,43 @@ def _rule_allowlists(fields: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def reports(pattern: "re.Pattern[str]", text: str, fields: Optional[Dict[str, Any]]) -> bool:
-    """Would gitleaks report a finding of this rule in `text`? Without gitleaks fields: any regex match."""
+REPORTED = "reported"
+
+
+def finding(pattern: "re.Pattern[str]", text: str, fields: Optional[Dict[str, Any]]) -> Optional[str]:
+    """What gitleaks makes of this rule in `text`.
+
+    "reported"  at least one match survives gitleaks' checks (a finding);
+    "entropy" / "allowlist" / "entropy and allowlist"
+                the regex matches and a keyword is present, but every match is dropped; the value names
+                the check(s) that dropped them;
+    None        no regex match, or the rule has keywords and none is in the text (gitleaks never looks).
+    Without gitleaks fields: "reported" on any regex match."""
     if not fields:
-        return bool(pattern.search(text))
+        return REPORTED if pattern.search(text) else None
     keywords = fields.get("keywords") or []
     if keywords:
         lowered = text.lower()
         if not any(k.lower() in lowered for k in keywords):
-            return False
+            return None
     threshold = float(fields.get("entropy") or 0)
     allowlists: List[Dict[str, Any]] = [global_allowlist()] + _rule_allowlists(fields)
+    dropped = set()
     for m in pattern.finditer(text):
         secret = secret_of(m, fields)
         if threshold and entropy(secret) <= threshold:
+            dropped.add("entropy")
             continue
         start = text.rfind("\n", 0, m.start()) + 1
         end = text.find("\n", m.end())
         line = text[start:len(text) if end < 0 else end]
         if any(_allowed(a, secret, m.group(0), line) for a in allowlists):
+            dropped.add("allowlist")
             continue
-        return True
-    return False
+        return REPORTED
+    return " and ".join(sorted(dropped)) or None
+
+
+def reports(pattern: "re.Pattern[str]", text: str, fields: Optional[Dict[str, Any]]) -> bool:
+    """Would gitleaks report a finding of this rule in `text`? Without gitleaks fields: any regex match."""
+    return finding(pattern, text, fields) == REPORTED

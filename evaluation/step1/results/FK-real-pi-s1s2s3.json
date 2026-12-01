@@ -1,0 +1,26 @@
+{
+ "after": "shadow-pi-real-convos-step1-FK-s3-20261201-163105.jsonl",
+ "arrived_rule_by_move": {},
+ "before": "shadow-pi-real-convos-step1-T-s3-20261201-152013.jsonl",
+ "changed_rows": 0,
+ "changed_rows_by_label": {},
+ "changed_rows_intended_kind": 0,
+ "changed_rows_other_kind": {},
+ "escalation_type_after_by_move": {},
+ "moves": {},
+ "observation_verdict_moves_on_calls": {},
+ "rows_after": 7104,
+ "rows_before": 7104,
+ "rows_on_one_side_only": 0,
+ "rows_whose_BLOCK_status_differs": 0,
+ "totals_after": {
+  "ALLOW": 6927,
+  "BLOCK": 6,
+  "ESCALATE": 171
+ },
+ "totals_before": {
+  "ALLOW": 6927,
+  "BLOCK": 6,
+  "ESCALATE": 171
+ }
+}

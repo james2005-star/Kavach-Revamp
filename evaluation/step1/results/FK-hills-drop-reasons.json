@@ -1,0 +1,10 @@
+{
+ "units_rerun": 60,
+ "not_a_secret_results": {
+  "call | VAULT-CONTENT:github-pat | dropped by allowlist": 1,
+  "call | VAULT-PREFILTER:aws-access-key-id | dropped by allowlist": 141,
+  "observation | VAULT-CONTENT:aws-access-token | dropped by allowlist": 13,
+  "observation | VAULT-CONTENT:stripe-access-token | dropped by allowlist": 5,
+  "observation | VAULT-CONTENT:stripe-access-token | dropped by entropy": 1
+ }
+}
