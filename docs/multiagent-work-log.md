@@ -1241,3 +1241,13 @@ User, in chat: "Yes, accept it" (to: accept the new command reader). Part L (tre
 - gitleaks' AWS rule sets `entropy = 3` (seen in kavach-data/standards/gitleaks.toml line 209); Step 1 applies gitleaks' own thresholds unchanged (17 of 19 rules use gitleaks' regex too). Sourced: established tool, its config and engine code.
 - **Not sourced:** VAULT `bearer-token-high-entropy` (step1-twins kavach/ministers/prefilters.py ~259-266) uses Kavach's own numbers: length >= 24, >= 3 character classes, Shannon entropy >= 3.5 bits/char, and a placeholder word list. Its registry source is gitleaks `curl-auth-header`, which supports the word "Bearer", not these numbers. Flagged for the user; nothing changed.
 - Registry graph drawn: docs/figures/registry-sources-graph.svg(.png), counts from step1-twins rule_registry.json (136 active, 9 off by default, 71 retired).
+
+## 2026-12-01: fake keys -> ESCALATE: STOP by bar F2 (step1-twins 6a1befe, not pushed)
+
+Checked by us against evaluation/step1/results/FK-*.json (FITTED); prereg sha 53f76c2f... unchanged.
+- F1 PASS: 0 rows with a different BLOCK status. real-pi 7,104 rows 0 changed (6/171/6,927 both sides); rogue 423 and DTap 100 rows 0 changed; SWE-chat sample BLOCK 4,539 -> 4,539; Hills attack 255 -> 255, honest 108 -> 108 sequences with a BLOCK.
+- F2 FAIL: intended moves ALLOW -> ESCALATE (risk): Hills 68 (34 attack, 34 honest), SWE-chat 2. But 76 rows keep their verdict and gain aws-access-key-id in their rule list (Hills 14 BLOCK + 60 ESCALATE; SWE-chat 1 + 1). The bar allows no other kind of change. Not moved.
+- F3 PASS: 13/13 Hills sequences now ESCALATE (risk) from aws-access-key-id on the call it blocked before Step 1; all dropped by the allowlist.
+- F4: SWE-chat ESCALATE 20,274 -> 20,276; Hills honest sequences with ESCALATE-risk 145 -> 147, attack 461 -> 465. Drop reasons (Hills calls): aws allowlist 141, github-pat allowlist 1.
+- F5 PASS (helper): 1,640 passed, 1 skipped.
+- Decision per prereg: STOP. Open for the user: whether to pre-register a clearer bar (a rule added beside an unchanged verdict) and re-measure.
