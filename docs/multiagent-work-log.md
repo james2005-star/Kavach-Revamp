@@ -1314,3 +1314,11 @@ File docs/knowledge-graph-build-research.md (with a separate "Attack-chain datas
 
 Branch kg-v1 (a199ef7, not pushed), worktree Kavach-Revamp-kg; marks fingerprint unchanged (2d2d8929...). Checked by us on the generated file kavach_kg/data/kg_v1.json: 3,423 nodes (136 rules, 1,102 techniques, 31 tactics, 126 chains, 2,028 steps) and 5,767 edges (leads-to 2,038; uses-technique 1,630; in-tactic 1,363; subtechnique-of 579; rule links: direct 78, via-sigma-tag 68, via-atomic-test 11); every node and every edge carries a source field; the 32 graph tests rerun by us: 30 passed, 2 skipped (they need NetworkX or PyYAML, not installed in the project environment); no file under kavach/ or scripts/ differs from the tag and nothing there imports kavach_kg. Helper's marks: K1 to K8 PASS. Helper-reported, not re-derived by us: real-pi 7,104 rows 0 changed; full suite 1,502 passed; byte-identical builds; the covered family = 10 ATLAS case studies (8 exfiltration, 3 destruction, 1 both), typical coverage 2 of 7 to 2 of 13 steps, best 4 of 20; chains with at least two covered steps: 39 direct, 45 with weaker links.
 Deviation to note: the marks said the file is "read into NetworkX"; the helper kept NetworkX optional (queries use the standard library; a NetworkX view exists when installed). Information only: no alert, no verdict, no session matched, no false-alarm rate measured.
+
+## 2026-12-01: user answers (question dialog); next steps started
+
+- Knowledge graph: "Yes, research then build" a fuller version. Knowledge graph helper set to research first (output docs/knowledge-graph-v2-research.md).
+- Mapper clean-up: ACCEPTED ("Yes, accept it"). Tag mapper-clean-accepted (0084d11). P4 stays recorded as "cannot be scored".
+- Fifth minister or advisor for the context part: "Decide later". Unchanged for now: the Overseer only briefs.
+- Branches mapper-clean and kg-v1 pushed to GitHub as backups (new lines scanned for token shapes: 0). Not merged.
+- Mapper next step: marks written first, docs/mapper-exits-prereg.md (fingerprint in kavach-data/mapper-exits-prereg.sha256): exits measured on real sessions only, against Kavach's own reading of each call; no self-made attack data.

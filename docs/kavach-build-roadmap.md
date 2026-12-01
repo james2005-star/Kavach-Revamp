@@ -43,8 +43,8 @@ Twin tests (a harmless look-alike per rule) are DONE; they are the test method f
 | # | Module | Status | What is left |
 |---|---|---|---|
 | 2.1 | Mapper draws recorded sessions (9,901 drawn, 0 crashes) | DONE | |
-| 2.2 | Mapper clean-up: new reader, junk boxes removed | RUNNING | result not in |
-| 2.3 | Mapper sees where data leaves (exits) | NOT FIXED | restart the check after 2.2 (user decision) |
+| 2.2 | Mapper clean-up: new reader, junk boxes removed | DONE, accepted | |
+| 2.3 | Mapper sees where data leaves (exits) | RUNNING | marks in docs/mapper-exits-prereg.md |
 | 2.4 | Mapper live (grows while agents work), joined to the new ministers, with size limits | NOT BUILT | |
 | 2.5 | Test: can a ready-made model read our maps? (three ways) | WAITING | marks drafted; needs the user's OK to run |
 | 2.6 | Overseer (code follows links; a model reads a small piece; code checks it) | NOT BUILT | design depends on 2.5 |
@@ -57,7 +57,7 @@ Twin tests (a harmless look-alike per rule) are DONE; they are the test method f
 |---|---|---|---|
 | 3.1 | Official sources on disk | DONE | |
 | 3.2 | Rule registry with a test that rejects made-up ids | DONE | |
-| 3.3 | Knowledge graph (rules linked on MITRE's own graph; "almost a known attack") | NOT BUILT | researched and designed |
+| 3.3 | Knowledge graph (rules linked on MITRE's own graph; "almost a known attack") | PARTLY: version 1 built (information only, thin coverage) | make it fuller (research RUNNING); matching against live sessions later |
 
 ## Stage 4. Prove it
 
@@ -98,9 +98,9 @@ own folder and branch. Status is reported by module.
 
 | Module | Helper | Folder / branch | Doing now |
 |---|---|---|---|
-| Mapper | Mapper helper | `Kavach-Revamp-mapper` / `mapper-clean` | clean-up: new reader, junk removal (measuring) |
+| Mapper | Mapper helper | `Kavach-Revamp-mapper` / `mapper-exits` | clean-up DONE and accepted; now: does the map see where data leaves (real sessions only) |
 | Overseer | Overseer helper | `Kavach-Revamp-overseer` / `overseer-maptest` | map-reading test on local models |
 | Clerk | none running | — | research done; waiting for the user's choice of option |
 | Reader | none running | — | not started |
 | Ministers | none running | `Kavach-Revamp-step1` / `step1-twins` | open work waiting for decisions |
-| Knowledge graph | Knowledge graph helper | docs only for now | research first (user decision); then the fixed half, with marks written before the build |
+| Knowledge graph | Knowledge graph helper | `Kavach-Revamp-kg` / `kg-v1` | version 1 DONE (passed its marks); now: research for a fuller version, then build |
