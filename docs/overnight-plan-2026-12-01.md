@@ -52,6 +52,10 @@ morning report says why.
     ID or link recorded. Never from cases we wrote and never from a benchmark's test items. Existing
     rules that came only from our own corpus are flagged, then kept only if an external source
     supports them, rewritten from that source, or retired.
+15. A noisy or mixed rule is a research question. Before any verdict change, research how real
+    detection projects and standards handle that exact case, then propose a design with a source behind
+    each part, measured on DEV data under bars written first. Do not ask the user to pick a verdict by
+    taste.
 
 ## Fact-check routine for each result
 

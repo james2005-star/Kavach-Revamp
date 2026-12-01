@@ -842,3 +842,13 @@ does not support that. The morning report has been corrected.
   - A relative path inside a shell command is read as if it sat at the root, which inflates
     "outside workspace" on execute calls. Not fixed.
   - Script look-ups return "not found", because the recorded disk is not present.
+
+### Decision (user, 2026-12-01): research noisy rules before deciding (overnight plan rule 15)
+- The user declined to pick verdicts for the CI-workflow rule (6,803 BLOCKs on real sessions; no
+  separation on Hills) and for the agent-config rules (835 ESCALATEs on a real Claude Code sample).
+  Instead: "research how to handle this".
+- **Helper started:** how ATT&CK T1677, Sigma, Elastic, Splunk, Falco, GitHub's hardening guide,
+  OpenSSF Scorecard, zizmor and actionlint handle workflow-file changes; how vendor docs, Elastic GenAI
+  rules and published attacks (Rules File Backdoor, CVE advisories, ATLAS case studies) separate
+  malicious agent-config edits from routine ones.
+- **Output:** `docs/noisy-rules-research.md`, a sourced design proposal. No code changes.
