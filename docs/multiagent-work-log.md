@@ -796,3 +796,49 @@ The helper's script checked every id, quote and registry entry: 0 errors.
 
 **Correction:** the plan and the morning report placed `T1685.007` under agent configuration. Its text
 does not support that. The morning report has been corrected.
+
+### SWE-chat DEV-half replay on the reworked ministers (branch `eval-new-ministers` @ `e03571a`, pushed)
+- **Checked by us:** the headline rows in
+  `evaluation/live/results/swechat-replay-newministers-dev-20261201-110931.{md,json}`.
+- **Data:** real developer sessions, DEV half, never used to design the rules. Benign by assumption,
+  not labelled.
+- **Coverage:** 8,989 of 9,840 sessions replayed; 783 had no tool call, 68 were in an unsupported
+  format, 0 failed. **1,135,618 calls**: Claude Code about 890k, Codex about 160k.
+- **Per call:**
+
+  | Verdict | Share |
+  |---|---:|
+  | BLOCK | **1.34%** (15,170) |
+  | ESCALATE | **5.58%** (risk 1.59%, coverage 3.99%) |
+  | ALLOW | 93.08% |
+
+  Per session: 19.7% have at least one BLOCK, and 46.2% at least one ESCALATE.
+- **Single- vs multi-agent:** single-agent sessions are BLOCKed on 1.57% of calls, multi-agent on
+  0.89%. Sub-agent calls 0.25%.
+- **By action:** sends are ESCALATEd 89% of the time (mostly "new or unknown destination"), and
+  writes are BLOCKed 3.2% of the time.
+- **Top BLOCK causes:**
+
+  | Rule | Calls |
+  |---|---:|
+  | CI workflow file named in a command (`ci-workflow-run-block`) | 6,803 |
+  | Sensitive read then send | 2,693 |
+  | `.env` | 2,494 |
+  | `.pem` | 2,035 |
+  | `~/.ssh` | 786 |
+
+  The CI-workflow rule is again the biggest single source, as on Hills.
+- **Top ESCALATE cause:** NAVIGATOR's "no rule covers this" (43,014).
+- **The three switches, on the 2,699-session sample:**
+  - 835 calls move from ALLOW to ESCALATE, all from the agent-config rules (instruction files 610).
+  - 0 new BLOCKs.
+  - Supply-chain and the extended rules add nothing.
+- **Speed:** p50 10.9 ms and p95 25 ms per call. It grows with session length: 4.4 ms for early
+  calls, 21.4 ms after call 2,000, inside NAVIGATOR's policy engine.
+- **Determinism:** 34,799 calls rerun, 0 different.
+- **Harness fixes:** events are now replayed in timestamp order (2,030 sessions were out of order).
+  Slowness came from a disk check per call.
+- **Known issues:**
+  - A relative path inside a shell command is read as if it sat at the root, which inflates
+    "outside workspace" on execute calls. Not fixed.
+  - Script look-ups return "not found", because the recorded disk is not present.
