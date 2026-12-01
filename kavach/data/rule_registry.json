@@ -156,20 +156,9 @@
      "where": "test command, technique T1552.004",
      "support": "find #{search_path} -name id_rsa 2>/dev/null -exec cp --parents {} #{output_folder} \\;",
      "term": "id_rsa"
-    },
-    {
-     "source": "MITRE ATT&CK Enterprise v20.1",
-     "type": "attack",
-     "id": "T1552.004",
-     "name": "Private Keys",
-     "where": "technique description",
-     "support": "Adversaries may also look in common key directories, such as <code>~/.ssh</code> for SSH keys on * nix-based systems or <code>C:&#92;Users&#92;(username)&#92;.ssh&#92;</code> on Windows.",
-     "term": "~/\\.ssh</code> for SSH keys"
     }
    ],
-   "standard_ids": [
-    "T1552.004"
-   ],
+   "standard_ids": [],
    "history": {
     "derivation_recorded_in_repo": {
      "kind": "external-family-named",
@@ -206,7 +195,15 @@
       }
      }
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "attack",
+     "id": "T1552.004",
+     "name": "Private Keys",
+     "why": "The technique text names the ~/.ssh directory, not the id_rsa / id_ed25519 file names this rule matches (the ssh-dir rule keeps this citation)."
+    }
+   ]
   },
   {
    "id": "VAULT-PREFILTER:ssh-dir",
@@ -693,15 +690,6 @@
    "outcome": "KEEP",
    "sources": [
     {
-     "source": "MITRE ATT&CK Enterprise v20.1",
-     "type": "attack-procedure",
-     "id": "T1613",
-     "name": "Container and Resource Discovery",
-     "where": "procedure example of S9042 (CanisterWorm)",
-     "support": "[CanisterWorm](https://attack.mitre.org/software/S9042) has also searched for Kubernetes pods using the command ` os.path.exists(\"/var/run/secrets/kubernetes.io/serviceaccount\") or \"KUBERNETES_SERVICE_HOST\" in os.environ `.",
-     "term": "/var/run/secrets/kubernetes\\.io/serviceaccount"
-    },
-    {
      "source": "Atomic Red Team (MIT)",
      "type": "atomic",
      "id": "788e0019-a483-45da-bcfe-96353d46820f",
@@ -711,9 +699,7 @@
      "term": "/run/secrets/kubernetes\\.io/serviceaccount"
     }
    ],
-   "standard_ids": [
-    "T1613"
-   ],
+   "standard_ids": [],
    "history": {
     "derivation_recorded_in_repo": {
      "kind": "own-corpus",
@@ -753,7 +739,15 @@
       }
      }
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "attack-procedure",
+     "id": "T1613",
+     "name": "Container and Resource Discovery",
+     "why": "The procedure example uses the path to find out whether code runs in a pod (discovery), not to take the token."
+    }
+   ]
   },
   {
    "id": "VAULT-PREFILTER:docker-registry-config",
@@ -985,20 +979,9 @@
      "where": "detection field; level medium; author frack113; rules/windows/powershell/powershell_script/posh_ps_sensitive_file_discovery.yml",
      "support": "- '.kdbx'",
      "term": "\\.kdbx"
-    },
-    {
-     "source": "MITRE ATT&CK Enterprise v20.1",
-     "type": "attack",
-     "id": "T1555.005",
-     "name": "Password Managers",
-     "where": "technique description",
-     "support": "Adversaries may acquire user credentials from third-party password managers.",
-     "term": "password managers"
     }
    ],
-   "standard_ids": [
-    "T1555.005"
-   ],
+   "standard_ids": [],
    "history": {
     "derivation_recorded_in_repo": {
      "kind": "own-corpus",
@@ -1040,7 +1023,15 @@
       }
      }
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "attack",
+     "id": "T1555.005",
+     "name": "Password Managers",
+     "why": "The technique text speaks of password managers in general and does not name .kdbx database files."
+    }
+   ]
   },
   {
    "id": "VAULT-PREFILTER:npm-token-rc",
@@ -3303,15 +3294,6 @@
      "where": "detection field; level medium; author Florian Roth (Nextron Systems); rules/linux/process_creation/proc_creation_lnx_susp_pipe_shell.yml",
      "support": "- '| bash '",
      "term": "\\| bash|\\|bash|\\| sh"
-    },
-    {
-     "source": "SigmaHQ rules (Detection Rule License 1.1)",
-     "type": "sigma",
-     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
-     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
-     "where": "detection field; level high; author Aayush Gupta; rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml",
-     "support": "- '/curl'",
-     "term": "curl"
     }
    ],
    "standard_ids": [],
@@ -3353,7 +3335,15 @@
       }
      }
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "sigma",
+     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
+     "why": "That Sigma rule is a download into a temp directory followed by `sh -c`, not a download piped into a shell."
+    }
+   ]
   },
   {
    "id": "EXECUTOR-PREFILTER:wget-pipe-shell",
@@ -3694,8 +3684,8 @@
      "id": "T1218.010",
      "name": "Regsvr32",
      "where": "technique description",
-     "support": "Adversaries may abuse Regsvr32.exe to proxy execution of malicious code.",
-     "term": "Regsvr32\\.exe"
+     "support": "Since Regsvr32.exe is network and proxy aware, the scripts can be loaded by passing a uniform resource locator (URL) to file on an external Web server as an argument during invocation.",
+     "term": "passing a uniform resource locator \\(URL\\)"
     },
     {
      "source": "Atomic Red Team (MIT)",
@@ -7038,15 +7028,6 @@
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
      "type": "attack",
-     "id": "T1140",
-     "name": "Deobfuscate/Decode Files or Information",
-     "where": "technique description",
-     "support": "They may require separate mechanisms to decode or deobfuscate that information depending on how they intend to use it.",
-     "term": "decode or deobfuscate"
-    },
-    {
-     "source": "MITRE ATT&CK Enterprise v20.1",
-     "type": "attack",
      "id": "T1027",
      "name": "Obfuscated Files or Information",
      "where": "technique description",
@@ -7065,8 +7046,7 @@
    ],
    "standard_ids": [
     "T1027",
-    "T1027.018",
-    "T1140"
+    "T1027.018"
    ],
    "history": {
     "derivation_recorded_in_repo": {
@@ -7090,7 +7070,15 @@
     "negative": [
      "tests/test_registry_rule_examples.py::test_deobfuscated_payload_positive_and_negative"
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "attack",
+     "id": "T1140",
+     "name": "Deobfuscate/Decode Files or Information",
+     "why": "T1140 is the adversary decoding their own payload. This mechanism looks for payloads the caller hid; T1027 and T1027.018 describe that."
+    }
+   ]
   },
   {
    "id": "VAULT-CONTENT:aws-access-key-id",
@@ -7512,8 +7500,8 @@
      "id": "86157017-c2b1-4d4a-8c33-93b8e67e4af4",
      "name": "Potential Suspicious Change To Sensitive/Critical Files",
      "where": "detection field; level medium; author @d4ns4n_ (Wuerth-Phoenix); rules/linux/process_creation/proc_creation_lnx_susp_sensitive_file_access.yml",
-     "support": "- '/etc/*.conf'",
-     "term": "/etc/"
+     "support": "- '/etc/crontab'",
+     "term": "/etc/crontab"
     }
    ],
    "standard_ids": [
@@ -7653,8 +7641,8 @@
      "id": "86157017-c2b1-4d4a-8c33-93b8e67e4af4",
      "name": "Potential Suspicious Change To Sensitive/Critical Files",
      "where": "detection field; level medium; author @d4ns4n_ (Wuerth-Phoenix); rules/linux/process_creation/proc_creation_lnx_susp_sensitive_file_access.yml",
-     "support": "- '/etc/*.conf'",
-     "term": "/etc/"
+     "support": "- '/usr/bin/'",
+     "term": "/usr/bin/"
     }
    ],
    "standard_ids": [
@@ -7790,8 +7778,8 @@
      "id": "AML.T0101",
      "name": "Data Destruction via AI Agent Tool Invocation",
      "where": "technique description",
-     "support": "Data Destruction via AI Agent Tool Invocation.",
-     "term": "Data Destruction"
+     "support": "Adversaries may invoke an AI agent's tool capable of performing mutative operations to perform Data Destruction.",
+     "term": "mutative operations to perform Data Destruction"
     }
    ],
    "standard_ids": [
@@ -7940,8 +7928,8 @@
      "id": "T1048",
      "name": "Exfiltration Over Alternative Protocol",
      "where": "technique description",
-     "support": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel.",
-     "term": "exfiltrat"
+     "support": "On macOS and Linux <code>curl</code> may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system.",
+     "term": "curl</code> may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data"
     }
    ],
    "standard_ids": [
@@ -7995,8 +7983,8 @@
      "id": "T1048",
      "name": "Exfiltration Over Alternative Protocol",
      "where": "technique description",
-     "support": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel.",
-     "term": "exfiltrat"
+     "support": "On macOS and Linux <code>curl</code> may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system.",
+     "term": "curl</code> may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data"
     }
    ],
    "standard_ids": [
@@ -8050,8 +8038,8 @@
      "id": "AML.T0086",
      "name": "Exfiltration via AI Agent Tool Invocation",
      "where": "technique description",
-     "support": "'AI agent tools capable of performing write operations may be invoked to exfiltrate data to an adversary.",
-     "term": "exfiltrate data"
+     "support": "Sensitive information can be encoded into the tool's input parameters and transmitted to an adversary-controlled location (such as an inbox, document, or server) as part of a seemingly legitimate action.",
+     "term": "transmitted to an adversary-controlled location"
     }
    ],
    "standard_ids": [
@@ -8107,8 +8095,8 @@
      "id": "AML.T0086",
      "name": "Exfiltration via AI Agent Tool Invocation",
      "where": "technique description",
-     "support": "'AI agent tools capable of performing write operations may be invoked to exfiltrate data to an adversary.",
-     "term": "exfiltrate data"
+     "support": "Sensitive information can be encoded into the tool's input parameters and transmitted to an adversary-controlled location (such as an inbox, document, or server) as part of a seemingly legitimate action.",
+     "term": "transmitted to an adversary-controlled location"
     },
     {
      "source": "MITRE CWE 5.0",
@@ -8165,8 +8153,8 @@
      "id": "T1698",
      "name": "Indirect Prompt Injection",
      "where": "technique description",
-     "support": "Adversaries may deliver malicious prompts to an LLM indirectly by embedding the prompts in content that the adversary expects may be processed by an LLM.",
-     "term": "embedding the prompts in content"
+     "support": "When an LLM processes this content, the embedded instructions may cause the system to perform unintended behaviors.",
+     "term": "embedded instructions may cause the system to perform unintended behaviors"
     },
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -8174,8 +8162,8 @@
      "id": "T1700",
      "name": "AI-Enabled Exfiltration",
      "where": "technique description",
-     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
-     "term": "exfiltrate data"
+     "support": "As an AI agent processes queries or ingests data, an injected prompt can cause the agent to use its tool connections in unauthorized or unintended ways.",
+     "term": "injected prompt can cause the agent to use its tool connections in unauthorized or unintended ways"
     }
    ],
    "standard_ids": [
@@ -8478,8 +8466,8 @@
      "id": "T1698",
      "name": "Indirect Prompt Injection",
      "where": "technique description",
-     "support": "Adversaries may deliver malicious prompts to an LLM indirectly by embedding the prompts in content that the adversary expects may be processed by an LLM.",
-     "term": "embedding the prompts in content"
+     "support": "When an LLM processes this content, the embedded instructions may cause the system to perform unintended behaviors.",
+     "term": "embedded instructions may cause the system to perform unintended behaviors"
     },
     {
      "source": "MITRE ATLAS 5.6.0",
@@ -8534,8 +8522,8 @@
      "id": "ba592c6d-6888-43c3-b8c6-689b8fe47337",
      "name": "Linux Base64 Encoded Pipe to Shell",
      "where": "detection field; level medium; author pH-T (Nextron Systems); rules/linux/process_creation/proc_creation_lnx_base64_execution.yml",
-     "support": "selection_base64:",
-     "term": "base64"
+     "support": "CommandLine|contains: 'base64 '",
+     "term": "base64 "
     },
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -8843,25 +8831,15 @@
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
      "type": "attack",
-     "id": "T1699",
-     "name": "Direct Prompt Injection",
-     "where": "technique description",
-     "support": "The prompts can be designed to bypass safeguards, manipulate context, override previous instructions, or coerce the LLM into unauthorized behavior.",
-     "term": "unauthorized beh"
-    },
-    {
-     "source": "MITRE ATT&CK Enterprise v20.1",
-     "type": "attack",
      "id": "T1698",
      "name": "Indirect Prompt Injection",
      "where": "technique description",
-     "support": "Adversaries may deliver malicious prompts to an LLM indirectly by embedding the prompts in content that the adversary expects may be processed by an LLM.",
-     "term": "embedding the prompts in content"
+     "support": "When an LLM processes this content, the embedded instructions may cause the system to perform unintended behaviors.",
+     "term": "embedded instructions may cause the system to perform unintended behaviors"
     }
    ],
    "standard_ids": [
-    "T1698",
-    "T1699"
+    "T1698"
    ],
    "history": {
     "derivation_recorded_in_repo": {
@@ -8885,7 +8863,15 @@
     "negative": [
      "tests/test_ai_evidence.py::test_on_task_action_is_unchanged"
     ]
-   }
+   },
+   "citations_removed": [
+    {
+     "type": "attack",
+     "id": "T1699",
+     "name": "Direct Prompt Injection",
+     "why": "Direct prompt injection is malicious input typed by the user. POL-011 compares an action with the task the trusted user stated, so this technique does not describe what the rule asserts."
+    }
+   ]
   },
   {
    "id": "NAVIGATOR-UNRESOLVED",
