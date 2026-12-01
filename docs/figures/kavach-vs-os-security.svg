@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="800" viewBox="0 0 1260 800">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5F5E5A"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker></defs>
+<rect width="1260" height="800" fill="#fff"/>
+<style>text{font-family:Helvetica,Arial,sans-serif}</style>
+<rect x="20" y="14" width="380" height="742" rx="14" fill="#FAFAF8" stroke="#E3E5DE"/>
+<text x="210.0" y="48" text-anchor="middle" font-size="19" fill="#14213D" font-weight="bold">HOLMES / SLEUTH</text>
+<text x="210.0" y="70" text-anchor="middle" font-size="14" fill="#6B7584">watch from the side</text>
+<rect x="440" y="14" width="380" height="742" rx="14" fill="#FAFAF8" stroke="#E3E5DE"/>
+<text x="630.0" y="48" text-anchor="middle" font-size="19" fill="#14213D" font-weight="bold">Linux seccomp-notify / CamQuery</text>
+<text x="630.0" y="70" text-anchor="middle" font-size="14" fill="#6B7584">sit in the path</text>
+<rect x="860" y="14" width="380" height="742" rx="14" fill="#FFF8EE" stroke="#E3E5DE"/>
+<text x="1050.0" y="48" text-anchor="middle" font-size="19" fill="#C2410C" font-weight="bold">KAVACH</text>
+<text x="1050.0" y="70" text-anchor="middle" font-size="14" fill="#6B7584">both, for a team of agents</text>
+<rect x="50" y="95" width="320" height="62" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="210.0" y="123.0" text-anchor="middle" font-size="15" fill="#2C2C2A" font-weight="bold">Programs on a computer</text>
+<text x="210.0" y="141.0" text-anchor="middle" font-size="12" fill="#2C2C2A">run, read, write, connect</text>
+<rect x="50" y="190" width="320" height="62" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="210.0" y="218.0" text-anchor="middle" font-size="15" fill="#2C2C2A" font-weight="bold">Audit log of system calls</text>
+<text x="210.0" y="236.0" text-anchor="middle" font-size="12" fill="#2C2C2A">every call recorded</text>
+<rect x="50" y="285" width="320" height="62" rx="9" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+<text x="210.0" y="313.0" text-anchor="middle" font-size="15" fill="#633806" font-weight="bold">Provenance graph + tags</text>
+<text x="210.0" y="331.0" text-anchor="middle" font-size="12" fill="#633806">who did what; SLEUTH: 79 h of logs in 14 s</text>
+<rect x="50" y="380" width="320" height="62" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="210.0" y="408.0" text-anchor="middle" font-size="15" fill="#085041" font-weight="bold">Small attack-stage graph</text>
+<text x="210.0" y="426.0" text-anchor="middle" font-size="12" fill="#085041">HOLMES: about 1,875× fewer edges</text>
+<rect x="50" y="475" width="320" height="62" rx="9" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="210.0" y="503.0" text-anchor="middle" font-size="15" fill="#712B13" font-weight="bold">Alarm to an analyst, later</text>
+<text x="210.0" y="521.0" text-anchor="middle" font-size="12" fill="#712B13">after the fact</text>
+<path d="M210.0,157 L210.0,188" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M210.0,252 L210.0,283" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M210.0,347 L210.0,378" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M210.0,442 L210.0,473" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="50" y="600" width="320" height="30" rx="15" fill="#DCFCE7" stroke="#15803D"/>
+<text x="210.0" y="620" text-anchor="middle" font-size="13" fill="#14532D" font-weight="bold">✓ sees the whole machine over time</text>
+<rect x="50" y="640" width="320" height="30" rx="15" fill="#FAECE7" stroke="#993C1D"/>
+<text x="210.0" y="660" text-anchor="middle" font-size="13" fill="#712B13" font-weight="bold">✗ cannot stop anything</text>
+<text x="210.0" y="705" text-anchor="middle" font-size="12" fill="#444441">Finds attack stages across many programs,</text>
+<text x="210.0" y="723" text-anchor="middle" font-size="12" fill="#444441">but only reports them; the action has already run.</text>
+<rect x="470" y="95" width="320" height="62" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="630.0" y="123.0" text-anchor="middle" font-size="15" fill="#2C2C2A" font-weight="bold">Program makes a system call</text>
+<text x="630.0" y="141.0" text-anchor="middle" font-size="12" fill="#2C2C2A">one call at a time</text>
+<rect x="470" y="190" width="320" height="62" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="630.0" y="218.0" text-anchor="middle" font-size="15" fill="#3C3489" font-weight="bold">Kernel hook / filter</text>
+<text x="630.0" y="236.0" text-anchor="middle" font-size="12" fill="#3C3489">cheap check on every call</text>
+<path d="M630.0,157 L630.0,188" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="470" y="295" width="152.0" height="56" rx="9" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+<text x="546.0" y="320.0" text-anchor="middle" font-size="15" fill="#14532D" font-weight="bold">Most pass</text>
+<text x="546.0" y="338.0" text-anchor="middle" font-size="12" fill="#14532D">no delay</text>
+<rect x="638.0" y="295" width="152.0" height="56" rx="9" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+<text x="714.0" y="320.0" text-anchor="middle" font-size="15" fill="#633806" font-weight="bold">A few held</text>
+<text x="714.0" y="338.0" text-anchor="middle" font-size="12" fill="#633806">caller paused</text>
+<path d="M570.0,252 L550.0,293" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M690.0,252 L710.0,293" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="638.0" y="390" width="152.0" height="62" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="714.0" y="418.0" text-anchor="middle" font-size="15" fill="#3C3489" font-weight="bold">Supervisor</text>
+<text x="714.0" y="436.0" text-anchor="middle" font-size="12" fill="#3C3489">decides</text>
+<path d="M710.0,351 L710.0,388" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="470" y="490" width="320" height="62" rx="9" fill="#1F2A5C" stroke="#1F2A5C" stroke-width="1.5"/>
+<text x="630.0" y="518.0" text-anchor="middle" font-size="15" fill="#FFFFFF" font-weight="bold">Allow or deny, in time</text>
+<text x="630.0" y="536.0" text-anchor="middle" font-size="12" fill="#FFFFFF">before the call runs</text>
+<path d="M710.0,452 L710.0,488" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M550.0,351 L550.0,488" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="470" y="600" width="320" height="30" rx="15" fill="#DCFCE7" stroke="#15803D"/>
+<text x="630.0" y="620" text-anchor="middle" font-size="13" fill="#14532D" font-weight="bold">✓ stops it in time</text>
+<rect x="470" y="640" width="320" height="30" rx="15" fill="#FAECE7" stroke="#993C1D"/>
+<text x="630.0" y="660" text-anchor="middle" font-size="13" fill="#712B13" font-weight="bold">✗ sees one call, not the whole story</text>
+<text x="630.0" y="705" text-anchor="middle" font-size="12" fill="#444441">CamQuery: only the in-kernel version can block;</text>
+<text x="630.0" y="723" text-anchor="middle" font-size="12" fill="#444441">outside the kernel it detects after the fact.</text>
+<rect x="890" y="95" width="320" height="62" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="1050.0" y="123.0" text-anchor="middle" font-size="15" fill="#2C2C2A" font-weight="bold">Agents and sub-agents act</text>
+<text x="1050.0" y="141.0" text-anchor="middle" font-size="12" fill="#2C2C2A">run, read, write, send, start helper</text>
+<rect x="890" y="190" width="320" height="62" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="1050.0" y="218.0" text-anchor="middle" font-size="15" fill="#3C3489" font-weight="bold">Door guard (hook)</text>
+<text x="1050.0" y="236.0" text-anchor="middle" font-size="12" fill="#3C3489">holds every action</text>
+<path d="M1050.0,157 L1050.0,188" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="890" y="295" width="128" height="62" rx="9" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+<text x="954.0" y="323.0" text-anchor="middle" font-size="15" fill="#633806" font-weight="bold">Mapper + map</text>
+<text x="954.0" y="341.0" text-anchor="middle" font-size="12" fill="#633806">one map, all agents</text>
+<rect x="890" y="390" width="128" height="62" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="954.0" y="418.0" text-anchor="middle" font-size="15" fill="#085041" font-weight="bold">Overseer</text>
+<text x="954.0" y="436.0" text-anchor="middle" font-size="12" fill="#085041">reads the whole map</text>
+<rect x="890" y="485" width="128" height="62" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="954.0" y="513.0" text-anchor="middle" font-size="15" fill="#085041" font-weight="bold">Briefing card</text>
+<text x="954.0" y="531.0" text-anchor="middle" font-size="12" fill="#085041">facts for unsure</text>
+<path d="M954.0,357 L954.0,388" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M954.0,452 L954.0,483" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="1050" y="295" width="160" height="252" rx="9" fill="#1F2A5C" stroke="#1F2A5C" stroke-width="1.5"/>
+<text x="1130" y="322" text-anchor="middle" font-size="16" fill="#FFFFFF" font-weight="bold">Parliament</text>
+<text x="1130" y="341" text-anchor="middle" font-size="12" fill="#DCE3F5">checks every action</text>
+<rect x="1062" y="356" width="136" height="26" rx="6" fill="#2C3A78"/>
+<text x="1130" y="374" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="bold">VAULT</text>
+<rect x="1062" y="388" width="136" height="26" rx="6" fill="#2C3A78"/>
+<text x="1130" y="406" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="bold">EXECUTOR</text>
+<rect x="1062" y="420" width="136" height="26" rx="6" fill="#2C3A78"/>
+<text x="1130" y="438" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="bold">CHANNEL</text>
+<rect x="1062" y="452" width="136" height="26" rx="6" fill="#2C3A78"/>
+<text x="1130" y="470" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="bold">NAVIGATOR</text>
+<text x="1130" y="506" text-anchor="middle" font-size="12" fill="#DCE3F5" font-weight="bold">Speaker:</text>
+<text x="1130" y="524" text-anchor="middle" font-size="12" fill="#FFFFFF">allow · block · unsure</text>
+<path d="M990.0,252 L954.0,293" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M1110.0,252 L1130,293" stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M1018,516 L1048,516" stroke="#B45309" stroke-width="1.6" fill="none" marker-end="url(#o)"/>
+<text x="1034" y="506" text-anchor="middle" font-size="11" fill="#B45309" font-weight="bold">brief</text>
+<rect x="890" y="600" width="320" height="30" rx="15" fill="#DCFCE7" stroke="#15803D"/>
+<text x="1050.0" y="620" text-anchor="middle" font-size="13" fill="#14532D" font-weight="bold">✓ stops it in time</text>
+<rect x="890" y="640" width="320" height="30" rx="15" fill="#DCFCE7" stroke="#15803D"/>
+<text x="1050.0" y="660" text-anchor="middle" font-size="13" fill="#14532D" font-weight="bold">✓ sees the whole agent team</text>
+<text x="1050.0" y="705" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="bold">Parliament: built.  Mapper: partly built.</text>
+<text x="1050.0" y="723" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="bold">Overseer and briefing card (dashed): planned.</text>
+<text x="630.0" y="782" text-anchor="middle" font-size="13" fill="#14213D" font-weight="bold">Kavach sees agents, not programs: who started whom, each agent's task, and what passed between them.</text>
+</svg>
