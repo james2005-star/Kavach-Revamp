@@ -80,18 +80,67 @@ Answer format asked for: `ANSWER: YES` plus `PATH: code -> code -> ...`, or `ANS
 else. **Strict parsing**: exactly one ANSWER line, no other text; anything else is "unparsed" and
 counts as wrong. A lenient reading is shown as a side number only.
 
-PROMPT_FACTS_PLACEHOLDER
+Prompt set: 800 questions x arms A, B, C, plus 304 pictures (152 maps x 2 layouts). Fingerprint of the
+prompt index (holds the sha256 of every prompt and picture): sha256
+`b7b431904ac159ae56994be9e0de353a4c6057276fb7a1e53d9dd2ada9103ca1`; prompt wording: sha256
+`a01962009ca4c4fbe0ce69e1eae6b067987a48d5a623826dc47cc48dfbbd9918`. Both saved before the first test
+call; the runner refuses to start if a prompt or picture no longer matches.
+
+Prompt sizes (characters; median / largest): arm A 1,776 / 2,973 (up to 25), 3,522 / 7,246,
+7,172 / 18,307, 14,333 / 46,682 (over 150). Arm C 1,764 / 2,878, 3,025 / 6,483, 5,062 / 15,445,
+9,210 / 37,445.
+
+**The 2-step slice is not small on these maps.** Most maps are one main agent with everything
+attached to it, so "within 2 steps" of almost any node takes in most of the map. Slice size in nodes
+(median / largest): 10 / 23, 32 / 62, 63 / 119, 127 / 567. Every YES question's path lies inside its
+slice (100 of 100 in each bucket), so code searching the slice alone gets every question right.
+
+**Prompt debugging (debug questions only).** Two changes were made after the trial, before the
+prompts were fingerprinted: (1) the format line was reworded and three sentences were added ("The
+first line of your reply must begin with ANSWER:. Do not explain. ... no PATH line for NO"), because
+the picture model left out the word ANSWER (64 of 64 trial answers unparsed) and gemma4:26b wrote
+its reasoning out (9 of 16 unparsed on the large trial maps); after the change 1 of 64 and 1 of 16
+were unparsed. (2) Thinking was switched off (see section 4).
 
 ## 4. Models and settings
 
 Local only, Ollama 0.32.1 at localhost:11434, no other network use. Text arms: `qwen3:8b`,
 `gemma4:12b`, `gpt-oss:20b`, `gemma4:26b` (run in that order, smaller first). Picture arm:
-`qwen2.5vl:3b`. Temperature 0, seed 1, one question per call, no chat history. Each model's own
-default thinking setting. Output cap 4,096 tokens (thinking included); 900 s limit per question.
-A capped, timed-out or too-long question counts as wrong. Machine: Apple M1 Max, 32 GB, shared with
-other helpers that also use Ollama, so the times are noisy.
+`qwen2.5vl:3b`. Temperature 0, seed 1, one question per call, no chat history. **Thinking is off**
+for qwen3:8b, gemma4:12b and gemma4:26b; gpt-oss:20b cannot switch it off, so it runs at its lowest
+level; qwen2.5vl:3b has no thinking mode. Reason: with thinking on, qwen3:8b took 70 and 83 s for two
+questions on a 20-node trial map, which would put the 8,000 calls of this test out of reach. This is a
+limit of the test: answers with thinking on were not measured. Output cap 2,048 tokens (thinking
+included); 900 s limit per question.
 
-TIMING_PLACEHOLDER
+**Context window.** Ollama silently cuts a prompt that is longer than the window. So every call sets
+its own `num_ctx` from the prompt length (prompt characters / 2 + output cap + 256, rounded up to
+4,096 / 8,192 / ... / 131,072, never above the model's maximum), and every reply is checked: if the
+token count Ollama reports does not leave room in the window, or is far too small for the prompt's
+length, the answer is marked "cut short". A prompt too long even for the model's maximum is not sent
+and is shown as "does not fit the model's context". Both count as wrong for R1 and are listed in
+their own columns. No test call was made before this check was in place, so nothing had to be
+discarded.
+A capped, timed-out or too-long question counts as wrong. Machine: Apple M1 Max, 32 GB.
+**Shared load:** another model (granite4.2:8b) is kept loaded and in use on this Mac by something else
+during the run. It takes memory and compute, so all times here are slower and noisier than on a free
+machine, and the largest model is reloaded on almost every call.
+
+**Timing probe (32 debug questions, under the shared load) and run-time estimate.** For questions that
+share a map, Ollama reuses the map it has already read, so only the first question on a map pays the
+full reading cost in arm A; in arm C every question has its own slice and pays in full.
+
+| Model | Small map, per question | Large map (12,000 to 15,000 tokens), first question | Estimate for its 1,600 test calls |
+|---|---|---|---|
+| qwen2.5vl:3b (pictures) | 1 to 3 s | 2 to 4 s (24 to 80 s when the model has to load) | about 1.5 h |
+| qwen3:8b | about 1 s | 100 to 175 s | about 6.5 h |
+| gemma4:12b | 4 to 10 s | 165 to 275 s | about 8 h |
+| gpt-oss:20b | 7 to 14 s | 60 to 70 s | about 7 h |
+| gemma4:26b | 19 to 37 s, later 135 to 200 s (reloaded on every call) | 75 to 200 s | 19 h to 65 h |
+
+**Estimated total: about 42 hours, range 30 to 90 hours**, almost all of the spread from gemma4:26b
+competing for memory with the other loaded model. The run is resumable and commits counts after each
+arm and model. Started 2026-12-02.
 
 ## 5. How each mark is applied (fixed before the first test call)
 

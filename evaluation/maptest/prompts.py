@@ -65,7 +65,9 @@ ANSWER_FORMAT = (
     "ANSWER: YES\n"
     "PATH: <the node codes of the chain, in order, joined by \" -> \", starting with {x} and ending with {y}>\n"
     "If the answer is NO:\n"
-    "ANSWER: NO"
+    "ANSWER: NO\n"
+    "The first line of your reply must begin with \"ANSWER:\". Do not explain. Do not write anything "
+    "before or after these lines. When the answer is NO, do not write a PATH line."
 )
 
 HEAD_A = (
