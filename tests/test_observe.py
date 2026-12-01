@@ -32,7 +32,7 @@ def prompt(text, session_id="s"):
 @pytest.mark.parametrize("text, rule", [
     # Content rules are the gitleaks rules of the same name, regex unchanged (registry: VAULT-CONTENT:*).
     (f"key={AWS_KEY}", "aws-access-token"),
-    ("-----BEG" "IN OPENSSH PRIVATE KEY-----\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n-----END" " OPENSSH PRIVATE KEY-----", "private-key"),
+    ("-----BEG" "IN OPENSSH PRIVATE KEY-----\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n-----END OPENSSH PRIVATE KEY-----", "private-key"),
     ("token ghp_" + "a" * 36, "github-pat"),
     ("xo" "xb-123" "456789" "0-1234" "567890" "123-ab" "cdef", "slack-bot-token"),
     ("sk_live_" + "a" * 24 + " ", "stripe-access-token"),

@@ -142,6 +142,7 @@ def main():
         g = S.gitleaks()[gid]
         rx = re.compile(g["regex"])
         assert rx.search(pos) and not rx.search(neg), gid
+        # (after this bootstrap, sanitize_examples.py turns token-shaped examples into recipes)
         out.append({
             "id": f"VAULT-CONTENT:{gid}", "minister": "VAULT", "kind": "detection", "class": "attack-shape",
             "asserts": f"a secret value in the format of gitleaks rule `{gid}` in observed text or in a document being written",
