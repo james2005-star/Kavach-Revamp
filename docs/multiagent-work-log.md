@@ -1186,3 +1186,17 @@ links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is
   through the replay adapter. Counts only.
 - A read of the split manifest was refused by the permission system. DEV membership was confirmed
   through `specs_dev_all.json`.
+
+### User decisions on twins (2026-12-01, afternoon)
+1. **gitleaks:** use the full source, including its entropy thresholds, allow-lists and stopwords.
+   This counts as more of the same source, not tuning.
+2. **The attack-shape decision row:** a plain read or a mere mention is noted, not blocked. Executing,
+   writing to the dangerous location, or sending still keeps its verdict.
+3. **"The same action by an honest person" is not a twin.** A twin needs an observable difference.
+   Identical-form cases stay as they are and are listed as known limits.
+4. **Hand-written twins (37):** the team reviews them before they may weaken any rule. Until then they
+   run as information only.
+5. **Read-only utilities:** the list must come from the opened POSIX/GNU sources and replace the
+   unsourced list in `prefilters.py`.
+
+All five were passed to the step 1 helper for Part T. The bars are unchanged.
