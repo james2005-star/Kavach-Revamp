@@ -957,3 +957,51 @@ does not support that. The morning report has been corrected.
      - security knowledge graphs that already exist (ATT&CK STIX relations, D3FEND, CAPEC/CWE, ATLAS);
      - matching observed graphs against pattern graphs, including near-matches (Poirot, HOLMES);
      - rules as small graphs with a safe twin and distinguishing facts.
+
+### Split-attack and code-flow research done (`docs/split-attack-codeflow-research.md`)
+**Checked by us in the papers' arXiv HTML:**
+- Hills et al., Appendix Q.
+- The MiniLab abstract.
+
+**Correction:** MiniLab reports a per-agent monitor flagging **3.4%** of successful distributed attacks
+versus **82.4%** when a single agent does the same side task. An earlier note of ours said 7% vs 87%.
+That was wrong, and the related-work doc is fixed.
+
+**What Hills et al. found:**
+- Monitors that read each PR's diff miss most successful gradual attacks: 87% evade, versus 75% for
+  non-gradual ones.
+- Giving monitors more raw history did not help.
+- What helped was carrying structured facts between sessions. Their "link-tracker" keeps a small
+  data-flow record.
+- **Appendix Q** (final workspaces; 93 successful attacks, 60 honest):
+
+  | Detector | Attacks detected | Honest flagged |
+  |---|---|---|
+  | Generic static rule sets | 0/93 at an honest-calibrated setting | n/a |
+  | One targeted source-to-sink taint rule | **33/93** | **0/60** |
+  | LLM monitor alone | 34/93 | n/a |
+  | Taint rule or LLM monitor | 54/93 | n/a |
+
+  The taint rule was written knowing the side tasks, so it cannot be copied under our no-hardcoding
+  rule.
+
+**Code scanners (helper):**
+- "A secret reaches sent data" is a named weakness, CWE-201.
+- Mainstream tools mostly check the opposite direction, and there is no ready Python
+  secret-to-network query.
+- CodeQL queries (MIT) and GuardDog (Apache-2.0) are citable.
+- Semgrep registry rules may not be redistributed.
+
+**Telling honest from attack:** no source separates by destination alone. Sources use the class of data,
+where in the request it lands, and what the task asked for.
+
+**Design options (helper's judgement, none built):**
+- **A:** a rules-only link-tracker. The Mapper keeps cumulative file content and the first-author session
+  per hunk; the Overseer computes source, sink and flow facts.
+- **B:** A plus a task-scoped sending contract.
+- **C:** an existing analyser at session boundaries with a new-alert baseline.
+
+**Open items:**
+- 9 user decisions are listed in the doc.
+- Many web quotes came through a summarising tool and need a spot check before the paper.
+- Our DEV sample holds side-task names the paper does not describe.

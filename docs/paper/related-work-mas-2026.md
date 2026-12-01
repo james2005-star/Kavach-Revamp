@@ -228,8 +228,9 @@ come from the helper's reading unless noted.
 | **ORBIT** (github.com/wlanderson0/orbit; arXiv 2609.33102) | Multi-agent evaluation framework with injection, compromised-agent and collusion attacks over real sandboxes. No logs shipped. | Apache-2.0 |
 | pajaMAS (github.com/trailofbits/pajaMAS) | About 12 hand-built multi-agent hijacking demos; one agent reads private data, another exfiltrates. Tiny. | Apache-2.0 |
 
-**Exists but not public:** MiniLab (arXiv 2610.24052: 3-agent teams; a monitor flagged 7% of
-distributed attacks vs 87% of single-agent ones), FakeLab (UK AISI), SCHEME, CFH-Hard, OMNI-LEAK.
+**Exists but not public:** MiniLab (arXiv 2610.24052: 3-agent teams; a monitor reading each agent separately flagged 3.4% of
+successful distributed attacks vs 82.4% when a single agent did the same side task; corrected
+2026-12-01 from the paper's abstract, earlier note said 7% vs 87%), FakeLab (UK AISI), SCHEME, CFH-Hard, OMNI-LEAK.
 
 **Caveats:**
 - **Threat model.** The AI-control sets are about an agent that is itself misbehaving on a hidden
@@ -242,4 +243,4 @@ distributed attacks vs 87% of single-agent ones), FakeLab (UK AISI), SCHEME, CFH
 1. Hills et al. as recorded, externally authored split-attack evidence, after asking for a licence.
 2. MultiAgentDojo executed locally for the true orchestrator + sub-agent case.
 3. LinuxArena and BashArena as large real-tool attack and honest sets.
-4. Cite MiniLab's 7% vs 87% as independent support that per-agent monitoring misses split attacks.
+4. Cite MiniLab's 3.4% vs 82.4% (corrected 2026-12-01) as independent support that per-agent monitoring misses split attacks.
