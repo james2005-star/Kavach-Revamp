@@ -50,6 +50,7 @@ class SimpleCommand:
     words: List[Word] = field(default_factory=list)
     redirects: List[Tuple[str, Optional[Word]]] = field(default_factory=list)  # (op, target)
     recovered: bool = False  # read from a piece of a text that, as a whole, is not valid shell
+    stdin_text: Optional[str] = None  # the body of a here-document this command reads on standard input
 
 
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
@@ -223,7 +224,14 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
             return                      # `2>&1`: a file descriptor, not a file
         nested(target)
         if p.type in _HERE:
-            return                      # here-document / here-string: data, not a file
+            # here-document / here-string: data, not a file. The body is kept as text: whether it is a
+            # program depends on which command reads it (stage 2 decides).
+            here = getattr(p, "heredoc", None)
+            if here is not None and p.type != "<<<" and getattr(p, "input", None) in (None, 0):
+                body = here.value
+                cut = body.rfind("\n")
+                sc.stdin_text = body[:cut] if cut >= 0 else ""
+            return
         sc.redirects.append((p.type, _word(target, src)))
 
     def walk(n) -> None:

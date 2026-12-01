@@ -36,7 +36,8 @@ if _REPO not in sys.path:
     sys.path.insert(0, _REPO)
 
 from evaluation.lineage.adapters import Session, load_session  # noqa: E402
-from evaluation.lineage.shellparse import URL_RE, host_of, norm_path, parse_shell  # noqa: E402
+from evaluation.lineage.shellparse import URL_RE, _text_hosts, host_of, norm_path, parse_shell  # noqa: E402
+from kavach import toolshape as _kv_toolshape  # noqa: E402  (read-only: Kavach's host tool table)
 
 LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
 _PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
@@ -83,6 +84,58 @@ def host_node(g, host):
 
 def cmd_node(g, prog):
     return g.node("cmd:" + prog, "command", prog)
+
+
+def argument_exits(raw_name: str, raw, cwd):
+    """Exits of a call to a tool the map has no entry for (an MCP tool, an unknown tool), read from the
+    SHAPE of its recorded arguments, never from the tool's name:
+
+      * an argument value that is, as a whole, one URL (at any depth: `url`, `urls: [..]`,
+        `requests: [{url: ..}]`)                              -> the tool was pointed at that host
+      * a command string of a terminal tool in Kavach's host tool table   -> read as shell, hosts only
+      * any other string to run (argument named command / cmd / script / code, or the free-form input
+        of a custom tool)                                     -> URLs written in that program text
+
+    A URL inside prose (a description, a message body) is a mention, not an exit, and is not drawn.
+    Returns (argument hosts, shell sends, shell fetches, program-text hosts), each sorted."""
+    if not isinstance(raw, dict):
+        return [], [], [], []
+    arg_hosts, code_hosts, sends, fetches = set(), set(), set(), set()
+    run_keys = tuple(_kv_toolshape.COMMAND_KEYS) + ("_raw",)
+    command = _kv_toolshape.command_of(raw_name, raw) if _kv_toolshape.is_terminal(raw_name) else None
+    if isinstance(command, str):
+        eff = parse_shell(command, cwd)
+        sends, fetches = set(eff.sends), set(eff.fetches)
+    stack = [(None, raw)]
+    seen = 0
+    while stack and seen < 5000:
+        key, v = stack.pop()
+        seen += 1
+        if isinstance(v, dict):
+            stack.extend((k if key is None else key, x) for k, x in v.items())
+        elif isinstance(v, (list, tuple)):
+            stack.extend((key, x) for x in v)
+        elif isinstance(v, str):
+            t = v.strip()
+            if URL_RE.fullmatch(t):
+                arg_hosts.update(_text_hosts(t))
+            elif key in run_keys and command is None:
+                code_hosts.update(_text_hosts(v))
+    return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts)
+
+
+def _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats):
+    arg_hosts, sends, fetches, code_hosts = argument_exits(str(c.get("raw_name") or ""), c.get("raw_input"), cwd)
+    for h in arg_hosts:
+        g.edge(host_node(g, h), an, "fetched", LF, ts, detail=fd)
+    for h in sends:
+        g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+    for h in fetches:
+        g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+    for h in code_hosts:
+        g.edge(host_node(g, h), an, "fetched", "code-parse", ts, detail=fd)
+    if arg_hosts or sends or fetches or code_hosts:
+        stats["tool_calls_with_argument_exits"] += 1
 
 
 def _patch_files(text: str):
@@ -264,6 +317,7 @@ def build_graph(sess: Session):
             elif name == "Mcp":
                 server = str(inp.get("server") or "?")
                 g.edge(an, g.node("mcp:" + server, "mcp", "mcp:" + server[:24]), "called", LF, ts, detail=fd)
+                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
             elif name == "Bash" and isinstance(inp.get("command"), str):
                 eff = parse_shell(inp["command"], cwd)
                 stats["shell_commands"] += 1
@@ -296,6 +350,7 @@ def build_graph(sess: Session):
             else:
                 stats["other_tool_calls"] += 1
                 other_names[c.get("raw_name") or "?"] += 1
+                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
 
     # ---- pass 3: reports back to parent + prompt/report path mentions
     known_paths = sorted((n["path"] for n in g.nodes.values() if n["kind"] == "file" and len(n["path"]) > 3),

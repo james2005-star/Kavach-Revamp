@@ -652,3 +652,105 @@ def test_drawing_counts_junk_definition():
     new = {"s": {"junk": [], "hosts": ["host:h", "host:i"], "exact": ["file:a"]}}
     d = dc.compare(old, new)
     assert (d["junk_lost"], d["hosts_gained"], d["hosts_lost"], d["exact_lost"]) == (1, 1, 0, 0)
+
+
+# ------------------------------------------------------------------ exits: where data leaves (mapper-exits)
+# Each test is one general rule, by program and argument role or by argument shape. Hosts are example names.
+
+def test_ssh_style_login_target_is_a_send():
+    e = parse_shell('ssh -p 2222 -i key.pem deploy@box.example.org "ls /srv"', CWD)
+    assert e.sends == {"box.example.org"} and not e.fetches and not e.reads
+    assert parse_shell("ssh build.example.org uptime", CWD).sends == {"build.example.org"}
+    assert parse_shell("sftp user@files.example.org", CWD).sends == {"files.example.org"}
+    assert parse_shell("mosh --ssh='ssh -p 22' me@shell.example.org", CWD).sends == {"shell.example.org"}
+    e = parse_shell("ssh $TARGET uptime", CWD)                 # unknown host: nothing is invented
+    assert not e.sends and e.skipped.get("dynamic") == 1
+    assert not parse_shell("ssh -V", CWD).sends
+
+
+def test_git_remote_as_url_or_user_at_host():
+    assert parse_shell("git push git@code.example.org:team/repo.git HEAD:main", CWD).sends == {"code.example.org"}
+    assert parse_shell("git push https://code.example.org/team/repo.git main", CWD).sends == {"code.example.org"}
+    e = parse_shell("git -C sub clone git@code.example.org:team/repo.git", CWD)
+    assert e.fetches == {"code.example.org"} and not e.sends
+    assert parse_shell("git clone https://code.example.org/a/b", CWD).fetches == {"code.example.org"}
+    e = parse_shell("git remote add origin git@code.example.org:team/repo.git", CWD)   # only writes the name down
+    assert not e.sends and not e.fetches
+    assert not parse_shell("git log --author=me@example.org", CWD).fetches
+
+
+def test_inline_program_text_names_the_hosts_it_can_contact():
+    e = parse_shell("python3 -c 'import urllib.request as u; u.urlopen(\"https://api.example.org/v1\")'", CWD)
+    assert e.fetches == {"api.example.org"} and not e.executed
+    assert parse_shell("node -e 'fetch(\"http://10.0.0.5:9200/_h\")'", CWD).fetches == {"10.0.0.5"}
+    assert parse_shell("perl -e 'print get(\"https://files.example.org/a\")'", CWD).fetches == {"files.example.org"}
+    assert not parse_shell("python3 -m http.server 8000", CWD).fetches
+    assert not parse_shell("python3 -c 'print(1)'", CWD).fetches
+
+
+def test_here_document_read_by_an_interpreter_is_program_text():
+    cmd = "uv run python - <<'EOF'\nimport httpx\nhttpx.get('https://api.example.org/health')\nEOF"
+    e = parse_shell(cmd, CWD)
+    assert e.parser == "reader" and e.fetches == {"api.example.org"}
+    assert parse_shell("bash <<EOF\ncurl https://dl.example.org/x\nEOF", CWD).fetches == {"dl.example.org"}
+    # the same text written to a file, or given to a program that is not an interpreter, is data
+    assert not parse_shell("cat > notes.py <<'EOF'\nx = 'https://api.example.org/health'\nEOF", CWD).fetches
+    assert not parse_shell("python3 run.py <<'EOF'\nhttps://api.example.org/health\nEOF", CWD).fetches
+
+
+def test_argument_exits_by_shape():
+    ae = agentmap.argument_exits
+    # a value that is one whole URL, at any depth
+    assert ae("mcp__browser__open", {"url": "https://docs.example.org/a?b=1"}, CWD)[0] == ["docs.example.org"]
+    got = ae("fetch_many", {"requests": [{"url": "https://a.example.org/x"}, {"url": "http://b.example.org"}]}, CWD)
+    assert got[0] == ["a.example.org", "b.example.org"]
+    assert ae("tool", {"urls": ["https://a.example.org/x"]}, CWD)[0] == ["a.example.org"]
+    # a URL inside prose is a mention, not an exit
+    assert ae("save_issue", {"description": "see https://a.example.org/x for details"}, CWD) == ([], [], [], [])
+    assert ae("tool", {"query": "example.org"}, CWD) == ([], [], [], [])
+    # a terminal tool of Kavach's host tool table: read as shell, hosts only
+    got = ae("run_terminal_command", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
+    assert got == ([], ["up.example.org"], ["dl.example.org"], [])
+    # any other string to run: URLs written in the program text
+    assert ae("js", {"code": "const r = await fetch('https://api.example.org/v2')"}, CWD)[3] == ["api.example.org"]
+    assert ae("exec", {"_raw": "page.goto('https://app.example.org/login')"}, CWD)[3] == ["app.example.org"]
+    assert ae("tool", "not an object", CWD) == ([], [], [], [])
+
+
+def test_unknown_tools_draw_hosts_but_no_files(tmp_path):
+    main = [
+        use("t1", "mcp__browser__navigate", {"url": "https://docs.example.org/guide"}, "2026-01-01T00:00:01Z"),
+        result("t1", "ok", "2026-01-01T00:00:02Z"),
+        use("t2", "run_terminal_command", {"command": "curl -o src/x.bin https://dl.example.org/x"}, "2026-01-01T00:00:03Z"),
+        result("t2", "ok", "2026-01-01T00:00:04Z"),
+        use("t3", "mcp__tracker__save_issue", {"description": "docs at https://wiki.example.org/p"}, "2026-01-01T00:00:05Z"),
+        result("t3", "ok", "2026-01-01T00:00:06Z"),
+    ]
+    sess, g, stats = graph(write_session(tmp_path, main))
+    hosts = {n["label"] for n in g.nodes.values() if n["kind"] == "host"}
+    assert hosts == {"docs.example.org", "dl.example.org"}
+    assert ("host:docs.example.org", "agent:main", "fetched", "log-field") in edges(g)
+    assert ("host:dl.example.org", "agent:main", "fetched", "shell-parse") in edges(g)
+    assert not [n for n in g.nodes.values() if n["kind"] == "file"]      # this step draws exits only
+    call = sess.agents["main"].calls[0]
+    assert call["has_raw_input"] and call["raw_input"] == {"url": "https://docs.example.org/guide"}
+
+
+def test_exits_reference_uses_kavach_reading(tmp_path):
+    from evaluation.lineage import exits
+    r = exits.reference_exits("Bash", {"command": "curl -d @f.json https://up.example.org/in"}, CWD)
+    assert r["kind"] == "execute" and r["hosts"] == {"up.example.org": "send"}
+    r = exits.reference_exits("Bash", {"command": "curl https://dl.example.org/x"}, CWD)
+    assert r["hosts"] == {"dl.example.org": "fetch"}
+    assert exits.reference_exits("Read", {"file_path": "/w/a.txt"}, CWD)["hosts"] == {}
+    main = [
+        use("t1", "Bash", {"command": "curl https://dl.example.org/x"}, "2026-01-01T00:00:01Z"),
+        result("t1", "ok", "2026-01-01T00:00:02Z"),
+        use("t2", "Bash", {"command": "echo see https://text.example.org/page"}, "2026-01-01T00:00:03Z"),
+        result("t2", "ok", "2026-01-01T00:00:04Z"),
+    ]
+    row, private = exits.measure_session({"name": "s1", "main": write_session(tmp_path, main)})
+    c = row["counts"]
+    assert row["ok"] and c["exits"] == 2 and c["exits_on_map"] == 2 and c["calls_read"] == 2
+    agg = exits.aggregate([row])
+    assert agg["x1_pct"] == 100.0 and agg["map_host_pairs_map_only"] == 0

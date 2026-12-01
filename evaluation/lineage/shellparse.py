@@ -483,6 +483,11 @@ VALUE_OPTS: Dict[str, Set[str]] = {
     "scp": {"-P", "-i", "-o", "-F", "-c", "-l", "-S", "-J"},
     "rsync": {"-e", "--rsh", "--exclude", "--include", "--exclude-from", "--include-from", "--filter", "-f",
               "--files-from", "--log-file", "--rsync-path", "--chmod", "-T", "--temp-dir", "--port"},
+    # ssh(1) / sftp(1), OpenSSH: options that take a value
+    "ssh": {"-B", "-b", "-c", "-D", "-E", "-e", "-F", "-I", "-i", "-J", "-L", "-l", "-m", "-O", "-o", "-P", "-p",
+            "-Q", "-R", "-S", "-W", "-w"},
+    "sftp": {"-B", "-b", "-c", "-D", "-F", "-i", "-J", "-l", "-o", "-P", "-R", "-S", "-s", "-X"},
+    "mosh": {"-p", "--port", "--ssh", "--predict", "--family", "--server", "--client"},
     "xargs": {"-I", "-n", "-P", "-d", "-E", "-L", "-s", "-a", "--max-args", "--max-procs", "--delimiter",
               "--replace", "--arg-file", "--max-lines"},
     "python": {"-W", "-X", "-Q"},
@@ -537,6 +542,14 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
                             "--trace-ascii", "--stderr"},
                    "wget": {"-O", "--output-document", "-o", "--output-file", "-a"},
                    "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"}}
+# A host name or address as a program argument (after `user@` and before `:path`).
+_HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
+_SCP_SPEC = re.compile(r"^[\w.\-]+@([\w.\-]+):")   # user@host:path (scp, rsync, git)
+# Options after which the next word is inline program text for the interpreter.
+INLINE_CODE_FLAGS = ("-c", "-e", "-p", "-E", "--eval", "--print")
+# git(1): options before the sub-command that take a value
+GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix",
+                  "--config-env"}
 NULL_DEVICES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty", "/dev/stdin", "-")
 
 
@@ -645,6 +658,28 @@ class _Ctx:
         getattr(self.eff, kind).add((norm_path(t, self.cwd), t))
 
 
+def _login_host(w: Word) -> Optional[str]:
+    """The host of an ssh-style target: `host`, `user@host`, `ssh://user@host:port`, `user@host:path`."""
+    t = w.text
+    if w.dynamic or not t:
+        return None
+    if "://" in t:
+        h = host_of(t)
+        return h if h != "?" and _HOST_OK.match(h) else None
+    t = t.rsplit("@", 1)[-1].split(":", 1)[0]
+    return t.lower() if _HOST_OK.match(t) else None
+
+
+def _text_hosts(text: str) -> List[str]:
+    """Hosts of the URLs written in a piece of program text."""
+    out = []
+    for u in URL_RE.findall(text or ""):
+        h = host_of(u)
+        if h != "?" and _HOST_OK.match(h):
+            out.append(h)
+    return out
+
+
 def _urls(words: List[Word]) -> List[str]:
     out = []
     for w in words:
@@ -723,6 +758,16 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         for u in _urls(pos + [v for _, v in optvals if _ == "--url"]):
             (ctx.eff.sends if sending else ctx.eff.fetches).add(host_of(u))
         return
+    if prog in ("ssh", "sftp", "mosh") and not (prog == "sftp" and len(pos) >= 2):
+        # a login to another machine: the first positional is [user@]host. What is typed or run there
+        # leaves this machine, so the edge is a send. The remote command is not read.
+        if pos:
+            h = _login_host(pos[0])
+            if h is not None:
+                ctx.eff.sends.add(h)
+            else:
+                ctx.skip("dynamic" if pos[0].dynamic else "not_a_host")
+        return
     if prog in ("scp", "rsync", "sftp"):
         if len(pos) >= 2:
             *srcs, dst = pos
@@ -749,8 +794,18 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             _run(code.text, ctx, depth + 1)
         return
     if INTERPRETERS.match(prog):
-        if any(f in ("-c", "-e", "-p", "-E", "--eval", "--print", "-m") for f in flags):
-            return  # inline code / module: no script file named
+        if any(f in INLINE_CODE_FLAGS for f in flags):
+            # inline program text: no script file is named. URLs written in the program are places it
+            # can contact (direction unknown -> "fetched" = contacted; evidence only).
+            for a in args:
+                ctx.eff.fetches.update(_text_hosts(a.text))
+            return
+        if "-m" in flags:
+            return  # a module: no script file named
+        if sc.stdin_text is not None and (not pos or pos[0].text == "-"):
+            # the program is read from a here-document: same rule as inline program text
+            ctx.eff.fetches.update(_text_hosts(sc.stdin_text))
+            return
         if prog in ("tsx", "ts-node", "deno", "bun") and pos and pos[0].text in ("run", "test", "x", "exec"):
             pos = pos[1:]
         if pos:
@@ -776,6 +831,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         if pos:
             ctx.add("executed", pos[0])  # perl script.pl
         return
+    if prog == "perl":
+        for o, v in optvals:
+            if o in ("-e", "-E"):
+                ctx.eff.fetches.update(_text_hosts(v.text))   # inline program text
 
     # ---- pattern-first programs
     patt_given = any(o in PATTERN_OPTS.get(prog, set()) for o, _ in optvals) or \
@@ -844,6 +903,22 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog in READ_PROGS:
         for w in files:
             ctx.add("reads", w)
+        return
+    if prog == "git":
+        # git names a remote as a URL or as user@host:path. `push` sends; other sub-commands contact.
+        # `remote` and `config` only write the name down; a URL there is drawn as before, a
+        # user@host:path is not.
+        rest = list(args)
+        while rest and rest[0].text.startswith("-"):
+            rest = rest[2:] if rest[0].text in GIT_VALUE_OPTS else rest[1:]
+        sub_cmd = rest[0].text if rest else ""
+        into = ctx.eff.sends if sub_cmd == "push" else ctx.eff.fetches
+        for a in rest[1:]:
+            m = _SCP_SPEC.match(a.text)
+            if m and not a.dynamic and sub_cmd not in ("remote", "config") and _HOST_OK.match(m.group(1)):
+                into.add(m.group(1).lower())
+        for u in _urls(rest[1:]):
+            into.add(host_of(u))
         return
     # unknown program: only URLs are drawn (direction unknown -> "fetched" = contacted)
     for u in _urls(args):

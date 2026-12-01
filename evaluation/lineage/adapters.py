@@ -65,10 +65,22 @@ class Session:
         return self.agents[key]
 
 
+KEEPS_RAW_INPUT = True
+_recorded: List[tuple] = []   # (tool name, arguments) of the call `canonical` was last asked about
+
+
 def _new_call(cid, name, raw_name, inp, ts, cwd, idx) -> dict:
-    return {"id": cid, "name": name, "raw_name": raw_name, "input": inp if isinstance(inp, dict) else {},
-            "result_text": None, "tur": None, "child": None, "is_async": False, "is_error": False,
-            "ts": ts or "", "cwd": cwd, "idx": idx}
+    c = {"id": cid, "name": name, "raw_name": raw_name, "input": inp if isinstance(inp, dict) else {},
+         "result_text": None, "tur": None, "child": None, "is_async": False, "is_error": False,
+         "ts": ts or "", "cwd": cwd, "idx": idx}
+    # The arguments as recorded, beside the reduced copy above: tools the map has no entry for are read
+    # by the shape of their arguments (a URL value, a program text), and the exits check passes the
+    # recorded call to Kavach's own reading.
+    if _recorded and _recorded[0][0] == raw_name:
+        c["raw_input"] = _recorded[0][1]
+        c["has_raw_input"] = True
+    _recorded.clear()
+    return c
 
 
 def text_of(content) -> str:
@@ -168,6 +180,7 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
 
 def canonical(raw_name: str, inp, family: str):
     """Return (canonical name, canonical input)."""
+    _recorded[:] = [(raw_name, inp)]
     if not isinstance(inp, dict):
         inp = {"_raw": inp} if isinstance(inp, str) else {}
     if raw_name.startswith("mcp__"):
