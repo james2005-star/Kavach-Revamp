@@ -1,0 +1,63 @@
+{
+ "calls_compared": 482062,
+ "calls_on_one_side_only": 0,
+ "sessions": 2699,
+ "before": {
+  "ALLOW": {
+   "count": 455902,
+   "pct": 94.573
+  },
+  "BLOCK": {
+   "count": 4820,
+   "pct": 1.0
+  },
+  "ESCALATE": {
+   "count": 21340,
+   "pct": 4.427
+  }
+ },
+ "after": {
+  "ALLOW": {
+   "count": 456998,
+   "pct": 94.801
+  },
+  "BLOCK": {
+   "count": 4820,
+   "pct": 1.0
+  },
+  "ESCALATE": {
+   "count": 20244,
+   "pct": 4.199
+  }
+ },
+ "block_plus_escalate": {
+  "before": 26160,
+  "after": 25064
+ },
+ "changed_verdicts": 1114,
+ "same_verdict_other_rule_list": 228,
+ "sessions_with_a_changed_verdict": 393,
+ "moves": {
+  "ESCALATE -> ALLOW": 1105,
+  "ALLOW -> ESCALATE": 9
+ },
+ "rule_left_on_changed_calls": {
+  "NAVIGATOR: POL-007": 1105
+ },
+ "rule_arrived_on_changed_calls": {
+  "NAVIGATOR: POL-007": 9
+ },
+ "moves_by_rule": {
+  "ESCALATE -> ALLOW | left: NAVIGATOR: POL-007": 1105,
+  "ALLOW -> ESCALATE | arrived: NAVIGATOR: POL-007": 9
+ },
+ "per_rule": [
+  {
+   "rule": "NAVIGATOR: POL-007",
+   "calls_before": 13460,
+   "calls_after": 12144,
+   "on_block_calls_before": 513,
+   "on_block_calls_after": 476
+  }
+ ]
+}

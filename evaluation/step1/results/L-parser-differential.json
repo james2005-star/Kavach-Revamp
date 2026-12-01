@@ -1,0 +1,41 @@
+{
+ "commands": 146807,
+ "counts": {
+  "coverage_approx_differs:covered_flag": 49,
+  "coverage_approx_differs:nested_programs": 150,
+  "coverage_approx_differs:reasons_only": 7,
+  "coverage_approx_differs:tree_presence": 1482,
+  "coverage_differs:covered_flag": 49,
+  "coverage_differs:nested_programs": 150,
+  "coverage_differs:reasons_only": 6,
+  "coverage_differs:tree_presence": 1482,
+  "decode_evidence_differs": 1482,
+  "identical_everything": 141928,
+  "no_tree_both": 2311,
+  "shell_evidence_level:full->indeterminate": 2,
+  "shell_evidence_level:full->partial": 11,
+  "shell_evidence_level:indeterminate->full": 43,
+  "shell_evidence_level:indeterminate->partial": 11,
+  "shell_evidence_level:partial->full": 1156,
+  "shell_evidence_level:partial->indeterminate": 267,
+  "shell_evidence_level:same_level_other_text": 1228,
+  "tree_both": 143014,
+  "tree_new_only": 1464,
+  "tree_old_only": 18,
+  "words_differ": 3333
+ },
+ "classes": {
+  "coverage flag False->True": 47,
+  "coverage flag True->False": 2,
+  "fewer words in new: here-document in the command": 1107,
+  "fewer words in new: other": 229,
+  "more words in new": 20,
+  "same count, different text (quote removal)": 1977,
+  "tree new only: shell evidence partial->full": 1156,
+  "tree new only: shell evidence partial->indeterminate": 267,
+  "tree new only: shell evidence partial->partial": 41,
+  "tree old only: shell evidence full->partial": 11,
+  "tree old only: shell evidence indeterminate->partial": 7
+ },
+ "what": "old parser (bashlex 0.18) versus new parser (tree-sitter-bash through shell_ast.py) on every distinct text the base code handed to the parser while replaying the 2,699-session SWE-chat DEV sample; counts only"
+}

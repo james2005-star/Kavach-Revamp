@@ -1,0 +1,25 @@
+{
+  "what": "parse time per shell command, real-pi s1/s2/s3 (bash calls)",
+  "sessions": 300,
+  "commands": 3694,
+  "distinct_commands": 3173,
+  "repeats_best_of": 5,
+  "new_parser": {
+    "name": "tree-sitter-bash via kavach/ministers/shell_ast.py",
+    "median_ms": 0.028,
+    "mean_ms": 0.0516,
+    "p95_ms": 0.1236,
+    "max_ms": 2.1646,
+    "no_tree": 4
+  },
+  "old_parser": {
+    "name": "bashlex 0.18",
+    "median_ms": 0.1625,
+    "mean_ms": 0.2016,
+    "p95_ms": 0.4476,
+    "max_ms": 2.8598,
+    "no_tree": 3
+  },
+  "median_difference_ms_new_minus_old": -0.1345,
+  "per_command_new_slower_than_old": 28
+}
