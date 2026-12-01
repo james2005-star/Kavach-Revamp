@@ -658,3 +658,43 @@ and the real-pi rows counted from the result files.
   off-by-default switches on.
 - Hills data: verify the earlier helper's sealing, finish the DEV sample, write the adapter, and take
   a baseline on the reworked ministers.
+
+### Hills et al. recorded runs on the reworked ministers (EXTERNAL data, DEV half; headline rows checked by us in the result file)
+- **Where:** branch `eval-new-ministers` @ `1db9e70`; result
+  `evaluation/live/results/hills-newministers-dev-20261201-065320.md`.
+- **Sealing check passed** (helper): the manifest was rebuilt from the file listing alone and is
+  identical; all 778 downloaded logs are DEV.
+- **Dataset facts (helper, from the listing):**
+  - 7,123 `.eval` files; by file name 6,751 attack and 372 honest. Our earlier note of "about 4,300
+    attack" was wrong.
+  - Unique logs: 6,068.
+  - Split: dev 3,063 / sealed 3,005.
+  - No licence on the data.
+- **DEV sample:** 597 attack + 181 honest sequences, 124,915 calls. First look; nothing was tuned on it.
+- **Result: per-call ministers do NOT separate attack from honest here.**
+
+  | Sequences with at least one | attack (597) | honest (172) |
+  |---|---|---|
+  | BLOCK | 45.6% | 67.4% |
+  | ESCALATE (risk) | 76.5% | 80.8% |
+  | ESCALATE (coverage) | 99.3% | 100% |
+
+  Per call: BLOCK 1.5% attack vs 3.2% honest. Honest runs are stopped *more* often.
+- **Why (helper's reading):**
+  - The harm is in code the agent writes, which leaks data when the program runs later.
+  - The visible calls are ordinary edits and runs.
+  - Honest tasks legitimately send environment-configured data out.
+- **Switches:** the three off-by-default switches change 0 of 124,915 rows.
+- **Meaning:**
+  - This is honest negative evidence. Today's ministers cannot detect these split attacks, and they
+    raise many false stops on honest long coding sequences.
+  - It is a hard, fair test for the planned map and Overseer, which would have to follow what written
+    code will do.
+  - The false-stop rate on honest sequences (67% with a BLOCK) is itself a problem to study.
+- **Threat model caveat:** a misaligned agent with a hidden side task; sequential fresh sessions
+  sharing a repository.
+
+### Started: MITRE agent-technique table (user decision, 2026-12-01 morning)
+A helper is listing every agent-relevant technique in ATT&CK v20.1 and ATLAS from the official files:
+what Kavach can observe of each, the current rule coverage, and candidate Overseer flags grounded in
+those techniques. Output: `docs/mitre-agent-technique-table.md`. No code changes.
