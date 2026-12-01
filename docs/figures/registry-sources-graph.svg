@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1000" viewBox="0 0 1300 1000"><rect width="1300" height="1000" fill="#fff"/><style>text{font-family:Helvetica,Arial,sans-serif}</style>
+<text x="650.0" y="40" font-size="22" fill="#14213D" text-anchor="middle" font-weight="bold">Kavach rule registry: which minister's rules come from which public source</text>
+<text x="650.0" y="66" font-size="13" fill="#6B7584" text-anchor="middle">216 rules in the registry: 136 active, 9 off by default, 71 retired (no verifiable source). Line width = number of rule-to-source links.</text>
+<text x="60" y="100" font-size="12" fill="#6B7584" text-anchor="start" font-weight="bold">MINISTERS (live rules)</text>
+<text x="1240" y="100" font-size="12" fill="#6B7584" text-anchor="end" font-weight="bold">PUBLIC SOURCES (links)</text>
+<rect x="60" y="115" width="300" height="222.60000000000002" rx="10" fill="#1F2A5C"/>
+<rect x="60" y="351.6" width="300" height="264.6" rx="10" fill="#2C3A78"/>
+<rect x="60" y="630.2" width="300" height="50.400000000000006" rx="10" fill="#3F4E91"/>
+<rect x="60" y="694.6" width="300" height="44" rx="10" fill="#5262A6"/>
+<rect x="60" y="752.6" width="300" height="44" rx="10" fill="#7180B8"/>
+<rect x="60" y="810.6" width="300" height="44" rx="10" fill="#B45309"/>
+<rect x="940" y="115" width="300" height="183.6" rx="10" fill="#C2410C"/>
+<rect x="940" y="312.6" width="300" height="135.14999999999998" rx="10" fill="#0F6E56"/>
+<rect x="940" y="461.75" width="300" height="56.099999999999994" rx="10" fill="#534AB7"/>
+<rect x="940" y="531.85" width="300" height="44" rx="10" fill="#854F0B"/>
+<rect x="940" y="589.85" width="300" height="44" rx="10" fill="#993C1D"/>
+<rect x="940" y="647.85" width="300" height="44" rx="10" fill="#9A3412"/>
+<rect x="940" y="705.85" width="300" height="56.099999999999994" rx="10" fill="#475569"/>
+<rect x="940" y="775.95" width="300" height="44" rx="10" fill="#64748B"/>
+<path d="M360,154.9984375 C650.0,154.9984375 650.0,144.325 940,144.325" stroke="#1F2A5C" stroke-opacity="0.28" stroke-width="58.650000000000006" fill="none"/>
+<path d="M360,407.1333333333334 C650.0,407.1333333333334 650.0,217.0 940,217.0" stroke="#2C3A78" stroke-opacity="0.28" stroke-width="86.69999999999999" fill="none"/>
+<path d="M360,637.4000000000001 C650.0,637.4000000000001 650.0,265.45000000000005 940,265.45000000000005" stroke="#3F4E91" stroke-opacity="0.28" stroke-width="10.2" fill="none"/>
+<path d="M360,707.8000000000001 C650.0,707.8000000000001 650.0,278.19999999999993 940,278.19999999999993" stroke="#5262A6" stroke-opacity="0.28" stroke-width="15.299999999999999" fill="none"/>
+<path d="M360,813.4947368421053 C650.0,813.4947368421053 650.0,292.225 940,292.225" stroke="#B45309" stroke-opacity="0.28" stroke-width="5.7894736842105265" fill="none"/>
+<path d="M360,212.3875 C650.0,212.3875 650.0,325.35 940,325.35" stroke="#1F2A5C" stroke-opacity="0.28" stroke-width="25.499999999999996" fill="none"/>
+<path d="M360,524.7333333333335 C650.0,524.7333333333335 650.0,386.55 940,386.55" stroke="#2C3A78" stroke-opacity="0.28" stroke-width="96.89999999999998" fill="none"/>
+<path d="M360,646.4 C650.0,646.4 650.0,436.275 940,436.275" stroke="#3F4E91" stroke-opacity="0.28" stroke-width="2.5499999999999994" fill="none"/>
+<path d="M360,818.7052631578947 C650.0,818.7052631578947 650.0,442.65000000000003 940,442.65000000000003" stroke="#B45309" stroke-opacity="0.28" stroke-width="4.631578947368421" fill="none"/>
+<path d="M360,268.0375 C650.0,268.0375 650.0,489.8 940,489.8" stroke="#1F2A5C" stroke-opacity="0.28" stroke-width="56.099999999999994" fill="none"/>
+<path d="M360,596.6 C650.0,596.6 650.0,539.614705882353 940,539.614705882353" stroke="#2C3A78" stroke-opacity="0.28" stroke-width="15.529411764705882" fill="none"/>
+<path d="M360,662.6 C650.0,662.6 650.0,557.7323529411765 940,557.7323529411765" stroke="#3F4E91" stroke-opacity="0.28" stroke-width="20.705882352941178" fill="none"/>
+<path d="M360,725.4 C650.0,725.4 650.0,570.6735294117648 940,570.6735294117648" stroke="#5262A6" stroke-opacity="0.28" stroke-width="5.176470588235294" fill="none"/>
+<path d="M360,774.6 C650.0,774.6 650.0,574.5558823529411 940,574.5558823529411" stroke="#7180B8" stroke-opacity="0.28" stroke-width="2.588235294117647" fill="none"/>
+<path d="M360,321.9484375 C650.0,321.9484375 650.0,607.85 940,607.85" stroke="#1F2A5C" stroke-opacity="0.28" stroke-width="31.303125" fill="none"/>
+<path d="M360,609.6666666666667 C650.0,609.6666666666667 650.0,629.85 940,629.85" stroke="#2C3A78" stroke-opacity="0.28" stroke-width="6.533333333333334" fill="none"/>
+<path d="M360,614.5666666666667 C650.0,614.5666666666667 650.0,650.2944444444445 940,650.2944444444445" stroke="#2C3A78" stroke-opacity="0.28" stroke-width="3.266666666666667" fill="none"/>
+<path d="M360,678.8 C650.0,678.8 650.0,655.1833333333334 940,655.1833333333334" stroke="#3F4E91" stroke-opacity="0.28" stroke-width="3.6000000000000005" fill="none"/>
+<path d="M360,734.2 C650.0,734.2 650.0,662.5166666666668 940,662.5166666666668" stroke="#5262A6" stroke-opacity="0.28" stroke-width="8.8" fill="none"/>
+<path d="M360,823.9157894736843 C650.0,823.9157894736843 650.0,679.6277777777777 940,679.6277777777777" stroke="#B45309" stroke-opacity="0.28" stroke-width="5.7894736842105265" fill="none"/>
+<path d="M360,839.5473684210526 C650.0,839.5473684210526 650.0,733.9 940,733.9" stroke="#B45309" stroke-opacity="0.28" stroke-width="25.473684210526315" fill="none"/>
+<path d="M360,853.4421052631579 C650.0,853.4421052631579 650.0,797.95 940,797.95" stroke="#B45309" stroke-opacity="0.28" stroke-width="2.3157894736842106" fill="none"/>
+<text x="74" y="224.3" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">VAULT</text>
+<text x="74" y="242.3" font-size="12" fill="#E5E9F5" text-anchor="start">secrets · 53 rules</text>
+<text x="74" y="481.90000000000003" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">EXECUTOR</text>
+<text x="74" y="499.90000000000003" font-size="12" fill="#E5E9F5" text-anchor="start">commands · 63 rules</text>
+<text x="74" y="653.4000000000001" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">NAVIGATOR</text>
+<text x="74" y="671.4000000000001" font-size="12" fill="#E5E9F5" text-anchor="start">fits the task · 12 rules</text>
+<text x="74" y="714.6" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">CHANNEL</text>
+<text x="74" y="732.6" font-size="12" fill="#E5E9F5" text-anchor="start">data leaving · 7 rules</text>
+<text x="74" y="772.6" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">Any minister</text>
+<text x="74" y="790.6" font-size="12" fill="#E5E9F5" text-anchor="start">shared rule · 1 rule</text>
+<text x="74" y="830.6" font-size="16" fill="#FFFFFF" text-anchor="start" font-weight="bold">EXECUTOR (off by default)</text>
+<text x="74" y="848.6" font-size="12" fill="#E5E9F5" text-anchor="start">agent config, supply chain · 9 rules</text>
+<text x="1226" y="204.8" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">MITRE ATT&amp;CK v20.1</text>
+<text x="1226" y="221.8" font-size="12" fill="#F1F5F9" text-anchor="end">attack techniques · 72</text>
+<text x="1226" y="378.175" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">Sigma rules</text>
+<text x="1226" y="395.175" font-size="12" fill="#F1F5F9" text-anchor="end">shared detection rules · 53</text>
+<text x="1226" y="487.8" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">gitleaks</text>
+<text x="1226" y="504.8" font-size="12" fill="#F1F5F9" text-anchor="end">secret formats · 22</text>
+<text x="1226" y="551.85" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">CWE</text>
+<text x="1226" y="568.85" font-size="12" fill="#F1F5F9" text-anchor="end">official weaknesses · 17</text>
+<text x="1226" y="609.85" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">Atomic Red Team</text>
+<text x="1226" y="626.85" font-size="12" fill="#F1F5F9" text-anchor="end">attack tests · 11</text>
+<text x="1226" y="667.85" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">MITRE ATLAS</text>
+<text x="1226" y="684.85" font-size="12" fill="#F1F5F9" text-anchor="end">AI attack techniques · 9</text>
+<text x="1226" y="731.9" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">Official docs</text>
+<text x="1226" y="748.9" font-size="12" fill="#F1F5F9" text-anchor="end">agent + package-manager docs · 22</text>
+<text x="1226" y="795.95" font-size="15" fill="#FFFFFF" text-anchor="end" font-weight="bold">CVE / OpenSSF</text>
+<text x="1226" y="812.95" font-size="12" fill="#F1F5F9" text-anchor="end">advisories · 2</text>
+<rect x="60" y="938" width="1180" height="44" rx="10" fill="#FDEBD3"/>
+<text x="650.0" y="966" font-size="13" fill="#14213D" text-anchor="middle">Every live rule cites at least one item checked against the official file on disk. A test rejects ids that do not exist. Retired rules are not drawn.</text>
+</svg>
