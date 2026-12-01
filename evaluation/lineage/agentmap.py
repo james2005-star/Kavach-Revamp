@@ -9,7 +9,7 @@ No network, no LLM. Same input -> byte-identical output.
 
 Every edge carries `basis`, saying how it was derived:
   log-field     : a structured field (tool name + path argument, agentId link)
-  shell-parse   : parsed out of a shell command string (bashlex via Kavach, rule-based roles)
+  shell-parse   : parsed out of a shell command string (Kavach shell reader, rule-based roles)
   path-match    : exact normalised path equality (file written by A, later read by B)
   content-hash  : sha256 of content written equals sha256 of content later read
   text-mention  : an exact known path string appears inside a prompt or report text

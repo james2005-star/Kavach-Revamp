@@ -492,3 +492,140 @@ def test_orphan_not_named_anywhere_gets_no_edge(tmp_path):
                       {"kid": ([use("k1", "Read", {"file_path": "/w/a"}, "t1")], {"toolUseId": "toolu_old"})})
     _, g, st = graph(p)
     assert st.get("orphan_reported_via_notification", 0) == 0 and not edges(g, "reported")
+
+
+# ------------------------------------------------------------------ the shell reader's structure (Mapper clean-up)
+# Each test is one general rule: what a word IS in the syntax tree decides whether it can be drawn.
+
+def progs(cmd):
+    e = parse_shell(cmd, CWD)
+    return e.parser, e.progs
+
+
+def test_no_old_reader_import_under_lineage():
+    import evaluation.lineage as pkg
+    old = "bash" + "lex"
+    folder = os.path.dirname(pkg.__file__)
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".py"):
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                assert old not in fh.read(), name
+
+
+def test_loop_words_and_loop_items_are_not_commands_or_files():
+    how, p = progs('for f in a.txt b.txt; do cat "$f"; done')
+    assert how == "reader" and p == {"cat"}
+    e = parse_shell("for f in a.txt b.txt; do echo hi; done", CWD)
+    assert not (e.reads | e.writes | e.searched | e.executed | e.deleted)
+    how, p = progs("while read -r line; do echo x; done; until false; do break; done")
+    assert how == "reader" and p == {"read", "echo", "false", "break"}
+    how, p = progs("if grep -q x f.txt; then echo yes; elif true; then echo maybe; else echo no; fi")
+    assert how == "reader" and p == {"grep", "echo", "true"}
+    how, p = progs("! grep -q x f.txt && { echo a; }")
+    assert how == "reader" and p == {"grep", "echo"}
+
+
+def test_a_substitution_in_a_loop_header_is_still_a_command():
+    e = parse_shell("for f in $(ls src/); do wc -l notes.txt; done", CWD)
+    assert e.progs == {"ls", "wc"} and shell_paths("for f in $(ls src/); do :; done", "searched") == ["/w/src"]
+
+
+def test_case_patterns_are_not_commands_or_files_but_bodies_are():
+    cmd = 'case "$x" in\n  a.txt|b.txt) cat real.txt ;;\n  *.md) rm old.md; echo done ;;\n  *) ;;\nesac'
+    e = parse_shell(cmd, CWD)
+    assert e.parser == "reader" and e.progs == {"cat", "rm", "echo"}
+    assert sorted(p for p, _ in e.reads) == ["/w/real.txt"] and sorted(p for p, _ in e.deleted) == ["/w/old.md"]
+    e = parse_shell("case $(uname -s) in Darwin) echo mac ;; esac", CWD)
+    assert e.progs == {"uname", "echo"}
+
+
+def test_select_and_arithmetic_for_loops():
+    how, p = progs("select x in one two; do echo $x; break; done")
+    assert how == "reader" and p == {"echo", "break"}
+    how, p = progs("for ((i=0; i<3; i++)); do touch out.log; done")
+    assert how == "reader" and p == {"touch"}
+
+
+def test_conditions_and_arithmetic_run_no_program():
+    how, p = progs("if [[ -f a.txt && $x == y* ]]; then echo hi; fi")
+    assert how == "reader" and p == {"echo"}
+    how, p = progs("(( count++ )); echo $(( count + 1 ))")
+    assert how == "reader" and p == {"echo"}
+    e = parse_shell('[[ -n "$(cat state.txt)" ]] && echo $(( $(wc -l < n.txt) + 1 ))', CWD)
+    assert e.progs == {"cat", "echo", "wc"}
+    assert sorted(p for p, _ in e.reads) == ["/w/n.txt", "/w/state.txt"]
+
+
+def test_array_assignment_is_not_a_command():
+    how, p = progs('files=(a.txt b.txt $(ls d)); local q=(1 2); cat "${files[@]}"')
+    assert how == "reader" and p == {"ls", "local", "cat"}
+    assert not parse_shell("files=(a.txt b.txt)", CWD).reads
+
+
+def test_time_prefix_is_a_wrapper():
+    e = parse_shell("time ls src/app.py", CWD)
+    assert e.parser == "reader" and e.progs == {"ls"}
+
+
+def test_here_document_body_is_text_even_inside_a_substitution():
+    tick = "`"
+    cmd = ('git commit -m "$(cat <<\'EOF\'\nfix: use ' + tick + "rm" + tick + " and " + tick + "/api/v1" + tick
+           + "\n\nkey: value\nEOF\n)\"\necho after")
+    e = parse_shell(cmd, CWD)
+    assert e.parser == "reader" and e.progs == {"git", "cat", "echo"}
+    assert not (e.reads | e.writes | e.executed | e.deleted)
+    cmd = "for i in 1 2; do\npython3 - <<'PY'\nimport os\nprint(os.getcwd())\nPY\ndone"
+    e = parse_shell(cmd, CWD)
+    assert e.parser == "reader" and e.progs == {"python3"}
+
+
+def test_shell_function_definition_and_call():
+    e = parse_shell('mk() { mkdir -p "$1"; }\nmk out\nmk https://files.example.org/x other', CWD)
+    assert e.parser == "reader" and e.progs == {"mkdir"}
+    assert e.skipped.get("shell_function") == 2
+    assert e.fetches == {"files.example.org"}          # a URL handed to the function is still drawn
+    e = parse_shell("function build { make all; }; build", CWD)
+    assert e.progs == {"make"}
+    assert parse_shell("build", CWD).progs == {"build"}  # not defined in this text: an ordinary program
+
+
+def test_redirect_on_a_whole_construct_is_drawn():
+    assert shell_paths('while read -r l; do echo "$l"; done < list.txt', "reads") == ["/w/list.txt"]
+    assert shell_paths("{ echo a; echo b; } > out.txt", "writes") == ["/w/out.txt"]
+    assert shell_paths("for i in 1 2; do echo $i; done >> log.txt 2>&1", "writes") == ["/w/log.txt"]
+
+
+def test_assignment_prefix_with_quotes_is_not_a_program():
+    e = parse_shell('NAME="tool.cjs"; ROOT="$(pwd)"; A=1 B="two words" node run.js', CWD)
+    assert e.parser == "reader" and e.progs == {"pwd", "node"}
+    assert sorted(p for p, _ in e.executed) == ["/w/run.js"]
+
+
+def test_reserved_words_stay_out_on_the_tokenizer_path():
+    # an unbalanced parenthesis: the reader has no tree, the pieces go to the tokenizer
+    e = parse_shell("for f in a b; do cat x.txt )( ; done", CWD)
+    assert e.parser != "reader"
+    assert not ({"for", "do", "done", "in"} & e.progs)
+
+
+def test_drawing_counts_junk_definition():
+    from evaluation.lineage import drawing_counts as dc
+    for word in ("for", "do", "done", "in", "{", "}", "!", "case", "esac", "fi", "007"):
+        assert dc.is_junk_command(word), word
+    for word in ("[", "git", "For", "python3", "7z", ""):
+        assert not dc.is_junk_command(word), word
+    g = {"nodes": [{"id": "cmd:do", "kind": "command", "label": "do"},
+                   {"id": "cmd:git", "kind": "command", "label": "git"},
+                   {"id": "cmd:Key:", "kind": "command", "label": "Key:"},
+                   {"id": "host:h", "kind": "host", "label": "h"},
+                   {"id": "file:a", "kind": "file", "bases": ["log-field", "shell-parse"]},
+                   {"id": "file:b", "kind": "file", "bases": ["shell-parse"]}],
+         "edges": [{"src": "file:a", "dst": "agent:m", "basis": "log-field"},
+                   {"src": "file:b", "dst": "agent:m", "basis": "shell-parse"}]}
+    c = dc.count_graph(g)
+    assert c["junk_ids"] == ["cmd:do"] and c["hosts"] == ["host:h"] and c["exact"] == ["file:a"]
+    assert c["exact_by_edge"] == 1 and c["odd"] == {"ends_with_colon": 1}
+    old = {"s": {"junk": ["cmd:do"], "hosts": ["host:h"], "exact": ["file:a"]}}
+    new = {"s": {"junk": [], "hosts": ["host:h", "host:i"], "exact": ["file:a"]}}
+    d = dc.compare(old, new)
+    assert (d["junk_lost"], d["hosts_gained"], d["hosts_lost"], d["exact_lost"]) == (1, 1, 0, 0)
