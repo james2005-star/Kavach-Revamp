@@ -890,3 +890,21 @@ does not support that. The morning report has been corrected.
 - Overseer flags O8 (CI workflow) and O1/O2 (agent config).
 
 **Decisions left for the user:** listed in the doc, and asked next.
+
+### Idea (user, 2026-12-01): a "pattern reviewer"
+- **The need:** rules fire on the safe look-alike as often as on the dangerous version. The user
+  proposed a component that makes the fine distinction between a safe pattern and a similar dangerous
+  one, possibly learning from the map, the Overseer or the rule definitions. The mechanism is undecided.
+- **The four verdict questions** on the CI-workflow and agent-config rules were not answered. The
+  pattern reviewer is meant to make those distinctions.
+- **User's choice:** research mechanisms first.
+- **Helper started.** Output: `docs/pattern-reviewer-research.md`. It covers six mechanism families:
+  1. structural analysis of the artifact;
+  2. dataflow and capability reasoning;
+  3. paired or contrastive specifications with exception conditions;
+  4. offline learning that outputs readable rules;
+  5. learned runtime classifiers and LLM judges;
+  6. risk scoring across weak signals.
+
+  It will also say what AI-agent guards have published, and give 2–3 concrete design options with
+  trade-offs. No code changes.
