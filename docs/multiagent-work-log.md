@@ -1275,3 +1275,5 @@ File docs/entropy-secret-detection-research.md. Finding: the literature supports
 ## 2026-12-01: Mapper clean-up started (user: "do it")
 
 Marks written first: docs/mapper-cleanup-prereg.md (fingerprint in kavach-data/mapper-cleanup-prereg.sha256). Scope: the offline Mapper (evaluation/lineage/) moves onto the accepted tree-sitter reader on a new branch `mapper-clean` from tag step1-L-accepted; junk nodes removed using the reader's structure. Not in scope: the live map, exits, size limits. Known and unchanged: the Overseer quick check v2 (exits taken from the Clerk and CHANNEL) was stopped on 2026-12-01 before finishing and never produced a result, so the "map is blind to most exits" problem (9 of 100 self-built attacks flagged in v1) is NOT fixed and not re-measured.
+
+- **User decision (chat, 2026-12-01):** restart the "where data leaves" (exits) check after the Mapper clean-up finishes: "Yes, after clean-up". It needs its own marks written first; the old v2 marks (docs/overseer-quickcheck-v2-prereg.md) were for a run that never finished.
