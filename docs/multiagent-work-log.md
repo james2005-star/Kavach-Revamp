@@ -1281,3 +1281,8 @@ Marks written first: docs/mapper-cleanup-prereg.md (fingerprint in kavach-data/m
 ## 2026-12-01: research started: established work to replace the Clerk
 
 User decision (chat): the Clerk should not be our own code; it should be taken from well-established, working research and code ("it just makes it messy"). Research helper started; output docs/clerk-established-work-research.md (written early). Covers standard schemas (OCSF, ECS, OpenTelemetry GenAI, MCP), existing tool-call normalisers, mapping engines (pySigma pipelines and others), what guardrail systems publish, and an honest part-by-part fit. Nothing changed in code.
+
+## 2026-12-01: correction about Mapper junk; helpers resumed after a session restart
+
+- **Correction (ours):** we told the user the Mapper puts loop words (`for`, `do`, `done`) and numbers on the map as commands. That came from an old drawing (kavach-data/agentmap-drawings-PRIVATE/run1, made 30 Nov 21:21 by the first prototype). The Mapper clean-up helper measured the current Mapper's saved drawings before changing anything (branch mapper-clean, commit 6343493): **junk command nodes by the fixed definition J0 = 0 of 107,828** on all 9,901 sessions; the later rounds had already fixed it. What does remain: junk-shaped file nodes 3,874 of 249,163 (1.55%; strict count 9,424), and odd-shaped command names at most 6,931 (6.43%; an upper bound, real programs with capitals are in it). Mark P4 therefore cannot be scored as a percentage; it is not moved.
+- Both helpers (Mapper clean-up, Clerk research) were cut off by a session restart and have been resumed from their saved work.
