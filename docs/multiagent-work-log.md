@@ -1200,3 +1200,7 @@ links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is
    unsourced list in `prefilters.py`.
 
 All five were passed to the step 1 helper for Part T. The bars are unchanged.
+
+## 2026-12-01: outside-AI review of the 37 hand-written twins
+
+Answers saved in docs/twin-review-external-ai-answers.json; summary in docs/twin-review-external-ai-results.md. Approve 25, unsure 9, reject 3 (t10 lsass PID dump, t20 remote payload download, t28 URL from workspace file). Six items rest on the reviewer's own memory (t09, t10, t15, t16, t23, t37) and must be checked against real sources. One outside opinion only; no rule changed; team review still required.
