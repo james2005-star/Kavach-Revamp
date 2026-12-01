@@ -11,6 +11,7 @@ and does not use any new Kavach lineage code. It reads shell commands through Ka
 | `adapters.py` | Reads a session in any supported log format into one common shape (format is sniffed from the content) |
 | `shellread.py` | Shell text → simple commands, from the reader's syntax tree (reserved words, loop items, `case` patterns, function names and here-document bodies are never commands) |
 | `shellparse.py` | Shell command → files read / written / searched / executed / deleted, hosts sent to / fetched from |
+| `exits.py` | Compares each map with a reference list of exits made by Kavach's own reading of the same calls (counts only) |
 | `drawing_counts.py` | Counts over saved drawings: junk command nodes, host nodes, exact-basis file nodes |
 | `agentmap.py` | Builds the graph; writes `graph.json`, `.dot`, `.mmd`, `.html`. CLI for one session |
 | `quality.py` | Runs many sessions twice and writes a per-run report of quality checks (counts only) |
