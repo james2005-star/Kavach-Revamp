@@ -42,14 +42,13 @@ from .. import actionkind, decision, rule_registry, toolshape
 from . import ast_parse
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
-# enough for the live hot path (bashlex, pure-Python, ~0.5ms/call --
-# confirmed via direct measurement). PowerShell's real AST (via a
+# enough for the live hot path (tree-sitter-bash; parse time is measured in
+# docs/step1-report.md). PowerShell's real AST (via a
 # powershell.exe subprocess) is architecturally correct but costs ~1.4s/call
 # -- 18x over the 78ms latency budget, disqualifying for live use, same
 # class of rejection as the earlier SPLADE/cross-encoder latency decisions
 # (REARCHITECTURE_PLAN.md). PowerShell and every other dialect (including
-# command_prompt, confirmed via direct test that bashlex raises ParsingError
-# on real cmd.exe batch syntax) stay on struct_parse.py's tokenizer here;
+# command_prompt, whose batch syntax the shell grammar rejects) stay on struct_parse.py's tokenizer here;
 # ast_parse.py's PowerShell path remains available as an opt-in offline/
 # audit tool, not wired into this live path.
 _AST_FAST_DIALECTS = frozenset({"sh", "bash"})

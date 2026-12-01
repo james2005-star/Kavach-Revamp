@@ -100,7 +100,7 @@ _REDIRECT_RE = re.compile(r">>?")
 # The target of a shell redirect: the path token immediately following a
 # `>`/`>>` (optional whitespace). Used by the payload-staging gate to read
 # a redirect's destination extension from raw text on the AST path, where
-# bashlex exposes the redirect as a RedirectNode rather than a WordNode.
+# the shell tree exposes the redirect as a redirect node rather than a word.
 _REDIRECT_TARGET_RE = re.compile(r">>?\s*([^\s'\"|;>]+)")
 
 # .NET/PowerShell method names whose SEMANTICS are "fetch to disk" even with
@@ -199,8 +199,8 @@ def _url_fetch_is_payload_staging(cmd: str, r: "StructResult") -> bool:
     for dst in list(r.write_destinations) + list(r.filepaths):
         if _EXECUTABLE_TARGET_RE.search(dst):
             return True
-    # Redirect target from raw text: bashlex's AST path exposes a redirect
-    # only as has_redirect_write (RedirectNode, not a WordNode), so the
+    # Redirect target from raw text: the AST path exposes a redirect
+    # only as has_redirect_write (a redirect node, not a word), so the
     # target token isn't in r.filepaths there. Scan the token immediately
     # after a `>`/`>>` for an executable extension so `curl url > /tmp/x.sh`
     # stages-True identically on both the tokenizer and AST paths.

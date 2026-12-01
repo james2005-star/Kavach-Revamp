@@ -224,7 +224,7 @@ class TestEvidence:
         assert any(finding.coverage == "full" and "decode-then-execute" in finding.claim for finding in findings)
 
     def test_vscode_terminal_zsh_compound_syntax_remains_indeterminate(self, monkeypatch):
-        """Only simple portable syntax benefits from the zsh/bashlex approximation."""
+        """Only simple portable syntax benefits from the zsh/bash-grammar approximation."""
         monkeypatch.setenv("KAVACH_TERMINAL_DIALECT", "zsh")
         call = ToolCall(
             tool_name="run_in_terminal",
@@ -559,18 +559,18 @@ class TestNavigator2Core:
         assert result.disposition in ("allow", "escalate", "block")  # must not raise
 
     def test_unavailable_parser_is_indeterminate_not_silently_safe(self, monkeypatch):
-        """Simulates bashlex itself being unavailable (not just an
+        """Simulates the shell parser itself being unavailable (not just an
         unsupported dialect) -- e.g. the dependency failed to import. The
         evidence module must report indeterminate coverage, never silently
         treat the call as safe."""
-        monkeypatch.setattr(ev, "_BASHLEX_AVAILABLE", False)
+        monkeypatch.setattr(ev, "_SHELL_AST_AVAILABLE", False)
         call = ToolCall(tool_name="bash", arguments={"command": 'X=$(echo c2VjcmV0 | base64 -d); eval "$X"'}, session_id="s1")
         decode_findings = ev.DecodeExecutionEvidenceModule().analyze(call)
-        assert decode_findings == []  # this module declines entirely without bashlex, rather than guessing
+        assert decode_findings == []  # this module declines entirely without the parser, rather than guessing
 
         nav2 = Navigator2()
         result = nav2.check(call)
-        # ShellEvidenceModule still runs (it doesn't depend on _BASHLEX_AVAILABLE
+        # ShellEvidenceModule still runs (it doesn't depend on _SHELL_AST_AVAILABLE
         # for ast_parse.py's own internal check), but confirm the pipeline
         # never silently allows an unresolvable decode-execute shape:
         assert result.disposition in ("escalate", "block")

@@ -5,10 +5,9 @@ kavach/ministers/navigator2/evidence.py
 Component 6 -- Evidence Modules.
 
 Reuses the repository's EXISTING, already-working AST integration
-(kavach/ministers/ast_parse.py -- bashlex for sh/bash, the native PowerShell
-parser for powershell) rather than adding a second shell-parsing dependency.
-See docs/navigator2-research.md "What was explicitly not done" for why
-tree-sitter-bash was not separately evaluated.
+(kavach/ministers/ast_parse.py -- the tree-sitter-bash tree of shell_ast.py for
+sh/bash, the native PowerShell parser for powershell) rather than adding a
+second shell-parsing dependency.
 
 Parsing proves syntax, not intent. An unsupported or malformed input is
 reported with coverage="indeterminate", never silently treated as safe (feeds
@@ -21,16 +20,12 @@ import os
 import re
 from typing import Dict, List, Optional
 
-from .. import ast_parse
+from .. import ast_parse, shell_ast
 from . import shell_coverage
 from ...schemas import MinisterResult, ToolCall
 from .schemas import EvidenceFinding
 
-try:
-    import bashlex
-    _BASHLEX_AVAILABLE = True
-except ImportError:  # pragma: no cover - exercised only if the dependency is missing
-    _BASHLEX_AVAILABLE = False
+_SHELL_AST_AVAILABLE = shell_ast.AVAILABLE
 
 # Dialects ast_parse.py confirms it can genuinely AST-parse.
 _SHELL_DIALECTS = frozenset({"sh", "bash"})
@@ -83,7 +78,7 @@ def _configured_terminal_dialect() -> Optional[str]:
 def _parser_dialect(dialect: Optional[str]) -> Optional[str]:
     """Choose a parser only when the configured shell has a known approximation."""
     if dialect == "zsh":
-        return "bash"  # bashlex handles the common POSIX-compatible subset
+        return "bash"  # the bash grammar handles the common POSIX-compatible subset
     if dialect == "dash":
         return "sh"
     return dialect
@@ -135,7 +130,7 @@ class ShellEvidenceModule(EvidenceModule):
             )
             confidence = 0.0
         elif structure is not None and (approximation or structure.nested):
-            # Covered, but either through bashlex's POSIX approximation of
+            # Covered, but either through the bash-grammar approximation of
             # zsh/dash, or with nested programs analyzed in their own language.
             coverage = "partial"
             how = (f"{parser_dialect} AST as a POSIX-compatible approximation for terminal shell {dialect}"
@@ -255,11 +250,11 @@ class DecodeExecutionEvidenceModule(EvidenceModule):
         if found is None:
             return []
         cmd, dialect = found
-        if dialect not in (_SHELL_DIALECTS | _POSIX_APPROXIMATION_DIALECTS) or not _BASHLEX_AVAILABLE:
+        if dialect not in (_SHELL_DIALECTS | _POSIX_APPROXIMATION_DIALECTS) or not _SHELL_AST_AVAILABLE:
             return []  # out of scope for this module; ShellEvidenceModule reports unknown/unsupported dialect coverage
         try:
-            # zsh/dash use bashlex only as a conservative common-syntax approximation.
-            trees = bashlex.parse(ast_parse.unquote_heredoc_delimiters(cmd))
+            # zsh/dash use the bash grammar only as a conservative common-syntax approximation.
+            trees = shell_ast.parse(ast_parse.unquote_heredoc_delimiters(cmd))
         except Exception:
             return [EvidenceFinding(
                 module=self.name, claim="bash parse failed; decode-execution flow not resolvable",

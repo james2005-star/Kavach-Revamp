@@ -1,5 +1,31 @@
 # Third-Party Notices
 
+## Python packages Kavach imports at run time
+
+Licences below were read from the LICENSE file inside each installed package (the exact version named),
+on 2026-12-01. This is a record of what was opened, not legal advice.
+
+| Package | Version checked | Licence | Used for |
+|---|---|---|---|
+| tree-sitter (py-tree-sitter) | 0.27.0 | MIT. Copyright (c) 2019 Max Brunsfeld, GitHub | parser runtime for the shell syntax tree (`kavach/ministers/shell_ast.py`) |
+| tree-sitter-bash | 0.25.1 | MIT. Copyright (c) 2017 Max Brunsfeld | bash grammar for the same |
+| fastapi | 0.119.1 | MIT. Copyright (c) 2018 Sebastián Ramírez | HTTP service |
+| uvicorn | 0.34.3 | BSD-3-Clause. Copyright © 2017-present, Encode OSS Ltd | HTTP server |
+| pydantic | 2.14.1 | MIT. Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors | schemas |
+| invariant-ai | 0.3.5 | Apache-2.0 (LICENSE file in the package; the PyPI record has no licence field) | NAVIGATOR policy engine |
+| httpx | 0.28.1 | BSD-3-Clause. Copyright © 2019, Encode OSS Ltd | tests and clients |
+| pytest | 8.4.2 | MIT. Copyright (c) 2004 Holger Krekel and others | tests only |
+
+The packages in `requirements-ai.txt` (anthropic) and `requirements-research.txt` (sentence-transformers,
+chromadb, rank-bm25, numpy) are optional and were not installed in the environment that was checked, so
+their licences were **not verified** here. The packages that the ones above install in turn were not
+checked one by one either.
+
+No GPL-licensed package is imported. Until Step 1 (2026-12-01) the shell syntax tree came from `bashlex`
+(GPL-3.0-or-later); it has been replaced by the two tree-sitter packages above and removed from the
+requirements. Two old one-off scripts under `review/` still try to import `bashlex` if it happens to be
+installed (they only ask "does this parse?"); they are not part of Kavach's runtime and nothing requires it.
+
 This repository includes an optional, opt-in rulepack adapter (`kavach/rulepacks/care_adapter.py`, disabled by default via `KAVACH_RULEPACK_CARE=on`) and head-to-head evaluation harness (`evaluation/live/care_head_to_head.py`) that interoperate with CARE when installed separately by the user.
 
 ## CARE (Command-Aware Risk Engine)

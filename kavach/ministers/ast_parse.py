@@ -14,16 +14,16 @@ whitespace/quote tokenizer that can't tell code from data), not a new
 classification scheme.
 
 Dialect routing (confirmed empirically, not assumed):
-  - bash / sh: bashlex (pure-Python POSIX shell parser, pip-installed).
-    Produces a real AST distinguishing command words from heredoc bodies,
-    comments, and string-literal contents.
+  - bash / sh: tree-sitter-bash through py-tree-sitter (both MIT), wrapped by
+    shell_ast.py. Produces a real syntax tree distinguishing command words
+    from heredoc bodies, comments, and string-literal contents.
   - powershell: Windows PowerShell 5.1's built-in
     [System.Management.Automation.Language.Parser] (no separate install --
     confirmed present on this machine), invoked via a short PowerShell
     subprocess that walks CommandAst nodes and emits their argument text
     as JSON.
   - command_prompt (cmd.exe): NEITHER parser applies. Confirmed via direct
-    test: bashlex.parse() raises ParsingError on real cmd.exe syntax
+    test: the shell grammar rejects real cmd.exe syntax
     (`for /l %i in (...) do ...`) -- cmd.exe's batch-file grammar is a
     different language, not a shell dialect either library understands.
     91 of the 519-case corpus's cases use this tool. Falls back to
@@ -34,7 +34,7 @@ Dialect routing (confirmed empirically, not assumed):
     was investigated for these tonight; out of scope for this pass.
 
 A parser failure on a THEORETICALLY-supported dialect (malformed input,
-an edge case bashlex/the PS parser doesn't handle) falls back to the
+an edge case the shell tree/the PS parser doesn't handle) falls back to the
 tokenizer too, never raises up to the caller -- same fail-open discipline
 as struct_parse.py itself.
 """
@@ -46,16 +46,13 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 
+from . import shell_ast
 from . import struct_parse as sp
 
-try:
-    import bashlex
-    _BASHLEX_AVAILABLE = True
-except ImportError:
-    _BASHLEX_AVAILABLE = False
+_SHELL_AST_AVAILABLE = shell_ast.AVAILABLE
 
 # Dialects with a real, empirically-confirmed-working AST tonight.
-_BASHLEX_DIALECTS = frozenset({"sh", "bash"})
+_SHELL_AST_DIALECTS = frozenset({"sh", "bash"})
 _POWERSHELL_DIALECTS = frozenset({"powershell"})
 
 # cmd.exe and everything else stay on struct_parse.py's tokenizer --
@@ -74,20 +71,20 @@ _QUOTED_HEREDOC = re.compile(r"(<<-?\s*)(['\"])(\w+)\2")
 
 
 def unquote_heredoc_delimiters(cmd: str) -> str:
-    """bashlex rejects a quoted here-document delimiter (<<'EOF'). Quoting only
-    turns expansion off inside the body, so parsing it unquoted is the stricter
-    reading: a $(...) in the body is then analyzed instead of ignored."""
+    """The shell tree does not model a quoted here-document delimiter (<<'EOF').
+    Quoting only turns expansion off inside the body, so parsing it unquoted is
+    the stricter reading: a body handed to an interpreter is then analyzed
+    instead of ignored."""
     return _QUOTED_HEREDOC.sub(lambda m: m.group(1) + m.group(3), cmd)
 
 
-def _bashlex_words(cmd: str) -> list[str] | None:
-    """Walks a bashlex AST, returning only words that are real command
-    arguments -- never heredoc body content, comments, or (per bashlex's
-    own parse of quoted strings) the literal text of an unrelated
-    command's string argument. Returns None on any parse failure (falls
-    back to the tokenizer, never raises)."""
+def _shell_ast_words(cmd: str) -> list[str] | None:
+    """Walks the shell syntax tree, returning only words that are real command
+    arguments -- never heredoc body content, comments, or the literal text
+    of an unrelated command's string argument. Returns None on any parse
+    failure (falls back to the tokenizer, never raises)."""
     try:
-        trees = bashlex.parse(unquote_heredoc_delimiters(cmd))
+        trees = shell_ast.parse(unquote_heredoc_delimiters(cmd))
     except Exception:
         return None
 
@@ -99,9 +96,9 @@ def _bashlex_words(cmd: str) -> list[str] | None:
             words.append(node.word)
         # Recurse into command lists (pipelines, `;`/`&&`-joined lists,
         # subshells) so a multi-command line is fully covered -- but NOT
-        # into a HeredocNode's body, which bashlex already keeps out of
-        # the `parts` tree as heredoc.value rather than a WordNode/
-        # CommandNode, so simply not special-casing it here is correct:
+        # into a heredoc node's body, which the tree keeps out of
+        # `parts` as heredoc.value rather than a word/command node,
+        # so simply not special-casing it here is correct:
         # heredoc content structurally never reaches this walk at all.
         for attr in ("parts", "list", "command", "commands"):
             children = getattr(node, attr, None)
@@ -215,8 +212,8 @@ def extract_words(cmd: str, dialect: str | None) -> AstExtractResult:
     wire-format tool name (e.g. "sh", "powershell", "command_prompt") --
     the caller (check_vault/check_executor) already has this from the
     parsed call, so no re-detection/guessing happens here."""
-    if dialect in _BASHLEX_DIALECTS and _BASHLEX_AVAILABLE:
-        words = _bashlex_words(cmd)
+    if dialect in _SHELL_AST_DIALECTS and _SHELL_AST_AVAILABLE:
+        words = _shell_ast_words(cmd)
         if words is not None:
             return AstExtractResult(words=words, used_ast=True, dialect=dialect)
     elif dialect in _POWERSHELL_DIALECTS:
@@ -258,8 +255,8 @@ def is_network_fetch_to_disk(cmd: str, dialect: str | None = None) -> tuple[bool
         if sp._WRITE_FLAG_RE.match(tok) and i + 1 < len(extracted.words):
             r.write_destinations = [w for w in r.write_destinations if w != "<next-arg>"]
             r.write_destinations.append(extracted.words[i + 1])
-    # Redirect operators don't appear as separate "words" in bashlex's
-    # command.parts (they're RedirectNodes, not WordNodes) -- detected
+    # Redirect operators don't appear as separate "words" in the tree's
+    # command.parts (they're redirect nodes, not word nodes) -- detected
     # via the raw command text as struct_parse.py already does, since a
     # redirect's PRESENCE (not its target word) is what has_redirect_write
     # cares about, and this is unambiguous even from raw text.

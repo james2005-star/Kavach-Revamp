@@ -2,8 +2,10 @@
 fastapi>=0.110,<0.120
 uvicorn>=0.27,<0.35
 pydantic>=2.9.2,<3.0
-# Existing AST-based shell checks.
-bashlex>=0.18
+# Shell syntax tree for the AST-based shell checks (kavach/ministers/shell_ast.py). Both MIT.
+# Measured with tree-sitter 0.27.0 (needs Python >= 3.11) and tree-sitter-bash 0.25.1.
+tree-sitter>=0.25,<0.28
+tree-sitter-bash>=0.25.1,<0.26
 # Invariant Guardrails LocalPolicy; runtime does not require model inference.
 invariant-ai==0.3.5
 # Tests.

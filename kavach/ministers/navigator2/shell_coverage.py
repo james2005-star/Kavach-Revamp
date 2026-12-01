@@ -9,7 +9,7 @@ dangerous is decided by EXECUTOR's rules and NAVIGATOR's policies. When the
 answer is "no", the evidence layer reports coverage="indeterminate" and
 POL-007 escalates, so uncertainty never turns into permission.
 
-The analysis walks the parse tree bashlex already builds. It is structural:
+The analysis walks the shell syntax tree (ministers/shell_ast.py). It is structural:
 there are no lists of safe commands and no exact command strings. A construct
 is covered when its semantics are fully determined by the text Kavach sees:
 
@@ -35,7 +35,7 @@ Not covered: background jobs (`&`), `eval` of anything but a literal, shell
 constructs the parser does not model (`case`, `select`, arithmetic `for`), and
 a command name computed at runtime (`$(curl x)`, `$CMD args`), which runs code
 Kavach cannot see. For shells parsed by approximation (zsh and dash use
-bashlex's POSIX grammar), the zsh-only forms that execute code are also not
+the bash grammar), the zsh-only forms that execute code are also not
 covered: parameter flags such as `${(e)var}` and glob qualifiers such as
 `*(e:cmd:)`. Plain `$VAR` and `*.py` mean the same there as in POSIX.
 
@@ -52,13 +52,8 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 from ... import py_effects
+from .. import shell_ast
 from ..ast_parse import unquote_heredoc_delimiters
-
-try:
-    import bashlex
-    _BASHLEX = True
-except ImportError:  # pragma: no cover
-    _BASHLEX = False
 
 # runner basename pattern -> (inline-code options, inline-code subcommands, language)
 _INLINE_RUNNERS: List[Tuple[re.Pattern, Tuple[str, ...], Tuple[str, ...], str]] = [
@@ -100,14 +95,14 @@ class Coverage:
 
 def analyze(command: str, *, approximation: bool, _depth: int = 0) -> Optional[Coverage]:
     """Coverage for a shell command, or None if it does not parse at all."""
-    if not _BASHLEX:
+    if not shell_ast.AVAILABLE:
         return None
-    # bashlex rejects a quoted here-document delimiter (<<'EOF'). Quoting only
-    # turns expansion off inside the body, so parsing it unquoted is the
-    # stricter reading: any $(...) in the body is then analyzed, not ignored.
+    # The tree does not model a quoted here-document delimiter (<<'EOF').
+    # Quoting only turns expansion off inside the body, so parsing it unquoted
+    # is the stricter reading: a body handed to an interpreter is analyzed.
     command = unquote_heredoc_delimiters(command)
     try:
-        trees = bashlex.parse(command)
+        trees = shell_ast.parse(command)
     except Exception:
         return None
     cov = Coverage()
