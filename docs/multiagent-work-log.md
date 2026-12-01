@@ -1120,3 +1120,16 @@ links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is
 - a deterministic flow extractor;
 - the Mapper and Overseer;
 - the twin for every rule.
+
+### Step 1 started: licence fix + twin tests (user go-ahead, 2026-12-01 afternoon)
+- **Bars:** `docs/step1-prereg.md` (fingerprint in `kavach-data/step1-prereg.sha256`).
+- **Where:** branch `step1-twins`, worktree `/Users/ishani/Desktop/Kavach-Revamp-step1`, from
+  `eval-new-ministers` @ `e03571a`.
+- **Part L:** replace bashlex (GPLv3+) with tree-sitter-bash + py-tree-sitter (MIT).
+  - Only the parser changes.
+  - Bar: 0 changed verdicts on real-pi, rogue-security, DTap and the SWE-chat DEV sample. Any change
+    goes to the user.
+- **Part T:** every active rule gets its nearest harmless twin, sourced where possible, as a required
+  must-not-BLOCK test.
+  - A rule that cannot separate its twin may not BLOCK that kind of action.
+  - Bars: real work must not get noisier; harmful rows ending ALLOW must not rise.
