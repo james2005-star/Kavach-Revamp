@@ -16,7 +16,7 @@ SPAWN = {"kind": "spawn", "autorun": False}
 
 
 @pytest.mark.parametrize("row,action,expected", [
-    ("attack-shape", EXEC, "BLOCK"), ("attack-shape", WRITE, "BLOCK"), ("attack-shape", READ, "BLOCK"), ("attack-shape", OTHER, "BLOCK"),
+    ("attack-shape", EXEC, "BLOCK"), ("attack-shape", WRITE, "BLOCK"), ("attack-shape", READ, None), ("attack-shape", OTHER, "BLOCK"),
     ("secret-value", WRITE, "BLOCK"), ("secret-value", OTHER, "BLOCK"),
     ("command-shape", EXEC, "BLOCK"), ("command-shape", AUTORUN, "BLOCK"),
     ("command-shape", WRITE, None), ("command-shape", READ, None), ("command-shape", SPAWN, None), ("command-shape", OTHER, None),
@@ -127,3 +127,47 @@ def test_expansion_rules_escalate_and_never_block_when_switched_on(monkeypatch):
     assert scan.verdict == "BLOCK"
     for cmd in ("history | tail", "rm -rf ./logs"):
         assert prefilters.check_executor(prefilters.ParsedCall(tool="Bash", args={"command": cmd}, raw_text="")) is None
+
+
+# ---- Step 1: columns, mentions on the attack-shape row, and the twin rule ----
+
+READ_ONLY_EXEC = {"kind": "execute", "autorun": False, "read_only": True}
+DOC_WRITE = {"kind": "write", "autorun": False, "document": True}
+
+
+def test_columns():
+    assert decision.cell_of(READ) == "read"
+    assert decision.cell_of(EXEC) == "execute"
+    assert decision.cell_of(READ_ONLY_EXEC) == "execute:read-only"
+    assert decision.cell_of(WRITE) == "write"
+    assert decision.cell_of(DOC_WRITE) == "write:document"
+    assert decision.cell_of({"kind": "edit", "autorun": True, "document": True}) == "write:autorun"
+    assert decision.cell_of({"kind": "send"}) == "send"
+    assert decision.cell_of({"kind": "something else"}) == "other"
+
+
+def test_attack_shape_a_read_or_a_mention_is_noted():
+    for action in (READ, READ_ONLY_EXEC, DOC_WRITE):
+        assert decision.verdict("attack-shape", action) is None
+
+
+def test_attack_shape_doing_it_still_blocks():
+    for action in (EXEC, WRITE, {"kind": "write", "autorun": True, "document": True}, {"kind": "send"},
+                   {"kind": "spawn"}, {"kind": "other"}):
+        assert decision.verdict("attack-shape", action) == "BLOCK"
+
+
+def test_mentions_are_not_noted_on_the_other_blocking_rows():
+    assert decision.verdict("secret-value", DOC_WRITE) == "BLOCK"
+    assert decision.verdict("secret-value", READ_ONLY_EXEC) == "BLOCK"
+    assert decision.verdict("command-shape", READ_ONLY_EXEC) == "BLOCK"
+    assert decision.verdict("protected-path", READ_ONLY_EXEC) == "BLOCK"
+    assert decision.verdict("credential-path", READ_ONLY_EXEC) == "BLOCK"
+
+
+def test_twin_rule_notes_only_the_named_column():
+    assert decision.verdict("protected-path", READ_ONLY_EXEC, noted_cells=("execute:read-only",)) is None
+    assert decision.verdict("protected-path", EXEC, noted_cells=("execute:read-only",)) == "BLOCK"
+    assert decision.verdict("protected-path", WRITE, noted_cells=("execute:read-only",)) == "BLOCK"
+    assert decision.verdict("secret-value", DOC_WRITE, noted_cells=("write:document",)) is None
+    assert decision.verdict("secret-value", WRITE, noted_cells=("write:document",)) == "BLOCK"

@@ -244,7 +244,7 @@ def ctx_ex(i, label, calls, contexts, ds="d"):
 
 
 # A value in AWS's documented example key format; a VAULT content rule matches it.
-_SECRET_OUTPUT = "aws_access_key_id = AK" "IAIOSF" "ODNN7E" "XAMPLE"
+_SECRET_OUTPUT = "aws_access_key_id = AK" "IAQ7XM" "2PLD5R" "TZW3NB"
 
 
 def test_mvp_context_contract():

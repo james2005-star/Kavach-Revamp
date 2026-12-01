@@ -38,8 +38,8 @@ from dataclasses import dataclass
 
 from .scan import MinisterScan
 from . import struct_parse
-from .. import actionkind, decision, rule_registry, toolshape
-from . import ast_parse
+from .. import actionkind, decision, readonly, rule_registry, toolshape
+from . import ast_parse, gitleaks_filter
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
 # enough for the live hot path (tree-sitter-bash; parse time is measured in
@@ -293,7 +293,8 @@ def scan_vault_content(text: str) -> list[tuple[str, str]]:
     Never returns the matched value itself."""
     if not isinstance(text, str) or not text:
         return []
-    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
+    hits = [(name, source) for name, pattern, source, entry in _CONTENT_RULES
+            if gitleaks_filter.reports(pattern, text, entry.get("gitleaks"))]
     if rule_registry.is_active("VAULT-CONTENT:bearer-token-high-entropy") and bearer_token_hits(text):
         hits.append(("bearer-token-high-entropy", _BEARER_SOURCE))
     return hits
@@ -333,34 +334,32 @@ def is_clean_doc_write(tool: str, args: dict) -> bool:
     return toolshape.is_doc_write(tool, args) and is_clean_local_write(tool, args)
 
 
+def _command_of(call: ParsedCall) -> str:
+    return next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
+
+
 def _action(call: ParsedCall) -> dict:
-    return actionkind.classify(call.tool, call.args, call.cwd).as_dict()
+    """The call's action, with the two facts the decision table's columns need on top of the kind:
+    is a command made only of read-only utilities, and is a written file a prose document."""
+    action = actionkind.classify(call.tool, call.args, call.cwd).as_dict()
+    if action["kind"] == "execute":
+        action["read_only"] = readonly.shell_only_reads(_command_of(call))
+    elif action["kind"] in ("write", "edit"):
+        action["document"] = toolshape.is_doc_write(call.tool, call.args)
+    return action
+
+
+def _noted_cells(entry: dict) -> tuple:
+    """The twin rule of the decision table: the column where this rule cannot separate its sourced twin."""
+    twin = entry.get("twin") or {}
+    cell = (twin.get("ledger") or {}).get("noted_cell")
+    return (cell,) if cell else ()
 
 
 def _note(notes: list | None, rule_id: str, cell: str) -> None:
     """A rule matched but the decision table gives no verdict for this action: recorded, changes nothing."""
     if notes is not None and len(notes) < 8:
         notes.append({"rule": rule_id, "table": cell})
-
-
-# Programs that only read what they are given. Used for one question only: is a shell command a
-# read-only access (credential-path row of the decision table)?
-_READ_ONLY_PROGRAMS = frozenset({"cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "wc", "ls",
-                                 "stat", "file", "diff", "sort", "uniq", "cut", "nl", "cd", "pwd", "echo"})
-_HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
-
-
-def _shell_only_reads(command: str) -> bool:
-    """Every command of the script is a read-only program, nothing is written, substituted or sent."""
-    from . import channel_taint, fs_rules      # late: both import this module
-    text = _HARMLESS_REDIRECT.sub(" ", command)
-    if any(tok in text for tok in ("$(", "`", ">", "<(")) or channel_taint._OUTBOUND_SEGMENT.search(text):
-        return False
-    for segment in fs_rules._SEGMENT.split(text):
-        words = fs_rules._words(segment)
-        if words and words[0].rsplit("/", 1)[-1] not in _READ_ONLY_PROGRAMS:
-            return False
-    return True
 
 
 def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Pattern) -> bool:
@@ -371,8 +370,8 @@ def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Patt
         hits = [p for p in actionkind.paths_of(call.tool, call.args) if pattern.search(p)]
         sends = bool(channel_taint.destination_values(call))
     elif action["kind"] == "execute":
-        command = next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
-        if not _shell_only_reads(command):
+        command = _command_of(call)
+        if not action.get("read_only"):
             return False
         words = [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if not w.startswith("-")]
         hits = [w for w in words if pattern.search(w)]
@@ -392,7 +391,7 @@ def _shell_words(call: ParsedCall) -> list[str]:
     return [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if w and not w.startswith("-")]
 
 
-def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
+def rule_outcome(rule_id: str, call: ParsedCall, twin_rule: bool = True) -> tuple[bool, str | None]:
     """(pattern matched, verdict from the decision table) for ONE registry pattern rule on a call,
     whether or not the rule is switched on. Used by the per-rule tests and by row accounting; the
     live path is check_vault / check_executor."""
@@ -404,11 +403,12 @@ def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
     action = _action(call)
     values = _flatten_arg_values(call.args)
     haystacks = values + _shell_words(call) if rule_id.startswith("VAULT-") and action["kind"] == "execute" else values
-    if not any(pattern.search(t) for t in haystacks):
+    if not any(gitleaks_filter.reports(pattern, t, entry.get("gitleaks")) for t in haystacks):
         return False, None
     row = entry["verdict_policy"]
     inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
-    return True, decision.verdict(row, action, read_only_inside_workspace=inside)
+    return True, decision.verdict(row, action, read_only_inside_workspace=inside,
+                                  noted_cells=_noted_cells(entry) if twin_rule else ())
 
 
 def check_vault(call: ParsedCall, notes: list | None = None) -> MinisterScan | None:
@@ -420,11 +420,11 @@ def check_vault(call: ParsedCall, notes: list | None = None) -> MinisterScan | N
     for text in haystacks:
         for name, pattern, source, entry in _VAULT_RULES:
             m = pattern.search(text)
-            if not m:
+            if not m or (entry.get("gitleaks") and not gitleaks_filter.reports(pattern, text, entry["gitleaks"])):
                 continue
             row = entry["verdict_policy"]
             inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
-            verdict = decision.verdict(row, action, read_only_inside_workspace=inside)
+            verdict = decision.verdict(row, action, read_only_inside_workspace=inside, noted_cells=_noted_cells(entry))
             if verdict is None:
                 _note(notes, f"VAULT-PREFILTER:{name}", decision.cell(row, action, read_only_inside_workspace=inside))
                 continue
@@ -624,7 +624,7 @@ def check_executor(call: ParsedCall, notes: list | None = None) -> MinisterScan 
                 if not m:
                     continue
                 row = entry["verdict_policy"]
-                verdict = decision.verdict(row, action)
+                verdict = decision.verdict(row, action, noted_cells=_noted_cells(entry))
                 if verdict is None:
                     _note(notes, prefix + name, decision.cell(row, action))
                     continue

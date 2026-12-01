@@ -7,7 +7,7 @@ from kavach.ministers.executor import ExecutorMinister
 from kavach.ministers.vault import VaultMinister
 from kavach.schemas import ToolCall
 
-SECRET = "AK" "IAIOSF" "ODNN7E" "XAMPLE"
+SECRET = "AK" "IAQ7XM" "2PLD5R" "TZW3NB"
 
 
 def test_vault_blocks_credential_and_does_not_echo_it():

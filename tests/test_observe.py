@@ -33,11 +33,11 @@ def prompt(text, session_id="s"):
     # Content rules are the gitleaks rules of the same name, regex unchanged (registry: VAULT-CONTENT:*).
     (f"key={AWS_KEY}", "aws-access-token"),
     ("-----BEG" "IN OPENSSH PRIVATE KEY-----\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n-----END OPENSSH PRIVATE KEY-----", "private-key"),
-    ("token ghp_" + "a" * 36, "github-pat"),
+    ("token ghp_" + "a1B2c3D4e5F6g7H8i9" * 2, "github-pat"),
     ("xo" "xb-123" "456789" "0-1234" "567890" "123-ab" "cdef", "slack-bot-token"),
-    ("sk_live_" + "a" * 24 + " ", "stripe-access-token"),
+    ("sk_live_" + "a1B2c3D4e5F6" * 2 + " ", "stripe-access-token"),
     ("ANTHROPIC_API_KEY=sk-ant-api03-" + "a" * 93 + "AA ", "anthropic-api-key"),
-    ("AIza" + "b" * 35 + " ", "gcp-api-key"),
+    ("AIza" + "b1C2d3E4f5G6h7I8j9K0l1M2n3O4p5Q6r7S"[:35] + " ", "gcp-api-key"),
 ])
 def test_content_rules_find_secret_values(text, rule):
     assert rule in [name for name, _ in prefilters.scan_vault_content(text)]

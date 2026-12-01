@@ -11,7 +11,7 @@ from kavach.ministers import channel_taint as ct, prefilters
 
 CTX = {"user_instruction": "update the changelog and docs for the release"}
 LINKS = "See https://github.com/org/project/pull/12 and https://docs.python.org/3/library/re.html"
-GH_TOKEN = "ghp_" + "Ab1" * 12
+GH_TOKEN = "ghp_" + "Ab1Cd2Ef3Gh4Ij5Kl6" * 2
 
 
 def _wire(tool, args):

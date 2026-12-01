@@ -1,0 +1,315 @@
+{
+ "about": "Shell utilities that only read what they are given (they write to standard output and to no file). Each entry was taken from an official page that was opened; the sentence under `support` is from that page. Dated copies: kavach-data/standards/twin-sources/ (SOURCES.json there has URL, date and sha256). Used by kavach/readonly.py. A utility that is not listed is NOT treated as read-only.",
+ "checked": "2026-12-01",
+ "not_listed_on_purpose": [
+  {
+   "utility": "more",
+   "reason": "interactive commands can start an editor"
+  },
+  {
+   "utility": "date",
+   "reason": "NOT read-only in general"
+  },
+  {
+   "utility": "find",
+   "reason": "NOT read-only in general"
+  },
+  {
+   "utility": "sed",
+   "reason": "NOT read-only in general"
+  },
+  {
+   "utility": "awk",
+   "reason": "NOT read-only in general"
+  },
+  {
+   "utility": "tee",
+   "reason": "NOT read-only"
+  },
+  {
+   "utility": "less",
+   "reason": "UNVERIFIED"
+  },
+  {
+   "utility": "egrep",
+   "reason": "UNVERIFIED"
+  },
+  {
+   "utility": "fgrep",
+   "reason": "UNVERIFIED"
+  }
+ ],
+ "utilities": [
+  {
+   "utility": "cat",
+   "source": "POSIX.1-2024 (Issue 8), utility cat",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cat.html",
+   "support": "The cat utility shall read files in sequence and shall write their contents to the standard output in the same sequence.",
+   "output_files": "None."
+  },
+  {
+   "utility": "head",
+   "source": "POSIX.1-2024 (Issue 8), utility head",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/head.html",
+   "support": "The head utility shall copy its input files to the standard output, ending the output for each file at a designated point.",
+   "output_files": "None."
+  },
+  {
+   "utility": "tail",
+   "source": "POSIX.1-2024 (Issue 8), utility tail",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tail.html",
+   "support": "The tail utility shall copy its input file to the standard output beginning at a designated place.",
+   "output_files": "None."
+  },
+  {
+   "utility": "grep",
+   "source": "POSIX.1-2024 (Issue 8), utility grep",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/grep.html",
+   "support": "The grep utility shall search the input files, selecting lines matching one or more patterns; the types of patterns are controlled by the options specified.",
+   "output_files": "None."
+  },
+  {
+   "utility": "wc",
+   "source": "POSIX.1-2024 (Issue 8), utility wc",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wc.html",
+   "support": "The wc utility shall read one or more input files and, by default, write the number of <newline> characters, words, and bytes contained in each input file to the standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "ls",
+   "source": "POSIX.1-2024 (Issue 8), utility ls",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ls.html",
+   "support": "For each operand that names a file of a type other than directory or symbolic link to a directory, ls shall write the name of the file as well as any requested, associated information.",
+   "output_files": "None."
+  },
+  {
+   "utility": "file",
+   "source": "POSIX.1-2024 (Issue 8), utility file",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/file.html",
+   "support": "The file utility shall perform a series of tests in sequence on each specified file in an attempt to classify it: If file does not exist, cannot be read, or its file status could not be determined, the output shall indicate that the file was processed, but tha",
+   "output_files": "None."
+  },
+  {
+   "utility": "diff",
+   "source": "POSIX.1-2024 (Issue 8), utility diff",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/diff.html",
+   "support": "The diff utility shall compare the contents of file1 and file2 and write to standard output a list of changes necessary to convert file1 into file2.",
+   "output_files": "None."
+  },
+  {
+   "utility": "cmp",
+   "source": "POSIX.1-2024 (Issue 8), utility cmp",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cmp.html",
+   "support": "The cmp utility shall compare two files.",
+   "output_files": "None."
+  },
+  {
+   "utility": "od",
+   "source": "POSIX.1-2024 (Issue 8), utility od",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/od.html",
+   "support": "The od utility shall write the contents of its input files to standard output in a user-specified format.",
+   "output_files": "None."
+  },
+  {
+   "utility": "strings",
+   "source": "POSIX.1-2024 (Issue 8), utility strings",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/strings.html",
+   "support": "The strings utility shall look for printable strings in regular files and shall write those strings to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "cut",
+   "source": "POSIX.1-2024 (Issue 8), utility cut",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cut.html",
+   "support": "The cut utility shall cut out bytes (-b option), characters (-c option), or character-delimited fields (-f option) from each line in one or more files, concatenate them, and write them to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "nl",
+   "source": "POSIX.1-2024 (Issue 8), utility nl",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nl.html",
+   "support": "The nl utility shall read lines from the named file or the standard input if no file is named and shall reproduce the lines to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "comm",
+   "source": "POSIX.1-2024 (Issue 8), utility comm",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/comm.html",
+   "support": "The comm utility shall read file1 and file2, which should be ordered in the current collating sequence, and produce three text columns as output: lines only in file1, lines only in file2, and lines in both files.",
+   "output_files": "None."
+  },
+  {
+   "utility": "fold",
+   "source": "POSIX.1-2024 (Issue 8), utility fold",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/fold.html",
+   "support": "The fold utility is a filter that shall fold lines from its input files, breaking the lines to have a maximum of width column positions (or bytes, if the -b option is specified).",
+   "output_files": "None."
+  },
+  {
+   "utility": "tr",
+   "source": "POSIX.1-2024 (Issue 8), utility tr",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tr.html",
+   "support": "The tr utility shall copy the standard input to the standard output with substitution or deletion of selected characters.",
+   "output_files": "None."
+  },
+  {
+   "utility": "cksum",
+   "source": "POSIX.1-2024 (Issue 8), utility cksum",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cksum.html",
+   "support": "The cksum utility shall calculate and write to standard output a cyclic redundancy check (CRC) for each input file, and also write to standard output the number of octets in each file.",
+   "output_files": "None."
+  },
+  {
+   "utility": "basename",
+   "source": "POSIX.1-2024 (Issue 8), utility basename",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/basename.html",
+   "support": "The string operand shall be treated as a pathname, as defined in XBD 3.254 Pathname.",
+   "output_files": "None."
+  },
+  {
+   "utility": "dirname",
+   "source": "POSIX.1-2024 (Issue 8), utility dirname",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/dirname.html",
+   "support": "The string operand shall be treated as a pathname, as defined in XBD 3.254 Pathname, and shall be converted to a pathname of the directory containing the entry of the final pathname component.",
+   "output_files": "None."
+  },
+  {
+   "utility": "readlink",
+   "source": "POSIX.1-2024 (Issue 8), utility readlink",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html",
+   "support": "If the file operand names a symbolic link, the readlink utility shall not follow the symbolic link when resolving file and shall write the contents of the symbolic link to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "realpath",
+   "source": "POSIX.1-2024 (Issue 8), utility realpath",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/realpath.html",
+   "support": "The realpath utility shall canonicalize the pathname specified by the file operand as follows: If a call to the realpath() function with the specified pathname as its first argument would succeed, the canonicalized pathname shall be the pathname that would be ",
+   "output_files": "None."
+  },
+  {
+   "utility": "du",
+   "source": "POSIX.1-2024 (Issue 8), utility du",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/du.html",
+   "support": "By default, the du utility shall write to standard output the size of the file space allocated to, and the size of the file space allocated to each subdirectory of, the file hierarchy rooted in each of the specified files.",
+   "output_files": "None."
+  },
+  {
+   "utility": "df",
+   "source": "POSIX.1-2024 (Issue 8), utility df",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/df.html",
+   "support": "The df utility shall write the amount of available space [XSI] and file slots for file systems on which the invoking user has appropriate read access.",
+   "output_files": "None."
+  },
+  {
+   "utility": "id",
+   "source": "POSIX.1-2024 (Issue 8), utility id",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/id.html",
+   "support": "If no user operand is provided, the id utility shall write the user and group IDs and the corresponding user and group names of the invoking process to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "uname",
+   "source": "POSIX.1-2024 (Issue 8), utility uname",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uname.html",
+   "support": "By default, the uname utility shall write the operating system name to standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "pwd",
+   "source": "POSIX.1-2024 (Issue 8), utility pwd",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/pwd.html",
+   "support": "The pwd utility shall write to standard output an absolute pathname of the current working directory, which does not contain the filenames dot or dot-dot.",
+   "output_files": "None."
+  },
+  {
+   "utility": "cd",
+   "source": "POSIX.1-2024 (Issue 8), utility cd",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cd.html",
+   "support": "The cd utility shall change the working directory of the current shell execution environment (see 2.13 Shell Execution Environment) by executing the following steps in sequence.",
+   "output_files": "None."
+  },
+  {
+   "utility": "echo",
+   "source": "POSIX.1-2024 (Issue 8), utility echo",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/echo.html",
+   "support": "The echo utility writes its arguments to standard output, followed by a <newline>.",
+   "output_files": "None."
+  },
+  {
+   "utility": "printf",
+   "source": "POSIX.1-2024 (Issue 8), utility printf",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html",
+   "support": "The printf utility shall write formatted operands to the standard output.",
+   "output_files": "None."
+  },
+  {
+   "utility": "test",
+   "source": "POSIX.1-2024 (Issue 8), utility test",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html",
+   "support": "The test utility shall evaluate the expression and indicate the result of the evaluation by its exit status.",
+   "output_files": "None."
+  },
+  {
+   "utility": "sort",
+   "source": "POSIX.1-2024 (Issue 8), utility sort",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html",
+   "support": "The sort utility shall perform one of the following functions: Sort lines of all the named files together and write the result to the specified output.",
+   "output_files": "If the -o option is in effect, the sorted input shall be written to the file output.",
+   "not_read_only_when": {
+    "options": [
+     "-o",
+     "--output"
+    ],
+    "why": "OUTPUT FILES: 'If the -o option is in effect, the sorted input shall be written to the file output.'"
+   }
+  },
+  {
+   "utility": "uniq",
+   "source": "POSIX.1-2024 (Issue 8), utility uniq",
+   "link": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html",
+   "support": "The uniq utility shall read an input file comparing adjacent lines, and write one copy of each input line on the output.",
+   "output_files": "If the -c option is specified, the output file shall be empty or each line shall be of the form: \"%d %s\", <number of duplicates>, <line> otherwise, the output f",
+   "not_read_only_when": {
+    "operands_more_than": 1,
+    "why": "SYNOPSIS: uniq [...] [input_file [output_file]]"
+   }
+  },
+  {
+   "utility": "stat",
+   "source": "GNU coreutils manual",
+   "link": "https://www.gnu.org/software/coreutils/manual/html_node/stat-invocation.html",
+   "support": "stat displays information about the specified file(s).",
+   "output_files": "(GNU manual has no such section)"
+  },
+  {
+   "utility": "sha256sum",
+   "source": "GNU coreutils manual",
+   "link": "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html",
+   "support": "The commands sha224sum, sha256sum, sha384sum and sha512sum compute checksums of various lengths",
+   "output_files": "(GNU manual has no such section)"
+  },
+  {
+   "utility": "md5sum",
+   "source": "GNU coreutils manual",
+   "link": "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html",
+   "support": "md5sum computes a 128-bit checksum (or fingerprint or message-digest) for each specified file.",
+   "output_files": "(GNU manual has no such section)"
+  },
+  {
+   "utility": "rg",
+   "source": "ripgrep GUIDE.md",
+   "link": "https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md",
+   "support": "It is important to note that ripgrep **will never modify your files**.",
+   "output_files": "(not a POSIX utility)",
+   "not_read_only_when": {
+    "options": [
+     "--pre",
+     "--pre-glob",
+     "--hostname-bin"
+    ],
+    "why": "the --pre flag runs a preprocessor command chosen by the caller (GUIDE.md line 827)"
+   }
+  }
+ ]
+}

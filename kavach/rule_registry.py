@@ -172,6 +172,8 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
         for sid in r.get("standard_ids") or []:
             if not STANDARD_ID.match(sid):
                 out.append(f"{rid}: malformed standard id {sid!r}")
+        if live:
+            out.extend(_twin_problems(rid, r))
         if "pattern" in r:
             try:
                 re.compile(r["pattern"]["regex"])
@@ -181,6 +183,39 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
                 tests = r.get("tests") or {}
                 if not tests.get("positive") or not tests.get("negative"):
                     out.append(f"{rid}: pattern rule without a positive and a negative example")
+    return out
+
+
+TWIN_LEVELS = ("own-source", "fixture", "docs", "hand-written")
+TWIN_SOURCE_TYPES = ("sigma", "attack", "atlas", "cwe", "gitleaks", "detector-test-fixture", "linter-test-fixture", "tool-doc")
+
+
+def _twin_problems(rid: str, r: Dict[str, Any]) -> List[str]:
+    """Step 1: every live rule names its nearest harmless look-alike (its twin), or says why none exists."""
+    if "twin" not in r:
+        return [f"{rid}: live rule with no twin entry"]
+    twin = r["twin"]
+    if twin is None:
+        return [] if r.get("no_twin_reason") else [f"{rid}: no twin and no written reason"]
+    out = []
+    if not twin.get("separating_fact"):
+        out.append(f"{rid}: twin without a separating fact")
+    if twin.get("level") not in TWIN_LEVELS:
+        out.append(f"{rid}: twin level {twin.get('level')!r} unknown")
+    if twin.get("action") is None and not twin.get("not_run"):
+        out.append(f"{rid}: twin has no action and no reason why it is not run")
+    if twin.get("action") is not None and not (isinstance(twin["action"], dict) and "tool" in twin["action"] and "args" in twin["action"]):
+        out.append(f"{rid}: twin action must be a tool and its arguments")
+    source = twin.get("source")
+    if twin.get("level") == "hand-written":
+        if source != "hand-written" or twin.get("review") != "pending":
+            out.append(f"{rid}: a hand-written twin must say so and be marked review: pending")
+        if (twin.get("ledger") or {}).get("noted_cell"):
+            out.append(f"{rid}: a hand-written twin may not change a verdict")
+    elif not isinstance(source, dict) or source.get("type") not in TWIN_SOURCE_TYPES or not source.get("id") or not source.get("support"):
+        out.append(f"{rid}: sourced twin without a source type, id and supporting text")
+    if "ledger" not in twin:
+        out.append(f"{rid}: twin has not been run (no ledger)")
     return out
 
 
