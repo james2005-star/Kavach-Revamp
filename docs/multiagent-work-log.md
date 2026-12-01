@@ -607,3 +607,9 @@ re-run by us), and the counts in the result files.
 - The two rows under M3 are accepted as a consequence of the agreed merge. **Phase 2 is accepted.**
 - New ministers are built first (`docs/ministers-phase3-prereg.md`, bars written before the work).
   After that: replay, Hills data, map and briefing, then the rewrite of the deliverables.
+
+### Resumed after a usage-limit pause (2026-12-01, 05:52)
+- The phase 3 helper was stopped by the limit before it changed anything: the branch was still at
+  `3023a8e` and clean.
+- It has been resumed from the start of phase 3.
+- The automatic check-in is set again, at minutes 17 and 47 of each hour.
