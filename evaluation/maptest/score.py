@@ -51,7 +51,8 @@ def score_file(path, index, maps):
         r = json.loads(ln)
         rows[r["qid"]] = r               # the last row for a question wins
     per = {}
-    for qid, r in rows.items():
+    seen_maps = set()
+    for qid, r in sorted(rows.items()):
         q = index.get(qid)
         if q is None:
             continue
@@ -60,8 +61,9 @@ def score_file(path, index, maps):
             "said_yes": 0, "said_no": 0, "yes_right": 0, "no_right": 0, "truth_yes": 0,
             "by_cls": {}, "paths_named": 0, "paths_fully_real": 0, "yes_without_path": 0,
             "named_nodes": 0, "invented_nodes": 0, "named_steps": 0, "invented_steps": 0,
-            "steps_not_flow": 0, "paths_join_x_to_y": 0, "secs": [], "slice_code_correct": 0,
-            "hit_token_cap": 0})
+            "steps_not_flow": 0, "paths_join_x_to_y": 0, "secs": [], "secs_first": [], "slice_code_correct": 0,
+            "hit_token_cap": 0, "does_not_fit": 0, "cut_short": 0, "timeout": 0, "fit_context": 0,
+            "max_prompt_tokens": 0, "max_num_ctx": 0})
         b["asked"] += 1
         b["truth_no"] += q["truth"] == "NO"
         b["truth_yes"] += q["truth"] == "YES"
@@ -70,9 +72,21 @@ def score_file(path, index, maps):
         c[1] += 1
         if "wall_s" in r:
             b["secs"].append(r["wall_s"])
+            if q["session"] not in seen_maps:      # first question on this map: nothing to reuse
+                b["secs_first"].append(r["wall_s"])
+        seen_maps.add(q["session"])
         if r.get("error"):
             b["not_run"] += 1
+            if r["error"] == "context too small":
+                b["does_not_fit"] += 1
+            elif r["error"] == "prompt cut short":
+                b["cut_short"] += 1
+            elif r["error"] == "timeout":
+                b["timeout"] += 1
             continue
+        b["fit_context"] += 1
+        b["max_prompt_tokens"] = max(b["max_prompt_tokens"], r.get("prompt_tokens", 0))
+        b["max_num_ctx"] = max(b["max_num_ctx"], r.get("num_ctx", 0))
         if r.get("done_reason") == "length":
             b["hit_token_cap"] += 1
         ans, path, _ = P.parse_answer(r.get("content", ""))
@@ -130,6 +144,8 @@ def score_file(path, index, maps):
             b["R2"] = "PASS" if real_ok and inv_ok else "FAIL"
         b["median_s"] = round(statistics.median(b["secs"]), 1) if b["secs"] else None
         b["R3"] = "n/a" if b["median_s"] is None else "PASS" if b["median_s"] <= 10 else "background use only"
+        b["median_s_first_on_map"] = round(statistics.median(b["secs_first"]), 1) if b["secs_first"] else None
+        del b["secs_first"]
         b["usable"] = b["R1"] == "PASS" and b["R2"] == "PASS"
         b["complete"] = n == 200
         del b["secs"]
@@ -210,6 +226,24 @@ def main():
             out.append("| %s | %s | %s | %s | %d/%d | %d | %d/%d | %d |" % (
                 arm, parts[1].replace("_", ":", 1), NAMES[b], " | ".join(cells), s["paths_join_x_to_y"],
                 s["paths_named"], s["yes_without_path"], s["lenient_correct"], s["asked"], s["hit_token_cap"]))
+    out.append("")
+    out.append("**Did the prompt fit the model's context window?** Every call sets its own window (`num_ctx`) "
+               "from the prompt length and checks the token count Ollama reports back. \"Does not fit\" = too long "
+               "even for the model's largest window (not sent; wrong for R1). \"Cut short\" = the reply's token "
+               "count shows the prompt was cut (wrong for R1).\n")
+    out.append("| Arm | Model | Size | Fit and answered | Does not fit the model's context | Cut short | Timed out | "
+               "Largest prompt (tokens) | Largest window used | Median s, first question on a map |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|")
+    for tag in order:
+        parts = tag.split("__")
+        arm = parts[0] + (" (" + parts[2] + ")" if len(parts) > 2 else "")
+        for b in BUCKETS:
+            s = summary[tag].get(b)
+            if s:
+                out.append("| %s | %s | %s | %d/%d | %d | %d | %d | %d | %d | %s |" % (
+                    arm, parts[1].replace("_", ":", 1), NAMES[b], s["fit_context"], s["asked"], s["does_not_fit"],
+                    s["cut_short"], s["timeout"], s["max_prompt_tokens"], s["max_num_ctx"],
+                    s["median_s_first_on_map"]))
     out.append("")
     # arm C: what code could know from the slice alone
     cs = [t for t in order if t.startswith("C__")]

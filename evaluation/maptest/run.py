@@ -21,10 +21,14 @@ import urllib.request
 
 DATA = "/Users/ishani/Desktop/kavach-data/maptest"
 URL = "http://localhost:11434/api/chat"
-NUM_PREDICT = 4096          # cap on thinking + answer tokens; hitting it leaves no answer (= wrong)
+NUM_PREDICT = 2048          # cap on thinking + answer tokens; hitting it leaves no answer (= wrong)
+# Thinking: off where the model lets it be switched off; gpt-oss cannot switch it off, so its lowest
+# level is used; qwen2.5vl has no thinking mode. (Timing probe: with thinking on, qwen3:8b needed
+# 70-80 s for a 20-node map on this machine, which makes 8,000 calls impossible to run.)
+THINK = {"qwen3:8b": False, "gemma4:12b": False, "gemma4:26b": False, "gpt-oss:20b": "low"}
 TIMEOUT_S = 900             # per question; a timeout is final and counted as wrong
 CTX_TIERS = (4096, 8192, 16384, 32768, 65536, 131072)
-CHARS_PER_TOKEN = 2.0       # deliberately low (codes and arrows split into many tokens)
+CHARS_PER_TOKEN = 2.0       # deliberately low: debug prompts measured 2.1 to 3.5 chars per token
 PICTURE_TOKENS = 3000
 FINAL_ERRORS = ("timeout", "context too small", "prompt cut short")
 
@@ -105,6 +109,8 @@ def main():
             else:
                 body = {"model": a.model, "messages": [msg], "stream": False, "keep_alive": "30m",
                         "options": {"temperature": 0, "seed": 1, "num_ctx": ctx, "num_predict": NUM_PREDICT}}
+                if a.model in THINK:
+                    body["think"] = THINK[a.model]
                 t0 = time.time()
                 try:
                     req = urllib.request.Request(URL, data=json.dumps(body).encode(),
@@ -117,7 +123,13 @@ def main():
                                 "output_tokens": res.get("eval_count", 0),
                                 "load_s": round(res.get("load_duration", 0) / 1e9, 3),
                                 "model_s": round(res.get("total_duration", 0) / 1e9, 3)})
-                    if rec["prompt_tokens"] + rec["output_tokens"] >= ctx:
+                    # Ollama cuts a prompt that is longer than num_ctx without saying so. Check every call:
+                    # the counted prompt tokens must leave room in the window, and must not be far
+                    # fewer than the prompt's length implies (picture tokens only add to the count).
+                    rec["prompt_chars"] = len(prompt)
+                    if (rec["prompt_tokens"] + rec["output_tokens"] >= ctx
+                            or rec["prompt_tokens"] <= 0
+                            or len(prompt) / rec["prompt_tokens"] > 4.5):
                         rec["error"] = "prompt cut short"
                 except urllib.error.HTTPError as e:
                     rec["error"] = "http %s: %s" % (e.code, e.read().decode("utf-8", "replace")[:300])
