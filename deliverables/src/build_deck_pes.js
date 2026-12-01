@@ -124,7 +124,7 @@ async function icon(name, color, size = 256) {
   T(s, D.dept, { x: 1.95, y: 1.15, w: 9, h: 0.3, fontSize: 13, color: K.ice });
   T(s, "KAVACH", { x: 0.6, y: 1.95, w: 9, h: 1.2, fontFace: HF, fontSize: 72, bold: true, color: K.paper, charSpacing: 6 });
   T(s, "A Rules-First Security System for Multi-Agent AI Coding Systems", { x: 0.6, y: 3.15, w: 10.2, h: 0.5, fontFace: HF, fontSize: 24, color: K.paper });
-  T(s, [{ text: "Rules decide. ", options: { color: K.saffron, bold: true } }, { text: "Every verdict names its rule and the public source behind it.", options: { color: K.ice } }], { x: 0.6, y: 3.75, w: 10, h: 0.4, fontSize: 17, italic: true });
+  T(s, [{ text: "Rules decide. ", options: { color: K.saffron, bold: true } }, { text: "A security system for teams of AI agents, built the way operating systems are secured.", options: { color: K.ice } }], { x: 0.6, y: 3.75, w: 10, h: 0.4, fontSize: 17, italic: true });
   T(s, "Project ID", { x: 0.6, y: 4.75, w: 2.0, h: 0.3, fontSize: 12, color: K.saffron, bold: true });
   T(s, D.pid, { x: 0.6, y: 5.05, w: 2.6, h: 0.4, fontSize: 16, color: K.paper, bold: true });
   T(s, "Project Guide", { x: 3.2, y: 4.75, w: 3, h: 0.3, fontSize: 12, color: K.saffron, bold: true });
@@ -156,11 +156,11 @@ async function icon(name, color, size = 256) {
     { text: "AI coding agents run commands, edit files and call web tools with the developer's own powers. They now work in teams: a main agent hands jobs to sub-agents. An attack can be split so that one agent reads private data, another copies it and a third sends it out; each step looks normal alone.", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Our approach. ", options: { bold: true, color: K.navy } },
-    { text: "Kavach holds every action at a hook before it runs. Four rule-based \"ministers\" judge it and a Speaker gives allow, block or unsure. No AI model makes the decision, and every active rule cites a verified item in public security data (MITRE ATT&CK, ATLAS, CWE, Sigma, gitleaks).", options: { breakLine: true } },
+    { text: "Kavach secures an agent team the way an operating system is secured, in three layers. DECIDE: like Linux's kernel hooks, it holds every action before it runs; rule-based ministers and a Speaker give allow, block or unsure, and no AI model decides. WATCH: like provenance-graph detectors (SLEUTH, HOLMES), it records every agent's actions on one session map that an Overseer reads for split attacks. KNOW: every rule cites public security data (MITRE ATT&CK, ATLAS, CWE, Sigma, gitleaks).", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Evaluation and scope. ", options: { bold: true, color: K.navy } },
-    { text: "Real developer sessions (SWE-chat), attack benchmarks and external split-attack runs (Hills et al.). A whole-session map and Overseer for split attacks are designed; the map is partly built, the Overseer is planned.", options: {} },
-  ], { x: 0.6, y: 1.7, w: 7.3, h: 4.95, fontSize: 16, color: K.ink, paraSpaceAfter: 4 });
+    { text: "Real developer sessions (SWE-chat), attack benchmarks and external split-attack runs (Hills et al.). DECIDE is built and measured; the session map is partly built; the Overseer is planned.", options: {} },
+  ], { x: 0.6, y: 1.7, w: 7.3, h: 4.95, fontSize: 15, color: K.ink, paraSpaceAfter: 4 });
   const ab = [["1.1 million", "real developer actions replayed; 93.1% allowed (SWE-chat practice half, benign by assumption)", K.allow],
     ["136", "active rules, each citing a verified item in official security data (216 registry entries)", K.navy],
     ["~11 ms", "median check per action, p95 25 ms (SWE-chat practice half)", K.saffron]];
@@ -211,6 +211,38 @@ async function icon(name, color, size = 256) {
   s.addNotes("Six objectives. Stop actions before they run; decide with fixed rules only; trace every verdict to a public source; treat unsure as an honest answer that goes to the user; see the whole agent team, which is the part still being built; and measure on real data, always saying which data a number comes from. The fifth objective is partly built and planned, not finished.");
 
   pres.addSection({ title: "Architecture & modules" });
+  // ======================= 5b. THE IDEA: OS SECURITY =======================
+  s = content("Architecture & modules"); head(s, "The idea", "Secure an agent team the way an operating system is secured");
+  {
+    T(s, "IN OPERATING-SYSTEM SECURITY", { x: 2.65, y: 1.52, w: 4.6, h: 0.3, fontSize: 11, bold: true, color: K.muted, charSpacing: 2 });
+    T(s, "IN KAVACH", { x: 7.75, y: 1.52, w: 5.0, h: 0.3, fontSize: 11, bold: true, color: K.saffron, charSpacing: 2 });
+    const R = [
+      ["DECIDE", "stop it in time", K.saffron,
+        [{ text: "Linux kernel hooks ", options: { bold: true, color: K.navy } }, { text: "(seccomp user-notify, security hooks): most calls pass a cheap filter; a few are paused for a supervisor. Sees one call at a time.", options: {} }],
+        [{ text: "Door guard + Parliament ", options: { bold: true, color: K.navy } }, { text: "hold every agent action; ministers and a Speaker decide allow, block or unsure before it runs.", options: {} }], [["Built", "built"]]],
+      ["WATCH", "see the whole picture", K.navy2,
+        [{ text: "Provenance graphs ", options: { bold: true, color: K.navy } }, { text: "(SLEUTH 2017, HOLMES 2019, CamQuery 2018): the audit log becomes a graph of who did what. HOLMES shrinks it about 1,875 times into attack stages. Detect only; cannot stop.", options: {} }],
+        [{ text: "Mapper + Overseer ", options: { bold: true, color: K.navy } }, { text: "write every agent's actions onto one session map; the Overseer reads it for split attacks and briefs the Parliament.", options: {} }], [["Map: partly built", "partly"], ["Overseer: planned", "planned"]]],
+      ["KNOW", "know the attacks", K.navy,
+        [{ text: "Shared attack knowledge ", options: { bold: true, color: K.navy } }, { text: "MITRE ATT&CK techniques and Sigma detection rules, written and kept up by the security community.", options: {} }],
+        [{ text: "Rule registry + knowledge graph ", options: { bold: true, color: K.navy } }, { text: "every rule cites ATT&CK, ATLAS, CWE, Sigma or gitleaks; the graph is built on MITRE's own.", options: {} }], [["Registry: built", "built"], ["Graph: planned", "planned"]]],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const y = 1.88 + i * 1.3, h = 1.15;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y, w: 1.85, h, fill: { color: R[i][2] }, line: { color: R[i][2] }, rectRadius: 0.1 });
+      T(s, [{ text: R[i][0], options: { bold: true, fontSize: 17, breakLine: true, charSpacing: 2 } }, { text: R[i][1], options: { fontSize: 12 } }], { x: 0.65, y, w: 1.75, h, color: K.paper, align: "center", valign: "middle" });
+      card(s, 2.6, y, 4.65, h, K.mist);
+      T(s, R[i][3], { x: 2.78, y: y + 0.05, w: 4.35, h: h - 0.1, fontSize: 12.5, color: K.ink, valign: "middle" });
+      arrow(s, 7.3, y + h / 2, 0.38, 0, K.saffron, 2.25);
+      shadowCard(s, 7.75, y, 5.0, h);
+      T(s, R[i][4], { x: 7.93, y: y + 0.06, w: 4.7, h: 0.72, fontSize: 12.5, color: K.ink, valign: "top" });
+      R[i][5].forEach(([t, st], j) => pill(s, 7.93 + j * 1.95, y + h - 0.37, 1.85, 0.28, t, ST[st][1], K.paper, 10));
+    }
+    card(s, 0.6, 5.85, 12.15, 0.85, K.saffronSoft);
+    T(s, [{ text: "What is new.  ", options: { bold: true, color: K.navy } }, { text: "OS tools see programs and system calls. Kavach sees agents: who started whom, what task each was given, and what passed between them. And it puts stopping in time and whole-picture watching in one system.", options: {} }], { x: 0.85, y: 5.85, w: 11.7, h: 0.85, fontSize: 14, color: K.ink, valign: "middle" });
+  }
+  s.addNotes("The core idea. Operating systems were secured in layers long before AI agents existed. Linux kernel hooks such as seccomp user-notify stop a system call in time, but look at one call at a time. Provenance-graph detectors such as SLEUTH (USENIX Security 2017), HOLMES (IEEE S&P 2019) and CamQuery (CCS 2018) turn the audit log into a graph of who did what and spot attack stages across the whole machine; HOLMES's summary graph has about 1,875 times fewer edges than the raw graph. But they detect after the fact and cannot stop. Shared attack knowledge comes from MITRE ATT&CK and Sigma. Kavach brings the same three layers to a team of AI agents: DECIDE is the hook plus Parliament and is built; WATCH is the Mapper and Overseer, partly built and planned; KNOW is the rule registry, built, and a knowledge graph, planned. What is new is that Kavach sees agents rather than programs, and puts stopping and watching together.");
+
   // ======================= 6a. BIG PICTURE (native, full width) =======================
   s = content("Architecture & modules"); head(s, "System architecture", "Kavach at a glance: watch, decide, know");
   {
