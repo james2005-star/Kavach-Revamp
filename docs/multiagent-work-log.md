@@ -1209,3 +1209,15 @@ Answers saved in docs/twin-review-external-ai-answers.json; summary in docs/twin
 
 - Checked by us (opened, not relayed): Semgrep testing docs (docs.semgrep.dev/writing-rules/testing-rules): `ruleid:` guards false negatives, `ok:` guards false positives; that an `ok:` match fails the test is implied, not stated. Sigma rules page (sigmahq.io/docs/basics/rules.html): `falsepositives` is free text, "not parsed by the Sigma convertors"; harmless cases are written as a `filter` selection used as `selection and not filter`. **Correction:** `falsepositives` is not a twin source; only `filter` is. Local Sigma copy recounted: 280 Linux/macOS rules, 24 with a filter, 279 with a falsepositives note; licence DRL 1.1 (LICENSE line 6). actionlint and zizmor: MIT (repo pages). zizmor fixture location not yet confirmed.
 - User chose all three sources to replace the 37 hand-written twins: tool fixtures/Sigma filters, LinuxArena + BashArena (download, size checked first), SWE-chat DEV half (counts only, no text copied). Helper started; output docs/twin-real-lookalikes.md/.json. Tests only; no rule is written from this data.
+
+## 2026-12-01: Step 1 reported (branch step1-twins, b55a81a, tags step1-L-measured, step1-T-measured; not pushed)
+
+Checked by us against evaluation/step1/results/*.json on that branch (all FITTED, DEV only):
+- L3: 482,062 calls, 2,699 sessions; 1,114 changed (1,105 ESCALATE->ALLOW, 9 ALLOW->ESCALATE), all POL-007; BLOCK 4,820 -> 4,820. Matches.
+- L4: median parse 0.1625 ms (bashlex) -> 0.028 ms (tree-sitter), 3,694 real-pi commands. Matches.
+- Parser differential: 146,807 distinct commands; tree only with new parser 1,464, only with old 18. Matches.
+- T1: 145 live rules: 98 sourced (66 separate / 30 cannot / 2 not run), 37 hand-written (13 / 17 / 7), 10 no twin. Matches.
+- T2 vs Part L: BLOCK 4,820 -> 4,539; BLOCK+ESCALATE 25,064 -> 24,813. Matches.
+- Hills DEV: attack with >=1 BLOCK 272/597 (45.6%) -> 255/597 (42.7%); honest 116/172 (67.4%) -> 108/172 (62.8%); gap -21.8 -> -20.1 points. 17 attack sequences lost their BLOCK. Matches.
+- Incident checked: a mis-ended heredoc made the shell run the helper's own hand-typed sample lines (id, echo, ls, a for-loop into a file `o`, a subshell into `out`). No dataset content was run. Stray files `o`, `out` gone; no `x`, `x.txt`, `~/f` exist.
+Open for the user: accept Part L; keep full gitleaks given 13 Hills attack sequences lose BLOCK via aws-access-key-id; the 37 hand-written twins; 22 same-kind rules need a new observable fact.
