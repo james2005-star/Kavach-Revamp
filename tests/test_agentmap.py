@@ -562,9 +562,14 @@ def test_array_assignment_is_not_a_command():
     assert not parse_shell("files=(a.txt b.txt)", CWD).reads
 
 
-def test_time_prefix_is_a_wrapper():
+def test_time_is_a_reserved_word_in_front_of_a_command_or_group():
     e = parse_shell("time ls src/app.py", CWD)
     assert e.parser == "reader" and e.progs == {"ls"}
+    assert parse_shell("time -p ls src/app.py", CWD).progs == {"ls"}
+    e = parse_shell('time (head ids.txt | while read h; do curl -sS "https://files.example.org/$h"; done) > t.log', CWD)
+    assert e.parser == "reader" and e.progs == {"head", "read", "curl"}
+    assert e.fetches == {"files.example.org"}
+    assert sorted(p for p, _ in e.reads) == ["/w/ids.txt"] and sorted(p for p, _ in e.writes) == ["/w/t.log"]
 
 
 def test_here_document_body_is_text_even_inside_a_substitution():
@@ -606,6 +611,24 @@ def test_reserved_words_stay_out_on_the_tokenizer_path():
     e = parse_shell("for f in a b; do cat x.txt )( ; done", CWD)
     assert e.parser != "reader"
     assert not ({"for", "do", "done", "in"} & e.progs)
+
+
+def test_quoted_first_word_in_text_that_is_not_shell_is_not_a_program():
+    # a list literal of another language: the text as a whole has no shell tree
+    cmd = "$files = @(\n'src/app/actions.ts',\n'src/app/page.tsx'\n)\nGet-Content $files[0]"
+    e = parse_shell(cmd, CWD)
+    assert e.parser != "reader" and e.skipped.get("recovered_quoted_name") == 2
+    assert not any(p.endswith((".ts", ".tsx", ".ts,", ".tsx,")) for p in e.progs)
+    # in valid shell a quoted program name is still a program
+    assert parse_shell("'/opt/my tools/run' --fast; \"mytool\" x", CWD).progs == {"run", "mytool"}
+
+
+def test_nested_shell_code_with_a_spliced_variable_is_still_read():
+    cmd = "bash -c 'grep -c x notes.txt; curl -s -o '\"$OUT\"'/r.json https://api.example.org/v1'"
+    e = parse_shell(cmd, CWD)
+    assert e.progs == {"bash", "grep", "curl"} and e.fetches == {"api.example.org"}
+    assert sorted(p for p, _ in e.reads) == ["/w/notes.txt"] and not e.writes   # the spliced path is unknown
+    assert parse_shell('sh -c "$SCRIPT"', CWD).progs == {"sh"}
 
 
 def test_drawing_counts_junk_definition():

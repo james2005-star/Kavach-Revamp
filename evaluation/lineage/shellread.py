@@ -16,7 +16,8 @@ So `_MapBuilder` reads the same tree-sitter tree a little further, by structure 
   * `[[ .. ]]`                              a condition: no program runs and no file is named for drawing
   * `(( .. ))` and `$(( .. ))`              arithmetic: not a command (a `$( .. )` inside it still is)
   * `name=( .. )`                           an assignment; its elements are values, not commands
-  * `time cmd`                              an ordinary command whose first word is `time`
+  * `time PIPELINE`                         `time` is a reserved word in front of a pipeline; what follows is
+                                            read as the command (or the `( .. )` group) it is
 
 `shell_ast` itself is not changed. Nothing here names a dataset or a session.
 """
@@ -48,6 +49,7 @@ class Word:
 class SimpleCommand:
     words: List[Word] = field(default_factory=list)
     redirects: List[Tuple[str, Optional[Word]]] = field(default_factory=list)  # (op, target)
+    recovered: bool = False  # read from a piece of a text that, as a whole, is not valid shell
 
 
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
@@ -151,9 +153,22 @@ class _MapBuilder(_sa._Builder):
         return Node("word" if as_word else "assignment", self.pos(n), word=self.raw(n), parts=parts)
 
     def command(self, n, trailing=()) -> Node:
-        """As the reader's `command`, but `time cmd` / `coproc cmd` stay ordinary commands."""
+        """As the reader's `command`, but the reserved word `time` in front is stepped over (with its
+        options), and a group after it is read as that group."""
+        kids = list(n.children)
+        if kids and kids[0].type == "command_name" and self.raw(kids[0]) == "time":
+            kids = kids[1:]
+            while kids and kids[0].type == "word" and self.raw(kids[0]).startswith("-"):
+                kids = kids[1:]
+            groups = [c for c in kids if c.type in ("subshell", "compound_statement")]
+            if groups:
+                extra = _sa._Assembler(self)
+                for c in trailing:
+                    extra.redirect(c)
+                return Node("compound", self.pos(n), list=[self.group(c) for c in groups],
+                            redirects=[p for p in extra.take() if p.kind == "redirect"])
         out = _sa._Assembler(self)
-        for c in list(n.children) + list(trailing):
+        for c in kids + list(trailing):
             t = c.type
             if t == "variable_assignment":
                 out.assignment(c)

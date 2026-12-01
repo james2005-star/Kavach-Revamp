@@ -394,11 +394,19 @@ def split_commands(cmd: str, functions: Optional[Set[str]] = None) -> Tuple[List
             else:
                 out.extend(got[0])
                 i = got[1]
-        return out, ("reader+fallback" if used_fallback else "reader-chunks") + ("+partial" if failed else "")
+        return _recovered(out), ("reader+fallback" if used_fallback else "reader-chunks") + ("+partial" if failed else "")
     sc = _fallback_commands(s2)
     if sc is not None:
-        return _clean_fallback(sc), "fallback"
+        return _recovered(_clean_fallback(sc)), "fallback"
     return [], "failed"
+
+
+def _recovered(cmds: List[SimpleCommand]) -> List[SimpleCommand]:
+    """Mark commands that were read from pieces of a text the reader rejected as a whole. Such a text is
+    often not shell at all (another language's script, a list literal), so its pieces are weaker evidence."""
+    for sc in cmds:
+        sc.recovered = True
+    return cmds
 
 
 # ------------------------------------------------------------------ stage 2: argument roles
@@ -661,6 +669,11 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog_word.dynamic:
         ctx.skip("dynamic_program")
         return
+    if sc.recovered and prog_word.quoted:
+        # In a text that is not valid shell, a line that is only a quoted string (`'src/a.ts',`) still
+        # reads as a command. A program name is written bare; a quoted first word there is data.
+        ctx.skip("recovered_quoted_name")
+        return
     prog = _base_prog(prog_word.text)
     args = ws[1:]
     if prog in POSIX_RESERVED or not _PROG_OK.match(prog) or _NUMERIC.match(prog):
@@ -729,7 +742,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         code = next((v for o, v in optvals if o == "-c"), None)
         if code is None and pos:
             code = pos[0]
-        if code is not None and not code.dynamic and depth < MAX_DEPTH:
+        if code is not None and depth < MAX_DEPTH:
+            # The code is read as written. Where a variable was spliced into it (`'..'"$DIR"'..'`), the
+            # reader keeps the expansion as text, so the inner words that hold one are unknown and are
+            # skipped one by one, instead of the whole script being thrown away.
             _run(code.text, ctx, depth + 1)
         return
     if INTERPRETERS.match(prog):
