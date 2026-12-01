@@ -79,3 +79,28 @@ rule's id and author as the licence asks.
 Registry entries quote single sentences from MITRE ATT&CK (c) The MITRE Corporation, MITRE ATLAS and
 CWE as the support for a rule, with the technique or weakness id. This work is reproduced and
 distributed with the permission of The MITRE Corporation under their terms of use.
+
+## Knowledge graph (kavach_kg): data sources and optional packages
+
+`kavach_kg/` is an information-only data file plus query module. Kavach's decision path does not import
+it and it adds **no run-time dependency** to Kavach (`requirements.txt` is unchanged). Licences below
+were read on 2026-12-01 from the LICENSE file of each source or installed package. This is a record of
+what was opened, not legal advice.
+
+**Data the generated graph file (`kavach_kg/data/kg_v1.json`) is built from.** The graph stores ids,
+names and links only; no descriptions, no rule bodies, no test commands.
+
+| Source | Version | Licence / terms | What is stored |
+|---|---|---|---|
+| MITRE ATT&CK Enterprise (STIX) | collection 20.1 | ATT&CK terms of use: royalty-free licence for research, development and commercial purposes; the copyright line and licence must be reproduced. "(c) 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation." | technique and tactic ids and names; technique-to-tactic and sub-technique links |
+| MITRE ATLAS | 2026.11 (format 6.2.0), `mitre-atlas/atlas-data` @ 1d789c03 | Apache-2.0. Copyright 2021-2026 MITRE | the same for ATLAS, plus case-study names, their steps and the `leads-to` links between steps. `kavach_kg/data/atlas-2026.11.slim.json` is the official YAML with the `description` and `references` fields removed |
+| Attack Flow corpus (MITRE Center for Threat-Informed Defense) | `center-for-threat-informed-defense/attack-flow` @ 5f904bb7 | Apache-2.0 | flow names, the technique id stated on each action, and the lines between actions, conditions and operators |
+| SigmaHQ rules | clone recorded in `kavach-data/standards/PROVENANCE.txt` | Detection Rule License (DRL) 1.1 | only the file path, rule id and ATT&CK tag of rules that registry entries already cite; no rule body |
+| Atomic Red Team (Red Canary) | clone recorded in the same file | MIT. Copyright (c) 2018 Red Canary, Inc. | only the file path, test id and technique id of tests that registry entries already cite |
+
+**Optional packages (not needed to run Kavach or to build or query the graph).**
+
+| Package | Version checked | Licence | Used for |
+|---|---|---|---|
+| NetworkX | 3.7 | 3-clause BSD. Copyright (c) 2004-2026, NetworkX Developers | optional `KG.to_networkx()` view of the graph (`requirements-kg.txt`) |
+| PyYAML | 6.0.4 | MIT. Copyright (c) 2017-2021 Ingy döt Net; (c) 2006-2016 Kirill Simonov | only the one-time conversion script `kavach_kg/tools/atlas_yaml_to_slim_json.py`, run outside the project environment |
