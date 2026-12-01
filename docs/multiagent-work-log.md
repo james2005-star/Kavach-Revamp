@@ -1295,3 +1295,7 @@ File docs/clerk-established-work-research.md. Finding (helper): target schema fu
 
 - User (chat): "start it" for the map-reading test. Marks unchanged (docs/map-reading-test-prereg.md, sha256 d6acbad9...b8687). Overseer helper started on a new branch `overseer-maptest`, new worktree Kavach-Revamp-overseer; maps and model outputs stay outside git (kavach-data/maptest/).
 - User (chat): one helper per Kavach module; the scattered helpers were confusing. Recorded as a table in docs/kavach-build-roadmap.md. Running now: Mapper helper (clean-up) and Overseer helper (map test). No other helper is running.
+
+## 2026-12-01: knowledge graph: research first, then build (user decision)
+
+User (chat): the knowledge graph "seems very useful"; "research before you start, but do start after". Knowledge graph helper started on research only (output docs/knowledge-graph-build-research.md): real sources of attack step order (ATT&CK STIX, Attack Flow, CAPEC, ATLAS case studies, D3FEND), reusable graphs and libraries, storage, partial-match alerting without training, and whether enough cited chains exist for "k of n steps". Next, in order: we fact-check it, write marks for the fixed half, then the same helper builds. Three helpers now run, one per module: Mapper, Overseer, Knowledge graph.

@@ -103,4 +103,4 @@ own folder and branch. Status is reported by module.
 | Clerk | none running | — | research done; waiting for the user's choice of option |
 | Reader | none running | — | not started |
 | Ministers | none running | `Kavach-Revamp-step1` / `step1-twins` | open work waiting for decisions |
-| Knowledge graph | none running | — | not started |
+| Knowledge graph | Knowledge graph helper | docs only for now | research first (user decision); then the fixed half, with marks written before the build |
