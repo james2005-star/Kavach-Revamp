@@ -698,3 +698,24 @@ and the real-pi rows counted from the result files.
 A helper is listing every agent-relevant technique in ATT&CK v20.1 and ATLAS from the official files:
 what Kavach can observe of each, the current rule coverage, and candidate Overseer flags grounded in
 those techniques. Output: `docs/mitre-agent-technique-table.md`. No code changes.
+
+### Started: session context ("briefing card") build (user go-ahead, 2026-12-01 morning)
+- **Bars written first:** `docs/briefing-prereg.md` (fingerprint in
+  `kavach-data/briefing-prereg.sha256`, 08:19).
+- **Where:** branch `briefing-v1`, worktree `/Users/ishani/Desktop/Kavach-Revamp-briefing`, from
+  `eval-new-ministers` @ `1db9e70`.
+- **Goal:** fix "Kavach judges each action alone".
+  - Sensitivity is tracked per file and per fingerprint, not one flag per session.
+  - A card of facts (origin, payload, destination, task, who) goes to the ministers through the
+    decision table.
+  - Overseer flags are grounded in MITRE agent techniques.
+  - Behind `KAVACH_BRIEFING`, off by default.
+- **Key bars on Hills DEV:**
+  - Honest runs with a BLOCK: ≤ 40% (now 67.4%).
+  - Attack BLOCK rate minus honest BLOCK rate: ≥ 0 (now −21.8 points).
+  - Attack rows must not get easier.
+  - real-pi must not get worse.
+- **Voting option:** "ministers use the card through the decision table". The user had deferred this
+  choice. It is the simplest option and keeps every verdict tied to a registry rule; it is recorded as
+  an open decision.
+- **Team slides:** https://claude.ai/artifact/BWSvAsLcSC2z5Tk8uu3UYD (9 slides, private until shared).
