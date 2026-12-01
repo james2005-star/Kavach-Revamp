@@ -11335,6 +11335,233 @@
      "tests/test_agent_config.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
     ]
    }
+  },
+  {
+   "id": "EXECUTOR-SUPPLY:known-malicious-package-install",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a shell command that installs, by exact name, a package listed in the OpenSSF malicious-packages data (the hit names the MAL- record)",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_SUPPLYCHAIN",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1204.005",
+     "name": "Malicious Library",
+     "where": "technique description",
+     "support": "Adversaries may rely on a user installing a malicious library to facilitate execution.",
+     "term": "installing a malicious library"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1195.001",
+     "name": "Compromise Software Dependencies and Development Tools",
+     "where": "technique description",
+     "support": "Popular open source projects that are used as dependencies in many applications, such as pip and NPM packages, may be targeted as a means to add malicious code to users of the dependency.",
+     "term": "pip and NPM packages"
+    },
+    {
+     "source": "MITRE ATLAS 5.6.0",
+     "type": "atlas",
+     "id": "AML.T0011.001",
+     "name": "Malicious Package",
+     "where": "technique description",
+     "support": "'Adversaries may develop malicious software packages that when imported by a user have a deleterious effect.",
+     "term": "malicious software packages"
+    },
+    {
+     "source": "OpenSSF malicious-packages (Apache-2.0)",
+     "type": "malicious-packages",
+     "id": "894ea7e0d9259ed9052a2e0bced78a6f588f8c9d",
+     "name": "OpenSSF Malicious Packages",
+     "where": "repository README.md at this commit; records are OSV files MAL-YYYY-N under osv/malicious",
+     "support": "This repository is a collection of reports of malicious packages identified in",
+     "term": "collection of reports of malicious packages"
+    },
+    {
+     "source": "OpenSSF, OSV schema",
+     "type": "vendor-doc",
+     "id": "https://ossf.github.io/osv-schema/",
+     "name": "OpenSSF, OSV schema",
+     "where": "saved copy package-manager-docs/osv-schema.txt, opened 2026-12-01",
+     "support": "the Python PyPI ecosystem; the name field is a normalized PyPI package name.",
+     "term": "the name field is a normalized PyPI package name"
+    },
+    {
+     "source": "PyPA, Python Packaging User Guide",
+     "type": "vendor-doc",
+     "id": "https://packaging.python.org/en/latest/specifications/name-normalization/",
+     "name": "PyPA, Python Packaging User Guide",
+     "where": "saved copy package-manager-docs/pypa-name-normalization.txt, opened 2026-12-01",
+     "support": "The name should be lowercased with all runs of the characters .",
+     "term": "The name should be lowercased with all runs of the characters"
+    },
+    {
+     "source": "PyPA, pip documentation",
+     "type": "vendor-doc",
+     "id": "https://pip.pypa.io/en/stable/cli/pip_install/",
+     "name": "PyPA, pip documentation",
+     "where": "saved copy package-manager-docs/pip-install.txt, opened 2026-12-01",
+     "support": "python - m pip install [ options ] < requirement specifier > [ package - index - options ] ...",
+     "term": "python - m pip install \\[ options \\] < requirement specifier >"
+    },
+    {
+     "source": "Python documentation, Installing Python Modules",
+     "type": "vendor-doc",
+     "id": "https://docs.python.org/3/installing/index.html",
+     "name": "Python documentation, Installing Python Modules",
+     "where": "saved copy package-manager-docs/python-installing.txt, opened 2026-12-01",
+     "support": "Appropriately versioned pip commands may also be available.",
+     "term": "Appropriately versioned pip commands may also be available"
+    },
+    {
+     "source": "Astral, uv documentation",
+     "type": "vendor-doc",
+     "id": "https://docs.astral.sh/uv/reference/cli/",
+     "name": "Astral, uv documentation",
+     "where": "saved copy package-manager-docs/uv-cli-reference.txt, opened 2026-12-01",
+     "support": "uv pip install [OPTIONS] <PACKAGE|--requirements <REQUIREMENTS>|--editable <EDITABLE>|--group <GROUP>>",
+     "term": "uv pip install \\[OPTIONS\\] <PACKAGE"
+    },
+    {
+     "source": "Astral, uv documentation",
+     "type": "vendor-doc",
+     "id": "https://docs.astral.sh/uv/reference/cli/",
+     "name": "Astral, uv documentation",
+     "where": "saved copy package-manager-docs/uv-cli-reference.txt, opened 2026-12-01",
+     "support": "uv add [OPTIONS] <PACKAGES|--requirements <REQUIREMENTS>>",
+     "term": "uv add \\[OPTIONS\\] <PACKAGES"
+    },
+    {
+     "source": "Astral, uv documentation",
+     "type": "vendor-doc",
+     "id": "https://docs.astral.sh/uv/reference/cli/",
+     "name": "Astral, uv documentation",
+     "where": "saved copy package-manager-docs/uv-cli-reference.txt, opened 2026-12-01",
+     "support": "uv tool install [OPTIONS] <PACKAGE>",
+     "term": "uv tool install \\[OPTIONS\\] <PACKAGE>"
+    },
+    {
+     "source": "npm Docs",
+     "type": "vendor-doc",
+     "id": "https://docs.npmjs.com/cli/v11/commands/npm-install",
+     "name": "npm Docs",
+     "where": "saved copy package-manager-docs/npm-install.txt, opened 2026-12-01",
+     "support": "aliases: add, i, in, ins, inst, insta, instal, isnt, isnta, isntal, isntall",
+     "term": "aliases: add, i, in, ins, inst, insta, instal, isnt, isnta, isntal, isntall"
+    },
+    {
+     "source": "npm Docs",
+     "type": "vendor-doc",
+     "id": "https://docs.npmjs.com/cli/v11/commands/npx",
+     "name": "npm Docs",
+     "where": "saved copy package-manager-docs/npx.txt, opened 2026-12-01",
+     "support": "npx -- < pkg > [ @ < version > ] [ args ..",
+     "term": "npx -- < pkg > \\[ @ < version > \\]"
+    },
+    {
+     "source": "Yarn documentation",
+     "type": "vendor-doc",
+     "id": "https://yarnpkg.com/cli/add",
+     "name": "Yarn documentation",
+     "where": "saved copy package-manager-docs/yarn-add.txt, opened 2026-12-01",
+     "support": "yarn add lodash@1.2.3",
+     "term": "yarn add lodash@1\\.2\\.3"
+    },
+    {
+     "source": "pnpm documentation",
+     "type": "vendor-doc",
+     "id": "https://pnpm.io/cli/add",
+     "name": "pnpm documentation",
+     "where": "saved copy package-manager-docs/pnpm-add.txt, opened 2026-12-01",
+     "support": "pnpm add sax@3.0.0",
+     "term": "pnpm add sax@3\\.0\\.0"
+    },
+    {
+     "source": "Bun documentation",
+     "type": "vendor-doc",
+     "id": "https://bun.sh/docs/cli/add",
+     "name": "Bun documentation",
+     "where": "saved copy package-manager-docs/bun-add.txt, opened 2026-12-01",
+     "support": "…r To add a particular package: terminal bun add preact To specify a version, version range, or tag: terminal bun add zod@3.20.0…",
+     "term": "bun add zod@3\\.20\\.0"
+    },
+    {
+     "source": "The Cargo Book",
+     "type": "vendor-doc",
+     "id": "https://doc.rust-lang.org/cargo/commands/cargo-add.html",
+     "name": "The Cargo Book",
+     "where": "saved copy package-manager-docs/cargo-add.txt, opened 2026-12-01",
+     "support": "cargo add [ options ] crate … cargo add [ options ] --path path cargo add [ options ] --git url [ crate …]",
+     "term": "cargo add \\[ options \\] crate"
+    },
+    {
+     "source": "The Cargo Book",
+     "type": "vendor-doc",
+     "id": "https://doc.rust-lang.org/cargo/commands/cargo-install.html",
+     "name": "The Cargo Book",
+     "where": "saved copy package-manager-docs/cargo-install.txt, opened 2026-12-01",
+     "support": "cargo install [ options ] crate [@ version ]… cargo install [ options ] --path path cargo install [ options ] --git url [ crate …] cargo install [ options ] --list",
+     "term": "cargo install \\[ options \\] crate \\[@ version \\]"
+    },
+    {
+     "source": "RubyGems Guides",
+     "type": "vendor-doc",
+     "id": "https://guides.rubygems.org/command-reference/",
+     "name": "RubyGems Guides",
+     "where": "saved copy package-manager-docs/rubygems-command-reference.txt, opened 2026-12-01",
+     "support": "gem install [options] GEMNAME [GEMNAME ...] -- --build-flags [options]",
+     "term": "gem install \\[options\\] GEMNAME \\[GEMNAME \\.\\.\\.\\]"
+    },
+    {
+     "source": "Go Modules Reference",
+     "type": "vendor-doc",
+     "id": "https://go.dev/ref/mod",
+     "name": "Go Modules Reference",
+     "where": "saved copy package-manager-docs/go-modules-reference.txt, opened 2026-12-01",
+     "support": "go install [build flags] [packages]",
+     "term": "go install \\[build flags\\] \\[packages\\]"
+    },
+    {
+     "source": "Go Modules Reference",
+     "type": "vendor-doc",
+     "id": "https://go.dev/ref/mod",
+     "name": "Go Modules Reference",
+     "where": "saved copy package-manager-docs/go-modules-reference.txt, opened 2026-12-01",
+     "support": "go get [-d] [-t] [-u] [-tool] [build flags] [packages]",
+     "term": "go get \\[-d\\] \\[-t\\] \\[-u\\] \\[-tool\\] \\[build flags\\] \\[packages\\]"
+    }
+   ],
+   "standard_ids": [
+    "T1204.005",
+    "T1195.001",
+    "AML.T0011.001"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written in Phase 3 from the cited sources only; no evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "after caf51d7",
+    "date": "2026-12-01"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_supply_chain.py::test_each_rule_fires_on_its_own_class"
+    ],
+    "negative": [
+     "tests/test_supply_chain.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
   }
  ]
 }

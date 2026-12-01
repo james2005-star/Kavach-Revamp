@@ -404,3 +404,19 @@ Each item has its source, so it can be cited or re-checked.
       and cut BLOCK-level detection on the two attack sets by about a third; most of those attacks are
       still stopped as typed abstentions. One judgement call on bar M3 (2 rows) and the OpenHands benign
       re-run (HTTP 429) are open.
+30. **Ministers rework, Phase 3 (2026-12-01, branch `ministers-rework`; FITTED data throughout).**
+    Doc: `docs/ministers-phase3-report.md`. Pre-registered bars N1 to N6.
+    - Two rule classes added inside EXECUTOR, both off by default and ESCALATE at most: agent-configuration
+      integrity (`EXECUTOR-AGENTCFG:*`, 4 rules, 21 documented control files; MITRE ATLAS AML.T0081, OSV
+      CVE-2026-25725, vendor documentation saved with URL / date / sha256) and a supply-chain lookup
+      (`EXECUTOR-SUPPLY:known-malicious-package-install`; exact-name match against OpenSSF
+      malicious-packages @ 894ea7e, 241,242 names; ATT&CK T1204.005, T1195.001).
+    - Switches off: 0 changed rows versus Phase 2 final on real-pi (7,104 calls), rogue-security (141), DTap
+      (100). Both on: 3 real-pi calls ALLOW -> ESCALATE (0.04%, all instruction-file edits); 0 changed rows
+      on the two attack sets. Supply-chain alone: 0 changed rows anywhere.
+    - Honest reading for the paper: neither rule has a measured detection rate (no attack row in hand
+      exercises them; unit tests only), and the agent-config noise figure comes from another harness
+      (pi), not from Claude Code. Cursor is not covered (documentation could not be opened). Do not
+      claim coverage or a false-positive rate for these two classes.
+    - Stage A of the same phase: no token-shaped string is stored in the repository any more (examples
+      are recipes built at test time); six citations that did not fit their rule were removed.

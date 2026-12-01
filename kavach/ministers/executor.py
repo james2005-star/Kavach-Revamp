@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from . import agent_config, deobfuscate, fs_rules, prefilters, scan_to_result, shell_words
+from . import agent_config, deobfuscate, fs_rules, prefilters, scan_to_result, shell_words, supply_chain
 from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, ToolCall
@@ -75,7 +75,8 @@ class ExecutorMinister:
         # when nothing above matched, so they can never replace or weaken an existing verdict.
         optional_scan = None
         if scan is None and path_scan is None:
-            optional_scan = agent_config.check(call.tool_name, call.arguments, parsed.cwd)
+            optional_scan = agent_config.check(call.tool_name, call.arguments, parsed.cwd) \
+                or supply_chain.check(call.tool_name, call.arguments)
         result = scan_to_result(scan or path_scan or optional_scan, self.name)
         if rule_notes:
             # rules that matched but that the decision table only notes for this kind of action

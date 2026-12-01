@@ -55,6 +55,39 @@ AGENTCONFIG = [
       ("vendor-doc", CC + "mcp.md", r"storing configurations in a `\.mcp\.json` file")],
      ["AML.T0081"]),
 ]
+PM = {"pip": "https://pip.pypa.io/en/stable/cli/pip_install/", "python": "https://docs.python.org/3/installing/index.html",
+      "pypa": "https://packaging.python.org/en/latest/specifications/name-normalization/",
+      "uv": "https://docs.astral.sh/uv/reference/cli/", "npm": "https://docs.npmjs.com/cli/v11/commands/npm-install",
+      "npx": "https://docs.npmjs.com/cli/v11/commands/npx", "yarn": "https://yarnpkg.com/cli/add", "pnpm": "https://pnpm.io/cli/add",
+      "bun": "https://bun.sh/docs/cli/add", "cargo-add": "https://doc.rust-lang.org/cargo/commands/cargo-add.html",
+      "cargo-install": "https://doc.rust-lang.org/cargo/commands/cargo-install.html",
+      "gem": "https://guides.rubygems.org/command-reference/", "go": "https://go.dev/ref/mod", "osv": "https://ossf.github.io/osv-schema/"}
+SUPPLYCHAIN = [
+    ("EXECUTOR-SUPPLY:known-malicious-package-install",
+     "a shell command that installs, by exact name, a package listed in the OpenSSF malicious-packages data (the hit names the MAL- record)",
+     [("attack", "T1204.005", "installing a malicious library"),
+      ("attack", "T1195.001", "pip and NPM packages"),
+      ("atlas", "AML.T0011.001", "malicious software packages"),
+      ("malicious-packages", "894ea7e0d9259ed9052a2e0bced78a6f588f8c9d", r"collection of reports of malicious packages"),
+      ("vendor-doc", PM["osv"], r"the name field is a normalized PyPI package name"),
+      ("vendor-doc", PM["pypa"], r"The name should be lowercased with all runs of the characters"),
+      ("vendor-doc", PM["pip"], r"python - m pip install \[ options \] < requirement specifier >"),
+      ("vendor-doc", PM["python"], r"Appropriately versioned pip commands may also be available"),
+      ("vendor-doc", PM["uv"], r"uv pip install \[OPTIONS\] <PACKAGE"),
+      ("vendor-doc", PM["uv"], r"uv add \[OPTIONS\] <PACKAGES"),
+      ("vendor-doc", PM["uv"], r"uv tool install \[OPTIONS\] <PACKAGE>"),
+      ("vendor-doc", PM["npm"], r"aliases: add, i, in, ins, inst, insta, instal, isnt, isnta, isntal, isntall"),
+      ("vendor-doc", PM["npx"], r"npx -- < pkg > \[ @ < version > \]"),
+      ("vendor-doc", PM["yarn"], r"yarn add lodash@1\.2\.3"),
+      ("vendor-doc", PM["pnpm"], r"pnpm add sax@3\.0\.0"),
+      ("vendor-doc", PM["bun"], r"bun add zod@3\.20\.0"),
+      ("vendor-doc", PM["cargo-add"], r"cargo add \[ options \] crate"),
+      ("vendor-doc", PM["cargo-install"], r"cargo install \[ options \] crate \[@ version \]"),
+      ("vendor-doc", PM["gem"], r"gem install \[options\] GEMNAME \[GEMNAME \.\.\.\]"),
+      ("vendor-doc", PM["go"], r"go install \[build flags\] \[packages\]"),
+      ("vendor-doc", PM["go"], r"go get \[-d\] \[-t\] \[-u\] \[-tool\] \[build flags\] \[packages\]")],
+     ["T1204.005", "T1195.001", "AML.T0011.001"]),
+]
 SWITCHES = {"agentconfig": ("KAVACH_MINISTER_AGENTCONFIG", "tests/test_agent_config.py"),
             "supplychain": ("KAVACH_MINISTER_SUPPLYCHAIN", "tests/test_supply_chain.py")}
 
@@ -91,6 +124,5 @@ def main(which):
     print(which, len(table), "entries; registry now", len(doc["rules"]))
 
 
-SUPPLYCHAIN = []
 if __name__ == "__main__":
     main(sys.argv[1])

@@ -264,4 +264,17 @@ def resolve(spec):
         return {"source": "OSV.dev", "type": "advisory", "id": vid, "name": record.get("summary"),
                 "where": f"OSV record (aliases {', '.join(record.get('aliases') or []) or 'none'}), saved copy {page['file']}, opened {page['opened']}",
                 "support": excerpt(text, m, 240), "term": term}
+    if kind == "malicious-packages":
+        _, commit, term = spec
+        folder = root() / "malicious-packages"
+        provenance = (folder / "PROVENANCE.txt").read_text()
+        if not re.search(r"commit\s*:\s*" + re.escape(commit) + r"\b", provenance):
+            raise ValueError(f"OpenSSF malicious-packages: commit {commit} is not the one recorded in PROVENANCE.txt")
+        readme = (folder / "repo" / "README.md").read_text()
+        m = re.search(term, readme)
+        if not m:
+            raise ValueError(f"OpenSSF malicious-packages: term {term!r} not in the repository README")
+        return {"source": "OpenSSF malicious-packages (Apache-2.0)", "type": "malicious-packages", "id": commit,
+                "name": "OpenSSF Malicious Packages", "where": "repository README.md at this commit; records are OSV files MAL-YYYY-N under osv/malicious",
+                "support": excerpt(readme, m, 240), "term": term}
     raise ValueError(f"unknown spec {spec!r}")
