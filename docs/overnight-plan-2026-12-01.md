@@ -56,6 +56,11 @@ morning report says why.
     detection projects and standards handle that exact case, then propose a design with a source behind
     each part, measured on DEV data under bars written first. Do not ask the user to pick a verdict by
     taste.
+16. Build on established work. Where a well-established project or published method already does a
+    job and its licence allows building on it (MIT, Apache-2.0, or explicit permission), use it and
+    build on top. Record the licence. Material under GPL, AGPL, the Elastic License or a
+    no-redistribution rule may be cited but not copied in. State in the paper what is reused and what
+    is ours.
 
 ## Fact-check routine for each result
 

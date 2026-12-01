@@ -1041,3 +1041,22 @@ replace them.
 
 **Caveat:** the Poirot and HOLMES details came through a fetch tool and need a re-check before the
 paper.
+
+### Direction from the user (2026-12-01, afternoon)
+- **Build on established work (plan rule 16).** Agreed with the guide: where solid, permissively licensed
+  work exists, use it and build on top. Do not discover everything from scratch. This applies to the
+  workflow linters, code-flow analysis, and Hills et al.'s structured cross-session facts.
+- **Near-match, a fourth kind:** "the safe pattern plus something extra". Extra does not mean wrong. It
+  is the point at which Kavach checks more closely. That makes four deterministic kinds:
+  1. one fact short;
+  2. k of n steps;
+  3. a safe twin with an expected piece missing;
+  4. a safe twin with an unexpected extra piece.
+- **Expand the definitions** from the official CVE and CWE material about AI agents.
+- **The questions on build order and what a near-match may do** were not answered. They wait for the
+  inventory below.
+- **Helper started.** Output: `docs/build-on-inventory.md`. For each design component it gives the best
+  established project to build on (licence, maintenance, how to integrate). It also covers:
+  - a licence check of our current dependencies;
+  - advisories about AI coding agents and MCP pulled from OSV/GHSA, with their CWE ids and counts;
+  - a reuse map: what each existing project supplies and what is left for us to build.
