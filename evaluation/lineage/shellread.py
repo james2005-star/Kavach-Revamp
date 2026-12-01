@@ -51,6 +51,7 @@ class SimpleCommand:
     redirects: List[Tuple[str, Optional[Word]]] = field(default_factory=list)  # (op, target)
     recovered: bool = False  # read from a piece of a text that, as a whole, is not valid shell
     stdin_text: Optional[str] = None  # the body of a here-document this command reads on standard input
+    assigns: List[Tuple[str, Word]] = field(default_factory=list)  # NAME=value in front of (or instead of) the words
 
 
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
@@ -246,9 +247,15 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
                     nested(p)
                     if sc.words:        # NAME=value after the program name is an argument
                         sc.words.append(Word(text=p.word, quoted=True, dynamic=True))
+                    else:
+                        name, eq, value = p.word.partition("=")
+                        raw = src[p.pos[0]:p.pos[1]]
+                        if eq and not name.endswith("+") and "[" not in name:
+                            dyn = any(x.kind in _EXPANSIONS for x in p.parts) or "`" in raw
+                            sc.assigns.append((name, Word(text=value, quoted=True, dynamic=dyn)))
                 elif p.kind == "redirect":
                     redirect(p, sc)
-            if sc.words or sc.redirects:
+            if sc.words or sc.redirects or sc.assigns:
                 out.append(sc)
         elif k in ("list", "pipeline", "if", "while", "until"):
             for p in n.parts:

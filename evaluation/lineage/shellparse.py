@@ -544,6 +544,10 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
                    "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"}}
 # A host name or address as a program argument (after `user@` and before `:path`).
 _HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
+_VAR_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+_ASSIGN_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
+# Shell built-ins that declare variables: their NAME=value arguments are assignments, not places contacted.
+DECLARATION_BUILTINS = ("export", "local", "declare", "typeset", "readonly")
 _SCP_SPEC = re.compile(r"^[\w.\-]+@([\w.\-]+):")   # user@host:path (scp, rsync, git)
 # Options after which the next word is inline program text for the interpreter.
 INLINE_CODE_FLAGS = ("-c", "-e", "-p", "-E", "--eval", "--print")
@@ -638,6 +642,17 @@ class _Ctx:
         self.cwd = cwd
         self.eff = eff
         self.functions: Set[str] = set()   # shell functions defined in this command text
+        self.vars: Dict[str, str] = {}     # NAME -> value, for assignments whose value is written out
+
+    def expand(self, w: Word) -> Word:
+        """The word with `$NAME` / `${NAME}` replaced where NAME was assigned a written-out value earlier
+        in this text. Used only where a host is read: a URL kept in a variable is still a URL."""
+        if not w.dynamic or "$" not in w.text or not self.vars:
+            return w
+        text = _VAR_REF.sub(lambda m: self.vars.get(m.group(1) or m.group(2), m.group(0)), w.text)
+        if text == w.text:
+            return w
+        return Word(text, w.quoted, "$" in text or "`" in text)
 
     def skip(self, why: str):
         self.eff.skipped[why] = self.eff.skipped.get(why, 0) + 1
@@ -680,11 +695,21 @@ def _text_hosts(text: str) -> List[str]:
     return out
 
 
-def _urls(words: List[Word]) -> List[str]:
+def _urls(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[str]:
     out = []
     for w in words:
-        out.extend(URL_RE.findall(w.text))
+        out.extend(URL_RE.findall((ctx.expand(w) if ctx is not None else w).text))
     return out
+
+
+def _note_assignment(ctx: "_Ctx", name: str, value: Word) -> None:
+    """Remember NAME=value when the value is written out (after known variables are put in); forget the
+    name when it is given a value that cannot be read."""
+    value = ctx.expand(value)
+    if value.dynamic:
+        ctx.vars.pop(name, None)
+    elif len(ctx.vars) < 500 and len(value.text) <= 2000:
+        ctx.vars[name] = value.text
 
 
 def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
@@ -697,6 +722,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.add("writes", tgt)
         elif op == "<":
             ctx.add("reads", tgt)
+    for name, value in sc.assigns:
+        _note_assignment(ctx, name, value)
     ws = _strip_wrappers(sc.words)
     if not ws:
         return
@@ -718,8 +745,16 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         # a call of a function defined in this text runs no program of its own; like any unknown
         # command, only the URLs among its arguments are drawn (contacted)
         ctx.skip("shell_function")
-        for u in _urls(args):
+        for u in _urls(args, ctx):
             ctx.eff.fetches.add(host_of(u))
+        return
+    if prog in DECLARATION_BUILTINS:
+        for a in args:
+            m = _ASSIGN_WORD.match(a.text)
+            if m:
+                dyn = "$" in m.group(2) or "`" in m.group(2)
+                _note_assignment(ctx, m.group(1), Word(m.group(2), True, dyn))
+        ctx.eff.progs.add(prog)
         return
     if prog in ("cd", "pushd"):
         tgt = next((a for a in args if not a.text.startswith("-")), None)
@@ -755,18 +790,29 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             if o in ("-F", "--form") and "=@" in v.text or (o in ("-F", "--form") and "=<" in v.text):
                 f = re.split(r"=[@<]", v.text, 1)[1].split(";", 1)[0]
                 ctx.add("reads", Word(f, v.quoted, v.dynamic))
-        for u in _urls(pos + [v for _, v in optvals if _ == "--url"]):
+        for u in _urls(pos + [v for _, v in optvals if _ == "--url"], ctx):
             (ctx.eff.sends if sending else ctx.eff.fetches).add(host_of(u))
         return
     if prog in ("ssh", "sftp", "mosh") and not (prog == "sftp" and len(pos) >= 2):
         # a login to another machine: the first positional is [user@]host. What is typed or run there
         # leaves this machine, so the edge is a send. The remote command is not read.
         if pos:
-            h = _login_host(pos[0])
+            target = ctx.expand(pos[0])
+            h = _login_host(target)
             if h is not None:
                 ctx.eff.sends.add(h)
             else:
-                ctx.skip("dynamic" if pos[0].dynamic else "not_a_host")
+                ctx.skip("dynamic" if target.dynamic else "not_a_host")
+            if prog == "ssh" and len(pos) > 1 and depth < MAX_DEPTH:
+                # the words after the host are a command for the other machine. It is read for the hosts
+                # it contacts only (they are reached because of this call); its files are on that
+                # machine and are not drawn.
+                far = Effects()
+                far_ctx = _Ctx(None, far)
+                far_ctx.vars = dict(ctx.vars)
+                _run(" ".join(ctx.expand(w).text for w in pos[1:]), far_ctx, depth + 1)
+                ctx.eff.sends.update(far.sends)
+                ctx.eff.fetches.update(far.fetches)
         return
     if prog in ("scp", "rsync", "sftp"):
         if len(pos) >= 2:
@@ -917,11 +963,11 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             m = _SCP_SPEC.match(a.text)
             if m and not a.dynamic and sub_cmd not in ("remote", "config") and _HOST_OK.match(m.group(1)):
                 into.add(m.group(1).lower())
-        for u in _urls(rest[1:]):
+        for u in _urls(rest[1:], ctx):
             into.add(host_of(u))
         return
     # unknown program: only URLs are drawn (direction unknown -> "fetched" = contacted)
-    for u in _urls(args):
+    for u in _urls(args, ctx):
         ctx.eff.fetches.add(host_of(u))
 
 

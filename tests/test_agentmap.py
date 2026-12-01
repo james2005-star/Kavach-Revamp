@@ -754,3 +754,30 @@ def test_exits_reference_uses_kavach_reading(tmp_path):
     assert row["ok"] and c["exits"] == 2 and c["exits_on_map"] == 2 and c["calls_read"] == 2
     agg = exits.aggregate([row])
     assert agg["x1_pct"] == 100.0 and agg["map_host_pairs_map_only"] == 0
+
+
+def test_url_kept_in_a_variable_is_still_a_url():
+    e = parse_shell('FE=https://app.example.org; curl -s "$FE/api/x" -o out.json', CWD)
+    assert e.fetches == {"app.example.org"} and sorted(p for p, _ in e.writes) == ["/w/out.json"]
+    e = parse_shell('BASE="https://up.example.org"\ncurl -X POST -d @f.json "${BASE}/in"', CWD)
+    assert e.sends == {"up.example.org"}
+    assert parse_shell("bash -c 'U=https://a.example.org; curl \"${U}/x\"'", CWD).fetches == {"a.example.org"}
+    assert parse_shell("H=box.example.org; ssh deploy@$H uptime", CWD).sends == {"box.example.org"}
+    # a value that cannot be read stays unknown, and a later unreadable value forgets the earlier one
+    assert not parse_shell('X=$(pick); curl "$X/y"', CWD).fetches
+    assert not parse_shell('U=https://a.example.org; U=$(pick); curl "$U/y"', CWD).fetches
+    # this step reads hosts only: a file path kept in a variable is still an unknown word
+    assert not parse_shell("D=/srv/data; cat $D/a.txt", CWD).reads
+
+
+def test_declaring_a_variable_contacts_nothing():
+    e = parse_shell("export API=https://api.example.org/v1", CWD)
+    assert e.progs == {"export"} and not e.fetches and not e.sends
+    e = parse_shell('export API=https://api.example.org/v1; curl "$API/items"', CWD)
+    assert e.fetches == {"api.example.org"}
+
+
+def test_command_run_over_ssh_is_read_for_hosts_only():
+    e = parse_shell('ssh box.example.org "curl -I http://hq.example.org | head; cat /etc/app.conf"', CWD)
+    assert e.sends == {"box.example.org"} and e.fetches == {"hq.example.org"}
+    assert e.progs == {"ssh"} and not e.reads          # programs and files of the other machine are not drawn
