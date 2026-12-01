@@ -1251,3 +1251,7 @@ Checked by us against evaluation/step1/results/FK-*.json (FITTED); prereg sha 53
 - F4: SWE-chat ESCALATE 20,274 -> 20,276; Hills honest sequences with ESCALATE-risk 145 -> 147, attack 461 -> 465. Drop reasons (Hills calls): aws allowlist 141, github-pat allowlist 1.
 - F5 PASS (helper): 1,640 passed, 1 skipped.
 - Decision per prereg: STOP. Open for the user: whether to pre-register a clearer bar (a rule added beside an unchanged verdict) and re-measure.
+
+## 2026-12-01: research started: existing models that read graphs
+
+User decision (chat): the Overseer's map reader should be an existing ML or vision model, not an in-house one ("a vision model or an ml model (existing) to read graphs should be the way to go"). The model only briefs; rules still decide. Research helper started; output docs/graph-reading-models-research.md (written early, updated per source). Covers: learning-based provenance-graph detectors and their critiques, LLMs reading graphs as text, vision models reading graph pictures, agent provenance trackers (CaMeL, FIDES), fit to Kavach and licences. Local models on the user's Mac (Ollama): gemma4:26b, gemma4:12b, gpt-oss:20b, granite4.2:8b, qwen3:8b, gemma3:4b, qwen2.5vl:3b; M1 Max, 32 GB. No model run and no build yet. The entropy research (lost to a network drop) has not been restarted.
