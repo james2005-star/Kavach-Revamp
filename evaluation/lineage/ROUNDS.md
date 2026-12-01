@@ -120,11 +120,32 @@ listed in `subagent_tasks.parquet`) are included. No sealed session was opened.
 | Time: build total / median / p95 / max | 396 s / 11 ms / 141 ms / 8.0 s per session; 16.8 GB at 42 MB/s |
 | Peak memory (one session, tracemalloc) | max 167 MB |
 
+## Round 5: new shell reader (same 9,901 sessions)
+
+The shell reading moved from the old parser to `kavach.ministers.shell_ast` (tree-sitter-bash), through
+`shellread.py`. Marks were written before the change; full report: `docs/mapper-cleanup-report.md`.
+
+| Check | Round 4 | Round 5 |
+|---|---|---|
+| Crashes / deterministic | 0 / 9,901 | 0 / 9,901 |
+| File nodes | 249,163 | 248,614 |
+| Junk v2 / v1 (strict) | 3,874 / 9,424 | 3,747 / 9,297 |
+| Command nodes | 107,828 | 91,650 |
+| Command names that are not plain lower-case (upper bound on odd names) | 6,931 | 394 |
+| Host nodes | 5,102 | 5,662 |
+| File nodes with an exact basis | 147,914 | 147,914 |
+| Spawn calls with child id | 93.07% | 93.07% |
+| Shell commands: full tree / in pieces / tokenizer only / failed | 510,094 / 2,508 / 2,011 / 62 | 514,032 / 134 / 449 / 60 |
+| Time: median / p95 / max per session | 11 ms / 141 ms / 8.0 s | 8.4 ms / 87 ms / 2.6 s |
+
+Known losses: `$( )` inside an unquoted here-document body, and commands inside a single-quoted remote
+command string, are no longer read (see the report).
+
 ## Still failing (next round)
 - **Missing child traces.** Most spawned children have no trace in the data (13,787). This is a data gap, not a parser bug.
 - **Codex spawn ids.** About half of Codex `spawn_agent` calls get no child id: their results give only a nickname or nothing.
 - **Code-mode cells.** Only literal `tools.*` calls inside Codex `exec`/`js` cells are drawn. Other code in these cells (browser automation, file I/O in JavaScript) is not.
 - **Missing tool names.** Tools that are not yet in the name tables: `search_replace`, `run_terminal_command`, `PowerShell`, `runTests`.
 - **Bare folder names count as junk.** Most of the remaining junk v2 is bare folder names given to search or list commands (`rg x src`). These are real folders that the shape test counts as junk. A smaller part is shell words that are not files.
-- **Shell parser gaps.** In 62 commands no parser could read any part. 2,011 commands fell back to the simple tokenizer, mostly `case` blocks and other bash forms that bashlex rejects.
+- **Shell parser gaps.** In 60 commands nothing could be read. 583 commands are not fully read by the reader; most are PowerShell or other text that is not POSIX shell.
 - **Unsupported formats.** Kimi Code and Project Runner logs (68 sessions with tool calls in an unread format).

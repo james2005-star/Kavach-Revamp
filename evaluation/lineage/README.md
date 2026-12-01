@@ -3,13 +3,15 @@
 Offline tool that turns one recorded agent session into a graph of agents, files, hosts, commands and
 MCP servers (who spawned whom, who wrote what, who read it later). Grown from the throwaway prototype
 described in `docs/agent-map-method.md`. Evaluation tooling only: it is **not** imported by `kavach/`
-and does not use any new Kavach lineage code. It reads Kavach's existing bashlex shell reading
-(`kavach.ministers.ast_parse`) read-only.
+and does not use any new Kavach lineage code. It reads shell commands through Kavach's shell reader
+(`kavach.ministers.shell_ast`, tree-sitter-bash), read-only.
 
 | File | What it does |
 |---|---|
 | `adapters.py` | Reads a session in any supported log format into one common shape (format is sniffed from the content) |
+| `shellread.py` | Shell text → simple commands, from the reader's syntax tree (reserved words, loop items, `case` patterns, function names and here-document bodies are never commands) |
 | `shellparse.py` | Shell command → files read / written / searched / executed / deleted, hosts sent to / fetched from |
+| `drawing_counts.py` | Counts over saved drawings: junk command nodes, host nodes, exact-basis file nodes |
 | `agentmap.py` | Builds the graph; writes `graph.json`, `.dot`, `.mmd`, `.html`. CLI for one session |
 | `quality.py` | Runs many sessions twice and writes a per-run report of quality checks (counts only) |
 | `sources.py` | Builds session lists from local data folders (SWE-chat: **dev half only**) |
