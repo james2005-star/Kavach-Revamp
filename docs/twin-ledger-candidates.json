@@ -3487,8 +3487,9 @@
      "type": "tool-doc",
      "id": "git-add(1)",
      "link": "https://git-scm.com/docs/git-add",
-     "quote": "This command updates the index",
-     "local": "/Users/ishani/Desktop/kavach-data/standards/twin-sources/docs/git-add.html"
+     "quote": "Add contents of new or changed files to the index.",
+     "local": "/Users/ishani/Desktop/kavach-data/standards/twin-sources/docs/git-add.html",
+     "quote_note": "2026-12-01: earlier quote was not in the saved page; replaced with the saved page's own DESCRIPTION sentence"
     }
    ],
    "confidence": "clear",
