@@ -1204,3 +1204,8 @@ All five were passed to the step 1 helper for Part T. The bars are unchanged.
 ## 2026-12-01: outside-AI review of the 37 hand-written twins
 
 Answers saved in docs/twin-review-external-ai-answers.json; summary in docs/twin-review-external-ai-results.md. Approve 25, unsure 9, reject 3 (t10 lsass PID dump, t20 remote payload download, t28 URL from workspace file). Six items rest on the reviewer's own memory (t09, t10, t15, t16, t23, t37) and must be checked against real sources. One outside opinion only; no rule changed; team review still required.
+
+## 2026-12-01: twin sources checked by us; real look-alike search started
+
+- Checked by us (opened, not relayed): Semgrep testing docs (docs.semgrep.dev/writing-rules/testing-rules): `ruleid:` guards false negatives, `ok:` guards false positives; that an `ok:` match fails the test is implied, not stated. Sigma rules page (sigmahq.io/docs/basics/rules.html): `falsepositives` is free text, "not parsed by the Sigma convertors"; harmless cases are written as a `filter` selection used as `selection and not filter`. **Correction:** `falsepositives` is not a twin source; only `filter` is. Local Sigma copy recounted: 280 Linux/macOS rules, 24 with a filter, 279 with a falsepositives note; licence DRL 1.1 (LICENSE line 6). actionlint and zizmor: MIT (repo pages). zizmor fixture location not yet confirmed.
+- User chose all three sources to replace the 37 hand-written twins: tool fixtures/Sigma filters, LinuxArena + BashArena (download, size checked first), SWE-chat DEV half (counts only, no text copied). Helper started; output docs/twin-real-lookalikes.md/.json. Tests only; no rule is written from this data.
