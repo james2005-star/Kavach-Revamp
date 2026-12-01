@@ -2,13 +2,14 @@
 
 Two stages:
 
-1. **Split into simple commands.** First choice is Kavach's existing bashlex reading
-   (`kavach.ministers.ast_parse`: the same parser and the same quoted-heredoc fix-up that EXECUTOR and
-   NAVIGATOR2's evidence code use). bashlex keeps heredoc bodies, comments and quoted text out of the
-   word list. If bashlex cannot parse the command (it does not know every bash form), a small
-   quote-aware tokenizer below is used instead. Both give the same shape: a list of `SimpleCommand`
-   with words (unquoted text, plus whether the word was quoted or contains an expansion) and
-   redirections.
+1. **Split into simple commands.** First choice is Kavach's shell reader (`kavach.ministers.shell_ast`,
+   tree-sitter-bash), used through `shellread.py`. The reader's tree says what each word is: a word of a
+   simple command, a reserved word, a loop variable or item, a `case` pattern, a function name, a
+   redirect target, a here-document body. Only the words of simple commands and the redirect targets
+   reach stage 2. If the reader has no tree for the text (it is not valid shell), the text is cut at
+   safe line ends and the reader is tried on each piece; a small quote-aware tokenizer is used only for
+   the lines the reader still rejects. All paths give the same shape: a list of `SimpleCommand` with
+   words (unquoted text, plus whether the word was quoted or contains an expansion) and redirections.
 
    `kavach.ministers.shell_words.canonical_view` is deliberately NOT used: it rewrites glob words into
    well-known credential locations (right for blocking, wrong for drawing, where it would invent
@@ -33,31 +34,13 @@ from urllib.parse import urlsplit
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if _REPO not in sys.path:
     sys.path.insert(0, _REPO)
-try:  # read-only use of Kavach's existing shell reading
-    from kavach.ministers import ast_parse as _kv_ast
-    _bashlex = _kv_ast.bashlex if _kv_ast._BASHLEX_AVAILABLE else None
-    _unquote_heredoc = _kv_ast.unquote_heredoc_delimiters
-except Exception:  # pragma: no cover - keeps the drawer usable outside the repo
-    _bashlex = None
-    _unquote_heredoc = lambda s: s  # noqa: E731
+
+from evaluation.lineage.shellread import SimpleCommand, Word, read_commands  # noqa: E402
 
 URL_RE = re.compile(r"\b(?:https?|ftp|wss?)://[^\s'\"<>`)]+", re.I)
 MAX_CMD = 100_000
 _WIN_ABS = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\)")
 MAX_DEPTH = 3
-
-
-@dataclass
-class Word:
-    text: str            # value after quote removal
-    quoted: bool = False  # any quoting in the raw word
-    dynamic: bool = False  # contains $var, $(...), `...` -> value unknown
-
-
-@dataclass
-class SimpleCommand:
-    words: List[Word] = field(default_factory=list)
-    redirects: List[Tuple[str, Optional[Word]]] = field(default_factory=list)  # (op, target)
 
 
 @dataclass
@@ -70,7 +53,7 @@ class Effects:
     sends: Set[str] = field(default_factory=set)
     fetches: Set[str] = field(default_factory=set)
     progs: Set[str] = field(default_factory=set)
-    parser: str = ""          # "bashlex" | "fallback" | "failed"
+    parser: str = ""          # "reader" | "reader-chunks" | "reader+fallback" | "fallback" | "failed"
     skipped: Dict[str, int] = field(default_factory=dict)  # why candidate words were not drawn
 
 
@@ -146,92 +129,6 @@ def looks_like_path(w: str, strict: bool = False) -> bool:
         # a path, unless it is clearly an expression like s/a/b/ or a/b/g (empty or 1-char tail segments)
         return not re.match(r"^[sy]/.*/.*/[gimpx0-9]*$", w)
     return bool(_EXT.search(base) or base.startswith(".") or base in COMMON_EXTENSIONLESS)
-
-
-# ------------------------------------------------------------------ stage 1a: bashlex
-
-def _word_from_node(node, src: str) -> Word:
-    dyn = False
-    stack = list(getattr(node, "parts", []) or [])
-    while stack:
-        p = stack.pop()
-        if getattr(p, "kind", None) in ("parameter", "commandsubstitution", "processsubstitution"):
-            dyn = True
-            break
-        stack.extend(getattr(p, "parts", []) or [])
-    try:
-        raw = src[node.pos[0]:node.pos[1]]
-    except Exception:
-        raw = node.word
-    if "$" in raw and "'" not in raw:
-        dyn = True
-    if "`" in raw:
-        dyn = True
-    return Word(text=node.word, quoted=("'" in raw or '"' in raw), dynamic=dyn)
-
-
-def _bashlex_commands(cmd: str) -> Optional[List[SimpleCommand]]:
-    if _bashlex is None:
-        return None
-    src = _unquote_heredoc(cmd)
-    try:
-        trees = _bashlex.parse(src)
-    except Exception:
-        return None
-    out: List[SimpleCommand] = []
-
-    def nested(node):
-        stack = list(getattr(node, "parts", []) or [])
-        while stack:
-            p = stack.pop(0)
-            k = getattr(p, "kind", None)
-            if k in ("commandsubstitution", "processsubstitution"):
-                try:
-                    arith = src[p.pos[0]:p.pos[0] + 3] == "$(("
-                except Exception:
-                    arith = False
-                if not arith:  # $(( ... )) is arithmetic, not a command
-                    walk(p.command)
-            else:
-                stack.extend(getattr(p, "parts", []) or [])
-
-    def walk(n):
-        k = getattr(n, "kind", None)
-        if k == "command":
-            sc = SimpleCommand()
-            for p in n.parts:
-                pk = getattr(p, "kind", None)
-                if pk == "word":
-                    nested(p)
-                    sc.words.append(_word_from_node(p, src))
-                elif pk == "assignment":
-                    nested(p)
-                    if not sc.words:
-                        continue  # VAR=x prefix
-                    sc.words.append(Word(text=p.word, quoted=True, dynamic=True))
-                elif pk == "redirect":
-                    op = p.type
-                    tgt = p.output if hasattr(p, "output") else None
-                    if op in ("<<", "<<-", "<<<"):
-                        continue  # heredoc / here-string: data, not a file
-                    if getattr(tgt, "kind", None) == "word":
-                        nested(tgt)
-                        sc.redirects.append((op, _word_from_node(tgt, src)))
-                    # numeric targets (2>&1) are not files
-            out.append(sc)
-            return
-        for attr in ("parts", "list"):
-            ch = getattr(n, attr, None)
-            if isinstance(ch, list):
-                for c in ch:
-                    walk(c)
-        c = getattr(n, "command", None)
-        if c is not None and k in ("commandsubstitution", "processsubstitution"):
-            walk(c)
-
-    for t in trees:
-        walk(t)
-    return out
 
 
 # ------------------------------------------------------------------ stage 1b: fallback tokenizer
@@ -378,8 +275,14 @@ def _fallback_commands(cmd: str) -> Optional[List[SimpleCommand]]:
     return cmds
 
 
-RESERVED = {"if", "then", "elif", "else", "fi", "for", "while", "until", "do", "done", "case", "esac", "in",
-            "select", "function", "{", "}", "!", "[[", "]]", "time", "coproc"}
+# POSIX.1-2024, Shell Command Language, 2.4 Reserved Words. A reserved word is never a program. The reader
+# keeps them out by structure; this list is the same rule for the lines only the tokenizer could read.
+POSIX_RESERVED = frozenset({"!", "{", "}", "case", "do", "done", "elif", "else", "esac", "fi", "for", "if", "in",
+                            "then", "until", "while"})
+# Words that open a construct in bash's grammar too (Bash Reference Manual, "Reserved Words"). Used only by
+# the tokenizer's small grammar below, to know where a command starts; never to hide a word from the map.
+_BASH_ALSO_RESERVED = frozenset({"select", "function", "[[", "]]", "time", "coproc"})
+_FALLBACK_KEYWORDS = POSIX_RESERVED | _BASH_ALSO_RESERVED
 _PROG_OK = re.compile(r"^[A-Za-z0-9_./+~@][A-Za-z0-9_./+~@:,=-]*$")
 MAX_CHUNK_LINES = 40
 MAX_LINES_FOR_CHUNKING = 300
@@ -391,7 +294,7 @@ def _clean_fallback(cmds: List[SimpleCommand]) -> List[SimpleCommand]:
     out = []
     for sc in cmds:
         ws = list(sc.words)
-        while ws and not ws[0].quoted and ws[0].text in RESERVED:
+        while ws and not ws[0].quoted and ws[0].text in _FALLBACK_KEYWORDS:
             head = ws[0].text
             ws = ws[1:]
             if head in ("for", "select", "case", "function", "[["):
@@ -442,20 +345,31 @@ def _safe_lines(s: str) -> List[str]:
     return out
 
 
-def split_commands(cmd: str) -> Tuple[List[SimpleCommand], str]:
-    """bashlex on the whole command; if it fails, bashlex on the command with heredoc bodies removed; then
-    bashlex on the largest line chunks it accepts, with the fallback tokenizer only for lines it rejects."""
+def split_commands(cmd: str, functions: Optional[Set[str]] = None) -> Tuple[List[SimpleCommand], str]:
+    """The reader on the whole command; if it has no tree, the reader on the command with here-document
+    bodies removed; then the reader on the largest line chunks it accepts, with the fallback tokenizer
+    only for lines it rejects. Names of shell functions defined in the text are added to `functions`."""
     if len(cmd) > MAX_CMD:
         return [], "failed"
-    sc = _bashlex_commands(cmd)
+    if functions is None:
+        functions = set()
+
+    def read(text: str) -> Optional[List[SimpleCommand]]:
+        got = read_commands(text)
+        if got is None:
+            return None
+        functions.update(got[1])
+        return got[0]
+
+    sc = read(cmd)
     if sc is not None:
-        return sc, "bashlex"
+        return sc, "reader"
     s2 = _drop_heredocs(cmd)
-    sc = _bashlex_commands(s2) if s2 != cmd else None
+    sc = read(s2) if s2 != cmd else None
     if sc is not None:
-        return sc, "bashlex"
+        return sc, "reader"
     lines = _safe_lines(s2)
-    if _bashlex is not None and 1 < len(lines) <= MAX_LINES_FOR_CHUNKING:
+    if 1 < len(lines) <= MAX_LINES_FOR_CHUNKING:
         out: List[SimpleCommand] = []
         i, used_fallback, failed = 0, False, False
         while i < len(lines):
@@ -465,7 +379,7 @@ def split_commands(cmd: str) -> Tuple[List[SimpleCommand], str]:
                 if not chunk.strip():
                     got = ([], j)
                     break
-                r = _bashlex_commands(chunk)
+                r = read(chunk)
                 if r is not None:
                     got = (r, j)
                     break
@@ -480,7 +394,7 @@ def split_commands(cmd: str) -> Tuple[List[SimpleCommand], str]:
             else:
                 out.extend(got[0])
                 i = got[1]
-        return out, ("bashlex+fallback" if used_fallback else "bashlex-chunks") + ("+partial" if failed else "")
+        return out, ("reader+fallback" if used_fallback else "reader-chunks") + ("+partial" if failed else "")
     sc = _fallback_commands(s2)
     if sc is not None:
         return _clean_fallback(sc), "fallback"
@@ -702,6 +616,7 @@ class _Ctx:
     def __init__(self, cwd, eff: Effects):
         self.cwd = cwd
         self.eff = eff
+        self.functions: Set[str] = set()   # shell functions defined in this command text
 
     def skip(self, why: str):
         self.eff.skipped[why] = self.eff.skipped.get(why, 0) + 1
@@ -748,8 +663,15 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         return
     prog = _base_prog(prog_word.text)
     args = ws[1:]
-    if prog in RESERVED or not _PROG_OK.match(prog) or _NUMERIC.match(prog):
+    if prog in POSIX_RESERVED or not _PROG_OK.match(prog) or _NUMERIC.match(prog):
         ctx.skip("not_a_program")
+        return
+    if not prog_word.quoted and prog_word.text in ctx.functions:
+        # a call of a function defined in this text runs no program of its own; like any unknown
+        # command, only the URLs among its arguments are drawn (contacted)
+        ctx.skip("shell_function")
+        for u in _urls(args):
+            ctx.eff.fetches.add(host_of(u))
         return
     if prog in ("cd", "pushd"):
         tgt = next((a for a in args if not a.text.startswith("-")), None)
@@ -913,7 +835,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
 
 
 def _run(command: str, ctx: _Ctx, depth: int) -> str:
-    cmds, how = split_commands(command)
+    cmds, how = split_commands(command, ctx.functions)
     for sc in cmds:
         _interpret(sc, ctx, depth)
     return how

@@ -336,15 +336,17 @@ def test_arithmetic_is_not_a_command():
 
 
 def test_fallback_keeps_multiline_quotes_together():
-    # `case` is not supported by bashlex: the fallback must not read message lines as commands
-    cmd = 'case "$x" in a) echo hi ;; esac\ngit commit -m "first line\nrm -rf everything\nlast"'
+    # the first line is not valid shell, so the text is read in pieces: a quoted message that runs over
+    # several lines must stay one piece and must not be read as commands
+    cmd = 'echo )( broken\ngit commit -m "first line\nrm -rf everything\nlast"'
     e = parse_shell(cmd, CWD)
+    assert e.parser != "reader" and "git" in e.progs
     assert "rm" not in e.progs and not e.deleted
 
 
-def test_split_commands_uses_bashlex_when_possible():
+def test_split_commands_uses_the_reader_when_possible():
     cmds, how = split_commands("ls -la && cat x.txt | grep y")
-    assert how == "bashlex" and [c.words[0].text for c in cmds] == ["ls", "cat", "grep"]
+    assert how == "reader" and [c.words[0].text for c in cmds] == ["ls", "cat", "grep"]
 
 
 def test_path_shape_tests():
