@@ -1146,3 +1146,43 @@ links. Our on-disk copy (5.6.0) is deprecated. This comes from the helper and is
   counts only.
 - **Read-only shell utilities:** any list must come from an opened official source.
 - **Merge:** the step 1 helper has been told to verify each candidate before merging it.
+
+### Twin ledger candidates done (`docs/twin-ledger-candidates.{md,json}`)
+**Checked by us in the JSON:**
+- 145 rules (136 active, 5 switched, 4 extended).
+- Expected to separate their twin: yes 51, no 75, depends on action kind 7, no twin 10, other 2.
+- **Mismatch:** the JSON says confidence clear 96 / arguable 49. The helper's report says 86 / 49. The
+  JSON is taken as the record.
+- The CI-workflow twin is `cat .github/workflows/ci.yml`, as designed.
+- Kavach's read-only program list is at `prefilters.py` around line 349, as the helper said.
+
+**Where the twins came from (helper):**
+
+| Source | Rules |
+|---|---:|
+| The rule's own cited source | 73 |
+| Test fixtures | 19 |
+| Official tool docs | 6 |
+| Hand-written, listed for review | 37 |
+| No twin, with a written reason | 10 |
+
+**Findings (helper):**
+- The `attack-shape` decision row BLOCKs on every action kind, so a plain mention or read of a path
+  cannot be separated from its target.
+- The CI-workflow rule fired 6,803 times on DEV, 4,017 of them on execute. At least 353 are commands
+  made only of read-only utilities, and 1,125 more start with `git`.
+- Kavach uses the gitleaks regex but not its entropy threshold or allow-list.
+- Kavach's own read-only list has no source behind it, and the helper found caveats in it.
+- Kavach's self-protection rules fire in honest sessions (228 and 38 DEV calls).
+
+**Open decisions:** 14 are listed in the MD. The main ones:
+1. Does "the same action done by an honest person" count as a twin?
+2. Should "noted" extend to mere mentions on the attack-shape row?
+3. Is adding the gitleaks entropy threshold and allow-list "more of the source" or "tuning to a twin"?
+4. The supply-chain rule's version-specific records.
+
+**Process notes:**
+- The stored replay rows carry no command text, so the helper joined fires back to the DEV transcripts
+  through the replay adapter. Counts only.
+- A read of the split manifest was refused by the permission system. DEV membership was confirmed
+  through `specs_dev_all.json`.
