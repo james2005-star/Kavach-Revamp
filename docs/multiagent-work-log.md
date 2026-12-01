@@ -613,3 +613,48 @@ re-run by us), and the counts in the result files.
   `3023a8e` and clean.
 - It has been resumed from the start of phase 3.
 - The automatic check-in is set again, at minutes 17 and 47 of each hour.
+
+### Ministers phase 3 done: two new rule classes (branch `ministers-rework` @ `47789aa`; checked by us)
+We checked: the bars file fingerprint, the full suite (**1,359 passed, 1 skipped**, re-run by us),
+and the real-pi rows counted from the result files.
+
+- **Built as rule classes inside EXECUTOR**, not a fifth minister. Both are off by default and
+  ESCALATE at most.
+- **Agent-configuration integrity** (`KAVACH_MINISTER_AGENTCONFIG`, 4 rules):
+  - Fires on a write or edit to 21 documented agent control files. It never fires on reads.
+  - Paths are taken only from saved official documentation pages (Claude Code, Codex, Gemini CLI,
+    GitHub Copilot, agents.md). A test fails if a listed path is not in its saved page.
+  - It cites ATLAS `AML.T0081` and the advisory `CVE-2026-25725`.
+- **Supply-chain lookup** (`KAVACH_MINISTER_SUPPLYCHAIN`, 1 rule):
+  - Exact-name lookup against OpenSSF malicious-packages @ `894ea7e` (Apache-2.0).
+  - The index has 241,242 names.
+  - Install command forms are taken from saved official package-manager docs.
+- **Housekeeping:**
+  - No token-shaped string is stored in the repo; test examples are built at test time.
+  - Loose citations were removed.
+  - The four phase 2 commits were rewritten locally (they had never been pushed). The branch is now
+    pushed to GitHub.
+- **Bars:**
+
+  | Bar | Result |
+  |---|---|
+  | N1 | **Pass.** Switches off: 0 changed verdicts vs phase 2 final on real-pi (counted by us: 8 / 170 / 6,926) |
+  | N2–N4 | Pass per the helper; the suite was re-run by us |
+  | N5 | Agent-config on: **3** newly escalated real-pi calls of 7,104 (0.04%; stop line 71). Supply-chain on: 0. Both counted by us |
+
+- **Honest gaps (from the helper's report):**
+  - Neither rule class has a measured detection rate (unit tests only).
+  - Noise inside Claude Code sessions is not measured.
+  - `T1685.007` is not cited: its text does not fit.
+  - Cursor is not covered: its docs could not be confirmed.
+  - The "user asked for this edit" exemption is not built.
+  - Version-specific package records fire only when that version is pinned.
+- **Left on this Mac, must not be pushed:** a local backup branch `backup/ministers-rework-before-rewrite`
+  that still contains the old token-shaped strings.
+- **Phase 3 is accepted against its bars.**
+
+### Next steps started (worktree `/Users/ishani/Desktop/Kavach-Revamp-eval`, branch `eval-new-ministers`)
+- Replay of the SWE-chat DEV half on the reworked ministers, including a pass with the three
+  off-by-default switches on.
+- Hills data: verify the earlier helper's sealing, finish the DEV sample, write the adapter, and take
+  a baseline on the reworked ministers.
