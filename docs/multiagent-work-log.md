@@ -1005,3 +1005,39 @@ where in the request it lands, and what the task asked for.
 - 9 user decisions are listed in the doc.
 - Many web quotes came through a summarising tool and need a spot check before the paper.
 - Our DEV sample holds side-task names the paper does not describe.
+
+### Rule knowledge-graph research done (`docs/rule-knowledge-graph-research.md`)
+**Checked by us against the official ATT&CK v20.1 file:**
+- 706 live techniques, 15 tactics, 44 mitigations, 706 detection strategies, 1,773 analytics, 106 data
+  components.
+- Relationship objects: `uses` 18,975, `mitigates` 1,477, `detects` 706.
+- Our count of `subtechnique-of` is 481; the helper says 479. The difference is small and unexplained.
+- Registry: 216 entries (136 active, 71 retired, 4 extended, 5 switched). Phase 3 added 5; the earlier
+  "211" was the phase 2 count.
+
+**Findings (helper):**
+- "What is related to what" is almost free. It is a join of ATT&CK, ATLAS and the registry, all on disk.
+- "Something is off" needs three new node types: artifact kind, discriminating fact, safe twin. Each is
+  written from a source.
+- ATT&CK has no "precedes" edge between techniques.
+- The ATLAS file on disk (5.6.0) is the deprecated format. The current release reportedly has
+  `leads-to` links between case-study steps. Unverified by us.
+- D3FEND gives nothing for our two cases today.
+- No published system was found that matches agent tool calls against an ATT&CK/ATLAS technique graph
+  deterministically. This rests on two searches.
+
+**Three options, each building on the last:**
+1. **Typed lookup:** the graph as an index.
+2. **Pattern graphs:** a skeleton plus discriminating facts plus expected context.
+3. **Partial alignment:** k of n steps with named gaps. Highest false-alarm risk.
+
+**"Something is off" has three deterministic meanings, with no score:**
+- one fact short;
+- k of n steps;
+- a safe twin with one expected-context node missing.
+
+**Role:** the graph is the organising structure for the twin tests and the artifact reader. It does not
+replace them.
+
+**Caveat:** the Poirot and HOLMES details came through a fetch tool and need a re-check before the
+paper.
