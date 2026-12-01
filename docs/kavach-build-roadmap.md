@@ -90,3 +90,17 @@ Twin tests (a harmless look-alike per rule) are DONE; they are the test method f
 Working rule from here: one step at a time; marks written before each step; the step is finished and
 checked before the next one starts; side questions are written down in this file instead of being
 started straight away.
+
+## Helpers: one per module (user decision, 2026-12-01)
+
+At most one helper works on a module at a time, and each helper works only on its own module, in its
+own folder and branch. Status is reported by module.
+
+| Module | Helper | Folder / branch | Doing now |
+|---|---|---|---|
+| Mapper | Mapper helper | `Kavach-Revamp-mapper` / `mapper-clean` | clean-up: new reader, junk removal (measuring) |
+| Overseer | Overseer helper | `Kavach-Revamp-overseer` / `overseer-maptest` | map-reading test on local models |
+| Clerk | none running | — | research done; waiting for the user's choice of option |
+| Reader | none running | — | not started |
+| Ministers | none running | `Kavach-Revamp-step1` / `step1-twins` | open work waiting for decisions |
+| Knowledge graph | none running | — | not started |

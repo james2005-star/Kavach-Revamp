@@ -1290,3 +1290,8 @@ User decision (chat): the Clerk should not be our own code; it should be taken f
 ## 2026-12-01: Clerk research done and spot-checked
 
 File docs/clerk-established-work-research.md. Finding (helper): target schema fully replaceable (OCSF, Apache-2.0, with an "AI Operation" profile; or the lighter Agent Client Protocol tool-call record); action labels mostly replaceable (ACP kinds; no "send" or "spawn"); mapping mechanism partly (jsonschema + JMESPath, MIT, with glue of our own; pySigma is LGPL-2.1 so not usable); per-tool table partly (names exist in agentsview, claude-agent-acp, Gemini CLI; no security-grade name-plus-argument-shape table exists, so it stays ours as data with a cited source per row). No guardrail system opened ships a reusable cross-agent Clerk. Also noted: the Clerk and the Mapper keep two separate tables with different vocabularies. Four key claims re-opened and confirmed by us (recorded at the end of the file). Nothing changed in code; the option is the user's choice.
+
+## 2026-12-01: map-reading test approved and started; one helper per module
+
+- User (chat): "start it" for the map-reading test. Marks unchanged (docs/map-reading-test-prereg.md, sha256 d6acbad9...b8687). Overseer helper started on a new branch `overseer-maptest`, new worktree Kavach-Revamp-overseer; maps and model outputs stay outside git (kavach-data/maptest/).
+- User (chat): one helper per Kavach module; the scattered helpers were confusing. Recorded as a table in docs/kavach-build-roadmap.md. Running now: Mapper helper (clean-up) and Overseer helper (map test). No other helper is running.
