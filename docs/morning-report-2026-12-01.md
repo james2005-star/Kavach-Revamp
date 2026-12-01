@@ -85,8 +85,9 @@ What this means:
   helper found no verified list of agent config paths on disk, and the package data was not
   downloaded. Next step if you agree: take file locations from each tool's official documentation,
   and download the OpenSSF malicious-packages data.
-- **MITRE `T1685.007` and ATLAS `AML.T0081`** are not cited by any rule yet. They belong to the
-  agent-config minister.
+- **MITRE `T1685.007` and ATLAS `AML.T0081`** were not cited by any rule at the time.
+  *Correction (later, 1 Dec): `T1685.007`'s official text does not describe agent configuration
+  files, so it does not belong there. `AML.T0081` is now cited by the agent-config rules.*
 - **Steps 5 to 9:** re-measuring beyond these five datasets, the replay of SWE-chat sessions, the
   Hills data, the map and briefing, and the rewrite of the deck, poster, report and paper.
 - **The replay, the Overseer check v2 and the Hills helper** were stopped earlier at your request and

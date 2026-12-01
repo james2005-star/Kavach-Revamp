@@ -758,3 +758,41 @@ those techniques. Output: `docs/mitre-agent-technique-table.md`. No code changes
 - The replay's own run had already finished: 7,033/7,033 remaining DEV sessions, 653,556 calls. Its
   report was not yet written.
 - Both helpers were resumed at 11:08.
+
+### MITRE agent-technique table done (`docs/mitre-agent-technique-table.md`)
+Three facts were checked by us in the official ATT&CK v20.1 file:
+- `T1195.001`'s text names agent skill files (SKILL.md).
+- Campaign `C0062` ("Anthropic AI-orchestrated Campaign") describes Claude Code being manipulated.
+- `T1690` exists.
+
+The helper's script checked every id, quote and registry entry: 0 errors.
+
+**Coverage (judgement levels):**
+
+| Source | Rows | Covered | Partly | None |
+|---|---:|---:|---:|---:|
+| ATT&CK, AI-related | 8 | 1 | 4 | 3 |
+| ATT&CK, conventional | 65 | 16 | 31 | 18 |
+| ATLAS | 67 | 3 | 26 | 38 |
+
+- 25 rows are not observable at the tool-call boundary.
+
+**Overseer flag candidates:** 13, each with grounding ids. Examples:
+- O1: outside content written into an agent-control file (`AML.T0081`).
+- O3: read by one agent, sent by another (`T1700`; the cross-agent part is weakly grounded).
+- O6: a destination learned from outside content (`T1698`).
+
+**Multi-agent finding:**
+- No technique in either file explicitly describes several agents communicating, orchestrating or
+  delegating.
+- So the cross-agent split must be grounded outside MITRE, in Hills et al. and MiniLab.
+
+**Registry follow-ups (small):**
+- Five stored quotes start with a stray apostrophe.
+- `command-history-tampering` should also cite `T1690`.
+- The agent skill and instruction rules could cite `T1195.001`.
+- Several loose fits are listed in the table.
+- 69 of 145 live entries carry no MITRE id.
+
+**Correction:** the plan and the morning report placed `T1685.007` under agent configuration. Its text
+does not support that. The morning report has been corrected.
