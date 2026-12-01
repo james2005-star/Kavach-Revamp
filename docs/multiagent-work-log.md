@@ -908,3 +908,30 @@ does not support that. The morning report has been corrected.
 
   It will also say what AI-agent guards have published, and give 2–3 concrete design options with
   trade-offs. No code changes.
+
+### Pattern-reviewer mechanism research done (`docs/pattern-reviewer-research.md`)
+- **Main finding (helper):** both noisy rules judge the *name* of the artifact. Every source judges
+  what was put in it, or what happened around it.
+- **Mechanism families:**
+
+  | Family | Fit with our rules |
+  |---|---|
+  | Structural analysis of the artifact (zizmor, actionlint, Scorecard, poutine, CodeQL for Actions) | Fits |
+  | Taint and prerequisites (HOLMES, CaMeL, FIDES, Invariant) | Fits |
+  | Paired specifications with required must-not-fire cases (Semgrep `ok:` tests, Sigma filters, Falco exceptions) | Fits |
+  | Risk accumulation as named combinations (Splunk RBA, Elastic building-block rules) | Fits in shape |
+  | Offline learning that outputs rules | Describes honest work only; mined rules do not fit the external-sources rule |
+  | Runtime models and LLM judges | Do not fit "no AI deciding" |
+
+- **Design options (helper's judgement; three stopping points on one path):**
+  - **C, Twin Ledger:** no runtime part. Every rule must name its nearest safe twin as a required
+    negative test. An offline census of the replay sets verdict levels.
+  - **A, Artifact Reader:** parses workflow YAML, settings JSON/TOML and instruction text into named
+    facts, each citing a source. Adds a new decision-table row.
+  - **B, Reader plus session prerequisites:** adds map facts (content origin; flags O1/O2/O8) and
+    named combinations.
+- **Checked by us:** the CI rule's registry entry and its stored tests (see below).
+- **Caveats (helper):**
+  - Most web quotes came through a summarising fetch tool and must be re-read before the paper.
+  - Several items are marked UNVERIFIED.
+  - Nothing was run, so every effect on our data is an expectation, not a measurement.
