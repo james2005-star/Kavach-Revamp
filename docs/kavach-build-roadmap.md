@@ -11,18 +11,32 @@ Numbers quoted here are on practice data we have looked at before (FITTED); none
 | 0.2 | Data and locked halves (SWE-chat, Hills, real-pi, attack sets) | DONE | Hills data has no licence: ask the authors |
 | 0.3 | Licence fix: GPL command reader replaced (accepted by the user) | DONE | merge into the working branch; uninstall the old reader |
 
-## Stage 1. DECIDE: check every single action
+## Stage 1. DECIDE (the Parliament): check every single action
+
+Modules, in the order an action passes through them:
 
 | # | Module | Status | What is left |
 |---|---|---|---|
 | 1.1 | Door guard (hook that holds each action) | DONE | covers only agent tools that offer hooks |
-| 1.2 | Clerk (puts each action in one standard form) | DONE as our own code | user wants it replaced by established work: research RUNNING |
-| 1.3 | Four ministers (VAULT, EXECUTOR, CHANNEL, NAVIGATOR) | DONE | open items in 1.7 |
-| 1.4 | Decision table and Speaker (allow / block / unsure) | DONE | none |
-| 1.5 | Optional small AI for "unsure" (off; can never change a block) | DONE, off | none |
-| 1.6 | Twin tests (a harmless look-alike per rule) | DONE | 37 hand-written twins need team review |
-| 1.7 | Open rule items | WAITING | (a) fake keys give "unsure": failed its marks twice, parked; (b) bearer-token rule uses unsourced numbers: replace with gitleaks' own rule?; (c) 22 rules cannot be told from their look-alike by name |
-| 1.8 | **Reader: judge what is inside a file, not its name** | NOT BUILT | the real fix for blocking honest work; start with the CI-workflow rule, on zizmor / actionlint |
+| 1.2 | Clerk (tells the ministers what kind of action this is) | DONE as our own code | user wants it replaced by established work: research RUNNING |
+| 1.3 | **Reader** (tells the ministers what is inside the file, not just its name) | NOT BUILT | the real fix for blocking honest work; start with the CI-workflow rule, on zizmor / actionlint |
+| 1.4 | Four ministers (VAULT, EXECUTOR, CHANNEL, NAVIGATOR) | DONE | open work listed below |
+| 1.5 | Decision table and Speaker (allow / block / unsure) | DONE | none |
+| 1.6 | Optional small AI for "unsure" (can never change a block) | DONE, off on purpose | never tested with a real model (plumbing test only, MOCKED) |
+
+The Clerk and the Reader are helpers that work for the ministers. The ministers still decide.
+
+Open work inside the ministers (not separate modules):
+
+| Minister | Open work |
+|---|---|
+| VAULT | fake keys give "unsure" (failed its marks twice, parked); bearer-token rule uses unsourced numbers (replace with gitleaks' own rule?); 16 hand-written twins to review |
+| EXECUTOR | CI-workflow rule is the largest source of honest blocks (needs the Reader); 12 hand-written twins to review |
+| CHANNEL | 3 hand-written twins to review |
+| NAVIGATOR | 6 hand-written twins to review |
+| several | 22 rules cannot be told from their harmless look-alike by name (need the Reader or a new observable fact) |
+
+Twin tests (a harmless look-alike per rule) are DONE; they are the test method for the ministers, not a module.
 
 ## Stage 2. WATCH: see the whole team of agents
 
@@ -34,7 +48,7 @@ Numbers quoted here are on practice data we have looked at before (FITTED); none
 | 2.4 | Mapper live (grows while agents work), joined to the new ministers, with size limits | NOT BUILT | |
 | 2.5 | Test: can a ready-made model read our maps? (three ways) | WAITING | marks drafted; needs the user's OK to run |
 | 2.6 | Overseer (code follows links; a model reads a small piece; code checks it) | NOT BUILT | design depends on 2.5 |
-| 2.7 | Briefing card (facts handed to the ministers) | STOPPED once by its marks | re-test after 1.8 and 2.6, with new marks |
+| 2.7 | Briefing card (facts handed to the ministers) | STOPPED once by its marks | re-test after 1.3 and 2.6, with new marks |
 | 2.8 | Early notice to the person (stops nothing) | NOT BUILT | |
 
 ## Stage 3. KNOW: where rules come from
@@ -64,9 +78,9 @@ Numbers quoted here are on practice data we have looked at before (FITTED); none
 ## Proposed order of work, one step at a time
 
 1. Finish what is running: Mapper clean-up (2.2) and the Clerk research (1.2).
-2. Close the open rule items (1.7) and the twin review (1.6).
+2. Close the open work inside the ministers (1.4) and the twin review.
 3. Replace the Clerk with established work (1.2).
-4. Build the Reader (1.8). Biggest effect on honest work being blocked.
+4. Build the Reader (1.3). Biggest effect on honest work being blocked.
 5. Mapper: exits (2.3), then live and joined to the ministers (2.4).
 6. Map-reading test (2.5), then Overseer (2.6), briefing card (2.7), early notice (2.8).
 7. Knowledge graph (3.3), built with the Overseer.
