@@ -852,3 +852,41 @@ does not support that. The morning report has been corrected.
   rules and published attacks (Rules File Backdoor, CVE advisories, ATLAS case studies) separate
   malicious agent-config edits from routine ones.
 - **Output:** `docs/noisy-rules-research.md`, a sourced design proposal. No code changes.
+
+### Research on the two noisy rules done (`docs/noisy-rules-research.md`)
+**Checked by us:**
+- ATT&CK v20.1 detection analytic `AN1473` for `T1677` exists. It ties workflow execution to forks,
+  suspicious PR content and insecure triggers such as `pull_request_target`, not to the act of editing.
+- Sigma `afa71271` ("New Agent Skills Installation Attempt Via Node.EXE") exists in our clone.
+
+**Not confirmed by us:**
+- Sigma `0aba5685` (the Shai-Hulud attack file names) was not found in our local Sigma clone. It is
+  unverified until opened.
+- The Harden-Runner limits page is UNVERIFIED (the helper says so).
+- Ten Case 1 web pages were opened by the helper's own web helper.
+
+**Case 1, CI workflow:**
+- Today the rule BLOCKs any call that names a workflow file, including `cat`, `git diff` and `git add`.
+- The sources say:
+  - Reading a workflow file is never a signal.
+  - Plain edits get review, not a block (GitHub Docs, OWASP; Splunk keeps it as hunting only).
+  - Danger lies in specific content: `pull_request_target` or `workflow_run` with a PR-head checkout;
+    untrusted `${{ github.event.* }}` inside `run:`; write-all permissions; `secrets: inherit`.
+
+**Case 2, agent config:**
+- Real attacks (ATLAS case studies, Pillar, CVE-2025-54135/54136/53773, CVE-2026-25725) did one or
+  more of these:
+  - added something that runs (an MCP command, a hook);
+  - switched off a human check (auto-approve, sandbox off);
+  - hid instructions (invisible Unicode);
+  - followed content from outside.
+- Routine edits to `CLAUDE.md` did none of these.
+- The vendors (Claude Code, Codex, Gemini, VS Code) hold back MCP servers and project config until the
+  user approves.
+
+**Proposal:**
+- Notes for reads and plain edits.
+- ESCALATE for the source-backed risky content.
+- Overseer flags O8 (CI workflow) and O1/O2 (agent config).
+
+**Decisions left for the user:** listed in the doc, and asked next.
