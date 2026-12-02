@@ -315,6 +315,10 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
                 g.edge(file_node(g, p, raw, LF), an, "searched", LF, ts, detail=fd)
     elif name == "WebFetch":
         urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
+        if not any(isinstance(u, str) and u for u in urls) and isinstance(inp.get("prompt"), str):
+            # [src: GEMINI-WEB-FETCH-DOCS] the URLs to fetch are written inside `prompt`, each starting
+            # with http:// or https://
+            urls = [u for u in URL_RE.findall(inp["prompt"]) if u.lower().startswith(("http://", "https://"))]
         for u in urls:
             if isinstance(u, str) and u:
                 g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd, direction="fetched")

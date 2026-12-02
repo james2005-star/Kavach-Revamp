@@ -121,20 +121,28 @@ CLAUDE_MAP = {
     "Grep": ("Search", {"path": "path"}), "Glob": ("Search", {"path": "path"}), "LS": ("Search", {"path": "path"}),
     "WebFetch": ("WebFetch", {"url": "url"}), "WebSearch": ("WebSearch", {}),
     "Bash": ("Bash", {"command": "command"}),
+    # [src: CLAUDE-TOOLS] Monitor runs a command in the background; [src: CLAUDE-SDK-TS] MonitorInput holds
+    # it in `command` (or a WebSocket in `ws.url`, which is then read as a whole-URL argument)
+    "Monitor": ("Bash", {"command": "command"}),
     "Task": ("Agent", {"prompt": "prompt", "subagent_type": "subagent_type", "description": "description"}),
     "Agent": ("Agent", {"prompt": "prompt", "subagent_type": "subagent_type", "description": "description"}),
 }
-# tools that only manage the agent's own state or talk to the user: no file / network effect
+# tools that only manage the agent's own state or talk to the user: no file / network effect.
+# Not here, because their own documentation gives them an effect (they are read as tools the map has no
+# entry for): EnterWorktree, ExitWorktree (create / remove a worktree) [src: CLAUDE-TOOLS] [src: CLAUDE-SDK-TS];
+# Monitor (runs a command; see CLAUDE_MAP); write_stdin (writes to a running shell session) [src: CODEX-SHELL-SPEC];
+# close_agent, followup_task (act on another agent) [src: CODEX-MULTI-AGENT-SPEC]; write_bash (sends input to
+# a shell session) [src: COPILOT-CLI-REFERENCE].
 NO_EFFECT = {
     "TodoWrite", "TodoRead", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TaskOutput", "TaskStop",
     "ExitPlanMode", "EnterPlanMode", "AskUserQuestion", "Skill", "ToolSearch", "BashOutput", "KillShell",
     "KillBash", "SlashCommand", "ListMcpResourcesTool", "ReadMcpResourceTool", "SendMessage", "TeamCreate",
-    "TeamDelete", "EnterWorktree", "ExitWorktree", "Monitor", "update_plan", "report_intent",
-    "manage_todo_list", "task_complete", "request_user_input", "wait", "wait_agent", "close_agent",
-    "list_agents", "followup_task", "write_stdin", "read_bash", "get_terminal_output", "kill_terminal",
+    "TeamDelete", "update_plan", "report_intent",
+    "manage_todo_list", "task_complete", "request_user_input", "wait", "wait_agent",
+    "list_agents", "read_bash", "get_terminal_output", "kill_terminal",
     "AwaitShell", "CreatePlan", "AskQuestion", "SwitchMode", "GetMcpTools", "GetDynamicTools", "TodoWrite",
     "ReadLints", "get_errors", "vscode_askQuestions", "read_agent", "ask_user", "memory", "sql",
-    "SetActiveBranch", "think", "StructuredOutput", "sequentialthinking", "stop_bash", "list_bash", "write_bash",
+    "SetActiveBranch", "think", "StructuredOutput", "sequentialthinking", "stop_bash", "list_bash",
 }
 
 GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input key: canonical key})
@@ -154,7 +162,10 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
     "run_in_terminal": ("Bash", {"command": "command"}), "shell_command": ("Bash", {"command": "command", "workdir": "workdir"}),
     "exec_command": ("Bash", {"cmd": "command", "workdir": "workdir"}),
     "grep": ("Search", {"path": "path"}), "list": ("Search", {"path": "path"}), "rg": ("Search", {"path": "path", "paths": "path"}),
-    "grep_search": ("Search", {}), "glob": ("Search", {"target_directory": "path", "path": "path", "paths": "path"}),
+    # [src: GEMINI-FS-DOCS] glob / grep_search document `path`; [src: GEMINI-GLOB-TS] [src: GEMINI-GREP-TS]
+    # the tool's own parameters name it `dir_path`. Both are read.
+    "grep_search": ("Search", {"path": "path", "dir_path": "path"}),
+    "glob": ("Search", {"target_directory": "path", "path": "path", "paths": "path", "dir_path": "path"}),
     "file_search": ("Search", {}), "list_dir": ("Search", {"path": "path"}), "ls": ("Search", {"path": "path"}),
     "semanticsearch": ("Search", {}), "find": ("Search", {"path": "path"}),
     "webfetch": ("WebFetch", {"url": "url"}), "fetch_webpage": ("WebFetch", {"urls": "urls"}),
@@ -172,11 +183,14 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
                            "absolute_path": "file_path"}),
     "write_file": ("Write", {"file_path": "file_path", "content": "content", "path": "file_path"}),
     "replace": ("Edit", {"file_path": "file_path"}),
-    "run_shell_command": ("Bash", {"command": "command", "directory": "workdir"}),
-    "search_file_content": ("Search", {"path": "path"}), "list_directory": ("Search", {"path": "path"}),
+    # [src: GEMINI-SHELL-DOCS] `command`, and `dir_path` for where it runs
+    "run_shell_command": ("Bash", {"command": "command", "directory": "workdir", "dir_path": "workdir"}),
+    # [src: GEMINI-FS-DOCS] list_directory takes `dir_path`
+    "search_file_content": ("Search", {"path": "path"}), "list_directory": ("Search", {"dir_path": "path"}),
     "read_many_files": ("Read", {}), "google_web_search": ("WebSearch", {}),
-    # gemini-cli's web_fetch takes a prompt; copilot's web_fetch takes `url` (strict exits report: dropped)
-    "web_fetch": ("WebFetch", {"url": "url"}),
+    # [src: GEMINI-WEB-FETCH-DOCS] gemini-cli's web_fetch has one argument, `prompt`, a request that holds
+    # the URLs (each starting with http:// or https://); copilot's web_fetch takes `url`
+    "web_fetch": ("WebFetch", {"url": "url", "prompt": "prompt"}),
 }
 
 
