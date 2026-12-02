@@ -46,7 +46,8 @@ SCHEMA = "kavach-kg-v2"
 
 CAPEC_REL = "kg-sources/capec/capec_latest.xml"
 CWE_REL = "cwec_latest.xml.zip"
-CAR_DIR_REL = "kg-sources/car"
+CAR_DIR_REL = "kg-sources/car-repo/analytics"
+CAR_COMMIT = "1b922fe1527d956e222a99473472e594f10f610b"
 SIGMA_REL = "sigma"
 ATOMIC_REL = "atomic-red-team"
 
@@ -233,14 +234,16 @@ def _car_parse(text: str) -> tuple[str, str, list[tuple[str, str, str]]]:
             continue
         m = re.match(r"^      - (T\d{4}\.\d{3})\s*$", line)
         if m and in_sub:
-            e = {"tech": m.group(1), "field": "coverage/%d/subtechniques/%d" % (i, len(block) - 1), "level": None}
+            e = {"tech": m.group(1), "field": "coverage/%d/subtechniques/%d" % (i, len(block) - 1),
+                 "level": block[0]["level"]}  # the level stated for this coverage item, before or after
             block.append(e)
             entries.append(e)
             continue
         m = re.match(r"^    coverage:[ \t]*(\S+)\s*$", line)
         if m:
+            level = m.group(1)
             for e in block:
-                e["level"] = m.group(1)
+                e["level"] = level
         if re.match(r"^    \S", line):
             in_sub = False
     return cid, title, [(e["tech"], e["field"], e["level"]) for e in entries]
@@ -253,14 +256,19 @@ def add_car(g: v1._Graph, car_dir: Path) -> dict:
         text = p.read_text(encoding="utf-8")
         cid, title, cov = _car_parse(text)
         files[p.name] = v1._sha256(p)
-        g.node("car:" + cid, "car-analytic", "car", p.name + "#id", name=title)
+        g.node("car:" + cid, "car-analytic", "car", "analytics/" + p.name + "#id", name=title)
+        stated: dict[str, list] = {}  # a file may list one technique in two coverage items (two levels)
         for tech, field, level in cov:
-            if "technique:" + tech in g.nodes:
-                g.edge("car:" + cid, "technique:" + tech, "car-coverage", "car", p.name + "#" + field,
-                       coverage_stated=level)
-            else:
+            stated.setdefault(tech, []).append((field, level))
+        for tech in sorted(stated):
+            if "technique:" + tech not in g.nodes:
                 g.unresolved.append({"what": "CAR coverage technique not in ATT&CK file", "from": cid, "id": tech})
-    return {"files": files, "added": {"nodes": len(g.nodes) - n0, "edges": len(g.edges) - e0}}
+                continue
+            for field, _level in stated[tech]:  # first call makes the edge; later ones add to its "also"
+                g.edge("car:" + cid, "technique:" + tech, "car-coverage", "car", "analytics/" + p.name + "#" + field,
+                       coverage_stated=[lv for _f, lv in stated[tech]])
+    return {"repository": "mitre-attack/car", "commit": CAR_COMMIT, "licence": "Apache-2.0",
+            "files": files, "added": {"nodes": len(g.nodes) - n0, "edges": len(g.edges) - e0}}
 
 
 # ----------------------------------------------------------------------------------------- Sigma
@@ -292,13 +300,29 @@ def add_sigma(g: v1._Graph, sigma_dir: Path) -> dict:
             g.unresolved.append({"what": "Sigma id stated in two files; first file kept", "id": sid, "file": rel})
             continue
         attrs = {k: (r.search(text).group(1) if r.search(text) else None) for k, r in SIGMA_FIELD_RE.items()}
+        for k in ("status", "level"):  # one-word values; in YAML, " #" starts a comment, not part of the value
+            if attrs[k]:
+                attrs[k] = re.split(r"\s+#", attrs[k])[0]
         g.node(nid, "sigma-rule", "sigma", rel + "#id", name=attrs.pop("title"), folder=rel.split("/")[0], **attrs)
         for tag in sorted(set(t.upper() for t in v1.SIGMA_TAG_RE.findall(text))):
             if "technique:" + tag in g.nodes:
                 g.edge(nid, "technique:" + tag, "sigma-tag", "sigma", "%s#tags/attack.%s" % (rel, tag.lower()))
             else:
                 g.unresolved.append({"what": "Sigma tag technique not in ATT&CK file", "from": nid, "id": tag})
-    return {"commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df", "rule_files_with_id": seen,
+    by = {"by_folder": {}, "by_status": {}}
+    for n in g.nodes.values():
+        if n["kind"] != "sigma-rule":
+            continue
+        for key, val in (("by_folder", n["folder"]), ("by_status", n["status"] or "(none stated)")):
+            row = by[key].setdefault(val, {"rules": 0, "sigma_tag_edges": 0})
+            row["rules"] += 1
+    for (u, _v, t) in g.edges:
+        if t == "sigma-tag":
+            n = g.nodes[u]
+            by["by_folder"][n["folder"]]["sigma_tag_edges"] += 1
+            by["by_status"][n["status"] or "(none stated)"]["sigma_tag_edges"] += 1
+    by = {k: dict(sorted(v.items())) for k, v in by.items()}
+    return {"commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df", "rule_files_with_id": seen, **by,
             "added": {"nodes": len(g.nodes) - n0, "edges": len(g.edges) - e0}}
 
 

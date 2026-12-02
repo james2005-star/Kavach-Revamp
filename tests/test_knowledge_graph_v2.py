@@ -206,11 +206,39 @@ def test_sigma_and_atomic_links_equal_a_regex_parse(data, kg):
     assert edges_of(data, "atomic-technique") == atom
 
 
-def test_car_coverage_equals_the_file(data):
-    text = (CAR / "CAR-2013-05-005.yaml").read_text(encoding="utf-8")
-    cov = text[text.index("\ncoverage:"):text.index("\nimplementations:")]
-    stated = set(re.findall(r"\b(T\d{4}(?:\.\d{3})?)\b", cov))
-    assert edges_of(data, "car-coverage") == {("car:CAR-2013-05-005", "technique:" + t) for t in stated}
+def test_car_coverage_equals_the_files(data):
+    expect = set()
+    files = sorted(CAR.glob("CAR-*.yaml"))
+    assert len(files) == 102 and (CAR.parent / "LICENSE.txt").read_text(encoding="utf-8").lstrip().startswith("Apache License")
+    for p in files:
+        text = p.read_text(encoding="utf-8")
+        cid = re.search(r"^id:\s*(\S+)", text, re.M).group(1)
+        m = re.search(r"^coverage:\n(.*?)(?=^\S)", text + "\nend:", re.M | re.S)
+        if m:
+            expect.update(("car:" + cid, "technique:" + t) for t in re.findall(r"\b(T\d{4}(?:\.\d{3})?)\b", m.group(1)))
+    assert edges_of(data, "car-coverage") == expect
+
+
+def test_car_coverage_levels_equal_a_yaml_parse(data):
+    yaml = pytest.importorskip("yaml")   # where PyYAML exists; safe_load reads data only
+    expect = defaultdict(list)
+    for p in sorted(CAR.glob("CAR-*.yaml")):
+        y = yaml.safe_load(p.read_text(encoding="utf-8"))
+        for c in y.get("coverage") or []:
+            for t in [c["technique"]] + list(c.get("subtechniques") or []):
+                expect[("car:" + y["id"], "technique:" + t)].append(c.get("coverage"))
+    got = {(e["source"], e["target"]): e.get("coverage_stated") for e in data["edges"] if e["type"] == "car-coverage"}
+    assert got == expect
+
+
+def test_sigma_counts_by_folder_and_status_add_up(data):
+    s = data["graph"]["sources"]["sigma-all"]
+    nodes = [n for n in data["nodes"] if n["kind"] == "sigma-rule"]
+    tags = [e for e in data["edges"] if e["type"] == "sigma-tag"]
+    for key in ("by_folder", "by_status"):
+        assert sum(r["rules"] for r in s[key].values()) == len(nodes)
+        assert sum(r["sigma_tag_edges"] for r in s[key].values()) == len(tags)
+    assert all(n["status"] is None or "#" not in n["status"] for n in nodes)
 
 
 def test_rule_citation_edges_equal_the_registry(data):
