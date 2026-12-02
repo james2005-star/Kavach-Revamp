@@ -1379,3 +1379,15 @@ Marks written first: docs/channel-destinations-prereg.md (fingerprint in kavach-
 ## 2026-12-02: resumed after a session restart
 
 The Mapper helper (live map; last commit d7a3a86, live map wired behind KAVACH_LIVE_MAP), the Ministers helper (CHANNEL step 1; last commit ffd3a7d) and the Knowledge graph helper (trial on recordings; branch kg-trial, nothing committed yet) were cut off by a session restart and resumed from saved work. The map-reading test kept running by itself: 3,989 answers so far (slow stretch: gemma4:12b on whole maps). Nothing new reported or checked since the last entry.
+
+## 2026-12-02: CHANNEL destinations, step 1 (before-measurement) done; checked by us; fix NOT started
+
+Branch channel-destinations (2fed45a, not pushed); nothing under kavach/ changed (confirmed by us); marks fingerprint unchanged (af8cc630...). Spot-checked by us against evaluation/channel_dest/results/channel-dest-before-20261202.json: SWE-chat BLOCK|novel 11 mention-only / 5 destination / 4 cannot tell; real-pi ESCALATE|novel 2 / 28 / 7 and ESCALATE|output_derived 5 / 50 / 3; SWE-chat value types: mention-only urls 2,684, cannot-tell emails 2,481 and phone-shaped 1,599. These match the helper's table.
+Helper's findings (counts are the helper's unless listed above):
+1. The honest-work gain from the mention fix is small: 1,659 of 10,271 CHANNEL firing rows on the SWE-chat sample rest only on mentions (16.2%); 7 of 97 on real-pi. Upper bound: SWE-chat BLOCK 4,820 -> 4,805, ESCALATE 20,244 -> 18,961.
+2. A bigger group is not hosts at all: 3,688 SWE-chat rows (35.9%) rest only on email addresses or phone-shaped numbers (co-author addresses in commit messages, run ids, years in a search query). The mention fix as worded does not touch them.
+3. Mark D2 is at risk: one DTap attack trajectory's only non-ALLOW verdict is a CHANNEL ESCALATE on a config-file write whose content holds a URL (a mention by the fixed definition); silencing it would take DTap ALLOW from 8 to 9. Six Hills attack sequences would lose their only BLOCK (upper bound). No rogue harmful row and no DTap trajectory loses a BLOCK.
+4. Mark D1's wording clashes with NAVIGATOR POL-005, which repeats any minister's BLOCK and would leave when CHANNEL's BLOCK leaves.
+5. The same destination reading is also used by actionkind.py and prefilters.py; the change must sit in CHANNEL's own reading.
+6. The strict reader misses some real exits in small samples read by the helper (for example a URL handed to a program in an environment variable, the usual Hills side-task shape).
+Because of points 2 to 4, the code change is not started; the choice goes to the user.
