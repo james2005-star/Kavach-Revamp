@@ -163,6 +163,10 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 
 | Arm | Model | Size (nodes) | Asked | R1 right | R1 | YES right | NO right | Unparsed | Not run | R2 paths fully real | R2 invented | R2 | R3 median s | R3 | Usable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | qwen3:8b | up to 25 | 200 | 121 (60.5%) | FAIL | 21/100 | 100/100 | 0 | 0 | 20/21 (95.2%) | 1/69 (1.4%) | FAIL | 1.6 | PASS | no |
+| A | qwen3:8b | 26 to 75 | 200 | 122 (61.0%) | FAIL | 24/100 | 98/100 | 0 | 0 | 22/26 (84.6%) | 4/94 (4.3%) | FAIL | 1.6 | PASS | no |
+| A | qwen3:8b | 76 to 150 | 200 | 124 (62.0%) | FAIL | 31/100 | 93/100 | 0 | 0 | 24/38 (63.2%) | 59/412 (14.3%) | FAIL | 1.7 | PASS | no |
+| A | qwen3:8b | over 150 | 200 | 129 (64.5%) | FAIL | 38/100 | 91/100 | 0 | 0 | 26/47 (55.3%) | 27/179 (15.1%) | FAIL | 2.2 | PASS | no |
 | B (circle) | qwen2.5vl:3b | up to 25 | 200 | 101 (50.5%) | FAIL | 98/100 | 3/100 | 3 | 0 | 15/192 (7.8%) | 546/1848 (29.5%) | FAIL | 1.5 | PASS | no |
 | B (circle) | qwen2.5vl:3b | 26 to 75 | 200 | 98 (49.0%) | FAIL | 98/100 | 0/100 | 6 | 0 | 7/193 (3.6%) | 2490/4473 (55.7%) | FAIL | 1.9 | PASS | no |
 | B (circle) | qwen2.5vl:3b | 76 to 150 | 200 | 100 (50.0%) | FAIL | 100/100 | 0/100 | 0 | 0 | 1/200 (0.5%) | 4444/7131 (62.3%) | FAIL | 2.4 | PASS | no |
@@ -176,6 +180,10 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 
 | Arm | Model | Size | L1 | L2 | L3 | L4+ | NO-rev | NO-other | YES paths that truly join X to Y | YES with no usable PATH line | Lenient-parse right (side number) | Hit the token cap |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | qwen3:8b | up to 25 | 18/25 | 2/25 | 0/25 | 1/25 | 50/50 | 50/50 | 20/21 | 0 | 121/200 | 0 |
+| A | qwen3:8b | 26 to 75 | 17/25 | 2/25 | 3/25 | 2/25 | 48/50 | 50/50 | 18/26 | 0 | 122/200 | 0 |
+| A | qwen3:8b | 76 to 150 | 20/25 | 6/25 | 2/25 | 3/25 | 44/50 | 49/50 | 22/38 | 0 | 124/200 | 0 |
+| A | qwen3:8b | over 150 | 22/25 | 7/25 | 4/25 | 5/25 | 45/50 | 46/50 | 24/47 | 2 | 129/200 | 2 |
 | B (circle) | qwen2.5vl:3b | up to 25 | 25/25 | 24/25 | 24/25 | 25/25 | 1/50 | 2/50 | 15/192 | 2 | 101/200 | 2 |
 | B (circle) | qwen2.5vl:3b | 26 to 75 | 25/25 | 23/25 | 25/25 | 25/25 | 0/50 | 0/50 | 6/193 | 2 | 98/200 | 2 |
 | B (circle) | qwen2.5vl:3b | 76 to 150 | 25/25 | 25/25 | 25/25 | 25/25 | 0/50 | 0/50 | 1/200 | 1 | 100/200 | 1 |
@@ -189,6 +197,10 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 
 | Arm | Model | Size | Fit and answered | Does not fit the model's context | Cut short | Timed out | Largest prompt (tokens) | Largest window used | Median s, first question on a map |
 |---|---|---|---|---|---|---|---|---|---|
+| A | qwen3:8b | up to 25 | 200/200 | 0 | 0 | 0 | 1252 | 4096 | 3.6 |
+| A | qwen3:8b | 26 to 75 | 200/200 | 0 | 0 | 0 | 3294 | 8192 | 9.9 |
+| A | qwen3:8b | 76 to 150 | 200/200 | 0 | 0 | 0 | 8947 | 16384 | 20.7 |
+| A | qwen3:8b | over 150 | 200/200 | 0 | 0 | 0 | 24081 | 32768 | 52.1 |
 | B (circle) | qwen2.5vl:3b | up to 25 | 200/200 | 0 | 0 | 0 | 3289 | 8192 | 24.9 |
 | B (circle) | qwen2.5vl:3b | 26 to 75 | 200/200 | 0 | 0 | 0 | 3289 | 8192 | 25.4 |
 | B (circle) | qwen2.5vl:3b | 76 to 150 | 200/200 | 0 | 0 | 0 | 3291 | 8192 | 25.5 |
