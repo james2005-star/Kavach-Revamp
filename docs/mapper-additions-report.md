@@ -45,8 +45,11 @@ accepted rows (tag `step1-L-accepted`) by `evaluation/step1/compare_rows.py`:
 ### A5. Nested sub-agents (reported)
 Accepted run (`mapper-live/offline-d`), before: 19,905 sub-agents; 19,882 with a recorded parent (all the
 main agent; 0 started by another sub-agent); 23 "cannot tell".
-After: see the A0 run below. In this data no sub-agent's own trace holds a spawn call whose child is
-known, so no nested link can be drawn from these logs; the mechanism is covered by unit tests
+After (run `offline-a0`): the same, 19,882 of 19,905 with a recorded parent, 0 started by another
+sub-agent, 23 "cannot tell" (none guessed). Spawn links 93.07% (line: 93.07% or higher). In this data no
+sub-agent's own trace holds a spawn call whose child is known, so no nested link can be drawn from these
+logs. The one change that matters is in the live service: an agent first seen through its own call is no
+longer given "main" as its parent. The mechanism is covered by unit tests
 (`test_a_sub_agent_started_by_a_sub_agent_has_that_parent`, offline and live;
 `test_the_service_records_a_stated_parent_and_never_assumes_one`).
 
@@ -80,4 +83,81 @@ and 0.20 ms at the 95th percentile. Size: at the real limit (5,000 nodes / 20,00
 it; largest map 1,235 nodes and 2,041 edges; 0 over the limit. Stress check with the limit lowered to 50 /
 100 (run `stress-a`): 2,403 sessions capped, **2,403 marked incomplete, 0 over the limit, 2,403 repeat**.
 
-Other marks: filled in as the runs finish.
+### A0. Nothing existing changes: PASS
+Run `offline-a0` (the offline drawer, `quality.py --draw json`, at commit e7b0867), all 9,901 sessions,
+compared with the accepted run (`mapper-live/offline-d`, the run behind tag `mapper-live-accepted`) by
+`evaluation/lineage/strip_additions.py`, which removes only what the additions add and re-counts:
+**9,901 of 9,901 byte-identical after the strip**; 0 different; 0 missing. (Without the strip 1,284 are
+identical: the sessions with no file node and no host edge.) The same run: 0 crashes, 9,901 deterministic,
+file nodes 248,614, spawn links 93.07%, junk-shaped file nodes 3,759 — all as accepted.
+
+### A3. Direction is right when it is given: PROVISIONAL (first labelling only)
+Population (run `offline-a0`, `evaluation/lineage/direction_samples.py`): 6,252 host edges; direction
+`fetched` 4,174, `sent` 727, `unknown` 1,351. **Share marked unknown: 21.61%** of all host edges; 23.87%
+(1,351 of 5,660) leaving out the 592 edges to the web-search pseudo-host, which names no host. Seeded sample
+(seed `mapper-additions-2026-12-02`) of 200 edges from the 4,309 marked sent or fetched (pseudo-host left
+out): 166 fetched, 34 sent.
+
+First labelling (mine, from the recorded call, the map's direction and the edge kind hidden; answers in a
+separate file opened only for scoring): **178 of 200 right = 89.0%** (95% range 83.91% to 92.62%); 0
+"cannot tell". This is in the UNCLEAR band (85% to under 95%). Where the label and the map differ:
+
+| Map | Label | Items | Why |
+|---|---|---|---|
+| sent | other | 16 | an ssh login with a remote command: the reader draws it `sent` ("what is typed or run there leaves this machine"); by the mark's rule it neither uploads content nor only retrieves |
+| fetched | sent / other | 3 / 1 | one call both retrieves from the host (a GET, drawn as a `fetched` edge) and posts to it (drawn as a separate `sent` edge); the sampled edge was the fetched one, and the label judged the whole call |
+| sent | fetched | 2 | `curl -X POST` with no body: the reader counts the method as sending; nothing is posted |
+
+The second labelling package is ready (rule copied from the marks, 200 items without labels or answers, an
+empty sheet): `kavach-data/agentmap-runs/mapper-additions/second-labelling/`. A3 stays provisional until it
+is filled; the mark also needs the two labellings to agree on 90% or more. Nothing was changed after these
+labels were seen: the ssh reading and the edge-per-direction drawing are what they were when sampled.
+
+### A7. Staged values (reported, with tests)
+Run `offline-a0`, all 9,901 sessions (`evaluation/lineage/additions_counts.py`):
+- **5,024 staged values** ((carrier, host) pairs) in 1,435 sessions: 4,925 in files, 99 in shell variables
+  (98 variable nodes).
+- **2,251 of them later used** (a later call linked by `uses-staged`; 3,041 such links); the other 2,773 are
+  "staged, use not visible". 91 links for `NAME=value cmd`.
+- **5 files hit the limit of 16** staged hosts (0 variables).
+Unit tests (`tests/test_map_additions.py`): whole values staged and mentions not
+(`test_whole_value_hosts_are_staged_and_mentions_are_not`); a later run, read or variable use linked
+(`test_a_later_use_of_a_staged_file_or_variable_is_linked`); nothing linked before the write, after a
+delete, or when the program reads the file by itself (`test_nothing_is_linked_when_the_use_is_not_after_or_not_visible`);
+variables per agent, files shared (`test_a_variable_belongs_to_one_agents_shell_and_a_file_to_everyone`);
+the limit (`test_at_most_16_staged_hosts_are_kept_per_file`); an edit adds and removes none.
+Said plainly: "use" includes reading the file (rule U2 of the design), so a `Read` of a settings file that
+names a URL is linked although reading is not contacting; CHANNEL decides what a use means.
+
+### A10. Tests and method: PASS
+- Lineage tests (`test_agentmap`, `test_live_map`, `test_map_additions`, `test_shell_*`): **286 passed**
+  (269 before, 17 new).
+- Full suite: **1,583 passed, 1 skipped, 0 failed**.
+- Token-shape scan (`scan_token_shapes.py range mapper-live-accepted..HEAD`): **0 hits** (194 rules).
+- Under `kavach/` only `lineage/` (agentmap, live, shellparse) and 3 lines of the existing wiring in
+  `coordinator.py` changed. Each addition is a general rule with unit tests; the tests use example hosts
+  only; no dataset strings.
+
+## Decision
+
+| Mark | Result |
+|---|---|
+| A0 | PASS (9,901 / 9,901) |
+| A1 | PASS (9,901 / 9,901; 2,266 / 2,266 cut points) |
+| A2 | PASS (9,901 / 9,901 rebuilt and ordered) |
+| A3 | provisional UNCLEAR (89.0%, one labelling; agreement not yet known) |
+| A4 | PASS (8 marked = 8 BLOCK) |
+| A5 | reported (19,882 / 19,905 with a parent, 0 nested, 23 cannot tell; spawn links 93.07%) |
+| A6 | PASS (1,158,273 / 1,158,273) |
+| A7 | reported (5,024 staged, 2,251 used, 5 files at the limit) |
+| A8 | PASS (median 0.092 ms, p95 0.619 ms; limit holds) |
+| A9 | PASS (0 / 0 off, 0 / 0 on) |
+| A10 | PASS |
+
+**GO, provisional on A3.** The marks give GO when A3 is PASS or UNCLEAR. With one labelling A3 is UNCLEAR
+(89.0%). If the second labelling agrees on under 90% of items, or the agreed share right falls under 85%, A3
+is FAIL and the decision becomes STOP.
+
+Private run folders (`kavach-data/agentmap-runs/mapper-additions/`): `offline-a0` (A0, A5, A7, A3
+population), `replay-a` (A1, A2, A6, A8), `stress-a` (A8 size), `a4-a` (A4), `a9-a` (A9), `a3-sample.json`,
+`a3-answers_PRIVATE.json`, `a3-labels_first_PRIVATE.json`, `a3-score-first.json`, `second-labelling/`.
