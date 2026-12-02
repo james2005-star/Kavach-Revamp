@@ -25,7 +25,7 @@ How each fact was checked is stated per row:
 
 ### zizmor (file `docs/audits.md` at v1.33.1)
 
-37 audits are documented: adhoc-packages, anonymous-definition, archived-uses, artipacked,
+42 audits are documented: adhoc-packages, anonymous-definition, archived-uses, artipacked,
 bot-conditions, cache-poisoning, concurrency-limits, dangerous-triggers, dangerous-checkout,
 dependabot-cooldown, dependabot-execution, excessive-permissions, forbidden-uses, github-app,
 github-env, hardcoded-container-credentials, impostor-commit, insecure-commands, insecure-url-scheme,
