@@ -113,3 +113,11 @@ Fable is rationed: only helpers with the harder jobs use it; everything else run
 |---|---|
 | Design decisions; tricky code changes inside `kavach/`; work where a subtle mistake is costly | Fable |
 | Research, counting and measurement runs, scoring, labelling, report writing, status checks | Opus |
+
+## Decisions on the context part (2026-12-02)
+
+- The context part is one **context minister**, independent of the four ministers' rule firings. It matches patterns on the live session map. First patterns: four stated by MITRE ATT&CK analytics (AI data theft on the machine, AI data theft through a tool, tricked by planted text, download then run).
+- Its power: advise first; raise ('unsure' or 'block') later, once honest sessions show it rarely fires by mistake; it never cancels another minister's block.
+- The knowledge graph names and explains what it finds and shows the coverage gaps; an unordered lookup of fired rule ids was tried and did not work (trial result: negative).
+- CHANNEL fix: full fix with memory (real connection, real recipient field, and remembered addresses written into files that are used later).
+- Design documents first (docs/channel-fix-design.md, docs/context-minister-design.md); nothing is built before the user has seen them.
