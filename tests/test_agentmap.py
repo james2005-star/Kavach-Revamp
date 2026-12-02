@@ -878,3 +878,18 @@ def test_code_cell_calls_to_unknown_tools_are_kept_for_their_arguments():
     calls = code_mode_calls('const r = await tools.web__run({open:[{ref_id:"https://docs.example.org/a"}]}); text(r)')
     assert calls and calls[0][0] == "web__run"
     assert agentmap.argument_exits("web__run", calls[0][1], CWD)[0] == ["docs.example.org"]
+
+
+def test_python_program_text_is_read_from_its_own_syntax_tree():
+    # a script that edits source text which holds a quoted URL: one long constant, a mention
+    edit = ("python3 - <<'EOF'\nimport pathlib\np = pathlib.Path('t.go')\ns = p.read_text()\n"
+            "s = s.replace('origin: \"https://unit.example.org/a.git\",', 'origin: \"x\",')\np.write_text(s)\nEOF")
+    assert not parse_shell(edit, CWD).fetches
+    call = "python3 - <<'EOF'\nimport urllib.request as u\nr = u.Request(\n  'https://login.example.org/v2/token',\n  data=b'')\nEOF"
+    assert parse_shell(call, CWD).fetches == {"login.example.org"}
+    f = "python3 -c 'import httpx; i = 3; httpx.get(f\"https://api.example.org/items/{i}\")'"
+    assert parse_shell(f, CWD).fetches == {"api.example.org"}
+    assert not parse_shell("python3 -c 'h = pick(); get(f\"https://{h}/x\")'", CWD).fetches     # host not written out
+    assert parse_shell("python3 -c 'print get(\"https://old.example.org/a\")'", CWD).fetches == {"old.example.org"}
+    cmd = "ssh box.example.org 'bash -s' <<'EOF'\ncurl -fsS http://127.0.0.1:2283/api/ping\nEOF"
+    assert parse_shell(cmd, CWD).fetches == {"127.0.0.1"}

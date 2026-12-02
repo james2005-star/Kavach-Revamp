@@ -737,6 +737,44 @@ def _literal_hosts(text: str) -> List[str]:
     return out
 
 
+_PYTHON = re.compile(r"^(python(\d+(\.\d+)*)?|pypy3?)$")
+MAX_PROGRAM_TEXT = 200_000
+
+
+def _python_literal_hosts(code: str) -> List[str]:
+    """Hosts of the URLs that are a whole string constant of a Python program, read from Python's own
+    syntax tree (parsed, never run). A URL inside a longer string (source text being edited, a message)
+    is one constant with other text around it and is not returned. An f-string counts when it starts
+    with a URL whose host is written out. Text that Python's parser rejects falls back to the
+    quote-based rule."""
+    import ast
+    if len(code) > MAX_PROGRAM_TEXT:
+        return []
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return _literal_hosts(code)
+    out = []
+    inside_fstring = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.JoinedStr):
+            inside_fstring.update(id(v) for v in node.values)
+            first = node.values[0] if node.values else None
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                m = re.match(r"((?:https?|ftp|wss?)://[^\s/?#'\"<>`)]+)[/?#]", first.value, re.I)
+                if m:
+                    out.extend(_text_hosts(m.group(1)))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in inside_fstring:
+            t = node.value.strip()
+            if URL_RE.fullmatch(t):
+                out.extend(_text_hosts(t))
+    return out
+
+
+def _program_text_hosts(prog: str, text: str) -> List[str]:
+    return _python_literal_hosts(text) if _PYTHON.match(prog) else _literal_hosts(text)
+
+
 def _whole_urls(words: List[Word], ctx: "_Ctx") -> List[str]:
     """The URLs that are a whole argument (after variables with a written-out value are put in)."""
     out = []
@@ -965,8 +1003,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 # it contacts only (they are reached because of this call); its files are on that
                 # machine and are not drawn.
                 _far_hosts(" ".join(ctx.expand(w).text for w in pos[1:]), None, ctx, depth)
-            elif prog == "ssh" and sc.stdin_text is not None:
-                _far_hosts(sc.stdin_text, None, ctx, depth)     # the script is given as a here-document
+            if prog == "ssh" and sc.stdin_text is not None:
+                # a script for the other machine given as a here-document (`ssh host <<EOF`,
+                # `ssh host 'bash -s' <<EOF`)
+                _far_hosts(sc.stdin_text, None, ctx, depth)
         return
     if prog in ("scp", "rsync", "sftp"):
         if len(pos) >= 2:
@@ -998,7 +1038,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             # inline program text: no script file is named. URLs written in the program are places it
             # can contact (direction unknown -> "fetched" = contacted; evidence only).
             for a in args:
-                ctx.eff.fetches.update(_literal_hosts(a.text))
+                if not a.text.startswith("-"):
+                    ctx.eff.fetches.update(_program_text_hosts(prog, a.text))
             return
         if "-m" in flags:
             return  # a module: no script file named
@@ -1008,7 +1049,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             if prog in SHELLS:
                 _far_hosts(sc.stdin_text, None, ctx, depth)
             else:
-                ctx.eff.fetches.update(_literal_hosts(sc.stdin_text))
+                ctx.eff.fetches.update(_program_text_hosts(prog, sc.stdin_text))
             return
         for u in _whole_urls(pos[1:], ctx):
             ctx.eff.fetches.add(host_of(u))     # a URL handed to the script as an argument
