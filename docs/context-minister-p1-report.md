@@ -328,3 +328,17 @@ user's decision; the marks themselves say "keep as advice".
   endpoint for findings; lineage link keys (the matcher handles one link value per step; P1 will need
   several).
 - The marks file's sha256 is `e0124a01…5bc2` after the work, as before.
+
+## Long runs of this phase (command, log)
+
+These ran before the owner's standing instruction on detached runs (3 December). They were started with
+`nohup`, were resumable, and left a done marker, but their logs are under `kavach-data/context-p1/`, not
+under `kavach-data/runs/`, and no PID file was written. None is still running. From the next step on,
+every long run goes to `kavach-data/runs/context-minister-p1-<name>.log` with `<name>.pid` and
+`<name>.done`.
+
+| Run | Command | Log | Done marker |
+|---|---|---|---|
+| Honest sets (real-pi, then SWE-chat sample) | `sh kavach-data/context-p1/scripts/run_honest.sh` (calls `python -m evaluation.context.replay_p1 pi` and `... swechat --workers 6`) | `kavach-data/context-p1/honest.log` | `honest.done` |
+| Attack sets (DTap, then Hills practice half) | `sh kavach-data/context-p1/scripts/run_attack.sh 3` (calls `... replay_p1 dtap` and `... hills --workers 3`) | `kavach-data/context-p1/attack.log` | `attack.done` |
+| Whole test suite, final code | `python -m pytest tests -q -p no:cacheprovider` | `kavach-data/context-p1/pytest-full-final.txt` | last line of the log |
