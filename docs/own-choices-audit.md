@@ -79,3 +79,10 @@ chose it in chat).
 ## Open question for the user
 For the items marked NEEDS SOURCE: research each for an established source first. Where none exists,
 the user decides: keep it stated as ours, change it, or drop the thing that needs it.
+
+## User decisions, 2026-12-02 (after the sources research; see docs/audit-sources-*.md)
+- Section A (pass lines, limits, sample sizes): no published source gives such numbers. DECIDED: report each result with its error range, no pass or fail line; earlier results are restated.
+- Section E (labellers): DECIDED: the team labels a sample by hand as well; human and AI agreement reported apart.
+- Direction labels (section B): DECIDED: dropped. The map records the facts the standards define, each with its source.
+- Small no-source items (sections B, C): DECIDED: remove or replace each with the nearest sourced thing; changes listed for the user first.
+- Still open: the reading rules and tool tables the manuals contradict or do not support (section D); the items in section C marked "ours" (steps by different agents, lineage as the spawn chain, recipient argument, the five-row "use" table).

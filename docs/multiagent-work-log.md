@@ -1551,3 +1551,17 @@ Nothing is changed in code or in any marks file because of this. Each "no source
 
 ## 2026-12-02: user decision on priority
 The explainer video is the LAST priority; everything else comes first. Video work is stopped (script draft stays in docs/video/; no narration generated, no credits spent). It resumes only after the other work.
+
+## 2026-12-02: user decisions on the audit (question dialog) and two more lookups back
+
+User decisions:
+1. Pass marks: REPORT, NO PASS LINE. Every result is given with its error range and a plain statement of what it shows. No self-chosen pass or fail number anywhere. Earlier results are restated this way.
+2. Labellers: THE TEAM LABELS A SAMPLE TOO. Human agreement and AI agreement are reported apart.
+3. Direction on the map: RECORD THE SOURCED FACTS (who started the contact, content sent, content came back, safe method, remote session), each with its source. Our own sent / fetched labels and the labelling guide (v1 and the v2 draft) are dropped.
+4. Small no-source items ("only digits" junk test, junk-shaped files, yes/no covered step, HTTPie in the download list, map size limits): REMOVE OR REPLACE each with the nearest sourced thing; every change is listed for the user before it is made.
+5. When a usage limit stops the work, all work restarts automatically when the limit ends (an hourly check is scheduled in the session).
+
+Lookups returned (Sonnet helpers' reports, not yet checked by us):
+- Agent tool tables (docs/audit-sources-D-agent-tools.md): 279 rows: 136 supported, 73 partly, 59 not found, 11 contradicted. Contradicted, most serious: Monitor, write_stdin (Codex), write_bash (Copilot), EnterWorktree, ExitWorktree, close_agent, followup_task are listed as "no effect" but run commands, type into a live shell, or act on worktrees and other agents; Gemini web_fetch keeps its URLs inside `prompt` (never seen); Gemini list_directory uses `dir_path`; newer Gemini and Codex argument keys are rejected by normalize.py so those calls are not rewritten; the editor sub-command `delete` has no source. 23 of 78 names and keys in toolshape.py appear in no agent documentation opened. Reuse candidate: agentsview taxonomy.go (MIT), about 250 raw tool names mapped to categories.
+- Interpreters and shell grammar (docs/audit-sources-D-interpreters-shell.md): 105 rows: 53 supported, 34 partly, 11 not found, 7 contradicted. Contradicted, most serious: the body of an unquoted here-document is treated as plain text, but POSIX 2.7.4 says it is expanded, so a command substitution in it is never seen. Also not read: a here-string given to an interpreter, `eval STRING`, a substitution in a C-style for header or inside ${x:-...}, `coproc CMD`. No source: "the whole URL string is a destination", the 16-item loop cap, the wrapper depth limit.
+Running total over five lookups: 481 rows: 232 supported, 145 partly, 80 not found, 24 contradicted. Still running: file utilities and containers; the inventory and merge.
