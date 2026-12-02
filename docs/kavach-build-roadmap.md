@@ -102,5 +102,5 @@ own folder and branch. Status is reported by module.
 | Overseer | Overseer helper | `Kavach-Revamp-overseer` / `overseer-maptest` | map-reading test on local models |
 | Clerk | none running | — | research done; waiting for the user's choice of option |
 | Reader | none running | — | not started |
-| Ministers | none running | `Kavach-Revamp-step1` / `step1-twins` | open work waiting for decisions |
+| Ministers | Ministers helper | `Kavach-Revamp-ministers2` / `channel-destinations` | CHANNEL: a link in a message is not a destination (measuring first; marks in docs/channel-destinations-prereg.md) |
 | Knowledge graph | none running | `Kavach-Revamp-kg` / `kg-gaps` | version 1 and the gap view DONE |

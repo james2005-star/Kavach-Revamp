@@ -1366,3 +1366,7 @@ User, in chat: "Yes, accept it". Tag mapper-exits-accepted at 72b1f85 (branch ma
 ## 2026-12-02: live Mapper started (user: "Yes, start it")
 
 Marks written first: docs/mapper-live-prereg.md (fingerprint in kavach-data/mapper-live-prereg.sha256). Branch mapper-live from mapper-exits-accepted. Information only: switch KAVACH_LIVE_MAP off by default; no minister reads the map; verdicts must not change with the switch off or on.
+
+## 2026-12-02: CHANNEL destination fix started (user: "start fix")
+
+Marks written first: docs/channel-destinations-prereg.md (fingerprint in kavach-data/channel-destinations-prereg.sha256). Only the reading of a destination changes; a mention is noted, not a destination. Order: measure first on the accepted code; the code change waits until the live-Mapper step has moved the accepted strict reader into the service package, so the reader is not written twice. Ministers helper started on step 1 (measure only), branch channel-destinations from step1-L-accepted, new worktree Kavach-Revamp-ministers2.
