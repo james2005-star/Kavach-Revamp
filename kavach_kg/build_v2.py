@@ -51,10 +51,7 @@ SIGMA_REL = "sigma"
 ATOMIC_REL = "atomic-red-team"
 
 SIGMA_FIELD_RE = {k: re.compile(r"^%s:[ \t]*(.*?)\s*$" % k, re.M) for k in ("title", "status", "level", "author")}
-ATOMIC_TEST_START = re.compile(r"^- name:[ \t]*(.*?)\s*$")
-ATOMIC_GUID = re.compile(r"^  auto_generated_guid:[ \t]*([0-9a-fA-F-]{36})\s*$")
-ATOMIC_PLATFORMS = re.compile(r"^  supported_platforms:\s*$")
-ATOMIC_LIST_ITEM = re.compile(r"^  - (\S.*?)\s*$")
+ATOMIC_TEST_START = re.compile(r"^( *)- name:[ \t]*(.*?)\s*$")
 ATOMIC_TECH_RE = v1.ATOMIC_TECH_RE
 CWE_ID_RE = re.compile(r"^CWE-(\d+)$")
 
@@ -307,26 +304,38 @@ def add_sigma(g: v1._Graph, sigma_dir: Path) -> dict:
 
 # ---------------------------------------------------------------------------------------- Atomic
 def atomic_tests(text: str) -> list[dict]:
-    """Tests of one Atomic technique file, by line: name, guid, supported platforms."""
-    tests, cur, in_plat = [], None, False
+    """Tests of one Atomic technique file, by line: name, guid, supported platforms.
+
+    Files use two list styles (``- name:`` at column 0 or indented); the indent of the first test
+    under ``atomic_tests:`` is taken as the indent of every test in that file.
+    """
+    tests, cur, in_plat, ti, started = [], None, False, None, False
     for line in text.splitlines():
+        if line.startswith("atomic_tests:"):
+            started = True
+            continue
+        if not started:
+            continue
         m = ATOMIC_TEST_START.match(line)
-        if m:
-            cur = {"name": m.group(1), "guid": None, "platforms": []}
+        if m and (ti is None or len(m.group(1)) == ti):
+            ti = len(m.group(1))
+            cur = {"name": m.group(2), "guid": None, "platforms": []}
             tests.append(cur)
             in_plat = False
             continue
         if cur is None:
             continue
-        m = ATOMIC_GUID.match(line)
+        field = " " * (ti + 2)
+        m = re.match(r"^%sauto_generated_guid:[ \t]*([0-9a-fA-F-]{36})\s*$" % field, line)
         if m:
             cur["guid"] = m.group(1).lower()
+            in_plat = False
             continue
-        if ATOMIC_PLATFORMS.match(line):
+        if re.match(r"^%ssupported_platforms:\s*$" % field, line):
             in_plat = True
             continue
         if in_plat:
-            m = ATOMIC_LIST_ITEM.match(line)
+            m = re.match(r"^%s *- (\S.*?)\s*$" % field, line)
             if m:
                 cur["platforms"].append(m.group(1))
                 continue

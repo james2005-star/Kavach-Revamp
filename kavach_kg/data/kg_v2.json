@@ -37995,12 +37995,30 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:025544b0-07ab-4fa3-97b3-17da2343a5eb",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:0268e63c-e244-42db-bef7-72a9e59fc1fc",
    "src": {
     "file": "atomic",
     "ref": "atomics/T1095/T1095.yaml#attack_technique"
    },
    "target": "technique:T1095",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:0284704c-59a0-44f2-b613-c10cc61b6b65",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
    "type": "atomic-technique"
   },
   {
@@ -38175,6 +38193,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:04bb8e3d-1670-46ab-a3f1-5cee64da29b6",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#attack_technique"
+   },
+   "target": "technique:T1001.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:04d55cef-f283-40ba-ae2a-316bc3b5e78c",
    "src": {
     "file": "atomic",
@@ -38190,6 +38217,15 @@
     "ref": "atomics/T1070.005/T1070.005.yaml#attack_technique"
    },
    "target": "technique:T1070.005",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:05cc7a2c-ce32-46f2-a358-f27f76718c39",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#attack_technique"
+   },
+   "target": "technique:T1546.018",
    "type": "atomic-technique"
   },
   {
@@ -38391,6 +38427,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:09186a16-e7f1-4d26-9524-6999a95a2ea5",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1578.002/T1578.002.yaml#attack_technique"
+   },
+   "target": "technique:T1578.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:091a6290-cd29-41cb-81ea-b12f133c66cb",
    "src": {
     "file": "atomic",
@@ -38442,6 +38487,15 @@
     "ref": "atomics/T1615/T1615.yaml#attack_technique"
    },
    "target": "technique:T1615",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:09b8f49c-58b8-49f4-bec7-d80d9163fb5c",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
    "type": "atomic-technique"
   },
   {
@@ -38553,6 +38607,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:0b44d79b-570a-4b27-a31f-3bf2156e5eaa",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#attack_technique"
+   },
+   "target": "technique:T1059.006",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:0b79c06f-c788-44a2-8630-d69051f1123d",
    "src": {
     "file": "atomic",
@@ -38658,6 +38721,15 @@
     "ref": "atomics/T1012/T1012.yaml#attack_technique"
    },
    "target": "technique:T1012",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:0d9bf912-4e16-42e8-a13e-8652fd16538a",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -38904,6 +38976,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:10eff45e-b16c-4049-8651-9c33fa69dd01",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:110b4281-43fe-405f-a184-5d8eaf228ebf",
    "src": {
     "file": "atomic",
@@ -39012,6 +39093,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:1214f818-673b-4494-9fbd-99af0e185866",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.008/T1036.008.yaml#attack_technique"
+   },
+   "target": "technique:T1036.008",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:121de5c6-5818-4868-b8a7-8fd07c455c1b",
    "src": {
     "file": "atomic",
@@ -39036,6 +39126,15 @@
     "ref": "atomics/T1555.003/T1555.003.yaml#attack_technique"
    },
    "target": "technique:T1555.003",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:125b1b41-bcef-42c3-acaa-a44303e3ffc1",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#attack_technique"
+   },
+   "target": "technique:T1027.018",
    "type": "atomic-technique"
   },
   {
@@ -39471,6 +39570,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:161d694c-b543-4434-85c3-c3a433e33792",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#attack_technique"
+   },
+   "target": "technique:T1059.006",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:161dcd85-d014-4f5e-900c-d3eaae82a0f7",
    "src": {
     "file": "atomic",
@@ -39660,6 +39768,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:1920a80e-7376-4d9f-afe9-1c7f8b0882ba",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:19acf63b-55c4-4b6a-8552-00a8865105c8",
    "src": {
     "file": "atomic",
@@ -39831,6 +39948,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:1c11a623-e783-4b2f-ad4a-0a62591e8f85",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1680/T1680.yaml#attack_technique"
+   },
+   "target": "technique:T1680",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:1c68c68d-83a4-4981-974e-8993055fa034",
    "src": {
     "file": "atomic",
@@ -39903,6 +40029,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:1d103cba-6f51-4246-b984-3e6c90ecef70",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:1d1abbd6-a3d3-4b2e-bef5-c59293f46eff",
    "src": {
     "file": "atomic",
@@ -39954,6 +40089,15 @@
     "ref": "atomics/T1526/T1526.yaml#attack_technique"
    },
    "target": "technique:T1526",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:1e5be8d4-605a-4acb-8709-2f80b2d8ea95",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
    "type": "atomic-technique"
   },
   {
@@ -40443,6 +40587,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:254ebca5-a2d5-4831-af33-67d669b8309a",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:25c5d1f1-a24b-494a-a6c5-5f50a1ae7f47",
    "src": {
     "file": "atomic",
@@ -40494,6 +40647,15 @@
     "ref": "atomics/T1539/T1539.yaml#attack_technique"
    },
    "target": "technique:T1539",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:26cde240-0112-4806-8c97-bdde43dab298",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.007/T1036.007.yaml#attack_technique"
+   },
+   "target": "technique:T1036.007",
    "type": "atomic-technique"
   },
   {
@@ -40593,6 +40755,24 @@
     "ref": "atomics/T1055/T1055.yaml#attack_technique"
    },
    "target": "technique:T1055",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:28ca4f81-fa96-47ff-8555-dde98017e89b",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#attack_technique"
+   },
+   "target": "technique:T1546.018",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:28e30460-ce18-4974-8e6a-5a2bb74e5c07",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#attack_technique"
+   },
+   "target": "technique:T1027.018",
    "type": "atomic-technique"
   },
   {
@@ -40866,6 +41046,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:2d6fa33d-49ee-483c-9cb6-c579dc29cc47",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:2d7c471a-e887-4b78-b0dc-b0df1f2e0658",
    "src": {
     "file": "atomic",
@@ -40965,12 +41154,30 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:2fc6c0ab-4f88-4eb8-ab1b-f739fc22bba7",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:303d67f0-3b7a-4a27-8fc9-995239ae8c51",
    "src": {
     "file": "atomic",
     "ref": "atomics/T1087.002/T1087.002.yaml#attack_technique"
    },
    "target": "technique:T1087.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:304da677-d590-4f25-b2c6-17139920bbe3",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
    "type": "atomic-technique"
   },
   {
@@ -41082,6 +41289,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:321694f9-3fe8-4d3f-9d8b-471a90e2282f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:321fd25e-0007-417f-adec-33232252be19",
    "src": {
     "file": "atomic",
@@ -41160,6 +41376,15 @@
     "ref": "atomics/T1218.011/T1218.011.yaml#attack_technique"
    },
    "target": "technique:T1218.011",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:32e96d49-46d1-4d16-b5c0-91b7bfc77fd8",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
    "type": "atomic-technique"
   },
   {
@@ -41352,6 +41577,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:3552166b-48b2-429b-8640-737cfc07e394",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:355d4632-8cb9-449d-91ce-b566d0253d3e",
    "src": {
     "file": "atomic",
@@ -41412,6 +41646,15 @@
     "ref": "atomics/T1083/T1083.yaml#attack_technique"
    },
    "target": "technique:T1083",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:36524689-9bb3-4333-8851-72907ff75522",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -41694,12 +41937,30 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:3a4d51bd-b0f5-4249-821c-ba8997c42c00",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1680/T1680.yaml#attack_technique"
+   },
+   "target": "technique:T1680",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:3a53734a-9e26-4f4b-ad15-059e767f5f14",
    "src": {
     "file": "atomic",
     "ref": "atomics/T1059.004/T1059.004.yaml#attack_technique"
    },
    "target": "technique:T1059.004",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:3a95cdb2-c6ea-4761-b24e-02b71889b8bb",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#attack_technique"
+   },
+   "target": "technique:T1059.006",
    "type": "atomic-technique"
   },
   {
@@ -41790,6 +42051,15 @@
     "ref": "atomics/T1548.002/T1548.002.yaml#attack_technique"
    },
    "target": "technique:T1548.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:3bed0acb-e95a-492e-845d-adf05a0c4108",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
    "type": "atomic-technique"
   },
   {
@@ -41910,6 +42180,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:3d456e2b-a7db-4af8-b5b3-720e7c4d9da5",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#attack_technique"
+   },
+   "target": "technique:T1176",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:3d47daaa-2f56-43e0-94cc-caf5d8d52a68",
    "src": {
     "file": "atomic",
@@ -42024,6 +42303,15 @@
     "ref": "atomics/T1048.003/T1048.003.yaml#attack_technique"
    },
    "target": "technique:T1048.003",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:3ecd790d-2617-4abf-9a8c-4e8d47da9ee1",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#attack_technique"
+   },
+   "target": "technique:T1176",
    "type": "atomic-technique"
   },
   {
@@ -42177,6 +42465,24 @@
     "ref": "atomics/T1136.001/T1136.001.yaml#attack_technique"
    },
    "target": "technique:T1136.001",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:40dd86dd-f94c-4004-a953-d30eabcb61aa",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:40f594f9-7d95-4710-b516-9b33ad128ac0",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
    "type": "atomic-technique"
   },
   {
@@ -42600,6 +42906,15 @@
     "ref": "atomics/T1069.002/T1069.002.yaml#attack_technique"
    },
    "target": "technique:T1069.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:4640d18e-f45e-49bc-b0f6-0efd958ae1db",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -43071,6 +43386,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:4ddd4d04-e0f9-4273-9d6f-59f18f0af5f6",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:4df6a0fe-2bdd-4be8-8618-a6a19654a57a",
    "src": {
     "file": "atomic",
@@ -43116,6 +43440,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:4f37ebea-bfaa-41c7-97bd-08bba0b8855d",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:4f3c7502-b111-4dfe-8a6e-529307891a59",
    "src": {
     "file": "atomic",
@@ -43158,6 +43491,15 @@
     "ref": "atomics/T1057/T1057.yaml#attack_technique"
    },
    "target": "technique:T1057",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:4ff61684-ad91-405c-9fbc-048354ff1d07",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#attack_technique"
+   },
+   "target": "technique:T1001.002",
    "type": "atomic-technique"
   },
   {
@@ -43395,6 +43737,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:53b9902a-5ba5-4217-93e7-5d5571d163b4",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:53bcf8a0-1549-4b85-b919-010c56d724ff",
    "src": {
     "file": "atomic",
@@ -43629,6 +43980,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:57289962-21dc-4501-b756-80cd30608d9f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#attack_technique"
+   },
+   "target": "technique:T1546.018",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:573d15da-c34e-4c59-a7d2-18f20d92dfa3",
    "src": {
     "file": "atomic",
@@ -43689,6 +44049,15 @@
     "ref": "atomics/T1218.011/T1218.011.yaml#attack_technique"
    },
    "target": "technique:T1218.011",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:57e78bad-45f6-42f4-ad5b-705576394ca2",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1204.005/T1204.005.yaml#attack_technique"
+   },
+   "target": "technique:T1204.005",
    "type": "atomic-technique"
   },
   {
@@ -43764,6 +44133,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:58dbc799-5344-4fcd-819d-8c3713011c1f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:58ed10e8-0738-4651-8408-3a3e9a526279",
    "src": {
     "file": "atomic",
@@ -43788,6 +44166,15 @@
     "ref": "atomics/T1548.002/T1548.002.yaml#attack_technique"
    },
    "target": "technique:T1548.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:5917f0fd-c6d4-4af8-b89d-f3db06349c49",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#attack_technique"
+   },
+   "target": "technique:T1027.018",
    "type": "atomic-technique"
   },
   {
@@ -44277,6 +44664,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:6123928f-6389-4914-8d25-a5d69bd657fa",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:61303105-ff60-427b-999e-efb90b314e41",
    "src": {
     "file": "atomic",
@@ -44553,6 +44949,15 @@
     "ref": "atomics/T1140/T1140.yaml#attack_technique"
    },
    "target": "technique:T1140",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:661feb02-ac4e-4a69-9de3-90e10b61e4a2",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -44871,6 +45276,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:6b21a71a-4153-4354-8876-4da24ce3d6f1",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:6b2903ac-8f36-450d-9ad5-b220e8a2dcb9",
    "src": {
     "file": "atomic",
@@ -44949,6 +45363,15 @@
     "ref": "atomics/T1222/T1222.yaml#attack_technique"
    },
    "target": "technique:T1222",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:6c4d1dcb-33c7-4c36-a8df-c6cfd0408be8",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#attack_technique"
+   },
+   "target": "technique:T1059.006",
    "type": "atomic-technique"
   },
   {
@@ -45069,6 +45492,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:6e78084a-a433-4702-a838-cc7b765d87e8",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#attack_technique"
+   },
+   "target": "technique:T1546.018",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:6e85bdf9-7bc4-4259-ac0f-f0cb39964443",
    "src": {
     "file": "atomic",
@@ -45174,6 +45606,15 @@
     "ref": "atomics/T1105/T1105.yaml#attack_technique"
    },
    "target": "technique:T1105",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:6fec8560-ff64-4bbf-bc79-734fea48f7ca",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
    "type": "atomic-technique"
   },
   {
@@ -45447,12 +45888,30 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:75748cf2-99e9-4458-a4ca-da7c9170b68f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:759055b3-3885-4582-a8ec-c00c9d64dd79",
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.001/T1548.001.yaml#attack_technique"
    },
    "target": "technique:T1548.001",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:75edafa4-60c0-45bb-8900-d0805d9f029f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
    "type": "atomic-technique"
   },
   {
@@ -45507,6 +45966,15 @@
     "ref": "atomics/T1547.007/T1547.007.yaml#attack_technique"
    },
    "target": "technique:T1547.007",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:768f26a1-0aef-4544-9aef-fcbf05980294",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -45759,6 +46227,15 @@
     "ref": "atomics/T1559/T1559.yaml#attack_technique"
    },
    "target": "technique:T1559",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:7a714703-9f6b-461c-b06d-e6aeac650f27",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#attack_technique"
+   },
+   "target": "technique:T1176",
    "type": "atomic-technique"
   },
   {
@@ -46032,6 +46509,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:7dfb443f-f199-4d6d-81ab-0909c31e7773",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:7e2ad0db-1efa-4af2-a77c-bc6e87d7b3f3",
    "src": {
     "file": "atomic",
@@ -46257,6 +46743,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:8112d9ba-fac8-41c3-9aa9-595246be967a",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:811b3e76-c41b-430c-ac0d-e2380bfaa164",
    "src": {
     "file": "atomic",
@@ -46311,6 +46806,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:81b21afb-46c8-4a8b-8278-c50572889387",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:81c13829-f6c9-45b8-85a6-053366d55297",
    "src": {
     "file": "atomic",
@@ -46353,6 +46857,15 @@
     "ref": "atomics/T1113/T1113.yaml#attack_technique"
    },
    "target": "technique:T1113",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:82084e9b-6e80-43b5-8716-5d6b36579f53",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
    "type": "atomic-technique"
   },
   {
@@ -47292,6 +47805,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:90fd1078-149b-4da4-b0f7-1113030dd8ae",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:913c0e4e-4b37-4b78-ad0b-90e7b25010f6",
    "src": {
     "file": "atomic",
@@ -47397,6 +47919,15 @@
     "ref": "atomics/T1685.002/T1685.002.yaml#attack_technique"
    },
    "target": "technique:T1685.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:93ca40d2-336c-446d-bcef-87f14d438018",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1055.011/T1055.011.yaml#attack_technique"
+   },
+   "target": "technique:T1055.011",
    "type": "atomic-technique"
   },
   {
@@ -47922,6 +48453,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:9b360eaf-c778-4f07-a6e7-895c4f01ac1c",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1659/T1659.yaml#attack_technique"
+   },
+   "target": "technique:T1659",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:9b378962-a75e-4856-b117-2503d6dcebba",
    "src": {
     "file": "atomic",
@@ -48426,6 +48966,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:a158a220-6160-4c60-bfbc-83f8687f27f8",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b",
    "src": {
     "file": "atomic",
@@ -48441,6 +48990,15 @@
     "ref": "atomics/T1204.002/T1204.002.yaml#attack_technique"
    },
    "target": "technique:T1204.002",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:a1fa406e-2354-4a24-b6d6-94157e7564d4",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
    "type": "atomic-technique"
   },
   {
@@ -48669,6 +49227,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:a50df5f9-8961-4e0c-bb62-bf0614ddae94",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:a524ce99-86de-4db6-b4f9-e08f35a47a15",
    "src": {
     "file": "atomic",
@@ -48738,6 +49305,15 @@
     "ref": "atomics/T1069.001/T1069.001.yaml#attack_technique"
    },
    "target": "technique:T1069.001",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:a58c066d-f2f0-42a2-ab70-30af73f89e66",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#attack_technique"
+   },
+   "target": "technique:T1546.018",
    "type": "atomic-technique"
   },
   {
@@ -48846,6 +49422,15 @@
     "ref": "atomics/T1685/T1685.yaml#attack_technique"
    },
    "target": "technique:T1685",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:a73a886f-23c5-4e8f-b1ab-b1bbc1f5e236",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
    "type": "atomic-technique"
   },
   {
@@ -49332,6 +49917,15 @@
     "ref": "atomics/T1546.005/T1546.005.yaml#attack_technique"
    },
    "target": "technique:T1546.005",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:adf0d823-d65b-4920-aba0-558ca5038c7d",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -50253,6 +50847,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:bc0c990b-2f7f-4e7a-ab6a-82f27cd78a10",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:bc15c13f-d121-4b1f-8c7d-28d95854d086",
    "src": {
     "file": "atomic",
@@ -50448,6 +51051,15 @@
     "ref": "atomics/T1686/T1686.yaml#attack_technique"
    },
    "target": "technique:T1686",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:beb540df-3de7-41c8-b863-6c26c1f87dff",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#attack_technique"
+   },
+   "target": "technique:T1218.013",
    "type": "atomic-technique"
   },
   {
@@ -50682,6 +51294,15 @@
     "ref": "atomics/T1037.004/T1037.004.yaml#attack_technique"
    },
    "target": "technique:T1037.004",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:c33f6e7b-87f9-45be-be0e-8eaa0616034d",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
    "type": "atomic-technique"
   },
   {
@@ -50964,6 +51585,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:c7921449-8b62-4c4d-8a83-d9281ac0190b",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#attack_technique"
+   },
+   "target": "technique:T1001.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:c7a0bb71-70ce-4a53-b115-881f241b795b",
    "src": {
     "file": "atomic",
@@ -50988,6 +51618,15 @@
     "ref": "atomics/T1003.003/T1003.003.yaml#attack_technique"
    },
    "target": "technique:T1003.003",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:c7fa0c3b-b57f-4cba-9118-863bf4e653fc",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.007/T1036.007.yaml#attack_technique"
+   },
+   "target": "technique:T1036.007",
    "type": "atomic-technique"
   },
   {
@@ -51135,6 +51774,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:c9c6f10e-fc1b-419d-83e1-311eea1540bd",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:c9d0c4ef-8a96-4794-a75b-3d3a5e6f2a36",
    "src": {
     "file": "atomic",
@@ -51240,6 +51888,15 @@
     "ref": "atomics/T1120/T1120.yaml#attack_technique"
    },
    "target": "technique:T1120",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:cb790029-17e6-4c43-b96f-002ce5f10938",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#attack_technique"
+   },
+   "target": "technique:T1176",
    "type": "atomic-technique"
   },
   {
@@ -51438,6 +52095,15 @@
     "ref": "atomics/T1552.003/T1552.003.yaml#attack_technique"
    },
    "target": "technique:T1552.003",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:cec8ad4e-0320-4984-a1ae-70ee398c9519",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1204.004/T1204.004.yaml#attack_technique"
+   },
+   "target": "technique:T1204.004",
    "type": "atomic-technique"
   },
   {
@@ -51972,6 +52638,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:d659c40d-df83-4975-8dfc-5c7de06bd666",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:d696a3cb-d7a8-4976-8eb5-5af4abf2e3df",
    "src": {
     "file": "atomic",
@@ -52131,6 +52806,15 @@
     "ref": "atomics/T1136.001/T1136.001.yaml#attack_technique"
    },
    "target": "technique:T1136.001",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:da0b0ea1-226c-4b24-a1da-dd5324284bce",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
    "type": "atomic-technique"
   },
   {
@@ -52341,6 +53025,24 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:dcc2ca85-a21c-43a4-acc7-7314d4e5891c",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1659/T1659.yaml#attack_technique"
+   },
+   "target": "technique:T1659",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:dce49381-a26b-4d95-bdfa-c607ffe8bee5",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:dcebead7-6c28-4b4b-bf3c-79deb1b1fc7f",
    "src": {
     "file": "atomic",
@@ -52428,6 +53130,15 @@
     "ref": "atomics/T1202/T1202.yaml#attack_technique"
    },
    "target": "technique:T1202",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:de3ac2f1-41e7-411a-be75-2ba35354d181",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
    "type": "atomic-technique"
   },
   {
@@ -52593,6 +53304,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:e0c5c285-8903-4927-a9f8-a7c37eac37e2",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1578.002/T1578.002.yaml#attack_technique"
+   },
+   "target": "technique:T1578.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:e129d73b-3e03-4ae9-bf1e-67fc8921e0fd",
    "src": {
     "file": "atomic",
@@ -52746,6 +53466,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:e42e28dc-394f-4afd-a9b1-8c5e2e9a595d",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:e43cfdaf-3fb8-4a45-8de0-7eee8741d072",
    "src": {
     "file": "atomic",
@@ -52761,6 +53490,15 @@
     "ref": "atomics/T1072/T1072.yaml#attack_technique"
    },
    "target": "technique:T1072",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:e46b7c40-2b5b-493a-a7b3-63377ae21e6c",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
    "type": "atomic-technique"
   },
   {
@@ -52806,6 +53544,15 @@
     "ref": "atomics/T1539/T1539.yaml#attack_technique"
    },
    "target": "technique:T1539",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:e58c8723-5503-4533-b642-535cd20ec648",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#attack_technique"
+   },
+   "target": "technique:T1569.003",
    "type": "atomic-technique"
   },
   {
@@ -52872,6 +53619,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:e631d66d-ed47-4b96-9ff9-ae7bc0d9efbf",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:e65e6772-bfd3-4f25-934b-861d5caa34db",
    "src": {
     "file": "atomic",
@@ -52896,6 +53652,15 @@
     "ref": "atomics/T1027/T1027.yaml#attack_technique"
    },
    "target": "technique:T1027",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:e69a8f7f-13d2-47fb-94cf-17471a5636a6",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#attack_technique"
+   },
+   "target": "technique:T1205.002",
    "type": "atomic-technique"
   },
   {
@@ -53133,6 +53898,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:eb1a10f8-7fdd-41c5-ad10-49dbd4a4bb99",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:eb271877-e47d-4c13-aa1a-2735b2a93a07",
    "src": {
     "file": "atomic",
@@ -53214,6 +53988,15 @@
    "type": "atomic-technique"
   },
   {
+   "source": "atomic:ec9ab81c-8053-4957-8c66-0218381ab564",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1102.002/T1102.002.yaml#attack_technique"
+   },
+   "target": "technique:T1102.002",
+   "type": "atomic-technique"
+  },
+  {
    "source": "atomic:ecbd533e-b45d-4239-aeff-b857c6f6d68b",
    "src": {
     "file": "atomic",
@@ -53247,6 +54030,15 @@
     "ref": "atomics/T1105/T1105.yaml#attack_technique"
    },
    "target": "technique:T1105",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:ed14cb94-564c-4c5e-a0c2-b981bab5f53e",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#attack_technique"
+   },
+   "target": "technique:T1685.003",
    "type": "atomic-technique"
   },
   {
@@ -54039,6 +54831,24 @@
     "ref": "atomics/T1482/T1482.yaml#attack_technique"
    },
    "target": "technique:T1482",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:f976dbcb-d75b-4db8-9bc9-0dadbed2a132",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#attack_technique"
+   },
+   "target": "technique:T1027.017",
+   "type": "atomic-technique"
+  },
+  {
+   "source": "atomic:f989c010-dc48-41e7-83b8-a0b781e76a0f",
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#attack_technique"
+   },
+   "target": "technique:T1027.009",
    "type": "atomic-technique"
   },
   {
@@ -204922,7 +205732,7 @@
   "about": "Kavach knowledge graph v2: v1 plus published link sets. Generated by kavach_kg/build_v2.py. Do not edit by hand.",
   "counts": {
    "edges": {
-    "atomic-technique": 1860,
+    "atomic-technique": 1950,
     "attack-reference": 48,
     "attack-taxonomy-mapping": 270,
     "car-coverage": 6,
@@ -204946,7 +205756,7 @@
    },
    "edges_by_source": {
     "atlas": 2502,
-    "atomic": 1871,
+    "atomic": 1961,
     "attack": 8247,
     "attack-flow": 2115,
     "capec": 1482,
@@ -204957,7 +205767,7 @@
    },
    "nodes": {
     "analytic": 1773,
-    "atomic-test": 1860,
+    "atomic-test": 1950,
     "attack-pattern": 615,
     "car-analytic": 1,
     "chain": 126,
@@ -204973,7 +205783,7 @@
    },
    "nodes_by_source": {
     "atlas": 1191,
-    "atomic": 1860,
+    "atomic": 1950,
     "attack": 3472,
     "attack-flow": 1258,
     "capec": 615,
@@ -205009,8 +205819,8 @@
    },
    "atomic-all": {
     "added": {
-     "edges": 1860,
-     "nodes": 1860
+     "edges": 1950,
+     "nodes": 1950
     },
     "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
    },
@@ -238238,6 +239048,18 @@
    }
   },
   {
+   "id": "atomic:025544b0-07ab-4fa3-97b3-17da2343a5eb",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in JSON Configuration File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=025544b0-07ab-4fa3-97b3-17da2343a5eb"
+   }
+  },
+  {
    "id": "atomic:0268e63c-e244-42db-bef7-72a9e59fc1fc",
    "kind": "atomic-test",
    "name": "ICMP C2",
@@ -238247,6 +239069,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1095/T1095.yaml#auto_generated_guid=0268e63c-e244-42db-bef7-72a9e59fc1fc"
+   }
+  },
+  {
+   "id": "atomic:0284704c-59a0-44f2-b613-c10cc61b6b65",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Simulate Packet Capture Driver Service Registration",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=0284704c-59a0-44f2-b613-c10cc61b6b65"
    }
   },
   {
@@ -238434,7 +239268,9 @@
    "id": "atomic:03ae82a6-9fa0-465b-91df-124d8ca5c4e8",
    "kind": "atomic-test",
    "name": "Masquerading cmd.exe as VEDetector.exe",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.005/T1036.005.yaml#auto_generated_guid=03ae82a6-9fa0-465b-91df-124d8ca5c4e8"
@@ -238478,6 +239314,18 @@
    }
   },
   {
+   "id": "atomic:04bb8e3d-1670-46ab-a3f1-5cee64da29b6",
+   "kind": "atomic-test",
+   "name": "Embedded Script in Image Execution via Extract-Invoke-PSImage",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#auto_generated_guid=04bb8e3d-1670-46ab-a3f1-5cee64da29b6"
+   }
+  },
+  {
    "id": "atomic:04d55cef-f283-40ba-ae2a-316bc3b5e78c",
    "kind": "atomic-test",
    "name": "HKLM - re-execute 'Internet Explorer Core Fonts' StubPath payload by decreasing version number",
@@ -238502,6 +239350,18 @@
    }
   },
   {
+   "id": "atomic:05cc7a2c-ce32-46f2-a358-f27f76718c39",
+   "kind": "atomic-test",
+   "name": "Python Startup Hook - usercustomize.py (Windows)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#auto_generated_guid=05cc7a2c-ce32-46f2-a358-f27f76718c39"
+   }
+  },
+  {
    "id": "atomic:05df2a79-dba6-4088-a804-9ca0802ca8e4",
    "kind": "atomic-test",
    "name": "Port-Scanning /24 Subnet with PowerShell",
@@ -238517,7 +239377,9 @@
    "id": "atomic:05e8942e-f04f-460a-b560-f7781257feec",
    "kind": "atomic-test",
    "name": "Copy and Compress AppData Folder",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1560.001/T1560.001.yaml#auto_generated_guid=05e8942e-f04f-460a-b560-f7781257feec"
@@ -238587,7 +239449,9 @@
    "id": "atomic:070322a4-2c60-4c50-8ffb-c450a34fe7bf",
    "kind": "atomic-test",
    "name": "Azure - Enumerate Storage Account Objects via Shared Key authorization using Azure CLI",
-   "platforms": [],
+   "platforms": [
+    "iaas:azure"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1619/T1619.yaml#auto_generated_guid=070322a4-2c60-4c50-8ffb-c450a34fe7bf"
@@ -238681,7 +239545,9 @@
    "id": "atomic:082141ed-b048-4c86-99c7-2b8da5b5bf48",
    "kind": "atomic-test",
    "name": "Persistent Code Execution Via Excel VBA Add-in File (XLAM)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.006/T1137.006.yaml#auto_generated_guid=082141ed-b048-4c86-99c7-2b8da5b5bf48"
@@ -238703,7 +239569,9 @@
    "id": "atomic:08b4718f-a8bf-4bb5-a552-294fc5178fea",
    "kind": "atomic-test",
    "name": "Linux - Stop service by killing process using pkill",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1489/T1489.yaml#auto_generated_guid=08b4718f-a8bf-4bb5-a552-294fc5178fea"
@@ -238755,6 +239623,19 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1112/T1112.yaml#auto_generated_guid=09147b61-40f6-4b2a-b6fb-9e73a3437c96"
+   }
+  },
+  {
+   "id": "atomic:09186a16-e7f1-4d26-9524-6999a95a2ea5",
+   "kind": "atomic-test",
+   "name": "Create EC2 Instance from Launch Template",
+   "platforms": [
+    "iaas:aws",
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1578.002/T1578.002.yaml#auto_generated_guid=09186a16-e7f1-4d26-9524-6999a95a2ea5"
    }
   },
   {
@@ -238830,6 +239711,18 @@
    }
   },
   {
+   "id": "atomic:09b8f49c-58b8-49f4-bec7-d80d9163fb5c",
+   "kind": "atomic-test",
+   "name": "Embed Simulated Payload Overlay in Carrier Executable",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=09b8f49c-58b8-49f4-bec7-d80d9163fb5c"
+   }
+  },
+  {
    "id": "atomic:09e3380a-fae5-4255-8b19-9950be0252cf",
    "kind": "atomic-test",
    "name": "Reactivate a locked/expired account (FreeBSD)",
@@ -238883,7 +239776,9 @@
    "id": "atomic:0ad9ab92-c48c-4f08-9b20-9633277c4646",
    "kind": "atomic-test",
    "name": "Headless Browser Accessing Mockbin",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1564.003/T1564.003.yaml#auto_generated_guid=0ad9ab92-c48c-4f08-9b20-9633277c4646"
@@ -238971,6 +239866,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1611/T1611.yaml#auto_generated_guid=0b2f9520-a17a-4671-9dba-3bd034099fff"
+   }
+  },
+  {
+   "id": "atomic:0b44d79b-570a-4b27-a31f-3bf2156e5eaa",
+   "kind": "atomic-test",
+   "name": "'Execute Python via Python executables'",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#auto_generated_guid=0b44d79b-570a-4b27-a31f-3bf2156e5eaa"
    }
   },
   {
@@ -239119,6 +240026,18 @@
    }
   },
   {
+   "id": "atomic:0d9bf912-4e16-42e8-a13e-8652fd16538a",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Injection with NTFS Alternate Data Stream (ADS) Carrier",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=0d9bf912-4e16-42e8-a13e-8652fd16538a"
+   }
+  },
+  {
    "id": "atomic:0e1483ba-8f0c-425d-b8c6-42736e058eaa",
    "kind": "atomic-test",
    "name": "DiskShadow Command Execution",
@@ -239206,7 +240125,9 @@
    "id": "atomic:0ee8081f-e9a7-4a2e-a23f-68473023184f",
    "kind": "atomic-test",
    "name": "Skeleton Key via Mimikatz",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1556.001/T1556.001.yaml#auto_generated_guid=0ee8081f-e9a7-4a2e-a23f-68473023184f"
@@ -239216,7 +240137,9 @@
    "id": "atomic:0eeb68ce-e64c-4420-8d53-ad5bdc6f86d5",
    "kind": "atomic-test",
    "name": "Windows - Display a simulated ransom note via Notepad (non-destructive)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1491.001/T1491.001.yaml#auto_generated_guid=0eeb68ce-e64c-4420-8d53-ad5bdc6f86d5"
@@ -239335,7 +240258,9 @@
    "id": "atomic:103d6533-fd2a-4d08-976a-4a598565280f",
    "kind": "atomic-test",
    "name": "Find and Display Safari Browser Version",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1518/T1518.yaml#auto_generated_guid=103d6533-fd2a-4d08-976a-4a598565280f"
@@ -239438,6 +240363,18 @@
    }
   },
   {
+   "id": "atomic:10eff45e-b16c-4049-8651-9c33fa69dd01",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify Security Health UI Configuration Registry Keys",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=10eff45e-b16c-4049-8651-9c33fa69dd01"
+   }
+  },
+  {
    "id": "atomic:110b4281-43fe-405f-a184-5d8eaf228ebf",
    "kind": "atomic-test",
    "name": "Disable .NET Event Tracing for Windows Via Environment Variable HKLM Registry - Cmd",
@@ -239502,7 +240439,9 @@
    "id": "atomic:1174b5df-2c33-490f-8854-f5eb80c907ca",
    "kind": "atomic-test",
    "name": "Block Cybersecurity communication by leveraging Windows Name Resolution Policy Table",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1685/T1685.yaml#auto_generated_guid=1174b5df-2c33-490f-8854-f5eb80c907ca"
@@ -239581,6 +240520,18 @@
    }
   },
   {
+   "id": "atomic:1214f818-673b-4494-9fbd-99af0e185866",
+   "kind": "atomic-test",
+   "name": "Linux File Type Masquerading via Extension Change",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.008/T1036.008.yaml#auto_generated_guid=1214f818-673b-4494-9fbd-99af0e185866"
+   }
+  },
+  {
    "id": "atomic:121de5c6-5818-4868-b8a7-8fd07c455c1b",
    "kind": "atomic-test",
    "name": "Qakbot Recon",
@@ -239617,6 +240568,18 @@
    }
   },
   {
+   "id": "atomic:125b1b41-bcef-42c3-acaa-a44303e3ffc1",
+   "kind": "atomic-test",
+   "name": "Invisible Unicode in Environment Variables",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#auto_generated_guid=125b1b41-bcef-42c3-acaa-a44303e3ffc1"
+   }
+  },
+  {
    "id": "atomic:12631354-fdbc-4164-92be-402527e748da",
    "kind": "atomic-test",
    "name": "Tor Proxy Usage - MacOS",
@@ -239632,7 +240595,9 @@
    "id": "atomic:126f71af-e1c9-405c-94ef-26a47b16c102",
    "kind": "atomic-test",
    "name": "rc.local",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1037.004/T1037.004.yaml#auto_generated_guid=126f71af-e1c9-405c-94ef-26a47b16c102"
@@ -240053,7 +241018,10 @@
    "id": "atomic:150c3a08-ee6e-48a6-aeaf-3659d24ceb4e",
    "kind": "atomic-test",
    "name": "Sudo usage",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=150c3a08-ee6e-48a6-aeaf-3659d24ceb4e"
@@ -240189,6 +241157,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.002/T1548.002.yaml#auto_generated_guid=160a7c77-b00e-4111-9e45-7c2a44eda3fd"
+   }
+  },
+  {
+   "id": "atomic:161d694c-b543-4434-85c3-c3a433e33792",
+   "kind": "atomic-test",
+   "name": "'Python pty module and spawn function used to spawn sh or bash'",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#auto_generated_guid=161d694c-b543-4434-85c3-c3a433e33792"
    }
   },
   {
@@ -240364,7 +241344,9 @@
    "id": "atomic:183235ca-8e6c-422c-88c2-3aa28c4825d9",
    "kind": "atomic-test",
    "name": "Exfiltration Over SMB over QUIC (NET USE)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1570/T1570.yaml#auto_generated_guid=183235ca-8e6c-422c-88c2-3aa28c4825d9"
@@ -240441,6 +241423,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1078.003/T1078.003.yaml#auto_generated_guid=191db57d-091a-47d5-99f3-97fde53de505"
+   }
+  },
+  {
+   "id": "atomic:1920a80e-7376-4d9f-afe9-1c7f8b0882ba",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in INI Configuration File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=1920a80e-7376-4d9f-afe9-1c7f8b0882ba"
    }
   },
   {
@@ -240672,6 +241666,18 @@
    }
   },
   {
+   "id": "atomic:1c11a623-e783-4b2f-ad4a-0a62591e8f85",
+   "kind": "atomic-test",
+   "name": "\"Local Storage Discovery via wmic \"",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1680/T1680.yaml#auto_generated_guid=1c11a623-e783-4b2f-ad4a-0a62591e8f85"
+   }
+  },
+  {
    "id": "atomic:1c68c68d-83a4-4981-974e-8993055fa034",
    "kind": "atomic-test",
    "name": "Windows - Disable the SR scheduled task",
@@ -240768,6 +241774,18 @@
    }
   },
   {
+   "id": "atomic:1d103cba-6f51-4246-b984-3e6c90ecef70",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify TrayNotify Icon Streams to Simulate Taskbar Icon Spoofing",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=1d103cba-6f51-4246-b984-3e6c90ecef70"
+   }
+  },
+  {
    "id": "atomic:1d1abbd6-a3d3-4b2e-bef5-c59293f46eff",
    "kind": "atomic-test",
    "name": "Exfiltration Over Alternative Protocol - HTTP",
@@ -240838,6 +241856,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1526/T1526.yaml#auto_generated_guid=1e40bb1d-195e-401e-a86b-c192f55e005c"
+   }
+  },
+  {
+   "id": "atomic:1e5be8d4-605a-4acb-8709-2f80b2d8ea95",
+   "kind": "atomic-test",
+   "name": "Enumerate All systemd Services Using systemctl",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=1e5be8d4-605a-4acb-8709-2f80b2d8ea95"
    }
   },
   {
@@ -240964,7 +241994,9 @@
    "id": "atomic:205e676e-0401-4bae-83a5-94b8c5daeb22",
    "kind": "atomic-test",
    "name": "Windows push file using sftp.exe",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=205e676e-0401-4bae-83a5-94b8c5daeb22"
@@ -241179,7 +242211,9 @@
    "id": "atomic:22386853-f68d-4b50-a362-de235127c443",
    "kind": "atomic-test",
    "name": "Simulate Click-Fix via Downloaded BAT File",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1204.002/T1204.002.yaml#auto_generated_guid=22386853-f68d-4b50-a362-de235127c443"
@@ -241238,7 +242272,9 @@
    "id": "atomic:22c779cd-9445-4d3e-a136-f75adbf0315f",
    "kind": "atomic-test",
    "name": "Clear PowerShell Session History",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1070.003/T1070.003.yaml#auto_generated_guid=22c779cd-9445-4d3e-a136-f75adbf0315f"
@@ -241488,10 +242524,24 @@
    }
   },
   {
+   "id": "atomic:254ebca5-a2d5-4831-af33-67d669b8309a",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Modify TCPIP Parameter Registry for Raw Socket Behavior",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=254ebca5-a2d5-4831-af33-67d669b8309a"
+   }
+  },
+  {
    "id": "atomic:25c5d1f1-a24b-494a-a6c5-5f50a1ae7f47",
    "kind": "atomic-test",
    "name": "Discover System Time Zone via Registry",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1124/T1124.yaml#auto_generated_guid=25c5d1f1-a24b-494a-a6c5-5f50a1ae7f47"
@@ -241555,6 +242605,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1539/T1539.yaml#auto_generated_guid=26a6b840-4943-4965-8df5-ef1f9a282440"
+   }
+  },
+  {
+   "id": "atomic:26cde240-0112-4806-8c97-bdde43dab298",
+   "kind": "atomic-test",
+   "name": "Linux File Extension Masquerading",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.007/T1036.007.yaml#auto_generated_guid=26cde240-0112-4806-8c97-bdde43dab298"
    }
   },
   {
@@ -241687,6 +242749,30 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055/T1055.yaml#auto_generated_guid=2871ed59-3837-4a52-9107-99500ebc87cb"
+   }
+  },
+  {
+   "id": "atomic:28ca4f81-fa96-47ff-8555-dde98017e89b",
+   "kind": "atomic-test",
+   "name": "Python Startup Hook - atomic_hook.pth (macOS)",
+   "platforms": [
+    "macos"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#auto_generated_guid=28ca4f81-fa96-47ff-8555-dde98017e89b"
+   }
+  },
+  {
+   "id": "atomic:28e30460-ce18-4974-8e6a-5a2bb74e5c07",
+   "kind": "atomic-test",
+   "name": "Binary Masquerading via Invisible Unicode",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#auto_generated_guid=28e30460-ce18-4974-8e6a-5a2bb74e5c07"
    }
   },
   {
@@ -241839,7 +242925,9 @@
    "id": "atomic:2a4b0d29-e5dd-4b66-b729-07423ba1cd9d",
    "kind": "atomic-test",
    "name": "Windows push file using scp.exe",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=2a4b0d29-e5dd-4b66-b729-07423ba1cd9d"
@@ -241971,7 +243059,9 @@
    "id": "atomic:2b73cd9b-b2fb-4357-b9d7-c73c41d9e945",
    "kind": "atomic-test",
    "name": "Check if System Integrity Protection is enabled",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=2b73cd9b-b2fb-4357-b9d7-c73c41d9e945"
@@ -241981,7 +243071,9 @@
    "id": "atomic:2bf9a018-4664-438a-b435-cc6f8c6f71b1",
    "kind": "atomic-test",
    "name": "Sudo usage (freebsd)",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=2bf9a018-4664-438a-b435-cc6f8c6f71b1"
@@ -242045,6 +243137,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1018/T1018.yaml#auto_generated_guid=2d5a61f5-0447-4be4-944a-1f8530ed6574"
+   }
+  },
+  {
+   "id": "atomic:2d6fa33d-49ee-483c-9cb6-c579dc29cc47",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Suppress Action Center and Security Notifications via Registry Modification",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=2d6fa33d-49ee-483c-9cb6-c579dc29cc47"
    }
   },
   {
@@ -242181,6 +243285,18 @@
    }
   },
   {
+   "id": "atomic:2fc6c0ab-4f88-4eb8-ab1b-f739fc22bba7",
+   "kind": "atomic-test",
+   "name": "Enable systemd Service for Persistence with Auto-Restart",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=2fc6c0ab-4f88-4eb8-ab1b-f739fc22bba7"
+   }
+  },
+  {
    "id": "atomic:303d67f0-3b7a-4a27-8fc9-995239ae8c51",
    "kind": "atomic-test",
    "name": "Enumerate Active Directory Users with csvde",
@@ -242190,6 +243306,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1087.002/T1087.002.yaml#auto_generated_guid=303d67f0-3b7a-4a27-8fc9-995239ae8c51"
+   }
+  },
+  {
+   "id": "atomic:304da677-d590-4f25-b2c6-17139920bbe3",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Shadow DOM / Web Component SVG Payload Encapsulation",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=304da677-d590-4f25-b2c6-17139920bbe3"
    }
   },
   {
@@ -242338,6 +243466,18 @@
    }
   },
   {
+   "id": "atomic:321694f9-3fe8-4d3f-9d8b-471a90e2282f",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Command Interpreter Subshell Invocation",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=321694f9-3fe8-4d3f-9d8b-471a90e2282f"
+   }
+  },
+  {
    "id": "atomic:321fd25e-0007-417f-adec-33232252be19",
    "kind": "atomic-test",
    "name": "Overwrite deleted data on C drive",
@@ -242446,6 +243586,18 @@
    }
   },
   {
+   "id": "atomic:32e96d49-46d1-4d16-b5c0-91b7bfc77fd8",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Dynamic DOM Element Construction via SVG JavaScript",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=32e96d49-46d1-4d16-b5c0-91b7bfc77fd8"
+   }
+  },
+  {
    "id": "atomic:32eb3861-30da-4993-897a-42737152f5f8",
    "kind": "atomic-test",
    "name": "WMI Win32_Product Class - Execute Local MSI file with an embedded DLL",
@@ -242485,7 +243637,9 @@
    "id": "atomic:332f4c76-7e96-41a6-8cc2-7361c49db8be",
    "kind": "atomic-test",
    "name": "Linux - Stop service by killing process using kill",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1489/T1489.yaml#auto_generated_guid=332f4c76-7e96-41a6-8cc2-7361c49db8be"
@@ -242579,7 +243733,10 @@
    "id": "atomic:342cc723-127c-4d3a-8292-9c0c6b4ecadc",
    "kind": "atomic-test",
    "name": "Modify SSH Authorized Keys",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1098.004/T1098.004.yaml#auto_generated_guid=342cc723-127c-4d3a-8292-9c0c6b4ecadc"
@@ -242695,6 +243852,18 @@
    }
   },
   {
+   "id": "atomic:3552166b-48b2-429b-8640-737cfc07e394",
+   "kind": "atomic-test",
+   "name": "T1027.017 - SVG Animation Element Script Execution (`<animate>`)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=3552166b-48b2-429b-8640-737cfc07e394"
+   }
+  },
+  {
    "id": "atomic:355d4632-8cb9-449d-91ce-b566d0253d3e",
    "kind": "atomic-test",
    "name": "RDP to Remote Host",
@@ -242747,7 +243916,9 @@
    "id": "atomic:35eb8d16-9820-4423-a2a1-90c4f5edd9ca",
    "kind": "atomic-test",
    "name": "Masquerade as a built-in system executable",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.005/T1036.005.yaml#auto_generated_guid=35eb8d16-9820-4423-a2a1-90c4f5edd9ca"
@@ -242775,6 +243946,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1083/T1083.yaml#auto_generated_guid=361fe49d-0c19-46ec-a483-ccb92d38e88e"
+   }
+  },
+  {
+   "id": "atomic:36524689-9bb3-4333-8851-72907ff75522",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Process Injection with Module Index Offset Parsing",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=36524689-9bb3-4333-8851-72907ff75522"
    }
   },
   {
@@ -243096,7 +244279,9 @@
    "id": "atomic:39fab1bc-fcb9-406f-bc2e-fe03e42ff0e4",
    "kind": "atomic-test",
    "name": "Privilege Escalation via Docker Volume Mapping",
-   "platforms": [],
+   "platforms": [
+    "containers"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1611/T1611.yaml#auto_generated_guid=39fab1bc-fcb9-406f-bc2e-fe03e42ff0e4"
@@ -243152,6 +244337,18 @@
    }
   },
   {
+   "id": "atomic:3a4d51bd-b0f5-4249-821c-ba8997c42c00",
+   "kind": "atomic-test",
+   "name": "Local Storage Discovery via PSDrive",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1680/T1680.yaml#auto_generated_guid=3a4d51bd-b0f5-4249-821c-ba8997c42c00"
+   }
+  },
+  {
    "id": "atomic:3a53734a-9e26-4f4b-ad15-059e767f5f14",
    "kind": "atomic-test",
    "name": "Current kernel information enumeration",
@@ -243161,6 +244358,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1059.004/T1059.004.yaml#auto_generated_guid=3a53734a-9e26-4f4b-ad15-059e767f5f14"
+   }
+  },
+  {
+   "id": "atomic:3a95cdb2-c6ea-4761-b24e-02b71889b8bb",
+   "kind": "atomic-test",
+   "name": "Execute shell script via python's command mode arguement",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#auto_generated_guid=3a95cdb2-c6ea-4761-b24e-02b71889b8bb"
    }
   },
   {
@@ -243282,6 +244491,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.002/T1548.002.yaml#auto_generated_guid=3be891eb-4608-4173-87e8-78b494c029b7"
+   }
+  },
+  {
+   "id": "atomic:3bed0acb-e95a-492e-845d-adf05a0c4108",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Register Winsock Transport Filter Layer Provider",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=3bed0acb-e95a-492e-845d-adf05a0c4108"
    }
   },
   {
@@ -243422,7 +244643,9 @@
    "id": "atomic:3d25f1f2-55cb-4a41-a523-d17ad4cfba19",
    "kind": "atomic-test",
    "name": "Windows pull file using sftp.exe",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=3d25f1f2-55cb-4a41-a523-d17ad4cfba19"
@@ -243438,6 +244661,19 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1078.003/T1078.003.yaml#auto_generated_guid=3d2cd093-ee05-41bd-a802-59ee5c301b85"
+   }
+  },
+  {
+   "id": "atomic:3d456e2b-a7db-4af8-b5b3-720e7c4d9da5",
+   "kind": "atomic-test",
+   "name": "Edge Chromium Addon - VPN",
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#auto_generated_guid=3d456e2b-a7db-4af8-b5b3-720e7c4d9da5"
    }
   },
   {
@@ -243468,7 +244704,9 @@
    "id": "atomic:3d9e332e-60c9-407a-af4c-a9ae43c4f1d0",
    "kind": "atomic-test",
    "name": "ROP chain Mprotect Return Address Overwrite",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=3d9e332e-60c9-407a-af4c-a9ae43c4f1d0"
@@ -243595,6 +244833,20 @@
    }
   },
   {
+   "id": "atomic:3ecd790d-2617-4abf-9a8c-4e8d47da9ee1",
+   "kind": "atomic-test",
+   "name": "Chrome/Chromium (Developer Mode)",
+   "platforms": [
+    "linux",
+    "macos",
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#auto_generated_guid=3ecd790d-2617-4abf-9a8c-4e8d47da9ee1"
+   }
+  },
+  {
    "id": "atomic:3efc144e-1af8-46bb-8ca2-1376bb6db8b6",
    "kind": "atomic-test",
    "name": "DNS Regular Beaconing",
@@ -243622,7 +244874,9 @@
    "id": "atomic:3f3120f0-7e50-4be2-88ae-54c61230cb9f",
    "kind": "atomic-test",
    "name": "ClickFix Campaign - Abuse RunMRU to Launch mshta via PowerShell",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1204.002/T1204.002.yaml#auto_generated_guid=3f3120f0-7e50-4be2-88ae-54c61230cb9f"
@@ -243644,7 +244898,9 @@
    "id": "atomic:3f452c87-25b5-47c0-81d8-01908df1b927",
    "kind": "atomic-test",
    "name": "Instruction Overwrite Jump",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=3f452c87-25b5-47c0-81d8-01908df1b927"
@@ -243727,7 +244983,9 @@
    "id": "atomic:401667dc-05a6-4da0-a2a7-acfe4819559c",
    "kind": "atomic-test",
    "name": "Windows pull file using scp.exe",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=401667dc-05a6-4da0-a2a7-acfe4819559c"
@@ -243792,6 +245050,30 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1136.001/T1136.001.yaml#auto_generated_guid=40d8eabd-e394-46f6-8785-b9bfa1d011d2"
+   }
+  },
+  {
+   "id": "atomic:40dd86dd-f94c-4004-a953-d30eabcb61aa",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify Security Center CheckInterval to Desynchronize UI Updates",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=40dd86dd-f94c-4004-a953-d30eabcb61aa"
+   }
+  },
+  {
+   "id": "atomic:40f594f9-7d95-4710-b516-9b33ad128ac0",
+   "kind": "atomic-test",
+   "name": "T1027.017 - XML CDATA Section Script Obfuscation",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=40f594f9-7d95-4710-b516-9b33ad128ac0"
    }
   },
   {
@@ -243966,7 +245248,9 @@
    "id": "atomic:42e3a5bd-1e45-427f-aa08-2a65fa29a820",
    "kind": "atomic-test",
    "name": "Linux - Stop service using systemctl",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1489/T1489.yaml#auto_generated_guid=42e3a5bd-1e45-427f-aa08-2a65fa29a820"
@@ -244073,7 +245357,9 @@
    "id": "atomic:4383bbd3-aa6c-49fd-a1a9-cf112c95982c",
    "kind": "atomic-test",
    "name": "GOT Injection",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=4383bbd3-aa6c-49fd-a1a9-cf112c95982c"
@@ -244143,7 +245429,9 @@
    "id": "atomic:441b1a0f-a771-428a-8af0-e99e4698cda3",
    "kind": "atomic-test",
    "name": "Code Executed Via Excel Add-in File (XLL)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.006/T1137.006.yaml#auto_generated_guid=441b1a0f-a771-428a-8af0-e99e4698cda3"
@@ -244225,7 +245513,9 @@
    "id": "atomic:44b68e11-9da2-4d45-a0d9-893dabd60f30",
    "kind": "atomic-test",
    "name": "Data Encrypt Using DiskCryptor",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1486/T1486.yaml#auto_generated_guid=44b68e11-9da2-4d45-a0d9-893dabd60f30"
@@ -244271,7 +245561,9 @@
    "id": "atomic:4541e2c2-33c8-44b1-be79-9161440f1718",
    "kind": "atomic-test",
    "name": "Data Encrypted with GPG4Win",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1486/T1486.yaml#auto_generated_guid=4541e2c2-33c8-44b1-be79-9161440f1718"
@@ -244347,6 +245639,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1069.002/T1069.002.yaml#auto_generated_guid=46352f40-f283-4fe5-b56d-d9a71750e145"
+   }
+  },
+  {
+   "id": "atomic:4640d18e-f45e-49bc-b0f6-0efd958ae1db",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Injection Using Alternate Environment Executable Path",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=4640d18e-f45e-49bc-b0f6-0efd958ae1db"
    }
   },
   {
@@ -244706,7 +246010,9 @@
    "id": "atomic:4a41089a-48e0-47aa-82cb-5b81a463bc78",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment via WMI Manufacturer/Model Listing (Windows)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=4a41089a-48e0-47aa-82cb-5b81a463bc78"
@@ -244978,10 +246284,24 @@
    }
   },
   {
+   "id": "atomic:4ddd4d04-e0f9-4273-9d6f-59f18f0af5f6",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Register Custom WinSock Name Space Provider (NSP) Stub",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=4ddd4d04-e0f9-4273-9d6f-59f18f0af5f6"
+   }
+  },
+  {
    "id": "atomic:4df6a0fe-2bdd-4be8-8618-a6a19654a57a",
    "kind": "atomic-test",
    "name": "Disable tty_tickets for sudo caching (freebsd)",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=4df6a0fe-2bdd-4be8-8618-a6a19654a57a"
@@ -245034,6 +246354,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1110.004/T1110.004.yaml#auto_generated_guid=4f08197a-2a8a-472d-9589-cd2895ef22ad"
+   }
+  },
+  {
+   "id": "atomic:4f37ebea-bfaa-41c7-97bd-08bba0b8855d",
+   "kind": "atomic-test",
+   "name": "Embed Simulated Payload Data in Carrier Image File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=4f37ebea-bfaa-41c7-97bd-08bba0b8855d"
    }
   },
   {
@@ -245097,6 +246429,18 @@
    }
   },
   {
+   "id": "atomic:4ff61684-ad91-405c-9fbc-048354ff1d07",
+   "kind": "atomic-test",
+   "name": "Execute Embedded Script in Image via Steganography",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#auto_generated_guid=4ff61684-ad91-405c-9fbc-048354ff1d07"
+   }
+  },
+  {
    "id": "atomic:4ff64f0b-aaf2-4866-b39d-38d9791407cc",
    "kind": "atomic-test",
    "name": "Process Discovery - ps",
@@ -245113,7 +246457,9 @@
    "id": "atomic:502a7dc4-9d6f-4d28-abf2-f0e84692562d",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment (Windows)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=502a7dc4-9d6f-4d28-abf2-f0e84692562d"
@@ -245159,7 +246505,9 @@
    "id": "atomic:50859b3b-b088-4c7b-973d-03a0365a9bf9",
    "kind": "atomic-test",
    "name": "Inplace Instruction Overwrite",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=50859b3b-b088-4c7b-973d-03a0365a9bf9"
@@ -245409,6 +246757,18 @@
    }
   },
   {
+   "id": "atomic:53b9902a-5ba5-4217-93e7-5d5571d163b4",
+   "kind": "atomic-test",
+   "name": "Embed Simulated Payload Data in Carrier PDF File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=53b9902a-5ba5-4217-93e7-5d5571d163b4"
+   }
+  },
+  {
    "id": "atomic:53bcf8a0-1549-4b85-b919-010c56d724ff",
    "kind": "atomic-test",
    "name": "Install root CA on Debian/Ubuntu",
@@ -245544,7 +246904,9 @@
    "id": "atomic:5510d22f-2595-4911-8456-4d630c978616",
    "kind": "atomic-test",
    "name": "Hidden Window-Conhost Execution",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1564.003/T1564.003.yaml#auto_generated_guid=5510d22f-2595-4911-8456-4d630c978616"
@@ -245688,7 +247050,9 @@
    "id": "atomic:56506854-89d6-46a3-9804-b7fde90791f9",
    "kind": "atomic-test",
    "name": "Cached Credential Dump via Cmdkey",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1003.005/T1003.005.yaml#auto_generated_guid=56506854-89d6-46a3-9804-b7fde90791f9"
@@ -245698,7 +247062,9 @@
    "id": "atomic:5696f417-30e5-4942-988d-0b9dcfe3a929",
    "kind": "atomic-test",
    "name": "Return Address Overwrite for full ROP chain execution",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=5696f417-30e5-4942-988d-0b9dcfe3a929"
@@ -245714,6 +247080,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1620/T1620.yaml#auto_generated_guid=56b9589c-9170-4682-8c3d-33b86ecb5119"
+   }
+  },
+  {
+   "id": "atomic:57289962-21dc-4501-b756-80cd30608d9f",
+   "kind": "atomic-test",
+   "name": "Python Startup Hook - atomic_hook.pth (Windows)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#auto_generated_guid=57289962-21dc-4501-b756-80cd30608d9f"
    }
   },
   {
@@ -245798,6 +247176,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1218.011/T1218.011.yaml#auto_generated_guid=57ba4ce9-ee7a-4f27-9928-3c70c489b59d"
+   }
+  },
+  {
+   "id": "atomic:57e78bad-45f6-42f4-ad5b-705576394ca2",
+   "kind": "atomic-test",
+   "name": "Execute a synthetic npm package postinstall script",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1204.005/T1204.005.yaml#auto_generated_guid=57e78bad-45f6-42f4-ad5b-705576394ca2"
    }
   },
   {
@@ -245897,6 +247287,18 @@
    }
   },
   {
+   "id": "atomic:58dbc799-5344-4fcd-819d-8c3713011c1f",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Inject Simulated Socket Filter Helper Key in NetworkStack",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=58dbc799-5344-4fcd-819d-8c3713011c1f"
+   }
+  },
+  {
    "id": "atomic:58ed10e8-0738-4651-8408-3a3e9a526279",
    "kind": "atomic-test",
    "name": "Get-ForestTrust with PowerView",
@@ -245930,6 +247332,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.002/T1548.002.yaml#auto_generated_guid=58f641ea-12e3-499a-b684-44dee46bd182"
+   }
+  },
+  {
+   "id": "atomic:5917f0fd-c6d4-4af8-b89d-f3db06349c49",
+   "kind": "atomic-test",
+   "name": "File Masquerading with Zero-Width Space",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.018/T1027.018.yaml#auto_generated_guid=5917f0fd-c6d4-4af8-b89d-f3db06349c49"
    }
   },
   {
@@ -246069,7 +247483,9 @@
    "id": "atomic:5b380e96-b0ef-4072-8a8e-f194cb9eb9ac",
    "kind": "atomic-test",
    "name": "Exfiltration via Encrypted FTP",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1020/T1020.yaml#auto_generated_guid=5b380e96-b0ef-4072-8a8e-f194cb9eb9ac"
@@ -246478,7 +247894,9 @@
    "id": "atomic:5fabf878-7dd4-48d3-9995-408fac68e166",
    "kind": "atomic-test",
    "name": "Return Address Overwrite",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.009/T1055.009.yaml#auto_generated_guid=5fabf878-7dd4-48d3-9995-408fac68e166"
@@ -246524,7 +247942,9 @@
    "id": "atomic:5ff5249a-5807-480e-ab52-c430497a8a25",
    "kind": "atomic-test",
    "name": "Outlook Rules - Enumerate Existing Rules via PowerShell COM Object",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.005/T1137.005.yaml#auto_generated_guid=5ff5249a-5807-480e-ab52-c430497a8a25"
@@ -246576,6 +247996,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1055.004/T1055.004.yaml#auto_generated_guid=611b39b7-e243-4c81-87a4-7145a90358b1"
+   }
+  },
+  {
+   "id": "atomic:6123928f-6389-4914-8d25-a5d69bd657fa",
+   "kind": "atomic-test",
+   "name": "Modify Existing systemd Service to Execute Malicious Command",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=6123928f-6389-4914-8d25-a5d69bd657fa"
    }
   },
   {
@@ -246955,6 +248387,18 @@
    }
   },
   {
+   "id": "atomic:661feb02-ac4e-4a69-9de3-90e10b61e4a2",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Sequential Dual-Process Mavinject Injection Trigger",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=661feb02-ac4e-4a69-9de3-90e10b61e4a2"
+   }
+  },
+  {
    "id": "atomic:6657864e-0323-4206-9344-ac9cd7265a4f",
    "kind": "atomic-test",
    "name": "Create a new user in a command prompt",
@@ -247066,7 +248510,9 @@
    "id": "atomic:67374845-b4c8-4204-adcc-9b217b65d4f1",
    "kind": "atomic-test",
    "name": "Azure - Dump Azure Storage Account Objects via Azure CLI",
-   "platforms": [],
+   "platforms": [
+    "iaas:azure"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1530/T1530.yaml#auto_generated_guid=67374845-b4c8-4204-adcc-9b217b65d4f1"
@@ -247076,7 +248522,9 @@
    "id": "atomic:67aaf4cb-54ce-42e2-ab56-e0a9bcc089b1",
    "kind": "atomic-test",
    "name": "Azure - Functions code upload - Functions code injection via File Share modification to retrieve the Functions identity access token",
-   "platforms": [],
+   "platforms": [
+    "iaas:azure"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1528/T1528.yaml#auto_generated_guid=67aaf4cb-54ce-42e2-ab56-e0a9bcc089b1"
@@ -247372,6 +248820,18 @@
    }
   },
   {
+   "id": "atomic:6b21a71a-4153-4354-8876-4da24ce3d6f1",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify Explorer Taskbar Tray Notification Policy Flags",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=6b21a71a-4153-4354-8876-4da24ce3d6f1"
+   }
+  },
+  {
    "id": "atomic:6b2903ac-8f36-450d-9ad5-b220e8a2dcb9",
    "kind": "atomic-test",
    "name": "Simulate BlackByte Ransomware Print Bombing",
@@ -247423,7 +248883,9 @@
    "id": "atomic:6beae646-eb4c-4730-95be-691a4094408c",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment using sysctl (hw.model)",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=6beae646-eb4c-4730-95be-691a4094408c"
@@ -247475,6 +248937,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1222/T1222.yaml#auto_generated_guid=6c4ac96f-d4fa-44f4-83ca-56d8f4a55c02"
+   }
+  },
+  {
+   "id": "atomic:6c4d1dcb-33c7-4c36-a8df-c6cfd0408be8",
+   "kind": "atomic-test",
+   "name": "'Execute Python via scripts'",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1059.006/T1059.006.yaml#auto_generated_guid=6c4d1dcb-33c7-4c36-a8df-c6cfd0408be8"
    }
   },
   {
@@ -247634,6 +249108,19 @@
    }
   },
   {
+   "id": "atomic:6e78084a-a433-4702-a838-cc7b765d87e8",
+   "kind": "atomic-test",
+   "name": "Python Startup Hook - usercustomize.py (Linux / MacOS)",
+   "platforms": [
+    "linux",
+    "macos"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#auto_generated_guid=6e78084a-a433-4702-a838-cc7b765d87e8"
+   }
+  },
+  {
    "id": "atomic:6e85bdf9-7bc4-4259-ac0f-f0cb39964443",
    "kind": "atomic-test",
    "name": "Suspicious LAPS Attributes Query with Get-ADComputer ms-Mcs-AdmPwd property",
@@ -247776,6 +249263,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=6fdaae87-c05b-42f8-842e-991a74e8376b"
+   }
+  },
+  {
+   "id": "atomic:6fec8560-ff64-4bbf-bc79-734fea48f7ca",
+   "kind": "atomic-test",
+   "name": "Masquerade Malicious Service as Legitimate System Service",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=6fec8560-ff64-4bbf-bc79-734fea48f7ca"
    }
   },
   {
@@ -248139,6 +249638,18 @@
    }
   },
   {
+   "id": "atomic:75748cf2-99e9-4458-a4ca-da7c9170b68f",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Nested HTML via SVG `<foreignObject>` Smuggling",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=75748cf2-99e9-4458-a4ca-da7c9170b68f"
+   }
+  },
+  {
    "id": "atomic:759055b3-3885-4582-a8ec-c00c9d64dd79",
    "kind": "atomic-test",
    "name": "Set a SetUID flag on file",
@@ -248149,6 +249660,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.001/T1548.001.yaml#auto_generated_guid=759055b3-3885-4582-a8ec-c00c9d64dd79"
+   }
+  },
+  {
+   "id": "atomic:75edafa4-60c0-45bb-8900-d0805d9f029f",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in XML Resource File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=75edafa4-60c0-45bb-8900-d0805d9f029f"
    }
   },
   {
@@ -248224,10 +249747,26 @@
    }
   },
   {
+   "id": "atomic:768f26a1-0aef-4544-9aef-fcbf05980294",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Proxy Execution via Mavinject /STARTAPP Virtual Package Trigger",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=768f26a1-0aef-4544-9aef-fcbf05980294"
+   }
+  },
+  {
    "id": "atomic:7693ccaa-8d64-4043-92a5-a2eb70359535",
    "kind": "atomic-test",
    "name": "Decode Eicar File and Write to File",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos",
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1027.013/T1027.013.yaml#auto_generated_guid=7693ccaa-8d64-4043-92a5-a2eb70359535"
@@ -248560,6 +250099,18 @@
    }
   },
   {
+   "id": "atomic:7a714703-9f6b-461c-b06d-e6aeac650f27",
+   "kind": "atomic-test",
+   "name": "Google Chrome Load Unpacked Extension With Command Line",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#auto_generated_guid=7a714703-9f6b-461c-b06d-e6aeac650f27"
+   }
+  },
+  {
    "id": "atomic:7a77663f-1b58-4ec7-a6be-cc360cdb4655",
    "kind": "atomic-test",
    "name": "Impair system shutdown capability by denying execute on shutdown.exe",
@@ -248660,7 +250211,9 @@
    "id": "atomic:7b5d350e-f758-43cc-a761-8e3f6b052a03",
    "kind": "atomic-test",
    "name": "AutoHotKey script execution",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1059.010/T1059.010.yaml#auto_generated_guid=7b5d350e-f758-43cc-a761-8e3f6b052a03"
@@ -248899,7 +250452,9 @@
    "id": "atomic:7dd05b3e-0803-4852-9345-c494eb3e40fe",
    "kind": "atomic-test",
    "name": "Throttle Cybersecurity Agent Network Traffic via QoS Policy",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1685/T1685.yaml#auto_generated_guid=7dd05b3e-0803-4852-9345-c494eb3e40fe"
@@ -248915,6 +250470,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1016/T1016.yaml#auto_generated_guid=7dd47911-b7b9-48c2-bb2c-8e1fad5d6d99"
+   }
+  },
+  {
+   "id": "atomic:7dfb443f-f199-4d6d-81ab-0909c31e7773",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Process Injection targeting App Container Host",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=7dfb443f-f199-4d6d-81ab-0909c31e7773"
    }
   },
   {
@@ -249221,6 +250788,18 @@
    }
   },
   {
+   "id": "atomic:8112d9ba-fac8-41c3-9aa9-595246be967a",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in PowerShell Script Carrier",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=8112d9ba-fac8-41c3-9aa9-595246be967a"
+   }
+  },
+  {
    "id": "atomic:811b3e76-c41b-430c-ac0d-e2380bfaa164",
    "kind": "atomic-test",
    "name": "Unload Sysmon Filter Driver",
@@ -249236,7 +250815,10 @@
    "id": "atomic:812c3ab8-94b0-4698-a9bf-9420af23ce24",
    "kind": "atomic-test",
    "name": "Execute a process from a directory masquerading as the current parent directory",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.005/T1036.005.yaml#auto_generated_guid=812c3ab8-94b0-4698-a9bf-9420af23ce24"
@@ -249289,6 +250871,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1098/T1098.yaml#auto_generated_guid=81959d03-c51f-49a1-bb24-23f1ec885578"
+   }
+  },
+  {
+   "id": "atomic:81b21afb-46c8-4a8b-8278-c50572889387",
+   "kind": "atomic-test",
+   "name": "T1027.017 - SVG Custom Data Attribute Payload Staging (`data-*`)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=81b21afb-46c8-4a8b-8278-c50572889387"
    }
   },
   {
@@ -249349,6 +250943,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1113/T1113.yaml#auto_generated_guid=8206dd0c-faf6-4d74-ba13-7fbe13dce6ac"
+   }
+  },
+  {
+   "id": "atomic:82084e9b-6e80-43b5-8716-5d6b36579f53",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in CSV Data File",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=82084e9b-6e80-43b5-8716-5d6b36579f53"
    }
   },
   {
@@ -249572,7 +251178,9 @@
    "id": "atomic:85e6eff8-3ed4-4e03-ae50-aa6a404898a5",
    "kind": "atomic-test",
    "name": "Modify Event Log Channel Access Permissions via Registry 2 - PowerShell",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1685.001/T1685.001.yaml#auto_generated_guid=85e6eff8-3ed4-4e03-ae50-aa6a404898a5"
@@ -249775,7 +251383,9 @@
    "id": "atomic:87fffff4-d371-4057-a539-e3b24c37e564",
    "kind": "atomic-test",
    "name": "MacOS - Timestomp Date Modified",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1070.006/T1070.006.yaml#auto_generated_guid=87fffff4-d371-4057-a539-e3b24c37e564"
@@ -250365,7 +251975,9 @@
    "id": "atomic:8e81d090-0cd6-4d46-863c-eec11311298f",
    "kind": "atomic-test",
    "name": "Modify Event Log Channel Access Permissions via Registry - PowerShell",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1685.001/T1685.001.yaml#auto_generated_guid=8e81d090-0cd6-4d46-863c-eec11311298f"
@@ -250602,6 +252214,18 @@
    }
   },
   {
+   "id": "atomic:90fd1078-149b-4da4-b0f7-1113030dd8ae",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Register Custom WinSock Protocol Catalog Entry",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=90fd1078-149b-4da4-b0f7-1113030dd8ae"
+   }
+  },
+  {
    "id": "atomic:913c0e4e-4b37-4b78-ad0b-90e7b25010f6",
    "kind": "atomic-test",
    "name": "'Clear Windows Audit Policy Config'",
@@ -250641,7 +252265,10 @@
    "id": "atomic:91a60b03-fb75-4d24-a42e-2eb8956e8de1",
    "kind": "atomic-test",
    "name": "Disable tty_tickets for sudo caching",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=91a60b03-fb75-4d24-a42e-2eb8956e8de1"
@@ -250746,10 +252373,24 @@
    }
   },
   {
+   "id": "atomic:93ca40d2-336c-446d-bcef-87f14d438018",
+   "kind": "atomic-test",
+   "name": "Process Injection via Extra Window Memory (EWM) x64 executable",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1055.011/T1055.011.yaml#auto_generated_guid=93ca40d2-336c-446d-bcef-87f14d438018"
+   }
+  },
+  {
    "id": "atomic:940db09e-80b6-4dd0-8d4d-7764f89b47a8",
    "kind": "atomic-test",
    "name": "Injecting a Macro into the Word Normal.dotm Template for Persistence via PowerShell",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.001/T1137.001.yaml#auto_generated_guid=940db09e-80b6-4dd0-8d4d-7764f89b47a8"
@@ -250857,7 +252498,9 @@
    "id": "atomic:95408a99-4fa7-4cd6-a7ef-cb65f86351cf",
    "kind": "atomic-test",
    "name": "Persistent Code Execution Via Word Add-in File (WLL)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.006/T1137.006.yaml#auto_generated_guid=95408a99-4fa7-4cd6-a7ef-cb65f86351cf"
@@ -251328,7 +252971,9 @@
    "id": "atomic:99b38f24-5acc-4aa3-85e5-b7f97a5d37ac",
    "kind": "atomic-test",
    "name": "AWS - EC2 Security Group Enumeration",
-   "platforms": [],
+   "platforms": [
+    "iaas:aws"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1580/T1580.yaml#auto_generated_guid=99b38f24-5acc-4aa3-85e5-b7f97a5d37ac"
@@ -251400,7 +253045,9 @@
    "id": "atomic:9a5352e4-56e5-45c2-9b3f-41a46d3b3a43",
    "kind": "atomic-test",
    "name": "Azure - Functions code upload - Functions code injection via Blob upload",
-   "platforms": [],
+   "platforms": [
+    "iaas:azure"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1528/T1528.yaml#auto_generated_guid=9a5352e4-56e5-45c2-9b3f-41a46d3b3a43"
@@ -251444,10 +253091,25 @@
    }
   },
   {
+   "id": "atomic:9b360eaf-c778-4f07-a6e7-895c4f01ac1c",
+   "kind": "atomic-test",
+   "name": "MITM Proxy Injection",
+   "platforms": [
+    "linux",
+    "macos"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1659/T1659.yaml#auto_generated_guid=9b360eaf-c778-4f07-a6e7-895c4f01ac1c"
+   }
+  },
+  {
    "id": "atomic:9b378962-a75e-4856-b117-2503d6dcebba",
    "kind": "atomic-test",
    "name": "System Service Discovery - macOS launchctl",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1007/T1007.yaml#auto_generated_guid=9b378962-a75e-4856-b117-2503d6dcebba"
@@ -251565,7 +253227,9 @@
    "id": "atomic:9c2dd36d-5c8b-4b29-8d72-a11b0d5d7439",
    "kind": "atomic-test",
    "name": "Access Saved Credentials via VaultCmd",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1555.004/T1555.004.yaml#auto_generated_guid=9c2dd36d-5c8b-4b29-8d72-a11b0d5d7439"
@@ -251575,7 +253239,9 @@
    "id": "atomic:9c307886-9fef-41d5-b344-073a0f5b2f5f",
    "kind": "atomic-test",
    "name": "Persistent Code Execution Via Excel Add-in File (XLL)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.006/T1137.006.yaml#auto_generated_guid=9c307886-9fef-41d5-b344-073a0f5b2f5f"
@@ -251669,7 +253335,9 @@
    "id": "atomic:9ce7d442-9b1e-43a3-87ea-55038ce79aa2",
    "kind": "atomic-test",
    "name": "WMIC masquerade as ncv.exe in temp directory",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.005/T1036.005.yaml#auto_generated_guid=9ce7d442-9b1e-43a3-87ea-55038ce79aa2"
@@ -252030,7 +253698,9 @@
    "id": "atomic:a0cb81f8-44d0-4ac4-a8f3-c5c7f43a12c1",
    "kind": "atomic-test",
    "name": "Modify Event Log Access Permissions via Registry - PowerShell",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1685.001/T1685.001.yaml#auto_generated_guid=a0cb81f8-44d0-4ac4-a8f3-c5c7f43a12c1"
@@ -252110,6 +253780,18 @@
    }
   },
   {
+   "id": "atomic:a158a220-6160-4c60-bfbc-83f8687f27f8",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify Action Center Quick Action Settings to Remove Security Tiles",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=a158a220-6160-4c60-bfbc-83f8687f27f8"
+   }
+  },
+  {
    "id": "atomic:a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b",
    "kind": "atomic-test",
    "name": "Windows - BITSAdmin BITS Download",
@@ -252131,6 +253813,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1204.002/T1204.002.yaml#auto_generated_guid=a19ee671-ed98-4e9d-b19c-d1954a51585a"
+   }
+  },
+  {
+   "id": "atomic:a1fa406e-2354-4a24-b6d6-94157e7564d4",
+   "kind": "atomic-test",
+   "name": "Create systemd Service Unit from /tmp (Unusual Location)",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=a1fa406e-2354-4a24-b6d6-94157e7564d4"
    }
   },
   {
@@ -252189,7 +253883,10 @@
    "id": "atomic:a27916da-05f2-4316-a3ee-feec67a437be",
    "kind": "atomic-test",
    "name": "Exfiltrate Data using DNS Queries via dig",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1048/T1048.yaml#auto_generated_guid=a27916da-05f2-4316-a3ee-feec67a437be"
@@ -252438,6 +254135,18 @@
    }
   },
   {
+   "id": "atomic:a50df5f9-8961-4e0c-bb62-bf0614ddae94",
+   "kind": "atomic-test",
+   "name": "Embed Hex-Encoded Simulated Shellcode String in Text Carrier",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=a50df5f9-8961-4e0c-bb62-bf0614ddae94"
+   }
+  },
+  {
    "id": "atomic:a524ce99-86de-4db6-b4f9-e08f35a47a15",
    "kind": "atomic-test",
    "name": "Create local account with admin privileges",
@@ -252532,6 +254241,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1069.001/T1069.001.yaml#auto_generated_guid=a580462d-2c19-4bc7-8b9a-57a41b7d3ba4"
+   }
+  },
+  {
+   "id": "atomic:a58c066d-f2f0-42a2-ab70-30af73f89e66",
+   "kind": "atomic-test",
+   "name": "Python Startup Hook - atomic_hook.pth (Linux)",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1546.018/T1546.018.yaml#auto_generated_guid=a58c066d-f2f0-42a2-ab70-30af73f89e66"
    }
   },
   {
@@ -252679,6 +254400,18 @@
    }
   },
   {
+   "id": "atomic:a73a886f-23c5-4e8f-b1ab-b1bbc1f5e236",
+   "kind": "atomic-test",
+   "name": "Execute Command via Transient systemd Service (systemd-run)",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=a73a886f-23c5-4e8f-b1ab-b1bbc1f5e236"
+   }
+  },
+  {
    "id": "atomic:a743e3a6-e8b2-4a30-abe7-ca85d201b5d3",
    "kind": "atomic-test",
    "name": "'Encrypts collected data with AES-256 and Base64'",
@@ -252756,7 +254489,10 @@
    "id": "atomic:a7b17659-dd5e-46f7-b7d1-e6792c91d0bc",
    "kind": "atomic-test",
    "name": "Unlimited sudo cache timeout",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=a7b17659-dd5e-46f7-b7d1-e6792c91d0bc"
@@ -252790,7 +254526,9 @@
    "id": "atomic:a83ad6e8-6f24-4d7f-8f44-75f8ab742991",
    "kind": "atomic-test",
    "name": "Unlimited sudo cache timeout (freebsd)",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1548.003/T1548.003.yaml#auto_generated_guid=a83ad6e8-6f24-4d7f-8f44-75f8ab742991"
@@ -252800,7 +254538,9 @@
    "id": "atomic:a8568b10-9ab9-4140-a523-1c72e0176924",
    "kind": "atomic-test",
    "name": "SubInAcl Execution",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1222.001/T1222.001.yaml#auto_generated_guid=a8568b10-9ab9-4140-a523-1c72e0176924"
@@ -252896,7 +254636,9 @@
    "id": "atomic:a960185f-aef6-4547-8350-d1ce16680d09",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment via ioreg",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=a960185f-aef6-4547-8350-d1ce16680d09"
@@ -252906,7 +254648,10 @@
    "id": "atomic:a9604672-cd46-493b-b58f-fd4124c22dd3",
    "kind": "atomic-test",
    "name": "Simulate npm package installation on a Linux system",
-   "platforms": [],
+   "platforms": [
+    "containers",
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1195.002/T1195.002.yaml#auto_generated_guid=a9604672-cd46-493b-b58f-fd4124c22dd3"
@@ -253231,7 +254976,9 @@
    "id": "atomic:acfcd709-0013-4f1e-b9ee-bc1e7bafaaec",
    "kind": "atomic-test",
    "name": "Discover OS Build Number via Registry",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1082/T1082.yaml#auto_generated_guid=acfcd709-0013-4f1e-b9ee-bc1e7bafaaec"
@@ -253319,6 +255066,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1546.005/T1546.005.yaml#auto_generated_guid=ade10242-1eac-43df-8412-be0d4c704ada"
+   }
+  },
+  {
+   "id": "atomic:adf0d823-d65b-4920-aba0-558ca5038c7d",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Execution with App-V Environment Policy Switch",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=adf0d823-d65b-4920-aba0-558ca5038c7d"
    }
   },
   {
@@ -253613,7 +255372,9 @@
    "id": "atomic:b0bd3d76-a57c-4699-83f4-8cd798dd09bd",
    "kind": "atomic-test",
    "name": "Outlook Rule - Auto-Forward Emails to External Address via COM Object",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.005/T1137.005.yaml#auto_generated_guid=b0bd3d76-a57c-4699-83f4-8cd798dd09bd"
@@ -253804,7 +255565,9 @@
    "id": "atomic:b1eeb683-90bb-4365-bbc2-2689015782fe",
    "kind": "atomic-test",
    "name": "LOLBAS CustomShellHost to Spawn Process",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1218/T1218.yaml#auto_generated_guid=b1eeb683-90bb-4365-bbc2-2689015782fe"
@@ -253946,7 +255709,11 @@
    "id": "atomic:b404caaa-12ce-43c7-9214-62a531c044f7",
    "kind": "atomic-test",
    "name": "Decrypt Eicar File and Write to File",
-   "platforms": [],
+   "platforms": [
+    "linux",
+    "macos",
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1027.013/T1027.013.yaml#auto_generated_guid=b404caaa-12ce-43c7-9214-62a531c044f7"
@@ -254430,7 +256197,9 @@
    "id": "atomic:ba38e193-37a6-4c41-b214-61b33277fe36",
    "kind": "atomic-test",
    "name": "\"System Owner/User Discovery Using Command Prompt\"",
-   "platforms": [],
+   "platforms": [
+    "\"windows\""
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1033/T1033.yaml#auto_generated_guid=ba38e193-37a6-4c41-b214-61b33277fe36"
@@ -254545,6 +256314,18 @@
    }
   },
   {
+   "id": "atomic:bc0c990b-2f7f-4e7a-ab6a-82f27cd78a10",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Mavinject Process Injection from Staged Temporary Subdirectory",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=bc0c990b-2f7f-4e7a-ab6a-82f27cd78a10"
+   }
+  },
+  {
    "id": "atomic:bc15c13f-d121-4b1f-8c7d-28d95854d086",
    "kind": "atomic-test",
    "name": "Masquerading - non-windows exe running as windows exe",
@@ -254560,7 +256341,9 @@
    "id": "atomic:bc177ef9-6a12-4ebc-a2ec-d41e19c2791d",
    "kind": "atomic-test",
    "name": "Paste and run technique",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1566.002/T1566.002.yaml#auto_generated_guid=bc177ef9-6a12-4ebc-a2ec-d41e19c2791d"
@@ -254742,7 +256525,9 @@
    "id": "atomic:bddfd8d4-7687-4971-b611-50a537ab3ab4",
    "kind": "atomic-test",
    "name": "Outlook Rule - Sender Address Trigger with DeletePermanently Action via COM Object",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.005/T1137.005.yaml#auto_generated_guid=bddfd8d4-7687-4971-b611-50a537ab3ab4"
@@ -254776,7 +256561,9 @@
    "id": "atomic:be3b5fe3-a575-4fb8-83f6-ad4a68dd5ce7",
    "kind": "atomic-test",
    "name": "Discover OS Product Name via Registry",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1082/T1082.yaml#auto_generated_guid=be3b5fe3-a575-4fb8-83f6-ad4a68dd5ce7"
@@ -254805,6 +256592,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1686/T1686.yaml#auto_generated_guid=beaf815a-c883-4194-97e9-fdbbb2bbdd7c"
+   }
+  },
+  {
+   "id": "atomic:beb540df-3de7-41c8-b863-6c26c1f87dff",
+   "kind": "atomic-test",
+   "name": "T1218.013 - Inject DLL into Target Process via Mavinject /INJECTRUNNING",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1218.013/T1218.013.yaml#auto_generated_guid=beb540df-3de7-41c8-b863-6c26c1f87dff"
    }
   },
   {
@@ -255114,10 +256913,24 @@
    "id": "atomic:c33f3d80-5f04-419b-a13a-854d1cbdbf3a",
    "kind": "atomic-test",
    "name": "rc.common",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1037.004/T1037.004.yaml#auto_generated_guid=c33f3d80-5f04-419b-a13a-854d1cbdbf3a"
+   }
+  },
+  {
+   "id": "atomic:c33f6e7b-87f9-45be-be0e-8eaa0616034d",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Add Custom Firewall Rule for Traffic Signaling Simulation",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=c33f6e7b-87f9-45be-be0e-8eaa0616034d"
    }
   },
   {
@@ -255496,6 +257309,18 @@
    }
   },
   {
+   "id": "atomic:c7921449-8b62-4c4d-8a83-d9281ac0190b",
+   "kind": "atomic-test",
+   "name": "Steganographic Tarball Embedding",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1001.002/T1001.002.yaml#auto_generated_guid=c7921449-8b62-4c4d-8a83-d9281ac0190b"
+   }
+  },
+  {
    "id": "atomic:c7a0bb71-70ce-4a53-b115-881f241b795b",
    "kind": "atomic-test",
    "name": "using Quicktime Player",
@@ -255523,10 +257348,24 @@
    "id": "atomic:c7be89f7-5d06-4321-9f90-8676a77e0502",
    "kind": "atomic-test",
    "name": "Copy NTDS in low level NTFS acquisition via fsutil",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1003.003/T1003.003.yaml#auto_generated_guid=c7be89f7-5d06-4321-9f90-8676a77e0502"
+   }
+  },
+  {
+   "id": "atomic:c7fa0c3b-b57f-4cba-9118-863bf4e653fc",
+   "kind": "atomic-test",
+   "name": "File Extension Masquerading",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1036.007/T1036.007.yaml#auto_generated_guid=c7fa0c3b-b57f-4cba-9118-863bf4e653fc"
    }
   },
   {
@@ -255726,6 +257565,18 @@
    }
   },
   {
+   "id": "atomic:c9c6f10e-fc1b-419d-83e1-311eea1540bd",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Clear PastIconsStream in TrayNotify to Simulate Tray Icon Erasure",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=c9c6f10e-fc1b-419d-83e1-311eea1540bd"
+   }
+  },
+  {
    "id": "atomic:c9d0c4ef-8a96-4794-a75b-3d3a5e6f2a36",
    "kind": "atomic-test",
    "name": "Regsvr32 remote COM scriptlet execution",
@@ -255870,10 +257721,26 @@
    }
   },
   {
+   "id": "atomic:cb790029-17e6-4c43-b96f-002ce5f10938",
+   "kind": "atomic-test",
+   "name": "Firefox",
+   "platforms": [
+    "linux",
+    "macos",
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1176/T1176.yaml#auto_generated_guid=cb790029-17e6-4c43-b96f-002ce5f10938"
+   }
+  },
+  {
    "id": "atomic:cb814cf8-24f2-41dc-a1cd-1c2073276d4a",
    "kind": "atomic-test",
    "name": "Outlook Rule - Create Rule with Obfuscated Blank Name (MAPI Evasion)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.005/T1137.005.yaml#auto_generated_guid=cb814cf8-24f2-41dc-a1cd-1c2073276d4a"
@@ -256131,6 +257998,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1552.003/T1552.003.yaml#auto_generated_guid=ce64e135-f186-4c4a-85da-75f6ef71e46f"
+   }
+  },
+  {
+   "id": "atomic:cec8ad4e-0320-4984-a1ae-70ee398c9519",
+   "kind": "atomic-test",
+   "name": "Malicious Copy and Paste through Run.exe",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1204.004/T1204.004.yaml#auto_generated_guid=cec8ad4e-0320-4984-a1ae-70ee398c9519"
    }
   },
   {
@@ -256680,7 +258559,9 @@
    "id": "atomic:d430bf85-b656-40e7-b238-42db01df0183",
    "kind": "atomic-test",
    "name": "Enumerate PlugNPlay Camera",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1592.001/T1592.001.yaml#auto_generated_guid=d430bf85-b656-40e7-b238-42db01df0183"
@@ -256702,7 +258583,9 @@
    "id": "atomic:d44b7297-622c-4be8-ad88-ec40d7563c75",
    "kind": "atomic-test",
    "name": "USB Malware Spread Simulation",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1091/T1091.yaml#auto_generated_guid=d44b7297-622c-4be8-ad88-ec40d7563c75"
@@ -256841,6 +258724,18 @@
    }
   },
   {
+   "id": "atomic:d659c40d-df83-4975-8dfc-5c7de06bd666",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Disable Security Center Notifications via WSC Registry Modification",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=d659c40d-df83-4975-8dfc-5c7de06bd666"
+   }
+  },
+  {
    "id": "atomic:d696a3cb-d7a8-4976-8eb5-5af4abf2e3df",
    "kind": "atomic-test",
    "name": "Port Scan NMap for Windows",
@@ -256904,7 +258799,9 @@
    "id": "atomic:d7c03c7e-31cd-43c7-859a-ec053f73b23a",
    "kind": "atomic-test",
    "name": "'Masquerading: Right-to-Left Override Batch File Creation and Execution'",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.002/T1036.002.yaml#auto_generated_guid=d7c03c7e-31cd-43c7-859a-ec053f73b23a"
@@ -256962,7 +258859,9 @@
    "id": "atomic:d8d13303-159e-4f33-89f4-9f07812d016f",
    "kind": "atomic-test",
    "name": "Exfiltration Over SMB over QUIC (New-SmbMapping)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1570/T1570.yaml#auto_generated_guid=d8d13303-159e-4f33-89f4-9f07812d016f"
@@ -257050,6 +258949,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1136.001/T1136.001.yaml#auto_generated_guid=d9efa6c7-6518-42b2-809a-4f2a8e242b9b"
+   }
+  },
+  {
+   "id": "atomic:da0b0ea1-226c-4b24-a1da-dd5324284bce",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Root SVG Event Handler Execution (`onload`)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=da0b0ea1-226c-4b24-a1da-dd5324284bce"
    }
   },
   {
@@ -257142,7 +259053,9 @@
    "id": "atomic:dac81590-8b63-4769-8b82-310beedc4f09",
    "kind": "atomic-test",
    "name": "'Masquerading: RTLO Masqueraded File Download and Execution'",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1036.002/T1036.002.yaml#auto_generated_guid=dac81590-8b63-4769-8b82-310beedc4f09"
@@ -257330,6 +259243,30 @@
    }
   },
   {
+   "id": "atomic:dcc2ca85-a21c-43a4-acc7-7314d4e5891c",
+   "kind": "atomic-test",
+   "name": "MITM Proxy Injection (Windows)",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1659/T1659.yaml#auto_generated_guid=dcc2ca85-a21c-43a4-acc7-7314d4e5891c"
+   }
+  },
+  {
+   "id": "atomic:dce49381-a26b-4d95-bdfa-c607ffe8bee5",
+   "kind": "atomic-test",
+   "name": "Create systemd Service Unit from /dev/shm (Unusual Location)",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=dce49381-a26b-4d95-bdfa-c607ffe8bee5"
+   }
+  },
+  {
    "id": "atomic:dcebead7-6c28-4b4b-bf3c-79deb1b1fc7f",
    "kind": "atomic-test",
    "name": "Create Volume Shadow Copy with vssadmin",
@@ -257447,6 +259384,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1202/T1202.yaml#auto_generated_guid=de323a93-2f18-4bd5-ba60-d6fca6aeff76"
+   }
+  },
+  {
+   "id": "atomic:de3ac2f1-41e7-411a-be75-2ba35354d181",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Inline JavaScript via Embedded SVG Script Element",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=de3ac2f1-41e7-411a-be75-2ba35354d181"
    }
   },
   {
@@ -257621,7 +259570,9 @@
    "id": "atomic:dfbd1a21-540d-4574-9731-e852bd6fe840",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment (Linux)",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=dfbd1a21-540d-4574-9731-e852bd6fe840"
@@ -257643,7 +259594,9 @@
    "id": "atomic:e04d2e89-de15-4d90-92f9-a335c7337f0f",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment using system_profiler",
-   "platforms": [],
+   "platforms": [
+    "macos"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=e04d2e89-de15-4d90-92f9-a335c7337f0f"
@@ -257663,10 +259616,25 @@
    }
   },
   {
+   "id": "atomic:e0c5c285-8903-4927-a9f8-a7c37eac37e2",
+   "kind": "atomic-test",
+   "name": "Create EC2 Instance with user data",
+   "platforms": [
+    "iaas:aws",
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1578.002/T1578.002.yaml#auto_generated_guid=e0c5c285-8903-4927-a9f8-a7c37eac37e2"
+   }
+  },
+  {
    "id": "atomic:e129d73b-3e03-4ae9-bf1e-67fc8921e0fd",
    "kind": "atomic-test",
    "name": "Detect Virtualization Environment (FreeBSD)",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1497.001/T1497.001.yaml#auto_generated_guid=e129d73b-3e03-4ae9-bf1e-67fc8921e0fd"
@@ -257866,6 +259834,18 @@
    }
   },
   {
+   "id": "atomic:e42e28dc-394f-4afd-a9b1-8c5e2e9a595d",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Tamper with Security Center Client Notification Level Registry",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=e42e28dc-394f-4afd-a9b1-8c5e2e9a595d"
+   }
+  },
+  {
    "id": "atomic:e43cfdaf-3fb8-4a45-8de0-7eee8741d072",
    "kind": "atomic-test",
    "name": "Steal Chrome Cookies via Remote Debugging (Mac)",
@@ -257887,6 +259867,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1072/T1072.yaml#auto_generated_guid=e447b83b-a698-4feb-bed1-a7aaf45c3443"
+   }
+  },
+  {
+   "id": "atomic:e46b7c40-2b5b-493a-a7b3-63377ae21e6c",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Register Custom WFP Callout Provider Registry Key",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=e46b7c40-2b5b-493a-a7b3-63377ae21e6c"
    }
   },
   {
@@ -257950,6 +259942,18 @@
    }
   },
   {
+   "id": "atomic:e58c8723-5503-4533-b642-535cd20ec648",
+   "kind": "atomic-test",
+   "name": "Create and Enable a Malicious systemd Service Unit",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1569.003/T1569.003.yaml#auto_generated_guid=e58c8723-5503-4533-b642-535cd20ec648"
+   }
+  },
+  {
    "id": "atomic:e5cb5564-cc7b-4050-86e8-f2d9eec1941f",
    "kind": "atomic-test",
    "name": "Snake Malware Kernel Driver Comadmin",
@@ -257965,7 +259969,9 @@
    "id": "atomic:e5d95be6-02ee-4ff1-aebe-cf86013b6189",
    "kind": "atomic-test",
    "name": "Linux - Stop service by killing process using killall",
-   "platforms": [],
+   "platforms": [
+    "linux"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1489/T1489.yaml#auto_generated_guid=e5d95be6-02ee-4ff1-aebe-cf86013b6189"
@@ -258033,6 +260039,18 @@
    }
   },
   {
+   "id": "atomic:e631d66d-ed47-4b96-9ff9-ae7bc0d9efbf",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Register Custom WFP Sublayer Registry Key",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=e631d66d-ed47-4b96-9ff9-ae7bc0d9efbf"
+   }
+  },
+  {
    "id": "atomic:e65e6772-bfd3-4f25-934b-861d5caa34db",
    "kind": "atomic-test",
    "name": "Turla Kopiluwak Windows Enumeration",
@@ -258066,6 +260084,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1027/T1027.yaml#auto_generated_guid=e68b945c-52d0-4dd9-a5e8-d173d70c448f"
+   }
+  },
+  {
+   "id": "atomic:e69a8f7f-13d2-47fb-94cf-17471a5636a6",
+   "kind": "atomic-test",
+   "name": "T1205.002 - Create Raw Socket Binding Persistence Hook Registry",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1205.002/T1205.002.yaml#auto_generated_guid=e69a8f7f-13d2-47fb-94cf-17471a5636a6"
    }
   },
   {
@@ -258266,7 +260296,9 @@
    "id": "atomic:e96b8105-d7f7-484e-8d81-2d0c7086971b",
    "kind": "atomic-test",
    "name": "DLL Search Order Hijacking - ntprint",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1574.001/T1574.001.yaml#auto_generated_guid=e96b8105-d7f7-484e-8d81-2d0c7086971b"
@@ -258382,6 +260414,18 @@
    }
   },
   {
+   "id": "atomic:eb1a10f8-7fdd-41c5-ad10-49dbd4a4bb99",
+   "kind": "atomic-test",
+   "name": "T1027.017 - XLink / Data URI Script Smuggling in SVG",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=eb1a10f8-7fdd-41c5-ad10-49dbd4a4bb99"
+   }
+  },
+  {
    "id": "atomic:eb271877-e47d-4c13-aa1a-2735b2a93a07",
    "kind": "atomic-test",
    "name": "Disable hibernation via powercfg",
@@ -258490,6 +260534,18 @@
    }
   },
   {
+   "id": "atomic:ec9ab81c-8053-4957-8c66-0218381ab564",
+   "kind": "atomic-test",
+   "name": "Bidirectional C2 Simulation via paste.rs (sh)",
+   "platforms": [
+    "linux"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1102.002/T1102.002.yaml#auto_generated_guid=ec9ab81c-8053-4957-8c66-0218381ab564"
+   }
+  },
+  {
    "id": "atomic:ecbd533e-b45d-4239-aeff-b857c6f6d68b",
    "kind": "atomic-test",
    "name": "Flush Shimcache",
@@ -258535,6 +260591,18 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1105/T1105.yaml#auto_generated_guid=ed0335ac-0354-400c-8148-f6151d20035a"
+   }
+  },
+  {
+   "id": "atomic:ed14cb94-564c-4c5e-a0c2-b981bab5f53e",
+   "kind": "atomic-test",
+   "name": "T1685.003 - Modify Windows Defender Notification Settings via Registry",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1685.003/T1685.003.yaml#auto_generated_guid=ed14cb94-564c-4c5e-a0c2-b981bab5f53e"
    }
   },
   {
@@ -259265,7 +261333,9 @@
    "id": "atomic:f57cb283-c131-4e2f-8a6c-363d575748b2",
    "kind": "atomic-test",
    "name": "Copy NTDS in low level NTFS acquisition via MFT parsing",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1003.003/T1003.003.yaml#auto_generated_guid=f57cb283-c131-4e2f-8a6c-363d575748b2"
@@ -259504,7 +261574,9 @@
    "id": "atomic:f89e58f9-2b49-423b-ac95-1f3e7cfd8277",
    "kind": "atomic-test",
    "name": "Persistent Code Execution Via PowerPoint VBA Add-in File (PPAM)",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.006/T1137.006.yaml#auto_generated_guid=f89e58f9-2b49-423b-ac95-1f3e7cfd8277"
@@ -259592,6 +261664,30 @@
    "src": {
     "file": "atomic",
     "ref": "atomics/T1482/T1482.yaml#auto_generated_guid=f974894c-5991-4b19-aaf5-7cc2fe298c5d"
+   }
+  },
+  {
+   "id": "atomic:f976dbcb-d75b-4db8-9bc9-0dadbed2a132",
+   "kind": "atomic-test",
+   "name": "T1027.017 - Base64 Blob Payload Assembly via SVG JavaScript",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.017/T1027.017.yaml#auto_generated_guid=f976dbcb-d75b-4db8-9bc9-0dadbed2a132"
+   }
+  },
+  {
+   "id": "atomic:f989c010-dc48-41e7-83b8-a0b781e76a0f",
+   "kind": "atomic-test",
+   "name": "Embed Base64 Payload String in Windows Script File Carrier",
+   "platforms": [
+    "windows"
+   ],
+   "src": {
+    "file": "atomic",
+    "ref": "atomics/T1027.009/T1027.009.yaml#auto_generated_guid=f989c010-dc48-41e7-83b8-a0b781e76a0f"
    }
   },
   {
@@ -260093,7 +262189,9 @@
    "id": "atomic:ffadc988-b682-4a68-bd7e-4803666be637",
    "kind": "atomic-test",
    "name": "Outlook Rule - Subject Trigger with DeletePermanently Action via COM Object",
-   "platforms": [],
+   "platforms": [
+    "windows"
+   ],
    "src": {
     "file": "atomic",
     "ref": "atomics/T1137.005/T1137.005.yaml#auto_generated_guid=ffadc988-b682-4a68-bd7e-4803666be637"

@@ -5041,7 +5041,7 @@
  },
  "graph_counts": {
   "edges": {
-   "atomic-technique": 1860,
+   "atomic-technique": 1950,
    "attack-reference": 48,
    "attack-taxonomy-mapping": 270,
    "car-coverage": 6,
@@ -5065,7 +5065,7 @@
   },
   "edges_by_source": {
    "atlas": 2502,
-   "atomic": 1871,
+   "atomic": 1961,
    "attack": 8247,
    "attack-flow": 2115,
    "capec": 1482,
@@ -5076,7 +5076,7 @@
   },
   "nodes": {
    "analytic": 1773,
-   "atomic-test": 1860,
+   "atomic-test": 1950,
    "attack-pattern": 615,
    "car-analytic": 1,
    "chain": 126,
@@ -5092,7 +5092,7 @@
   },
   "nodes_by_source": {
    "atlas": 1191,
-   "atomic": 1860,
+   "atomic": 1950,
    "attack": 3472,
    "attack-flow": 1258,
    "capec": 615,
@@ -5102,7 +5102,7 @@
    "sigma": 4057
   }
  },
- "graph_sha256": "8b9fa9413ba0e7cbf1103098807dcb0174408da38ea4dc237deed289a8623613",
+ "graph_sha256": "1ed39523a680c5d5776dbf08af463ed9f285312b8be8e9d6f8c0b3be63d3e038",
  "totals": {
   "chains": 126,
   "distinct_chain_techniques_cited_exactly_by_a_rule": 19,
