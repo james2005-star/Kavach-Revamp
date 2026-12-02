@@ -1610,3 +1610,10 @@ Left out for lack of a source: the data-component-to-Mapper table, step order re
 
 ## 2026-12-03: user decision on where the context minister sits
 The context minister is INSIDE the Parliament, as the fifth minister, not a separate box in WATCH. Four ministers judge the single action; the context minister judges the whole session by reading the live map. Its power is unchanged (advises first, can raise later, never cancels another minister's block). All diagrams and deliverables draw it inside the Parliament. WATCH is then the Mapper and the live session map. Sample frames redrawn (docs/video/samples/frame-neat-whole.png, frame-neat-parliament.png).
+
+## 2026-12-03: user decisions on the knowledge graph (question dialog)
+1. Save dated copies of the CAPEC and CWE licence pages next to the data: YES.
+2. Deprecated and unsupported Sigma rules: KEEP, marked as old.
+3. k in "k of n steps": EXACT CITATION ONLY; looser readings stay in separate columns and are never added.
+4. Download the full MITRE CAR set (Apache-2.0) and add it: YES.
+The knowledge graph helper was told to apply these on branch kg-v2.
