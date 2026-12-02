@@ -12,8 +12,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 PATH = Path(__file__).resolve().parents[1] / "data" / "context_patterns.json"
+# Later pattern files. Each holds patterns only; the bound values, grades, statuses and the order rule are
+# those of the first file, which stays as it was frozen in phase 1.
+MORE = (Path(__file__).resolve().parents[1] / "data" / "context_patterns_2.json",)
+LINK_KINDS = ("node", "lineage")
 MARKS = ("S", "M", "O")          # stated by the source / from a published mapping / our choice
-NODE_ENDS = ("src", "dst")
+NODE_ENDS = ("src", "dst", "either")
 
 
 def problems(doc: Dict[str, Any]) -> List[str]:
@@ -40,11 +44,16 @@ def problems(doc: Dict[str, Any]) -> List[str]:
         if len(steps) < 2:
             out.append(f"{pid}: a pattern needs at least two ordered steps")
         link = (p.get("link") or {}).get("bind")
+        kind = (p.get("link") or {}).get("kind", "node")
+        if kind not in LINK_KINDS:
+            out.append(f"{pid}: link kind {kind!r} is not one of {LINK_KINDS}")
+        if kind == "lineage" and len(steps) != 2:
+            out.append(f"{pid}: a lineage pattern has exactly two steps")
         lists = p.get("lists") or {}
 
         def check(req: dict, where: str) -> None:
             if req.get("node_end") not in NODE_ENDS:
-                out.append(f"{pid} {where}: node_end must be src or dst")
+                out.append(f"{pid} {where}: node_end must be src, dst or either")
             if not req.get("node_kind"):
                 out.append(f"{pid} {where}: no node_kind")
             if "label_in" in req and req["label_in"] not in lists:
@@ -54,10 +63,10 @@ def problems(doc: Dict[str, Any]) -> List[str]:
             reqs = s.get("all_of") or []
             if not s.get("name") or not reqs:
                 out.append(f"{pid}: a step needs a name and at least one requirement")
-            if sum(1 for r in reqs if r.get("bind") == link) != 1:
+            if kind == "node" and sum(1 for r in reqs if r.get("bind") == link) != 1:
                 out.append(f"{pid} step {s.get('name')}: exactly one requirement must bind the link {link!r}")
             for r in reqs:
-                if not r.get("edge"):
+                if not r.get("edge") and not r.get("edge_in"):
                     out.append(f"{pid} step {s.get('name')}: a requirement names no edge kind")
                 check(r, f"step {s.get('name')}")
         for u in p.get("until") or []:
@@ -71,13 +80,25 @@ def problems(doc: Dict[str, Any]) -> List[str]:
 
 
 @lru_cache(maxsize=1)
-def _loaded() -> Tuple[Dict[str, Any], str]:
+def _loaded() -> Tuple[Dict[str, Any], str, Dict[str, str]]:
     raw = PATH.read_bytes()
     doc = json.loads(raw)
+    prints = {PATH.name: hashlib.sha256(raw).hexdigest()}
+    for path in MORE:
+        if not path.is_file():
+            continue
+        more_raw = path.read_bytes()
+        prints[path.name] = hashlib.sha256(more_raw).hexdigest()
+        doc["patterns"] = doc["patterns"] + json.loads(more_raw)["patterns"]
     bad = problems(doc)
     if bad:
         raise ValueError("context pattern file is malformed: " + "; ".join(bad))
-    return doc, hashlib.sha256(raw).hexdigest()
+    return doc, prints[PATH.name], prints
+
+
+def fingerprints() -> Dict[str, str]:
+    """sha256 of every pattern file that is loaded, by file name."""
+    return dict(_loaded()[2])
 
 
 def load() -> Dict[str, Any]:

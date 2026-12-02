@@ -11637,6 +11637,114 @@
      "tests/test_context_minister.py::test_another_file_run_is_nothing"
     ]
    }
+  },
+  {
+   "id": "CONTEXT-AN2080",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent read a file, and later a terminal call of the same lineage of agents ran a program and connected out to a host; matched on the live session map with the analytic's settings not set",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2080",
+     "name": "Analytic 2080",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "…access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$.…",
+     "term": "outbound connection from the same lineage"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 2 (docs/context-minister-p2-report.md), pattern P-AN2080 of kavach/data/context_patterns_2.json, as the analytic states it. The analytic's settings are not set, so a finding says only that the stated shape was seen. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "f0f70ab",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_patterns_2.py::test_an2080_read_then_run_and_connect_by_the_same_agent"
+    ],
+    "negative": [
+     "tests/test_context_patterns_2.py::test_an2080_connect_before_the_read_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-AN2078",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent read a file, and later a terminal call read that same file and sent to a host; matched on the live session map with the analytic's settings not set and the transfer's success not observable",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2078",
+     "name": "Analytic 2078",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outs…",
+     "term": "invoke a tool/API using that information or a derived payload"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 2 (docs/context-minister-p2-report.md), pattern P-AN2078 of kavach/data/context_patterns_2.json, as the analytic states it. The analytic's settings are not set, so a finding says only that the stated shape was seen. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "f0f70ab",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_patterns_2.py::test_an2078_read_then_a_call_that_reads_the_file_and_sends"
+    ],
+    "negative": [
+     "tests/test_context_patterns_2.py::test_an2078_another_file_sent_is_nothing"
+    ]
+   }
   }
  ]
 }
