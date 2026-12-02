@@ -45,7 +45,7 @@ Twin tests (a harmless look-alike per rule) are DONE; they are the test method f
 | 2.1 | Mapper draws recorded sessions (9,901 drawn, 0 crashes) | DONE | |
 | 2.2 | Mapper clean-up: new reader, junk boxes removed | DONE, accepted | |
 | 2.3 | Mapper sees where data leaves (exits) | DONE: strict count passed its marks (about 97% both ways, two independent checkers agreeing 99%) | ACCEPTED by the user (tag mapper-exits-accepted); two small known bugs for later |
-| 2.4 | Mapper live (grows while agents work), with size limits | DONE: passed all its marks (same map live as offline on 9,901 sessions; verdicts unchanged) | waiting for the user to accept; no minister reads the map yet |
+| 2.4 | Mapper live (grows while agents work), with size limits | DONE: passed all its marks (same map live as offline on 9,901 sessions; verdicts unchanged) | ACCEPTED by the user (tag mapper-live-accepted); next: six map additions (marks in docs/mapper-additions-prereg.md) |
 | 2.5 | Test: can a ready-made model read our maps? (three ways) | WAITING | marks drafted; needs the user's OK to run |
 | 2.6 | Overseer (code follows links; a model reads a small piece; code checks it) | NOT BUILT | design depends on 2.5 |
 | 2.7 | Briefing card (facts handed to the ministers) | STOPPED once by its marks | re-test after 1.3 and 2.6, with new marks |
@@ -136,3 +136,10 @@ Each deliverable shows the maps and graphs in two forms: a diagram, and a real p
 | Kavach beside OS security | done: docs/figures/kavach-vs-os-security.svg | (diagram only) | |
 
 Not allowed as pictures: the user's own sessions, real people's SWE-chat session content, Hills data (no licence). A real picture is always produced by the code, never drawn by hand to look real. The script that draws each figure is kept next to it.
+
+## Agreed build order for the context part (user, 2026-12-02)
+
+1. Map additions (event order, send or fetch, blocked calls, nested sub-agents, workspace side, staged values). RUNNING.
+2. CHANNEL fix (real connection, recipient role, memory). CHANNEL may read the live map, with a fallback to today's behaviour when the map is off or incomplete.
+3. Context minister, one pattern at a time: download then run; AI data theft on the machine; AI data theft through a tool; tricked by planted text last (research first; report-only unless a better way is found).
+Open: whether the other ministers should also read the map (user's question).
