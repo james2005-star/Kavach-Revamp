@@ -1548,3 +1548,6 @@ B, C. Definitions and design.
 - Fallback: fits NIST SC-24 (fail to a known state); Saltzer and Schroeder prescribe deny by default, which is stricter.
 
 Nothing is changed in code or in any marks file because of this. Each "no source" item goes to the user to decide once the last three manual lookups are back.
+
+## 2026-12-02: user decision on priority
+The explainer video is the LAST priority; everything else comes first. Video work is stopped (script draft stays in docs/video/; no narration generated, no credits spent). It resumes only after the other work.
