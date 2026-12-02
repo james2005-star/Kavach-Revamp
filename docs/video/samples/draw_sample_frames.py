@@ -344,8 +344,104 @@ text{{font-family:{FONT};fill:{INK}}}
 </svg></body></html>"""
 
 
+# ---------------------------------------------------------------- neat pair: whole design, then zoom into Parliament
+PURPLE, P_FILL = "#4a3bb0", "#f3f1fb"
+
+
+def minimap(active):
+    out = []
+    for i, t in enumerate(["WATCH", "DECIDE", "KNOW"]):
+        x = 1500 + i * 110
+        on = t == active
+        out.append(f'<rect x="{x}" y="150" width="100" height="40" rx="8" fill="{TEAL if on else CARD}" stroke="{TEAL}" stroke-width="2"/>')
+        out.append(f'<text x="{x + 50}" y="177" font-size="17" font-weight="700" text-anchor="middle" style="fill:{"#ffffff" if on else TEAL}">{t}</text>')
+    return "\n".join(out)
+
+
+def frame_neat_whole():
+    b = []
+    cols = [(370, "WATCH", "see the whole team"), (960, "DECIDE", "check each action"), (1550, "KNOW", "where rules come from")]
+    for cx, t, s in cols:
+        b.append(f'<text x="{cx - 230}" y="342" font-size="22" font-weight="700" letter-spacing="5" style="fill:{TEAL}">{t}</text>')
+    w, h = 460, 104
+    def n(cx, y, head, sub, stroke=GREEN, fill=G_FILL):
+        b.append(box(cx - w / 2, y, w, h, head, (sub,), stroke=INK, fill=fill, head_size=30, sub_size=21).replace(f'stroke="{INK}"', f'stroke="{stroke}"', 1))
+    b.append(box(730, 226, 460, 70, "Agents and sub-agents", (), stroke=INK, head_size=28))
+    ys = [360, 530, 700]
+    n(370, ys[0], "Mapper", "draws every action, live")
+    n(370, ys[1], "Live session map", "one picture of what every agent did")
+    n(370, ys[2], "Context minister", "spots attacks split across agents", AMBER, A_FILL)
+    n(960, ys[0], "Door guard", "holds each action before it runs")
+    n(960, ys[1], "Parliament", "four ministers judge it; rules only", PURPLE, P_FILL)
+    b.append(f'<rect x="730" y="{ys[2]}" width="460" height="{h}" rx="12" fill="#fef3f2" stroke="{RED}" stroke-width="2.5"/>')
+    b.append(f'<text x="960" y="{ys[2] + 46}" font-size="28" font-weight="700" text-anchor="middle"><tspan style="fill:{GREEN}">Allow</tspan> · <tspan style="fill:{RED}">Block</tspan> · <tspan style="fill:{AMBER}">Ask the person</tspan></text>')
+    b.append(f'<text x="960" y="{ys[2] + 78}" font-size="21" text-anchor="middle" style="fill:{MUTED}">the answer names its rule</text>')
+    n(1550, ys[0], "Public sources", "MITRE, CWE, Sigma, gitleaks")
+    n(1550, ys[1], "Rule registry", "136 active rules, each cites a source")
+    n(1550, ys[2], "Knowledge graph", "links rules to 126 attack chains", AMBER, A_FILL)
+    # flows
+    b.append(arrow(960, 296, 960, 352))
+    b.append(f'<path d="M730,261 H370 V352" fill="none" stroke="{INK}" stroke-width="3" marker-end="url(#a)"/>')
+    for cx in (370, 960, 1550):
+        b.append(arrow(cx, ys[0] + h, cx, ys[1] - 8))
+        b.append(arrow(cx, ys[1] + h, cx, ys[2] - 8))
+    b.append(arrow(600, ys[1] + 52, 722, ys[1] + 52, AMBER, "ar", 3, "9 6").replace("url(#ar)", "url(#am)"))
+    b.append(f'<text x="661" y="{ys[1] + 30}" font-size="18" text-anchor="middle" style="fill:{AMBER}">reads the</text>')
+    b.append(f'<text x="661" y="{ys[1] + 82}" font-size="18" text-anchor="middle" style="fill:{AMBER}">live map</text>')
+    b.append(arrow(1320, ys[1] + 52, 1198, ys[1] + 52))
+    b.append(f'<text x="1259" y="{ys[1] + 34}" font-size="18" text-anchor="middle" style="fill:{MUTED}">rules</text>')
+    b.append(f'<path d="M600,{ys[2] + 30} H665 V{ys[1] + 90} H722" fill="none" stroke="{INK}" stroke-width="3" marker-end="url(#a)"/>')
+    b.append(f'<text x="661" y="{ys[2] + 60}" font-size="18" text-anchor="middle" style="fill:{MUTED}">advises</text>')
+    b.append(f'<path d="M1550,{ys[2] + h} V872 H370 V{ys[2] + h + 8}" fill="none" stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#ag)"/>')
+    b.append(f'<text x="960" y="902" font-size="20" text-anchor="middle" style="fill:{MUTED}">names and explains the pattern found</text>')
+    # legend
+    for x, fill, stroke, t in [(96, G_FILL, GREEN, "built"), (230, A_FILL, AMBER, "being built, or first version")]:
+        b.append(f'<rect x="{x}" y="938" width="32" height="22" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
+        b.append(f'<text x="{x + 44}" y="956" font-size="21">{t}</text>')
+    extra = f'<marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{AMBER}"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{MUTED}"/></marker>'
+    return page("4 · The whole design", "Kavach: the whole design", f"<defs>{extra}</defs>" + "\n".join(b),
+                "Next frames move in on each part: DECIDE, then WATCH, then KNOW.")
+
+
+def frame_neat_parliament():
+    b = [minimap("DECIDE")]
+    y, h = 400, 150
+    mid = y + h / 2
+    b += [box(96, y, 200, h, "Action", ("held by the", "door guard"), stroke=INK),
+          arrow(296, mid, 338, mid),
+          box(346, y, 200, h, "Clerk", ("what kind of", "action is it?"), stroke=GREEN, fill=G_FILL),
+          arrow(546, mid, 588, mid),
+          box(596, y, 200, h, "Reader", ("what is inside", "the file?"), stroke=AMBER, fill=A_FILL),
+          arrow(796, mid, 838, mid)]
+    for i, (nm, sb) in enumerate([("VAULT", "secrets"), ("EXECUTOR", "dangerous commands"),
+                                   ("CHANNEL", "data leaving"), ("NAVIGATOR", "fit to the task")]):
+        b.append(box(846 + (i % 2) * 220, 384 + (i // 2) * 96, 208, 86, nm, (sb,), stroke=GREEN, fill=G_FILL, head_size=24, sub_size=19))
+    b.append(f'<text x="1060" y="364" font-size="20" text-anchor="middle" style="fill:{MUTED}">four ministers, one kind of harm each</text>')
+    b += [arrow(1274, mid, 1316, mid),
+          box(1324, y, 230, h, "Decision table", ("and Speaker: any", "block wins"), stroke=GREEN, fill=G_FILL),
+          arrow(1554, mid, 1596, mid)]
+    for i, (t, c, f) in enumerate([("Allow", GREEN, "#f0f9f4"), ("Block", RED, "#fef3f2"), ("Ask the person", AMBER, "#fffaeb")]):
+        oy = 372 + i * 70
+        b.append(f'<rect x="1604" y="{oy}" width="220" height="60" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>')
+        b.append(f'<text x="1714" y="{oy + 39}" font-size="24" font-weight="700" text-anchor="middle" style="fill:{c}">{t}</text>')
+    # what feeds the Parliament from the other two parts
+    yb = 700
+    b.append(box(846, yb, 208, 90, "Live session map", ("from WATCH",), stroke=TEAL, head_size=22, sub_size=18))
+    b.append(box(1066, yb, 208, 90, "Rule registry", ("from KNOW",), stroke=TEAL, head_size=22, sub_size=18))
+    b.append(box(1324, yb, 230, 90, "Context minister", ("from WATCH",), stroke=TEAL, head_size=22, sub_size=18))
+    b.append(arrow(950, yb, 950, 574, AMBER, "a", 3, "9 6"))
+    b.append(arrow(1170, yb, 1170, 574))
+    b.append(arrow(1439, yb, 1439, y + h + 8))
+    b.append(f'<text x="938" y="646" font-size="18" text-anchor="end" style="fill:{AMBER}">ministers read the live map</text>')
+    b.append(f'<text x="1182" y="646" font-size="18" style="fill:{MUTED}">rules</text>')
+    b.append(f'<text x="1451" y="646" font-size="18" style="fill:{MUTED}">advises; never cancels a block</text>')
+    b.append(f'<text x="960" y="884" font-size="30" font-weight="700" text-anchor="middle">Rules only. No AI model makes this decision.</text>')
+    b.append(f'<text x="960" y="930" font-size="24" text-anchor="middle" style="fill:{MUTED}">The same action always gets the same answer, and the answer names the rule that gave it.</text>')
+    return page("5 · Decide", "Inside the Parliament", "\n".join(b), "Green: built.  Amber: being built (the Reader; ministers reading the live map).")
+
+
 if __name__ == "__main__":
     here = Path(__file__).parent
-    for name, fn in [("frame-full-design", frame_full_design), ("frame-architecture", frame_architecture), ("frame-problem", frame_problem), ("frame-decide", frame_decide), ("frame-measured", frame_measured)]:
+    for name, fn in [("frame-neat-whole", frame_neat_whole), ("frame-neat-parliament", frame_neat_parliament), ("frame-full-design", frame_full_design), ("frame-architecture", frame_architecture), ("frame-problem", frame_problem), ("frame-decide", frame_decide), ("frame-measured", frame_measured)]:
         (here / f"{name}.html").write_text(fn(), encoding="utf-8")
         print("wrote", name)

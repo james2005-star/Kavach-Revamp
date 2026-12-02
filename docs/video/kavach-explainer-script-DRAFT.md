@@ -155,3 +155,4 @@ data-leaving minister reads destinations, and one final run on the locked halves
 5. Explanation frames in the style of the "four cards plus two plain lines" slide: one short card per module, then one or two plain sentences.
 6. Every kind of test we ran is explained: what was tested, why, on which data, and what it showed. Source for this: docs/results-restated.md (figures with error ranges, no pass or fail verdicts).
 7. The three first sample frames (problem, DECIDE path, numbers) are style previews only; the DECIDE-only frame must not be used as "the architecture".
+8. (3 Dec) The whole-design frame must be NEAT: each part is one box (Parliament is one box). The detail comes in the next frame, which zooms into that box. Samples: docs/video/samples/frame-neat-whole.png, then frame-neat-parliament.png. The dense frame-full-design.png is kept only as a reference for content.
