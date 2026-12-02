@@ -1519,3 +1519,32 @@ Reading-rule lookups returned (Sonnet helpers; quotes came through a page summar
 - Remote login and copy (ssh, scp, sftp, rsync, mosh; docs/audit-sources-D-remote.md): 27 rules: 10 supported, 12 partly, 2 not found, 3 contradicted. Notable: no official source calls an ssh login "sent" (OpenSSH: logging into a remote machine and executing commands); sftp host:file retrieves but is drawn as a login; scp:// and rsync:// forms are treated as local files; extra hosts through -J, -L, -R, -o ProxyJump are not read.
 - Git and package managers (docs/audit-sources-D-vcs-packages.md): 29 rules: 12 supported, 12 partly, 4 not found, 1 contradicted. Notable: ssh:// and git:// URLs and host:path without a user give no host; a user@host: pattern in any later word is drawn as a contact; publish commands (npm, cargo, uv, gem) are drawn as contacted, never as sent; remote names such as origin and default registries are not resolved.
 Total so far: 97 rules: 43 supported, 38 partly, 10 not found, 6 contradicted. These affect how far the accepted "where data leaves" figures can be trusted for the programs concerned; nothing is changed in code until the full audit is back and the user decides. Still running: interpreters and shell grammar, file utilities and containers, agent tool tables (Sonnet); measurement, definitions and design, inventory and merge (Opus).
+
+## 2026-12-02: audit research, measurement (A) and definitions and design (B, C) back (helpers' reports; one spot-check by us so far)
+
+Files: docs/audit-sources-A-measurement.md, docs/audit-sources-BC-definitions-design.md. Quotes marked "(via fetch)" or NOT VERIFIED in those files must be re-read at the source before any goes into the paper.
+
+A. Measurement (pass lines, sample sizes, limits). Main finding: published sources say how to REPORT a result; almost none gives a pass or fail number.
+- Labeller agreement: report percent agreement plus Krippendorff's alpha or Gwet's AC1 with an interval (plain kappa misleads when one label is about 90% of items). Published lines exist (Krippendorff 0.800 / 0.667, seen only second-hand; McHugh 2012: kappa under 0.60 inadequate, 80% agreement a common minimum). Our "90%" has no source. Two AI labellers count as model-to-model agreement, a signal and not proof.
+- Accuracy lines (95% / 85%): no source. Report the share with a Wilson or exact interval; size the sample for a target interval width.
+- False-alarm lines (5% / 20%) and the "+20 points" gap: no source. Report rates with the base rate and the workload implied.
+- Added-time budget (1 ms / 5 ms): no source. Report the whole distribution (median, p95, p99, max) and the set-up.
+- Sample sizes (200; 500 sessions and 5 cut points): no source for the numbers; accepted justifications exist (Lakens 2022).
+- Map size caps (5,000 / 20,000; 16 per file): CWE-770 says limits should exist and the operator sets them; no values and no method.
+- Live equals offline: cited practice is all-or-nothing (Reproducible Builds; NEZHA, IEEE S&P 2017). Our 99% "unclear" band has no source.
+- Writing marks before a test: well sourced (Nosek et al. 2018; Lakens 2024; SIGSOFT). Because the data was seen before, each report must state what was already known; a vague mark counts as missing information and is declared, never changed because of a result.
+
+B, C. Definitions and design.
+- Direction (sent / fetched / login): no published scheme labels one call that way. Standards record facts instead: who started the connection, bytes each way, whether the method is safe, whether it is a remote session. Our tie-breaker "a POST with no content counts as fetched" has no source and goes against RFC 9110 (POST is not a safe method).
+- "A real exit": matches ATT&CK (DC0082 Network Connection Creation, AN2080, AN2078). Ours beyond the sources: the "not an exit" list, the "cannot tell" class, reading the exit before the call runs.
+- "Junk" nodes: no source. Provenance papers measure false nodes and edges against hand-labelled truth.
+- Coverage: "k of n steps" matches Shen et al. (ASIA CCS 2024); yes/no "covered" has no source and MITRE and CTID advise against it.
+- Twin: the practice is published (Semgrep ok: tests, gitleaks false-positive lists, Sigma filters); the name and the way of choosing the nearest case are ours.
+- Download then run: ATT&CK AN0993 states the whole pattern as one analytic (curl or wget saves a payload to /tmp or /var/tmp, followed by execution). CHECKED BY US in the local ATT&CK v20.1 file: AN0993 text confirmed. So cite AN0993 for the pattern and CAR-2013-05-005 only for the form of the join.
+- Download program list: curl, wget, scp, rsync, sftp are named by the sources; httpie is not.
+- Lineage: process ancestry is sourced (DC0032); mapping it to an agent starting a sub-agent, and "the current task" as the window, have no source.
+- Staged values: each program's own manual gives its config files and precedence; the five-row "use" table as a whole has no source.
+- Recipient argument: no specification marks a tool argument as a recipient; the whole-value rule has no source.
+- Fallback: fits NIST SC-24 (fail to a known state); Saltzer and Schroeder prescribe deny by default, which is stricter.
+
+Nothing is changed in code or in any marks file because of this. Each "no source" item goes to the user to decide once the last three manual lookups are back.
