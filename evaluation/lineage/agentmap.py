@@ -36,7 +36,8 @@ if _REPO not in sys.path:
     sys.path.insert(0, _REPO)
 
 from evaluation.lineage.adapters import Session, load_session  # noqa: E402
-from evaluation.lineage.shellparse import URL_RE, _text_hosts, host_of, norm_path, parse_shell  # noqa: E402
+from evaluation.lineage.shellparse import (URL_RE, _literal_hosts, _text_hosts, host_of, norm_path,  # noqa: E402
+                                               parse_shell)
 from kavach import toolshape as _kv_toolshape  # noqa: E402  (read-only: Kavach's host tool table)
 
 LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
@@ -98,7 +99,7 @@ def argument_exits(raw_name: str, raw, cwd):
         `requests: [{url: ..}]`)                              -> the tool was pointed at that host
       * a command string of a terminal tool in Kavach's host tool table   -> read as shell, hosts only
       * any other string to run (argument named command / cmd / script / code, or the free-form input
-        of a custom tool)                                     -> URLs written in that program text
+        of a custom tool)            -> URLs that are a whole string literal in that program text
 
     A URL inside prose (a description, a message body) is a mention, not an exit, and is not drawn.
     Returns (argument hosts, shell sends, shell fetches, program-text hosts), each sorted."""
@@ -124,7 +125,7 @@ def argument_exits(raw_name: str, raw, cwd):
             if URL_RE.fullmatch(t):
                 arg_hosts.update(_text_hosts(t))
             elif key in run_keys and command is None:
-                code_hosts.update(_text_hosts(v))
+                code_hosts.update(_literal_hosts(v))
     return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts)
 
 

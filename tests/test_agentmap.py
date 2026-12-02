@@ -751,9 +751,12 @@ def test_exits_reference_uses_kavach_reading(tmp_path):
     ]
     row, private = exits.measure_session({"name": "s1", "main": write_session(tmp_path, main)})
     c = row["counts"]
-    assert row["ok"] and c["exits"] == 2 and c["exits_on_map"] == 2 and c["calls_read"] == 2
+    # Kavach's reading names both hosts; the map draws only the one that is contacted
+    assert row["ok"] and c["exits"] == 2 and c["exits_on_map"] == 1 and c["calls_read"] == 2
     agg = exits.aggregate([row])
-    assert agg["x1_pct"] == 100.0 and agg["map_host_pairs_map_only"] == 0
+    assert agg["x1_pct"] == 50.0 and agg["map_host_pairs_map_only"] == 0
+    pairs = {(p["pair"], p["host"]) for p in private if "pair" in p}
+    assert pairs == {("on_map", "dl.example.org"), ("reference_not_on_map", "text.example.org")}
 
 
 def test_url_kept_in_a_variable_is_still_a_url():
@@ -793,14 +796,85 @@ def test_url_whose_host_part_is_not_written_out_names_no_host():
     assert parse_shell('git clone "https://$TOKEN@code.example.org/a/b.git"', CWD).fetches == {"code.example.org"}
 
 
-def test_substitution_text_reading_is_a_switch(monkeypatch):
+def test_text_of_a_substitution_is_not_the_arguments_text():
     from evaluation.lineage import shellparse
-    cmd = 'tool report --body "$(cat <<\'EOF\'\nsee https://text.example.org/page\nEOF\n)" https://real.example.org/api'
-    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)                    # the default
+    cmd = 'curl -s "$(cat <<\'EOF\'\nsee https://text.example.org/page\nEOF\n)" https://real.example.org/api'
     assert parse_shell(cmd, CWD).fetches == {"real.example.org"}
-    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", False)                   # the earlier reading
-    assert parse_shell(cmd, CWD).fetches == {"text.example.org", "real.example.org"}
-    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)
     # the inner command is still read on its own
     assert parse_shell('tool --body "$(curl -s https://inner.example.org/x)"', CWD).fetches == {"inner.example.org"}
     assert shellparse._own_text("a $(b (c) d) e `f` g") == "a   e   g"
+
+
+def test_a_url_is_a_destination_only_as_a_whole_value():
+    # a whole argument of a program the map has no rule for
+    assert parse_shell("open https://app.example.org/#projects", CWD).fetches == {"app.example.org"}
+    assert parse_shell("tool sql --endpoint=http://db.example.org:8000 --json", CWD).fetches == {"db.example.org"}
+    assert parse_shell("zig fetch --save git+https://code.example.org/a/b.git", CWD).fetches == {"code.example.org"}
+    # inside message text it is a mention
+    assert not parse_shell('gh pr create --title t --body "Fixes https://bugs.example.org/1 and more"', CWD).fetches
+    assert not parse_shell('git commit -m "docs\n\nSession: https://chat.example.org/s/1"', CWD).fetches
+    assert not parse_shell('tool note --reason "tracked in https://bugs.example.org/2"', CWD).fetches
+    # a search pattern or a parameter-expansion pattern is not a destination
+    assert not parse_shell("rtk grep -n 'x\\|https://docs.example.org' src", CWD).fetches
+    assert not parse_shell('printf "%s\\n" "${v#https://cdn.example.org/}"', CWD).fetches
+
+
+def test_output_builtins_contact_nothing():
+    e = parse_shell("echo https://app.example.org/x; printf '%s' https://app.example.org/y > u.txt", CWD)
+    assert not e.fetches and e.progs == {"echo", "printf"} and sorted(p for p, _ in e.writes) == ["/w/u.txt"]
+
+
+def test_program_text_whole_string_literal_rule():
+    edit = "python3 - <<'EOF'\ns = open('README.md').read()\ns = s.replace('see https://old.example.org/a for x', 'y')\nEOF"
+    assert not parse_shell(edit, CWD).fetches                       # a URL inside a longer string: a mention
+    call = "python3 - <<'EOF'\nimport httpx\nr = httpx.get('https://api.example.org/health')\nEOF"
+    assert parse_shell(call, CWD).fetches == {"api.example.org"}    # the whole literal: a place it can contact
+    assert not parse_shell("python3 -c \"d = load(); print(d['user:https://id.example.org/v2:x'])\"", CWD).fetches
+    assert parse_shell("Rscript -e 'install.packages(\"x\", repos=\"https://cran.example.org\")'", CWD).fetches == {
+        "cran.example.org"}
+    assert agentmap.argument_exits("js", {"code": "await page.goto('http://127.0.0.1:5173/?v=1', {w: 1})"}, CWD)[3] == [
+        "127.0.0.1"]
+    patch = 'const p = "*** Update File: a.rs\\n+ origin: \\\"https://unit.example.org:443\\\".to_string()"; apply(p)'
+    assert agentmap.argument_exits("exec", {"_raw": patch}, CWD)[3] == []      # text of a patch kept in a string
+
+
+def test_url_argument_of_a_script_or_of_a_program_run_by_path():
+    assert parse_shell('python3 tools/notes.py "https://video.example.org/v/1"', CWD).fetches == {"video.example.org"}
+    e = parse_shell('./bin/sync probe --source-url "http://127.0.0.1:5167/repo.git" --json', CWD)
+    assert e.fetches == {"127.0.0.1"} and sorted(p for p, _ in e.executed) == ["/w/bin/sync"]
+    assert parse_shell('$SP/sync probe --source-url "http://127.0.0.1:5167/repo.git"', CWD).fetches == {"127.0.0.1"}
+
+
+def test_command_handed_on_to_a_container_or_a_wrapper_is_read_for_hosts():
+    e = parse_shell("docker exec -u root web sh -c 'wget -q -O- http://inner.example.org:8000/health'", CWD)
+    assert e.fetches == {"inner.example.org"} and e.progs == {"docker"}
+    assert parse_shell("docker compose -f c.yml exec -T app curl -s http://svc.example.org/ping", CWD).fetches == {
+        "svc.example.org"}
+    assert parse_shell("devtool shell -- curl -sS --fail https://echo.example.org/get", CWD).fetches == {"echo.example.org"}
+    e = parse_shell("wrap proxy bash -lc 'curl -fsS -o /tmp/m.png http://127.0.0.1:4317/m.png; file /tmp/m.png'", CWD)
+    assert e.fetches == {"127.0.0.1"} and not e.writes and e.progs == {"wrap"}
+    assert not parse_shell("npm run build -- --base=/x", CWD).fetches
+    assert not parse_shell("docker ps --format '{{.Names}}'", CWD).fetches
+
+
+def test_script_for_another_machine_given_as_a_here_document():
+    cmd = "ssh box.example.org <<'EOF'\ncurl -fsS http://127.0.0.1:2283/api/ping\ncat /etc/app.conf\nEOF"
+    e = parse_shell(cmd, CWD)
+    assert e.sends == {"box.example.org"} and e.fetches == {"127.0.0.1"} and not e.reads
+
+
+def test_loop_items_written_out_are_put_in():
+    e = parse_shell('for u in "http://a.example.org:8731/" "http://b.example.org:8731/x"; do curl -s "$u"; done', CWD)
+    assert e.fetches == {"a.example.org", "b.example.org"}
+    e = parse_shell('F=one.example.org\nO=two.example.org\nfor h in $F $O; do curl -s "https://$h/v1"; done', CWD)
+    assert e.fetches == {"one.example.org", "two.example.org"}
+    assert parse_shell("for h in a.example.org b.example.org; do ssh deploy@$h uptime; done", CWD).sends == {
+        "a.example.org", "b.example.org"}
+    assert not parse_shell('for h in $(list_hosts); do curl -s "https://$h/v1"; done', CWD).fetches
+    assert not parse_shell('for f in *.txt; do curl -s "https://$f/v1"; done', CWD).fetches
+
+
+def test_code_cell_calls_to_unknown_tools_are_kept_for_their_arguments():
+    calls = code_mode_calls('const r = await tools.web__run({open:[{ref_id:"https://docs.example.org/a"}]}); text(r)')
+    assert calls and calls[0][0] == "web__run"
+    assert agentmap.argument_exits("web__run", calls[0][1], CWD)[0] == ["docs.example.org"]

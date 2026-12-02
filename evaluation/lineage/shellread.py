@@ -52,6 +52,7 @@ class SimpleCommand:
     recovered: bool = False  # read from a piece of a text that, as a whole, is not valid shell
     stdin_text: Optional[str] = None  # the body of a here-document this command reads on standard input
     assigns: List[Tuple[str, Word]] = field(default_factory=list)  # NAME=value in front of (or instead of) the words
+    loop: Optional[Tuple[str, List[Word]]] = None  # not a command: `for NAME in ITEMS` starts here
 
 
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
@@ -264,8 +265,14 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
             for p in n.list:
                 walk(p)
         elif k == "for":
+            head = [p for p in n.parts if p.kind == "word"]
+            first = n.parts[0] if n.parts else None
+            if head and getattr(first, "kind", "") == "reservedword" and first.word == "for":
+                # the loop variable and its items are values, not commands; stage 2 may put the items in
+                # where the variable is used
+                out.append(SimpleCommand(loop=(head[0].word, [_word(p, src) for p in head[1:]])))
             for p in n.parts:
-                if p.kind == "word":    # the loop variable and the loop items: values, not commands
+                if p.kind == "word":
                     nested(p)
                 else:
                     walk(p)

@@ -544,12 +544,14 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
                    "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"}}
 # A host name or address as a program argument (after `user@` and before `:path`).
 _HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
-# How a URL written inside a `$( .. )` of an argument is read (`gh pr create --body "$(cat <<EOF .. EOF)"`):
-#   strict (default, user decision 2026-12-02): that text belongs to the inner command only. A link that
-#          is only written inside a message is not an exit.
-#   loose  (AGENTMAP_SUBSTITUTION_TEXT=loose; what the Mapper did up to the first exits check): the
-#          substitution's text counts as the argument's text. Kept only to reproduce the earlier runs.
-STRICT_SUBSTITUTION_TEXT = os.environ.get("AGENTMAP_SUBSTITUTION_TEXT", "strict") != "loose"
+MAX_LOOP_ITEMS = 16
+# Shell built-ins that only write their arguments out: a URL given to them is text, not a place contacted.
+OUTPUT_BUILTINS = ("echo", "printf")
+# docker(1) / podman(1) `exec` and `compose`: options that take a value
+DOCKER_EXEC_VALUE_OPTS = {"-e", "--env", "--env-file", "-u", "--user", "-w", "--workdir", "--detach-keys", "--index"}
+DOCKER_COMPOSE_VALUE_OPTS = {"-f", "--file", "-p", "--project-name", "--env-file", "--profile", "--project-directory",
+                             "--parallel", "--ansi", "--progress"}
+DOCKER_VALUE_OPTS = {"-H", "--host", "-c", "--context", "--config", "-l", "--log-level"}
 _VAR_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
 _ASSIGN_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 # Shell built-ins that declare variables: their NAME=value arguments are assignments, not places contacted.
@@ -649,6 +651,22 @@ class _Ctx:
         self.eff = eff
         self.functions: Set[str] = set()   # shell functions defined in this command text
         self.vars: Dict[str, str] = {}     # NAME -> value, for assignments whose value is written out
+        self.multi: Dict[str, List[str]] = {}  # loop variable -> its written-out items
+
+    def expand_all(self, w: Word) -> List[Word]:
+        """`expand`, and where the word uses a loop variable whose items are written out, one word per
+        item (a `for h in a b; do curl https://$h/x; done` contacts both)."""
+        base = self.expand(w)
+        if not base.dynamic or not self.multi or "$" not in base.text:
+            return [base]
+        names = sorted({m.group(1) or m.group(2) for m in _VAR_REF.finditer(base.text)} & set(self.multi))
+        if not names:
+            return [base]
+        name, out = names[0], []
+        for value in self.multi[name][:MAX_LOOP_ITEMS]:
+            text = _VAR_REF.sub(lambda m: value if (m.group(1) or m.group(2)) == name else m.group(0), base.text)
+            out.append(Word(text, base.quoted, "$" in text or "`" in text))
+        return out
 
     def expand(self, w: Word) -> Word:
         """The word with `$NAME` / `${NAME}` replaced where NAME was assigned a written-out value earlier
@@ -692,13 +710,78 @@ def _login_host(w: Word) -> Optional[str]:
 
 
 def _text_hosts(text: str) -> List[str]:
-    """Hosts of the URLs written in a piece of program text."""
+    """Hosts of the URLs written in a piece of text."""
     out = []
     for u in URL_RE.findall(text or ""):
         h = host_of(u)
         if h != "?" and _HOST_OK.match(h):
             out.append(h)
     return out
+
+
+# One rule decides where a URL is a destination and where it is a mention: the URL must be a WHOLE
+# value. A whole argument word (`open https://x/y`, `--endpoint=https://x`), a whole tool argument, or a
+# whole string literal in program text (`get("https://x/y")`). A URL inside longer text (a message, a
+# comment, a pattern, a document kept in a string) is written, not contacted.
+_WHOLE_URL = re.compile(r"(?:--?[A-Za-z][\w\-]*=)?(?:[A-Za-z][A-Za-z0-9.\-]*\+)?((?:https?|ftp|wss?)://[^\s'\"<>`)]+)", re.I)
+_URL_LITERAL = re.compile(r"(?<!\\)(['\"`])((?:https?|ftp|wss?)://[^\s'\"<>`)]+)\1", re.I)
+
+
+def _literal_hosts(text: str) -> List[str]:
+    """Hosts of the URLs that are a whole string literal in a piece of program text."""
+    out = []
+    for m in _URL_LITERAL.finditer(text or ""):
+        h = host_of(m.group(2))
+        if h != "?" and _HOST_OK.match(h):
+            out.append(h)
+    return out
+
+
+def _whole_urls(words: List[Word], ctx: "_Ctx") -> List[str]:
+    """The URLs that are a whole argument (after variables with a written-out value are put in)."""
+    out = []
+    for w in words:
+        for v in ctx.expand_all(w):
+            m = _WHOLE_URL.fullmatch(v.text.strip())
+            if not m:
+                continue
+            a = _URL_AUTHORITY.match(m.group(1))
+            host_part = a.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if a else ""
+            if "$" in host_part or "`" in host_part:
+                ctx.skip("dynamic_host")
+                continue
+            out.append(m.group(1))
+    return out
+
+
+def _far_hosts(text: Optional[str], words: Optional[List[Word]], ctx: "_Ctx", depth: int) -> None:
+    """Read a command that this call hands to something else to run (another machine, a container, a
+    wrapper program) for the hosts it contacts only. Its programs and files are not drawn."""
+    if depth >= MAX_DEPTH:
+        return
+    far = Effects()
+    far_ctx = _Ctx(None, far)
+    far_ctx.vars, far_ctx.multi, far_ctx.functions = dict(ctx.vars), dict(ctx.multi), set(ctx.functions)
+    if text is not None:
+        _run(text, far_ctx, depth + 1)
+    elif words:
+        _interpret(SimpleCommand(words=list(words)), far_ctx, depth + 1)
+    ctx.eff.sends.update(far.sends)
+    ctx.eff.fetches.update(far.fetches)
+
+
+def _handed_on_command(args: List[Word]) -> Optional[List[Word]]:
+    """The command an unknown program is asked to run, when its arguments show one by structure: the
+    words after a bare `--` (`tool shell -- curl ..`), or a shell with inline code (`tool bash -lc '..'`)."""
+    for i, a in enumerate(args):
+        if a.text == "--" and not a.quoted:
+            tail = args[i + 1:]
+            return tail if tail and not tail[0].text.startswith("-") else None
+    for i, a in enumerate(args):
+        if not a.dynamic and _base_prog(a.text) in SHELLS and any(
+                re.fullmatch(r"-[a-z]*c", x.text) for x in args[i + 1:i + 4]):
+            return args[i:]
+    return None
 
 
 _URL_AUTHORITY = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*://([^/?#]*)")
@@ -740,18 +823,18 @@ def _urls(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[str]:
     (`https://$SUB.example.org`, `https://host$REST`) names no known host and is not returned."""
     out = []
     for w in words:
-        text = w.text
+        texts = [w.text]
         if ctx is not None and w.dynamic:
-            text = ctx.expand(w).text
-            if STRICT_SUBSTITUTION_TEXT:
-                text = _own_text(text)
-        for u in URL_RE.findall(text):
-            m = _URL_AUTHORITY.match(u)
-            host_part = m.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if m else ""
-            if ctx is not None and ("$" in host_part or "`" in host_part):
-                ctx.skip("dynamic_host")
-                continue
-            out.append(u)
+            # the text of a `$( .. )` belongs to the inner command, never to this argument
+            texts = [_own_text(v.text) for v in ctx.expand_all(w)]
+        for text in texts:
+            for u in URL_RE.findall(text):
+                m = _URL_AUTHORITY.match(u)
+                host_part = m.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if m else ""
+                if ctx is not None and ("$" in host_part or "`" in host_part):
+                    ctx.skip("dynamic_host")
+                    continue
+                out.append(u)
     return out
 
 
@@ -775,6 +858,21 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.add("writes", tgt)
         elif op == "<":
             ctx.add("reads", tgt)
+    if sc.loop is not None:
+        name, items = sc.loop
+        values = []
+        for it in items:
+            e = ctx.expand(it)
+            if e.dynamic or any(ch in e.text for ch in "*?[]{}"):
+                values = None
+                break
+            values.append(e.text)
+        ctx.vars.pop(name, None)
+        if values:
+            ctx.multi[name] = values
+        else:
+            ctx.multi.pop(name, None)
+        return
     for name, value in sc.assigns:
         _note_assignment(ctx, name, value)
     ws = _strip_wrappers(sc.words)
@@ -782,7 +880,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         return
     prog_word = ws[0]
     if prog_word.dynamic:
+        # which program runs is not known; a whole-URL argument is still a place it is pointed at
         ctx.skip("dynamic_program")
+        for u in _whole_urls(ws[1:], ctx):
+            ctx.eff.fetches.add(host_of(u))
         return
     if sc.recovered and prog_word.quoted:
         # In a text that is not valid shell, a line that is only a quoted string (`'src/a.ts',`) still
@@ -798,8 +899,11 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         # a call of a function defined in this text runs no program of its own; like any unknown
         # command, only the URLs among its arguments are drawn (contacted)
         ctx.skip("shell_function")
-        for u in _urls(args, ctx):
+        for u in _whole_urls(args, ctx):
             ctx.eff.fetches.add(host_of(u))
+        return
+    if prog in OUTPUT_BUILTINS:
+        ctx.eff.progs.add(prog)
         return
     if prog in DECLARATION_BUILTINS:
         for a in args:
@@ -850,22 +954,19 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         # a login to another machine: the first positional is [user@]host. What is typed or run there
         # leaves this machine, so the edge is a send. The remote command is not read.
         if pos:
-            target = ctx.expand(pos[0])
-            h = _login_host(target)
-            if h is not None:
-                ctx.eff.sends.add(h)
-            else:
-                ctx.skip("dynamic" if target.dynamic else "not_a_host")
-            if prog == "ssh" and len(pos) > 1 and depth < MAX_DEPTH:
+            for target in ctx.expand_all(pos[0]):
+                h = _login_host(target)
+                if h is not None:
+                    ctx.eff.sends.add(h)
+                else:
+                    ctx.skip("dynamic" if target.dynamic else "not_a_host")
+            if prog == "ssh" and len(pos) > 1:
                 # the words after the host are a command for the other machine. It is read for the hosts
                 # it contacts only (they are reached because of this call); its files are on that
                 # machine and are not drawn.
-                far = Effects()
-                far_ctx = _Ctx(None, far)
-                far_ctx.vars = dict(ctx.vars)
-                _run(" ".join(ctx.expand(w).text for w in pos[1:]), far_ctx, depth + 1)
-                ctx.eff.sends.update(far.sends)
-                ctx.eff.fetches.update(far.fetches)
+                _far_hosts(" ".join(ctx.expand(w).text for w in pos[1:]), None, ctx, depth)
+            elif prog == "ssh" and sc.stdin_text is not None:
+                _far_hosts(sc.stdin_text, None, ctx, depth)     # the script is given as a here-document
         return
     if prog in ("scp", "rsync", "sftp"):
         if len(pos) >= 2:
@@ -897,14 +998,20 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             # inline program text: no script file is named. URLs written in the program are places it
             # can contact (direction unknown -> "fetched" = contacted; evidence only).
             for a in args:
-                ctx.eff.fetches.update(_text_hosts(a.text))
+                ctx.eff.fetches.update(_literal_hosts(a.text))
             return
         if "-m" in flags:
             return  # a module: no script file named
         if sc.stdin_text is not None and (not pos or pos[0].text == "-"):
-            # the program is read from a here-document: same rule as inline program text
-            ctx.eff.fetches.update(_text_hosts(sc.stdin_text))
+            # the program is read from a here-document: shell text is read as shell (hosts only);
+            # other program text by the whole-string-literal rule
+            if prog in SHELLS:
+                _far_hosts(sc.stdin_text, None, ctx, depth)
+            else:
+                ctx.eff.fetches.update(_literal_hosts(sc.stdin_text))
             return
+        for u in _whole_urls(pos[1:], ctx):
+            ctx.eff.fetches.add(host_of(u))     # a URL handed to the script as an argument
         if prog in ("tsx", "ts-node", "deno", "bun") and pos and pos[0].text in ("run", "test", "x", "exec"):
             pos = pos[1:]
         if pos:
@@ -924,6 +1031,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog_word.text.startswith(("./", "../", "/", "~/")) and is_pathish(prog_word.text) and "/" in prog_word.text:
         if not prog_word.text.startswith(("/usr/", "/bin/", "/sbin/", "/opt/homebrew/", "/usr/local/bin/")):
             ctx.add("executed", prog_word)
+        for u in _whole_urls(args, ctx):
+            ctx.eff.fetches.add(host_of(u))     # a program run by its path: same rule as an unknown program
         return
 
     if prog == "perl" and not any(o in ("-e", "-E") for o, _ in optvals):
@@ -933,7 +1042,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog == "perl":
         for o, v in optvals:
             if o in ("-e", "-E"):
-                ctx.eff.fetches.update(_text_hosts(v.text))   # inline program text
+                ctx.eff.fetches.update(_literal_hosts(v.text))   # inline program text
 
     # ---- pattern-first programs
     patt_given = any(o in PATTERN_OPTS.get(prog, set()) for o, _ in optvals) or \
@@ -1016,12 +1125,33 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             m = _SCP_SPEC.match(a.text)
             if m and not a.dynamic and sub_cmd not in ("remote", "config") and _HOST_OK.match(m.group(1)):
                 into.add(m.group(1).lower())
-        for u in _urls(rest[1:], ctx):
-            into.add(host_of(u))
+        if sub_cmd not in ("remote", "config", "commit", "tag", "notes"):
+            for u in _whole_urls(rest[1:], ctx):
+                into.add(host_of(u))
         return
-    # unknown program: only URLs are drawn (direction unknown -> "fetched" = contacted)
-    for u in _urls(args, ctx):
+    if prog in ("docker", "podman"):
+        # `docker [compose] exec [options] CONTAINER COMMAND..`: the command runs inside the container
+        rest = list(args)
+        while rest and rest[0].text.startswith("-"):
+            rest = rest[2:] if rest[0].text in DOCKER_VALUE_OPTS else rest[1:]
+        if rest and rest[0].text == "compose":
+            rest = rest[1:]
+            while rest and rest[0].text.startswith("-"):
+                rest = rest[2:] if rest[0].text in DOCKER_COMPOSE_VALUE_OPTS else rest[1:]
+        if rest and rest[0].text == "exec":
+            rest = rest[1:]
+            while rest and rest[0].text.startswith("-"):
+                rest = rest[2:] if rest[0].text in DOCKER_EXEC_VALUE_OPTS else rest[1:]
+            if len(rest) > 1:
+                _far_hosts(None, rest[1:], ctx, depth)
+            return
+    # unknown program: a whole-URL argument is a place it is pointed at (direction unknown -> "fetched" =
+    # contacted); a command it is asked to run is read for hosts
+    for u in _whole_urls(args, ctx):
         ctx.eff.fetches.add(host_of(u))
+    handed = _handed_on_command(args)
+    if handed is not None:
+        _far_hosts(None, handed, ctx, depth)
 
 
 def _run(command: str, ctx: _Ctx, depth: int) -> str:

@@ -520,7 +520,9 @@ def load_codex(path: str, name: Optional[str] = None) -> Session:
                         n2, in2 = canonical(tname, targs, "codex")
                         need = {"Bash": "command", "Read": "file_path", "Write": "file_path", "Edit": "file_path",
                                 "Delete": "file_path", "Patch": "patch", "WebFetch": "url"}.get(n2)
-                        if n2 in ("Other", "NoEffect", "Agent") or (need and not isinstance(in2.get(need), str)):
+                        # a call to a tool the map has no entry for is kept: its arguments are read by
+                        # shape (a whole-URL value is a place the tool is pointed at)
+                        if n2 in ("NoEffect", "Agent") or (need and not isinstance(in2.get(need), str)):
                             st["code_mode_inner_calls_skipped"] += 1
                             continue
                         w2 = in2.pop("workdir", None) if isinstance(in2.get("workdir"), str) else None
