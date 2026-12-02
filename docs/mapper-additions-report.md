@@ -50,4 +50,34 @@ known, so no nested link can be drawn from these logs; the mechanism is covered 
 (`test_a_sub_agent_started_by_a_sub_agent_has_that_parent`, offline and live;
 `test_the_service_records_a_stated_parent_and_never_assumes_one`).
 
+### A1. Live still equals offline: PASS
+Run `replay-a` (`evaluation/lineage/live_replay.py`, 9,901 sessions, 2,369,001 events): **9,901 of 9,901
+(100.0%)** live maps equal the offline map after the last event, new fields included (sides, directions,
+staged nodes and edges); 0 differences, 0 crashes. Seeded 500-session sample: **2,266 of 2,266** cut points
+agree (the same 500 sessions and cut points as mark L2; 52 of them are too short to give 5 cut points).
+
+### A2. The event feed is complete and ordered: PASS
+Same run. For every session the feed was written out as JSON text, read back, and a fresh map was built
+from the records alone (`LiveMap.from_feed`): **9,901 of 9,901** rebuilt maps equal the live map (nodes,
+edges, incomplete flag). **9,901 of 9,901** feeds are in arrival order (record numbers consecutive, event
+numbers never going back). 1,207,030 records in all; 0 sessions dropped a record (limit 20,000 per session).
+
+### A6. Workspace side agrees with Kavach's own reading: PASS
+Same run. For each of the **1,158,273** calls, the side on the map's feed record was compared with
+Kavach's normaliser and action-kind reading worked out again by the replay tool from the recorded call
+(`live_replay.kavach_side`, written apart from the map's helper): **1,158,273 equal (100%)**. Sides:
+inside 452,868; outside 268,589; mixed 121,162; none 293,645 (the call names no path); unknown 22,009.
+Limit, said plainly: both sides call the same Kavach functions, so this checks that the map hands them the
+right call, arguments and working directory; it cannot find a fault inside Kavach's own reading. In the
+service the map takes the value the coordinator already computed for the decision.
+
+### A8. Speed and size: PASS
+Time inside the live Mapper per event, all 2,369,001 events (`replay-a`, 6 processes, run beside the A0
+drawing): **median 0.092 ms, 95th percentile 0.619 ms** (line: 1 ms and 5 ms); 99th percentile 2.128 ms;
+slowest single event 1,800 ms. This is the whole time per event, so the added time is at most this; against
+the accepted live Mapper (mark L3: 0.014 ms and 0.419 ms) the additions add about 0.08 ms at the median
+and 0.20 ms at the 95th percentile. Size: at the real limit (5,000 nodes / 20,000 edges) no session reaches
+it; largest map 1,235 nodes and 2,041 edges; 0 over the limit. Stress check with the limit lowered to 50 /
+100 (run `stress-a`): 2,403 sessions capped, **2,403 marked incomplete, 0 over the limit, 2,403 repeat**.
+
 Other marks: filled in as the runs finish.
