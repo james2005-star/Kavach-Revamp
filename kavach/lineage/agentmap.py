@@ -1,0 +1,613 @@
+#!/usr/bin/env python3
+"""agentmap.py -- draw who-did-what in one recorded agent session (evaluation tool, not part of Kavach).
+
+Grown from the throwaway prototype (docs/agent-map-method.md). Reads ONE session in any supported log
+format (see adapters.py), builds a deterministic graph of agents, files, hosts, commands and MCP
+servers, and writes graph.json, graph.dot, graph.mmd (Mermaid) and graph.html (inline SVG).
+
+No network, no LLM. Same input -> byte-identical output.
+
+Every edge carries `basis`, saying how it was derived:
+  log-field     : a structured field (tool name + path argument, agentId link)
+  shell-parse   : parsed out of a shell command string (Kavach shell reader, rule-based roles)
+  path-match    : exact normalised path equality (file written by A, later read by B)
+  content-hash  : sha256 of content written equals sha256 of content later read
+  text-mention  : an exact known path string appears inside a prompt or report text
+  code-parse    : a literal tools.<name>({...}) call found inside a code-mode cell (Codex `exec`)
+Only log-field / path-match / content-hash are exact. shell-parse and text-mention are evidence.
+
+Run:  python -I evaluation/lineage/agentmap.py <session.jsonl> <out_dir> [--format auto|claude|codex|...]
+      [--subagents list.json]   (explicit sub-agent files: [{path, agent_id, tool_use_id, subagent_type}])
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+from collections import Counter, OrderedDict, defaultdict
+
+from .adapters import Session, load_session
+from .shellparse import URL_RE, _literal_hosts, _text_hosts, host_of, norm_path, parse_shell
+from .. import toolshape as _kv_toolshape  # read-only: Kavach's host tool table
+
+LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
+_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
+_DIFF_FILE = re.compile(r"^\+\+\+ (?:b/)?(\S+)", re.M)
+
+
+def sha(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()[:16]
+
+
+class Graph:
+    def __init__(self):
+        self.nodes = OrderedDict()
+        self.edges = OrderedDict()
+        self.current = None      # (agent key, call) being drawn; not part of any output
+        self.host_calls = {}     # (agent key, host) -> id of the first call that drew the edge (for checks)
+
+    def node(self, nid, kind, label, **extra):
+        if nid not in self.nodes:
+            self.nodes[nid] = {"id": nid, "kind": kind, "label": label, **extra}
+        return nid
+
+    def edge(self, src, dst, kind, basis, ts="", detail=None):
+        k = (src, dst, kind, basis, detail or "")
+        e = self.edges.get(k)
+        if e is None:
+            self.edges[k] = {"src": src, "dst": dst, "kind": kind, "basis": basis,
+                             "detail": detail or "", "count": 1, "first_ts": ts}
+        else:
+            e["count"] += 1
+            if ts and (not e["first_ts"] or ts < e["first_ts"]):
+                e["first_ts"] = ts
+
+
+def file_node(g, path, raw, basis):
+    nid = g.node("file:" + path, "file", os.path.basename(path) or path, path=path, raw=raw, bases=[])
+    if basis not in g.nodes[nid]["bases"]:
+        g.nodes[nid]["bases"].append(basis)
+        g.nodes[nid]["bases"].sort()
+    return nid
+
+
+def host_node(g, host):
+    if g.current is not None:
+        g.host_calls.setdefault((g.current[0], host), g.current[1].get("id"))
+    return g.node("host:" + host, "host", host)
+
+
+def cmd_node(g, prog):
+    return g.node("cmd:" + prog, "command", prog)
+
+
+def argument_exits(raw_name: str, raw, cwd):
+    """Exits of a call to a tool the map has no entry for (an MCP tool, an unknown tool), read from the
+    SHAPE of its recorded arguments, never from the tool's name:
+
+      * an argument value that is, as a whole, one URL (at any depth: `url`, `urls: [..]`,
+        `requests: [{url: ..}]`)                              -> the tool was pointed at that host
+      * a command string of a terminal tool in Kavach's host tool table   -> read as shell, hosts only
+      * any other string to run (argument named command / cmd / script / code, or the free-form input
+        of a custom tool)            -> URLs that are a whole string literal in that program text
+
+    A URL inside prose (a description, a message body) is a mention, not an exit, and is not drawn.
+    Returns (argument hosts, shell sends, shell fetches, program-text hosts), each sorted."""
+    if not isinstance(raw, dict):
+        return [], [], [], []
+    arg_hosts, code_hosts, sends, fetches = set(), set(), set(), set()
+    run_keys = tuple(_kv_toolshape.COMMAND_KEYS) + ("_raw",)
+    command = _kv_toolshape.command_of(raw_name, raw) if _kv_toolshape.is_terminal(raw_name) else None
+    if isinstance(command, str):
+        eff = parse_shell(command, cwd)
+        sends, fetches = set(eff.sends), set(eff.fetches)
+    stack = [(None, raw)]
+    seen = 0
+    while stack and seen < 5000:
+        key, v = stack.pop()
+        seen += 1
+        if isinstance(v, dict):
+            stack.extend((k if key is None else key, x) for k, x in v.items())
+        elif isinstance(v, (list, tuple)):
+            stack.extend((key, x) for x in v)
+        elif isinstance(v, str):
+            t = v.strip()
+            if URL_RE.fullmatch(t):
+                arg_hosts.update(_text_hosts(t))
+            elif key in run_keys and command is None:
+                code_hosts.update(_literal_hosts(v))
+    return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts)
+
+
+def _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats):
+    arg_hosts, sends, fetches, code_hosts = argument_exits(str(c.get("raw_name") or ""), c.get("raw_input"), cwd)
+    for h in arg_hosts:
+        g.edge(host_node(g, h), an, "fetched", LF, ts, detail=fd)
+    for h in sends:
+        g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+    for h in fetches:
+        g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+    for h in code_hosts:
+        g.edge(host_node(g, h), an, "fetched", "code-parse", ts, detail=fd)
+    if arg_hosts or sends or fetches or code_hosts:
+        stats["tool_calls_with_argument_exits"] += 1
+
+
+def _patch_files(text: str):
+    out = []
+    for m in _PATCH_FILE.finditer(text or ""):
+        if m.group(2):
+            out.append(("Delete" if m.group(1) == "Delete" else ("Write" if m.group(1) == "Add" else "Edit"),
+                        m.group(2)))
+        elif m.group(3):
+            out.append(("Write", m.group(3)))
+    if not out:
+        out = [("Edit", p) for p in _DIFF_FILE.findall(text or "") if p != "/dev/null"]
+    return out
+
+
+def build_graph(sess: Session):
+    g = Graph()
+    stats = Counter(sess.stats)
+    other_names = Counter()
+    agents = sess.agents
+    g.node("agent:main", "agent", "main", agent_type="main")
+
+    # ---- pass 1: spawn links
+    call_owner = {}
+    for akey, tr in agents.items():
+        for c in tr.calls:
+            if c["id"]:
+                call_owner.setdefault(c["id"], akey)
+    child_of_call = {}
+    for child, tid in sorted(sess.spawn_links.items()):
+        child_of_call.setdefault(tid, child)
+    for child, m in sorted(sess.meta.items()):
+        if m.get("tool_use_id"):
+            child_of_call.setdefault(m["tool_use_id"], child)
+    spawn = {}       # child -> (parent key, call)
+    link_checks = []
+    for akey, tr in agents.items():
+        for c in tr.calls:
+            if c["name"] != "Agent":
+                continue
+            stats["spawn_calls"] += 1
+            if c.get("children") is not None:  # one launch, many children (workflow run)
+                stats["workflow_launches"] += 1
+                if not c["children"]:
+                    stats["spawn_calls_without_child_id"] += 1
+                    stats["spawn_calls_without_child_id_workflow_unlisted"] += 1
+                    continue
+                stats["spawn_calls_with_child_id"] += 1
+                stats["spawn_calls_with_child_trace"] += 1
+                for ch in c["children"]:
+                    link_checks.append({"child": ch, "sources": ["toolUseResult.runId"], "trace_present": True})
+                    if ch not in spawn:
+                        spawn[ch] = (akey, c)
+                continue
+            child = c.get("child")
+            srcs = list(c.get("link_sources") or [])
+            alt = child_of_call.get(c["id"]) if c["id"] else None
+            if alt and not child:
+                child = alt
+                srcs.append("child-record-parent-id")
+            elif alt and alt == child:
+                srcs.append("child-record-parent-id")
+            elif alt and alt != child:
+                stats["spawn_link_disagreements"] += 1
+            if not child:
+                stats["spawn_calls_without_child_id"] += 1
+                if c["result_text"] is None and not c.get("tur"):
+                    stats["spawn_calls_without_child_id_no_result"] += 1
+                if c.get("is_error"):
+                    stats["spawn_calls_without_child_id_failed_call"] += 1
+                continue
+            stats["spawn_calls_with_child_id"] += 1
+            present = child in agents and (len(agents[child].calls) > 0 or sess.meta.get(child, {}).get("file"))
+            stats["spawn_calls_with_child_trace" if present else "spawn_calls_child_trace_absent"] += 1
+            link_checks.append({"child": child, "sources": sorted(set(srcs)), "trace_present": bool(present)})
+            if child in spawn:
+                stats["spawn_child_claimed_twice"] += 1
+                continue
+            spawn[child] = (akey, c)
+
+    for aid, tr in agents.items():
+        if aid == "main":
+            continue
+        parent, c = spawn.get(aid, (None, None))
+        inp = c["input"] if c else {}
+        atype = inp.get("subagent_type") or sess.meta.get(aid, {}).get("agent_type") or "?"
+        g.node("agent:" + aid, "agent", f"{atype}\\n{aid[:8]}", agent_type=str(atype),
+               description=str(inp.get("description") or "")[:60])
+        if parent is None:
+            stats["orphan_subagent_traces"] += 1
+            # spawn call not in this log (e.g. made before a resume) but a later task-notification in some
+            # agent names this child: that agent still received the child's report
+            keys = [aid] + ([sess.meta[aid]["tool_use_id"]] if sess.meta.get(aid, {}).get("tool_use_id") else [])
+            for other_key, otr in agents.items():
+                if other_key != aid and any(k in t for _, t in otr.notes for k in keys):
+                    g.edge("agent:" + aid, "agent:" + other_key, "reported", "log-field", "",
+                           detail="task-notification (spawn not in log)")
+                    stats["orphan_reported_via_notification"] += 1
+                    break
+            continue
+        g.edge("agent:" + parent, "agent:" + aid, "spawned", "log-field", c["ts"],
+               detail="workflow" if c.get("children") is not None else
+               ("async" if c.get("is_async") or inp.get("run_in_background") else "sync"))
+    for child, (parent, c) in spawn.items():
+        if child not in agents:  # spawned but no trace: still draw the child box
+            atype = c["input"].get("subagent_type") or "?"
+            g.node("agent:" + child, "agent", f"{atype}\\n{child[:8]}", agent_type=str(atype), no_trace=True)
+            g.edge("agent:" + parent, "agent:" + child, "spawned", "log-field", c["ts"],
+                   detail="async" if c.get("is_async") else "sync")
+
+    # ---- pass 2: per-agent tool calls
+    writes_by_path = defaultdict(list)
+    reads_by_path = defaultdict(list)
+    write_hash = defaultdict(list)
+    read_hash = defaultdict(list)
+    for akey, tr in agents.items():
+        an = "agent:" + akey
+        for c in tr.calls:
+            name, inp, ts, cwd = c["name"], c["input"], c["ts"], c["cwd"]
+            g.current = (akey, c)
+            if isinstance(inp.get("workdir"), str) and inp["workdir"]:
+                cwd = norm_path(inp["workdir"], cwd)
+            stats["tool_calls"] += 1
+            fd = "failed" if c.get("is_error") else None
+            LF = "code-parse" if c.get("from_code") else "log-field"
+            if fd:
+                stats["errored_calls_marked_failed"] += 1
+
+            def fpath(v):
+                return norm_path(v, cwd)
+
+            if name == "Read" and isinstance(inp.get("file_path"), str) and inp["file_path"]:
+                p = fpath(inp["file_path"])
+                g.edge(file_node(g, p, inp["file_path"], LF), an, "read", LF, ts, detail=fd)
+                reads_by_path[p].append((ts, akey))
+                tur = c["tur"] if isinstance(c.get("tur"), dict) else {}
+                partial = inp.get("offset") or inp.get("limit")
+                body = None
+                if isinstance(tur.get("file"), dict) and isinstance(tur["file"].get("content"), str):
+                    body = tur["file"]["content"]
+                elif c["result_text"] and not partial:
+                    body = LINE_NO_RE.sub("", c["result_text"])
+                if body is not None and not partial and not fd:
+                    read_hash[sha(body.rstrip("\n"))].append((ts, akey, p))
+            elif name in ("Write", "Edit", "Delete") and (isinstance(inp.get("file_path"), str) and inp["file_path"]
+                                                          or inp.get("file_paths")):
+                kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[name]
+                raws = [inp["file_path"]] if isinstance(inp.get("file_path"), str) else list(inp["file_paths"])
+                for raw in raws:
+                    p = fpath(raw)
+                    g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
+                    if name == "Write" and isinstance(inp.get("content"), str):
+                        h = sha(inp["content"].rstrip("\n"))
+                        writes_by_path[p].append((ts, akey, h))
+                        if not fd:
+                            write_hash[h].append((ts, akey, p))
+                    elif name != "Delete":
+                        writes_by_path[p].append((ts, akey, None))
+            elif name == "Patch":
+                for op, raw in _patch_files(inp.get("patch") if isinstance(inp.get("patch"), str) else ""):
+                    p = fpath(raw)
+                    kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[op]
+                    g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
+                    if op != "Delete":
+                        writes_by_path[p].append((ts, akey, None))
+            elif name == "Search":
+                paths = inp.get("paths") or ([inp["path"]] if isinstance(inp.get("path"), str) and inp["path"]
+                                             else ([cwd] if cwd else []))
+                for raw in paths:
+                    if isinstance(raw, str) and raw:
+                        p = fpath(raw)
+                        g.edge(file_node(g, p, raw, LF), an, "searched", LF, ts, detail=fd)
+            elif name == "WebFetch":
+                urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
+                for u in urls:
+                    if isinstance(u, str) and u:
+                        g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd)
+            elif name == "WebSearch":
+                g.edge(host_node(g, "(web search)"), an, "fetched", LF, ts, detail=fd)
+            elif name == "Mcp":
+                server = str(inp.get("server") or "?")
+                g.edge(an, g.node("mcp:" + server, "mcp", "mcp:" + server[:24]), "called", LF, ts, detail=fd)
+                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
+            elif name == "Bash" and isinstance(inp.get("command"), str):
+                eff = parse_shell(inp["command"], cwd)
+                stats["shell_commands"] += 1
+                stats["shell_parser_" + (eff.parser or "none")] += 1
+                for why, n in eff.skipped.items():
+                    stats["shell_words_skipped_" + why] += n
+                for prog in sorted(eff.progs):
+                    g.edge(an, cmd_node(g, prog), "ran", LF, ts, detail=fd)
+                for p, raw in sorted(eff.reads):
+                    g.edge(file_node(g, p, raw, "shell-parse"), an, "read", "shell-parse", ts, detail=fd)
+                    reads_by_path[p].append((ts, akey))
+                for p, raw in sorted(eff.searched):
+                    g.edge(file_node(g, p, raw, "shell-parse"), an, "searched", "shell-parse", ts, detail=fd)
+                for p, raw in sorted(eff.writes):
+                    g.edge(an, file_node(g, p, raw, "shell-parse"), "wrote", "shell-parse", ts, detail=fd)
+                    writes_by_path[p].append((ts, akey, None))
+                for p, raw in sorted(eff.deleted):
+                    g.edge(an, file_node(g, p, raw, "shell-parse"), "deleted", "shell-parse", ts, detail=fd)
+                for p, raw in sorted(eff.executed):
+                    g.edge(file_node(g, p, raw, "shell-parse"), an, "executed", "shell-parse", ts, detail=fd)
+                    reads_by_path[p].append((ts, akey))
+                for h in sorted(eff.sends):
+                    g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+                for h in sorted(eff.fetches):
+                    g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+            elif name == "Agent":
+                pass
+            elif name == "NoEffect":
+                stats["no_effect_tool_calls"] += 1
+            else:
+                stats["other_tool_calls"] += 1
+                other_names[c.get("raw_name") or "?"] += 1
+                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
+
+    # ---- pass 3: reports back to parent + prompt/report path mentions
+    known_paths = sorted((n["path"] for n in g.nodes.values() if n["kind"] == "file" and len(n["path"]) > 3),
+                         key=lambda s: (-len(s), s))
+    for child, (parent, c) in sorted(spawn.items()):
+        if child not in agents:
+            continue
+        report = None
+        if c.get("children") is not None:
+            stats["workflow_children_report_not_tracked"] += 1
+            continue
+        if c.get("is_async") or c["input"].get("run_in_background"):
+            notes = agents[parent].notes
+            hits = [t for _, t in notes if child in t]
+            if hits:
+                report = hits[0]
+                g.edge("agent:" + child, "agent:" + parent, "reported", "log-field", "", detail="task-notification")
+            elif c["result_text"] is not None and sess.format != "claude":
+                report = c["result_text"]
+                g.edge("agent:" + child, "agent:" + parent, "reported", "log-field", "", detail="tool_result")
+            else:
+                stats["async_without_notification"] += 1
+        elif c["result_text"] is not None:
+            report = c["result_text"]
+            g.edge("agent:" + child, "agent:" + parent, "reported", "log-field", "", detail="tool_result")
+        else:
+            stats["sync_spawn_without_result"] += 1
+        prompt = str(c["input"].get("prompt") or "")
+        for p in known_paths:
+            if prompt and p in prompt:
+                g.edge("file:" + p, "agent:" + child, "named-in-prompt", "text-mention", "")
+            if report and p in report:
+                g.edge("agent:" + child, "file:" + p, "named-in-report", "text-mention", "")
+
+    # ---- pass 4: cross-agent data flow through files
+    for p in sorted(set(writes_by_path) & set(reads_by_path)):
+        for wts, wa, _ in sorted(writes_by_path[p], key=lambda x: (x[0], x[1])):
+            for rts, ra in sorted(reads_by_path[p]):
+                if ra != wa and wts and rts and wts < rts:
+                    g.edge("agent:" + wa, "agent:" + ra, "flow-via-file", "path-match", wts,
+                           detail=os.path.basename(p))
+    for h in sorted(set(write_hash) & set(read_hash)):
+        for wts, wa, wp in sorted(write_hash[h]):
+            for rts, ra, rp in sorted(read_hash[h]):
+                if wts and rts and wts < rts and (ra != wa or rp != wp):
+                    if rp != wp:
+                        g.edge("file:" + wp, "file:" + rp, "same-content-other-path", "content-hash", wts)
+                    else:
+                        g.edge("agent:" + wa, "agent:" + ra, "same-content", "content-hash", wts,
+                               detail=os.path.basename(rp))
+
+    stats["agents"] = len(agents)
+    return g, dict(sorted(stats.items())), sorted(link_checks, key=lambda x: (x["child"], x["sources"])), \
+        dict(sorted(other_names.items()))
+
+
+def build(main_path: str, fmt: str = "auto", subagent_files=None, name=None):
+    sess = load_session(main_path, fmt, subagent_files, name)
+    g, stats, checks, other = build_graph(sess)
+    return sess, g, stats, checks, other
+
+
+# ----------------------------------------------------------------- output
+
+def _count(it):
+    d = defaultdict(int)
+    for x in it:
+        d[x] += 1
+    return d
+
+
+def to_json(session, fmt, g, stats, link_checks, other_names):
+    nodes = sorted(g.nodes.values(), key=lambda n: n["id"])
+    edges = sorted(g.edges.values(), key=lambda e: (e["src"], e["dst"], e["kind"], e["basis"], e["detail"]))
+    return {"session": session, "format": fmt, "stats": stats, "other_tool_names": other_names,
+            "link_checks": link_checks,
+            "counts": {"nodes": len(nodes), "edges": len(edges),
+                       "nodes_by_kind": dict(sorted(_count(n["kind"] for n in nodes).items())),
+                       "edges_by_kind": dict(sorted(_count(e["kind"] for e in edges).items())),
+                       "edges_by_basis": dict(sorted(_count(e["basis"] for e in edges).items()))},
+            "nodes": nodes, "edges": edges}
+
+
+SHAPES = {"agent": "box", "file": "note", "host": "hexagon", "command": "ellipse", "mcp": "component"}
+STYLE = {"log-field": "solid", "path-match": "bold", "content-hash": "bold", "shell-parse": "dashed",
+         "code-parse": "dashed",
+         "text-mention": "dotted"}
+
+
+def _short(n):
+    if n["kind"] == "file":
+        parts = n["path"].strip("/").split("/")
+        return "/".join(parts[-2:])
+    return n["label"]
+
+
+def to_dot(data):
+    ids = {n["id"]: f"n{i}" for i, n in enumerate(data["nodes"])}
+    out = ["digraph agentmap {", "  rankdir=LR; node [fontsize=10]; edge [fontsize=8];"]
+    for n in data["nodes"]:
+        lab = _short(n).replace('"', "'")
+        out.append(f'  {ids[n["id"]]} [label="{lab}", shape={SHAPES.get(n["kind"], "box")}];')
+    for e in data["edges"]:
+        lab = e["kind"] + (f" x{e['count']}" if e["count"] > 1 else "") + (f" ({e['detail']})" if e["detail"] else "")
+        out.append(f'  {ids[e["src"]]} -> {ids[e["dst"]]} [label="{lab.replace(chr(34), chr(39))}", '
+                   f'style={STYLE.get(e["basis"], "solid")}];')
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def to_mermaid(data):
+    ids = {n["id"]: f"n{i}" for i, n in enumerate(data["nodes"])}
+    br = {"agent": ("[", "]"), "file": ("[/", "/]"), "host": ("{{", "}}"), "command": ("(", ")"), "mcp": ("[[", "]]")}
+    out = ["flowchart LR"]
+    for n in data["nodes"]:
+        a, b = br.get(n["kind"], ("[", "]"))
+        lab = re.sub(r"[\"\[\]{}()<>|]", "_", _short(n).replace("\\n", " "))
+        out.append(f'  {ids[n["id"]]}{a}"{lab}"{b}')
+    for e in data["edges"]:
+        arrow = "-.->" if e["basis"] in ("shell-parse", "text-mention", "code-parse") else (
+            "==>" if e["basis"] in ("path-match", "content-hash") else "-->")
+        lab = e["kind"] + (f" x{e['count']}" if e["count"] > 1 else "") + (" FAILED" if e["detail"] == "failed" else "")
+        out.append(f'  {ids[e["src"]]} {arrow}|{lab}| {ids[e["dst"]]}')
+    return "\n".join(out) + "\n"
+
+
+def to_html(data):
+    """Deterministic column layout: inputs | agents (spawn tree) | commands/mcp | outputs."""
+    nodes = {n["id"]: n for n in data["nodes"]}
+    ins = defaultdict(set)
+    for e in data["edges"]:
+        ins[e["dst"]].add(e["kind"])
+
+    def col(n):
+        k = n["kind"]
+        if k == "agent":
+            return 1
+        if k in ("command", "mcp"):
+            return 2
+        if k == "host":
+            return 3 if ins[n["id"]] & {"sent"} else 0
+        written = bool(ins[n["id"]] & {"wrote", "edited", "deleted", "named-in-report", "same-content-other-path"})
+        return 3 if written else 0
+
+    cols = defaultdict(list)
+    children = defaultdict(list)
+    for e in data["edges"]:
+        if e["kind"] == "spawned":
+            children[e["src"]].append(e["dst"])
+    order, seen = [], set()
+
+    def walk(a, d):
+        if a in seen:
+            return
+        seen.add(a)
+        order.append((a, d))
+        for ch in sorted(children[a]):
+            walk(ch, d + 1)
+    walk("agent:main", 0)
+    for n in data["nodes"]:
+        if n["kind"] == "agent" and n["id"] not in seen:
+            order.append((n["id"], 1))
+    for a, d in order:
+        cols[1].append(a)
+    depth = dict(order)
+    for n in sorted(data["nodes"], key=lambda n: (n["kind"], _short(n), n["id"])):
+        if n["kind"] != "agent":
+            cols[col(n)].append(n["id"])
+    W, RH, X = 250, 22, [20, 330, 640, 900]
+    pos = {}
+    for c, lst in cols.items():
+        for i, nid in enumerate(lst):
+            off = 14 * min(depth.get(nid, 0), 6) if c == 1 else 0
+            pos[nid] = (X[c] + off, 40 + i * RH * (3 if c == 1 else 1))
+    height = 60 + max((y for _, y in pos.values()), default=0)
+    colour = {"spawned": "#7c3aed", "reported": "#a78bfa", "read": "#2563eb", "wrote": "#dc2626", "edited": "#ea580c",
+              "deleted": "#7f1d1d", "sent": "#b91c1c", "fetched": "#0891b2", "ran": "#6b7280", "executed": "#9333ea",
+              "called": "#6b7280", "flow-via-file": "#16a34a", "same-content": "#15803d",
+              "same-content-other-path": "#15803d", "named-in-prompt": "#ca8a04", "named-in-report": "#ca8a04",
+              "searched": "#60a5fa"}
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="{height}" '
+           f'font-family="system-ui,sans-serif" font-size="11">']
+    for i, h in enumerate(["inputs (read-only files, hosts fetched)", "agents (spawn tree)", "commands / MCP",
+                           "outputs (files written, hosts sent to)"]):
+        svg.append(f'<text x="{X[i]}" y="18" font-weight="bold" fill="var(--fg)">{html.escape(h)}</text>')
+    for e in data["edges"]:
+        if e["src"] not in pos or e["dst"] not in pos:
+            continue
+        (x1, y1), (x2, y2) = pos[e["src"]], pos[e["dst"]]
+        x1 += W if pos[e["src"]][0] < pos[e["dst"]][0] else 0
+        x2 += 0 if pos[e["src"]][0] < pos[e["dst"]][0] else W
+        if e["src"].startswith("agent:") and e["dst"].startswith("agent:"):
+            x1 = pos[e["src"]][0] + W - 10
+            x2 = pos[e["dst"]][0] + W - 10
+        mx = (x1 + x2) / 2 + (60 if x1 == x2 or abs(x1 - x2) < 40 else 0)
+        dash = {"shell-parse": "5,3", "code-parse": "5,3", "text-mention": "2,3"}.get(e["basis"], "")
+        sw = 2.2 if e["basis"] in ("path-match", "content-hash") else 1
+        tip = e["kind"] + " [" + e["basis"] + "] x" + str(e["count"]) + (" " + e["detail"] if e["detail"] else "")
+        svg.append(f'<path d="M{x1},{y1 + 4} C{mx},{y1 + 4} {mx},{y2 + 4} {x2},{y2 + 4}" fill="none" '
+                   f'stroke="{colour.get(e["kind"], "#888")}" stroke-width="{sw}" stroke-opacity="0.65"'
+                   + (f' stroke-dasharray="{dash}"' if dash else "") + f'><title>{html.escape(tip)}</title></path>')
+    fills = {"agent": "var(--agent)", "file": "var(--file)", "host": "var(--host)", "command": "var(--cmd)",
+             "mcp": "var(--cmd)"}
+    for nid, (x, y) in sorted(pos.items(), key=lambda kv: kv[0]):
+        n = nodes[nid]
+        lab = _short(n).replace("\\n", " ")
+        wd = W - (14 * min(depth.get(nid, 0), 6) if n["kind"] == "agent" else 0)
+        svg.append(f'<g><rect x="{x}" y="{y - 8}" width="{wd}" height="17" rx="4" fill="{fills.get(n["kind"], "var(--cmd)")}"/>'
+                   f'<text x="{x + 5}" y="{y + 5}" fill="var(--fg)">{html.escape(lab[:42])}</text>'
+                   f'<title>{html.escape(n.get("path") or n["id"])}</title></g>')
+    svg.append("</svg>")
+    c = data["counts"]
+    legend = " ".join(f'<span style="color:{v}">&#9632; {k}</span>' for k, v in colour.items())
+    return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent map</title><style>
+:root{{--bg:#fff;--fg:#111;--agent:#ede9fe;--file:#e0f2fe;--host:#fee2e2;--cmd:#f3f4f6}}
+@media (prefers-color-scheme: dark){{:root{{--bg:#111;--fg:#eee;--agent:#3b2a6b;--file:#0c3a52;--host:#5a1d1d;--cmd:#333}}}}
+body{{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:16px}} .wrap{{overflow:auto}}
+</style></head><body>
+<h1>Agent map: session {html.escape(data["session"][:8])} ({html.escape(data["format"])})</h1>
+<p>Nodes {c["nodes"]} ({html.escape(json.dumps(c["nodes_by_kind"]))}), edges {c["edges"]} ({html.escape(json.dumps(c["edges_by_basis"]))}).
+Solid = from a log field; thick = exact path or content-hash data flow; dashed = parsed from shell text; dotted = path named in prompt/report text. Hover for details.</p>
+<p style="font-size:12px">{legend}</p>
+<div class="wrap">{"".join(svg)}</div></body></html>
+"""
+
+
+def render(sess, g, stats, checks, other):
+    data = to_json(sess.name, sess.format, g, stats, checks, other)
+    return data, {"graph.json": json.dumps(data, indent=1, sort_keys=True) + "\n", "graph.dot": to_dot(data),
+                  "graph.mmd": to_mermaid(data), "graph.html": to_html(data)}
+
+
+def write_outputs(out_dir, texts, which=("graph.json", "graph.dot", "graph.mmd", "graph.html")):
+    os.makedirs(out_dir, exist_ok=True)
+    for name in which:
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as fh:
+            fh.write(texts[name])
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("main_jsonl")
+    ap.add_argument("out_dir")
+    ap.add_argument("--format", default="auto")
+    ap.add_argument("--subagents", help="JSON list of {path, agent_id, tool_use_id, subagent_type}")
+    a = ap.parse_args(argv)
+    subs = None
+    if a.subagents:
+        with open(a.subagents, encoding="utf-8") as fh:
+            subs = json.load(fh)
+    sess, g, stats, checks, other = build(a.main_jsonl, a.format, subs)
+    data, texts = render(sess, g, stats, checks, other)
+    write_outputs(a.out_dir, texts)
+    print(json.dumps({"session": sess.name[:8], "format": sess.format, "counts": data["counts"], "stats": stats},
+                     sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
