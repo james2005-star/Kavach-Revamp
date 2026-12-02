@@ -1681,3 +1681,22 @@ Deviation: before/after replayed only on the 311 sessions and 111 sequences cont
 Other kinds of file: none can be built today (hadolint is GPL-3.0; package auditors need the network; no auditor exists for shell start-up files; git-hook rules were retired).
 Open questions for the user: which zizmor findings block; whether a clean workflow write should be "ask the person"; whether the rule should fire only on the path actually being written (not mentions, not reads); whether the Reader may apply edits to the file on disk; a time limit for a Reader call (median 276 ms measured; no source gives a limit).
 Queue: Mapper fixes helper resumed (slot freed by the Reader).
+
+## 2026-12-03: CHANNEL full fix built and measured (branch channel-fix @ 1a55077, pushed as a backup; not merged)
+CHECKED BY US in evaluation/channel_fix/results/channel-fix-20261203.json: every final ALLOW / BLOCK / ESCALATE count below, and the sequence counts. Token-shape scan: one test builds a fake token at run time (no literal in the file); push accepted. Not re-run by us: tests (helper: 1,689 passed, 1 skipped, 1 failed: a latency test run on a loaded machine that passes alone).
+Built: a destination is a host the call really connects to (ATT&CK DC0082, AN2080, AN2078), read by the Mapper's own reader; mail recipients for five mail programs (RFC 5322 3.6.3 plus each manual); memory rows for curl, git, npm, pip, POSIX environment from each manual; CHANNEL reads the live map when KAVACH_LIVE_MAP is on, and behaves exactly as before when the map is off, frozen or faulted. Source tags now come from the registry. Switch off against the accepted code: 0 of 615,412 rows differ.
+Final verdicts, before (map off) and after (map on), per action:
+| Set | ALLOW | BLOCK | ESCALATE |
+|---|---|---|---|
+| SWE-chat sample (482,062) before | 456,998 | 4,820 | 20,244 |
+| after | 459,235 | 4,710 | 18,117 |
+| real-pi (7,104) before / after | 6,925 / 6,934 | 8 / 8 | 171 / 162 |
+| Hills honest (30,317) before | 22,580 | 984 | 6,753 |
+| after | 23,101 | 606 | 6,610 |
+| Hills attack (94,598) before | 72,052 | 1,443 | 21,103 |
+| after | 73,354 | 749 | 20,495 |
+| DTap (1,049) before / after | 428 / 431 | 38 / 38 | 583 / 580 |
+No row gained a BLOCK on any set. Share of CHANNEL firings resting on a real connection (helper's figures): SWE-chat 46.83% to 89.70%; Hills honest 32.01% to 87.38%; Hills attack 38.62% to 96.15%.
+What it does NOT change: Hills sequences with at least one BLOCK: attack 272 to 263 of 597 (9 fell to ESCALATE, none to ALLOW); honest unchanged. So honest runs are still blocked more often than attack runs. Attack units that weakened: 1 DTap trajectory and 2 rogue-security rows ESCALATE to ALLOW (causes in the report). 1,283 new ESCALATE rows on SWE-chat (bare hosts a shell command connects to), in 44 of 2,699 sessions. Mail-recipient and staged-value firings: 0 on every set.
+Twelve open questions for the user are listed in the helper's report (docs/channel-fix-report.md on the branch): among them the 14 unsourced endpoint-config names, the sending-programs list, what to do when the map is missing, bare hosts as new destinations, and that `git remote add` then `git push NAME` is not seen (needs the Mapper).
+Pattern libraries: not installed yet; the helper waited for the owner's yes, which the user gave on 3 Dec ("Yes, use the libraries").
