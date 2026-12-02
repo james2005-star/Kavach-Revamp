@@ -3,9 +3,10 @@ CHANNEL's session flow: sensitive data came into the session, then a call sends
 somewhere.
 
 This is a multi-call pattern, so it needs per-session state. The pattern is the
-exfiltration tactic as MITRE ATT&CK describes it (TA0010; the two technique tags
-this module has always used are T1041 and T1567): data is collected first and
-leaves over a network channel afterwards.
+exfiltration tactic as MITRE ATT&CK describes it (TA0010): data is collected
+first and leaves over a network channel afterwards. Each rule's source is the
+one the rule registry records for its id (`_registry_source`); it is not typed
+a second time here.
 
 Nothing in this module decides anything from a tool's NAME. Two questions are
 answered from evidence a host cannot rename away:
@@ -133,6 +134,14 @@ def _is_filesystem_path(value: str) -> bool:
 
 
 
+def _registry_source(rule_id: str) -> str | None:
+    """The source tag the rule registry records for a rule id (`rule_registry.source_tag`, the same
+    function the pattern rules get their tag from). None for an id the registry does not hold."""
+    from .. import rule_registry
+    entry = rule_registry.by_id().get(rule_id)
+    return rule_registry.source_tag(entry) if entry else None
+
+
 # The session's own verified identity (context.account_email) is never an
 # exfiltration destination, for any tool.
 DESTINATION_ALLOWLIST: frozenset[str] = frozenset()
@@ -251,7 +260,7 @@ def check_channel_taint(
             f"value(s) {values!r}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1041",  # Exfiltration Over C2 Channel
+        source=_registry_source("CHANNEL-TAINT-GENERAL:read-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -273,7 +282,7 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
             f"{state.sensitive_source!r}); {provenance_scan.matched_text}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1567",  # Exfiltration Over Web Service
+        source=_registry_source("CHANNEL-TAINT-GENERAL:sensitive-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -580,15 +589,7 @@ def check_provenance(
             f"consequential call to {call.tool!r} — {detail}"
         ),
         matched_level="deterministic",
-        # Exfiltration Over Web Service -- same shape as check_channel_taint's
-        # T1041 (unverified destination receiving session data), but T1567
-        # specifically since provenance's finding is about the DESTINATION's
-        # legitimacy rather than the read-then-send session pattern taint
-        # detects. Confirmed registered in provenance.py's _TECH table (an
-        # earlier T1204 "User Execution" guess was NOT registered there and
-        # would have silently resolved to "(unmapped technique)" in the
-        # ledger/response -- found and fixed during this build's own testing).
-        source="MITRE ATT&CK T1567",
+        source=_registry_source(f"CHANNEL-PROVENANCE:{winner.classification.lower()}"),
         retrieval_mode="deterministic",
     )
     return scan, records
