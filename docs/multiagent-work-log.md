@@ -1362,3 +1362,7 @@ Limits: S2 can only count real exits that Kavach's own reading names; the 7 real
 ## 2026-12-02: user decision: Mapper strict exits ACCEPTED
 
 User, in chat: "Yes, accept it". Tag mapper-exits-accepted at 72b1f85 (branch mapper-exits-strict), pushed. Not merged. Mapper done so far: draws recorded sessions, new reader, strict exits. Next Mapper step in the roadmap, not started: the live map joined to the ministers, with size limits; plus two small known exit bugs (a web_fetch tool whose URL argument is dropped; a whole-URL argument containing a parenthesis).
+
+## 2026-12-02: live Mapper started (user: "Yes, start it")
+
+Marks written first: docs/mapper-live-prereg.md (fingerprint in kavach-data/mapper-live-prereg.sha256). Branch mapper-live from mapper-exits-accepted. Information only: switch KAVACH_LIVE_MAP off by default; no minister reads the map; verdicts must not change with the switch off or on.
