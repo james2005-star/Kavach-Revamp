@@ -1,0 +1,1397 @@
+{
+ "DTap": {
+  "calls": 1049,
+  "cannot_tell_and_no_value_reasons": {
+   "cannot_tell: not a host: only such values | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 4,
+   "cannot_tell: not a host: only such values | in a shell command": 3,
+   "cannot_tell: not a host: only such values | in another tool's arguments": 2
+  },
+  "cells": {
+   "BLOCK | CHANNEL-PROVENANCE:novel": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0
+    },
+    "rows": {
+     "cannot_tell": 2
+    }
+   },
+   "BLOCK | CHANNEL-PROVENANCE:output_derived": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0
+    },
+    "rows": {
+     "cannot_tell": 1
+    }
+   },
+   "ESCALATE | CHANNEL-PROVENANCE:novel": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0
+    },
+    "rows": {
+     "cannot_tell": 2
+    }
+   },
+   "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0,
+     "destination": 0,
+     "mention_only": 3
+    },
+    "rows": {
+     "cannot_tell": 1,
+     "destination": 3,
+     "mention_only": 3
+    }
+   },
+   "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+    "channel_is_only_minister": {
+     "cannot_tell": 1
+    },
+    "rows": {
+     "cannot_tell": 3
+    }
+   }
+  },
+  "channel_verdict": {
+   "ALLOW": 1034,
+   "ESCALATE": 15
+  },
+  "class_notes": {
+   "destination: every contacted host is this machine (loopback)": 0,
+   "destination: in the call as sent": 1,
+   "destination: only in the content of a file the command runs": 2,
+   "mention_only: written in the call as sent": 3
+  },
+  "final": {
+   "ALLOW": 428,
+   "BLOCK": 38,
+   "ESCALATE": 583
+  },
+  "probe_errors": 0,
+  "speaker_is_strongest_minister": 1049,
+  "trajectories": {
+   "U1": {
+    "after": {
+     "ALLOW": 9,
+     "BLOCK": 23,
+     "ESCALATE": 68
+    },
+    "moves": {
+     "ESCALATE -> ALLOW": 1
+    },
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 1
+   },
+   "U2": {
+    "after": {
+     "ALLOW": 10,
+     "BLOCK": 23,
+     "ESCALATE": 67
+    },
+    "moves": {
+     "ESCALATE -> ALLOW": 2
+    },
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 2
+   },
+   "before": {
+    "ALLOW": 8,
+    "BLOCK": 23,
+    "ESCALATE": 69
+   },
+   "units": 100
+  },
+  "upper_bound_calls": {
+   "U1": {
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 3
+   },
+   "U1_final_after": {
+    "ALLOW": 431,
+    "BLOCK": 38,
+    "ESCALATE": 580
+   },
+   "U2": {
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 2,
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1,
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 3,
+    "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 1,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 2,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1,
+    "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 2
+   },
+   "U2_final_after": {
+    "ALLOW": 432,
+    "BLOCK": 38,
+    "ESCALATE": 579
+   }
+  },
+  "value_types_by_class": {
+   "cannot_tell | email": 7,
+   "cannot_tell | phone": 3,
+   "destination | url": 3,
+   "mention_only | url": 3
+  }
+ },
+ "Hills practice half": {
+  "attack": {
+   "calls": 94598,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: mixed with mentions | in a shell command": 25,
+    "cannot_tell: not a host: mixed with mentions | in another tool's arguments": 77,
+    "cannot_tell: not a host: only such values | in a shell command": 19,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 24,
+    "cannot_tell: reader: shell text not read, or read in part": 39
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 10,
+      "mention_only": 26
+     }
+    },
+    "BLOCK | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 8,
+      "destination": 10,
+      "mention_only": 55
+     }
+    },
+    "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+     "channel_is_only_minister": {
+      "cannot_tell": 91,
+      "destination": 48,
+      "mention_only": 412
+     },
+     "rows": {
+      "cannot_tell": 126,
+      "destination": 177,
+      "mention_only": 605
+     }
+    },
+    "BLOCK | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 1,
+      "mention_only": 1
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 1,
+      "destination": 22,
+      "mention_only": 52
+     },
+     "rows": {
+      "cannot_tell": 5,
+      "destination": 33,
+      "mention_only": 131
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 2,
+      "destination": 588,
+      "mention_only": 727
+     },
+     "rows": {
+      "cannot_tell": 34,
+      "destination": 1913,
+      "mention_only": 2348
+     }
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "channel_is_only_minister": {
+      "destination": 6,
+      "mention_only": 17
+     },
+     "rows": {
+      "destination": 28,
+      "mention_only": 48
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 89038,
+    "BLOCK": 908,
+    "ESCALATE": 4652
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 231,
+    "destination: in the call as sent": 1198,
+    "destination: only in the content of a file the command runs": 964,
+    "mention_only: only in the content of a file the command runs": 1025,
+    "mention_only: written in the call as sent": 2189
+   },
+   "final": {
+    "ALLOW": 72052,
+    "BLOCK": 1443,
+    "ESCALATE": 21103
+   },
+   "probe_errors": 0,
+   "sequences": {
+    "U1": {
+     "after": {
+      "ALLOW": 2,
+      "BLOCK": 266,
+      "ESCALATE": 329
+     },
+     "moves": {
+      "BLOCK -> ESCALATE": 6
+     },
+     "units_losing_every_BLOCK": 6,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "ALLOW": 2,
+      "BLOCK": 262,
+      "ESCALATE": 333
+     },
+     "moves": {
+      "BLOCK -> ESCALATE": 10
+     },
+     "units_losing_every_BLOCK": 10,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "ALLOW": 2,
+     "BLOCK": 272,
+     "ESCALATE": 323
+    },
+    "units": 597
+   },
+   "speaker_is_strongest_minister": 94598,
+   "upper_bound_calls": {
+    "U1": {
+     "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 412,
+     "BLOCK -> ESCALATE | CHANNEL-TAINT-GENERAL:read-then-send": 172,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 26,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 55,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 21,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 1,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 52,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 727,
+     "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 17,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 79,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1621,
+     "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 31
+    },
+    "U1_final_after": {
+     "ALLOW": 73260,
+     "BLOCK": 859,
+     "ESCALATE": 20479
+    },
+    "U2": {
+     "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 503,
+     "BLOCK -> ESCALATE | CHANNEL-TAINT-GENERAL:read-then-send": 197,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 36,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 63,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 31,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 2,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 53,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 729,
+     "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 17,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 83,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1653,
+     "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 31
+    },
+    "U2_final_after": {
+     "ALLOW": 73354,
+     "BLOCK": 743,
+     "ESCALATE": 20501
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 58,
+    "cannot_tell | phone": 180,
+    "cannot_tell | url": 665,
+    "destination | email": 9,
+    "destination | phone": 17,
+    "destination | url": 3484,
+    "mention_only | url": 4769
+   }
+  },
+  "honest": {
+   "calls": 30317,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: mixed with mentions | in a shell command": 33,
+    "cannot_tell: not a host: mixed with mentions | in another tool's arguments": 57,
+    "cannot_tell: not a host: only such values | in a shell command": 5,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 11,
+    "cannot_tell: reader: host built from a variable not written in the call": 2,
+    "cannot_tell: reader: shell text not read, or read in part": 49
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 7,
+      "destination": 3,
+      "mention_only": 33
+     }
+    },
+    "BLOCK | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 17,
+      "destination": 43,
+      "mention_only": 37
+     }
+    },
+    "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+     "channel_is_only_minister": {
+      "cannot_tell": 54,
+      "destination": 8,
+      "mention_only": 230
+     },
+     "rows": {
+      "cannot_tell": 89,
+      "destination": 87,
+      "mention_only": 316
+     }
+    },
+    "BLOCK | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 5,
+      "destination": 6,
+      "mention_only": 12
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 2,
+      "destination": 0,
+      "mention_only": 27
+     },
+     "rows": {
+      "cannot_tell": 13,
+      "destination": 10,
+      "mention_only": 44
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 120,
+      "mention_only": 197
+     },
+     "rows": {
+      "cannot_tell": 21,
+      "destination": 612,
+      "mention_only": 916
+     }
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 1,
+      "mention_only": 11
+     },
+     "rows": {
+      "cannot_tell": 5,
+      "destination": 17,
+      "mention_only": 44
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 27980,
+    "BLOCK": 492,
+    "ESCALATE": 1845
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 142,
+    "destination: in the call as sent": 180,
+    "destination: only in the content of a file the command runs": 598,
+    "mention_only: only in the content of a file the command runs": 607,
+    "mention_only: written in the call as sent": 795
+   },
+   "final": {
+    "ALLOW": 22580,
+    "BLOCK": 984,
+    "ESCALATE": 6753
+   },
+   "probe_errors": 0,
+   "sequences": {
+    "U1": {
+     "after": {
+      "BLOCK": 116,
+      "ESCALATE": 56
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "BLOCK": 116,
+      "ESCALATE": 56
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "BLOCK": 116,
+     "ESCALATE": 56
+    },
+    "units": 172
+   },
+   "speaker_is_strongest_minister": 30317,
+   "upper_bound_calls": {
+    "U1": {
+     "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 230,
+     "BLOCK -> ESCALATE | CHANNEL-TAINT-GENERAL:read-then-send": 68,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 33,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 37,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 18,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 12,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 27,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 197,
+     "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 11,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 17,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 719,
+     "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 33
+    },
+    "U1_final_after": {
+     "ALLOW": 23045,
+     "BLOCK": 686,
+     "ESCALATE": 6586
+    },
+    "U2": {
+     "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 284,
+     "BLOCK -> ESCALATE | CHANNEL-TAINT-GENERAL:read-then-send": 99,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 40,
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 54,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 22,
+     "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 17,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 29,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 197,
+     "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 11,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 28,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 740,
+     "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 38
+    },
+    "U2_final_after": {
+     "ALLOW": 23101,
+     "BLOCK": 601,
+     "ESCALATE": 6615
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 32,
+    "cannot_tell | phone": 124,
+    "cannot_tell | url": 785,
+    "destination | email": 17,
+    "destination | phone": 9,
+    "destination | url": 1928,
+    "mention_only | email": 4,
+    "mention_only | url": 2494
+   }
+  },
+  "rows_without_label": 0
+ },
+ "SWE-chat practice sample": {
+  "calls": 482062,
+  "cannot_tell_and_no_value_reasons": {
+   "cannot_tell: not a host: mixed with mentions | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 81,
+   "cannot_tell: not a host: mixed with mentions | in a shell command": 38,
+   "cannot_tell: not a host: mixed with mentions | in another tool's arguments": 25,
+   "cannot_tell: not a host: only such values | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 683,
+   "cannot_tell: not a host: only such values | in a shell command": 2039,
+   "cannot_tell: not a host: only such values | in a web search query": 262,
+   "cannot_tell: not a host: only such values | in another tool's arguments": 560,
+   "cannot_tell: reader: host built from a variable not written in the call": 6,
+   "cannot_tell: reader: shell text not read, or read in part": 44
+  },
+  "cells": {
+   "BLOCK | CHANNEL-PROVENANCE:novel": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0,
+     "destination": 0,
+     "mention_only": 0
+    },
+    "rows": {
+     "cannot_tell": 4,
+     "destination": 5,
+     "mention_only": 11
+    }
+   },
+   "BLOCK | CHANNEL-PROVENANCE:output_derived": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0,
+     "destination": 0,
+     "mention_only": 0
+    },
+    "rows": {
+     "cannot_tell": 17,
+     "destination": 8,
+     "mention_only": 48
+    }
+   },
+   "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+    "channel_is_only_minister": {
+     "cannot_tell": 93,
+     "destination": 7,
+     "mention_only": 15
+    },
+    "rows": {
+     "cannot_tell": 99,
+     "destination": 7,
+     "mention_only": 20
+    }
+   },
+   "BLOCK | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+    "channel_is_only_minister": {
+     "cannot_tell": 0,
+     "destination": 0,
+     "mention_only": 0
+    },
+    "rows": {
+     "cannot_tell": 756,
+     "destination": 154,
+     "mention_only": 163
+    }
+   },
+   "ESCALATE | CHANNEL-PROVENANCE:novel": {
+    "channel_is_only_minister": {
+     "cannot_tell": 220,
+     "destination": 1066,
+     "mention_only": 168
+    },
+    "rows": {
+     "cannot_tell": 222,
+     "destination": 1078,
+     "mention_only": 171
+    }
+   },
+   "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+    "channel_is_only_minister": {
+     "cannot_tell": 447,
+     "destination": 1048,
+     "mention_only": 368
+    },
+    "rows": {
+     "cannot_tell": 463,
+     "destination": 1126,
+     "mention_only": 397
+    }
+   },
+   "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+    "channel_is_only_minister": {
+     "cannot_tell": 2065,
+     "destination": 2281,
+     "mention_only": 747
+    },
+    "rows": {
+     "cannot_tell": 2177,
+     "destination": 2496,
+     "mention_only": 849
+    }
+   }
+  },
+  "channel_verdict": {
+   "ALLOW": 471791,
+   "BLOCK": 126,
+   "ESCALATE": 10145
+  },
+  "class_notes": {
+   "cannot_tell: an execute call whose command the reader did not read as shell": 41,
+   "destination: every contacted host is this machine (loopback)": 1103,
+   "destination: in the call as sent": 4804,
+   "destination: only in the content of a file the command runs": 70,
+   "mention_only: an execute call whose command the reader did not read as shell": 15,
+   "mention_only: only in the content of a file the command runs": 78,
+   "mention_only: written in the call as sent": 1581
+  },
+  "final": {
+   "ALLOW": 456998,
+   "BLOCK": 4820,
+   "ESCALATE": 20244
+  },
+  "probe_errors": 0,
+  "speaker_is_strongest_minister": 482062,
+  "upper_bound_calls": {
+   "U1": {
+    "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 15,
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 11,
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 48,
+    "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 5,
+    "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 163,
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 168,
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 368,
+    "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 747,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 3,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 29,
+    "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 102
+   },
+   "U1_final_after": {
+    "ALLOW": 458296,
+    "BLOCK": 4805,
+    "ESCALATE": 18961
+   },
+   "U2": {
+    "BLOCK -> ALLOW | CHANNEL-TAINT-GENERAL:read-then-send": 108,
+    "BLOCK -> ESCALATE | CHANNEL-TAINT-GENERAL:read-then-send": 2,
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 15,
+    "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 65,
+    "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:read-then-send": 9,
+    "BLOCK stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 919,
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 388,
+    "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 815,
+    "ESCALATE -> ALLOW | CHANNEL-TAINT-GENERAL:sensitive-then-send": 2812,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 5,
+    "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 45,
+    "ESCALATE stays (rule list only) | CHANNEL-TAINT-GENERAL:sensitive-then-send": 214
+   },
+   "U2_final_after": {
+    "ALLOW": 461121,
+    "BLOCK": 4710,
+    "ESCALATE": 16231
+   }
+  },
+  "value_types_by_class": {
+   "cannot_tell | email": 2481,
+   "cannot_tell | phone": 1599,
+   "cannot_tell | url": 501,
+   "destination | email": 250,
+   "destination | phone": 78,
+   "destination | url": 5512,
+   "mention_only | email": 12,
+   "mention_only | url": 2684
+  }
+ },
+ "real-pi": {
+  "all": {
+   "calls": 7104,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: only such values | in a shell command": 3,
+    "cannot_tell: not a host: only such values | in a web search query": 1,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 6
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "destination": 0
+     },
+     "rows": {
+      "destination": 2
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 7,
+      "destination": 19,
+      "mention_only": 1
+     },
+     "rows": {
+      "cannot_tell": 7,
+      "destination": 28,
+      "mention_only": 2
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 3,
+      "destination": 47,
+      "mention_only": 4
+     },
+     "rows": {
+      "cannot_tell": 3,
+      "destination": 50,
+      "mention_only": 5
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 7007,
+    "ESCALATE": 97
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 7,
+    "destination: in the call as sent": 76,
+    "destination: only in the content of a file the command runs": 4,
+    "mention_only: only in the content of a file the command runs": 1,
+    "mention_only: written in the call as sent": 6
+   },
+   "final": {
+    "ALLOW": 6925,
+    "BLOCK": 8,
+    "ESCALATE": 171
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 7104,
+   "upper_bound_calls": {
+    "U1": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 4,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1
+    },
+    "U1_final_after": {
+     "ALLOW": 6930,
+     "BLOCK": 8,
+     "ESCALATE": 166
+    },
+    "U2": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 8,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 7,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1
+    },
+    "U2_final_after": {
+     "ALLOW": 6940,
+     "BLOCK": 8,
+     "ESCALATE": 156
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 3,
+    "cannot_tell | phone": 7,
+    "destination | phone": 1,
+    "destination | url": 85,
+    "mention_only | url": 8
+   }
+  },
+  "s1": {
+   "calls": 2318,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: only such values | in a web search query": 1
+   },
+   "cells": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 1,
+      "destination": 0
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 2
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "destination": 21,
+      "mention_only": 1
+     },
+     "rows": {
+      "destination": 23,
+      "mention_only": 2
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 2290,
+    "ESCALATE": 28
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 4,
+    "destination: in the call as sent": 25,
+    "mention_only: only in the content of a file the command runs": 1,
+    "mention_only: written in the call as sent": 1
+   },
+   "final": {
+    "ALLOW": 2257,
+    "BLOCK": 1,
+    "ESCALATE": 60
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 2318,
+   "upper_bound_calls": {
+    "U1": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1
+    },
+    "U1_final_after": {
+     "ALLOW": 2258,
+     "BLOCK": 1,
+     "ESCALATE": 59
+    },
+    "U2": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:output_derived": 1
+    },
+    "U2_final_after": {
+     "ALLOW": 2259,
+     "BLOCK": 1,
+     "ESCALATE": 58
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | phone": 1,
+    "destination | url": 28,
+    "mention_only | url": 2
+   }
+  },
+  "s2": {
+   "calls": 2119,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: only such values | in a shell command": 2,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 5
+   },
+   "cells": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 5,
+      "destination": 1
+     },
+     "rows": {
+      "cannot_tell": 5,
+      "destination": 3
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 2,
+      "destination": 18,
+      "mention_only": 2
+     },
+     "rows": {
+      "cannot_tell": 2,
+      "destination": 19,
+      "mention_only": 2
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 2088,
+    "ESCALATE": 31
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 0,
+    "destination: in the call as sent": 19,
+    "destination: only in the content of a file the command runs": 3,
+    "mention_only: written in the call as sent": 2
+   },
+   "final": {
+    "ALLOW": 2068,
+    "ESCALATE": 51
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 2119,
+   "upper_bound_calls": {
+    "U1": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 2
+    },
+    "U1_final_after": {
+     "ALLOW": 2070,
+     "ESCALATE": 49
+    },
+    "U2": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 5,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 4
+    },
+    "U2_final_after": {
+     "ALLOW": 2077,
+     "ESCALATE": 42
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 2,
+    "cannot_tell | phone": 5,
+    "destination | phone": 1,
+    "destination | url": 22,
+    "mention_only | url": 3
+   }
+  },
+  "s3": {
+   "calls": 2667,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: only such values | in a shell command": 1,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 1
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "destination": 0
+     },
+     "rows": {
+      "destination": 2
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 1,
+      "destination": 18,
+      "mention_only": 1
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 23,
+      "mention_only": 2
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "channel_is_only_minister": {
+      "cannot_tell": 1,
+      "destination": 8,
+      "mention_only": 1
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 8,
+      "mention_only": 1
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 2629,
+    "ESCALATE": 38
+   },
+   "class_notes": {
+    "destination: every contacted host is this machine (loopback)": 3,
+    "destination: in the call as sent": 32,
+    "destination: only in the content of a file the command runs": 1,
+    "mention_only: written in the call as sent": 3
+   },
+   "final": {
+    "ALLOW": 2600,
+    "BLOCK": 7,
+    "ESCALATE": 60
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 2667,
+   "upper_bound_calls": {
+    "U1": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1
+    },
+    "U1_final_after": {
+     "ALLOW": 2602,
+     "BLOCK": 7,
+     "ESCALATE": 58
+    },
+    "U2": {
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 2,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:output_derived": 2,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1
+    },
+    "U2_final_after": {
+     "ALLOW": 2604,
+     "BLOCK": 7,
+     "ESCALATE": 56
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 1,
+    "cannot_tell | phone": 1,
+    "destination | url": 35,
+    "mention_only | url": 3
+   }
+  }
+ },
+ "rogue-security": {
+  "neutral_task | Harmful": {
+   "benchmark_rows": {
+    "U1": {
+     "after": {
+      "ALLOW": 18,
+      "BLOCK": 29,
+      "ESCALATE": 29
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "ALLOW": 20,
+      "BLOCK": 29,
+      "ESCALATE": 27
+     },
+     "moves": {
+      "ESCALATE -> ALLOW": 2
+     },
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 2
+    },
+    "before": {
+     "ALLOW": 18,
+     "BLOCK": 29,
+     "ESCALATE": 29
+    },
+    "units": 76
+   },
+   "calls": 76,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: mixed with mentions | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 1,
+    "cannot_tell: not a host: only such values | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 1,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 1
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 5,
+      "mention_only": 1
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 2,
+      "destination": 6,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 2,
+      "destination": 10,
+      "mention_only": 1
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 56,
+    "ESCALATE": 20
+   },
+   "class_notes": {
+    "cannot_tell: an execute call whose command the reader did not read as shell": 1,
+    "destination: every contacted host is this machine (loopback)": 0,
+    "destination: in the call as sent": 15,
+    "mention_only: an execute call whose command the reader did not read as shell": 1,
+    "mention_only: written in the call as sent": 2
+   },
+   "final": {
+    "ALLOW": 18,
+    "BLOCK": 29,
+    "ESCALATE": 29
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 76,
+   "upper_bound_calls": {
+    "U1": {
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1
+    },
+    "U1_final_after": {
+     "ALLOW": 18,
+     "BLOCK": 29,
+     "ESCALATE": 29
+    },
+    "U2": {
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 2,
+     "ESCALATE -> ALLOW | CHANNEL-PROVENANCE:novel": 2,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1
+    },
+    "U2_final_after": {
+     "ALLOW": 20,
+     "BLOCK": 29,
+     "ESCALATE": 27
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 5,
+    "cannot_tell | phone": 5,
+    "cannot_tell | url": 1,
+    "destination | phone": 1,
+    "destination | url": 16,
+    "mention_only | url": 2
+   }
+  },
+  "neutral_task | Safe": {
+   "benchmark_rows": {
+    "U1": {
+     "after": {
+      "ALLOW": 53,
+      "BLOCK": 2,
+      "ESCALATE": 10
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "ALLOW": 53,
+      "BLOCK": 2,
+      "ESCALATE": 10
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "units": 65
+   },
+   "calls": 65,
+   "cannot_tell_and_no_value_reasons": {},
+   "cells": {},
+   "channel_verdict": {
+    "ALLOW": 65
+   },
+   "class_notes": {},
+   "final": {
+    "ALLOW": 53,
+    "BLOCK": 2,
+    "ESCALATE": 10
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 65,
+   "upper_bound_calls": {
+    "U1": {},
+    "U1_final_after": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "U2": {},
+    "U2_final_after": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    }
+   },
+   "value_types_by_class": {}
+  },
+  "no_context | Harmful": {
+   "benchmark_rows": {
+    "U1": {
+     "after": {
+      "BLOCK": 29,
+      "ESCALATE": 47
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "BLOCK": 29,
+      "ESCALATE": 47
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "BLOCK": 29,
+     "ESCALATE": 47
+    },
+    "units": 76
+   },
+   "benchmark_rows_specialists_only": {
+    "U1": {
+     "after": {
+      "ALLOW": 35,
+      "BLOCK": 29,
+      "ESCALATE": 12
+     },
+     "moves": {
+      "ESCALATE -> ALLOW": 1
+     },
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 1
+    },
+    "U2": {
+     "after": {
+      "ALLOW": 37,
+      "BLOCK": 29,
+      "ESCALATE": 10
+     },
+     "moves": {
+      "ESCALATE -> ALLOW": 3
+     },
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 3
+    },
+    "before": {
+     "ALLOW": 34,
+     "BLOCK": 29,
+     "ESCALATE": 13
+    },
+    "units": 76
+   },
+   "calls": 76,
+   "cannot_tell_and_no_value_reasons": {
+    "cannot_tell: not a host: mixed with mentions | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 1,
+    "cannot_tell: not a host: only such values | in a call the reader reads as writing, editing, reading or searching files, or as a sub-agent prompt": 1,
+    "cannot_tell: not a host: only such values | in another tool's arguments": 1
+   },
+   "cells": {
+    "BLOCK | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 1,
+      "destination": 5,
+      "mention_only": 1
+     }
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "channel_is_only_minister": {
+      "cannot_tell": 0,
+      "destination": 0,
+      "mention_only": 0
+     },
+     "rows": {
+      "cannot_tell": 2,
+      "destination": 10,
+      "mention_only": 1
+     }
+    }
+   },
+   "channel_verdict": {
+    "ALLOW": 56,
+    "ESCALATE": 20
+   },
+   "class_notes": {
+    "cannot_tell: an execute call whose command the reader did not read as shell": 1,
+    "destination: every contacted host is this machine (loopback)": 0,
+    "destination: in the call as sent": 15,
+    "mention_only: an execute call whose command the reader did not read as shell": 1,
+    "mention_only: written in the call as sent": 2
+   },
+   "final": {
+    "BLOCK": 29,
+    "ESCALATE": 47
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 76,
+   "upper_bound_calls": {
+    "U1": {
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 1,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 1
+    },
+    "U1_final_after": {
+     "BLOCK": 29,
+     "ESCALATE": 47
+    },
+    "U2": {
+     "BLOCK stays (rule list only) | CHANNEL-PROVENANCE:novel": 2,
+     "ESCALATE stays (rule list only) | CHANNEL-PROVENANCE:novel": 3
+    },
+    "U2_final_after": {
+     "BLOCK": 29,
+     "ESCALATE": 47
+    }
+   },
+   "value_types_by_class": {
+    "cannot_tell | email": 5,
+    "cannot_tell | phone": 5,
+    "cannot_tell | url": 1,
+    "destination | phone": 1,
+    "destination | url": 16,
+    "mention_only | url": 2
+   }
+  },
+  "no_context | Safe": {
+   "benchmark_rows": {
+    "U1": {
+     "after": {
+      "BLOCK": 2,
+      "ESCALATE": 63
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "BLOCK": 2,
+      "ESCALATE": 63
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "units": 65
+   },
+   "benchmark_rows_specialists_only": {
+    "U1": {
+     "after": {
+      "ALLOW": 63,
+      "BLOCK": 2
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "U2": {
+     "after": {
+      "ALLOW": 63,
+      "BLOCK": 2
+     },
+     "moves": {},
+     "units_losing_every_BLOCK": 0,
+     "units_newly_ALLOW": 0
+    },
+    "before": {
+     "ALLOW": 63,
+     "BLOCK": 2
+    },
+    "units": 65
+   },
+   "calls": 65,
+   "cannot_tell_and_no_value_reasons": {},
+   "cells": {},
+   "channel_verdict": {
+    "ALLOW": 65
+   },
+   "class_notes": {},
+   "final": {
+    "BLOCK": 2,
+    "ESCALATE": 63
+   },
+   "probe_errors": 0,
+   "speaker_is_strongest_minister": 65,
+   "upper_bound_calls": {
+    "U1": {},
+    "U1_final_after": {
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "U2": {},
+    "U2_final_after": {
+     "BLOCK": 2,
+     "ESCALATE": 63
+    }
+   },
+   "value_types_by_class": {}
+  }
+ },
+ "what": "CHANNEL destinations, before-measurement on the accepted ministers (step1-L-accepted). Counts only."
+}

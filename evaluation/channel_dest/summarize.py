@@ -14,7 +14,8 @@ Upper bound of the fix. The fix can only make CHANNEL silent on a row; so for a 
 happen is that its verdict falls to the strongest verdict of the OTHER three ministers. Two bounds:
   U1  CHANNEL silent on every mention_only row
   U2  CHANNEL silent on every mention_only AND every cannot_tell row (nothing more than this can move)
-(Assumption, stated in the report: the other ministers answer as they do now.)
+(Assumption, stated in the report: the other ministers answer as they do now, except NAVIGATOR's
+POL-005, which only repeats another minister's BLOCK and so leaves with CHANNEL's BLOCK.)
 """
 from __future__ import annotations
 
@@ -48,8 +49,22 @@ def worst(verdicts):
     return NAMES[max([SEV.get(v, 1) for v in verdicts] or [0])]
 
 
+def navigator_without_channel(row):
+    """NAVIGATOR's verdict when CHANNEL is silent. NAVIGATOR's POL-005 only passes on a hard BLOCK of
+    another minister (kavach/ministers/navigator2/policy.py). When CHANNEL is the only minister that
+    gave that BLOCK, POL-005 leaves with it; NAVIGATOR then keeps what its other rule ids give (every
+    other NAVIGATOR id seen on these rows is an ESCALATE rule)."""
+    m = row["mins"]
+    nav = m.get("NAVIGATOR", "ALLOW")
+    if (nav == "BLOCK" and m.get("CHANNEL") == "BLOCK" and m.get("VAULT") != "BLOCK" and m.get("EXECUTOR") != "BLOCK"
+            and "NAVIGATOR: POL-005" in row.get("rules", [])):
+        rest = [x for x in row["rules"] if x.startswith("NAVIGATOR: ") and x != "NAVIGATOR: POL-005"]
+        return "ESCALATE" if rest else "ALLOW"
+    return nav
+
+
 def others(row, names=("VAULT", "EXECUTOR", "NAVIGATOR")):
-    return worst([row["mins"].get(n, "ALLOW") for n in names])
+    return worst([navigator_without_channel(row) if n == "NAVIGATOR" else row["mins"].get(n, "ALLOW") for n in names])
 
 
 def after(row, silent, names=("VAULT", "EXECUTOR", "NAVIGATOR")):
