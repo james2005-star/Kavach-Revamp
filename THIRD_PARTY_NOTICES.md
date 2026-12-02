@@ -104,3 +104,7 @@ names and links only; no descriptions, no rule bodies, no test commands.
 |---|---|---|---|
 | NetworkX | 3.7 | 3-clause BSD. Copyright (c) 2004-2026, NetworkX Developers | optional `KG.to_networkx()` view of the graph (`requirements-kg.txt`) |
 | PyYAML | 6.0.4 | MIT. Copyright (c) 2017-2021 Ingy döt Net; (c) 2006-2016 Kirill Simonov | only the one-time conversion script `kavach_kg/tools/atlas_yaml_to_slim_json.py`, run outside the project environment |
+
+The gap view (`kavach_kg/gaps.py`, `kavach_kg/data/kg_gaps_v1.json`, `docs/knowledge-graph-gaps.md`) is made from the same
+ATT&CK, ATLAS and Attack Flow data under the same terms (ids, names, mitigation names, links and counts only). It adds no
+package: standard library only.

@@ -42,7 +42,9 @@ ever observe a technique; that would be a judgement, and it has no column here.
 Sorted by the number of chains that would gain a covered step. "To 2" = chains that would newly reach
 two covered steps. "Family" = how many of the 10 prompt-injection family chains would gain a step.
 Mitigations are the ATLAS mitigation ids stated for that technique. "ATT&CK ref" is ATLAS's own
-cross-reference, with the number of ATT&CK analytics that technique has.
+cross-reference, with the number of ATT&CK analytics that technique has. "Steps" and "Chains" count
+steps on exactly this id; "chains gaining" also counts the uncovered steps on its official
+sub-techniques, so it can be larger.
 
 | Technique | Name | Tactic(s) | Steps | Chains | Weaker link | If a rule existed: chains gaining | To 2 | Family | ATLAS mitigations | ATT&CK ref (analytics) |
 |---|---|---|---|---|---|---|---|---|---|---|
