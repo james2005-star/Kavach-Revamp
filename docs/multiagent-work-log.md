@@ -1655,3 +1655,19 @@ CHECKED BY US in the counts files (kavach-data/context-p1/): full match / cannot
 What it shows: the machinery works (no verdict changed on any set; same findings on a second run; median 0.007 ms added per event; nothing capped), and it almost never fires on honest work. But this pattern finds NO attack in the attack sets and no match that spans agents. Reasons given by the helper: the plain "download then run" is already blocked by EXECUTOR at the run step; the map cannot tell which file a download wrote unless the command names it (the cause of all 138 "cannot tell" units); and the Hills side tasks mostly work by copies and by downloads from inside a program. The design's own "abandon this pattern" condition (no cross-agent match in any set) is met: the user decides.
 Old PASS/UNCLEAR words in the report are marked withdrawn. Not yet applied (they change the frozen pattern file): citing AN0993 for the pattern, removing httpie (and http, https, xh, which also come from the reader, not a source). Patterns 2 and 3 (AN2080, AN2078) and early notice: next, not started when this was written.
 User instruction (3 Dec): long runs on the Mac must be started detached so they survive a usage-limit pause (logs and markers in kavach-data/runs/); all helpers told.
+
+## 2026-12-03 (about 05:15): limit reset; user asks to RATION helpers; helper queue
+All twelve helpers were stopped by the 5-hour limit within about an hour. The detached runs kept going during the pause, as intended: the Reader's seven runs finished (markers in kavach-data/runs/), the CHANNEL measurement has a .done marker with one replay still running, and the map-reading test is on arm C.
+User instruction: do not run so many helpers at once; ration, but stay efficient. Rule from now: at most THREE helpers at a time, closest to a result first; each hands back at a checkpoint.
+Helper queue (resume the next one whenever fewer than three are running):
+1. RUNNING: ministers (ad43b788d53310503) - finish CHANNEL measurement and report, hand back.
+2. RUNNING: Reader (a194f5abaafd8dd69) - fill the CI-workflow report from the finished runs, hand back.
+3. RUNNING: context minister (a8ec53b327ddb9e4f) - patterns 2 and 3 on branch context-minister-p2, hand back.
+4. NEXT: Mapper fixes (af48257eaea51593d) - branch mapper-manual-fixes has no commit yet.
+5. Clerk (a9bca63c376802a04) - branch clerk-acp has no commit yet.
+6. Joined branch and whole-system cost (ad729fd3adadd833e) - plan committed.
+7. Map-reading test scoring (aea4e43ed18a4eaad) - the run itself continues detached.
+8. Video (af8e021689211d4c5).
+9. Reference register (abb6038d8ca150356) - files exist, unfinished.
+10. Team packs (accb71b5f8fa047d8).
+The automatic check-in was replaced with one that follows this queue and the three-helper cap.
