@@ -221,8 +221,131 @@ def frame_architecture():
                 "No AI model decides. Rules only, each traced to a public source.")
 
 
+# ---------------------------------------------------------------- frame 5: the big full design
+G_FILL, A_FILL = "#eaf6ee", "#fdf1e3"
+
+
+def frame_full_design():
+    b = []
+
+    def card(x, y, w, h, head, lines=(), state="built", center=False, head_size=23):
+        fill = {"built": G_FILL, "partly": A_FILL, "planned": CARD, "plain": CARD}[state]
+        stroke = {"built": GREEN, "partly": AMBER, "planned": MUTED, "plain": INK}[state]
+        dash = ' stroke-dasharray="7 6"' if state == "planned" else ""
+        b.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="2.5"{dash}/>')
+        if center:
+            n = len(lines)
+            top = y + h / 2 - (n * 24) / 2 + 8
+            b.append(f'<text x="{x + w / 2}" y="{top}" font-size="{head_size}" font-weight="700" text-anchor="middle">{head}</text>')
+            for i, s in enumerate(lines):
+                b.append(f'<text x="{x + w / 2}" y="{top + (i + 1) * 24}" font-size="18" text-anchor="middle" style="fill:{MUTED}">{s}</text>')
+        else:
+            b.append(f'<text x="{x + w / 2}" y="{y + 32}" font-size="{head_size}" font-weight="700" text-anchor="middle">{head}</text>')
+            for i, s in enumerate(lines):
+                b.append(f'<text x="{x + 20}" y="{y + 62 + i * 25}" font-size="18" style="fill:{INK}">• {s}</text>')
+
+    def path(d, color=INK, dash="", marker="a", width=2.5):
+        dd = f' stroke-dasharray="{dash}"' if dash else ""
+        b.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" marker-end="url(#{marker})"{dd}/>')
+
+    def note(x, y, t, anchor="start", color=MUTED, size=17):
+        b.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" style="fill:{color}">{t}</text>')
+
+    # column headings
+    for cx, t in [(333, "WATCH"), (960, "DECIDE"), (1572, "KNOW")]:
+        b.append(f'<text x="{cx}" y="150" font-size="20" font-weight="700" letter-spacing="5" text-anchor="middle" style="fill:{TEAL}">{t}</text>')
+
+    # centre: agents, door guard, parliament
+    card(760, 166, 400, 62, "Agents and sub-agents", ("every action they want to take",), "plain", center=True)
+    card(760, 256, 400, 62, "Door guard (hook)", ("holds each action before it runs",), "built", center=True)
+    path("M960,228 V248")
+    b.append(f'<rect x="700" y="340" width="520" height="538" rx="14" fill="#f3f1fb" stroke="#6d5bd0" stroke-width="2.5"/>')
+    b.append(f'<text x="718" y="366" font-size="19" font-weight="700" style="fill:#4a3bb0">Parliament</text>')
+    note(1202, 366, "rules only, no AI model", "end", "#4a3bb0")
+    path("M960,318 V374")
+    card(730, 382, 460, 58, "Clerk", ("works out what kind of action it is",), "built", center=True)
+    b.append(f'<line x1="960" y1="440" x2="960" y2="460" stroke="{INK}" stroke-width="2.5"/>')
+    card(730, 460, 460, 58, "Reader", ("looks inside the file, not just at its name",), "partly", center=True)
+    b.append(f'<line x1="960" y1="518" x2="960" y2="542" stroke="{INK}" stroke-width="2.5"/>')
+    for i, (n, s) in enumerate([("VAULT", "secrets"), ("EXECUTOR", "dangerous commands"),
+                                ("CHANNEL", "data leaving"), ("NAVIGATOR", "fit to the task")]):
+        card(730 + (i % 2) * 235, 542 + (i // 2) * 72, 225, 62, n, (s,), "built", center=True, head_size=21)
+    path("M960,676 V700")
+    card(730, 708, 460, 58, "Decision table", ("rule class × kind of action × context",), "built", center=True)
+    b.append(f'<line x1="960" y1="766" x2="960" y2="790" stroke="{INK}" stroke-width="2.5"/>')
+    card(730, 790, 460, 58, "Speaker", ("any block wins; allow only if all agree",), "built", center=True)
+    path("M960,848 V898")
+    b.append(f'<rect x="760" y="906" width="400" height="64" rx="10" fill="#fef3f2" stroke="{RED}" stroke-width="2.5"/>')
+    b.append(f'<text x="960" y="934" font-size="22" font-weight="700" text-anchor="middle" style="fill:{RED}">ALLOW · BLOCK · ASK THE PERSON</text>')
+    b.append(f'<text x="960" y="958" font-size="18" text-anchor="middle" style="fill:{MUTED}">every answer names one rule and its source</text>')
+
+    # left: watch
+    path("M760,197 H333 V248")
+    note(560, 188, "every action, as it happens", "middle")
+    card(96, 256, 474, 62, "Mapper", ("draws every action onto the map, live",), "built", center=True)
+    path("M333,318 V340")
+    card(96, 348, 474, 196, "Live session map", ("agents, and which agent started which",
+                                                  "files, programs and outside hosts",
+                                                  "what was read, written and run",
+                                                  "where data left the machine",
+                                                  "grows with every action of every agent"), "built")
+    path("M333,544 V584")
+    card(96, 592, 474, 176, "Context minister", ("matches attack patterns that MITRE states",
+                                                  "steps may be done by different agents",
+                                                  "advises first; can raise later",
+                                                  "never cancels another minister's block"), "partly")
+    card(96, 800, 300, 62, "Early notice", ("tells the person; stops nothing",), "planned", center=True)
+    path("M246,768 V792", MUTED, "6 6")
+    # map -> ministers ; context -> decision table
+    path("M570,446 H625 V609 H722", AMBER, "8 5")
+    note(631, 480, "ministers", color=AMBER, size=15)
+    note(631, 499, "read the", color=AMBER, size=15)
+    note(631, 518, "live map", color=AMBER, size=15)
+    path("M570,680 H660 V737 H722")
+    note(578, 704, "advises")
+
+    # right: know
+    card(1320, 256, 504, 170, "Public sources (on disk)", ("MITRE ATT&amp;CK v20.1, MITRE ATLAS",
+                                                           "CWE, Sigma, gitleaks",
+                                                           "Atomic Red Team (for testing)",
+                                                           "official tool manuals"), "built")
+    path("M1572,426 V448")
+    card(1320, 456, 504, 120, "Rule registry", ("216 entries: 136 active, 71 retired, 9 off",
+                                                "each rule cites its source; made-up ids rejected"), "built")
+    path("M1572,576 V598")
+    card(1320, 606, 504, 120, "Knowledge graph", ("rules, techniques and 126 attack chains",
+                                                  "built only from MITRE's published data"), "partly")
+    card(1320, 756, 504, 106, "Twin tests", ("each rule is tested on its nearest harmless look-alike",
+                                             "the rule must stay silent on it"), "built")
+    path("M1320,516 H1270 V609 H1198")
+    note(1264, 506, "rules", "end")
+    path("M1320,690 H1250 V1010 H500 V776", MUTED, "6 6")
+    note(875, 1000, "the knowledge graph names and explains the pattern found", "middle")
+
+    # legend
+    lx = 1270
+    for x, fill, stroke, dash, t in [(lx, G_FILL, GREEN, "", "built"), (lx + 130, A_FILL, AMBER, "", "being built, or first version"),
+                                     (lx + 420, CARD, MUTED, "5 4", "planned")]:
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        b.append(f'<rect x="{x}" y="1022" width="30" height="20" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="2"{d}/>')
+        b.append(f'<text x="{x + 40}" y="1039" font-size="18">{t}</text>')
+
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0;background:{BG}}} svg{{display:block}}
+text{{font-family:{FONT};fill:{INK}}}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+{DEFS}
+<rect width="1920" height="1080" fill="{BG}"/>
+<text x="96" y="70" font-size="22" font-weight="700" letter-spacing="6" style="fill:{TEAL}">KAVACH</text>
+<text x="1824" y="70" font-size="22" text-anchor="end" style="fill:{MUTED}">4 · The whole design</text>
+<text x="960" y="112" font-size="38" font-weight="700" text-anchor="middle">Kavach: the whole design</text>
+{chr(10).join(b)}
+</svg></body></html>"""
+
+
 if __name__ == "__main__":
     here = Path(__file__).parent
-    for name, fn in [("frame-architecture", frame_architecture), ("frame-problem", frame_problem), ("frame-decide", frame_decide), ("frame-measured", frame_measured)]:
+    for name, fn in [("frame-full-design", frame_full_design), ("frame-architecture", frame_architecture), ("frame-problem", frame_problem), ("frame-decide", frame_decide), ("frame-measured", frame_measured)]:
         (here / f"{name}.html").write_text(fn(), encoding="utf-8")
         print("wrote", name)

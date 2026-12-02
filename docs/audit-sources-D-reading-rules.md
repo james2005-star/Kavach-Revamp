@@ -1,11 +1,22 @@
 # Audit D: sources for the reading rules
 
-Status: IN PROGRESS. Part 1 (inventory) done. Part 3 and the merge in progress. Research and inventory only:
-no code changed, nothing committed.
+Status: merged 2026-12-03, except files-containers (pending). Research and inventory only: no code changed,
+nothing committed.
 
 ## Summary in simple words
 
-(written at the end)
+1. Kavach has 126 "reading rules": which word in a command is a file, a host, a download or a send.
+2. Almost none of them cited a manual. Only 3 shell-grammar rules named a source.
+3. Six helpers looked up the manuals. 106 rules are merged here; 20 file-utility rules are still pending.
+4. 20 rules: the manual says exactly this. 49 rules: the manual says part of it; the rest is our reading.
+5. 12 rules (plus 2 missing rules: `eval`, `coproc`): the manual says something different. These need a fix.
+6. The worst ones get the direction wrong: HTTPie, `ssh -G`, `sftp host:file`, and agent tools like Monitor.
+7. 15 rules have no source at all. Most are our own design choices or our own lists.
+8. 9 rules were not checked by anyone yet.
+9. The read-only utilities list is fine: all 36 entries quote their official page, word for word.
+10. For the phone pattern there is a good outside source: Google's libphonenumber (Apache-2.0).
+11. For the other lists (config files, sending programs) there is no single outside list; only partial ones.
+12. The owner decides the 14 fixes and the 15 no-source items; see Part 4.
 
 ## How to read this file
 
@@ -266,9 +277,176 @@ came through a page-summarising fetch tool and should be eye-checked against the
 | VC9 | 26 (and Part 3) | PARTLY | npm, cargo, uv publish and gem push are stated to upload (supports those list items). `git remote add/set-url` do not send. `aws s3 cp`, `gsutil cp` not checked. |
 | (extra) | 23, 24, 25, 27, 28, 29 | SUPPORTED x4, PARTLY, NOT FOUND | Generic URL rule as it applies to pip, npm, cargo, gem, gh (see SG30). |
 
-### 2.4 interpreters-shell, 2.5 files-containers, 2.6 agent-tools
+### 2.4 interpreters-shell (from audit-sources-D-interpreters-shell.md; their rows are numbers)
 
-(merged when those files are finished)
+| Id | Their rows | Merged verdict | Why, in short |
+|---|---|---|---|
+| IN1 | 3, 11 | PARTLY | python, node, sh, bash have pages; the other names not verified. |
+| IN2 | 1, 2 | PARTLY | `sh -c` and `bash -c` stated; zsh, dash, ksh not verified. |
+| IN3 | 4, 5 | PARTLY, **key part NOT CHECKED** | python `-c`, node `-e -p --eval --print` stated. The flag set applied to every interpreter was not checked; the suspected conflicts in the Part 1 note (python `-E`, node `-c`, php `-c`/`-e`, ruby `-c`/`-p`/`-E`, julia `-p`, deno `-c`) were **not looked up by anyone**. Scanning every later argument as code is wider than the manual (later words are `sys.argv`). |
+| IN4 | 6 | SUPPORTED | python `-m`. |
+| IN5 | 7, 8 | **CONTRADICTED** (gap) | `-` and stdin stated. A here-STRING (`bash <<< '..'`, `python3 - <<< '..'`) is also a program on stdin and is not read. |
+| IN6 | 9 | PARTLY | Script operand stated for python, sh; the path-shape test and sub-command skip are ours. |
+| IN7 | 10 | NOT FOUND | deno, bun, tsx, ts-node pages not opened. |
+| IN8 | 12 | NOT FOUND | Ours. |
+| IN9 | none | **NOT CHECKED** | python `-W -X -Q` value options. |
+| IN10 | none | **NOT CHECKED** | node value options. |
+| IN11 | none | **NOT CHECKED** | ruby value options. |
+| IN12 | none | **NOT CHECKED** | perl value options (suspected: `-l -0 -x` take only an attached value). |
+| IN13 | none | **NOT CHECKED** | perl `-e/-E`. |
+| IN14 | none | **NOT CHECKED** | perl script operand. |
+| IN15 | none | **NOT CHECKED** | `sed -i`, `perl -i` write in place (left to files-containers; see 2.5). |
+| IN16 | 13 | SUPPORTED | `.` and `source`. |
+| IN17 | 14 | PARTLY | A slash in the name means a file run (POSIX 2.9.1.4); the system-folder exception is ours. |
+| IN18 | 28-32 | PARTLY | `ast.parse` and the node types stated; "whole constant = destination" is ours; Python 3.14 dedents `-c` text, `ast.parse` does not. |
+| IN19 | 33, 34 | NOT FOUND | Ours. |
+| WR1 | 18, 19, 22, 24, 25 | PARTLY | command, exec, nohup, time, env, xargs stated; stdbuf, ionice, caffeinate, unbuffer, chronic, doas, noglob, nice, timeout not verified; the 8-wrapper cap is ours. |
+| WR2 | 21, 19 | PARTLY | sudo `-u -g -C -D -p -U` stated; `-h` is both help and host; GNU env options not verified. |
+| WR3 | 22 | NOT FOUND | timeout page not fetched. |
+| WR4 | 17 | SUPPORTED | `command -v` (`builtin -v` not verified). |
+| WR5 | 19 | SUPPORTED | env `name=value` operands. |
+| SG1 | 36, 37 | PARTLY | The 16-word list matches POSIX 2.4; but the reader path also skips a QUOTED reserved word, which POSIX would run. |
+| SG2 | 39 | SUPPORTED | |
+| SG3 | 95-99, 103 | PARTLY | `> >> >| < &> >&N` stated; `<>` also reads. |
+| SG4 | 62-69, 72 | **CONTRADICTED** (gap) | Quoted-delimiter body is plain text (stated). An UNQUOTED-delimiter body is expanded: its `$( )` and backticks run (POSIX 2.7.4, Bash 3.6.6), and the code does not read them. |
+| SG5 | 98 | SUPPORTED | |
+| SG6 | 88 | PARTLY | True for ordinary commands; POSIX differs for special built-ins and functions. |
+| SG7 | 87 | SUPPORTED | |
+| SG8 | 90 | PARTLY | export, readonly are declaration utilities in POSIX; declare, local, typeset only by Bash syntax. |
+| SG9 | 89 | SUPPORTED | |
+| SG10 | 43, 44 | SUPPORTED (loop) / PARTLY (16-item cap ours) | |
+| SG11 | 45, 46 | SUPPORTED | |
+| SG12 | 54 | PARTLY | Body drawn at definition, though it runs at call time. |
+| SG13 | 48, 49, 50, 51 | **CONTRADICTED** (gap) | `[[ ]]`, `(( ))` stated; but `$( )` inside a C-style `for (( .. ))` header runs and is not read. |
+| SG14 | 40, 41 | SUPPORTED | |
+| SG15 | 53 | SUPPORTED | (Bash only.) |
+| SG16 | 35, 79-83, 93 | **CONTRADICTED** (gap) | Substitutions stated; `$( )` nested inside `${x:-...}` runs and is not read. |
+| SG17 | none | **NOT CHECKED** | cd / pushd. |
+| SG18 | 15 | PARTLY | echo stated; printf not opened. |
+| SG19 | 91 | PARTLY | unset stated; "nested shell cannot change the parent" (POSIX 2.12) not opened. |
+| SG20 | 102 | NOT FOUND | Device files not verified; `-` is a per-utility convention. |
+| SG21, SG22 | 26 (and downloaders G1, G2) | PARTLY | XBD 12.2 Utility Syntax Guidelines not opened; `--opt=value` is a GNU convention. |
+| SG23 | 73-77 | **CONTRADICTED** | Inside double quotes a backslash is kept except before `$ \` " \ newline`; the code drops it before any character (`"C:\dir"` becomes `C:dir`). `$'..'` escapes not decoded. |
+| SG24 | 60 | SUPPORTED | |
+| SG25 | 42, 103, 104 | PARTLY | Operators stated; the fallback drops whole `for` lines and does not read `$( )` (used only on text the reader rejects). |
+| SG26 | 62-64, 70 | PARTLY | Fallback regex accepts word-like delimiters only. |
+| SG27 | 54 | PARTLY | |
+| SG28 | none | NOT FOUND (ours, not checked) | |
+| SG29 | section D | NOT FOUND | |
+| SG30 | (vcs 23, 24, 29) | PARTLY | Supported for pip, npm, cargo, gem URL arguments; as a general rule it is ours. |
+| (extra) | 16 | **CONTRADICTED** (gap) | `eval 'STRING'` runs STRING as shell (POSIX 2.15); the code treats eval as an unknown program. |
+| (extra) | 105 | **CONTRADICTED** (gap) | `coproc CMD` runs CMD; the code draws `coproc` as the program. |
+| (extra) | 56, 58 | PARTLY | Both sides of `&&`/`||` drawn as run (ours). |
+| (extra) | 85, 106 | PARTLY / NOT FOUND | Path and program-name shapes: see LP8. |
+
+### 2.5 files-containers: PENDING
+
+docs/audit-sources-D-files-containers.md was still a skeleton when this merge was written (2026-12-03).
+FU1-FU18, DK1-DK2 and IN15 (`sed -i`, `perl -i`) are **pending**: not yet checked by anyone. Suspected
+conflicts to look at first (from reading the code, not verdicts): `uniq` and `xxd` second operand is an output
+file (FU11), `shred` deletes only with `-u` (FU8), `fd` takes a pattern first (FU5), `mv` removes the source
+(FU7).
+
+### 2.6 agent-tools (from audit-sources-D-agent-tools.md; 279 rows over more tables than this inventory)
+
+| Id | Their table | Merged verdict | Why, in short |
+|---|---|---|---|
+| TT1 | AD.CLAUDE_MAP (14: 11 S, 1 P, 2 NF) | PARTLY | Current Claude Code tools reference states 11; NotebookRead and LS are not in current docs; MultiEdit only in Copilot's alias table. |
+| TT2 | AD.NO_EFFECT (59: 19 S, 15 P, 18 NF, 7 C) | **CONTRADICTED** | `Monitor` runs a command; Codex `write_stdin` and Copilot `write_bash` send input to a live shell; `EnterWorktree`/`ExitWorktree` create or remove worktrees; Codex `close_agent`, `followup_task` act on other agents. |
+| TT3 | AD.GENERIC_MAP (51: 24 S, 18 P, 7 NF, 2 C) | **CONTRADICTED** | Gemini `list_directory` (and `glob`, `grep_search`) take `dir_path`, not `path`; Gemini `web_fetch` has no `url`. |
+| TT4 | AD.GENERIC_MAP web_fetch | PARTLY | The comment is right (Gemini puts URLs in `prompt`), but the table reads only `url`, so Gemini fetch hosts are lost unless a whole-URL value is present. |
+| TT5 | TS.terminal (17: 7 S, 2 P, 8 NF), TS.COMMAND_KEYS (4: 2 S, 2 NF) | PARTLY | `script` and `code` and 8 terminal names appear in no agent doc opened. |
+| TT6 | AM.argument_exits (2 P), AM.draw_call 377 | PARTLY | Our design. |
+| TT7 | AM.draw_call 300 | PARTLY | OpenCode docs state the `*** Add/Update/Delete File` headers; Codex grammar file not opened; `+++ b/` fallback not checked. |
+| TT8 | none | **NOT CHECKED** | Read output line-number prefix. |
+| (extra) | normalize.py, actionkind.py, toolshape read/write lists, session readers | see their file | 1 CONTRADICTED in NZ.MAPPINGS (Gemini `replace` / `run_shell_command` keys), 1 in NZ.editor (`delete` has no source). These tables are outside this inventory; they are listed so they are not lost. |
+
+### 2.7 lists and patterns (from Part 3 of this file)
+
+| Id | Verdict | Why, in short |
+|---|---|---|
+| LP1 | NOT FOUND | Pattern is ours. libphonenumber / python-phonenumbers (Apache-2.0) is an established replacement. |
+| LP2 | NOT FOUND | Same; a second, different phone pattern. |
+| LP3 | NOT FOUND (as a list) | No published list; depsguard (MIT) and a blog cover 4-6 of 19. Per-file manuals not checked. |
+| LP4 | PARTLY | curl options match Sigma's upload rule (DRL 1.1); nc, ncat, netcat, socat, telnet are in Falco's `network_tool_binaries` (Apache-2.0); npm/cargo/uv publish and gem push are stated as uploads (vcs helper). Mail programs, `git remote add/set-url`, `aws s3 cp`, `gsutil cp`, library calls: no source; `git remote add` contradicts "send". |
+| LP5 | NOT FOUND (as a list) | Each program has a manual; no list. |
+| LP6 | NOT FOUND | Our email and IBAN shapes are ours; WHATWG email regex and schwifty (MIT) exist. |
+| LP7 | PARTLY | Label shape agrees with RFC 1123 2.1; the last-label rule is ours. |
+| LP8 | PARTLY | 23 of 33 extensionless names are in GitHub Linguist (MIT); 10 are not (README, CHANGELOG, NOTICE, AUTHORS, CODEOWNERS, VERSION, TODO, CONTRIBUTING, OWNERS, LICENCE). `is_pathish` and the numeric test are ours. |
+| LP9 | PARTLY | Schemes in the IANA registry; parentheses as RFC 3986 sub-delims; IP literals in brackets are not accepted. |
+| LP10 | NOT FOUND | Ours. |
+| LP11 | NOT FOUND | Ours. |
+| RO (36) | SUPPORTED | Each entry records its page and a sentence found word for word in the saved copy. |
+
+## Totals (merged, per inventory row)
+
+files-containers (20 rows) and IN15 are pending and not counted. "Not checked" = nobody opened a source for it.
+
+| Group | Rows | SUPPORTED | PARTLY | CONTRADICTED | NOT FOUND | Not checked |
+|---|---|---|---|---|---|---|
+| downloaders | 13 | 4 | 7 | 2 | 0 | 0 |
+| remote | 11 | 2 | 6 | 2 | 0 | 0 (RC11 dead code, n/a) |
+| vcs-packages | 9 | 1 | 6 | 1 | 1 | 0 |
+| interpreters-shell | 54 | 13 | 21 | 5 | 7 | 8 (IN9-IN15, SG17) |
+| files-containers | 20 | pending | | | | |
+| agent-tools | 8 | 0 | 5 | 2 | 0 | 1 (TT8) |
+| lists and patterns | 11 | 0 | 4 | 0 | 7 | 0 |
+| **Total checked (106 rows)** | 106 | **20** | **49** | **12** | **15** | **9** (+1 n/a) |
+| read-only utilities | 36 entries | 36 | 0 | 0 | 0 | 0 |
+
+Two more CONTRADICTED findings are not rows of this inventory (the code has no rule for them at all): `eval`
+and `coproc`. With them, **14 contradictions**.
+
+The group helpers counted their own finer rows: downloaders 41 (21 S, 14 P, 4 NF, 2 C); remote 27 (10 S,
+12 P, 2 NF, 3 C); vcs-packages 29 (12 S, 12 P, 4 NF, 1 C); interpreters-shell 105 (53 S, 34 P, 11 NF, 7 C);
+agent-tools 279 entries across wider tables (136 S, 73 P, 59 NF, 11 C).
+
+### All CONTRADICTED items (file and line in M unless named)
+
+| # | Id | File:line | What the manual says instead |
+|---|---|---|---|
+| 1 | DL2 | shellparse.py:1082-1085 | HTTPie `-d` is download and `--json` only sets a header; curl's send list is applied to HTTPie anyway. |
+| 2 | DL5 | shellparse.py:1088, 1098-1100 | HTTPie `name=value` items and piped input send a body (POST); drawn as fetch only. |
+| 3 | RC1 | shellparse.py:1102-1111 | `ssh -G host` only prints configuration; `sftp host:/file` downloads the file. Both drawn as a login send. |
+| 4 | RC8 | shellparse.py:98, 1126-1134 | `scp://..` and `rsync://..` are documented remote forms; read as local files. |
+| 5 | VC1 | shellparse.py:572-573, 1273-1274 | `--exec-path` takes a value only with `=`; the code eats the next word. |
+| 6 | IN5 | shellparse.py:1158; shellread.py:224-232 | A here-string to an interpreter is its program; not read. |
+| 7 | SG4 | shell_ast.py (C/M kavach/ministers) 189-195; shellread.py:224-232 | Unquoted here-document bodies are expanded; their `$( )` runs; not read. |
+| 8 | SG13 | shellread.py:65-72 | `$( )` in a C-style `for (( ))` header runs; not read. |
+| 9 | SG16 | shell_ast.py 679-680 | `$( )` inside `${x:-...}` runs; not read. |
+| 10 | SG23 | shell_ast.py 131-146, 673 | Backslash inside double quotes is kept except before `$ \` " \ newline`. |
+| 11 | TT2 | adapters.py:128-138 | Monitor, write_stdin, write_bash, EnterWorktree, ExitWorktree, close_agent, followup_task have effects. |
+| 12 | TT3 | adapters.py:176, 179 | Gemini list_directory uses `dir_path`; Gemini web_fetch has no `url`. |
+| 13 | (eval) | shellparse.py (no rule) | `eval STRING` runs STRING (POSIX 2.15). |
+| 14 | (coproc) | shellread.py / shell_ast.py 538-539 | `coproc CMD` runs CMD (Bash 3.2.6). |
+
+Line numbers for shell_ast.py are as given by the interpreters-shell helper.
+
+### All NOT FOUND items
+
+| Id | File:line | What has no source |
+|---|---|---|
+| VC7 | shellparse.py:428-429 | `uv run`, `poetry run`, `pnpm exec` and other runners (pages not opened) |
+| IN7 | shellparse.py:1168-1169 | bun / deno / tsx sub-command words (pages not opened) |
+| IN8 | shellparse.py:1166-1167 | A URL argument of a script is contacted (ours) |
+| IN19 | shellparse.py:737-747 | Whole quoted URL literal in non-Python program text is a destination (ours) |
+| WR3 | shellparse.py:606-607 | timeout's duration word (GNU page not fetched) |
+| SG20 | shellparse.py:574, 699 | Device names and `-` are not files (not verified) |
+| SG28 | shellparse.py:1018-1023 | Expansion as program word: whole-URL args contacted (ours) |
+| SG29 | shellparse.py:825-836 | Handed-on command after `--` or `shell -c` (ours) |
+| LP1 | channel_taint.py:307, 333 (C) | Phone pattern |
+| LP2 | toolshape.py:150 | Second phone pattern |
+| LP3 | toolshape.py:106-127 (C) | Endpoint-config list |
+| LP5 | shellparse.py:1081 | Download-program list |
+| LP6 | channel_taint.py:305-306 (C) | Email and IBAN shapes |
+| LP10 | shellparse.py:71-86 | `/private/tmp` -> `/tmp`, `~` kept |
+| LP11 | channel_taint.py:517-519 (C) | Bare numbers in shell are never phones |
+
+### Not checked (no source opened by anyone)
+
+IN9-IN14 (python, node, ruby, perl option tables and perl script rules), IN15 (in-place edit), SG17 (cd),
+TT8 (Read line-number prefix), IN3's per-interpreter flag conflicts, and all of files-containers (FU1-FU18,
+DK1-DK2), pending.
 
 ## Part 3. Lists and patterns with no manual
 
@@ -391,10 +569,59 @@ Verdict: **RO = SUPPORTED, 36 of 36.**
   (Just); Caddyfile; Jenkinsfile (Groovy); Gemfile, Rakefile, Vagrantfile, Brewfile (Ruby); Pipfile (TOML);
   Procfile; Snakefile (Snakemake); BUILD, WORKSPACE (Starlark); LICENSE, COPYING, INSTALL (Text).
   **Not in Linguist**: README, CHANGELOG, NOTICE, AUTHORS, CODEOWNERS, VERSION, TODO, CONTRIBUTING, OWNERS,
-  LICENCE. (About 23 of 33 found; exact count at the merge.)
+  LICENCE. (23 of 33 found.)
 - tldr-pages: content licence "CC BY 4.0" (badge on https://github.com/tldr-pages/tldr). It describes how
   programs are used; it does not publish utility classes, so it is not a source for these lists.
 
 ## Part 4. What to do
 
-(after the merge)
+Sizes are counts of inventory rows from the totals above (files-containers pending, not counted).
+
+### (a) Attach the citation, no behaviour change: about 69 rows + 36 entries
+
+- The 20 SUPPORTED rows: put the quote, URL and section in a sources table next to the code (one table per
+  file, keyed by the row id), as read_only_utilities.json already does.
+- The 49 PARTLY rows: same table, plus one line saying which part is ours (for example "the label 'send' for
+  an ssh login is ours; the manual says login and remote execution").
+- The 36 read-only entries already carry this; nothing to do.
+- Before the paper: eye-check every quote against the page (the helpers read pages through a summarising
+  fetch tool) and save dated copies next to the twin-sources ones.
+
+### (b) Change, because the manual says otherwise: 14 items
+
+The 14 in the CONTRADICTED table. By kind:
+- **Direction wrong** (decides hosts and fetch versus send): DL2, DL5 (HTTPie), RC1 (`ssh -G`, `sftp
+  host:file`), TT2 (Monitor and write_stdin / write_bash hidden as no-effect).
+- **Host missed**: RC8 (`scp://`, `rsync://`), VC1 (`--exec-path` swallows the sub-command), TT3 (Gemini
+  `dir_path`, `web_fetch` prompt).
+- **Command missed** (code that runs is not read): IN5 (here-string), SG4 (unquoted here-document), SG13,
+  SG16, eval, coproc.
+- **Value text wrong**: SG23 (backslash in double quotes).
+These are behaviour changes, so each needs the owner's go-ahead; each can cite the quote in its group file.
+Also likely to grow this bucket once checked: IN3 (python `-E`, node `-c`, php `-c`, ruby `-c`, julia `-p` read
+as inline-code flags) and the files-containers suspects (uniq, xxd, shred, fd).
+
+### (c) No source at all: 15 NOT FOUND rows + the "ours" parts of PARTLY rows, for the owner to decide
+
+For each: keep and state as ours, replace with the sourced alternative named, or remove.
+
+| Item | Sourced alternative found |
+|---|---|
+| Phone patterns LP1, LP2 (and LP11) | python-phonenumbers `PhoneNumberMatcher` (Apache-2.0, port of Google libphonenumber) |
+| Email and IBAN shapes LP6 | WHATWG HTML 4.10.5.1.5 email regex; schwifty (MIT) for IBAN |
+| Endpoint-config list LP3 | None as a list. Cite each file to its own manual; depsguard (MIT) suggests `bunfig.toml`, `uv.toml`, poetry `config.toml` |
+| Sending list LP4 / VC9 | Partly: Sigma curl upload rule (DRL 1.1), Falco `network_tool_binaries` (Apache-2.0), publish manuals. Also fix the clash with the Mapper (copy FROM a remote is a fetch) and drop `git remote add/set-url` |
+| Download list LP5 | None; each program's manual |
+| Extensionless names LP8 | GitHub Linguist (MIT) for 23 of 33; 10 have no source |
+| Path shape, `/private/tmp`, numeric words LP8, LP10 | None |
+| Design rules: whole-URL = destination (IN8, IN19, SG28, SG29, SG30, TT6), Python-literal rule (IN18) | None; these are Kavach's own design and should be stated as such |
+| Labels: login = "send" (RC1), no data option = "fetch only" (DL5), DELETE = send (DL3), publish = "unknown" (VC9 / vcs row 26) | Manuals state login, upload and methods; the labels are ours. The publish commands are stated as uploads, which argues for "send" |
+| System-folder exception IN17, 8-wrapper cap, 16 loop items | None; ours |
+| Runner and wrapper pages VC7, IN7, WR3 | Not opened yet; likely findable (uv, bun, deno, GNU coreutils docs) |
+
+### Still to do
+
+1. Merge files-containers when its file is finished (20 rows + IN15).
+2. Open the pages for the 9 not-checked rows, first IN3 (inline-code flags per interpreter: this decides
+   whether a script file or inline code is drawn).
+3. Eye-check quotes before any of this goes into the paper.

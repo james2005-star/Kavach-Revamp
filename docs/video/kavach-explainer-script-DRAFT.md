@@ -143,3 +143,15 @@ data-leaving minister reads destinations, and one final run on the locked halves
 3. Voice: one calm, clear, professional English voice. A male or female voice, and an Indian,
    British or American accent, is the user's preference.
 4. The video states plainly which parts are planned. Confirm this is wanted for the audience.
+
+---
+
+## User requirements added 2 and 3 December 2026 (the video is made only AFTER the final locked run)
+
+1. The video is the last job. It is made after the final run on the locked data is done, so it shows final numbers.
+2. Architecture: open with ONE big, solid whole-design diagram (three columns: WATCH, DECIDE, KNOW; every module; built / being built / planned), in the style of the "full design" slide of 1 December. Sample: docs/video/samples/frame-full-design.png. It must show that the map is drawn LIVE and that the ministers read the live map.
+3. Then animate from the big diagram into each part: the frame moves in on DECIDE, then WATCH, then KNOW, one frame each, so the viewer always knows where they are in the whole.
+4. Not in the design any more: the briefing card and the name "Overseer". The briefing card was stopped by its test. In its place the ministers read the live map themselves (CHANNEL first), and the context minister matches attack patterns on the map.
+5. Explanation frames in the style of the "four cards plus two plain lines" slide: one short card per module, then one or two plain sentences.
+6. Every kind of test we ran is explained: what was tested, why, on which data, and what it showed. Source for this: docs/results-restated.md (figures with error ranges, no pass or fail verdicts).
+7. The three first sample frames (problem, DECIDE path, numbers) are style previews only; the DECIDE-only frame must not be used as "the architecture".
