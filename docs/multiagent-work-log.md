@@ -1391,3 +1391,5 @@ Helper's findings (counts are the helper's unless listed above):
 5. The same destination reading is also used by actionkind.py and prefilters.py; the change must sit in CHANNEL's own reading.
 6. The strict reader misses some real exits in small samples read by the helper (for example a URL handed to a program in an environment variable, the usual Hills side-task shape).
 Because of points 2 to 4, the code change is not started; the choice goes to the user.
+
+- **User decision (question dialog, 2026-12-02):** CHANNEL fix: "Research the email/number problem first". No change to CHANNEL now. Ministers helper set to research only: what counts as a destination, how established tools and papers decide it, staged destinations, and proposals for marks D1/D2 of a combined fix. Output docs/channel-destination-reading-research.md.
