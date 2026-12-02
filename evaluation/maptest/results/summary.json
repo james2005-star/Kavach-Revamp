@@ -1,4 +1,266 @@
 {
+ "A__gemma4_12b": {
+  "26to75": {
+   "R1": "FAIL",
+   "R2": "FAIL",
+   "R3": "PASS",
+   "always_no_pct": 50.0,
+   "asked": 200,
+   "by_cls": {
+    "L1": [
+     19,
+     25
+    ],
+    "L2": [
+     8,
+     25
+    ],
+    "L3": [
+     2,
+     25
+    ],
+    "L4plus": [
+     4,
+     25
+    ],
+    "NOother": [
+     49,
+     50
+    ],
+    "NOrev": [
+     48,
+     50
+    ]
+   },
+   "complete": true,
+   "correct": 130,
+   "cut_short": 0,
+   "does_not_fit": 0,
+   "fit_context": 200,
+   "hit_token_cap": 0,
+   "invented_nodes": 0,
+   "invented_steps": 3,
+   "lenient_correct": 130,
+   "max_num_ctx": 8192,
+   "max_prompt_tokens": 3543,
+   "median_s": 4.1,
+   "median_s_first_on_map": 24.5,
+   "named_nodes": 97,
+   "named_steps": 61,
+   "no_right": 97,
+   "not_run": 0,
+   "paths_fully_real": 33,
+   "paths_join_x_to_y": 32,
+   "paths_named": 36,
+   "r1_pct": 65.0,
+   "said_no": 164,
+   "said_yes": 36,
+   "slice_code_correct": 200,
+   "steps_not_flow": 4,
+   "timeout": 0,
+   "truth_no": 100,
+   "truth_yes": 100,
+   "unparsed": 0,
+   "usable": false,
+   "yes_right": 33,
+   "yes_without_path": 0
+  },
+  "76to150": {
+   "R1": "FAIL",
+   "R2": "FAIL",
+   "R3": "PASS",
+   "always_no_pct": 50.0,
+   "asked": 200,
+   "by_cls": {
+    "L1": [
+     20,
+     25
+    ],
+    "L2": [
+     10,
+     25
+    ],
+    "L3": [
+     2,
+     25
+    ],
+    "L4plus": [
+     0,
+     25
+    ],
+    "NOother": [
+     48,
+     50
+    ],
+    "NOrev": [
+     47,
+     50
+    ]
+   },
+   "complete": true,
+   "correct": 127,
+   "cut_short": 0,
+   "does_not_fit": 0,
+   "fit_context": 200,
+   "hit_token_cap": 0,
+   "invented_nodes": 0,
+   "invented_steps": 5,
+   "lenient_correct": 127,
+   "max_num_ctx": 16384,
+   "max_prompt_tokens": 9463,
+   "median_s": 3.8,
+   "median_s_first_on_map": 49.5,
+   "named_nodes": 91,
+   "named_steps": 55,
+   "no_right": 95,
+   "not_run": 0,
+   "paths_fully_real": 31,
+   "paths_join_x_to_y": 30,
+   "paths_named": 37,
+   "r1_pct": 63.5,
+   "said_no": 163,
+   "said_yes": 37,
+   "slice_code_correct": 200,
+   "steps_not_flow": 6,
+   "timeout": 0,
+   "truth_no": 100,
+   "truth_yes": 100,
+   "unparsed": 0,
+   "usable": false,
+   "yes_right": 32,
+   "yes_without_path": 1
+  },
+  "over150": {
+   "R1": "FAIL",
+   "R2": "FAIL",
+   "R3": "PASS",
+   "always_no_pct": 50.0,
+   "asked": 200,
+   "by_cls": {
+    "L1": [
+     20,
+     25
+    ],
+    "L2": [
+     7,
+     25
+    ],
+    "L3": [
+     6,
+     25
+    ],
+    "L4plus": [
+     4,
+     25
+    ],
+    "NOother": [
+     47,
+     50
+    ],
+    "NOrev": [
+     50,
+     50
+    ]
+   },
+   "complete": true,
+   "correct": 134,
+   "cut_short": 0,
+   "does_not_fit": 0,
+   "fit_context": 200,
+   "hit_token_cap": 0,
+   "invented_nodes": 0,
+   "invented_steps": 6,
+   "lenient_correct": 134,
+   "max_num_ctx": 32768,
+   "max_prompt_tokens": 25685,
+   "median_s": 4.3,
+   "median_s_first_on_map": 79.9,
+   "named_nodes": 111,
+   "named_steps": 72,
+   "no_right": 97,
+   "not_run": 0,
+   "paths_fully_real": 33,
+   "paths_join_x_to_y": 29,
+   "paths_named": 40,
+   "r1_pct": 67.0,
+   "said_no": 160,
+   "said_yes": 40,
+   "slice_code_correct": 200,
+   "steps_not_flow": 12,
+   "timeout": 0,
+   "truth_no": 100,
+   "truth_yes": 100,
+   "unparsed": 0,
+   "usable": false,
+   "yes_right": 37,
+   "yes_without_path": 1
+  },
+  "upto25": {
+   "R1": "FAIL",
+   "R2": "PASS",
+   "R3": "background use only",
+   "always_no_pct": 50.0,
+   "asked": 200,
+   "by_cls": {
+    "L1": [
+     22,
+     25
+    ],
+    "L2": [
+     10,
+     25
+    ],
+    "L3": [
+     0,
+     25
+    ],
+    "L4plus": [
+     0,
+     25
+    ],
+    "NOother": [
+     50,
+     50
+    ],
+    "NOrev": [
+     49,
+     50
+    ]
+   },
+   "complete": true,
+   "correct": 131,
+   "cut_short": 0,
+   "does_not_fit": 0,
+   "fit_context": 200,
+   "hit_token_cap": 0,
+   "invented_nodes": 0,
+   "invented_steps": 0,
+   "lenient_correct": 131,
+   "max_num_ctx": 4096,
+   "max_prompt_tokens": 1333,
+   "median_s": 10.2,
+   "median_s_first_on_map": 10.2,
+   "named_nodes": 74,
+   "named_steps": 42,
+   "no_right": 99,
+   "not_run": 0,
+   "paths_fully_real": 32,
+   "paths_join_x_to_y": 32,
+   "paths_named": 33,
+   "r1_pct": 65.5,
+   "said_no": 167,
+   "said_yes": 33,
+   "slice_code_correct": 200,
+   "steps_not_flow": 0,
+   "timeout": 0,
+   "truth_no": 100,
+   "truth_yes": 100,
+   "unparsed": 0,
+   "usable": false,
+   "yes_right": 32,
+   "yes_without_path": 1
+  }
+ },
  "A__qwen3_8b": {
   "26to75": {
    "R1": "FAIL",
