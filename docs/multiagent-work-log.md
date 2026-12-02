@@ -1622,3 +1622,18 @@ The knowledge graph helper was told to apply these on branch kg-v2.
 CHECKED BY US in the files: graph now 13,765 nodes and 22,939 edges; k-of-n totals unchanged (138 of 1,638 steps); CAR licence file is Apache-2.0; terms copies exist under kavach-data/standards/kg-sources/terms/. Token-shape scan clean.
 Helper's report (not re-run by us): CAR layer grew from 1 analytic to 102 (291 edges on 122 techniques; commit 1b922fe1 of the CAR repository, dated 2025-05-16); 75 of the 411 chain techniques with no Kavach rule now have a CAR analytic; Sigma kept with status marks (4,057 rules; 3,797 without the deprecated and unsupported folders); 83 tests pass, 3 skipped. k unchanged because CAR and Sigma are not rule citations.
 Still open: a person to confirm the Shen et al. quote at the source before the paper cites it.
+
+## 2026-12-03 (night): user picked the tasks to run in parallel overnight (question dialog)
+Chosen: context minister patterns 2 and 3; Clerk rebuild; Reader for the other name-only rules; Mapper missing programs; other ministers read the map; early notice to the person; one joined branch; speed and cost of the whole system. Not chosen now: the checking and team tasks (hand-labelling pack, twin review sheet, scoring the map-reading test, re-reading second-hand sources) and all writing and pictures.
+One helper per module, each on its own branch and worktree (none has reported; nothing below is a result):
+| Module | Model | Worktree / branch | Jobs, in order |
+|---|---|---|---|
+| Ministers | Fable | Kavach-Revamp-ministers2 / channel-fix | CHANNEL fix incl. live-map reading and measurement; VAULT items; pattern swap; then VAULT, EXECUTOR, NAVIGATOR read the map one at a time |
+| Mapper | Fable | Kavach-Revamp-mapper / mapper-manual-fixes | contradicted rules to the manuals; source-or-remove; sourced direction facts; phone pattern; then the 20 missing programs |
+| Reader | Fable | Kavach-Revamp-reader / reader-v1 | CI workflow files; then other kinds of file, one at a time |
+| Context minister | Fable | Kavach-Revamp-context / context-minister-p1 | hand back phase 1; patterns 2 and 3 (AN2080, AN2078); early notice last |
+| Clerk | Fable | Kavach-Revamp-clerk / clerk-acp | ACP record with OCSF tag; tool table as cited data |
+| Joined branch | Opus | Kavach-Revamp-joined / kavach-joined | inventory of branches; merge finished ones (kg-v2 first); whole-system speed, memory and real map sizes |
+| References | Opus | main checkout, docs/paper | reference register and .bib |
+Rules given to every helper: nothing self-written (no source means leave out and ask); no pass/fail lines; measurement plan committed before measuring; BLOCK and ESCALATE apart; no model in any verdict; never main, the ESA tag, sealed data or baseline result files; no pushing (the main session scans and pushes).
+The user's aim: Kavach about 80% done by morning. Not promised: several jobs wait on others (ministers reading the map needs the corrected map; the joined branch needs each piece finished).
