@@ -370,9 +370,8 @@ def frame_neat_whole():
     ys = [360, 530, 700]
     n(370, ys[0], "Mapper", "draws every action, live")
     n(370, ys[1], "Live session map", "one picture of what every agent did")
-    n(370, ys[2], "Context minister", "spots attacks split across agents", AMBER, A_FILL)
     n(960, ys[0], "Door guard", "holds each action before it runs")
-    n(960, ys[1], "Parliament", "four ministers judge it; rules only", PURPLE, P_FILL)
+    n(960, ys[1], "Parliament", "five ministers judge it; rules only", PURPLE, P_FILL)
     b.append(f'<rect x="730" y="{ys[2]}" width="460" height="{h}" rx="12" fill="#fef3f2" stroke="{RED}" stroke-width="2.5"/>')
     b.append(f'<text x="960" y="{ys[2] + 46}" font-size="28" font-weight="700" text-anchor="middle"><tspan style="fill:{GREEN}">Allow</tspan> · <tspan style="fill:{RED}">Block</tspan> · <tspan style="fill:{AMBER}">Ask the person</tspan></text>')
     b.append(f'<text x="960" y="{ys[2] + 78}" font-size="21" text-anchor="middle" style="fill:{MUTED}">the answer names its rule</text>')
@@ -384,16 +383,18 @@ def frame_neat_whole():
     b.append(f'<path d="M730,261 H370 V352" fill="none" stroke="{INK}" stroke-width="3" marker-end="url(#a)"/>')
     for cx in (370, 960, 1550):
         b.append(arrow(cx, ys[0] + h, cx, ys[1] - 8))
-        b.append(arrow(cx, ys[1] + h, cx, ys[2] - 8))
+        if cx != 370:
+            b.append(arrow(cx, ys[1] + h, cx, ys[2] - 8))
     b.append(arrow(600, ys[1] + 52, 722, ys[1] + 52, AMBER, "ar", 3, "9 6").replace("url(#ar)", "url(#am)"))
     b.append(f'<text x="661" y="{ys[1] + 30}" font-size="18" text-anchor="middle" style="fill:{AMBER}">reads the</text>')
     b.append(f'<text x="661" y="{ys[1] + 82}" font-size="18" text-anchor="middle" style="fill:{AMBER}">live map</text>')
     b.append(arrow(1320, ys[1] + 52, 1198, ys[1] + 52))
     b.append(f'<text x="1259" y="{ys[1] + 34}" font-size="18" text-anchor="middle" style="fill:{MUTED}">rules</text>')
-    b.append(f'<path d="M600,{ys[2] + 30} H665 V{ys[1] + 90} H722" fill="none" stroke="{INK}" stroke-width="3" marker-end="url(#a)"/>')
-    b.append(f'<text x="661" y="{ys[2] + 60}" font-size="18" text-anchor="middle" style="fill:{MUTED}">advises</text>')
-    b.append(f'<path d="M1550,{ys[2] + h} V872 H370 V{ys[2] + h + 8}" fill="none" stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#ag)"/>')
-    b.append(f'<text x="960" y="902" font-size="20" text-anchor="middle" style="fill:{MUTED}">names and explains the pattern found</text>')
+    b.append(f'<path d="M1320,{ys[2] + 52} H1255 V{ys[1] + 86} H1198" fill="none" stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#ag)"/>')
+    b.append(f'<text x="1262" y="{ys[2] + 84}" font-size="18" text-anchor="middle" style="fill:{MUTED}">names the</text>')
+    b.append(f'<text x="1262" y="{ys[2] + 106}" font-size="18" text-anchor="middle" style="fill:{MUTED}">pattern</text>')
+    b.append(f'<text x="370" y="{ys[2] + 40}" font-size="21" text-anchor="middle" style="fill:{MUTED}">The map grows with every action</text>')
+    b.append(f'<text x="370" y="{ys[2] + 70}" font-size="21" text-anchor="middle" style="fill:{MUTED}">of every agent in the team.</text>')
     # legend
     for x, fill, stroke, t in [(96, G_FILL, GREEN, "built"), (230, A_FILL, AMBER, "being built, or first version")]:
         b.append(f'<rect x="{x}" y="938" width="32" height="22" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
@@ -416,7 +417,9 @@ def frame_neat_parliament():
     for i, (nm, sb) in enumerate([("VAULT", "secrets"), ("EXECUTOR", "dangerous commands"),
                                    ("CHANNEL", "data leaving"), ("NAVIGATOR", "fit to the task")]):
         b.append(box(846 + (i % 2) * 220, 384 + (i // 2) * 96, 208, 86, nm, (sb,), stroke=GREEN, fill=G_FILL, head_size=24, sub_size=19))
-    b.append(f'<text x="1060" y="364" font-size="20" text-anchor="middle" style="fill:{MUTED}">four ministers, one kind of harm each</text>')
+    b.append(f'<text x="1060" y="352" font-size="20" text-anchor="middle" style="fill:{MUTED}">four ministers judge the action, one judges the session</text>')
+    b.append(f'<rect x="834" y="370" width="452" height="310" rx="14" fill="none" stroke="{LINE}" stroke-width="2" stroke-dasharray="8 8"/>')
+    b.append(box(846, 578, 428, 90, "CONTEXT MINISTER", ("attacks split across agents",), stroke=AMBER, fill=A_FILL, head_size=24, sub_size=19))
     b += [arrow(1274, mid, 1316, mid),
           box(1324, y, 230, h, "Decision table", ("and Speaker: any", "block wins"), stroke=GREEN, fill=G_FILL),
           arrow(1554, mid, 1596, mid)]
@@ -425,19 +428,16 @@ def frame_neat_parliament():
         b.append(f'<rect x="1604" y="{oy}" width="220" height="60" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>')
         b.append(f'<text x="1714" y="{oy + 39}" font-size="24" font-weight="700" text-anchor="middle" style="fill:{c}">{t}</text>')
     # what feeds the Parliament from the other two parts
-    yb = 700
+    yb = 750
     b.append(box(846, yb, 208, 90, "Live session map", ("from WATCH",), stroke=TEAL, head_size=22, sub_size=18))
-    b.append(box(1066, yb, 208, 90, "Rule registry", ("from KNOW",), stroke=TEAL, head_size=22, sub_size=18))
-    b.append(box(1324, yb, 230, 90, "Context minister", ("from WATCH",), stroke=TEAL, head_size=22, sub_size=18))
-    b.append(arrow(950, yb, 950, 574, AMBER, "a", 3, "9 6"))
-    b.append(arrow(1170, yb, 1170, 574))
-    b.append(arrow(1439, yb, 1439, y + h + 8))
-    b.append(f'<text x="938" y="646" font-size="18" text-anchor="end" style="fill:{AMBER}">ministers read the live map</text>')
-    b.append(f'<text x="1182" y="646" font-size="18" style="fill:{MUTED}">rules</text>')
-    b.append(f'<text x="1451" y="646" font-size="18" style="fill:{MUTED}">advises; never cancels a block</text>')
-    b.append(f'<text x="960" y="884" font-size="30" font-weight="700" text-anchor="middle">Rules only. No AI model makes this decision.</text>')
-    b.append(f'<text x="960" y="930" font-size="24" text-anchor="middle" style="fill:{MUTED}">The same action always gets the same answer, and the answer names the rule that gave it.</text>')
-    return page("5 · Decide", "Inside the Parliament", "\n".join(b), "Green: built.  Amber: being built (the Reader; ministers reading the live map).")
+    b.append(box(1066, yb, 208, 90, "Rules and graph", ("from KNOW",), stroke=TEAL, head_size=22, sub_size=18))
+    b.append(arrow(950, yb, 950, 688, AMBER, "a", 3, "9 6"))
+    b.append(arrow(1170, yb, 1170, 688))
+    b.append(f'<text x="938" y="722" font-size="18" text-anchor="end" style="fill:{AMBER}">ministers read the live map</text>')
+    b.append(f'<text x="1182" y="722" font-size="18" style="fill:{MUTED}">rules, and the name of a pattern found</text>')
+    b.append(f'<text x="960" y="906" font-size="30" font-weight="700" text-anchor="middle">Rules only. No AI model makes this decision.</text>')
+    b.append(f'<text x="960" y="948" font-size="24" text-anchor="middle" style="fill:{MUTED}">The context minister advises first, and never cancels a block from another minister.</text>')
+    return page("5 · Decide", "Inside the Parliament", "\n".join(b), "Green: built.  Amber: being built (the Reader, the context minister, ministers reading the live map).")
 
 
 if __name__ == "__main__":

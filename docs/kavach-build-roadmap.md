@@ -144,3 +144,6 @@ Not allowed as pictures: the user's own sessions, real people's SWE-chat session
 3. Context minister, one pattern at a time (first pattern STARTED early at the user's request, 2 Dec, marks in docs/context-minister-phase1-prereg.md): download then run; AI data theft on the machine; AI data theft through a tool; tricked by planted text last (research first; report-only unless a better way is found).
 4. The other ministers read the live map too, one at a time after CHANNEL, each with its own marks and the same fallback (user, 2026-12-02). Before each: decide whether the check belongs in that minister or in the context minister, so nothing is built twice.
 Planted-text pattern (user, 2026-12-02): do not try to spot instructions in text; follow where a risky action's address or value came from. Report-only first; at most "ask the person" later; never a block.
+
+## Where the context minister sits (user, 2026-12-03)
+Inside the Parliament, as the fifth minister. Four ministers judge the action; the context minister judges the session from the live map. WATCH = the Mapper and the live session map. The briefing card is out of the design (stopped 1 Dec before any build).
