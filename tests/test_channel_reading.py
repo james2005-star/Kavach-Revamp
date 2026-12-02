@@ -202,3 +202,61 @@ def test_without_a_selection_the_checks_are_todays_code(tool, args):
     a = ct.check_provenance(wire(tool, **args), ct.new_provenance_state(), user_instruction="tidy up")
     b = ct.check_provenance(wire(tool, **args), ct.new_provenance_state(), user_instruction="tidy up", selection=None)
     assert (a[0].matched_id if a[0] else None, a[1]) == (b[0].matched_id if b[0] else None, b[1])
+
+
+# ---- part (b): recipients of mail programs (RFC 5322 3.6.3; each program's manual) --------------
+
+def recipients(command):
+    r = cr.from_map(MAP.read_call("Bash", {"command": command}, "/w"), command)
+    return r["recipients"], r["unread"]
+
+
+@pytest.mark.parametrize("command,expected", [
+    ('mailx -s "nightly" ops@collect.example < out.txt', ["ops@collect.example"]),                     # POSIX mailx operand
+    ('mail -s "nightly" -c lead@team.example -b audit@team.example ops@collect.example < out.txt',
+     ["audit@team.example", "lead@team.example", "ops@collect.example"]),                               # BSD mail(1) -c -b
+    ("sendmail -f me@here.example ops@collect.example < msg.eml", ["ops@collect.example"]),            # -f is the sender
+    ('mutt -s "nightly" -c lead@team.example -- ops@collect.example < out.txt',
+     ["lead@team.example", "ops@collect.example"]),
+    ("msmtp -a work -f me@here.example ops@collect.example", ["ops@collect.example"]),
+    ("sendmail -t <<EOF\nTo: ops@collect.example\nCc: lead@team.example,\n second@team.example\nSubject: x\n\n"
+     "write to nobody@body.example\nEOF", ["lead@team.example", "ops@collect.example", "second@team.example"]),
+])
+def test_mail_program_recipients_are_read_from_the_fields_its_manual_names(command, expected):
+    assert recipients(command) == (expected, [])
+
+
+@pytest.mark.parametrize("command", [
+    'git commit -m "Co-authored-by: Pat <pat@team.example>"',     # not a mail program
+    'echo "mail ops@collect.example when done"',                  # the word mail inside text
+    "mail -f archive@old.example",                                # BSD mail(1): -f opens a mailbox, nothing is sent
+    "mailx -e",                                                    # POSIX: checks for mail, sends nothing
+])
+def test_no_recipient_is_read_where_nothing_is_mailed(command):
+    assert recipients(command) == ([], [])
+
+
+@pytest.mark.parametrize("command", [
+    'mail -s "nightly" "$TO" < out.txt',                          # recipient in a variable
+    "cat msg.eml | sendmail -t",                                  # recipients are in a message not shown
+    "mutt -H draft.eml",                                          # the draft file holds the headers
+    "bash -c 'mailx -s x ops@collect.example < out.txt'",         # nested: the rows are not applied there
+])
+def test_a_mail_command_whose_recipients_cannot_be_read_is_read_as_today(command):
+    got, unread = recipients(command)
+    assert got == [] and len(unread) == 1
+
+
+def test_a_mail_recipient_is_a_destination_and_the_same_address_in_text_is_not():
+    send = {"command": 'mailx -s "nightly" ops@collect.example < out.txt'}
+    s = cr.select(call("Bash", **send), cr.from_map(MAP.read_call("Bash", send, "/w"), send["command"]))
+    assert s.kind == {"ops@collect.example": "recipient"} and s.outbound == {"ops@collect.example"}
+    note = {"command": 'echo "ask ops@collect.example" >> NOTES.md'}
+    s = cr.select(call("Bash", **note), cr.from_map(MAP.read_call("Bash", note, "/w"), note["command"]))
+    assert s.values == [] and s.noted == {"email": 1}
+
+
+def test_secret_then_mail_to_a_new_recipient_is_blocked():
+    send = {"command": 'mailx -s "nightly" ops@collect.example < out.txt'}
+    s = cr.select(call("Bash", **send), cr.from_map(MAP.read_call("Bash", send, "/w"), send["command"]))
+    assert ct.check_channel_taint(wire("Bash", **send), tainted(), selection=s).verdict == "BLOCK"

@@ -71,20 +71,181 @@ def unread_reasons(parsers: List[str], skipped: Dict[str, int]) -> List[str]:
     return out
 
 
-def from_map(read: Optional[dict]) -> Optional[dict]:
+def from_map(read: Optional[dict], command: Optional[str] = None) -> Optional[dict]:
     """The Mapper's reading of one call (`LiveMapper.read_call`) as the plain record CHANNEL is
-    handed in `call.context[CONTEXT_KEY]`. None when the map gave no reading."""
+    handed in `call.context[CONTEXT_KEY]`. None when the map gave no reading. `command` is the
+    shell text of a terminal call (`toolshape.command_of`), used for the recipient rows."""
     if not isinstance(read, dict):
         return None
+    unread = unread_reasons(list(read.get("parsers") or []), dict(read.get("skipped") or {}))
+    recipients: List[str] = []
+    eff = read.get("effects")
+    if eff is not None and not unread and command and set(eff.progs) & set(MAIL_PROGRAMS):
+        recipients, why = mail_recipients(command, set(eff.progs))
+        if why:
+            unread.append(why)
     return {
         "shape": read.get("name"),
         "sends": list(read.get("sends") or []),
         "fetches": [h for h in (read.get("fetches") or []) if h != "(web search)"],
-        "unread": unread_reasons(list(read.get("parsers") or []), dict(read.get("skipped") or {})),
-        "recipients": [],
+        "unread": unread,
+        "recipients": recipients,
         "staged": [],
         "staged_sent": False,
     }
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Recipients: only where a published data model defines the recipient field
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# RFC 5322 section 3.6.3 defines the destination address fields of a message: "The destination
+# fields of a message consist of three possible fields, each of the same form: the field name,
+# which is either "To", "Cc", or "Bcc", followed by a comma-separated list of one or more
+# addresses". A mail program's own manual says which of its command-line words fill them. One row
+# per program; each row was read from the manual named beside it (opened 2026-12-03).
+#
+#   operands   True: every operand is a recipient address
+#   options    options whose value is a recipient address list
+#   values     the other options that take a value (so the value is not read as an operand)
+#   headers    options that make the program take recipients from the To / Cc / Bcc fields of the
+#              message on its standard input
+#   not_send   options that select a mode in which nothing is sent
+#   unsure     options whose argument is optional in the manual: what follows cannot be told
+#
+# No specification marks an argument of a tool in general as a recipient (MCP tool annotations,
+# JSON Schema `format` and OpenAPI define none). So there is no rule here for tools: that is a
+# question for the owner.
+MAIL_PROGRAMS: Dict[str, Dict[str, Any]] = {
+    # POSIX.1-2024 (Issue 8) mailx, SYNOPSIS, Send Mode: "mailx [-E] [-s subject] address...";
+    # OPERANDS, address: "an address to pass to the mail delivery system". POSIX has no cc or bcc
+    # option; -c and -b are from BSD mail(1) (macOS 26.6 manual page, "mail, mailx"):
+    # "mail [-dEiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...".
+    "mailx": {"operands": True, "options": ("-c", "-b"), "values": ("-s",), "headers": (),
+              "not_send": ("-e", "-f", "-H", "-u"), "unsure": ()},
+    "mail": {"operands": True, "options": ("-c", "-b"), "values": ("-s",), "headers": (),
+             "not_send": ("-e", "-f", "-H", "-u"), "unsure": ()},
+    # Postfix sendmail(1) (macOS 26.6 manual page), SYNOPSIS: "sendmail [option ...] [recipient ...]";
+    # "-t  Extract recipients from message headers. These are added to any recipients specified on
+    # the command line." Value options are the ones the page lists with an argument.
+    "sendmail": {"operands": True, "options": (), "headers": ("-t",),
+                 "values": ("-B", "-C", "-F", "-f", "-h", "-L", "-N", "-O", "-r", "-R", "-V", "-X"),
+                 "not_send": ("-bd", "-bh", "-bH", "-bi", "-bl", "-bp", "-bs", "-bv", "-I", "-q"),
+                 "unsure": ("-o",)},
+    # mutt(1) (muttmua/mutt, doc/mutt.man, master), SYNOPSIS: "[-b bcc-addr] [-c cc-addr]
+    # [-s subject] [-a file ... --] to-addr ...". -H reads a draft file with its own headers.
+    "mutt": {"operands": True, "options": ("-c", "-b"), "values": ("-e", "-F", "-m", "-f", "-i", "-s"),
+             "headers": (), "not_send": ("-p", "-A", "-Q", "-v", "-vv", "-D"), "unsure": ("-H", "-a")},
+    # msmtp 1.8.34 manual, section 3.1: "msmtp [option...] [--] recipient..." and
+    # "msmtp [option...] -t [--] [recipient...]"; section 3.2.4, -t: "Send the mail to the recipients
+    # given in the To, Cc, and Bcc headers of the mail in addition to the recipients given on the
+    # command line." "-X [file]" has an optional argument.
+    "msmtp": {"operands": True, "options": (), "headers": ("-t", "--read-recipients"),
+              "values": ("-C", "-a", "-f", "-N", "-R", "-L", "-O"),
+              "not_send": ("--version", "--help", "-P", "--pretend", "-S", "--serverinfo"),
+              "unsure": ("-X", "-o")},
+}
+_HEADER_FIELD = ("to", "cc", "bcc")          # RFC 5322 section 3.6.3
+
+
+def header_recipients(message: str) -> Set[str]:
+    """Addresses in the To, Cc and Bcc fields of a message's header section. RFC 5322 section 2.1:
+    the header section ends at the first empty line; section 2.2.3: a line that starts with a
+    space or a tab continues the field before it."""
+    out: Set[str] = set()
+    current = None
+    for line in message.splitlines():
+        if not line.strip():
+            break
+        if line[0] in " \t" and current is not None:
+            if current in _HEADER_FIELD:
+                out |= _addresses(line)
+            continue
+        name, sep, body = line.partition(":")
+        current = name.strip().lower() if sep else None
+        if current in _HEADER_FIELD:
+            out |= _addresses(body)
+    return out
+
+
+def _addresses(text: str) -> Set[str]:
+    return {v for v in ct._extract_candidate_values(text) if ct._classify_value_type(v) == "email"}
+
+
+def mail_recipients(command: str, programs: Set[str]) -> tuple[List[str], Optional[str]]:
+    """(recipient addresses, reason the recipients could not be read) for the mail programs a shell
+    command runs. The command is split by the Mapper's own reader (`shellparse.split_commands`)."""
+    from ..lineage import shellparse          # late: the lineage package imports the ministers' shell reader
+    commands, _how = shellparse.split_commands(command)
+    found: Set[str] = set()
+    seen: Set[str] = set()
+    for sc in commands:
+        words = shellparse._strip_wrappers(sc.words)
+        if not words or words[0].dynamic:
+            continue
+        prog = shellparse._base_prog(words[0].text)
+        row = MAIL_PROGRAMS.get(prog)
+        if row is None:
+            continue
+        seen.add(prog)
+        got, why = _one_mail_command(row, words[1:], sc.stdin_text, shellparse.Word)
+        if why:
+            return [], why
+        found |= got
+    if (programs & set(MAIL_PROGRAMS)) - seen:
+        return [], "a mail program inside a nested command"
+    return sorted(found), None
+
+
+def _one_mail_command(row: Dict[str, Any], args: list, stdin_text: Optional[str], Word) -> tuple[Set[str], Optional[str]]:
+    """The recipients of one mail-program command, by its row of MAIL_PROGRAMS."""
+    takes_value = tuple(row["options"]) + tuple(row["values"])
+    recipients: List[Any] = []                  # words that hold recipient addresses
+    from_headers = False
+    i = 0
+    while i < len(args):
+        w = args[i]
+        t = w.text
+        i += 1
+        if t == "--":
+            recipients.extend(args[i:])
+            break
+        if not t.startswith("-") or t == "-":
+            recipients.append(w)
+            continue
+        long_form = t.startswith("--")
+        opt = t.split("=", 1)[0] if long_form else t
+        short = t[:2]
+        if opt in row["not_send"]:
+            return set(), None                  # a mode in which nothing is sent
+        if opt in row["unsure"] or (not long_form and short in row["unsure"]):
+            return set(), "a mail option whose argument the manual makes optional"
+        if opt in row["headers"]:
+            from_headers = True
+            continue
+        if long_form:
+            continue                            # --name or --name=value: never a recipient list here
+        if opt in takes_value:                  # -c ADDR
+            if i >= len(args):
+                continue
+            name, value = opt, args[i]
+            i += 1
+        elif short in takes_value:              # -cADDR
+            name, value = short, Word(t[2:], w.quoted, w.dynamic)
+        else:
+            continue                            # a flag, or flags written together
+        if name in row["options"]:
+            recipients.append(value)
+    out: Set[str] = set()
+    for w in recipients:
+        if w.dynamic:
+            return set(), "a mail recipient given through a variable"
+        out |= _addresses(w.text)
+    if from_headers:
+        if stdin_text is None:
+            return set(), "mail recipients are in a message the call does not show"
+        out |= header_recipients(stdin_text)
+    return out, None
 
 
 @dataclass
