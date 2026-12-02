@@ -104,3 +104,12 @@ own folder and branch. Status is reported by module.
 | Reader | none running | — | not started |
 | Ministers | Ministers helper | `Kavach-Revamp-ministers2` / `channel-destinations` | CHANNEL: measured first (links in messages 16% of its alarms on honest work; emails and number strings 36%); now researching what should count as a destination; no change yet |
 | Knowledge graph | none running | `Kavach-Revamp-kg` / `kg-gaps` | version 1 and the gap view DONE |
+
+## Which model each helper uses (user decision, 2026-12-02)
+
+Fable is rationed: only helpers with the harder jobs use it; everything else runs on Opus.
+
+| Kind of job | Model |
+|---|---|
+| Design decisions; tricky code changes inside `kavach/`; work where a subtle mistake is costly | Fable |
+| Research, counting and measurement runs, scoring, labelling, report writing, status checks | Opus |
