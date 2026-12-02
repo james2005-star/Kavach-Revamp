@@ -131,7 +131,8 @@ class Coordinator:
         if self.live_map is not None:
             cwd = (proposed.context or {}).get("cwd")
             self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
-                                  proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None)
+                                  proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None,
+                                  verdict=decision.verdict, workspace=(action or {}).get("workspace"))
         return decision
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):

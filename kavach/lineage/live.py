@@ -32,6 +32,17 @@ Size limit
 `LiveMapper` holds one LiveMap per session tree and turns the service's own events (a proposed
 `ToolCall`, an `Observation`) into the four events above. It is created only when the switch
 `KAVACH_LIVE_MAP` is on.
+
+Additions (docs/mapper-additions-prereg.md)
+    * Event feed: every finished call gives one record, in arrival order, with its own drawing (nodes and
+      edges), what it adds to the per-path lists, its status (ok / failed / blocked / no-result) and the
+      workspace side by Kavach's own reading. Agent starts, notes and stops are records too. The feed
+      alone rebuilds the map (`LiveMap.from_feed`). A reader keeps its place by the record number `n`.
+      At most MAX_FEED records are kept; older ones are dropped and counted (`feed_dropped`).
+    * Blocked calls: a call Kavach blocked is drawn at once, its edges marked "blocked", and nothing it
+      would have read, written or staged is kept (it did not happen).
+    * An agent first seen through its own call has no recorded parent ("cannot tell") until a lifecycle
+      event or a spawn call says who started it; no parent is assumed.
 """
 from __future__ import annotations
 
@@ -43,11 +54,16 @@ from collections import OrderedDict, deque
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
 from . import adapters, agentmap
-from .agentmap import Graph, MapState, draw_call, draw_flows, draw_reports, draw_spawns
+from .agentmap import (LIST_FIELDS, SEQ_FIELDS, Graph, MapState, draw_call, draw_flows, draw_reports, draw_spawns,
+                       draw_staged, note_side)
 
 MAX_NODES = 5_000
 MAX_EDGES = 20_000
 MAX_PENDING = 256          # running calls kept per session; the oldest is drawn as "no result" beyond this
+MAX_FEED = 20_000          # feed records kept per session (our choice: the edge limit's number)
+# the fields of a spawn call that the whole-session passes read (draw_spawns, draw_reports)
+SPAWN_FIELDS = ("id", "name", "raw_name", "input", "result_text", "child", "children", "link_sources",
+                "is_async", "is_error", "ts", "_seq")
 SWITCH = "KAVACH_LIVE_MAP"
 _TRUE = ("1", "true", "yes", "on")
 
@@ -69,10 +85,10 @@ class CappedGraph(Graph):
             raise MapFull("nodes")
         return super().node(nid, kind, label, **extra)
 
-    def edge(self, src, dst, kind, basis, ts="", detail=None):
+    def edge(self, src, dst, kind, basis, ts="", detail=None, direction=None):
         if (src, dst, kind, basis, detail or "") not in self.edges and len(self.edges) >= self.max_edges:
             raise MapFull("edges")
-        return super().edge(src, dst, kind, basis, ts, detail)
+        return super().edge(src, dst, kind, basis, ts, detail, direction)
 
 
 class _Trace:
@@ -111,14 +127,51 @@ def _merge(into: Graph, part: Graph) -> None:
         if key is not None and (nid not in into.raw_key or key < into.raw_key[nid]):
             into.raw_key[nid] = key
             into.nodes[nid]["raw"] = n["raw"]
+        for side in sorted(part.side_sets.get(nid, ())):
+            note_side(into, nid, side)
     for e in part.edges.values():
         for _ in range(e["count"]):
-            into.edge(e["src"], e["dst"], e["kind"], e["basis"], e["first_ts"], e["detail"] or None)
+            into.edge(e["src"], e["dst"], e["kind"], e["basis"], e["first_ts"], e["detail"] or None,
+                      e.get("direction"))
+
+
+def _merge_state(into: MapState, part: MapState) -> None:
+    for name in LIST_FIELDS:
+        for k, v in getattr(part, name).items():
+            getattr(into, name)[k].extend(v)
+    for name in SEQ_FIELDS:
+        getattr(into, name).extend(getattr(part, name))
+
+
+def _jsonable(x):
+    if isinstance(x, (tuple, list)):
+        return [_jsonable(v) for v in x]
+    return x
+
+
+def _tupled(x):
+    if isinstance(x, list):
+        return tuple(_tupled(v) for v in x)
+    return x
+
+
+def kavach_workspace(tool_name: str, arguments: Any, cwd: Optional[str]) -> str:
+    """The workspace side Kavach records for a call: its normaliser, then its action-kind reading (the
+    same two steps as `Coordinator.evaluate`). "unknown" when the reading raises, as there."""
+    from .. import actionkind, normalize
+    try:
+        args = arguments if isinstance(arguments, dict) else {}
+        norm = normalize.normalize(tool_name, args)
+        if norm.changed:
+            tool_name, args = norm.tool_name, norm.arguments
+        return actionkind.classify(tool_name, args, cwd if isinstance(cwd, str) else None).workspace
+    except Exception:
+        return "unknown"
 
 
 class LiveMap:
     def __init__(self, session: str = "", fmt: str = "live", max_nodes: int = MAX_NODES,
-                 max_edges: int = MAX_EDGES) -> None:
+                 max_edges: int = MAX_EDGES, max_feed: int = MAX_FEED) -> None:
         self.session = session
         self.view = _SessionView(fmt)
         self.graph = CappedGraph(max_nodes, max_edges)
@@ -132,6 +185,100 @@ class LiveMap:
         self.events = 0
         self.ignored_events = 0
         self.late_results = 0
+        self.blocked_calls = 0
+        self.feed: Deque[dict] = deque(maxlen=max_feed)
+        self.feed_n = 0
+        self.feed_dropped = 0
+
+    # ------------------------------------------------------------------ the event feed
+
+    def _record(self, rec: dict) -> None:
+        if len(self.feed) == self.feed.maxlen:
+            self.feed_dropped += 1
+        rec["n"] = self.feed_n
+        rec["event"] = self.events
+        self.feed_n += 1
+        self.feed.append(rec)
+
+    def feed_since(self, n: int = 0) -> List[dict]:
+        """Feed records numbered n and later (a reader keeps its place by `n`)."""
+        return [r for r in self.feed if r["n"] >= n]
+
+    def _call_record(self, akey: str, call: dict, scratch: Graph, sst: MapState) -> dict:
+        if call.get("blocked"):
+            status = "blocked"
+        elif call.get("is_error"):
+            status = "failed"
+        else:
+            status = "ok" if call.get("_answered") else "no-result"
+        ws = call.get("_workspace")
+        if ws is None:
+            raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
+            ws = kavach_workspace(str(call.get("raw_name") or call.get("name") or ""), raw, call.get("cwd"))
+        rec = {"kind": "call", "agent": akey, "seq": call.get("_seq", 0), "started": call.get("_started"),
+               "ts": call.get("ts") or "", "tool": call.get("raw_name"), "status": status, "workspace": ws,
+               "nodes": [_jsonable({k: v for k, v in n.items()}) for n in scratch.nodes.values()],
+               "raw_key": {nid: _jsonable(k) for nid, k in scratch.raw_key.items()},
+               "sides": {nid: sorted(s) for nid, s in scratch.side_sets.items()},
+               "edges": [dict(e) for e in scratch.edges.values()],
+               "state": {name: {k: _jsonable(v) for k, v in getattr(sst, name).items()} for name in LIST_FIELDS}}
+        for name in SEQ_FIELDS:
+            rec["state"][name] = _jsonable(getattr(sst, name))
+        if call.get("name") == "Agent":
+            spawn = {k: _jsonable(call[k]) for k in SPAWN_FIELDS if k in call}
+            spawn["tur"] = True if call.get("tur") else None
+            rec["spawn"] = spawn
+        return rec
+
+    @classmethod
+    def from_feed(cls, records: List[dict], session: str = "", fmt: str = "live", max_nodes: int = MAX_NODES,
+                  max_edges: int = MAX_EDGES) -> "LiveMap":
+        """A map rebuilt from feed records alone (for example after they were stored as JSON)."""
+        m = cls(session, fmt, max_nodes, max_edges)
+        for r in records:
+            kind, akey = r["kind"], r["agent"]
+            if kind == "agent":
+                m._trace(akey)
+                if r.get("meta"):
+                    m.view.meta.setdefault(akey, {}).update(r["meta"])
+                if r.get("spawn_link"):
+                    m.view.spawn_links[akey] = r["spawn_link"]
+                if r.get("started_by") and akey != r["started_by"]:
+                    m.started_by.setdefault(akey, (r["started_by"], r.get("ts") or ""))
+            elif kind == "note":
+                m._trace(akey).notes.append((r["idx"], r["text"]))
+            elif kind == "stop":
+                m.stopped[akey] = True
+            elif kind == "call":
+                tr = m._trace(akey)
+                tr.n_calls = max(tr.n_calls, r["seq"] + 1)
+                if r.get("spawn") is not None:
+                    c = dict(r["spawn"])
+                    at = len(tr.calls)
+                    while at > 0 and tr.calls[at - 1].get("_seq", 0) > c.get("_seq", 0):
+                        at -= 1                       # the kept spawn calls stay in call order
+                    tr.calls.insert(at, c)
+                part = Graph()
+                for n in r["nodes"]:
+                    part.nodes[n["id"]] = {k: (list(v) if isinstance(v, list) else v) for k, v in n.items()}
+                part.raw_key = {nid: _tupled(k) for nid, k in r["raw_key"].items()}
+                part.side_sets = {nid: set(s) for nid, s in r["sides"].items()}
+                for e in r["edges"]:
+                    part.edges[(e["src"], e["dst"], e["kind"], e["basis"], e["detail"])] = dict(e)
+                pst = MapState()
+                for name in LIST_FIELDS:
+                    for k, v in r["state"][name].items():
+                        getattr(pst, name)[k].extend(_tupled(v))
+                for name in SEQ_FIELDS:
+                    getattr(pst, name).extend(_tupled(r["state"][name]))
+                if r["status"] == "blocked":
+                    m.blocked_calls += 1
+                try:
+                    _merge(m.graph, part)
+                except MapFull:
+                    m.frozen = True
+                _merge_state(m.state, pst)
+        return m
 
     # ------------------------------------------------------------------ events
 
@@ -139,6 +286,7 @@ class LiveMap:
         tr = self.view.agents.get(akey)
         if tr is None:
             tr = self.view.agents[akey] = _Trace()
+            self._record({"kind": "agent", "agent": akey})
         return tr
 
     def _count(self) -> bool:
@@ -160,25 +308,36 @@ class LiveMap:
             self.view.spawn_links[akey] = spawn_link
         if started_by and akey != started_by:
             self.started_by.setdefault(akey, (started_by, ts))
+        if meta or spawn_link or started_by:
+            self._record({"kind": "agent", "agent": akey, "meta": dict(meta) if meta else None,
+                          "spawn_link": spawn_link, "started_by": started_by, "ts": ts})
 
     def agent_stop(self, akey: str) -> None:
         if self._count():
             self.stopped[akey] = True
+            self._record({"kind": "stop", "agent": akey})
 
     def note(self, akey: str, idx: int, text: str) -> None:
         if self._count():
             self._trace(akey).notes.append((idx, text))
+            self._record({"kind": "note", "agent": akey, "idx": idx, "text": text})
 
     def action(self, akey: str, call: dict) -> Optional[int]:
-        """A call is about to run. Returns a handle for `result`, or None when the map is frozen."""
+        """A call is about to run. Returns a handle for `result`, or None when the map is frozen or the
+        call was blocked (a blocked call is drawn at once: no result will come)."""
         if not self._count():
             return None
         tr = self._trace(akey)
         call["_live"] = True
         call["_seq"] = tr.n_calls
+        call["_started"] = self.events
         tr.n_calls += 1
         if call.get("name") == "Agent":
             tr.calls.append(call)
+        if call.get("blocked"):
+            self.blocked_calls += 1
+            self._settle(akey, call)
+            return None
         scratch, st = Graph(), MapState()
         draw_call(scratch, st, akey, call, call["_seq"])
         handle = id(call)
@@ -201,13 +360,18 @@ class LiveMap:
         for k, v in fields.items():
             if k in RESULT_FIELDS:
                 call[k] = v
+        call["_answered"] = True
         self._settle(akey, call)
 
     def _settle(self, akey: str, call: dict) -> None:
+        scratch, sst = Graph(), MapState()
+        draw_call(scratch, sst, akey, call, call.get("_seq", 0))
+        self._record(self._call_record(akey, call, scratch, sst))
         try:
-            draw_call(self.graph, self.state, akey, call, call.get("_seq", 0))
+            _merge(self.graph, scratch)
         except MapFull:
             self.frozen = True
+        _merge_state(self.state, sst)
         call.pop("_eff", None)
         if call.get("name") != "Agent":
             call.clear()                             # nothing of a finished call is kept but its drawing
@@ -221,11 +385,14 @@ class LiveMap:
         for k, e in self.graph.edges.items():
             g.edges[k] = dict(e)
         g.raw_key = dict(self.graph.raw_key)
+        g.side_sets = {nid: set(s) for nid, s in self.graph.side_sets.items()}
         st = MapState()
-        for name in ("writes_by_path", "reads_by_path", "write_hash", "read_hash"):
+        for name in LIST_FIELDS:
             src, dst = getattr(self.state, name), getattr(st, name)
             for k, v in src.items():
                 dst[k] = list(v)
+        for name in SEQ_FIELDS:
+            getattr(st, name).extend(getattr(self.state, name))
         incomplete = self.frozen
         try:
             spawn, _ = draw_spawns(g, st, self.view)
@@ -235,11 +402,11 @@ class LiveMap:
                 g.edge("agent:" + parent, "agent:" + child, "spawned", "log-field", ts, detail="lifecycle")
             for _, _, scratch, pst in self.pending.values():
                 _merge(g, scratch)
-                for name in ("writes_by_path", "reads_by_path", "write_hash", "read_hash"):
-                    for k, v in getattr(pst, name).items():
-                        getattr(st, name)[k].extend(v)
+                _merge_state(st, pst)
             draw_reports(g, st, self.view, spawn)
             draw_flows(g, st)
+            g.current = None
+            draw_staged(g, st)
         except MapFull:
             incomplete = True
         return g, incomplete
@@ -252,8 +419,9 @@ class LiveMap:
         return {"session": self.session, "incomplete": incomplete, "frozen": self.frozen,
                 "limits": {"nodes": self.graph.max_nodes, "edges": self.graph.max_edges},
                 "events": self.events, "ignored_events": self.ignored_events,
-                "pending_calls": len(self.pending), "counts": data["counts"],
-                "nodes": data["nodes"], "edges": data["edges"]}
+                "pending_calls": len(self.pending), "blocked_calls": self.blocked_calls,
+                "feed_records": self.feed_n, "feed_dropped": self.feed_dropped,
+                "counts": data["counts"], "nodes": data["nodes"], "edges": data["edges"]}
 
 
 # ---------------------------------------------------------------------- the service side
@@ -308,18 +476,24 @@ class LiveMapper:
 
     def on_call(self, tool_name: str, arguments: Dict[str, Any], domain: str, session_id: str,
                 agent_id: Optional[str] = None, agent_type: Optional[str] = None,
-                cwd: Optional[str] = None) -> None:
-        """A proposed tool call (the service's /check)."""
+                cwd: Optional[str] = None, verdict: Optional[str] = None,
+                workspace: Optional[str] = None) -> None:
+        """A proposed tool call (the service's /check), told after the decision: its verdict (a BLOCK is
+        drawn as blocked) and the workspace side Kavach's action-kind reading gave it."""
         try:
             with self._lock:
                 m = self._map(domain)
                 akey = self._akey(domain, session_id, agent_id)
                 if akey not in m.view.agents:
-                    m.agent_start(akey, {"agent_type": agent_type} if agent_type else None,
-                                  started_by="main", ts=_now())
+                    # who started it is not said here: no parent is assumed ("cannot tell")
+                    m.agent_start(akey, {"agent_type": agent_type} if agent_type else None)
                 family = "claude" if tool_name in adapters.CLAUDE_MAP else "live"
                 cname, cin = adapters.canonical(tool_name, arguments, family)
                 call = adapters._new_call(None, cname, tool_name, cin, _now(), cwd, m.events)
+                if verdict == "BLOCK":
+                    call["blocked"] = True
+                if workspace is not None:
+                    call["_workspace"] = workspace
                 handle = m.action(akey, call)
                 if handle is not None:
                     self._waiting.setdefault((domain, akey), deque()).append((self._match(tool_name, arguments), handle))

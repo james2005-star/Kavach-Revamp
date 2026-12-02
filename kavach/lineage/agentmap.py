@@ -31,8 +31,17 @@ import sys
 from collections import Counter, OrderedDict, defaultdict
 
 from .adapters import Session, load_session
-from .shellparse import URL_RE, _literal_hosts, _text_hosts, host_of, norm_path, parse_shell
+from .shellparse import URL_RE, _literal_hosts, _text_hosts, host_of, norm_path, parse_shell, staged_hosts
+from .. import actionkind as _kv_actionkind  # read-only: Kavach's workspace-side reading
 from .. import toolshape as _kv_toolshape  # read-only: Kavach's host tool table
+
+# ---- additions (docs/mapper-additions-prereg.md). Each is a new field, a new node kind ("variable") or a
+# new edge basis ("staged"); none changes a field that existed before.
+#   edge "direction"   on sent / fetched edges: "sent", "fetched" (only retrieves) or "unknown" (contacted)
+#   node "side"        on file nodes: Kavach's own `actionkind.side_of`, summarised over the calls naming it
+#   blocked calls      edges marked detail "blocked"; the call is not counted as having happened
+#   staged values      basis "staged": "staged-in" host -> carrier, "uses-staged" host -> using agent
+STAGED_PER_FILE = 16     # staged hosts kept per carrier (the design's own choice; marks A7)
 
 LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
 _PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
@@ -54,26 +63,42 @@ class Graph:
         self.current = None      # (agent key, call, its number among the agent's calls); not part of any output
         self.raw_key = {}        # file node id -> (time, call number, agent, spelling) of the spelling shown
         self.host_calls = {}     # (agent key, host) -> id of the first call that drew the edge (for checks)
+        self.side_sets = {}      # file node id -> the workspace sides of the calls that named it
 
     def node(self, nid, kind, label, **extra):
         if nid not in self.nodes:
             self.nodes[nid] = {"id": nid, "kind": kind, "label": label, **extra}
         return nid
 
-    def edge(self, src, dst, kind, basis, ts="", detail=None):
+    def edge(self, src, dst, kind, basis, ts="", detail=None, direction=None):
         k = (src, dst, kind, basis, detail or "")
         e = self.edges.get(k)
         if e is None:
-            self.edges[k] = {"src": src, "dst": dst, "kind": kind, "basis": basis,
-                             "detail": detail or "", "count": 1, "first_ts": ts}
+            e = self.edges[k] = {"src": src, "dst": dst, "kind": kind, "basis": basis,
+                                 "detail": detail or "", "count": 1, "first_ts": ts}
+            if direction is not None:
+                e["direction"] = direction
         else:
             e["count"] += 1
             if ts and (not e["first_ts"] or ts < e["first_ts"]):
                 e["first_ts"] = ts
+            if direction is not None:
+                # one direction when every call agrees, else "unknown" (the same in any drawing order)
+                old = e.get("direction")
+                e["direction"] = direction if old in (None, direction) else "unknown"
+
+
+def note_side(g, nid, side) -> None:
+    s = g.side_sets.setdefault(nid, set())
+    if side not in s:
+        s.add(side)
+        g.nodes[nid]["side"] = _kv_actionkind._summary(sorted(s))
 
 
 def file_node(g, path, raw, basis):
     nid = g.node("file:" + path, "file", os.path.basename(path) or path, path=path, raw=raw, bases=[])
+    # workspace side, by Kavach's own reading, against the working directory the host reported for the call
+    note_side(g, nid, _kv_actionkind.side_of(path, g.current[1].get("cwd") if g.current is not None else None))
     # Which spelling of the path the node shows must not depend on the order the calls are drawn in (a
     # finished log is drawn agent by agent, a live session in time order). The rule: the main agent's
     # earliest call that names the file; if the main agent never names it, the earliest call of any other
@@ -118,14 +143,19 @@ def argument_exits(raw_name: str, raw, cwd):
 
     A URL inside prose (a description, a message body) is a mention, not an exit, and is not drawn.
     Returns (argument hosts, shell sends, shell fetches, program-text hosts), each sorted."""
+    return _argument_exits(raw_name, raw, cwd)[:4]
+
+
+def _argument_exits(raw_name: str, raw, cwd):
+    """`argument_exits`, plus the shell fetches whose direction is known (retrieval only)."""
     if not isinstance(raw, dict):
-        return [], [], [], []
-    arg_hosts, code_hosts, sends, fetches = set(), set(), set(), set()
+        return [], [], [], [], set()
+    arg_hosts, code_hosts, sends, fetches, known = set(), set(), set(), set(), set()
     run_keys = tuple(_kv_toolshape.COMMAND_KEYS) + ("_raw",)
     command = _kv_toolshape.command_of(raw_name, raw) if _kv_toolshape.is_terminal(raw_name) else None
     if isinstance(command, str):
         eff = parse_shell(command, cwd)
-        sends, fetches = set(eff.sends), set(eff.fetches)
+        sends, fetches, known = set(eff.sends), set(eff.fetches), set(eff.fetched_known)
     stack = [(None, raw)]
     seen = 0
     while stack and seen < 5000:
@@ -141,19 +171,21 @@ def argument_exits(raw_name: str, raw, cwd):
                 arg_hosts.update(_text_hosts(t))
             elif key in run_keys and command is None:
                 code_hosts.update(_literal_hosts(v))
-    return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts)
+    return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts), known
 
 
 def _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats):
-    arg_hosts, sends, fetches, code_hosts = argument_exits(str(c.get("raw_name") or ""), c.get("raw_input"), cwd)
-    for h in arg_hosts:
-        g.edge(host_node(g, h), an, "fetched", LF, ts, detail=fd)
+    arg_hosts, sends, fetches, code_hosts, known = _argument_exits(str(c.get("raw_name") or ""),
+                                                                    c.get("raw_input"), cwd)
+    for h in arg_hosts:     # a tool pointed at a URL: what it does there is not stated
+        g.edge(host_node(g, h), an, "fetched", LF, ts, detail=fd, direction="unknown")
     for h in sends:
-        g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+        g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd, direction="sent")
     for h in fetches:
-        g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+        g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd,
+               direction="fetched" if h in known else "unknown")
     for h in code_hosts:
-        g.edge(host_node(g, h), an, "fetched", "code-parse", ts, detail=fd)
+        g.edge(host_node(g, h), an, "fetched", "code-parse", ts, detail=fd, direction="unknown")
     if arg_hosts or sends or fetches or code_hosts:
         stats["tool_calls_with_argument_exits"] += 1
 
@@ -181,7 +213,19 @@ class MapState:
         self.reads_by_path = defaultdict(list)
         self.write_hash = defaultdict(list)
         self.read_hash = defaultdict(list)
+        # staged values: ((time, agent, call number), carrier, "set" | "add" | "clear", hosts) and
+        # ((time, agent, call number), carrier) for a call that uses the carrier
+        self.stage_ops = []
+        self.stage_uses = []
 
+
+LIST_FIELDS = ("writes_by_path", "reads_by_path", "write_hash", "read_hash")   # dict -> list
+SEQ_FIELDS = ("stage_ops", "stage_uses")                                       # plain lists
+
+
+def _var_carrier(akey: str, name: str) -> str:
+    # a shell variable belongs to one agent's shell: another agent's shell does not see it
+    return "var:" + akey + ":" + name
 
 def _n_calls(trace) -> int:
     """How many calls an agent has made. A live trace keeps only its spawn calls and counts the rest."""
@@ -198,10 +242,19 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
     if isinstance(inp.get("workdir"), str) and inp["workdir"]:
         cwd = norm_path(inp["workdir"], cwd)
     st.stats["tool_calls"] += 1
-    fd = "failed" if c.get("is_error") else None
+    blocked = bool(c.get("blocked"))
+    fd = "blocked" if blocked else ("failed" if c.get("is_error") else None)
     LF = "code-parse" if c.get("from_code") else "log-field"
-    if fd:
+    if c.get("is_error") and not blocked:
         st.stats["errored_calls_marked_failed"] += 1
+    if blocked:
+        # Kavach blocked the call: it is drawn (marked "blocked") but did not happen, so nothing it would
+        # have read, written or staged is kept for the passes that link calls to each other
+        kept = MapState()
+        kept.stats, kept.other_names = st.stats, st.other_names
+        st = kept
+    order = (ts or "", akey, seq)
+    raw_in = c.get("raw_input") if isinstance(c.get("raw_input"), dict) else None
 
     def fpath(v):
         return norm_path(v, cwd)
@@ -210,6 +263,8 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
         p = fpath(inp["file_path"])
         g.edge(file_node(g, p, inp["file_path"], LF), an, "read", LF, ts, detail=fd)
         st.reads_by_path[p].append((ts, akey))
+        if not fd:
+            st.stage_uses.append((order, "file:" + p))
         tur = c["tur"] if isinstance(c.get("tur"), dict) else {}
         partial = inp.get("offset") or inp.get("limit")
         body = None
@@ -231,8 +286,17 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
                 st.writes_by_path[p].append((ts, akey, h))
                 if not fd:
                     st.write_hash[h].append((ts, akey, p))
+                    st.stage_ops.append((order, "file:" + p, "set", staged_hosts(inp["content"], p)))
             elif name != "Delete":
                 st.writes_by_path[p].append((ts, akey, None))
+                if name == "Edit" and not fd and raw_in is not None and len(raws) == 1:
+                    # the new text of an edit: values are added, none removed (the rest is not known)
+                    w = _kv_toolshape.write_of(str(c.get("raw_name") or ""), raw_in)
+                    hosts = staged_hosts(w[1], p) if w is not None else ()
+                    if hosts:
+                        st.stage_ops.append((order, "file:" + p, "add", hosts))
+            elif not fd:
+                st.stage_ops.append((order, "file:" + p, "clear", ()))
     elif name == "Patch":
         for op, raw in _patch_files(inp.get("patch") if isinstance(inp.get("patch"), str) else ""):
             p = fpath(raw)
@@ -240,6 +304,8 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
             g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
             if op != "Delete":
                 st.writes_by_path[p].append((ts, akey, None))
+            elif not fd:
+                st.stage_ops.append((order, "file:" + p, "clear", ()))
     elif name == "Search":
         paths = inp.get("paths") or ([inp["path"]] if isinstance(inp.get("path"), str) and inp["path"]
                                      else ([cwd] if cwd else []))
@@ -251,9 +317,9 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
         urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
         for u in urls:
             if isinstance(u, str) and u:
-                g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd)
+                g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd, direction="fetched")
     elif name == "WebSearch":
-        g.edge(host_node(g, "(web search)"), an, "fetched", LF, ts, detail=fd)
+        g.edge(host_node(g, "(web search)"), an, "fetched", LF, ts, detail=fd, direction="fetched")
     elif name == "Mcp":
         server = str(inp.get("server") or "?")
         g.edge(an, g.node("mcp:" + server, "mcp", "mcp:" + server[:24]), "called", LF, ts, detail=fd)
@@ -284,9 +350,26 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
             g.edge(file_node(g, p, raw, "shell-parse"), an, "executed", "shell-parse", ts, detail=fd)
             st.reads_by_path[p].append((ts, akey))
         for h in sorted(eff.sends):
-            g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+            g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd, direction="sent")
         for h in sorted(eff.fetches):
-            g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+            g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd,
+                   direction="fetched" if h in eff.fetched_known else "unknown")
+        # staged values: what this command stages, and the carriers it uses
+        for p, _, op, hosts in eff.staged_writes:
+            st.stage_ops.append((order, "file:" + p, op, hosts))
+        for p, _ in sorted(eff.deleted):
+            st.stage_ops.append((order, "file:" + p, "clear", ()))
+        for var, host in sorted(eff.assigned.items()):
+            st.stage_ops.append((order, _var_carrier(akey, var), "set" if host else "clear",
+                                 (host,) if host else ()))
+        for p, _ in sorted(eff.executed | eff.reads):
+            st.stage_uses.append((order, "file:" + p))
+        for var in sorted(eff.var_refs):
+            st.stage_uses.append((order, _var_carrier(akey, var)))
+        if not blocked:
+            for var, host in sorted(eff.prefix_assigned.items()):
+                # `NAME=value cmd`: the value is handed to this one command (POSIX 2.9.1)
+                g.edge(host_node(g, host), an, "uses-staged", "staged", ts, detail="prefix:" + var)
     elif name == "Agent":
         pass
     elif name == "NoEffect":
@@ -451,6 +534,62 @@ def draw_flows(g, st: MapState) -> None:
 
 
 
+def _before(a, b) -> bool:
+    """Call a = (time, agent, call number) is known to come before call b: the same agent's earlier call,
+    or another agent's call with an earlier recorded time. Without times across agents: not known."""
+    if a[1] == b[1]:
+        return a[2] < b[2]
+    return bool(a[0] and b[0] and a[0] < b[0])
+
+
+def _apply(state, op, hosts):
+    """One staging step on a carrier's hosts. Returns (new hosts, whether the limit cut some off)."""
+    if op == "clear":
+        return (), False
+    new = set(hosts) | (set(state) if op == "add" else set())
+    kept = tuple(sorted(new)[:STAGED_PER_FILE])
+    return kept, len(new) > STAGED_PER_FILE
+
+
+def draw_staged(g, st: MapState) -> None:
+    """Pass 5 (additions): staged values. A host written as a whole value into a file or a shell variable
+    is drawn `staged-in` (host -> carrier); a later call that uses the carrier (runs or reads the file,
+    names the variable) gets `uses-staged` (host -> agent, detail = the carrier). Only what is known to
+    come before the use counts. A use that Kavach cannot see (a program reading a file by itself) draws
+    nothing."""
+    ops, uses = defaultdict(list), defaultdict(set)
+    for key, carrier, op, hosts in st.stage_ops:
+        ops[carrier].append((tuple(key), op, tuple(hosts)))
+    for key, carrier in st.stage_uses:
+        uses[carrier].add(tuple(key))
+    for carrier in sorted(ops):
+        seq = sorted(ops[carrier])
+        if not any(h for _, _, h in seq):
+            continue
+        if carrier.startswith("var:"):
+            name = carrier.rsplit(":", 1)[1]
+            g.node(carrier, "variable", name, agent=carrier[4:-(len(name) + 1)])
+        elif carrier not in g.nodes:
+            continue
+        state, cut = (), False
+        for key, op, hosts in seq:
+            state, c = _apply(state, op, hosts)
+            cut = cut or c
+            for h in hosts:
+                if h in state:
+                    g.edge(host_node(g, h), carrier, "staged-in", "staged", key[0])
+        g.nodes[carrier]["staged"] = list(state)
+        if cut:
+            g.nodes[carrier]["staged_truncated"] = True
+        for ukey in sorted(uses.get(carrier, ())):
+            now = ()
+            for key, op, hosts in seq:
+                if _before(key, ukey):
+                    now, _ = _apply(now, op, hosts)
+            for h in now:
+                g.edge(host_node(g, h), "agent:" + ukey[1], "uses-staged", "staged", ukey[0], detail=carrier)
+
+
 def build_graph(sess: Session):
     g = Graph()
     st = MapState(sess.stats)
@@ -462,6 +601,8 @@ def build_graph(sess: Session):
             draw_call(g, st, akey, c, seq)
     draw_reports(g, st, sess, spawn)
     draw_flows(g, st)
+    g.current = None
+    draw_staged(g, st)
     stats = st.stats
     other_names = st.other_names
     stats["agents"] = len(agents)

@@ -51,6 +51,19 @@ class Effects:
     progs: Set[str] = field(default_factory=set)
     parser: str = ""          # "reader" | "reader-chunks" | "reader+fallback" | "fallback" | "failed"
     skipped: Dict[str, int] = field(default_factory=dict)  # why candidate words were not drawn
+    # ---- additions (docs/mapper-additions-prereg.md); none of them changes a field above
+    # hosts of `fetches` whose direction is known to be retrieval only (a download program without a
+    # sending option, a copy FROM a remote); every other host of `fetches` is "contacted, direction unknown"
+    fetched_known: Set[str] = field(default_factory=set)
+    # NAME -> host (or None: given a value that is not one whole URL) for assignments that stay in the
+    # shell after this command: a bare `NAME=value` and the declaration built-ins (`export NAME=value`)
+    assigned: Dict[str, Optional[str]] = field(default_factory=dict)
+    # NAME -> host for `NAME=value cmd`: exported to that one command only (POSIX 2.9.1)
+    prefix_assigned: Dict[str, str] = field(default_factory=dict)
+    unset: Set[str] = field(default_factory=set)              # names given to `unset`
+    var_refs: Set[str] = field(default_factory=set)           # $NAME used, not assigned earlier in this text
+    # (normalised path, raw word, "set" | "add", hosts) for a here-document written to a file by cat / tee
+    staged_writes: List[Tuple[str, str, str, Tuple[str, ...]]] = field(default_factory=list)
 
 
 # ------------------------------------------------------------------ helpers
@@ -648,6 +661,7 @@ class _Ctx:
         self.functions: Set[str] = set()   # shell functions defined in this command text
         self.vars: Dict[str, str] = {}     # NAME -> value, for assignments whose value is written out
         self.multi: Dict[str, List[str]] = {}  # loop variable -> its written-out items
+        self.assigned_here: Set[str] = set()   # names given a value earlier in this text (any value)
 
     def expand_all(self, w: Word) -> List[Word]:
         """`expand`, and where the word uses a loop variable whose items are written out, one word per
@@ -805,6 +819,7 @@ def _far_hosts(text: Optional[str], words: Optional[List[Word]], ctx: "_Ctx", de
         _interpret(SimpleCommand(words=list(words)), far_ctx, depth + 1)
     ctx.eff.sends.update(far.sends)
     ctx.eff.fetches.update(far.fetches)
+    ctx.eff.fetched_known.update(far.fetched_known)
 
 
 def _handed_on_command(args: List[Word]) -> Optional[List[Word]]:
@@ -885,7 +900,83 @@ def _note_assignment(ctx: "_Ctx", name: str, value: Word) -> None:
         ctx.vars[name] = value.text
 
 
+# ------------------------------------------------------------------ staged values (additions, A7)
+# A host is "staged" when it is written as a WHOLE value: the whole value of an assignment, or the whole
+# of a string literal in program text (the same rule as for exits above). A URL inside longer text is a
+# mention. Only URLs are read: a bare host name cannot be told from a file name by its shape.
+
+_ASSIGN_LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*?)\s*$")
+_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_STDIN_COPIERS = ("cat", "tee")       # programs that write their standard input out unchanged
+
+
+def whole_value_host(text: Optional[str]) -> Optional[str]:
+    """The host of a value that is, as a whole, one URL; None for any other value."""
+    t = (text or "").strip()
+    if not URL_RE.fullmatch(t):
+        return None
+    h = host_of(t)
+    return h if h != "?" and _HOST_OK.match(h) else None
+
+
+def staged_hosts(text: Optional[str], path: str = "") -> Tuple[str, ...]:
+    """Hosts written as a whole value in the content of a file: whole string literals (a Python file is
+    read through Python's own syntax tree) and `NAME=value` lines whose value is one whole URL."""
+    if not isinstance(text, str) or not text or len(text) > MAX_PROGRAM_TEXT:
+        return ()
+    hosts = set(_python_literal_hosts(text) if path.endswith(".py") else _literal_hosts(text))
+    for line in text.splitlines():
+        m = _ASSIGN_LINE.match(line)
+        if m:
+            v = m.group(2)
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+                v = v[1:-1]
+            h = whole_value_host(v)
+            if h:
+                hosts.add(h)
+    return tuple(sorted(hosts))
+
+
+def _concrete_path(w: Word, cwd: Optional[str]) -> Optional[Tuple[str, str]]:
+    """(normalised path, raw word) when `ctx.add` would draw the word as a file; counts nothing."""
+    t = w.text
+    if w.dynamic or t in NULL_DEVICES or t.startswith("/dev/fd/") or t.startswith("/proc/self/fd/"):
+        return None
+    if URL_RE.match(t) or any(c in t for c in "*?[]{}") or not is_pathish(t):
+        return None
+    return norm_path(t, cwd), t
+
+
+def _note_refs(sc: SimpleCommand, ctx: _Ctx) -> None:
+    """`$NAME` uses in this command, of names not given a value earlier in this text."""
+    words = list(sc.words) + [t for _, t in sc.redirects if t is not None] + [v for _, v in sc.assigns]
+    for w in words:
+        if w.dynamic and "$" in w.text:
+            for m in _VAR_REF.finditer(w.text):
+                n = m.group(1) or m.group(2)
+                if n not in ctx.assigned_here and n not in ctx.multi:
+                    ctx.eff.var_refs.add(n)
+
+
+def _note_staged_write(sc: SimpleCommand, prog: str, args: List[Word], ctx: _Ctx) -> None:
+    """A here-document written to a file by a program that copies its input (`cat > f <<EOF`, `tee f`)."""
+    if sc.stdin_text is None:
+        return
+    targets = []
+    if prog == "cat":
+        targets = [("add" if op in (">>", "&>>") else "set", t) for op, t in sc.redirects
+                   if t is not None and op in (">", ">|", "&>", ">>", "&>>")]
+    else:
+        append = any(a.text in ("-a", "--append") for a in args)
+        targets = [("add" if append else "set", a) for a in args if not a.text.startswith("-")]
+    for op, w in targets:
+        p = _concrete_path(w, ctx.cwd)
+        if p is not None:
+            ctx.eff.staged_writes.append((p[0], p[1], op, staged_hosts(sc.stdin_text, p[0])))
+
+
 def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
+    _note_refs(sc, ctx)
     for op, tgt in sc.redirects:
         if tgt is None:
             continue
@@ -911,6 +1002,14 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.multi.pop(name, None)
         return
     for name, value in sc.assigns:
+        ev = ctx.expand(value)
+        host = None if ev.dynamic else whole_value_host(ev.text)
+        if not sc.words:
+            if depth == 0:                 # stays in this shell (a nested `sh -c` shell does not)
+                ctx.eff.assigned[name] = host
+        elif host:
+            ctx.eff.prefix_assigned[name] = host
+        ctx.assigned_here.add(name)
         _note_assignment(ctx, name, value)
     ws = _strip_wrappers(sc.words)
     if not ws:
@@ -947,6 +1046,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             m = _ASSIGN_WORD.match(a.text)
             if m:
                 dyn = "$" in m.group(2) or "`" in m.group(2)
+                ev = ctx.expand(Word(m.group(2), True, dyn))
+                if depth == 0:
+                    ctx.eff.assigned[m.group(1)] = None if ev.dynamic else whole_value_host(ev.text)
+                ctx.assigned_here.add(m.group(1))
                 _note_assignment(ctx, m.group(1), Word(m.group(2), True, dyn))
         ctx.eff.progs.add(prog)
         return
@@ -958,6 +1061,13 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.cwd = None  # unknown now: later relative paths cannot be resolved
         return
     ctx.eff.progs.add(prog)
+    if prog == "unset" and depth == 0:
+        for a in args:
+            if not a.dynamic and _NAME.match(a.text):
+                ctx.eff.unset.add(a.text)
+                ctx.eff.assigned[a.text] = None
+    if prog in _STDIN_COPIERS:
+        _note_staged_write(sc, prog, args, ctx)
     key = re.sub(r"\d+(\.\d+)*$", "", prog) if prog.startswith("python") else prog
     pos, optvals, flags = _split_args(key if key in VALUE_OPTS else prog, args)
 
@@ -986,6 +1096,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 ctx.add("reads", Word(f, v.quoted, v.dynamic))
         for u in _urls(pos + [v for _, v in optvals if _ == "--url"], ctx):
             (ctx.eff.sends if sending else ctx.eff.fetches).add(host_of(u))
+            if not sending:
+                ctx.eff.fetched_known.add(host_of(u))   # no sending option: the request only retrieves
         return
     if prog in ("ssh", "sftp", "mosh") and not (prog == "sftp" and len(pos) >= 2):
         # a login to another machine: the first positional is [user@]host. What is typed or run there
@@ -1013,6 +1125,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             for s in srcs:
                 if _REMOTE.match(s.text):
                     ctx.eff.fetches.add(s.text.split(":", 1)[0].split("@")[-1].lower())
+                    ctx.eff.fetched_known.add(s.text.split(":", 1)[0].split("@")[-1].lower())  # copied FROM
                 else:
                     ctx.add("reads", s)
             if _REMOTE.match(dst.text):
