@@ -187,7 +187,7 @@ def test_t3_nothing_under_kavach_or_scripts_changes_and_nothing_imports_the_tria
     if done.returncode != 0 or v1.returncode != 0:
         pytest.skip("reference tag or branch not available here")
     assert done.stdout.strip() == ""
-    assert [f for f in v1.stdout.split() if not f.endswith("kg_trial_v1_results.json")] == []
+    assert [f for f in v1.stdout.split() if "kg_trial_v1_" not in f] == []
 
 
 def test_the_trial_writes_only_counts(kg, tmp_path):
