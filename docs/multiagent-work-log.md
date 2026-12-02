@@ -1592,3 +1592,10 @@ Helpers stopped by the 5-hour limit were resumed on 3 Dec (ministers, Reader, kn
 ## 2026-12-03: user decision on the Clerk
 Clerk: ACP FORM + OCSF TAG. The Clerk writes each action as an Agent Client Protocol tool-call record (kind, locations, raw input) and also tags it with the matching OCSF class. The per-tool table stays as data, every row citing its source (agentsview taxonomy.go MIT, claude-agent-acp Apache-2.0, Gemini CLI kinds Apache-2.0, official tool documentation). Build is queued behind the CHANNEL fix because both change what the ministers read.
 Reading-rule fixes (34 contradicted, 91 no source): the user asked for an explanation first; NOT yet approved; nothing changed.
+
+## 2026-12-03: user decisions on the reading rules (question dialog)
+1. The 34 reading rules that go against their program's manual: FIX to the manual, manual cited beside each rule; map measured again after.
+2. The 91 reading rules with no source: SOURCE OR REMOVE (look once more for a manual; cite it if found; otherwise remove the rule and the map says "cannot tell").
+3. Our own phone, email and bank-number patterns: REPLACE with established libraries (python-phonenumbers, the WHATWG email pattern, schwifty); licences to be verified by the helpers before use.
+4. Video style: the neat style is right (one box per part, then zoom in). The frames must visibly CONNECT to each other so nobody thinks they are separate things (carry the same boxes, colours and a "where we are" marker from frame to frame).
+Started: Mapper helper (Fable; worktree Kavach-Revamp-mapper, branch mapper-manual-fixes): the fixes, source-or-remove, the sourced direction facts in place of our labels, toolshape.py phone pattern. The ministers helper was told to do the pattern swap in channel_taint.py. Briefing card: confirmed out of the design (stopped 1 Dec before any build; replaced by the Reader, ministers reading the live map, and the context minister).
