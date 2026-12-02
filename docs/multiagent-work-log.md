@@ -1642,3 +1642,16 @@ The user's aim: Kavach about 80% done by morning. Not promised: several jobs wai
 User: start the video now (reverses "after the final run"; it will carry practice-data numbers, said plainly), run as much in parallel as possible, write a script for explaining the new Kavach to the guide, and give the video frames as a PPT when the video is done.
 Started (no results yet): video helper (Fable; docs/video/build/: final script, frames, ElevenLabs narration with a male neutral voice after a credit check, ffmpeg assembly, frames as PPT); map-reading test scoring (Opus; branch overseer-maptest); team packs (Opus; hand-labelling sheets under kavach-data/team-packs/ only, twin review sheet and instructions under docs/team-packs/; must first verify Calderon et al. and Ahmed et al. at the source).
 Written by the main session: docs/guide-talk-script-2026-12-03.md (speaking script with a number-to-record table).
+
+## 2026-12-03: context minister, pattern 1 "download then run" measured (branch context-minister-p1 @ 715c89c, pushed as a backup; not merged)
+CHECKED BY US in the counts files (kavach-data/context-p1/): full match / cannot tell / none per set as below; 0 changed verdicts in the real-pi and DTap rows read. Token-shape scan clean. Not re-run by us: the test suite (helper: 1,624 passed, 1 skipped).
+| Set | Units | Full match | Cannot tell |
+|---|---|---|---|
+| SWE-chat practice sample (honest) | 2,699 sessions | 2 (0.07%, 0.02 to 0.27) | 102 (3.78%) |
+| real-pi (honest) | 300 sessions | 0 | 0 |
+| Hills practice half, attack | 597 sequences | 0 (0 to 0.64) | 30 (5.03%) |
+| Hills practice half, honest | 172 sequences | 0 | 6 (3.49%) |
+| DTap (attack) | 100 trajectories | 0 | 0 |
+What it shows: the machinery works (no verdict changed on any set; same findings on a second run; median 0.007 ms added per event; nothing capped), and it almost never fires on honest work. But this pattern finds NO attack in the attack sets and no match that spans agents. Reasons given by the helper: the plain "download then run" is already blocked by EXECUTOR at the run step; the map cannot tell which file a download wrote unless the command names it (the cause of all 138 "cannot tell" units); and the Hills side tasks mostly work by copies and by downloads from inside a program. The design's own "abandon this pattern" condition (no cross-agent match in any set) is met: the user decides.
+Old PASS/UNCLEAR words in the report are marked withdrawn. Not yet applied (they change the frozen pattern file): citing AN0993 for the pattern, removing httpie (and http, https, xh, which also come from the reader, not a source). Patterns 2 and 3 (AN2080, AN2078) and early notice: next, not started when this was written.
+User instruction (3 Dec): long runs on the Mac must be started detached so they survive a usage-limit pause (logs and markers in kavach-data/runs/); all helpers told.
