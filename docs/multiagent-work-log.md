@@ -1492,3 +1492,11 @@ Three research helpers started on Opus, reading only, no code changes:
 - D, reading rules: an inventory of every Mapper and CHANNEL reading rule, list and pattern, and the official manual statement for each (supported, partly, not found, contradicted). Output docs/audit-sources-D-reading-rules.md.
 - B and C, definitions and design choices: direction of a contact, real exit, junk nodes, chain coverage, twins, the download-then-run join, the download program list, lineage, staged values, recipient roles, fallback. Output docs/audit-sources-BC-definitions-design.md.
 Each is told to say plainly where no source exists and not to write a replacement of its own. On hold until this is back: the direction labelling guide, any new marks file, any new build step. Still running from before: the context minister phase 1 measurement (its pattern uses a join listed in the audit, so its result will carry that caveat), the related-work sweep, and the map-reading test on the Mac.
+
+## 2026-12-02: research split across more helpers, by model (user: "start multiple subagents to do all, ration sonnet opus and fable accordingly")
+
+Running now, reading only:
+- Sonnet (simple manual lookups), six helpers, one per group of reading rules, each writing docs/audit-sources-D-<group>.md: downloaders; remote login and copy; git and package managers; interpreters and shell grammar; file utilities and containers (plus the read-only utilities list); agent tool tables.
+- Opus (wider research), three helpers: measurement methods (docs/audit-sources-A-measurement.md); the reading-rules inventory, lists and patterns, and the final merge (docs/audit-sources-D-reading-rules.md); definitions and design choices (docs/audit-sources-BC-definitions-design.md).
+- Fable (the hard jobs, started earlier): the context minister phase 1 build and measurement; the related-work novelty sweep.
+Also asked for by the user: a 3 to 5 minute professional explainer video of Kavach with an ElevenLabs voice; script and storyboard are written first and shown to the user before any voice is generated.
