@@ -8,8 +8,8 @@ lines; counts only.
 Measurement plan: `docs/knowledge-graph-v2-measurement-plan.md`, committed in `3dffa3c` before any v2
 count, sha256 `e5cbd39a46f64f49cd09fb7351dbc833f07d651c2b99e5952526df934344eafa`.
 
-Graph: `kavach_kg/data/kg_v2.json`, sha256 `1ed39523a680c5d5776dbf08af463ed9f285312b8be8e9d6f8c0b3be63d3e038`,
-10.4 MB. Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
+Graph: `kavach_kg/data/kg_v2.json`, sha256 `75ac0d6f38bda67e5091ff7e5887dd86e630df90738a8d862385e6d8ff9ecd64`,
+10.5 MB (after the owner's answers of 3 Dec, section 7). Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
 
 ## 1. What was added
 
@@ -20,17 +20,17 @@ Graph: `kavach_kg/data/kg_v2.json`, sha256 `1ed39523a680c5d5776dbf08af463ed9f285
 | ATLAS mitigations | ATLAS 2026.11 | Apache-2.0 | 44 | 539 `mitigates` |
 | CAPEC | `capec_latest.xml`, 3.9, 2023-01-24 | CAPEC terms of use (read 2026-12-03) | 615 attack patterns | 1,212 `related-weakness`, 270 `attack-taxonomy-mapping` |
 | CWE | `cwec_v5.0.xml`, 5.0, 2026-10-28 | CWE terms of use (read 2026-12-03) | 984 weaknesses | 1,212 `related-attack-pattern` |
-| CAR | `CAR-2013-05-005.yaml` (the only CAR file on disk) | Apache-2.0 | 1 | 6 `car-coverage` (level "Moderate", as stated) |
-| Sigma | SigmaHQ clone @ ddf1d4f8, all rule folders | DRL 1.1 (author kept for attribution) | 4,057 rules | 4,894 `sigma-tag` |
+| CAR | full repository `mitre-attack/car` @ 1b922fe1 (commit date 2025-05-16), `analytics/*.yaml` | Apache-2.0 (its LICENSE.txt checked first) | 102 analytics | 291 `car-coverage` (field `coverage`; stated level kept: Moderate 167, Low 92, Medium 17, High 15) |
+| Sigma | SigmaHQ clone @ ddf1d4f8, all rule folders | DRL 1.1 (author kept for attribution) | 4,057 rules (3,797 without the `deprecated` and `unsupported` folders) | 4,894 `sigma-tag` (4,546 without those folders) |
 | Atomic Red Team | clone @ a0e3f9bc, 353 technique files | MIT | 1,950 tests | 1,950 `atomic-technique` |
 | Rule citations | `kavach/data/rule_registry.json` (active rules) | ours (the registry) | 0 | 17 `cites-cwe`, 61 `cites-sigma-rule`, 11 `cites-atomic-test` |
 
-Totals: v1 3,423 nodes and 5,767 edges; v2 **13,664 nodes and 22,654 edges**.
+Totals: v1 3,423 nodes and 5,767 edges; v2 **13,765 nodes and 22,939 edges**.
 
 Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 136; capec 615; cwe 984;
-car 1; sigma 4,057; atomic 1,950.
+car 102; sigma 4,057; atomic 1,950.
 Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 167; capec 1,482; cwe 1,212;
-car 6; sigma 4,962; atomic 1,961.
+car 291; sigma 4,962; atomic 1,961.
 
 Notes on the counts:
 - 1,773 analytics but 1,771 `has-analytic` edges: 2 analytics are listed by no detection strategy.
@@ -40,6 +40,15 @@ Notes on the counts:
   CAPEC-648; listed under `unresolved`). CAPEC writes ids without the `T`; the T is the ATT&CK prefix,
   and the stated text is kept on each edge.
 - Revoked and deprecated objects are kept and flagged, not dropped.
+- Sigma, by folder (rules / tag edges): rules 3,154 / 3,817; rules-emerging-threats 474 / 526;
+  rules-threat-hunting 141 / 161; rules-placeholder 25 / 42; rules-compliance 3 / 0; deprecated 173 /
+  224; unsupported 87 / 124. By the rule's own `status` field: test 3,334 / 3,850; experimental 366 /
+  573; stable 105 / 136; deprecated 168 / 217; unsupported 84 / 118. Without status deprecated or
+  unsupported: 3,805 rules, 4,559 tag edges. Both breakdowns are in `graph.sources["sigma-all"]`.
+  (Folder and status differ for a few files; both are recorded on each node.)
+- CAR: one file (CAR-2014-04-003) lists T1059 and T1059.001 in two coverage items with two levels
+  (High, Moderate); the edge keeps both levels in order and both field paths.
+- 75 of the 411 chain techniques with no rule have a CAR analytic.
 
 ## 2. k of n per chain
 
@@ -81,7 +90,9 @@ actually detected in a run; our k counts steps whose technique a rule cites. No 
 
 ## 3. Checks
 
-`tests/test_knowledge_graph_v2.py` (19 tests, all pass; all knowledge-graph tests: 82 pass, 2 skipped):
+`tests/test_knowledge_graph_v2.py` (22 tests; all knowledge-graph tests: 83 pass, 3 skipped. The skipped v2 test compares CAR levels with a
+PyYAML parse; the project environment has no PyYAML, so the same comparison was run once with the
+system PyYAML: all 291 CAR edges and levels equal):
 every node and edge has a known source and ref; every official id is in its source file (separate
 regex parse of each file); made-up ids are rejected; each layer equals a separate parse; v1 items are
 in v2 unchanged; no new `leads-to` edge; the build is byte-identical to the committed file, needs no
@@ -106,20 +117,27 @@ Chosen by a stated rule in the script: highest k among ATLAS case studies, then 
 - The data-component-to-Mapper table from the research: written by us.
 - Any order read from analytic prose; any rule link through CWE to CAPEC to ATT&CK (the layer is
   stored, never counted in k); any gitleaks link (no published mapping).
-- Full MITRE CAR: only one CAR file is on disk; fetching the rest needs a download.
 - ATT&CK mitigations, D3FEND, Adversary Emulation Library plans: not in this brief's list (D3FEND and
   emulation plans are not on disk).
 - Unresolved, listed in `graph.unresolved`: 1 CAPEC mapping (`1513`); 8 Attack Flow steps whose
   stated technique is not an id in the files (from v1).
 
-## 6. Questions for the owner
+## 6. Questions for the owner (answered 3 Dec; see section 7)
 
-1. CAPEC and CWE terms say a copy must reproduce MITRE's copyright and "this license". The terms were
-   read through the fetch tool, not saved. Save a dated copy of both terms pages next to the files?
-2. Sigma: all rule folders are in, including `deprecated` and `unsupported` (each node records its
-   folder and status). Keep them, or keep only some folders?
-3. k uses exact citation only. Should any of the other readings (Sigma/Atomic links, ATLAS
-   cross-reference) ever be added to k, or stay separate columns?
-4. Download the full CAR analytics repository (Apache-2.0) so the CAR layer is complete?
-5. The Shen et al. quote was seen only through the fetch tool. Should a person open the PDF and
-   confirm section 2.1 before the paper cites it?
+1. Save dated copies of the CAPEC and CWE terms pages: yes.
+2. Keep `deprecated` and `unsupported` Sigma rules: yes, marked, with counts with and without them.
+3. k stays exact citation only; other readings stay separate columns.
+4. Download the full CAR repository: yes.
+5. Still open: should a person open the Shen et al. PDF and confirm section 2.1 before the paper cites it?
+
+## 7. Changes after the owner's answers (3 Dec)
+
+- Terms pages saved in `kavach-data/standards/kg-sources/terms/` (HTML as fetched plus a text copy,
+  URL, date and sha256 in its `SOURCES.json`). Both state the grant quoted in THIRD_PARTY_NOTICES.md.
+- CAR: LICENSE.txt checked (Apache-2.0, same sha256 as the copy already on disk), then a shallow clone
+  into the new directory `kg-sources/car-repo/` (commit 1b922fe1, commit date 2025-05-16; record in
+  `kg-sources/car-repo-PROVENANCE.json`). Read as text; nothing in it was run. CAR went from 1 analytic
+  and 6 edges to 102 analytics and 291 edges, on 122 distinct techniques.
+- Sigma status values now drop YAML comments (`deprecated # In favour of ...` becomes `deprecated`).
+- k and the k-of-n table: re-run; **k is unchanged** (CAR and Sigma are not rule citations). Only the
+  graph sha256 in the table changed. The slice and its SVG are unchanged.

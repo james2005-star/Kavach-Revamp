@@ -105,9 +105,9 @@ status fields and links only; no descriptions, no rule bodies, no test commands.
 |---|---|---|---|
 | MITRE ATT&CK detection objects (same STIX file) | 20.1 | ATT&CK terms of use, as above | detection strategy, analytic and data component ids and names; analytic platforms and the names of its tunable fields; `detects`, analytic and log-source links |
 | MITRE ATLAS (same file) | 2026.11 | Apache-2.0, as above | mitigation ids, names, categories; `mitigates` links; technique `attack-reference` links |
-| MITRE CAPEC | 3.9 (2023-01-24), `capec_latest.xml` | CAPEC terms of use (https://capec.mitre.org/about/termsofuse.html): non-exclusive, royalty-free licence to use CAPEC for research, development and commercial purposes; a copy must reproduce MITRE's copyright designation and the licence. Copyright (c) The MITRE Corporation | attack-pattern ids, names, status, abstraction; related-weakness and ATT&CK taxonomy-mapping links |
+| MITRE CAPEC | 3.9 (2023-01-24), `capec_latest.xml` | CAPEC terms of use (https://capec.mitre.org/about/termsofuse.html; dated copy in `kavach-data/standards/kg-sources/terms/`): non-exclusive, royalty-free licence to use CAPEC for research, development and commercial purposes; a copy must reproduce MITRE's copyright designation and the licence. Copyright (c) The MITRE Corporation | attack-pattern ids, names, status, abstraction; related-weakness and ATT&CK taxonomy-mapping links |
 | MITRE CWE | 5.0 (2026-10-28), `cwec_v5.0.xml` | CWE terms of use (https://cwe.mitre.org/about/termsofuse.html): same wording as CAPEC. Copyright (c) The MITRE Corporation | weakness ids, names, status, abstraction; related-attack-pattern links |
-| MITRE CAR | `mitre-attack/car` @ 1b922fe1, one file (CAR-2013-05-005) | Apache-2.0 | analytic id and title; stated coverage technique ids and coverage level |
+| MITRE CAR | `mitre-attack/car` @ 1b922fe1, all 102 files in `analytics/` | Apache-2.0 | analytic id and title; stated coverage technique ids and coverage levels |
 | SigmaHQ rules (all rule folders of the clone) | @ ddf1d4f8 | DRL 1.1: keep attribution | per rule: path, id, title, status, level, author (for attribution), ATT&CK tags |
 | Atomic Red Team (all technique files) | @ a0e3f9bc | MIT. Copyright (c) 2018 Red Canary, Inc. | per test: GUID, name, supported platforms, technique of its file |
 
