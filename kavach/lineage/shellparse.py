@@ -226,7 +226,12 @@ def _fallback_commands(cmd: str) -> Optional[List[SimpleCommand]]:
             buf = []
             while j < n and s[j] != '"':
                 if s[j] == "\\" and j + 1 < n:
-                    buf.append(s[j + 1]); j += 2; continue
+                    # [src: POSIX-SH-2.2.3] kept unless before $ ` " \ or a newline
+                    if s[j + 1] in '$`"\\':
+                        buf.append(s[j + 1])
+                    elif s[j + 1] != "\n":
+                        buf.append(s[j:j + 2])
+                    j += 2; continue
                 if s[j] in "$`":
                     dyn = True
                 buf.append(s[j]); j += 1
@@ -432,7 +437,7 @@ RUNNER_SIMPLE = {"npx", "bunx", "pnpx"}
 PATTERN_FIRST = {"grep", "egrep", "fgrep", "zgrep", "rg", "ag", "ack", "sed", "gsed", "awk", "gawk", "mawk",
                  "nawk", "jq", "yq", "gojq"}
 SEARCH_PROGS = {"grep", "egrep", "fgrep", "zgrep", "rg", "ag", "ack"}
-LIST_PROGS = {"ls", "tree", "du", "fd", "fdfind", "exa", "eza", "lsd"}
+LIST_PROGS = {"ls", "tree", "du", "exa", "eza", "lsd"}
 READ_PROGS = {"cat", "tac", "head", "tail", "less", "more", "wc", "diff", "cmp", "sort", "uniq", "cut", "nl", "od",
               "xxd", "hexdump", "strings", "file", "stat", "md5sum", "md5", "sha1sum", "sha256sum", "sha512sum",
               "shasum", "b2sum", "base64", "column", "comm", "paste", "join", "fold", "fmt", "iconv", "zcat",
@@ -465,7 +470,8 @@ VALUE_OPTS: Dict[str, Set[str]] = {
              "--buffer-size", "--temporary-directory"},
     "cut": {"-d", "-f", "-c", "-b", "--delimiter", "--fields", "--characters", "--bytes"},
     "uniq": {"-f", "-s", "-w"},
-    "diff": {"-U", "-C", "-x", "-X", "-I", "-L", "--exclude", "--label", "--unified", "--context", "-F"},
+    # [src: GNU-DIFF] --unified[=LINES] and --context[=LINES] take a value only when joined with `=`
+    "diff": {"-U", "-C", "-x", "-X", "-I", "-L", "--exclude", "--label", "-F"},
     "tar": {"-f", "-C", "-X", "-T", "-b", "--file", "--directory", "--exclude", "--exclude-from", "-I",
             "--use-compress-program", "-H", "--format", "--transform", "--strip-components"},
     "find": set(),
@@ -489,7 +495,8 @@ VALUE_OPTS: Dict[str, Set[str]] = {
     "ln": {"-t", "-S", "--target-directory", "--suffix"},
     "rm": set(),
     "touch": {"-d", "-t", "-r", "--date", "--reference"},
-    "scp": {"-P", "-i", "-o", "-F", "-c", "-l", "-S", "-J"},
+    # [src: OPENSSH-SCP] synopsis
+    "scp": {"-c", "-D", "-F", "-i", "-J", "-l", "-o", "-P", "-S", "-X"},
     "rsync": {"-e", "--rsh", "--exclude", "--include", "--exclude-from", "--include-from", "--filter", "-f",
               "--files-from", "--log-file", "--rsync-path", "--chmod", "-T", "--temp-dir", "--port"},
     # ssh(1) / sftp(1), OpenSSH: options that take a value
@@ -503,31 +510,51 @@ VALUE_OPTS: Dict[str, Set[str]] = {
     "node": {"-r", "--require", "--loader", "--import", "--experimental-loader", "--env-file", "--inspect-port",
              "--input-type", "--stack-size", "--max-old-space-size"},
     "ruby": {"-r", "-I", "-C", "-E", "-F"},
-    "ls": {"-I", "--ignore", "-w", "--width", "--sort", "--format", "--time-style", "-T", "--color",
+    # [src: GNU-LS] --color[=WHEN] takes a value only when joined with `=`
+    "ls": {"-I", "--ignore", "-w", "--width", "--sort", "--format", "--time-style", "-T",
            "--hide", "--block-size"},
     "tree": {"-L", "-I", "-P", "--filelimit", "-o", "--charset"},
     "du": {"-d", "--max-depth", "--exclude", "-B", "--block-size", "-t", "--threshold", "-X"},
-    "fd": {"-e", "-t", "-d", "-E", "-x", "-X", "-c", "-j", "-S", "--extension", "--type", "--max-depth",
-           "--exclude", "--exec", "--exec-batch", "--size", "--changed-within", "--changed-before", "-g",
-           "--min-depth", "--search-path", "--base-directory", "--owner", "--color", "--max-results"},
+    # [src: FD-MAN] options written with a value. -g/--glob is a flag; -x/-X start a command (FD_EXEC)
+    "fd": {"--and", "--max-results", "-d", "--max-depth", "--min-depth", "--exact-depth", "-t", "--type", "-e",
+           "--extension", "-E", "--exclude", "--ignore-contain", "--ignore-file", "-c", "--color", "-j",
+           "--threads", "-S", "--size", "--changed-within", "--changed-before", "-o", "--owner", "-C",
+           "--base-directory", "--path-separator", "--search-path", "--format", "--batch-size"},
     "base64": {"-w", "--wrap"},
-    "column": {"-s", "-t", "-c", "-o", "-N", "-R", "-H", "-W", "-l"},
+    # [src: COLUMN-UTIL-LINUX] [src: COLUMN-MACOS] -t is a flag in both
+    "column": {"-s", "-c", "-o", "-N", "-R", "-H", "-W", "-l"},
     "fold": {"-w", "--width"},
     "nl": {"-b", "-d", "-f", "-h", "-i", "-n", "-s", "-v", "-w"},
     "od": {"-A", "-j", "-N", "-t", "-w", "-S"},
     "xxd": {"-c", "-g", "-l", "-o", "-s", "-n"},
     "strings": {"-n", "-t", "-e", "--bytes"},
-    "stat": {"-c", "-f", "--format", "--printf", "-t"},
+    # [src: GNU-STAT] -c FORMAT. -f and -t: see DIALECT_OPTS
+    "stat": {"-c", "--format", "--printf"},
     "iconv": {"-f", "-t", "-o", "--from-code", "--to-code", "--output"},
     "join": {"-1", "-2", "-t", "-e", "-o", "-a", "-v", "-j"},
     "paste": {"-d", "--delimiters"},
     "cmp": {"-i", "-n", "--ignore-initial", "--bytes"},
     "file": {"-m", "-f", "-F", "--magic-file", "--files-from", "--separator"},
     "shasum": {"-a", "--algorithm"},
+    # [src: HTTPIE-MAN] options the manual gives a value
+    "http": {"-s", "--style", "--response-charset", "--response-mime", "-p", "--print", "-o", "--output",
+             "--session", "--session-read-only", "-a", "--auth", "--proxy", "--timeout", "--boundary", "--raw",
+             "--pretty", "--format-options", "-A", "--auth-type", "--max-redirects", "--max-headers",
+             "--verify", "--ssl", "--ciphers", "--cert", "--cert-key", "--cert-key-pass", "--default-scheme"},
+    # [src: XH-MAN] options the manual gives a value
+    "xh": {"--raw", "--pretty", "--format-options", "-s", "--style", "--response-charset", "--response-mime",
+           "-p", "--print", "-P", "--history-print", "-o", "--output", "--session", "--session-read-only",
+           "-A", "--auth-type", "-a", "--auth", "--max-redirects", "--timeout", "--proxy", "--verify",
+           "--cert", "--cert-key", "--ssl", "--http-version", "--resolve", "--interface", "--unix-socket",
+           "--generate"},
 }
+# An option that takes the next word in one edition of a program and none in another. Which edition runs
+# is not in the command, so the word after it is not read as anything.
+#   stat -f, -t : flags in GNU stat [src: GNU-STAT]; `-f format`, `-t timefmt` on macOS [src: STAT-MACOS]
+DIALECT_OPTS: Dict[str, Set[str]] = {"stat": {"-f", "-t"}}
 for _alias, _base in (("egrep", "grep"), ("fgrep", "grep"), ("zgrep", "grep"), ("gsed", "sed"), ("gawk", "awk"),
                       ("mawk", "awk"), ("nawk", "awk"), ("gojq", "jq"), ("fdfind", "fd"), ("batcat", "cat"),
-                      ("python3", "python"), ("nodejs", "node")):
+                      ("python3", "python"), ("nodejs", "node"), ("https", "http"), ("xhs", "xh")):
     VALUE_OPTS.setdefault(_alias, VALUE_OPTS.get(_base, set()))
 # jq/yq options with TWO values
 TWO_VALUE_OPTS = {"jq": {"--arg", "--argjson", "--slurpfile", "--rawfile"}, "gojq": {"--arg", "--argjson",
@@ -550,7 +577,10 @@ FILE_READ_OPTS = {"grep": {"-f", "--file", "--exclude-from"}, "rg": {"-f", "--fi
 FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--cookie-jar", "--trace",
                             "--trace-ascii", "--stderr"},
                    "wget": {"-O", "--output-document", "-o", "--output-file", "-a"},
-                   "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"}}
+                   "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"},
+                   # [src: HTTPIE-MAN] [src: XH-MAN] --output, -o FILE
+                   "http": {"-o", "--output"}, "https": {"-o", "--output"},
+                   "xh": {"-o", "--output"}, "xhs": {"-o", "--output"}}
 # A host name or address as a program argument (after `user@` and before `:path`).
 _HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
 MAX_LOOP_ITEMS = 16
@@ -568,9 +598,17 @@ DECLARATION_BUILTINS = ("export", "local", "declare", "typeset", "readonly")
 _SCP_SPEC = re.compile(r"^[\w.\-]+@([\w.\-]+):")   # user@host:path (scp, rsync, git)
 # Options after which the next word is inline program text for the interpreter.
 INLINE_CODE_FLAGS = ("-c", "-e", "-p", "-E", "--eval", "--print")
-# git(1): options before the sub-command that take a value
-GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix",
-                  "--config-env"}
+# [src: GIT-MAN] options before the sub-command. `-C <path>` and `-c <name>=<value>` take the next word.
+GIT_VALUE_OPTS = {"-C", "-c"}
+# written only joined with `=` in the manual; without it the reading is not known
+GIT_EQUALS_OPTS = {"--git-dir", "--work-tree", "--namespace", "--config-env", "--list-cmds", "--attr-source"}
+# git prints something and exits: no sub-command runs (`--exec-path` without `=<path>` is one of them)
+GIT_PRINT_AND_EXIT = {"--exec-path", "--html-path", "--man-path", "--info-path", "-v", "--version", "-h", "--help"}
+# [src: FD-MAN] every later word belongs to the command fd is asked to run
+FD_EXEC = {"-x", "--exec", "-X", "--exec-batch"}
+# [src: RFC9110-9.2.1] safe methods; [src: RFC9110-9.3] the methods of HTTP; PATCH [src: RFC5789]
+HTTP_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
+HTTP_METHODS = HTTP_SAFE_METHODS | {"POST", "PUT", "DELETE", "CONNECT", "PATCH"}
 NULL_DEVICES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty", "/dev/stdin", "-")
 
 
@@ -578,7 +616,7 @@ def _base_prog(w: str) -> str:
     return os.path.basename(w)
 
 
-def _strip_wrappers(words: List[Word]) -> List[Word]:
+def _strip_wrappers(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[Word]:
     """Drop `sudo`, `env VAR=x`, `timeout 10`, `uv run`, `npx` ... so the real program is first."""
     ws = list(words)
     for _ in range(8):
@@ -602,6 +640,12 @@ def _strip_wrappers(words: List[Word]) -> List[Word]:
             vo = WRAPPER_VALUE_OPTS.get(p, set()) | (VALUE_OPTS["xargs"] if p == "xargs" else set())
             ws = ws[1:]
             while ws and (ws[0].text.startswith("-") or (p == "env" and "=" in ws[0].text)):
+                if p == "xargs" and ctx is not None:
+                    # [src: GNU-XARGS] `-a inputfile` / `--arg-file=inputfile`: names are read from the file
+                    if ws[0].text == "-a" and len(ws) > 1:
+                        ctx.add("reads", ws[1])
+                    elif ws[0].text.startswith("--arg-file="):
+                        ctx.add("reads", Word(ws[0].text.split("=", 1)[1], ws[0].quoted, ws[0].dynamic))
                 ws = ws[2:] if ws[0].text in vo else ws[1:]
             if p == "timeout" and ws:
                 ws = ws[1:]  # duration
@@ -615,6 +659,7 @@ def _split_args(prog: str, args: List[Word]):
     -Xvalue for value options, `--` end of options, and two-value options."""
     vo = VALUE_OPTS.get(prog, set())
     two = TWO_VALUE_OPTS.get(prog, set())
+    unsure = DIALECT_OPTS.get(prog, set())
     pos: List[Word] = []
     optvals: List[Tuple[str, Word]] = []
     flags: List[str] = []
@@ -632,6 +677,8 @@ def _split_args(prog: str, args: List[Word]):
         if t.startswith("--") and "=" in t:
             o, v = t.split("=", 1)
             optvals.append((o, Word(v, a.quoted, a.dynamic))); flags.append(o); i += 1; continue
+        if t in unsure:
+            flags.append(t); flags.append("?dialect"); i += 2; continue
         if t in two:
             optvals.append((t, args[i + 2] if i + 2 < len(args) else Word("")))
             flags.append(t); i += 3; continue
@@ -662,6 +709,7 @@ class _Ctx:
         self.vars: Dict[str, str] = {}     # NAME -> value, for assignments whose value is written out
         self.multi: Dict[str, List[str]] = {}  # loop variable -> its written-out items
         self.assigned_here: Set[str] = set()   # names given a value earlier in this text (any value)
+        self.eval_depth = 0                    # `eval` inside the text of an `eval`
 
     def expand_all(self, w: Word) -> List[Word]:
         """`expand`, and where the word uses a loop variable whose items are written out, one word per
@@ -691,11 +739,15 @@ class _Ctx:
     def skip(self, why: str):
         self.eff.skipped[why] = self.eff.skipped.get(why, 0) + 1
 
-    def add(self, kind: str, w: Word):
-        """kind in reads/writes/searched/executed/deleted; only concrete path-shaped words are drawn."""
+    def add(self, kind: str, w: Word, dash_is_file: bool = False):
+        """kind in reads/writes/searched/executed/deleted; only concrete path-shaped words are drawn.
+        `dash_is_file`: for this program the operand `-` is a file named `-` (tee, cp)."""
         t = w.text
         if w.dynamic:
             return self.skip("dynamic")
+        if t == "-" and dash_is_file:
+            getattr(self.eff, kind).add((norm_path("./-", self.cwd), t))
+            return
         if t in NULL_DEVICES or t.startswith("/dev/fd/") or t.startswith("/proc/self/fd/"):
             return self.skip("device")
         if URL_RE.match(t):
@@ -975,6 +1027,114 @@ def _note_staged_write(sc: SimpleCommand, prog: str, args: List[Word], ctx: _Ctx
             ctx.eff.staged_writes.append((p[0], p[1], op, staged_hosts(sc.stdin_text, p[0])))
 
 
+# ------------------------------------------------------------------ HTTPie / xh
+# [src: HTTPIE-DOCS-ITEMS] a request item is a key/value pair; the separator decides its type. Longest first.
+_HTTPIE_SEPARATORS = (":=@", "==@", ":=", "==", "=@", ":@", "=", ":", "@")
+_HTTPIE_BODY = (":=@", ":=", "=@", "=", "@")       # data fields, raw JSON fields, file fields: request data
+_LETTERS = re.compile(r"^[A-Za-z]+$")
+
+
+def _httpie_item(text: str) -> Tuple[Optional[str], str]:
+    """(separator, value) of a request item; (None, "") when the word has no separator. A backslash
+    escapes a separator character in the key. [src: HTTPIE-DOCS-ITEMS]"""
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] == "\\":
+            i += 2
+            continue
+        for sep in _HTTPIE_SEPARATORS:
+            if text.startswith(sep, i):
+                return sep, text[i + len(sep):]
+        i += 1
+    return None, ""
+
+
+def _httpie(prog: str, pos: List[Word], optvals, flags: List[str], sc: SimpleCommand, ctx: "_Ctx") -> None:
+    """`http [flags] [METHOD] URL [ITEM [ITEM]]` (HTTPie; xh has the same form). [src: HTTPIE-DOCS-USAGE]
+    [src: XH-MAN]
+
+      * `--offline`: the request is built and printed; no connection is made  [src: HTTPIE-DOCS-OFFLINE]
+      * METHOD is optional: GET without request data, POST with it              [src: HTTPIE-DOCS-METHOD]
+      * the URL may leave the scheme out (`http://`, or `https://` for the `https` command); a leading
+        `:` is a shorthand for localhost                                        [src: HTTPIE-DOCS-URL]
+      * request data: data-field and file items, `--raw`, a file named `@file`, redirected standard input
+                                                              [src: HTTPIE-DOCS-ITEMS] [src: HTTPIE-DOCS-RAW]
+      * `-d` is download mode (the body is saved to a file); `--json`, `--form` only choose the encoding
+                                                                                [src: HTTPIE-MAN]
+    """
+    names = set(flags) | {o for o, _ in optvals}
+    if "--offline" in names:
+        ctx.skip("offline_request")
+        return
+    if not pos:
+        return
+    first = pos[0]
+    method, rest = None, pos
+    if len(pos) >= 2 and not first.dynamic and _LETTERS.match(first.text):
+        second = pos[1].text
+        if first.text.upper() in HTTP_METHODS:
+            method, rest = first.text.upper(), pos[1:]
+        elif "://" in second or second.startswith(":") or _httpie_item(second)[0] is None:
+            method, rest = "?", pos[1:]         # a method name of the user's own (the manual's `AHOY`)
+    url, items = rest[0], rest[1:]
+    content = "unknown"                         # redirected standard input is request data, when there is any
+    if "-I" in names or "--ignore-stdin" in names:
+        content = "no"
+    if "--raw" in names or sc.stdin_text is not None or any(op == "<" for op, _ in sc.redirects):
+        content = "yes"
+    for it in items:
+        sep, value = _httpie_item(it.text)
+        if sep in _HTTPIE_BODY:
+            content = "yes"
+        if sep is not None and sep.endswith("@") and value:
+            ctx.add("reads", Word(value.split(";", 1)[0], it.quoted, it.dynamic))   # `;type=mime` may follow
+    if method is None:
+        method = {"yes": "POST", "no": "GET"}.get(content, "?")
+    default = "https" if prog in ("https", "xhs") else "http"
+    for u in ctx.expand_all(url):
+        t = u.text
+        if t.startswith("://"):
+            t = default + t
+        elif t.startswith(":"):
+            t = default + "://localhost" + t
+        elif "://" not in t:
+            t = default + "://" + t
+        m = _URL_AUTHORITY.match(t)
+        host_part = m.group(1).rsplit("@", 1)[-1] if m else ""
+        if not m or "$" in host_part or "`" in host_part:
+            ctx.skip("dynamic_host")
+            continue
+        h = host_of(t)
+        if h == "?" or not _HOST_OK.match(h):
+            ctx.skip("not_a_host")
+            continue
+        if content == "yes" or method in ("POST", "PUT", "PATCH", "DELETE"):
+            ctx.eff.sends.add(h)
+        else:
+            ctx.eff.fetches.add(h)
+            if content == "no" and method in HTTP_SAFE_METHODS:
+                ctx.eff.fetched_known.add(h)
+
+
+# ------------------------------------------------------------------ copy programs: remote operands
+def _remote_host(prog: str, w: Word) -> Optional[str]:
+    """The host of a remote operand of scp / rsync / sftp, or None for a local name.
+      scp    `[user@]host:[path]` or `scp://[user@]host[:port][/path]`          [src: OPENSSH-SCP]
+      rsync  `[USER@]HOST:SRC`, `[USER@]HOST::SRC`, `rsync://[USER@]HOST[:PORT]/SRC`   [src: RSYNC-MAN]
+      sftp   `[user@]host[:path]` or `sftp://[user@]host[:port][/path]`         [src: OPENSSH-SFTP]
+    """
+    t = w.text
+    if w.dynamic:
+        return None
+    if t.lower().startswith(prog + "://"):
+        h = host_of("http" + t[len(prog):])
+    elif _REMOTE.match(t):
+        h = t.split(":", 1)[0].split("@")[-1].lower()
+    else:
+        return None
+    return h if h != "?" and _HOST_OK.match(h) else None
+
+
 def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     _note_refs(sc, ctx)
     for op, tgt in sc.redirects:
@@ -1011,7 +1171,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.eff.prefix_assigned[name] = host
         ctx.assigned_here.add(name)
         _note_assignment(ctx, name, value)
-    ws = _strip_wrappers(sc.words)
+    ws = _strip_wrappers(sc.words, ctx)
     if not ws:
         return
     prog_word = ws[0]
@@ -1053,6 +1213,17 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 _note_assignment(ctx, m.group(1), Word(m.group(2), True, dyn))
         ctx.eff.progs.add(prog)
         return
+    if prog == "eval":
+        # [src: POSIX-SH-EVAL] the arguments, joined by single spaces, are read and run as a command by
+        # this same shell. The text is read as written: a word that still holds an expansion is unknown.
+        ctx.eff.progs.add(prog)
+        if args and ctx.eval_depth < MAX_DEPTH:
+            ctx.eval_depth += 1
+            try:
+                _run(" ".join(a.text for a in args), ctx, depth)
+            finally:
+                ctx.eval_depth -= 1
+        return
     if prog in ("cd", "pushd"):
         tgt = next((a for a in args if not a.text.startswith("-")), None)
         if tgt is not None and not tgt.dynamic and is_pathish(tgt.text):
@@ -1069,7 +1240,18 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog in _STDIN_COPIERS:
         _note_staged_write(sc, prog, args, ctx)
     key = re.sub(r"\d+(\.\d+)*$", "", prog) if prog.startswith("python") else prog
+    if prog in ("fd", "fdfind"):
+        # [src: FD-MAN] after -x / -X the following words are the command fd runs for the results
+        cut = next((i for i, a in enumerate(args) if a.text in FD_EXEC and not a.quoted), None)
+        if cut is not None:
+            handed = [a for a in args[cut + 1:] if a.text != ";"]
+            args = args[:cut]
+            if handed and depth < MAX_DEPTH:
+                _interpret(SimpleCommand(words=handed), ctx, depth + 1)
     pos, optvals, flags = _split_args(key if key in VALUE_OPTS else prog, args)
+    for f in flags:
+        if f == "?dialect":
+            ctx.skip("option_differs_by_edition")
 
     for o, v in optvals:
         if o in FILE_READ_OPTS.get(prog, set()):
@@ -1078,15 +1260,16 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.add("writes", v)
 
     # ---- network
-    if prog in ("curl", "wget", "http", "https", "xh", "httpie"):
+    if prog in ("http", "https", "xh", "xhs"):
+        _httpie(prog, pos, optvals, flags, sc, ctx)
+        return
+    if prog in ("curl", "wget"):
         send_opts = {"-d", "--data", "--data-binary", "--data-raw", "--data-urlencode", "--data-ascii", "-F",
                      "--form", "--form-string", "-T", "--upload-file", "--post-data", "--post-file",
                      "--body-data", "--body-file", "--json"}
         sending = any(o in send_opts for o, _ in optvals) or any(f in send_opts for f in flags) or any(
             o in ("-X", "--request", "--method") and v.text.upper() in ("POST", "PUT", "PATCH", "DELETE")
             for o, v in optvals)
-        if prog in ("http", "https", "xh", "httpie") and pos and pos[0].text.upper() in ("POST", "PUT", "PATCH"):
-            sending = True
         for o, v in optvals:
             if o in ("-d", "--data", "--data-binary", "--data-raw", "--data-urlencode", "--data-ascii", "--json") \
                     and v.text.startswith("@") and o != "--data-raw":
@@ -1099,16 +1282,30 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             if not sending:
                 ctx.eff.fetched_known.add(host_of(u))   # no sending option: the request only retrieves
         return
+    if prog == "ssh" and any(f in ("-G", "-V") for f in flags):
+        # [src: OPENSSH-SSH] -G prints the configuration and exits; -V prints the version and exits
+        ctx.skip("prints_and_exits")
+        return
     if prog in ("ssh", "sftp", "mosh") and not (prog == "sftp" and len(pos) >= 2):
         # a login to another machine: the first positional is [user@]host. What is typed or run there
         # leaves this machine, so the edge is a send. The remote command is not read.
         if pos:
             for target in ctx.expand_all(pos[0]):
                 h = _login_host(target)
-                if h is not None:
-                    ctx.eff.sends.add(h)
-                else:
+                if h is None:
                     ctx.skip("dynamic" if target.dynamic else "not_a_host")
+                    continue
+                path = ""
+                if prog == "sftp":
+                    # [src: OPENSSH-SFTP] `[user@]host[:path]` or `sftp://[user@]host[:port][/path]`
+                    t = target.text
+                    path = (t.split("://", 1)[1].partition("/")[2] if "://" in t else t.partition(":")[2])
+                if path and not path.endswith("/"):
+                    # [src: OPENSSH-SFTP] a path that is not a directory is retrieved; whether it is a
+                    # directory is on the other machine (a trailing slash says it is), so: contacted
+                    ctx.eff.fetches.add(h)
+                else:
+                    ctx.eff.sends.add(h)
             if prog == "ssh" and len(pos) > 1:
                 # the words after the host are a command for the other machine. It is read for the hosts
                 # it contacts only (they are reached because of this call); its files are on that
@@ -1120,18 +1317,29 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 _far_hosts(sc.stdin_text, None, ctx, depth)
         return
     if prog in ("scp", "rsync", "sftp"):
+        # [src: OPENSSH-SCP] `source ... target`; [src: RSYNC-MAN] `SRC... [DEST]`
         if len(pos) >= 2:
             *srcs, dst = pos
             for s in srcs:
-                if _REMOTE.match(s.text):
-                    ctx.eff.fetches.add(s.text.split(":", 1)[0].split("@")[-1].lower())
-                    ctx.eff.fetched_known.add(s.text.split(":", 1)[0].split("@")[-1].lower())  # copied FROM
+                h = _remote_host(prog, s)
+                if h is not None:
+                    ctx.eff.fetches.add(h)
+                    ctx.eff.fetched_known.add(h)        # copied FROM
                 else:
                     ctx.add("reads", s)
-            if _REMOTE.match(dst.text):
-                ctx.eff.sends.add(dst.text.split(":", 1)[0].split("@")[-1].lower())
+            h = _remote_host(prog, dst)
+            if h is not None:
+                ctx.eff.sends.add(h)
             else:
                 ctx.add("writes", dst)
+        elif prog == "rsync" and len(pos) == 1:
+            # [src: RSYNC-MAN] one SRC and no DEST lists the source files instead of copying
+            h = _remote_host(prog, pos[0])
+            if h is not None:
+                ctx.eff.fetches.add(h)
+                ctx.eff.fetched_known.add(h)
+            else:
+                ctx.add("searched", pos[0])
         return
 
     # ---- nested shell / interpreters
@@ -1203,6 +1411,21 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     files = pos
     if prog in PATTERN_FIRST and not patt_given:
         files = pos[1:]  # first positional is the pattern / script / filter
+    if prog == "ack" and any(f in ("-f", "-g") for f in flags + [o for o, _ in optvals]):
+        # [src: ACK-MAN] `ack -f [options] [DIRECTORY...]`: no PATTERN operand; `ack -g PATTERN` is
+        # `ack -f | ack PATTERN`, so its operands are paths too
+        files = pos
+    if prog == "ag" and any(o == "-g" for o, _ in optvals):
+        # [src: AG-MAN] `-g PATTERN` prints matching file names; the page does not say how the operands
+        # are then read, so they are not drawn
+        ctx.skip("operands_not_in_manual")
+        return
+    if prog in ("awk", "gawk", "mawk", "nawk"):
+        # [src: POSIX-AWK] an operand `name=value` is a variable assignment, not a pathname
+        files = [w for w in files if not _ASSIGN_WORD.match(w.text)]
+    if prog == "cmp":
+        # [src: GNU-CMP] `cmp FROM-FILE [TO-FILE [FROM-SKIP [TO-SKIP]]]`: the later operands are byte counts
+        files = files[:2]
     if prog in ("jq", "gojq", "yq") and any(f in ("--args", "--jsonargs") for f in flags):
         # after --args / --jsonargs the remaining positionals are values, not files; only words before it
         cut = next((i for i, a in enumerate(args) if a.text in ("--args", "--jsonargs")), len(args))
@@ -1227,26 +1450,50 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 break
             ctx.add("searched", w)
         return
+    if prog in ("fd", "fdfind"):
+        # [src: FD-MAN] `fd [pattern [path...]]`: the first operand is the pattern. With `--search-path`
+        # the paths are given by that option and the only operand is the pattern.
+        for o, v in optvals:
+            if o == "--search-path":
+                ctx.add("searched", v)
+        if not any(o == "--search-path" for o, _ in optvals):
+            for w in pos[1:]:
+                ctx.add("searched", w)
+        return
     if prog in LIST_PROGS:
         for w in pos:
             ctx.add("searched", w)
         return
     if prog == "tee":
+        # [src: POSIX-TEE] an operand `-` is a file named `-`, not standard output
+        for w in pos:
+            ctx.add("writes", w, dash_is_file=True)
+        return
+    if prog == "install" and any(f in ("-d", "--directory") for f in flags):
+        # [src: GNU-INSTALL] `install [option]... -d directory...`: every operand is a directory created
         for w in pos:
             ctx.add("writes", w)
         return
     if prog in ("cp", "mv", "install", "ln", "rsync"):
+        # [src: POSIX-CP] for cp a source or target operand `-` is a file named `-`
+        dash = prog == "cp"
         tdir = next((v for o, v in optvals if o in ("-t", "--target-directory")), None)
         if tdir is not None:
             for w in pos:
-                ctx.add("reads", w)
+                ctx.add("reads", w, dash_is_file=dash)
             ctx.add("writes", tdir)
         elif len(pos) >= 2:
             for w in pos[:-1]:
-                ctx.add("reads", w)
-            ctx.add("writes", pos[-1])
+                ctx.add("reads", w, dash_is_file=dash)
+            ctx.add("writes", pos[-1], dash_is_file=dash)
         return
-    if prog in ("rm", "unlink", "shred", "rmdir"):
+    if prog == "shred":
+        # [src: GNU-SHRED] shred overwrites its files; it removes them only with -u / --remove
+        removing = any(f in ("-u", "--remove") or f.startswith("--remove=") for f in flags + [o for o, _ in optvals])
+        for w in pos:
+            ctx.add("deleted" if removing else "writes", w)
+        return
+    if prog in ("rm", "unlink", "rmdir"):
         for w in pos:
             ctx.add("deleted", w)
         return
@@ -1261,6 +1508,12 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         if archive is not None:
             ctx.add("writes" if creating else "reads", archive)
         return
+    if prog in ("uniq", "xxd"):
+        # [src: POSIX-UNIQ] `uniq [input_file [output_file]]`; [src: XXD-MAN] `xxd [infile [outfile]]`:
+        # the second operand is the output file
+        for i, w in enumerate(files[:2]):
+            ctx.add("writes" if i else "reads", w)
+        return
     if prog in READ_PROGS:
         for w in files:
             ctx.add("reads", w)
@@ -1271,6 +1524,12 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         # user@host:path is not.
         rest = list(args)
         while rest and rest[0].text.startswith("-"):
+            if rest[0].text in GIT_PRINT_AND_EXIT:
+                ctx.skip("prints_and_exits")
+                return
+            if rest[0].text in GIT_EQUALS_OPTS:
+                ctx.skip("option_form_not_in_manual")
+                return
             rest = rest[2:] if rest[0].text in GIT_VALUE_OPTS else rest[1:]
         sub_cmd = rest[0].text if rest else ""
         into = ctx.eff.sends if sub_cmd == "push" else ctx.eff.fetches
