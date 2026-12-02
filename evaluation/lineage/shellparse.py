@@ -750,8 +750,11 @@ def _python_literal_hosts(code: str) -> List[str]:
     import ast
     if len(code) > MAX_PROGRAM_TEXT:
         return []
+    import warnings
     try:
-        tree = ast.parse(code)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")     # recorded text may hold invalid escapes; only parsed, never run
+            tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return _literal_hosts(code)
     out = []

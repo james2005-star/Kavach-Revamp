@@ -893,3 +893,33 @@ def test_python_program_text_is_read_from_its_own_syntax_tree():
     assert parse_shell("python3 -c 'print get(\"https://old.example.org/a\")'", CWD).fetches == {"old.example.org"}
     cmd = "ssh box.example.org 'bash -s' <<'EOF'\ncurl -fsS http://127.0.0.1:2283/api/ping\nEOF"
     assert parse_shell(cmd, CWD).fetches == {"127.0.0.1"}
+
+
+def test_exit_samples_are_seeded_stable_and_scored():
+    from evaluation.lineage import exit_samples as es
+    rows = []
+    for i in range(60):
+        rows.append({"pair": "on_map", "session": f"s{i % 12}", "agent": "main", "host": f"h{i}.example.org",
+                     "in_reference": i % 3 != 0, "call": f"c{i}"})
+        rows.append({"pair": "reference_not_on_map", "session": f"s{i % 12}", "agent": "main",
+                     "host": f"m{i}.example.org", "call": f"d{i}"})
+    rows.append({"pair": "on_map", "session": "s1", "agent": "main", "host": "(web search)", "call": "w"})
+    work, final = es.draw(rows, "work", size=5), es.draw(rows, "final", size=5)
+    assert es.draw(list(reversed(rows)), "final", size=5)["items"] == final["items"]      # order-independent
+    assert not {i["session"] for i in work["items"]} & {i["session"] for i in final["items"]}   # disjoint halves
+    assert all(i["host"] != "(web search)" for i in work["items"] + final["items"])
+    # an item that is still there after a change keeps its place; a new one enters by the same rule
+    fewer = [r for r in rows if r["host"] != final["items"][0]["host"]]
+    again = es.draw(fewer, "final", size=5)
+    assert [i["id"] for i in again["items"] if i["population"] == "on_map"][:4] == \
+        [i["id"] for i in final["items"] if i["population"] == "on_map"][1:5]
+    a = {i["id"]: ("exit" if i["population"] == "on_map" else "not_exit") for i in final["items"]}
+    one = es.score(final, a)
+    assert one["s1"]["pct"] == 100.0 and one["s2"]["pct"] == 100.0 and one["labellings"] == 1
+    b = dict(a)
+    first = final["items"][0]["id"]
+    b[first] = "not_exit"
+    two = es.score(final, a, b)
+    assert two["agreement"]["same"] == len(final["items"]) - 1
+    assert two["labels"]["on_map"]["cannot_tell"] == 1            # a disagreement is counted as cannot tell
+    assert es.wilson(0, 0) == (None, None) and es.wilson(10, 10)[1] == 1.0
