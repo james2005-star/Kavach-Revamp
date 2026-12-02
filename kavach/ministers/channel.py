@@ -12,6 +12,11 @@ sensitive: sends are recognised by destination-shaped argument values, and
 sensitive data by observed content and paths.
 
 Optional ToolCall.context keys: account_email, user_instruction, tool_output.
+
+While the live map is on (switch KAVACH_LIVE_MAP) and complete for the session, the
+coordinator also hands over the map's reading of the call, and a destination is
+then a host the call connects to, a sourced recipient, or a staged value the call
+uses (channel_reading.py). Without that reading this minister is unchanged.
 State is in-memory and unbounded (one entry per session_id); no persistence.
 """
 

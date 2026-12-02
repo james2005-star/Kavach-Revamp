@@ -37,8 +37,10 @@ Two cases keep today's reading, because nothing sourced could be built for them:
                read by the Mapper's rule (a whole argument value that is one URL). For its other
                values (email addresses, phone-shaped and bank-shaped strings) no specification
                says which argument is a recipient (MCP, JSON Schema and OpenAPI define none), so
-               nothing new is built: they are read as today. This is a question for the owner,
-               not a decision made here.
+               nothing new is built: they are read as today. When such a tool is handed text to
+               run (an argument named command / cmd / script / code), the whole call is read as
+               today: what that text contacts when run was not read. Both are questions for the
+               owner, not decisions made here.
 
 Nothing in this module gives a verdict. It only chooses which values enter CHANNEL's existing
 verdict table (`channel_taint`), which is unchanged.
@@ -452,6 +454,12 @@ def select(call: ParsedCall, reading: Any) -> Optional[Selection]:
     # tools the Mapper has no entry for; what such a tool is given is run, stored or looked up.
     open_tool = reading["shape"] in OPEN_SHAPES and not (
         terminal or toolshape.is_write(call.tool) or toolshape.is_read(call.tool))
+    if open_tool and any(isinstance(call.args.get(k), str) and call.args[k].strip() for k in toolshape.COMMAND_KEYS):
+        # Text to run, handed to a tool the Mapper has no entry for. The Mapper reads such text only for
+        # links that are a whole quoted string; it cannot say what the text does when run. That is
+        # neither a read connection nor text that is only stored, and no source says how to read it:
+        # the call is read as today.
+        return Selection(as_today="text to run in a tool the Mapper has no entry for")
     sends = set(reading.get("sends") or [])
     connected = sends | set(reading.get("fetches") or [])
     recipients = {ct._normalize_value(r) for r in reading.get("recipients") or []}

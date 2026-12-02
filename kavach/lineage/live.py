@@ -1,6 +1,8 @@
 """The live Mapper: the map of a session, grown one event at a time while the agents work.
 
-Information only. Nothing here returns a verdict, and no minister reads the map.
+Nothing here returns a verdict. One minister, CHANNEL, is handed two read-only answers from the map
+(`LiveMapper.read_call`, `LiveMapper.staged`; see kavach/ministers/channel_reading.py). No other
+minister reads it.
 
 `LiveMap` is the map of one session (one agent tree). It takes four kinds of event:
 

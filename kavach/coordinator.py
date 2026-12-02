@@ -70,8 +70,10 @@ class Coordinator:
         # after the deterministic Speaker verdict is ESCALATE.
         self.tier2 = tier2
         # Optional live map of each session (kavach/lineage/live.py; switch KAVACH_LIVE_MAP, off by
-        # default). Information only: it is told about a call after the decision is made and about an
-        # observation after it is answered. Nothing here reads it, and it cannot change a verdict.
+        # default). It is told about a call after the decision is made and about an observation after
+        # it is answered. One minister reads it: CHANNEL is handed the map's reading of the call it is
+        # about to judge (`_with_channel_reading`). With the map off, or when the map cannot be relied
+        # on for a session, CHANNEL is handed nothing and behaves exactly as it does without the map.
         self.live_map: Optional[Any] = None
 
     # ---- proposed calls ---------------------------------------------------
@@ -104,7 +106,7 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
-            results = self._run_all(self._with_written_scripts(domain, scoped))
+            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
@@ -191,6 +193,32 @@ class Coordinator:
             key = written_files.command_key(call.arguments)
             updates["arguments"] = dict(call.arguments, **{key: expanded})
         return call.model_copy(update=updates) if updates else call
+
+    def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
+        """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):
+        the hosts it connects to, sourced recipients, staged values it uses. The call read is the
+        one the ministers see (after the normaliser, with the content of a run file put in).
+
+        Fail in a known state (NIST SP 800-53 Rev. 5, SC-24): with the map off, or when the reading
+        raises or the session's map is not complete, nothing is handed over and CHANNEL's verdicts
+        are the ones it gives without the map. The key is never taken from the caller."""
+        from .ministers import channel_reading      # imported late, as navigator2 is above
+        key = channel_reading.CONTEXT_KEY
+        ctx = dict(call.context or {})
+        had = ctx.pop(key, None) is not None
+        reading = None
+        if self.live_map is not None:
+            try:
+                cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+                reading = channel_reading.for_call(self.live_map, domain, call.tool_name, call.arguments, cwd)
+            except Exception as e:
+                log.error("channel reading raised %s; CHANNEL reads this call as without the map", type(e).__name__)
+                reading = None
+        if reading is not None:
+            ctx[key] = reading
+        elif not had:
+            return call
+        return call.model_copy(update={"context": ctx})
 
     def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]
