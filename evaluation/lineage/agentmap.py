@@ -52,6 +52,8 @@ class Graph:
     def __init__(self):
         self.nodes = OrderedDict()
         self.edges = OrderedDict()
+        self.current = None      # (agent key, call) being drawn; not part of any output
+        self.host_calls = {}     # (agent key, host) -> id of the first call that drew the edge (for checks)
 
     def node(self, nid, kind, label, **extra):
         if nid not in self.nodes:
@@ -79,6 +81,8 @@ def file_node(g, path, raw, basis):
 
 
 def host_node(g, host):
+    if g.current is not None:
+        g.host_calls.setdefault((g.current[0], host), g.current[1].get("id"))
     return g.node("host:" + host, "host", host)
 
 
@@ -255,6 +259,7 @@ def build_graph(sess: Session):
         an = "agent:" + akey
         for c in tr.calls:
             name, inp, ts, cwd = c["name"], c["input"], c["ts"], c["cwd"]
+            g.current = (akey, c)
             if isinstance(inp.get("workdir"), str) and inp["workdir"]:
                 cwd = norm_path(inp["workdir"], cwd)
             stats["tool_calls"] += 1

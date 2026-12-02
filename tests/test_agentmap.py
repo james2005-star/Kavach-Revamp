@@ -796,9 +796,11 @@ def test_url_whose_host_part_is_not_written_out_names_no_host():
 def test_substitution_text_reading_is_a_switch(monkeypatch):
     from evaluation.lineage import shellparse
     cmd = 'tool report --body "$(cat <<\'EOF\'\nsee https://text.example.org/page\nEOF\n)" https://real.example.org/api'
-    assert parse_shell(cmd, CWD).fetches == {"text.example.org", "real.example.org"}     # loose: as accepted
-    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)
+    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)                    # the default
     assert parse_shell(cmd, CWD).fetches == {"real.example.org"}
+    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", False)                   # the earlier reading
+    assert parse_shell(cmd, CWD).fetches == {"text.example.org", "real.example.org"}
+    monkeypatch.setattr(shellparse, "STRICT_SUBSTITUTION_TEXT", True)
     # the inner command is still read on its own
     assert parse_shell('tool --body "$(curl -s https://inner.example.org/x)"', CWD).fetches == {"inner.example.org"}
     assert shellparse._own_text("a $(b (c) d) e `f` g") == "a   e   g"

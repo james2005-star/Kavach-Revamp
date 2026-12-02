@@ -545,12 +545,11 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
 # A host name or address as a program argument (after `user@` and before `:path`).
 _HOST_OK = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
 # How a URL written inside a `$( .. )` of an argument is read (`gh pr create --body "$(cat <<EOF .. EOF)"`):
-#   loose  (default; what the accepted Mapper did): the substitution's text counts as the argument's text,
-#          so a URL mentioned in such a message is drawn as a host the program was pointed at.
-#   strict (AGENTMAP_SUBSTITUTION_TEXT=strict): that text belongs to the inner command only.
-# Strict is the more correct reading. It is not the default because it removes edges rather than adding
-# missing ones, which the exits step (docs/mapper-exits-report.md) measured but did not decide.
-STRICT_SUBSTITUTION_TEXT = os.environ.get("AGENTMAP_SUBSTITUTION_TEXT", "loose") == "strict"
+#   strict (default, user decision 2026-12-02): that text belongs to the inner command only. A link that
+#          is only written inside a message is not an exit.
+#   loose  (AGENTMAP_SUBSTITUTION_TEXT=loose; what the Mapper did up to the first exits check): the
+#          substitution's text counts as the argument's text. Kept only to reproduce the earlier runs.
+STRICT_SUBSTITUTION_TEXT = os.environ.get("AGENTMAP_SUBSTITUTION_TEXT", "strict") != "loose"
 _VAR_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
 _ASSIGN_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 # Shell built-ins that declare variables: their NAME=value arguments are assignments, not places contacted.

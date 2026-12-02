@@ -161,6 +161,7 @@ def measure_session(spec: dict) -> Tuple[dict, List[dict]]:
         C["not_compared|session in a log format that is not read"] += 1
     edges = host_edges(g)
     ref_pairs = set()
+    first_ref = {}           # (agent, host) -> the first reference call naming it
     for akey, tr in sess.agents.items():
         for c in tr.calls:
             C["calls"] += 1
@@ -193,12 +194,14 @@ def measure_session(spec: dict) -> Tuple[dict, List[dict]]:
             for host, direction in sorted(ref["hosts"].items()):
                 on_map = (akey, host) in edges
                 ref_pairs.add((akey, host))
+                first_ref.setdefault((akey, host), {"call": c.get("id"), "kind": ref["kind"], "shape": None})
                 tool_shape = ("terminal" if ref["terminal"] else "mcp" if str(c.get("raw_name")).startswith("mcp__")
                               else "mapper:" + str(c.get("name")))
                 C["exits"] += 1
                 C["exits_on_map"] += on_map
                 C["exits|%s|%s|%s" % (ref["kind"], direction, tool_shape)] += 1
                 C["exits_on_map|%s|%s|%s" % (ref["kind"], direction, tool_shape)] += on_map
+                first_ref[(akey, host)]["shape"] = first_ref[(akey, host)]["shape"] or tool_shape
                 private.append({"session": spec["name"], "agent": akey, "tool": c.get("raw_name"), "kind": ref["kind"],
                                 "direction": direction, "host": host, "on_map": on_map, "shape": tool_shape,
                                 "call": c.get("id"), "failed": bool(c.get("is_error"))})
@@ -212,6 +215,14 @@ def measure_session(spec: dict) -> Tuple[dict, List[dict]]:
             C["map_edge|%s|%s" % (k, "in reference" if seen else "map only")] += 1
         if not seen:
             private.append({"session": spec["name"], "agent": akey, "host": host, "map_only": sorted(kinds)})
+        # one row per host edge on the map, with the first call that drew it (for labelled samples)
+        private.append({"pair": "on_map", "session": spec["name"], "agent": akey, "host": host,
+                        "kinds": sorted(kinds), "in_reference": seen,
+                        "call": getattr(g, "host_calls", {}).get((akey, host))})
+    for (akey, host), info in sorted(first_ref.items()):
+        if (akey, host) not in edges:
+            private.append({"pair": "reference_not_on_map", "session": spec["name"], "agent": akey, "host": host,
+                            "call": info["call"], "kind": info["kind"], "shape": info["shape"]})
     row["counts"] = dict(C)
     return row, private
 
