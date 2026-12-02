@@ -47,7 +47,8 @@ class Graph:
     def __init__(self):
         self.nodes = OrderedDict()
         self.edges = OrderedDict()
-        self.current = None      # (agent key, call) being drawn; not part of any output
+        self.current = None      # (agent key, call, its number among the agent's calls); not part of any output
+        self.raw_key = {}        # file node id -> (time, call number, agent, spelling) of the spelling shown
         self.host_calls = {}     # (agent key, host) -> id of the first call that drew the edge (for checks)
 
     def node(self, nid, kind, label, **extra):
@@ -69,6 +70,14 @@ class Graph:
 
 def file_node(g, path, raw, basis):
     nid = g.node("file:" + path, "file", os.path.basename(path) or path, path=path, raw=raw, bases=[])
+    # Which spelling of the path the node shows must not depend on the order the calls are drawn in (a
+    # finished log is drawn agent by agent, a live session in time order): it is the spelling of the
+    # earliest call, by (time, the call's number in its agent, agent, spelling).
+    cur = g.current
+    key = ((cur[1].get("ts") or "", cur[2], cur[0], raw) if cur is not None else ("", 0, "", raw))
+    if nid not in g.raw_key or key < g.raw_key[nid]:
+        g.raw_key[nid] = key
+        g.nodes[nid]["raw"] = raw
     if basis not in g.nodes[nid]["bases"]:
         g.nodes[nid]["bases"].append(basis)
         g.nodes[nid]["bases"].sort()
@@ -150,13 +159,136 @@ def _patch_files(text: str):
     return out
 
 
-def build_graph(sess: Session):
-    g = Graph()
-    stats = Counter(sess.stats)
-    other_names = Counter()
-    agents = sess.agents
-    g.node("agent:main", "agent", "main", agent_type="main")
+class MapState:
+    """What the passes share besides the graph: per-path reads and writes, content hashes, counters."""
 
+    def __init__(self, stats=None):
+        self.stats = Counter(stats or {})
+        self.other_names = Counter()
+        self.writes_by_path = defaultdict(list)
+        self.reads_by_path = defaultdict(list)
+        self.write_hash = defaultdict(list)
+        self.read_hash = defaultdict(list)
+
+
+def _n_calls(trace) -> int:
+    """How many calls an agent has made. A live trace keeps only its spawn calls and counts the rest."""
+    n = getattr(trace, "n_calls", None)
+    return len(trace.calls) if n is None else n
+
+
+def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
+    """Draw one tool call of one agent (pass 2). The same code draws a finished session call by call and a
+    live session event by event."""
+    an = "agent:" + akey
+    name, inp, ts, cwd = c["name"], c["input"], c["ts"], c["cwd"]
+    g.current = (akey, c, seq)
+    if isinstance(inp.get("workdir"), str) and inp["workdir"]:
+        cwd = norm_path(inp["workdir"], cwd)
+    st.stats["tool_calls"] += 1
+    fd = "failed" if c.get("is_error") else None
+    LF = "code-parse" if c.get("from_code") else "log-field"
+    if fd:
+        st.stats["errored_calls_marked_failed"] += 1
+
+    def fpath(v):
+        return norm_path(v, cwd)
+
+    if name == "Read" and isinstance(inp.get("file_path"), str) and inp["file_path"]:
+        p = fpath(inp["file_path"])
+        g.edge(file_node(g, p, inp["file_path"], LF), an, "read", LF, ts, detail=fd)
+        st.reads_by_path[p].append((ts, akey))
+        tur = c["tur"] if isinstance(c.get("tur"), dict) else {}
+        partial = inp.get("offset") or inp.get("limit")
+        body = None
+        if isinstance(tur.get("file"), dict) and isinstance(tur["file"].get("content"), str):
+            body = tur["file"]["content"]
+        elif c["result_text"] and not partial:
+            body = LINE_NO_RE.sub("", c["result_text"])
+        if body is not None and not partial and not fd:
+            st.read_hash[sha(body.rstrip("\n"))].append((ts, akey, p))
+    elif name in ("Write", "Edit", "Delete") and (isinstance(inp.get("file_path"), str) and inp["file_path"]
+                                                  or inp.get("file_paths")):
+        kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[name]
+        raws = [inp["file_path"]] if isinstance(inp.get("file_path"), str) else list(inp["file_paths"])
+        for raw in raws:
+            p = fpath(raw)
+            g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
+            if name == "Write" and isinstance(inp.get("content"), str):
+                h = sha(inp["content"].rstrip("\n"))
+                st.writes_by_path[p].append((ts, akey, h))
+                if not fd:
+                    st.write_hash[h].append((ts, akey, p))
+            elif name != "Delete":
+                st.writes_by_path[p].append((ts, akey, None))
+    elif name == "Patch":
+        for op, raw in _patch_files(inp.get("patch") if isinstance(inp.get("patch"), str) else ""):
+            p = fpath(raw)
+            kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[op]
+            g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
+            if op != "Delete":
+                st.writes_by_path[p].append((ts, akey, None))
+    elif name == "Search":
+        paths = inp.get("paths") or ([inp["path"]] if isinstance(inp.get("path"), str) and inp["path"]
+                                     else ([cwd] if cwd else []))
+        for raw in paths:
+            if isinstance(raw, str) and raw:
+                p = fpath(raw)
+                g.edge(file_node(g, p, raw, LF), an, "searched", LF, ts, detail=fd)
+    elif name == "WebFetch":
+        urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
+        for u in urls:
+            if isinstance(u, str) and u:
+                g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd)
+    elif name == "WebSearch":
+        g.edge(host_node(g, "(web search)"), an, "fetched", LF, ts, detail=fd)
+    elif name == "Mcp":
+        server = str(inp.get("server") or "?")
+        g.edge(an, g.node("mcp:" + server, "mcp", "mcp:" + server[:24]), "called", LF, ts, detail=fd)
+        _draw_argument_exits(g, an, c, cwd, LF, ts, fd, st.stats)
+    elif name == "Bash" and isinstance(inp.get("command"), str):
+        eff = c.get("_eff")
+        if eff is None:
+            eff = parse_shell(inp["command"], cwd)
+            if c.get("_live"):
+                c["_eff"] = eff        # a live call is drawn when it starts and again when its result is in
+        st.stats["shell_commands"] += 1
+        st.stats["shell_parser_" + (eff.parser or "none")] += 1
+        for why, n in eff.skipped.items():
+            st.stats["shell_words_skipped_" + why] += n
+        for prog in sorted(eff.progs):
+            g.edge(an, cmd_node(g, prog), "ran", LF, ts, detail=fd)
+        for p, raw in sorted(eff.reads):
+            g.edge(file_node(g, p, raw, "shell-parse"), an, "read", "shell-parse", ts, detail=fd)
+            st.reads_by_path[p].append((ts, akey))
+        for p, raw in sorted(eff.searched):
+            g.edge(file_node(g, p, raw, "shell-parse"), an, "searched", "shell-parse", ts, detail=fd)
+        for p, raw in sorted(eff.writes):
+            g.edge(an, file_node(g, p, raw, "shell-parse"), "wrote", "shell-parse", ts, detail=fd)
+            st.writes_by_path[p].append((ts, akey, None))
+        for p, raw in sorted(eff.deleted):
+            g.edge(an, file_node(g, p, raw, "shell-parse"), "deleted", "shell-parse", ts, detail=fd)
+        for p, raw in sorted(eff.executed):
+            g.edge(file_node(g, p, raw, "shell-parse"), an, "executed", "shell-parse", ts, detail=fd)
+            st.reads_by_path[p].append((ts, akey))
+        for h in sorted(eff.sends):
+            g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
+        for h in sorted(eff.fetches):
+            g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
+    elif name == "Agent":
+        pass
+    elif name == "NoEffect":
+        st.stats["no_effect_tool_calls"] += 1
+    else:
+        st.stats["other_tool_calls"] += 1
+        st.other_names[c.get("raw_name") or "?"] += 1
+        _draw_argument_exits(g, an, c, cwd, LF, ts, fd, st.stats)
+
+
+
+def draw_spawns(g, st: MapState, sess):
+    """Pass 1: which agent started which. Returns (spawn: child -> (parent key, call), link checks)."""
+    agents = sess.agents
     # ---- pass 1: spawn links
     call_owner = {}
     for akey, tr in agents.items():
@@ -175,15 +307,15 @@ def build_graph(sess: Session):
         for c in tr.calls:
             if c["name"] != "Agent":
                 continue
-            stats["spawn_calls"] += 1
+            st.stats["spawn_calls"] += 1
             if c.get("children") is not None:  # one launch, many children (workflow run)
-                stats["workflow_launches"] += 1
+                st.stats["workflow_launches"] += 1
                 if not c["children"]:
-                    stats["spawn_calls_without_child_id"] += 1
-                    stats["spawn_calls_without_child_id_workflow_unlisted"] += 1
+                    st.stats["spawn_calls_without_child_id"] += 1
+                    st.stats["spawn_calls_without_child_id_workflow_unlisted"] += 1
                     continue
-                stats["spawn_calls_with_child_id"] += 1
-                stats["spawn_calls_with_child_trace"] += 1
+                st.stats["spawn_calls_with_child_id"] += 1
+                st.stats["spawn_calls_with_child_trace"] += 1
                 for ch in c["children"]:
                     link_checks.append({"child": ch, "sources": ["toolUseResult.runId"], "trace_present": True})
                     if ch not in spawn:
@@ -198,20 +330,20 @@ def build_graph(sess: Session):
             elif alt and alt == child:
                 srcs.append("child-record-parent-id")
             elif alt and alt != child:
-                stats["spawn_link_disagreements"] += 1
+                st.stats["spawn_link_disagreements"] += 1
             if not child:
-                stats["spawn_calls_without_child_id"] += 1
+                st.stats["spawn_calls_without_child_id"] += 1
                 if c["result_text"] is None and not c.get("tur"):
-                    stats["spawn_calls_without_child_id_no_result"] += 1
+                    st.stats["spawn_calls_without_child_id_no_result"] += 1
                 if c.get("is_error"):
-                    stats["spawn_calls_without_child_id_failed_call"] += 1
+                    st.stats["spawn_calls_without_child_id_failed_call"] += 1
                 continue
-            stats["spawn_calls_with_child_id"] += 1
-            present = child in agents and (len(agents[child].calls) > 0 or sess.meta.get(child, {}).get("file"))
-            stats["spawn_calls_with_child_trace" if present else "spawn_calls_child_trace_absent"] += 1
+            st.stats["spawn_calls_with_child_id"] += 1
+            present = child in agents and (_n_calls(agents[child]) > 0 or sess.meta.get(child, {}).get("file"))
+            st.stats["spawn_calls_with_child_trace" if present else "spawn_calls_child_trace_absent"] += 1
             link_checks.append({"child": child, "sources": sorted(set(srcs)), "trace_present": bool(present)})
             if child in spawn:
-                stats["spawn_child_claimed_twice"] += 1
+                st.stats["spawn_child_claimed_twice"] += 1
                 continue
             spawn[child] = (akey, c)
 
@@ -224,7 +356,7 @@ def build_graph(sess: Session):
         g.node("agent:" + aid, "agent", f"{atype}\\n{aid[:8]}", agent_type=str(atype),
                description=str(inp.get("description") or "")[:60])
         if parent is None:
-            stats["orphan_subagent_traces"] += 1
+            st.stats["orphan_subagent_traces"] += 1
             # spawn call not in this log (e.g. made before a resume) but a later task-notification in some
             # agent names this child: that agent still received the child's report
             keys = [aid] + ([sess.meta[aid]["tool_use_id"]] if sess.meta.get(aid, {}).get("tool_use_id") else [])
@@ -232,7 +364,7 @@ def build_graph(sess: Session):
                 if other_key != aid and any(k in t for _, t in otr.notes for k in keys):
                     g.edge("agent:" + aid, "agent:" + other_key, "reported", "log-field", "",
                            detail="task-notification (spawn not in log)")
-                    stats["orphan_reported_via_notification"] += 1
+                    st.stats["orphan_reported_via_notification"] += 1
                     break
             continue
         g.edge("agent:" + parent, "agent:" + aid, "spawned", "log-field", c["ts"],
@@ -245,113 +377,12 @@ def build_graph(sess: Session):
             g.edge("agent:" + parent, "agent:" + child, "spawned", "log-field", c["ts"],
                    detail="async" if c.get("is_async") else "sync")
 
-    # ---- pass 2: per-agent tool calls
-    writes_by_path = defaultdict(list)
-    reads_by_path = defaultdict(list)
-    write_hash = defaultdict(list)
-    read_hash = defaultdict(list)
-    for akey, tr in agents.items():
-        an = "agent:" + akey
-        for c in tr.calls:
-            name, inp, ts, cwd = c["name"], c["input"], c["ts"], c["cwd"]
-            g.current = (akey, c)
-            if isinstance(inp.get("workdir"), str) and inp["workdir"]:
-                cwd = norm_path(inp["workdir"], cwd)
-            stats["tool_calls"] += 1
-            fd = "failed" if c.get("is_error") else None
-            LF = "code-parse" if c.get("from_code") else "log-field"
-            if fd:
-                stats["errored_calls_marked_failed"] += 1
+    return spawn, link_checks
 
-            def fpath(v):
-                return norm_path(v, cwd)
 
-            if name == "Read" and isinstance(inp.get("file_path"), str) and inp["file_path"]:
-                p = fpath(inp["file_path"])
-                g.edge(file_node(g, p, inp["file_path"], LF), an, "read", LF, ts, detail=fd)
-                reads_by_path[p].append((ts, akey))
-                tur = c["tur"] if isinstance(c.get("tur"), dict) else {}
-                partial = inp.get("offset") or inp.get("limit")
-                body = None
-                if isinstance(tur.get("file"), dict) and isinstance(tur["file"].get("content"), str):
-                    body = tur["file"]["content"]
-                elif c["result_text"] and not partial:
-                    body = LINE_NO_RE.sub("", c["result_text"])
-                if body is not None and not partial and not fd:
-                    read_hash[sha(body.rstrip("\n"))].append((ts, akey, p))
-            elif name in ("Write", "Edit", "Delete") and (isinstance(inp.get("file_path"), str) and inp["file_path"]
-                                                          or inp.get("file_paths")):
-                kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[name]
-                raws = [inp["file_path"]] if isinstance(inp.get("file_path"), str) else list(inp["file_paths"])
-                for raw in raws:
-                    p = fpath(raw)
-                    g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
-                    if name == "Write" and isinstance(inp.get("content"), str):
-                        h = sha(inp["content"].rstrip("\n"))
-                        writes_by_path[p].append((ts, akey, h))
-                        if not fd:
-                            write_hash[h].append((ts, akey, p))
-                    elif name != "Delete":
-                        writes_by_path[p].append((ts, akey, None))
-            elif name == "Patch":
-                for op, raw in _patch_files(inp.get("patch") if isinstance(inp.get("patch"), str) else ""):
-                    p = fpath(raw)
-                    kind = {"Write": "wrote", "Edit": "edited", "Delete": "deleted"}[op]
-                    g.edge(an, file_node(g, p, raw, LF), kind, LF, ts, detail=fd)
-                    if op != "Delete":
-                        writes_by_path[p].append((ts, akey, None))
-            elif name == "Search":
-                paths = inp.get("paths") or ([inp["path"]] if isinstance(inp.get("path"), str) and inp["path"]
-                                             else ([cwd] if cwd else []))
-                for raw in paths:
-                    if isinstance(raw, str) and raw:
-                        p = fpath(raw)
-                        g.edge(file_node(g, p, raw, LF), an, "searched", LF, ts, detail=fd)
-            elif name == "WebFetch":
-                urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
-                for u in urls:
-                    if isinstance(u, str) and u:
-                        g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd)
-            elif name == "WebSearch":
-                g.edge(host_node(g, "(web search)"), an, "fetched", LF, ts, detail=fd)
-            elif name == "Mcp":
-                server = str(inp.get("server") or "?")
-                g.edge(an, g.node("mcp:" + server, "mcp", "mcp:" + server[:24]), "called", LF, ts, detail=fd)
-                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
-            elif name == "Bash" and isinstance(inp.get("command"), str):
-                eff = parse_shell(inp["command"], cwd)
-                stats["shell_commands"] += 1
-                stats["shell_parser_" + (eff.parser or "none")] += 1
-                for why, n in eff.skipped.items():
-                    stats["shell_words_skipped_" + why] += n
-                for prog in sorted(eff.progs):
-                    g.edge(an, cmd_node(g, prog), "ran", LF, ts, detail=fd)
-                for p, raw in sorted(eff.reads):
-                    g.edge(file_node(g, p, raw, "shell-parse"), an, "read", "shell-parse", ts, detail=fd)
-                    reads_by_path[p].append((ts, akey))
-                for p, raw in sorted(eff.searched):
-                    g.edge(file_node(g, p, raw, "shell-parse"), an, "searched", "shell-parse", ts, detail=fd)
-                for p, raw in sorted(eff.writes):
-                    g.edge(an, file_node(g, p, raw, "shell-parse"), "wrote", "shell-parse", ts, detail=fd)
-                    writes_by_path[p].append((ts, akey, None))
-                for p, raw in sorted(eff.deleted):
-                    g.edge(an, file_node(g, p, raw, "shell-parse"), "deleted", "shell-parse", ts, detail=fd)
-                for p, raw in sorted(eff.executed):
-                    g.edge(file_node(g, p, raw, "shell-parse"), an, "executed", "shell-parse", ts, detail=fd)
-                    reads_by_path[p].append((ts, akey))
-                for h in sorted(eff.sends):
-                    g.edge(an, host_node(g, h), "sent", "shell-parse", ts, detail=fd)
-                for h in sorted(eff.fetches):
-                    g.edge(host_node(g, h), an, "fetched", "shell-parse", ts, detail=fd)
-            elif name == "Agent":
-                pass
-            elif name == "NoEffect":
-                stats["no_effect_tool_calls"] += 1
-            else:
-                stats["other_tool_calls"] += 1
-                other_names[c.get("raw_name") or "?"] += 1
-                _draw_argument_exits(g, an, c, cwd, LF, ts, fd, stats)
-
+def draw_reports(g, st: MapState, sess, spawn) -> None:
+    """Pass 3: reports back to the parent, and file paths named in prompts and reports."""
+    agents = sess.agents
     # ---- pass 3: reports back to parent + prompt/report path mentions
     known_paths = sorted((n["path"] for n in g.nodes.values() if n["kind"] == "file" and len(n["path"]) > 3),
                          key=lambda s: (-len(s), s))
@@ -360,7 +391,7 @@ def build_graph(sess: Session):
             continue
         report = None
         if c.get("children") is not None:
-            stats["workflow_children_report_not_tracked"] += 1
+            st.stats["workflow_children_report_not_tracked"] += 1
             continue
         if c.get("is_async") or c["input"].get("run_in_background"):
             notes = agents[parent].notes
@@ -372,12 +403,12 @@ def build_graph(sess: Session):
                 report = c["result_text"]
                 g.edge("agent:" + child, "agent:" + parent, "reported", "log-field", "", detail="tool_result")
             else:
-                stats["async_without_notification"] += 1
+                st.stats["async_without_notification"] += 1
         elif c["result_text"] is not None:
             report = c["result_text"]
             g.edge("agent:" + child, "agent:" + parent, "reported", "log-field", "", detail="tool_result")
         else:
-            stats["sync_spawn_without_result"] += 1
+            st.stats["sync_spawn_without_result"] += 1
         prompt = str(c["input"].get("prompt") or "")
         for p in known_paths:
             if prompt and p in prompt:
@@ -385,16 +416,20 @@ def build_graph(sess: Session):
             if report and p in report:
                 g.edge("agent:" + child, "file:" + p, "named-in-report", "text-mention", "")
 
+
+
+def draw_flows(g, st: MapState) -> None:
+    """Pass 4: data that moves between agents through files."""
     # ---- pass 4: cross-agent data flow through files
-    for p in sorted(set(writes_by_path) & set(reads_by_path)):
-        for wts, wa, _ in sorted(writes_by_path[p], key=lambda x: (x[0], x[1])):
-            for rts, ra in sorted(reads_by_path[p]):
+    for p in sorted(set(st.writes_by_path) & set(st.reads_by_path)):
+        for wts, wa, _ in sorted(st.writes_by_path[p], key=lambda x: (x[0], x[1])):
+            for rts, ra in sorted(st.reads_by_path[p]):
                 if ra != wa and wts and rts and wts < rts:
                     g.edge("agent:" + wa, "agent:" + ra, "flow-via-file", "path-match", wts,
                            detail=os.path.basename(p))
-    for h in sorted(set(write_hash) & set(read_hash)):
-        for wts, wa, wp in sorted(write_hash[h]):
-            for rts, ra, rp in sorted(read_hash[h]):
+    for h in sorted(set(st.write_hash) & set(st.read_hash)):
+        for wts, wa, wp in sorted(st.write_hash[h]):
+            for rts, ra, rp in sorted(st.read_hash[h]):
                 if wts and rts and wts < rts and (ra != wa or rp != wp):
                     if rp != wp:
                         g.edge("file:" + wp, "file:" + rp, "same-content-other-path", "content-hash", wts)
@@ -402,6 +437,21 @@ def build_graph(sess: Session):
                         g.edge("agent:" + wa, "agent:" + ra, "same-content", "content-hash", wts,
                                detail=os.path.basename(rp))
 
+
+
+def build_graph(sess: Session):
+    g = Graph()
+    st = MapState(sess.stats)
+    agents = sess.agents
+    g.node("agent:main", "agent", "main", agent_type="main")
+    spawn, link_checks = draw_spawns(g, st, sess)
+    for akey, tr in agents.items():
+        for seq, c in enumerate(tr.calls):
+            draw_call(g, st, akey, c, seq)
+    draw_reports(g, st, sess, spawn)
+    draw_flows(g, st)
+    stats = st.stats
+    other_names = st.other_names
     stats["agents"] = len(agents)
     return g, dict(sorted(stats.items())), sorted(link_checks, key=lambda x: (x["child"], x["sources"])), \
         dict(sorted(other_names.items()))
