@@ -1617,3 +1617,8 @@ The context minister is INSIDE the Parliament, as the fifth minister, not a sepa
 3. k in "k of n steps": EXACT CITATION ONLY; looser readings stay in separate columns and are never added.
 4. Download the full MITRE CAR set (Apache-2.0) and add it: YES.
 The knowledge graph helper was told to apply these on branch kg-v2.
+
+## 2026-12-03: knowledge graph follow-ups applied (branch kg-v2 @ b210f6d, pushed)
+CHECKED BY US in the files: graph now 13,765 nodes and 22,939 edges; k-of-n totals unchanged (138 of 1,638 steps); CAR licence file is Apache-2.0; terms copies exist under kavach-data/standards/kg-sources/terms/. Token-shape scan clean.
+Helper's report (not re-run by us): CAR layer grew from 1 analytic to 102 (291 edges on 122 techniques; commit 1b922fe1 of the CAR repository, dated 2025-05-16); 75 of the 411 chain techniques with no Kavach rule now have a CAR analytic; Sigma kept with status marks (4,057 rules; 3,797 without the deprecated and unsupported folders); 83 tests pass, 3 skipped. k unchanged because CAR and Sigma are not rule citations.
+Still open: a person to confirm the Shen et al. quote at the source before the paper cites it.
