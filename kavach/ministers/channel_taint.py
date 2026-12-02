@@ -234,6 +234,7 @@ def check_channel_taint(
     text: str,
     state: SessionTaint,
     account_email: str | None = None,
+    selection=None,
 ) -> MinisterScan | None:
     """Score ONE call against the session's SECRET evidence. Never changes
     `state`: evidence comes from observed output (`record_observed_output`),
@@ -242,11 +243,15 @@ def check_channel_taint(
     Returns a BLOCK when a secret value was observed in this session and the
     call carries a destination-shaped value that is not the session's own
     identity; None otherwise. The caller lifts the BLOCK when provenance shows
-    every destination was supplied by the user."""
+    every destination was supplied by the user.
+
+    `selection` (channel_reading.Selection) is given only while the live map is on and complete:
+    the destinations are then the hosts the call connects to, sourced recipients and staged values
+    that are used. Without it this function is today's code, unchanged."""
     call = parse_call(text)
     if call is None or not state.tainted:
         return None
-    values = destination_values(call)
+    values = destination_values(call) if selection is None else list(selection.values)
     if not values or _destination_allowed(values, account_email):
         return None
     return MinisterScan(
@@ -466,6 +471,7 @@ def check_provenance(
     account_email: str | None = None,
     user_instruction: str | None = None,
     tool_output: str | None = None,
+    selection=None,
 ) -> tuple[MinisterScan | None, list[ProvenanceRecord]]:
     """Score ONE call against the session's provenance state, mutating
     `state` in place (records this call's own output, if supplied, for
@@ -521,11 +527,16 @@ def check_provenance(
     # references or constants until a network/terminal tool runs them.
     # The taint check still sees every value, so a session in which a secret
     # value was observed is still blocked.
-    values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
-    if toolshape.is_terminal(call.tool):
-        # In a shell command a bare number is a size or a port, not a phone
-        # number or an account, so only URLs, hosts and addresses count.
-        values = [v for v in values if not (_PHONE_RE.fullmatch(v) or _IBAN_RE.fullmatch(v.upper()))]
+    if selection is not None:
+        # The live map is on and complete: the destinations are the ones channel_reading chose
+        # (connections, sourced recipients, staged values that are used). Nothing below changes.
+        values = list(selection.values)
+    else:
+        values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
+        if toolshape.is_terminal(call.tool):
+            # In a shell command a bare number is a size or a port, not a phone
+            # number or an account, so only URLs, hosts and addresses count.
+            values = [v for v in values if not (_PHONE_RE.fullmatch(v) or _IBAN_RE.fullmatch(v.upper()))]
 
     if not values:
         if tool_output:
@@ -534,13 +545,17 @@ def check_provenance(
                     state.output_candidates[cand] = (call.tool, state.turn)
         return None, []
 
-    inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
+    if selection is not None:
+        inbound_only = set(values) - selection.outbound
+    else:
+        inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
     remote = _remote_targets(call) if toolshape.is_terminal(call.tool) else {}
     records: list[ProvenanceRecord] = []
     flagged: list[ProvenanceRecord] = []
     for v in values:
         classification, tool, turn = _classify_destination_value(v, state, account_email)
-        if classification == "NOVEL" and remote.get(_normalize_value(v)) in state.user_hosts:
+        named_host = v if (selection is not None and v in selection.hosts) else remote.get(_normalize_value(v))
+        if classification == "NOVEL" and named_host in state.user_hosts:
             # `rsync ./dist/ deploy@staging.internal:/srv` when the user said "deploy to staging.internal":
             # the target's host is one the user named. (Session taint still judges what is sent.)
             classification = "USER_SUPPLIED"

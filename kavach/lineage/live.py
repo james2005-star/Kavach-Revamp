@@ -450,6 +450,7 @@ class LiveMapper:
         self._lock = threading.Lock()
         self.max_sessions = max_sessions
         self.errors = 0
+        self._faulted: set = set()        # session trees whose map lost an event to an error
 
     @staticmethod
     def _akey(domain: str, session_id: str, agent_id: Optional[str]) -> str:
@@ -463,6 +464,7 @@ class LiveMapper:
             m = self._maps[domain] = LiveMap(domain)
             while len(self._maps) > self.max_sessions:        # oldest session tree is dropped
                 old, _ = self._maps.popitem(last=False)
+                self._faulted.discard(old)
                 for k in [k for k in self._waiting if k[0] == old]:
                     del self._waiting[k]
         return m
@@ -499,6 +501,7 @@ class LiveMapper:
                     self._waiting.setdefault((domain, akey), deque()).append((self._match(tool_name, arguments), handle))
         except Exception:
             self.errors += 1
+            self._faulted.add(domain)
 
     def on_observation(self, event: str, domain: str, session_id: str, agent_id: Optional[str] = None,
                        agent_type: Optional[str] = None, tool_name: Optional[str] = None,
@@ -536,6 +539,47 @@ class LiveMapper:
                     m.events += 1                     # a prompt, a final answer, a compaction: nothing is drawn
         except Exception:
             self.errors += 1
+            self._faulted.add(domain)
+
+    # ------------------------------------------------------------------ read by CHANNEL (channel-fix)
+    # Two read-only questions. Neither changes the map. Both answer None when the map cannot be relied
+    # on (it raised, or this session's map is frozen at its size limit, or an earlier event of this
+    # session was lost to an error); the caller then behaves as it does without the map.
+
+    def read_call(self, tool_name: str, arguments: Any, cwd: Optional[str] = None) -> Optional[dict]:
+        """The exits of ONE call, read exactly as the map draws it: the call is drawn into an empty
+        graph by `draw_call` (what `LiveMap.action` does) and its host edges are returned.
+
+        {"name": canonical tool name, "sends": [...], "fetches": [...], "parsers": [...],
+         "skipped": {why: n}, "effects": the shell reader's Effects for a terminal call, else None}"""
+        try:
+            with self._lock:           # `adapters.canonical` keeps the recorded call in a module field
+                family = "claude" if tool_name in adapters.CLAUDE_MAP else "live"
+                cname, cin = adapters.canonical(tool_name, arguments, family)
+                call = adapters._new_call(None, cname, tool_name, cin, "", cwd if isinstance(cwd, str) else None, 0)
+            call["_live"] = True       # keeps the shell reader's Effects on the call (`_eff`)
+            g, st = Graph(), MapState()
+            draw_call(g, st, "main", call, 0)
+            sends = {e["dst"][5:] for e in g.edges.values() if e["kind"] == "sent" and e["dst"].startswith("host:")}
+            fetches = {e["src"][5:] for e in g.edges.values()
+                       if e["kind"] == "fetched" and e["src"].startswith("host:")}
+            eff = call.get("_eff")
+            parsers = [k[len("shell_parser_"):] for k, v in st.stats.items() if k.startswith("shell_parser_") and v]
+            skipped = {k[len("shell_words_skipped_"):]: v for k, v in st.stats.items()
+                       if k.startswith("shell_words_skipped_") and v}
+            if eff is None and agentmap._kv_toolshape.is_terminal(tool_name):
+                # a terminal tool the map has no name for: `argument_exits` read its command as shell and
+                # kept no status, so the same reader is asked again for it
+                command = agentmap._kv_toolshape.command_of(tool_name, arguments if isinstance(arguments, dict) else {})
+                if isinstance(command, str):
+                    eff = agentmap.parse_shell(command, cwd if isinstance(cwd, str) else None)
+                    parsers.append(eff.parser or "none")
+                    skipped = dict(eff.skipped)
+            return {"name": cname, "sends": sorted(sends), "fetches": sorted(fetches), "parsers": sorted(parsers),
+                    "skipped": skipped, "effects": eff}
+        except Exception:
+            self.errors += 1
+            return None
 
     def snapshot(self, domain: str) -> Optional[dict]:
         """The map of one session tree, or None when nothing has been seen of it."""
