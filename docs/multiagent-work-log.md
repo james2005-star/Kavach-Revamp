@@ -1339,3 +1339,9 @@ Running when the limit hit, each saving as it goes (resume by SendMessage with t
 **Knowledge graph.** User (question dialog): "Show the gaps first". Marks written first: docs/knowledge-graph-gaps-prereg.md (fingerprint in kavach-data/knowledge-graph-gaps-prereg.sha256). Build on branch kg-gaps from kg-v1.
 
 **Overseer map-reading test.** Real test calls are running. Helper's estimate: about 42 hours in total (range 30 to 90). 800 questions and all prompts were saved and fingerprinted before the first test call. Thinking is off for the models (with it on, one small trial map took 70 to 83 s). gemma4:26b is slow because another model (granite4.2:8b, not ours) stays loaded on the same Mac. Early finding from map shapes, not a mark: the 2-step slice is not small (median 127 nodes in the over-150 bucket, largest 567), because most maps hang off one main agent.
+
+## 2026-12-02: user answers (question dialog); strict exits marks; map test keeps running
+
+- Mapper exits: "Count strictly, keep fixing". The first check stays on record as X1 UNCLEAR 85.89% (76.13% with the strict reading). New marks written first: docs/mapper-exits-strict-prereg.md (fingerprint in kavach-data/mapper-exits-strict-prereg.sha256): a fixed definition of a real exit, a work sample and an unopened final sample, labels made twice independently, fixes developed on the work sample only. Branch mapper-exits-strict from mapper-exits.
+- Map-reading test: "Let it run". No change to its marks; all five models stay in.
+- Knowledge graph helper is building the gap view (marks docs/knowledge-graph-gaps-prereg.md).
