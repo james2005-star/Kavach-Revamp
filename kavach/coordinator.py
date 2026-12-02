@@ -69,6 +69,10 @@ class Coordinator:
         # Optional Tier-2 escalation resolver (kavach/tier2.py); consulted only
         # after the deterministic Speaker verdict is ESCALATE.
         self.tier2 = tier2
+        # Optional live map of each session (kavach/lineage/live.py; switch KAVACH_LIVE_MAP, off by
+        # default). Information only: it is told about a call after the decision is made and about an
+        # observation after it is answered. Nothing here reads it, and it cannot change a verdict.
+        self.live_map: Optional[Any] = None
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -77,6 +81,7 @@ class Coordinator:
         never an ALLOW). Everything after validation fails closed."""
         if not isinstance(call, ToolCall):
             call = ToolCall.model_validate(call)
+        proposed = call            # as the host sent it, for the live map
         normalized = None
         try:
             # Read what the action means before any minister judges it (kavach/normalize.py).
@@ -109,7 +114,7 @@ class Coordinator:
             self._record_decision(domain, call.tool_name, sv, results)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
-        return Decision(
+        decision = Decision(
             verdict=sv.verdict,
             reason=sv.reason,
             decided_by=sv.decided_by,
@@ -123,6 +128,11 @@ class Coordinator:
             escalation_type=esc_type,
             action=action,
         )
+        if self.live_map is not None:
+            cwd = (proposed.context or {}).get("cwd")
+            self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
+                                  proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None)
+        return decision
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
         """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
@@ -238,6 +248,10 @@ class Coordinator:
             sv = speaker.decide(results.values(), required=tuple(results))
         else:
             sv = speaker.SpeakerVerdict("ALLOW", "Speaker", "no minister reported on this observation")
+        if self.live_map is not None:
+            self.live_map.on_observation(obs.event, domain, obs.session_id, obs.agent_id, obs.agent_type,
+                                         obs.tool_name, obs.arguments, obs.text, obs.parent_session_id,
+                                         obs.parent_agent_id)
         return ObservationDecision(
             event=obs.event,
             verdict=sv.verdict,

@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import html
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -42,6 +43,12 @@ def build_default_coordinator() -> Coordinator:
     coordinator = Coordinator([VaultMinister(ai=ai), ExecutorMinister(ai=ai), ChannelMinister(ai=ai),
                                NavigatorMinister(ai=ai)], tier2=tier2.from_env(ai))
     coordinator.ai = ai
+    # The live map (information only; kavach/lineage/live.py). Off unless KAVACH_LIVE_MAP is set on.
+    if os.environ.get("KAVACH_LIVE_MAP", "off").strip().lower() in ("1", "true", "yes", "on"):
+        from .lineage import live
+
+        coordinator.live_map = live.LiveMapper()
+        log.info("live map is on")
     return coordinator
 
 

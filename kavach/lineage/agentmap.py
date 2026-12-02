@@ -71,10 +71,18 @@ class Graph:
 def file_node(g, path, raw, basis):
     nid = g.node("file:" + path, "file", os.path.basename(path) or path, path=path, raw=raw, bases=[])
     # Which spelling of the path the node shows must not depend on the order the calls are drawn in (a
-    # finished log is drawn agent by agent, a live session in time order): it is the spelling of the
-    # earliest call, by (time, the call's number in its agent, agent, spelling).
+    # finished log is drawn agent by agent, a live session in time order). The rule: the main agent's
+    # earliest call that names the file; if the main agent never names it, the earliest call of any other
+    # agent, by (time, the call's number in its agent, agent, spelling). For a finished log this gives the
+    # spelling the agent-by-agent drawing gave, except where two sub-agents were loaded in an order that
+    # is not their time order.
     cur = g.current
-    key = ((cur[1].get("ts") or "", cur[2], cur[0], raw) if cur is not None else ("", 0, "", raw))
+    if cur is None:
+        key = (0, "", 0, "", raw)
+    elif cur[0] == "main":
+        key = (0, "", cur[2], "main", raw)
+    else:
+        key = (1, cur[1].get("ts") or "", cur[2], cur[0], raw)
     if nid not in g.raw_key or key < g.raw_key[nid]:
         g.raw_key[nid] = key
         g.nodes[nid]["raw"] = raw
