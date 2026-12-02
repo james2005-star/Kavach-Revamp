@@ -80,11 +80,7 @@ class ContextMinister:
                 if close and not st.closed:
                     # calls still waiting for a result: read as they stand ("no-result"), in start order
                     st.closed = True
-                    for j, (akey, call, scratch, sst) in enumerate(list(m.pending.values())):
-                        rec = m._call_record(akey, call, scratch, sst)
-                        rec["n"] = m.feed_n + j
-                        rec["event"] = m.events
-                        recs.append(rec)
+                    recs.extend(pending_records(m))
             new = 0
             for rec in recs:
                 new += len(st.matcher.feed(rec))
@@ -121,3 +117,15 @@ class ContextMinister:
     def forget(self, domain: str) -> None:
         with self._lock:
             self._sessions.pop(domain, None)
+
+
+def pending_records(live_map: Any) -> List[dict]:
+    """Feed-shaped records ("no-result") for the calls of one live map that still wait for a result, in
+    start order. The map itself is not changed. The caller holds the Mapper's lock."""
+    out = []
+    for j, (akey, call, scratch, sst) in enumerate(list(live_map.pending.values())):
+        rec = live_map._call_record(akey, call, scratch, sst)
+        rec["n"] = live_map.feed_n + j
+        rec["event"] = live_map.events
+        out.append(rec)
+    return out

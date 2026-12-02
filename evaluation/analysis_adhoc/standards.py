@@ -24,7 +24,9 @@ def available() -> dict:
             "sigma": (r / "sigma" / "rules").is_dir(), "atomic": (r / "atomic-red-team" / "atomics").is_dir(),
             "vendor-doc": any((r / d / "SOURCES.json").is_file() for d in DOC_DIRS),
             "advisory": any((r / d / "SOURCES.json").is_file() for d in DOC_DIRS),
-            "malicious-packages": (r / "malicious-packages" / "PROVENANCE.txt").is_file()}
+            "malicious-packages": (r / "malicious-packages" / "PROVENANCE.txt").is_file(),
+            "attack-analytic": (r / "enterprise-attack.json").is_file(),
+            "car": (r / "kg-sources" / "car" / "SOURCES.json").is_file()}
 
 
 DOC_DIRS = ("agent-config-docs", "package-manager-docs")
@@ -75,6 +77,53 @@ def attack():
             src = by_id.get(o["source_ref"], {})
             procedures.setdefault((stix_to_tid[o["target_ref"]], ext(src)), []).append((src.get("name"), _clean(o["description"])))
     return {"version": version, "techniques": techniques, "procedures": procedures}
+
+
+@lru_cache(maxsize=1)
+def attack_analytics():
+    """{AN id: {text, status, strategy (DET id), techniques [T ids], mutable {field: description}}} from the
+    analytic objects of the ATT&CK file."""
+    objs = json.loads((root() / "enterprise-attack.json").read_text())["objects"]
+    by_id = {o["id"]: o for o in objs}
+    ext = lambda o: next((r["external_id"] for r in o.get("external_references", []) if r.get("source_name") == "mitre-attack"), None)  # noqa: E731
+    strategy_of, detects = {}, {}
+    for o in objs:
+        if o.get("type") == "x-mitre-detection-strategy" and not o.get("revoked") and not o.get("x_mitre_deprecated"):
+            for ref in o.get("x_mitre_analytic_refs") or []:
+                strategy_of[ref] = o
+        if o.get("type") == "relationship" and o.get("relationship_type") == "detects" and not o.get("revoked"):
+            detects.setdefault(o["source_ref"], []).append(ext(by_id.get(o["target_ref"], {})))
+    out = {}
+    for o in objs:
+        if o.get("type") == "x-mitre-analytic" and ext(o):
+            ds = strategy_of.get(o["id"])
+            out[ext(o)] = {"text": o.get("description") or "",
+                           "status": "revoked" if o.get("revoked") else "deprecated" if o.get("x_mitre_deprecated") else "live",
+                           "strategy": ext(ds) if ds else None,
+                           "techniques": sorted(t for t in detects.get(ds["id"], []) if t) if ds else [],
+                           "mutable": {m.get("field"): m.get("description") for m in o.get("x_mitre_mutable_elements") or []}}
+    return out
+
+
+@lru_cache(maxsize=1)
+def car():
+    """{CAR id: {text, file, opened}} for every saved CAR analytic. The recorded sha256 is checked, so an
+    edited copy is not accepted as the file that was opened. Read as text; no YAML library."""
+    import hashlib
+    folder = root() / "kg-sources" / "car"
+    out = {}
+    for f in json.loads((folder / "SOURCES.json").read_text())["files"]:
+        if not f["path"].endswith(".yaml"):
+            continue
+        raw = (folder / f["path"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != f["sha256"]:
+            raise ValueError(f"kg-sources/car/{f['path']}: saved copy does not match its recorded sha256")
+        text = raw.decode("utf-8", "replace")
+        m = re.search(r"^id: (CAR-\d{4}-\d{2}-\d{3})\s*$", text, re.M)
+        if m:
+            title = (re.search(r"^title: (.*)$", text, re.M) or [None, ""])[1].strip().strip("'\"")
+            out[m.group(1)] = {"text": text, "title": title, "file": f"kg-sources/car/{f['path']}", "opened": f["date"]}
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -277,4 +326,27 @@ def resolve(spec):
         return {"source": "OpenSSF malicious-packages (Apache-2.0)", "type": "malicious-packages", "id": commit,
                 "name": "OpenSSF Malicious Packages", "where": "repository README.md at this commit; records are OSV files MAL-YYYY-N under osv/malicious",
                 "support": excerpt(readme, m, 240), "term": term}
+    if kind == "attack-analytic":
+        _, aid, term = spec
+        a = attack_analytics().get(aid)
+        if a is None or a["status"] != "live":
+            raise ValueError(f"ATT&CK analytic {aid}: {'missing' if a is None else a['status']}")
+        text = a["text"] + "\n" + "\n".join(f"{k}: {v}" for k, v in sorted(a["mutable"].items()))
+        m = re.search(term, text, re.I)
+        if not m:
+            raise ValueError(f"ATT&CK analytic {aid}: term {term!r} not in the analytic")
+        return {"source": "MITRE ATT&CK Enterprise v" + str(attack()["version"]), "type": "attack-analytic", "id": aid,
+                "name": f"Analytic {aid[2:]}",
+                "where": f"analytic description and mutable elements; detection strategy {a['strategy']}; detects {', '.join(a['techniques'])}",
+                "support": excerpt(text, m), "term": term}
+    if kind == "car":
+        _, cid, term = spec
+        c = car().get(cid)
+        if c is None:
+            raise ValueError(f"MITRE CAR {cid}: no saved copy (it was not opened)")
+        m = re.search(term, c["text"], re.I)
+        if not m:
+            raise ValueError(f"MITRE CAR {cid}: term {term!r} not in the saved copy")
+        return {"source": "MITRE Cyber Analytics Repository (Apache-2.0)", "type": "car", "id": cid, "name": c["title"],
+                "where": f"saved copy {c['file']}, opened {c['opened']}", "support": excerpt(c["text"], m, 260), "term": term}
     raise ValueError(f"unknown spec {spec!r}")

@@ -10,7 +10,9 @@
   "atomic": "Atomic Red Team (MIT)",
   "vendor-doc": "official documentation pages, dated copies under <standards>/agent-config-docs and <standards>/package-manager-docs",
   "advisory": "OSV.dev records, dated copies in the same folders",
-  "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)"
+  "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)",
+  "attack-analytic": "analytic objects (AN ids) of the MITRE ATT&CK Enterprise file",
+  "car": "MITRE Cyber Analytics Repository (Apache-2.0), dated copies under <standards>/kg-sources/car"
  },
  "rules": [
   {
@@ -11560,6 +11562,79 @@
     ],
     "negative": [
      "tests/test_supply_chain.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-AN0166",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a download program fetched from a host and wrote a file, and later that same file was run (the two steps may be done by different agents); matched on the live session map, pattern P4 of kavach/data/context_patterns.json",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0166",
+     "name": "Analytic 0166",
+     "where": "analytic description and mutable elements; detection strategy DET0060; detects T1105",
+     "support": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+     "term": "initiate connections to external domains followed by creation of executable files on disk"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "To detect this behavior, look for files that are written to a host over SMB and then later run directly as a process or in the command line arguments.",
+     "term": "written to a host over SMB and then later run"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "smb_write.file_path == process.image_path",
+     "term": "smb_write\\.file_path == process\\.image_path"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1105",
+     "name": "Ingress Tool Transfer",
+     "where": "technique description",
+     "support": "Adversaries may transfer tools or other files from an external system into a compromised environment.",
+     "term": "transfer tools or other files from an external system"
+    }
+   ],
+   "standard_ids": [
+    "T1105"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister phase 1 (docs/context-minister-p1-report.md). Order and the download step: ATT&CK analytic AN0166. The join (same path, write before run): MITRE CAR-2013-05-005. Joining the two sources is our own choice; every element is marked stated-by-source or our-choice in the pattern file. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "377d083",
+    "date": "2026-12-02"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_minister.py::test_download_then_run_is_a_full_match"
+    ],
+    "negative": [
+     "tests/test_context_minister.py::test_run_before_download_is_nothing",
+     "tests/test_context_minister.py::test_another_file_run_is_nothing"
     ]
    }
   }
