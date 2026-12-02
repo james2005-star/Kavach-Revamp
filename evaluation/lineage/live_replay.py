@@ -189,14 +189,16 @@ def l2_sample(names: List[str], size: int, seed: str = SEED) -> set:
     return set(ranked[:size])
 
 
-def check_session(spec: dict, do_l2: bool, seed: str = SEED) -> dict:
+def check_session(spec: dict, do_l2: bool, seed: str = SEED, limits: Optional[Tuple[int, int]] = None) -> dict:
+    lim = {} if limits is None else {"max_nodes": limits[0], "max_edges": limits[1]}
+    max_nodes, max_edges = limits if limits is not None else (live.MAX_NODES, live.MAX_EDGES)
     row = {"name": spec["name"], "ok": True}
     try:
         sess = adapters.load_session(spec["main"], spec.get("format", "auto"), spec.get("subagents"), spec["name"])
         events = events_of(sess)
         off_nodes, off_edges = offline_map(sess)
         timings: List[float] = []
-        m = live.LiveMap(spec["name"], sess.format)
+        m = live.LiveMap(spec["name"], sess.format, **lim)
         feed(m, events, timings)
         snap = m.snapshot()
         row["events"] = len(events)
@@ -204,10 +206,10 @@ def check_session(spec: dict, do_l2: bool, seed: str = SEED) -> dict:
         row["nodes"], row["edges"] = len(snap["nodes"]), len(snap["edges"])
         row["offline_nodes"], row["offline_edges"] = len(off_nodes), len(off_edges)
         row["incomplete"], row["frozen"] = snap["incomplete"], snap["frozen"]
-        row["over_limit"] = len(snap["nodes"]) > live.MAX_NODES or len(snap["edges"]) > live.MAX_EDGES
+        row["over_limit"] = len(snap["nodes"]) > max_nodes or len(snap["edges"]) > max_edges
         row["l1"] = difference(snap["nodes"], snap["edges"], off_nodes, off_edges)
         if snap["incomplete"]:
-            m2 = live.LiveMap(spec["name"], sess.format)
+            m2 = live.LiveMap(spec["name"], sess.format, **lim)
             feed(m2, events)
             s2 = m2.snapshot()
             row["capped_repeats"] = _digest(snap["nodes"], snap["edges"]) == _digest(s2["nodes"], s2["edges"]) \
@@ -219,7 +221,7 @@ def check_session(spec: dict, do_l2: bool, seed: str = SEED) -> dict:
             row["l2_cuts"] = len(cuts)
             causes = []
             for k in cuts:
-                mk = live.LiveMap(spec["name"], sess.format)
+                mk = live.LiveMap(spec["name"], sess.format, **lim)
                 feed(mk, events[:k])
                 sk = mk.snapshot()
                 pn, pe = offline_map(session_from_events(events[:k], sess.format, spec["name"]))
@@ -237,7 +239,8 @@ def _job(args):
     return check_session(*args)
 
 
-def aggregate(rows: List[dict]) -> dict:
+def aggregate(rows: List[dict], limits: Optional[Tuple[int, int]] = None) -> dict:
+    max_nodes, max_edges = limits if limits is not None else (live.MAX_NODES, live.MAX_EDGES)
     ok = [r for r in rows if r["ok"]]
     times = sorted(t for r in ok for t in r["timings_us"])
 
@@ -260,7 +263,7 @@ def aggregate(rows: List[dict]) -> dict:
         "l2_differences_by_cause": dict(sorted(l2_causes.items())),
         "l3_events_timed": len(times), "l3_median_ms": q(0.5), "l3_p95_ms": q(0.95), "l3_p99_ms": q(0.99),
         "l3_max_ms": times[-1] / 1000.0 if times else None,
-        "l4_limit": {"nodes": live.MAX_NODES, "edges": live.MAX_EDGES},
+        "l4_limit": {"nodes": max_nodes, "edges": max_edges},
         "l4_sessions_at_limit": len(capped),
         "l4_capped_marked_incomplete": sum(1 for r in capped if r["incomplete"]),
         "l4_capped_repeat": sum(1 for r in capped if r.get("capped_repeats")),
@@ -272,10 +275,11 @@ def aggregate(rows: List[dict]) -> dict:
     }
 
 
-def run(specs: List[dict], out_dir: str, jobs: int = 1, l2_size: int = 500, seed: str = SEED) -> dict:
+def run(specs: List[dict], out_dir: str, jobs: int = 1, l2_size: int = 500, seed: str = SEED,
+        limits: Optional[Tuple[int, int]] = None) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     chosen = l2_sample([s["name"] for s in specs], l2_size, seed)
-    work = [(s, s["name"] in chosen, seed) for s in specs]
+    work = [(s, s["name"] in chosen, seed, limits) for s in specs]
     rows = []
     if jobs > 1:
         import multiprocessing as mp
@@ -286,7 +290,7 @@ def run(specs: List[dict], out_dir: str, jobs: int = 1, l2_size: int = 500, seed
                     print(f"  {i + 1}/{len(specs)}", file=sys.stderr, flush=True)
     else:
         rows = [check_session(*w) for w in work]
-    agg = aggregate(rows)
+    agg = aggregate(rows, limits)
     with open(os.path.join(out_dir, "live_report.json"), "w", encoding="utf-8") as fh:
         json.dump({"seed": seed, "all": agg}, fh, indent=1, sort_keys=True)
     with open(os.path.join(out_dir, "live_rows_PRIVATE.jsonl"), "w", encoding="utf-8") as fh:
@@ -303,10 +307,15 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--l2-sample", type=int, default=500)
     ap.add_argument("--seed", default=SEED)
+    ap.add_argument("--max-nodes", type=int, help="a lower size limit, for a stress check of the cap only")
+    ap.add_argument("--max-edges", type=int)
     a = ap.parse_args(argv)
     with open(a.specs, encoding="utf-8") as fh:
         specs = json.load(fh)
-    print(json.dumps(run(specs, a.out, a.jobs, a.l2_sample, a.seed), indent=1, sort_keys=True))
+    limits = None
+    if a.max_nodes or a.max_edges:
+        limits = (a.max_nodes or live.MAX_NODES, a.max_edges or live.MAX_EDGES)
+    print(json.dumps(run(specs, a.out, a.jobs, a.l2_sample, a.seed, limits), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":

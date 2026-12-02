@@ -37,6 +37,10 @@ from .. import toolshape as _kv_toolshape  # read-only: Kavach's host tool table
 LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
 _PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
 _DIFF_FILE = re.compile(r"^\+\+\+ (?:b/)?(\S+)", re.M)
+# An argument value that is, as a whole, one URL. URL_RE stops at ")" because in running text a URL is
+# often closed by one; a whole value has no surrounding text, and "(" ")" are legal URL characters
+# (RFC 3986 sub-delims), so here they are kept (strict exits report: such a value was not read).
+_WHOLE_URL = re.compile(r"(?:https?|ftp|wss?)://[^\s'\"<>`]+", re.I)
 
 
 def sha(s: str) -> str:
@@ -133,7 +137,7 @@ def argument_exits(raw_name: str, raw, cwd):
             stack.extend((key, x) for x in v)
         elif isinstance(v, str):
             t = v.strip()
-            if URL_RE.fullmatch(t):
+            if _WHOLE_URL.fullmatch(t):
                 arg_hosts.update(_text_hosts(t))
             elif key in run_keys and command is None:
                 code_hosts.update(_literal_hosts(v))

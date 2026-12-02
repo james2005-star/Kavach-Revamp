@@ -717,6 +717,31 @@ def test_argument_exits_by_shape():
     assert ae("tool", "not an object", CWD) == ([], [], [], [])
 
 
+def test_whole_url_argument_with_parentheses_is_read():
+    # strict exits report: a whole-URL argument containing a parenthesis was not read
+    ae = agentmap.argument_exits
+    assert ae("mcp__x__fetch", {"url": "https://wiki.example.org/A_(b)"}, CWD)[0] == ["wiki.example.org"]
+    got = ae("fetch_many", {"requests": [{"url": "https://a.example.org/p_(1)?q=(x)"}]}, CWD)
+    assert got[0] == ["a.example.org"]
+    # still a mention, not an exit, inside prose
+    assert ae("note", {"text": "see (https://a.example.org/x) here"}, CWD) == ([], [], [], [])
+
+
+def test_copilot_web_fetch_url_is_kept(tmp_path):
+    # strict exits report: the web-fetch tool's URL argument was dropped by the name table
+    p = _jl(tmp_path / "events.jsonl", [
+        {"type": "session.start", "id": "1", "timestamp": "t0", "data": {"context": {"cwd": "/r"}}},
+        {"type": "tool.execution_start", "id": "2", "timestamp": "t1",
+         "data": {"toolCallId": "T1", "toolName": "web_fetch",
+                  "arguments": {"url": "https://docs.example.org/guide", "max_length": 5000}}},
+        {"type": "tool.execution_complete", "id": "3", "timestamp": "t2",
+         "data": {"toolCallId": "T1", "success": True, "result": {"content": "ok"}}},
+    ])
+    assert sniff(p) == "copilot"
+    _, g, _ = graph(p)
+    assert ("host:docs.example.org", "agent:main", "fetched", "log-field") in edges(g)
+
+
 def test_unknown_tools_draw_hosts_but_no_files(tmp_path):
     main = [
         use("t1", "mcp__browser__navigate", {"url": "https://docs.example.org/guide"}, "2026-01-01T00:00:01Z"),

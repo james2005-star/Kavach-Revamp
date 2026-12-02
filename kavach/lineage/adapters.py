@@ -174,7 +174,9 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
     "replace": ("Edit", {"file_path": "file_path"}),
     "run_shell_command": ("Bash", {"command": "command", "directory": "workdir"}),
     "search_file_content": ("Search", {"path": "path"}), "list_directory": ("Search", {"path": "path"}),
-    "read_many_files": ("Read", {}), "google_web_search": ("WebSearch", {}), "web_fetch": ("WebFetch", {}),
+    "read_many_files": ("Read", {}), "google_web_search": ("WebSearch", {}),
+    # gemini-cli's web_fetch takes a prompt; copilot's web_fetch takes `url` (strict exits report: dropped)
+    "web_fetch": ("WebFetch", {"url": "url"}),
 }
 
 
