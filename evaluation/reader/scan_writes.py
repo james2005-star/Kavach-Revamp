@@ -48,7 +48,7 @@ def _rule():
 
 def _look(tool: str, args: Dict[str, Any], cwd: Optional[str], private: Path) -> Optional[dict]:
     """A row for a call the rule's pattern matches, else None."""
-    from kavach import reader
+    from kavach import reader, toolshape
     from kavach.ministers import prefilters
 
     if not isinstance(args, dict):
@@ -61,6 +61,10 @@ def _look(tool: str, args: Dict[str, Any], cwd: Optional[str], private: Path) ->
     row: Dict[str, Any] = {"kind": action["kind"], "served": False}
     written = prefilters._whole_file_write(call, action)
     if written is None or not pattern.search(written[0]):
+        if action["kind"] in ("write", "edit"):
+            # why the Reader is not asked: the workflow path is the file being changed, or only mentioned
+            paths = [v for k in toolshape._PATH_KEYS if isinstance(v := args.get(k), str)]
+            row["target"] = "workflow file" if any(pattern.search(p) for p in paths) else "another file that mentions a workflow path"
         return row
     content = written[1]
     facts = reader.run_zizmor(reader._program(), reader._timeout(), content)
@@ -210,6 +214,7 @@ def summarise(rows: Iterable[dict]) -> dict:
         "pattern_matching_by_kind": dict(Counter(r["kind"] for r in hits)),
         "units_with_a_pattern_match": len({r["unit"] for r in hits}),
         "whole_file_workflow_writes": rate(len(served), len(hits)),
+        "writes_and_edits_not_served": dict(Counter(f"{r['kind']} of {r['target']}" for r in hits if not r["served"] and "target" in r)),
         "distinct_contents": len({r["sha"] for r in served}),
     }
     n = len(served)
