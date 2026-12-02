@@ -5044,7 +5044,7 @@
    "atomic-technique": 1950,
    "attack-reference": 48,
    "attack-taxonomy-mapping": 270,
-   "car-coverage": 6,
+   "car-coverage": 291,
    "cites-atomic-test": 11,
    "cites-cwe": 17,
    "cites-sigma-rule": 61,
@@ -5069,7 +5069,7 @@
    "attack": 8247,
    "attack-flow": 2115,
    "capec": 1482,
-   "car": 6,
+   "car": 291,
    "cwe": 1212,
    "registry": 167,
    "sigma": 4962
@@ -5078,7 +5078,7 @@
    "analytic": 1773,
    "atomic-test": 1950,
    "attack-pattern": 615,
-   "car-analytic": 1,
+   "car-analytic": 102,
    "chain": 126,
    "data-component": 109,
    "detection-strategy": 708,
@@ -5096,13 +5096,13 @@
    "attack": 3472,
    "attack-flow": 1258,
    "capec": 615,
-   "car": 1,
+   "car": 102,
    "cwe": 984,
    "registry": 136,
    "sigma": 4057
   }
  },
- "graph_sha256": "1ed39523a680c5d5776dbf08af463ed9f285312b8be8e9d6f8c0b3be63d3e038",
+ "graph_sha256": "75ac0d6f38bda67e5091ff7e5887dd86e630df90738a8d862385e6d8ff9ecd64",
  "totals": {
   "chains": 126,
   "distinct_chain_techniques_cited_exactly_by_a_rule": 19,

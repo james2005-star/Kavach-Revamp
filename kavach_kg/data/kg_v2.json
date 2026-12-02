@@ -68928,63 +68928,3503 @@
    "type": "attack-taxonomy-mapping"
   },
   {
-   "coverage_stated": "Moderate",
-   "source": "car:CAR-2013-05-005",
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/0/technique"
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/6/technique"
+   },
+   "target": "technique:T1037",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/6/subtechniques/0"
+   },
+   "target": "technique:T1037.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/5/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/4/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/4/subtechniques/0"
+   },
+   "target": "technique:T1546.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/4/subtechniques/1"
+   },
+   "target": "technique:T1546.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/4/subtechniques/2"
+   },
+   "target": "technique:T1546.008",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/4/subtechniques/3"
+   },
+   "target": "technique:T1546.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1547",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1547.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/2/subtechniques/2"
+   },
+   "target": "technique:T1547.004",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/2/subtechniques/1"
+   },
+   "target": "technique:T1547.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/subtechniques/0"
+   },
+   "target": "technique:T1574.007",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/subtechniques/1"
+   },
+   "target": "technique:T1574.008",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/subtechniques/2"
+   },
+   "target": "technique:T1574.009",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/subtechniques/3"
+   },
+   "target": "technique:T1574.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#coverage/3/subtechniques/4"
+   },
+   "target": "technique:T1574.011",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-003.yaml#coverage/1/technique"
    },
    "target": "technique:T1021",
    "type": "car-coverage"
   },
   {
-   "coverage_stated": "Moderate",
-   "source": "car:CAR-2013-05-005",
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-003",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/0/subtechniques/0"
+    "ref": "analytics/CAR-2013-01-003.yaml#coverage/1/subtechniques/0"
    },
    "target": "technique:T1021.002",
    "type": "car-coverage"
   },
   {
-   "coverage_stated": "Moderate",
-   "source": "car:CAR-2013-05-005",
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-01-003",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/1/technique"
+    "ref": "analytics/CAR-2013-01-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1039",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-02-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-02-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1059.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-02-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-008.yaml#coverage/0/technique"
    },
    "target": "technique:T1078",
    "type": "car-coverage"
   },
   {
-   "coverage_stated": "Moderate",
-   "source": "car:CAR-2013-05-005",
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-02-008",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/1/subtechniques/0"
+    "ref": "analytics/CAR-2013-02-008.yaml#coverage/0/subtechniques/0"
    },
    "target": "technique:T1078.002",
    "type": "car-coverage"
   },
   {
-   "coverage_stated": "Moderate",
-   "source": "car:CAR-2013-05-005",
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-02-008",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/1/subtechniques/1"
+    "ref": "analytics/CAR-2013-02-008.yaml#coverage/0/subtechniques/1"
    },
    "target": "technique:T1078.003",
    "type": "car-coverage"
   },
   {
-   "coverage_stated": "Moderate",
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-02-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-012.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1078",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-02-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-012.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1078.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-02-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-012.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1078.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1012",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1547",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1547.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/3/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#coverage/3/subtechniques/0"
+   },
+   "target": "technique:T1574.011",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1003.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/13/technique"
+   },
+   "target": "technique:T1007",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/17/technique"
+   },
+   "target": "technique:T1010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/23/technique"
+   },
+   "target": "technique:T1012",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/16/technique"
+   },
+   "target": "technique:T1016",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/8/technique"
+   },
+   "target": "technique:T1018",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/4/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/4/subtechniques/0"
+   },
+   "target": "technique:T1021.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/11/technique"
+   },
+   "target": "technique:T1029",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/12/technique"
+   },
+   "target": "technique:T1033",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/19/technique"
+   },
+   "target": "technique:T1046",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/15/technique"
+   },
+   "target": "technique:T1049",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/10/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/10/subtechniques/0"
+   },
+   "target": "technique:T1053.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/10/subtechniques/1"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/3/technique"
+   },
+   "target": "technique:T1057",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/22/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/22/subtechniques/0"
+   },
+   "target": "technique:T1059.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1069",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1069.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/2/subtechniques/1"
+   },
+   "target": "technique:T1069.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/14/technique"
+   },
+   "target": "technique:T1082",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1087",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1087.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1087.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/21/technique"
+   },
+   "target": "technique:T1098",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/6/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/18/technique"
+   },
+   "target": "technique:T1518",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/18/subtechniques/0"
+   },
+   "target": "technique:T1518.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/5/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/5/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/20/technique"
+   },
+   "target": "technique:T1562",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/20/subtechniques/0"
+   },
+   "target": "technique:T1562.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/20/subtechniques/1"
+   },
+   "target": "technique:T1562.006",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/9/technique"
+   },
+   "target": "technique:T1569",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/9/subtechniques/0"
+   },
+   "target": "technique:T1569.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/7/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#coverage/7/subtechniques/0"
+   },
+   "target": "technique:T1574.011",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-05-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1036",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1021.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1078",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1078.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/2/subtechniques/1"
+   },
+   "target": "technique:T1078.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1570",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
    "source": "car:CAR-2013-05-005",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#coverage/2/technique"
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1078",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1078.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/1/subtechniques/1"
+   },
+   "target": "technique:T1078.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-005.yaml#coverage/2/technique"
    },
    "target": "technique:T1570",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-009.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1036",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-05-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-009.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1036.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-001.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1105",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2013-07-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2013-07-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-07-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1560",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-07-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1560.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-08-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-08-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2013-09-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-09-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1187",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-09-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-09-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-09-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-09-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1078",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1078.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#coverage/1/subtechniques/1"
+   },
+   "target": "technique:T1078.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1055",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1055.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-002.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1548",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2013-10-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-002.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1548.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1569",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1569.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1574.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2014-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1570",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-005.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1569",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-005.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1569.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-006.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1218",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-03-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-006.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1218.011",
+   "type": "car-coverage"
+  },
+  {
+   "also": [
+    "analytics/CAR-2014-04-003.yaml#coverage/1/technique"
+   ],
+   "coverage_stated": [
+    "High",
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-04-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "also": [
+    "analytics/CAR-2014-04-003.yaml#coverage/1/subtechniques/0"
+   ],
+   "coverage_stated": [
+    "High",
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-04-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1059.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-001.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1021.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-001.yaml#coverage/0/subtechniques/2"
+   },
+   "target": "technique:T1021.006",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1543",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-05-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1543.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2014-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-07-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2014-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-07-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1574.009",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1059.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1546.008",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-004.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-004.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1021.006",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1059.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-006.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-006.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.006",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-007.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1047",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-008.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2014-11-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-008.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1546.008",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2014-12-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-12-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1047",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2015-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2015-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2015-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2015-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/6/technique"
+   },
+   "target": "technique:T1007",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1016",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/4/technique"
+   },
+   "target": "technique:T1033",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/5/technique"
+   },
+   "target": "technique:T1057",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1069",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/1/subtechniques/0"
+   },
+   "target": "technique:T1069.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/1/subtechniques/1"
+   },
+   "target": "technique:T1069.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/3/technique"
+   },
+   "target": "technique:T1082",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1087",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1087.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1087.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2016-03-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1047",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1070",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1070.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2016-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1562",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2016-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1562.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1550",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1550.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1021",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2016-04-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1021.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1548",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1548.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1218",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1218.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2019-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1218",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2019-04-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1218.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-04-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2019-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1222",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2019-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1222.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2019-07-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-001.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1222.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-07-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-07-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-08-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2019-08-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1012",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/2/technique"
+   },
+   "target": "technique:T1547",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/2/subtechniques/0"
+   },
+   "target": "technique:T1547.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/3/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#coverage/3/subtechniques/0"
+   },
+   "target": "technique:T1574.011",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1564",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-08-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1564.004",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-08-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1564",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-08-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1564.004",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-09-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-09-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1546.015",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1562",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1562.006",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1552",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1552.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-09-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-004.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1552.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-09-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-09-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1546.010",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1037",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1037.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1040",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1055",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1055.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1055",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-004.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1055.012",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1070",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2020-11-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-005.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1070.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-006.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1069",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-006.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1069.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2020-11-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-006.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1069.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-007.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1070",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-007.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1070.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-008.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1127",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-008.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1127.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-009.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1218",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-009.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1218.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-010",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-010.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1218",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-010",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-010.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1218.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-011",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-011.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1546",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "High"
+   ],
+   "source": "car:CAR-2020-11-011",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-011.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1546.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-01-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1046",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1059",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1070",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-003.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1070.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1068",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-006.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1559",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-006.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1559.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-01-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-007.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1562",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-01-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-007.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1562.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-01-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-008.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1548",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-01-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-008.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1548.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Low"
+   ],
+   "source": "car:CAR-2021-01-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-009.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1490",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-02-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1505",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-02-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-02-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1505.003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-02-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-02-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1548",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-04-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1036",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-04-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-04-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1036.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1553",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1553.004",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1204",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1204.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-003",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-003.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1490",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-004",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-004.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1197",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-005.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1105",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-005",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-005.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1197",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-006",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-006.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1105",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-007",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-007.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1105",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-008.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1606",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-008",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-008.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1606.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-009",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-009.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1140",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-010",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-010.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1136",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-010",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-010.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1136.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-011",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-011.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1003",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-011",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-011.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1003.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-012.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1569",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-012.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1569.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2021-05-012",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-012.yaml#coverage/0/subtechniques/1"
+   },
+   "target": "technique:T1569.002",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-001.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1574",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1574.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-002.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1547",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-11-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1547.004",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-12-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1053",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-12-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1053.005",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-12-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-002.yaml#coverage/1/technique"
+   },
+   "target": "technique:T1112",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-12-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-002.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1547",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Medium"
+   ],
+   "source": "car:CAR-2021-12-002",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-002.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1547.001",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2022-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2022-03-001.yaml#coverage/0/technique"
+   },
+   "target": "technique:T1562",
+   "type": "car-coverage"
+  },
+  {
+   "coverage_stated": [
+    "Moderate"
+   ],
+   "source": "car:CAR-2022-03-001",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2022-03-001.yaml#coverage/0/subtechniques/0"
+   },
+   "target": "technique:T1562.002",
    "type": "car-coverage"
   },
   {
@@ -205735,7 +209175,7 @@
     "atomic-technique": 1950,
     "attack-reference": 48,
     "attack-taxonomy-mapping": 270,
-    "car-coverage": 6,
+    "car-coverage": 291,
     "cites-atomic-test": 11,
     "cites-cwe": 17,
     "cites-sigma-rule": 61,
@@ -205760,7 +209200,7 @@
     "attack": 8247,
     "attack-flow": 2115,
     "capec": 1482,
-    "car": 6,
+    "car": 291,
     "cwe": 1212,
     "registry": 167,
     "sigma": 4962
@@ -205769,7 +209209,7 @@
     "analytic": 1773,
     "atomic-test": 1950,
     "attack-pattern": 615,
-    "car-analytic": 1,
+    "car-analytic": 102,
     "chain": 126,
     "data-component": 109,
     "detection-strategy": 708,
@@ -205787,7 +209227,7 @@
     "attack": 3472,
     "attack-flow": 1258,
     "capec": 615,
-    "car": 1,
+    "car": 102,
     "cwe": 984,
     "registry": 136,
     "sigma": 4057
@@ -205888,12 +209328,116 @@
    },
    "car": {
     "added": {
-     "edges": 6,
-     "nodes": 1
+     "edges": 291,
+     "nodes": 102
     },
+    "commit": "1b922fe1527d956e222a99473472e594f10f610b",
     "files": {
-     "CAR-2013-05-005.yaml": "d24ae8726fa3b6344fb626734d8a1ffc22110c70c0666f5c198a562aff7c7837"
-    }
+     "CAR-2013-01-002.yaml": "6f49a68377df61575ec2937ec14963b5ebd7a3fef87fb43b43b171d23bd8b71a",
+     "CAR-2013-01-003.yaml": "8ee75c1c3d2673ebc39c3a18fe1d0817bf555bda41a839295df3ebe5d2151bd1",
+     "CAR-2013-02-003.yaml": "9982c3706457d076704f443ed5da2311ab862ce9c6f1e07b092e9bf939ae1c53",
+     "CAR-2013-02-008.yaml": "3c7a79f6442638077049e2099f8d8fdbb9111af664329af6e01895c0e4f23732",
+     "CAR-2013-02-012.yaml": "6cc1411e1aa30df44713c23c5f63358a6cdc0662131ce599cd0644d721044ec3",
+     "CAR-2013-03-001.yaml": "b1dd4d81d588a475aedff64669db60a8c324ed6c2002e55c3873760e575277e9",
+     "CAR-2013-04-002.yaml": "8f60fd0dde8306ca5242f2f184ddb708cbd5dc0b558196058788667e2968910f",
+     "CAR-2013-05-002.yaml": "df7a789a7b288aace1bda7acfc7d077b9f659fa01a3aa5b415f967e5973624e6",
+     "CAR-2013-05-003.yaml": "4c5fdd66251f4763ac5b748e3f51a0738da524aff0f1032145aecbe732c46d81",
+     "CAR-2013-05-004.yaml": "87f5725cd01a191b978e671d02c15a58e71523db0fdd32c2570e882684d0ef97",
+     "CAR-2013-05-005.yaml": "d24ae8726fa3b6344fb626734d8a1ffc22110c70c0666f5c198a562aff7c7837",
+     "CAR-2013-05-009.yaml": "e89d69475fa22a1949da2b164ee7a8f3cbae394eaf60fd1bd56e0711aa7a1e5e",
+     "CAR-2013-07-001.yaml": "6812c7393545e6a471dc2c8ccbb11ba1b888e8f2a92ce7d39d63ec355367b8b9",
+     "CAR-2013-07-002.yaml": "4c4be526f582b6ee37ed4c18a3d4c570c9290e90bc95c219dbb3586ccb04db10",
+     "CAR-2013-07-005.yaml": "b914dbff469d06f10353ca10b2c52c6c159b6b3f0682f44de9434a2af99a2c4c",
+     "CAR-2013-08-001.yaml": "612b568649058dec580e00dd4567ab3bd14c11ae2d155952d6cbfaf0ed5db54a",
+     "CAR-2013-09-003.yaml": "bbf46add3ebcff96ecc86fa238e912135fb262d645bd543fa17eb21bf521c852",
+     "CAR-2013-09-005.yaml": "0de414c90ebb288e0468d20f617b4fc39f601da0d6761872404a2a2846d33a8f",
+     "CAR-2013-10-001.yaml": "5be76516ab1c8c73672c92eb235f6fd64cb813c4d535cd5106c81d3fde9739e1",
+     "CAR-2013-10-002.yaml": "9c6cf8a6eac2e1105f07b24b6bc52b52f236bd218dbe68234359c2cae13ffb6f",
+     "CAR-2014-02-001.yaml": "4fdcd7382ed9f1de1bfcd303b2fb5bf524f339b81557f550d54446f941ce73c9",
+     "CAR-2014-03-001.yaml": "25f2149409c7af77a9ebf12f3c79e141e813cae8507c7f3cda6008e42ba98713",
+     "CAR-2014-03-005.yaml": "9c0fab087c25a02ac31a4de020a80f9b9daaf9c479e564e267e67dfd1d6c1d5b",
+     "CAR-2014-03-006.yaml": "41b278ac1f15f0589593b618a61108989e5ce3027ab09113f9e52031baf0eca5",
+     "CAR-2014-04-003.yaml": "1c704066cd143a1ca7c18c4f8cfbbaa5d58e4df46937047d7d1744e280260ab7",
+     "CAR-2014-05-001.yaml": "53998412a272d211bbbdc422c1ff8cf81e9ac24b81c19c632822bc55177daeb7",
+     "CAR-2014-05-002.yaml": "5b33fc193bc338704ecb8bfd8da0d657da59bdf688719d6053604a325c38008c",
+     "CAR-2014-07-001.yaml": "ac2bd66e8ebef74aeca3e0b487be2b367d7ecd103ca2624619c5d13b379c3126",
+     "CAR-2014-11-002.yaml": "6f8a3783ff0b1510099bc77b7e763bb74d503dc0e769a6331eb4df40965c5972",
+     "CAR-2014-11-003.yaml": "42dbcc21d3df934cb393a8b189df89aaa3879458afdc3623d63ac2949e8c34a1",
+     "CAR-2014-11-004.yaml": "ea0656f82b3bc232b2d37d128c01a525a99b26e75a81cf99c45b7847697d334a",
+     "CAR-2014-11-005.yaml": "a0b754953cbba1ab582da0f8181fbc8eedd3bf73543049ee03e50bcf990cfbac",
+     "CAR-2014-11-006.yaml": "456283965b88b35734750ef021645ecabbf70ef468b02a55630892fbcee5fcae",
+     "CAR-2014-11-007.yaml": "6101c6d284c0c77c14f696fc47d9fbc4e33cbece9d5f40290ec8b96651b6d75b",
+     "CAR-2014-11-008.yaml": "c919a03495b6fde47e7a26ed2dab9dc0eefd8d5eb743728ad18cb08ee1dd5d24",
+     "CAR-2014-12-001.yaml": "1c184656d1303b6682a34c97dbb9a09ecb4f562d6747b3c030be2ec3693513a3",
+     "CAR-2015-04-001.yaml": "cab5c8d0805e4b156fc46ace4746e2e6cd1c773de0ee067cfd2f23ea1984e961",
+     "CAR-2015-04-002.yaml": "2118e5d2d68c82a80fee2be6230ff160153af224323038b7013e2d378f705f7b",
+     "CAR-2015-07-001.yaml": "3f420878c201858efc045c2c872a2132e132eb14c28e215ba768d3621cd30974",
+     "CAR-2016-03-001.yaml": "8d6afea34e2e97d625d055a9d6fefbfef7695209f5823adda5ce80db6a5eb306",
+     "CAR-2016-03-002.yaml": "a7ef0025f1de62fd2fed100f09373df889a920589d002cc593b028f8b9fa2cef",
+     "CAR-2016-04-002.yaml": "9215c5beda2a6dcdd7da44f1eae03b76a98440dff3480f5d863aa8f89f0738d6",
+     "CAR-2016-04-003.yaml": "e99b390b69c3b7f6878d6e534934225c7576cdfa806872a93d059e0cbf62f44a",
+     "CAR-2016-04-004.yaml": "16d8d9ed2d2f2bb92ae66c9affd0e48557f549eaf22e2ab7565c24c6767c344a",
+     "CAR-2016-04-005.yaml": "d1c73e8eb33d8717fa39c742621f752921885a34973b0ecee93f48008f476e02",
+     "CAR-2019-04-001.yaml": "cb9e69b66f7e3e2d0c15e62c84af4796dfdcf6be20fb7c0bed8595864711dbf5",
+     "CAR-2019-04-002.yaml": "64250484051e57a3778c1542848007e93d685bb27cf5cc6ef02d1c1c130afe86",
+     "CAR-2019-04-003.yaml": "666d5c5d28ea08da631c73f3075fb56c11d2cc9db1994315dc21e93b6a7b2fcb",
+     "CAR-2019-04-004.yaml": "7495ea65430ec1eb6adf9afe6ce61512e41ed3b079724dfa63ede7afd2735f83",
+     "CAR-2019-07-001.yaml": "d7d25553f4e3d63cffdd03f81da9cbcf061e0e71805f2f7de46e7c31faa84b98",
+     "CAR-2019-07-002.yaml": "395181f1e5fae08f00a912aecab5e05330b13db2674a45bfcbbf656385ec1a01",
+     "CAR-2019-08-001.yaml": "75c7f7342038155383fb93b2fdda0f0725e176a818c366b304c67fd38fabe096",
+     "CAR-2019-08-002.yaml": "9ea29be5e7d24714e39e913506ca7e6cd70853bdf668a905d7f6becd9bca7265",
+     "CAR-2020-04-001.yaml": "d7c8c4f626cc79f9eb12d36f4272a7c6644a2fa3664f3307d5c6b07fd18bc100",
+     "CAR-2020-05-001.yaml": "0cd20a89da9b4de41c5935b759194cb17ee36fc1e605719ac1563d661fcab759",
+     "CAR-2020-05-003.yaml": "1fe8f70991601fe97854cdb248bcc233e00a39367188038b8119892bb229a373",
+     "CAR-2020-08-001.yaml": "c7ac1e08383ab2a9c3f594c5f39f5db63bd8261557209306231d7f7062d3a13e",
+     "CAR-2020-08-002.yaml": "9f58656b0253767e9ad0a18b7f56940b935731b2134ae29bd7198e144a1496c4",
+     "CAR-2020-09-001.yaml": "df4f578befa83604726bab384a32c332178f1a07446f0ba1941a868d9ddc6462",
+     "CAR-2020-09-002.yaml": "10d7322264d649417de167621b7d8db69cb79f9738e3a7665d3709c14cb8f41f",
+     "CAR-2020-09-003.yaml": "3b258851a1f759738659caddc8969edf61381dd88d395449cb62092b77559672",
+     "CAR-2020-09-004.yaml": "78e3d0c674cc51eeed0937f410a2b47c09064c16ccee966015e665956e5439ee",
+     "CAR-2020-09-005.yaml": "413e8a91b9f5e979154e8bf3b95a1b951355727d9ce5cf3b31e7e1ca1c41e994",
+     "CAR-2020-11-001.yaml": "560bb06b423136d4ef201417eeab776818c4eada3164e5f6a1f02a6bdb1c5bd8",
+     "CAR-2020-11-002.yaml": "8c113467d6d0ba4410a7d3ade8c8185f519ae6cc26e385110cb1502ecc5450aa",
+     "CAR-2020-11-003.yaml": "542ecef64aaf5cab626a70927bcdb0d7b371cb781759282286a98696ffb27833",
+     "CAR-2020-11-004.yaml": "e27b804de19956a666aaefb94a2193550e1e8f35e489e4a2c8ac1ef3732c6a27",
+     "CAR-2020-11-005.yaml": "b1d146f39f2521207158668347d9e4296f657e5fb93a10b6717946a42919e931",
+     "CAR-2020-11-006.yaml": "cdf62338497d3888f7951066d24d1ccbede9fd680e88caff1fbda300ac138c7f",
+     "CAR-2020-11-007.yaml": "676f27c1e461e2918b0849fc9e4d233430808179cab3edd86901b4b0e297b27e",
+     "CAR-2020-11-008.yaml": "caafd6fc4322d1c146eaba5cbbc1c1dbe5c7445b2e9de8a5a1bb15d296bec563",
+     "CAR-2020-11-009.yaml": "c212636b499ee65bdc689e3cb3589ec4d1661df12a005d49b04268653e913357",
+     "CAR-2020-11-010.yaml": "7d45eac59af07ef1b516ad060cd0b589e2c13a52c77e01afd569f94b35574791",
+     "CAR-2020-11-011.yaml": "dc43e1533efc4e2a4db52247a7981e5067fe97033698fda28f192d083a364bf2",
+     "CAR-2021-01-001.yaml": "cd1fe99772fd98e63c7e9114238cb4a8588edd5970b44e1a2ed2e2908f970274",
+     "CAR-2021-01-002.yaml": "2df477538deeed0e7027284faa489aae6b26ecec075730395f85a46c70b9ce67",
+     "CAR-2021-01-003.yaml": "edc8f2e6a64a17cb7c39b58e26596aed324a246e5cdb437e82b196fa65920c29",
+     "CAR-2021-01-004.yaml": "c78d7349e5b369382ef39777e56aac1b248bff2d279dd3837468a335a3135a21",
+     "CAR-2021-01-006.yaml": "30c758f213869e182db09e518bace651d64672de3c2f8fc376cd43907ba3bb0f",
+     "CAR-2021-01-007.yaml": "cd727c2e0a9cf0c471746cb0e98db2831fc9f7ee672fe4093746c29d105d893e",
+     "CAR-2021-01-008.yaml": "1ff93947e3d7648afb740f13a253a05cc48cee370146a06d89e47728533f5b7e",
+     "CAR-2021-01-009.yaml": "7e51ffe242c218e546ba039304edeeb1ce32b22e9003ae57d63ac0be0dd686e3",
+     "CAR-2021-02-001.yaml": "b8890cb837af20fdeeb8a0fa0a235807bfe0f1d3e00c59391842281d8bca1094",
+     "CAR-2021-02-002.yaml": "731b8d25f99d94ed43a3f30cbb86f94d4dba284868b15b9f7c3646e50f6f0975",
+     "CAR-2021-04-001.yaml": "7cc9dddccf3265d76b324130eda9bec2d2baf6c32f8e9620e24d04d0b3c94bbd",
+     "CAR-2021-05-001.yaml": "ebd97e032e410b7740d6ea7a80e893cfc854f64245a36e0423a784271c31d0e0",
+     "CAR-2021-05-002.yaml": "2db730b5c489f2ea15d715a5fc01b01388c9966551e6858d6e702861a6d379a9",
+     "CAR-2021-05-003.yaml": "18b2b2266fb25ee33a7eba92a8f6ad1cdb23ee93667430d385f2172e9a8bed13",
+     "CAR-2021-05-004.yaml": "ab65d8dc470c5d44eb2e8e0d3e1fd681bf898d8e66641e2bed945e7259a9edcb",
+     "CAR-2021-05-005.yaml": "86a87131a3ad3b34ebae768358da60607636601894169972856c738447ff2590",
+     "CAR-2021-05-006.yaml": "93db5b77e9a9e130bf477d89e461623e668120767e792fc4bf220e19211bc177",
+     "CAR-2021-05-007.yaml": "53540042d40ebbef25fcc46e9d964cfd247b1888e7dcff59a4ea0b65b5133949",
+     "CAR-2021-05-008.yaml": "c966228265f629eb07944b23f1dd26da86b2652209c71729ef39bb2abd9bfecf",
+     "CAR-2021-05-009.yaml": "721e9f50b5035bbb36ee4e234532d91e450fe63b57c48af596349e4a199469dc",
+     "CAR-2021-05-010.yaml": "c4a5f698bb9c4b8dcd3e3e640b6bca848d107a1256ccb305f85cd705aab4dacd",
+     "CAR-2021-05-011.yaml": "d96f33e341c32497a354a2db9bab37d4594511ac1961c40be54b963afbbc5418",
+     "CAR-2021-05-012.yaml": "471fc345434c6183c768d5a90f2941fe45d5ba29c79905ffff3fec6c7a0bd608",
+     "CAR-2021-11-001.yaml": "4468ebe7706120d9d86520574b4e1348d888324d9bc55b4d45a02a71fb6ecbea",
+     "CAR-2021-11-002.yaml": "cb4cb1596ac4515ac437771d5700dde4eaedde2579cc7b1bfe766b7575ba7de5",
+     "CAR-2021-12-001.yaml": "1f66dd4dd782f68f08d7def8f86b81ce9d40cd9c79069f0318f75f3868ac51b1",
+     "CAR-2021-12-002.yaml": "8aedae9d2d697aaa244e0c82c288ae8f7afbcad35c13e44f302576c7560b2940",
+     "CAR-2022-03-001.yaml": "4fac5bdbf742b73309255f29843bb580b748eb7d668aa5b9c7915bb3994e17ec"
+    },
+    "licence": "Apache-2.0",
+    "repository": "mitre-attack/car"
    },
    "cwe": {
     "added": {
@@ -205967,6 +209511,58 @@
     "added": {
      "edges": 4894,
      "nodes": 4057
+    },
+    "by_folder": {
+     "deprecated": {
+      "rules": 173,
+      "sigma_tag_edges": 224
+     },
+     "rules": {
+      "rules": 3154,
+      "sigma_tag_edges": 3817
+     },
+     "rules-compliance": {
+      "rules": 3,
+      "sigma_tag_edges": 0
+     },
+     "rules-emerging-threats": {
+      "rules": 474,
+      "sigma_tag_edges": 526
+     },
+     "rules-placeholder": {
+      "rules": 25,
+      "sigma_tag_edges": 42
+     },
+     "rules-threat-hunting": {
+      "rules": 141,
+      "sigma_tag_edges": 161
+     },
+     "unsupported": {
+      "rules": 87,
+      "sigma_tag_edges": 124
+     }
+    },
+    "by_status": {
+     "deprecated": {
+      "rules": 168,
+      "sigma_tag_edges": 217
+     },
+     "experimental": {
+      "rules": 366,
+      "sigma_tag_edges": 573
+     },
+     "stable": {
+      "rules": 105,
+      "sigma_tag_edges": 136
+     },
+     "test": {
+      "rules": 3334,
+      "sigma_tag_edges": 3850
+     },
+     "unsupported": {
+      "rules": 84,
+      "sigma_tag_edges": 118
+     }
     },
     "commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
     "rule_files_with_id": 4057
@@ -269073,12 +272669,921 @@
    "status": "Deprecated"
   },
   {
+   "id": "car:CAR-2013-01-002",
+   "kind": "car-analytic",
+   "name": "Autorun Differences",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-01-003",
+   "kind": "car-analytic",
+   "name": "SMB Events Monitoring",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-01-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-02-003",
+   "kind": "car-analytic",
+   "name": "Processes Spawning cmd.exe",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-02-008",
+   "kind": "car-analytic",
+   "name": "Simultaneous Logins on a Host",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-008.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-02-012",
+   "kind": "car-analytic",
+   "name": "User Logged in to Multiple Hosts",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-02-012.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-03-001",
+   "kind": "car-analytic",
+   "name": "Reg.exe called from Command Shell",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-03-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-04-002",
+   "kind": "car-analytic",
+   "name": "Quick execution of a series of suspicious commands",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-04-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-05-002",
+   "kind": "car-analytic",
+   "name": "Suspicious Run Locations",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-05-003",
+   "kind": "car-analytic",
+   "name": "SMB Write Request",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-05-004",
+   "kind": "car-analytic",
+   "name": "Execution with AT",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-004.yaml#id"
+   }
+  },
+  {
    "id": "car:CAR-2013-05-005",
    "kind": "car-analytic",
    "name": "SMB Copy and Execution",
    "src": {
     "file": "car",
-    "ref": "CAR-2013-05-005.yaml#id"
+    "ref": "analytics/CAR-2013-05-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-05-009",
+   "kind": "car-analytic",
+   "name": "Running executables with same hash and different names",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-05-009.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-07-001",
+   "kind": "car-analytic",
+   "name": "Suspicious Arguments",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-07-002",
+   "kind": "car-analytic",
+   "name": "RDP Connection Detection",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-07-005",
+   "kind": "car-analytic",
+   "name": "Command Line Usage of Archiving Software",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-07-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-08-001",
+   "kind": "car-analytic",
+   "name": "Execution with schtasks",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-08-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-09-003",
+   "kind": "car-analytic",
+   "name": "SMB Session Setups",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-09-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-09-005",
+   "kind": "car-analytic",
+   "name": "Service Outlier Executables",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-09-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-10-001",
+   "kind": "car-analytic",
+   "name": "User Login Activity Monitoring",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2013-10-002",
+   "kind": "car-analytic",
+   "name": "DLL Injection via Load Library",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2013-10-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-02-001",
+   "kind": "car-analytic",
+   "name": "Service Binary Modifications",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-02-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-03-001",
+   "kind": "car-analytic",
+   "name": "SMB Write Request - NamedPipes",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-03-005",
+   "kind": "car-analytic",
+   "name": "Remotely Launched Executables via Services",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-03-006",
+   "kind": "car-analytic",
+   "name": "RunDLL32.exe monitoring",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-03-006.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-04-003",
+   "kind": "car-analytic",
+   "name": "Powershell Execution",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-04-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-05-001",
+   "kind": "car-analytic",
+   "name": "RPC Activity",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-05-002",
+   "kind": "car-analytic",
+   "name": "Services launching Cmd",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-05-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-07-001",
+   "kind": "car-analytic",
+   "name": "Service Search Path Interception",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-07-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-002",
+   "kind": "car-analytic",
+   "name": "Outlier Parents of Cmd",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-003",
+   "kind": "car-analytic",
+   "name": "Debuggers for Accessibility Applications",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-004",
+   "kind": "car-analytic",
+   "name": "Remote PowerShell Sessions",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-005",
+   "kind": "car-analytic",
+   "name": "Remote Registry",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-006",
+   "kind": "car-analytic",
+   "name": "Windows Remote Management (WinRM)",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-006.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-007",
+   "kind": "car-analytic",
+   "name": "Remote Windows Management Instrumentation (WMI) over RPC",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-007.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-11-008",
+   "kind": "car-analytic",
+   "name": "Command Launched from WinLogon",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-11-008.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2014-12-001",
+   "kind": "car-analytic",
+   "name": "Remotely Launched Executables via WMI",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2014-12-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2015-04-001",
+   "kind": "car-analytic",
+   "name": "Remotely Scheduled Tasks via AT",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2015-04-002",
+   "kind": "car-analytic",
+   "name": "Remotely Scheduled Tasks via Schtasks",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-04-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2015-07-001",
+   "kind": "car-analytic",
+   "name": "All Logins Since Last Boot",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2015-07-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-03-001",
+   "kind": "car-analytic",
+   "name": "Host Discovery Commands",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-03-002",
+   "kind": "car-analytic",
+   "name": "Create Remote Process via WMIC",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-03-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-04-002",
+   "kind": "car-analytic",
+   "name": "User Activity from Clearing Event Logs",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-04-003",
+   "kind": "car-analytic",
+   "name": "User Activity from Stopping Windows Defensive Services",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-04-004",
+   "kind": "car-analytic",
+   "name": "Successful Local Account Login",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2016-04-005",
+   "kind": "car-analytic",
+   "name": "Remote Desktop Logon",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2016-04-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-04-001",
+   "kind": "car-analytic",
+   "name": "UAC Bypass",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-04-002",
+   "kind": "car-analytic",
+   "name": "Generic Regsvr32",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-04-003",
+   "kind": "car-analytic",
+   "name": "Squiblydoo",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-04-004",
+   "kind": "car-analytic",
+   "name": "Credential Dumping via Mimikatz",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-04-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-07-001",
+   "kind": "car-analytic",
+   "name": "Access Permission Modification",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-07-002",
+   "kind": "car-analytic",
+   "name": "Lsass Process Dump via Procdump",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-07-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-08-001",
+   "kind": "car-analytic",
+   "name": "Credential Dumping via Windows Task Manager",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2019-08-002",
+   "kind": "car-analytic",
+   "name": "Active Directory Dumping via NTDSUtil",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2019-08-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-04-001",
+   "kind": "car-analytic",
+   "name": "Shadow Copy Deletion",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-04-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-05-001",
+   "kind": "car-analytic",
+   "name": "MiniDump of LSASS",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-05-003",
+   "kind": "car-analytic",
+   "name": "Rare LolBAS Command Lines",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-05-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-08-001",
+   "kind": "car-analytic",
+   "name": "NTFS Alternate Data Stream Execution - System Utilities",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-08-002",
+   "kind": "car-analytic",
+   "name": "NTFS Alternate Data Stream Execution - LOLBAS",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-08-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-09-001",
+   "kind": "car-analytic",
+   "name": "Scheduled Task - FileAccess",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-09-002",
+   "kind": "car-analytic",
+   "name": "Component Object Model Hijacking",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-09-003",
+   "kind": "car-analytic",
+   "name": "Indicator Blocking - Driver Unloaded",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-09-004",
+   "kind": "car-analytic",
+   "name": "Credentials in Files & Registry",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-09-005",
+   "kind": "car-analytic",
+   "name": "AppInit DLLs",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-09-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-001",
+   "kind": "car-analytic",
+   "name": "Boot or Logon Initialization Scripts",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-002",
+   "kind": "car-analytic",
+   "name": "Local Network Sniffing",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-003",
+   "kind": "car-analytic",
+   "name": "DLL Injection with Mavinject",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-004",
+   "kind": "car-analytic",
+   "name": "Processes Started From Irregular Parent",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-005",
+   "kind": "car-analytic",
+   "name": "Clear Powershell Console Command History",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-006",
+   "kind": "car-analytic",
+   "name": "Local Permission Group Discovery",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-006.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-007",
+   "kind": "car-analytic",
+   "name": "Network Share Connection Removal",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-007.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-008",
+   "kind": "car-analytic",
+   "name": "MSBuild and msxsl",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-008.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-009",
+   "kind": "car-analytic",
+   "name": "Compiled HTML Access",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-009.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-010",
+   "kind": "car-analytic",
+   "name": "CMSTP",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-010.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2020-11-011",
+   "kind": "car-analytic",
+   "name": "Registry Edit from Screensaver",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2020-11-011.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-001",
+   "kind": "car-analytic",
+   "name": "Identifying Port Scanning Activity",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-002",
+   "kind": "car-analytic",
+   "name": "Unusually Long Command Line Strings",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-003",
+   "kind": "car-analytic",
+   "name": "Clearing Windows Logs with Wevtutil",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-004",
+   "kind": "car-analytic",
+   "name": "Unusual Child Process for Spoolsv.Exe or Connhost.Exe",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-006",
+   "kind": "car-analytic",
+   "name": "Unusual Child Process spawned using DDE exploit",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-006.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-007",
+   "kind": "car-analytic",
+   "name": "Detecting Tampering of Windows Defender Command Prompt",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-007.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-008",
+   "kind": "car-analytic",
+   "name": "Disable UAC",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-008.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-01-009",
+   "kind": "car-analytic",
+   "name": "Detecting Shadow Copy Deletion or Resize",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-01-009.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-02-001",
+   "kind": "car-analytic",
+   "name": "Webshell-Indicative Process Tree",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-02-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-02-002",
+   "kind": "car-analytic",
+   "name": "Get System Elevation",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-02-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-04-001",
+   "kind": "car-analytic",
+   "name": "Common Windows Process Masquerading",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-04-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-001",
+   "kind": "car-analytic",
+   "name": "Attempt To Add Certificate To Untrusted Store",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-002",
+   "kind": "car-analytic",
+   "name": "Batch File Write to System32",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-003",
+   "kind": "car-analytic",
+   "name": "BCDEdit Failure Recovery Modification",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-003.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-004",
+   "kind": "car-analytic",
+   "name": "BITS Job Persistence",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-004.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-005",
+   "kind": "car-analytic",
+   "name": "BITSAdmin Download File",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-005.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-006",
+   "kind": "car-analytic",
+   "name": "CertUtil Download With URLCache and Split Arguments",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-006.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-007",
+   "kind": "car-analytic",
+   "name": "CertUtil Download With VerifyCtl and Split Arguments",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-007.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-008",
+   "kind": "car-analytic",
+   "name": "Certutil exe certificate extraction",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-008.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-009",
+   "kind": "car-analytic",
+   "name": "CertUtil With Decode Argument",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-009.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-010",
+   "kind": "car-analytic",
+   "name": "Create local admin accounts using net exe",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-010.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-011",
+   "kind": "car-analytic",
+   "name": "Create Remote Thread into LSASS",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-011.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-05-012",
+   "kind": "car-analytic",
+   "name": "Create Service In Suspicious File Path",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-05-012.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-11-001",
+   "kind": "car-analytic",
+   "name": "Registry Edit with Creation of SafeDllSearchMode Key Set to 0",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-11-002",
+   "kind": "car-analytic",
+   "name": "Registry Edit with Modification of Userinit, Shell or Notify",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-11-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-12-001",
+   "kind": "car-analytic",
+   "name": "Scheduled Task Creation or Modification Containing Suspicious Scripts, Extensions or User Writable Paths",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-001.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2021-12-002",
+   "kind": "car-analytic",
+   "name": "Modification of Default Startup Folder in the Registry Key 'Common Startup'",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2021-12-002.yaml#id"
+   }
+  },
+  {
+   "id": "car:CAR-2022-03-001",
+   "kind": "car-analytic",
+   "name": "Disable Windows Event Logging",
+   "src": {
+    "file": "car",
+    "ref": "analytics/CAR-2022-03-001.yaml#id"
    }
   },
   {
@@ -293095,7 +297600,7 @@
     "file": "sigma",
     "ref": "deprecated/linux/lnx_auditd_omigod_scx_runasprovider_executeshellcommand.yml#id"
    },
-   "status": "unsupported # This rule requires correlations. See https://github.com/SigmaHQ/sigma/discussions/4440#discussioncomment-7070862 and https://user-images.githubusercontent.com/9653181/133756156-4fb9c2b1-aa65-4380-957b-72170de36fc4.png"
+   "status": "unsupported"
   },
   {
    "author": "Victor Sergeev, Daniil Yugoslavskiy, Gleb Sukhodolskiy, Timur Zinniatullin, oscd.community, Tim Shelton, frack113 (split)",
@@ -296261,7 +300766,7 @@
    "folder": "rules",
    "id": "sigma:13f08f54-e705-4498-91fd-cce9d9cee9f1",
    "kind": "sigma-rule",
-   "level": "low # Can be increased to a higher level after some tuning",
+   "level": "low",
    "name": "Potentially Suspicious Shell Script Creation in Profile Folder",
    "src": {
     "file": "sigma",
@@ -298991,7 +303496,7 @@
    "folder": "rules",
    "id": "sigma:2074e137-1b73-4e2d-88ba-5a3407dbdce0",
    "kind": "sigma-rule",
-   "level": "medium # can be upgraded to high after tuning with known legitimate DNS queries",
+   "level": "medium",
    "name": "Notepad++ Updater DNS Query to Uncommon Domains",
    "src": {
     "file": "sigma",
@@ -300869,7 +305374,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/win_lateral_movement_condrv.yml#id"
    },
-   "status": "deprecated #Too many FP"
+   "status": "deprecated"
   },
   {
    "author": "frack113",
@@ -308409,7 +312914,7 @@
     "file": "sigma",
     "ref": "deprecated/web/proxy_webdav_search_ms.yml#id"
    },
-   "status": "deprecated # See https://github.com/SigmaHQ/sigma/pull/4845"
+   "status": "deprecated"
   },
   {
    "author": "Christian Burkard (Nextron Systems)",
@@ -309664,7 +314169,7 @@
    "folder": "rules",
    "id": "sigma:557e3bd3-7f21-495d-8d50-7c8bdfb8041c",
    "kind": "sigma-rule",
-   "level": "low # Increase to medium or high based on the criticality of the applications being monitored and false positive tolerance.",
+   "level": "low",
    "name": "AppLocker Application Would Have Been Blocked",
    "src": {
     "file": "sigma",
@@ -310509,7 +315014,7 @@
    "folder": "rules",
    "id": "sigma:5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
    "kind": "sigma-rule",
-   "level": "medium # Can be increased after an initial baseline and tuning",
+   "level": "medium",
    "name": "Cmd Launched with Hidden Start Flags to Suspicious Targets",
    "src": {
     "file": "sigma",
@@ -313460,7 +317965,7 @@
    "folder": "rules",
    "id": "sigma:69aeb277-f15f-4d2d-b32a-55e883609563",
    "kind": "sigma-rule",
-   "level": "low # Increase this after a testing period in your environment",
+   "level": "low",
    "name": "Windows Event Auditing Disabled",
    "src": {
     "file": "sigma",
@@ -315611,7 +320116,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/image_load_office_kerberos_dll_load.yml#id"
    },
-   "status": "deprecated # In the AD Environment, kerberos.dll is loaded everytime an Office application is launched, so this rule is not useful."
+   "status": "deprecated"
   },
   {
    "author": "Mark Morowczynski '@markmorow', Bailey Bercik '@baileybercik'",
@@ -321253,7 +325758,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/proc_creation_win_powershell_susp_ps_downloadfile.yml#id"
    },
-   "status": "deprecated # Deprecated in favor of 3b6ab547-8ec2-4991-b9d2-2b06702a48d7"
+   "status": "deprecated"
   },
   {
    "author": "Florian Roth (Nextron Systems)",
@@ -323561,7 +328066,7 @@
    "folder": "rules",
    "id": "sigma:9991c683-05aa-47b7-a865-df14dc4b9dc4",
    "kind": "sigma-rule",
-   "level": "medium # Update to high after baselining the rule and trimming false positives",
+   "level": "medium",
    "name": "Potential HackTool - Defendnot Security Center AV Registry Modification",
    "src": {
     "file": "sigma",
@@ -325719,7 +330224,7 @@
    "folder": "rules",
    "id": "sigma:a20def93-0709-4eae-9bd2-31206e21e6b2",
    "kind": "sigma-rule",
-   "level": "medium # Level could be reduced to low if this utility is often used in your environment",
+   "level": "medium",
    "name": "DriverQuery.EXE Execution",
    "src": {
     "file": "sigma",
@@ -325855,7 +330360,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/image_load_office_dsparse_dll_load.yml#id"
    },
-   "status": "deprecated # In the AD Environment, dsparse.dll is loaded everytime an Office application is launched, so this rule is not useful."
+   "status": "deprecated"
   },
   {
    "author": "Florian Roth (Nextron Systems)",
@@ -326648,7 +331153,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/posh_ps_dnscat_execution.yml#id"
    },
-   "status": "deprecated # In favour of the more generic Susp and Malicious Cmdlet rules"
+   "status": "deprecated"
   },
   {
    "author": "frack113",
@@ -327461,7 +331966,7 @@
    "folder": "rules",
    "id": "sigma:ab37a6ec-6068-432b-a64e-2c7bf95b1d22",
    "kind": "sigma-rule",
-   "level": "medium # Can be reduced to low if you experience a ton of FP",
+   "level": "medium",
    "name": "Scripting/CommandLine Process Spawned Regsvr32",
    "src": {
     "file": "sigma",
@@ -336528,7 +341033,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/net_connection_win_reddit_api_non_browser_access.yml#id"
    },
-   "status": "deprecated # In favour of 297ae038-edc2-4b2e-bb3e-7c5fc94dd5c7"
+   "status": "deprecated"
   },
   {
    "author": "Nasreddine Bencherchali (Nextron Systems)",
@@ -338075,7 +342580,7 @@
     "file": "sigma",
     "ref": "deprecated/web/proxy_ios_implant.yml#id"
    },
-   "status": "deprecated # Deprecated to being related to Ios so logging will vary and its old"
+   "status": "deprecated"
   },
   {
    "author": "Markus Neis",
@@ -338556,7 +343061,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/proc_creation_win_whoami_execution.yml#id"
    },
-   "status": "deprecated # Deprecated in favor of 502b42de-4306-40b4-9596-6f590c81f073"
+   "status": "deprecated"
   },
   {
    "author": "Ialle Teixeira @teixeira0xfffff, Austin Songer @austinsonger",
@@ -338725,7 +343230,7 @@
     "file": "sigma",
     "ref": "deprecated/windows/image_load_susp_uncommon_image_load.yml#id"
    },
-   "status": "deprecated # Needs to be a correlation rule"
+   "status": "deprecated"
   },
   {
    "author": "Florian Roth (Nextron Systems)",
