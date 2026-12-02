@@ -208,6 +208,27 @@ def check_session(spec: dict, do_l2: bool, seed: str = SEED, limits: Optional[Tu
         row["incomplete"], row["frozen"] = snap["incomplete"], snap["frozen"]
         row["over_limit"] = len(snap["nodes"]) > max_nodes or len(snap["edges"]) > max_edges
         row["l1"] = difference(snap["nodes"], snap["edges"], off_nodes, off_edges)
+        # A2 (additions): the feed alone, stored as text and read back, rebuilds the map; arrival order
+        recs = json.loads(json.dumps(list(m.feed)))
+        row["feed_records"], row["feed_dropped"] = len(recs), m.feed_dropped
+        row["feed_ordered"] = all(b["n"] == a["n"] + 1 and b["event"] >= a["event"] for a, b in zip(recs, recs[1:]))
+        rb = live.LiveMap.from_feed(recs, spec["name"], sess.format, **lim).snapshot()
+        row["a2"] = difference(rb["nodes"], rb["edges"], snap["nodes"], snap["edges"])
+        if row["a2"] is None and rb["incomplete"] != snap["incomplete"]:
+            row["a2"] = "incomplete flag differs"
+        # A6 (additions): each call's side on the map against Kavach's reading, worked out here again
+        by_seq, per = {}, Counter()
+        for ev in events:
+            if ev[0] == "action":
+                by_seq[(ev[1], per[ev[1]])] = ev[3]
+                per[ev[1]] += 1
+        same, sides = 0, Counter()
+        calls = [r for r in recs if r["kind"] == "call"]
+        for r in calls:
+            want = kavach_side(by_seq[(r["agent"], r["seq"])])
+            same += r["workspace"] == want
+            sides[r["workspace"]] += 1
+        row["a6_calls"], row["a6_same"], row["a6_sides"] = len(calls), same, dict(sides)
         if snap["incomplete"]:
             m2 = live.LiveMap(spec["name"], sess.format, **lim)
             feed(m2, events)
@@ -233,6 +254,23 @@ def check_session(spec: dict, do_l2: bool, seed: str = SEED, limits: Optional[Tu
     except Exception as exc:
         row.update(ok=False, error=type(exc).__name__)
     return row
+
+
+def kavach_side(call: dict) -> str:
+    """Kavach's workspace side for a recorded call, written out here apart from the live Mapper's own
+    helper: the normaliser, then the action-kind reading (as `Coordinator.evaluate` does)."""
+    from kavach import actionkind, normalize
+    tool = str(call.get("raw_name") or call.get("name") or "")
+    args = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
+    args = args if isinstance(args, dict) else {}
+    cwd = call.get("cwd") if isinstance(call.get("cwd"), str) else None
+    try:
+        n = normalize.normalize(tool, args)
+        if n.changed:
+            tool, args = n.tool_name, n.arguments
+        return actionkind.classify(tool, args, cwd).workspace
+    except Exception:
+        return "unknown"
 
 
 def _job(args):
@@ -272,6 +310,15 @@ def aggregate(rows: List[dict], limits: Optional[Tuple[int, int]] = None) -> dic
         "l4_largest_live_edges": max((r["edges"] for r in ok), default=0),
         "l4_largest_offline_nodes": max((r["offline_nodes"] for r in ok), default=0),
         "l4_largest_offline_edges": max((r["offline_edges"] for r in ok), default=0),
+        # additions
+        "a2_rebuilt_same": sum(1 for r in ok if r.get("a2") is None and "a2" in r),
+        "a2_differences_by_cause": dict(sorted(Counter(r["a2"] for r in ok if r.get("a2")).items())),
+        "a2_feed_ordered": sum(1 for r in ok if r.get("feed_ordered")),
+        "a2_feed_records": sum(r.get("feed_records", 0) for r in ok),
+        "a2_sessions_with_dropped_records": sum(1 for r in ok if r.get("feed_dropped")),
+        "a6_calls": sum(r.get("a6_calls", 0) for r in ok),
+        "a6_same": sum(r.get("a6_same", 0) for r in ok),
+        "a6_sides": dict(sorted(sum((Counter(r.get("a6_sides", {})) for r in ok), Counter()).items())),
     }
 
 
