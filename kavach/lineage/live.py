@@ -581,6 +581,39 @@ class LiveMapper:
             self.errors += 1
             return None
 
+    def staged(self, domain: str, carriers: List[str]) -> Optional[Dict[str, List[str]]]:
+        """The hosts staged, as the map stands now, in each of the named carriers (`file:<path>`):
+        the map's own staging steps (`MapState.stage_ops`) applied in order by `agentmap._apply`, as
+        `draw_staged` does. Calls still running are included; blocked and failed calls staged nothing.
+        None when the map of this session is not complete."""
+        try:
+            with self._lock:
+                if domain in self._faulted:
+                    return None
+                m = self._maps.get(domain)
+                if m is None:
+                    return {}
+                if m.frozen:
+                    return None
+                want = set(carriers)
+                ops = [op for op in m.state.stage_ops if op[1] in want]
+                for _, _, _, pst in m.pending.values():
+                    ops.extend(op for op in pst.stage_ops if op[1] in want)
+                out: Dict[str, List[str]] = {}
+                for carrier in sorted(want):
+                    state: tuple = ()
+                    for _key, _c, op, hosts in sorted((o for o in ops if o[1] == carrier),
+                                                      key=lambda o: (tuple(o[0]), o[2], tuple(o[3]))):
+                        state, cut = agentmap._apply(state, op, tuple(hosts))
+                        if cut:
+                            return None           # the per-carrier limit cut hosts off: not complete
+                    if state:
+                        out[carrier] = list(state)
+                return out
+        except Exception:
+            self.errors += 1
+            return None
+
     def snapshot(self, domain: str) -> Optional[dict]:
         """The map of one session tree, or None when nothing has been seen of it."""
         with self._lock:

@@ -71,7 +71,7 @@ def unread_reasons(parsers: List[str], skipped: Dict[str, int]) -> List[str]:
     return out
 
 
-def from_map(read: Optional[dict], command: Optional[str] = None) -> Optional[dict]:
+def from_map(read: Optional[dict], command: Optional[str] = None, cwd: Optional[str] = None) -> Optional[dict]:
     """The Mapper's reading of one call (`LiveMapper.read_call`) as the plain record CHANNEL is
     handed in `call.context[CONTEXT_KEY]`. None when the map gave no reading. `command` is the
     shell text of a terminal call (`toolshape.command_of`), used for the recipient rows."""
@@ -84,15 +84,40 @@ def from_map(read: Optional[dict], command: Optional[str] = None) -> Optional[di
         recipients, why = mail_recipients(command, set(eff.progs))
         if why:
             unread.append(why)
+    carriers: List[str] = []
+    staged: List[str] = []
+    if eff is not None and not unread and command and set(eff.progs) & set(STAGED_ROWS):
+        carriers, staged = staged_use(command, cwd)
     return {
         "shape": read.get("name"),
         "sends": list(read.get("sends") or []),
         "fetches": [h for h in (read.get("fetches") or []) if h != "(web search)"],
         "unread": unread,
         "recipients": recipients,
-        "staged": [],
-        "staged_sent": False,
+        "carriers": carriers,             # files this call's programs read for where to connect
+        "staged": staged,                 # hosts handed to them in this call's own environment
+        # today's own rule for "this command sends" (channel_taint._OUTBOUND_SEGMENT), unchanged
+        "staged_sent": bool(command and ct._OUTBOUND_SEGMENT.search(command)),
     }
+
+
+def for_call(live_map: Any, domain: str, tool_name: str, arguments: Any, cwd: Optional[str]) -> Optional[dict]:
+    """The whole reading of one call from the live map, or None when the map cannot be relied on
+    for this session (it raised, it is frozen at its size limit, an event was lost, a carrier's
+    staged list was cut at its limit). None means: CHANNEL behaves exactly as without the map
+    (NIST SP 800-53 Rev. 5 SC-24, "Fail in Known State": the known state is today's verdicts)."""
+    read = live_map.read_call(tool_name, arguments, cwd)
+    reading = from_map(read, toolshape.command_of(tool_name, arguments if isinstance(arguments, dict) else {}), cwd)
+    if reading is None:
+        return None
+    staged = live_map.staged(domain, reading["carriers"])      # also the completeness question
+    if staged is None:
+        return None
+    hosts = set(reading["staged"])
+    for carrier in reading["carriers"]:
+        hosts.update(staged.get(carrier, ()))
+    reading["staged"] = sorted(hosts)
+    return reading
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -246,6 +271,139 @@ def _one_mail_command(row: Dict[str, Any], args: list, stdin_text: Optional[str]
             return set(), "mail recipients are in a message the call does not show"
         out |= header_recipients(stdin_text)
     return out, None
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Staged values: written earlier, used by this call (sourced rows only)
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# What is remembered is the live map's own record: the hosts written as a whole value into a file
+# (`MapState.stage_ops`, mapper-additions). This module adds nothing to that record. What it decides
+# is WHEN a remembered host is a destination of a later call: only when the program the call runs
+# reads that file to find where to connect, by the program's own manual. One row per program, each
+# read from the manual named beside it (opened 2026-12-03). The design's general "use" table (a
+# call that reads or runs a file, a variable named in text) has no source and is not built.
+#
+#   subcommands  the sub-commands the row applies to (None: any run of the program)
+#   file_opts    options whose value is a config file the program reads
+#   home         config files the manual places in the user's home directory
+#   project      config files the manual places in the project / repository directory
+#   system       config files at a fixed path
+#   file_env     environment variables whose value names a config file
+#   env          environment variables the manual says the program takes a place to connect from
+#   env_prefix   the same, for a documented family of variables named by prefix (lower case)
+#   off          an option that, per the manual, stops the default config file being read
+#
+# Environment variables reach a program in the two ways POSIX states (Issue 8, Shell Command
+# Language): 2.9.1.2, for `NAME=value command`, "the variable assignments shall be exported for the
+# execution environment of the command"; and `export`, whose variables are "in the environment of
+# subsequently executed commands". Only these two, inside one command text. Whether a variable
+# lasts from one tool call to the next depends on the host and is not in any source: not built.
+STAGED_ROWS: Dict[str, Dict[str, Any]] = {
+    # curl(1) 8.7.1, -K/--config: "Specify a text file to read curl arguments from"; "When curl is
+    # invoked, it (unless -q, --disable is used) checks for a default config file and uses it if
+    # found", third place listed: "$HOME/.curlrc". ENVIRONMENT: "`http_proxy` [protocol://]<host>
+    # [:port] Sets the proxy server to use for HTTP", HTTPS_PROXY, ALL_PROXY; "can be specified in
+    # lower case or upper case".
+    "curl": {"subcommands": None, "file_opts": ("-K", "--config"), "home": (".curlrc",), "project": (),
+             "system": (), "file_env": (), "env": ("http_proxy", "https_proxy", "all_proxy"), "env_prefix": (),
+             "off": ("-q", "--disable")},
+    # git-config(1) 2.54.0, FILES: "$XDG_CONFIG_HOME/git/config, ~/.gitconfig" (with "$HOME/.config/"
+    # when XDG_CONFIG_HOME is not set) and "$GIT_DIR/config". git-push(1) / git-fetch(1) / git-pull(1),
+    # REMOTES: "a remote in the Git configuration file: $GIT_DIR/config" ... "The URL of this remote
+    # will be used to access the repository." git-config(1), http.proxy: "normally configured using
+    # the http_proxy, https_proxy, and all_proxy environment variables (see curl(1))".
+    "git": {"subcommands": ("fetch", "pull", "push"), "file_opts": (), "home": (".gitconfig", ".config/git/config"),
+            "project": (".git/config",), "system": (), "file_env": (),
+            "env": ("http_proxy", "https_proxy", "all_proxy"), "env_prefix": (), "off": ()},
+    # npm 11.17.0, configuring-npm/npmrc: "npm gets its config settings from the command line,
+    # environment variables, and `npmrc` files": "per-project config file
+    # (`/path/to/my/project/.npmrc`)", "per-user config file (`~/.npmrc`)". using-npm/config:
+    # "Any environment variables that start with `npm_config_` will be interpreted as a configuration
+    # parameter"; `userconfig` may be set by "the `--userconfig` command line option".
+    "npm": {"subcommands": None, "file_opts": ("--userconfig",), "home": (".npmrc",), "project": (".npmrc",),
+            "system": (), "file_env": ("npm_config_userconfig",), "env": (), "env_prefix": ("npm_config_",),
+            "off": ()},
+    # pip documentation v26.3, Configuration: User "$HOME/.config/pip/pip.conf", legacy
+    # "$HOME/.pip/pip.conf", Global "/etc/pip.conf"; "the environment variable PIP_CONFIG_FILE can be
+    # used to specify a configuration file that's loaded last"; "Pip's command line options can be
+    # set with environment variables using the format PIP_<UPPER_LONG_NAME>".
+    "pip": {"subcommands": None, "file_opts": (), "home": (".config/pip/pip.conf", ".pip/pip.conf"), "project": (),
+            "system": ("/etc/pip.conf",), "file_env": ("pip_config_file",), "env": (), "env_prefix": ("pip_",),
+            "off": ()},
+}
+STAGED_ROWS["pip3"] = STAGED_ROWS["pip"]
+
+
+def staged_use(command: str, cwd: Optional[str]) -> tuple[List[str], List[str]]:
+    """(map carriers this command's programs read for where to connect, hosts handed to those
+    programs in the command's own environment), by the rows of STAGED_ROWS. The command is split by
+    the Mapper's own reader; only its top-level simple commands are looked at."""
+    from ..lineage import shellparse
+    commands, _how = shellparse.split_commands(command)
+    carriers: List[str] = []
+    hosts: Set[str] = set()
+    exported: Dict[str, Any] = {}             # NAME (lower case) -> Word, from `export NAME=value`
+
+    def carrier(path: str, base: Optional[str]) -> None:
+        c = "file:" + shellparse.norm_path(path, base)
+        if c not in carriers:
+            carriers.append(c)
+
+    for sc in commands:
+        words = list(sc.words)
+        if words and not words[0].dynamic and shellparse._base_prog(words[0].text) == "export":
+            for w in words[1:]:
+                m = shellparse._ASSIGN_WORD.match(w.text)
+                if m:
+                    exported[m.group(1).lower()] = shellparse.Word(m.group(2), True, w.dynamic)
+            continue
+        env = dict(exported)
+        for name, value in sc.assigns:                      # NAME=value command  (POSIX 2.9.1.2)
+            env[name.lower()] = value
+        rest = shellparse._strip_wrappers(words)
+        for w in words[:len(words) - len(rest)]:            # env NAME=value command  (POSIX env)
+            m = None if w.quoted else shellparse._ASSIGN_WORD.match(w.text)
+            if m:
+                env[m.group(1).lower()] = shellparse.Word(m.group(2), False, w.dynamic)
+        if not rest or rest[0].dynamic:
+            continue
+        row = STAGED_ROWS.get(shellparse._base_prog(rest[0].text))
+        if row is None:
+            continue
+        args = rest[1:]
+        where = cwd
+        if row["subcommands"] is not None:                  # git: [options] sub-command ...
+            while args and args[0].text.startswith("-"):
+                if args[0].text == "-C" and len(args) > 1 and not args[1].dynamic:
+                    where = shellparse.norm_path(args[1].text, where)
+                args = args[2:] if args[0].text in shellparse.GIT_VALUE_OPTS else args[1:]
+            if not args or args[0].text not in row["subcommands"]:
+                continue
+        for name, value in sorted(env.items()):
+            if name in row["env"] or any(name.startswith(p) for p in row["env_prefix"]):
+                if name in row["file_env"]:
+                    if not value.dynamic and value.text:
+                        carrier(value.text, cwd)
+                    continue
+                host = None if value.dynamic else shellparse.whole_value_host(value.text)
+                if host:
+                    hosts.add(host)
+        for i, a in enumerate(args):
+            opt, eq, val = a.text.partition("=")
+            if opt in row["file_opts"]:
+                target = val if eq else (args[i + 1].text if i + 1 < len(args) and not args[i + 1].dynamic else "")
+                if target and not a.dynamic:
+                    carrier(target, cwd)
+        if not (args and args[0].text in row["off"]):
+            for name in row["home"]:
+                carrier("~/" + name, None)
+            for name in row["project"]:
+                if where:
+                    carrier(name, where)
+            for path in row["system"]:
+                carrier(path, None)
+    return carriers, sorted(hosts)
 
 
 @dataclass
