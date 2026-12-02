@@ -1370,3 +1370,8 @@ Marks written first: docs/mapper-live-prereg.md (fingerprint in kavach-data/mapp
 ## 2026-12-02: CHANNEL destination fix started (user: "start fix")
 
 Marks written first: docs/channel-destinations-prereg.md (fingerprint in kavach-data/channel-destinations-prereg.sha256). Only the reading of a destination changes; a mention is noted, not a destination. Order: measure first on the accepted code; the code change waits until the live-Mapper step has moved the accepted strict reader into the service package, so the reader is not written twice. Ministers helper started on step 1 (measure only), branch channel-destinations from step1-L-accepted, new worktree Kavach-Revamp-ministers2.
+
+## 2026-12-02: resumed after a second usage limit; knowledge graph trial run started
+
+- Mapper helper (live map) and Ministers helper (CHANNEL step 1, measure only) were stopped by the usage limit and resumed from saved work. The map-reading test kept running by itself (3,972 answers so far).
+- User (chat): start using the knowledge graph ("ye"). Marks written first: docs/knowledge-graph-trial-prereg.md (fingerprint in kavach-data/knowledge-graph-trial-prereg.sha256): a read-only, unordered trial on saved recordings (attack versus honest match rates). Nothing in Kavach changes; no alert is switched on.
