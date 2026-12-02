@@ -142,4 +142,5 @@ Not allowed as pictures: the user's own sessions, real people's SWE-chat session
 1. Map additions (event order, send or fetch, blocked calls, nested sub-agents, workspace side, staged values). RUNNING.
 2. CHANNEL fix (real connection, recipient role, memory). CHANNEL may read the live map, with a fallback to today's behaviour when the map is off or incomplete.
 3. Context minister, one pattern at a time: download then run; AI data theft on the machine; AI data theft through a tool; tricked by planted text last (research first; report-only unless a better way is found).
-Open: whether the other ministers should also read the map (user's question).
+4. The other ministers read the live map too, one at a time after CHANNEL, each with its own marks and the same fallback (user, 2026-12-02). Before each: decide whether the check belongs in that minister or in the context minister, so nothing is built twice.
+Planted-text pattern (user, 2026-12-02): do not try to spot instructions in text; follow where a risky action's address or value came from. Report-only first; at most "ask the person" later; never a block.
