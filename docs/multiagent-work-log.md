@@ -1637,3 +1637,8 @@ One helper per module, each on its own branch and worktree (none has reported; n
 | References | Opus | main checkout, docs/paper | reference register and .bib |
 Rules given to every helper: nothing self-written (no source means leave out and ask); no pass/fail lines; measurement plan committed before measuring; BLOCK and ESCALATE apart; no model in any verdict; never main, the ESA tag, sealed data or baseline result files; no pushing (the main session scans and pushes).
 The user's aim: Kavach about 80% done by morning. Not promised: several jobs wait on others (ministers reading the map needs the corrected map; the joined branch needs each piece finished).
+
+## 2026-12-03 (night): more work started at the user's request; script for the guide written
+User: start the video now (reverses "after the final run"; it will carry practice-data numbers, said plainly), run as much in parallel as possible, write a script for explaining the new Kavach to the guide, and give the video frames as a PPT when the video is done.
+Started (no results yet): video helper (Fable; docs/video/build/: final script, frames, ElevenLabs narration with a male neutral voice after a credit check, ffmpeg assembly, frames as PPT); map-reading test scoring (Opus; branch overseer-maptest); team packs (Opus; hand-labelling sheets under kavach-data/team-packs/ only, twin review sheet and instructions under docs/team-packs/; must first verify Calderon et al. and Ahmed et al. at the source).
+Written by the main session: docs/guide-talk-script-2026-12-03.md (speaking script with a number-to-record table).
