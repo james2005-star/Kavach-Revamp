@@ -121,3 +121,18 @@ Fable is rationed: only helpers with the harder jobs use it; everything else run
 - The knowledge graph names and explains what it finds and shows the coverage gaps; an unordered lookup of fired rule ids was tried and did not work (trial result: negative).
 - CHANNEL fix: full fix with memory (real connection, real recipient field, and remembered addresses written into files that are used later).
 - Design documents first (docs/channel-fix-design.md, docs/context-minister-design.md); nothing is built before the user has seen them.
+
+## Illustrations for the deck, report, poster and paper (user requirement, 2026-12-02)
+
+Each deliverable shows the maps and graphs in two forms: a diagram, and a real picture made from real data by the real code.
+
+| What | Diagram | Real picture | Publishable data to draw it from |
+|---|---|---|---|
+| Session map | how agents, files, hosts and commands connect | a real session's map from the Mapper | our own demo session; crispwisp (MIT); LinuxArena (CC BY 4.0) |
+| A pattern found on the map | the steps of a MITRE pattern | the same pattern highlighted on a real map | as above (needs the context minister first) |
+| Knowledge graph | rules, techniques, chains | a real slice of the built graph (for example one ATLAS case study with covered and uncovered steps) | MITRE ATT&CK, ATLAS, Attack Flow |
+| Gap view | what is covered and what is not | the real coverage picture from the gap view | MITRE data and the rule registry |
+| Rule registry to sources | done: docs/figures/registry-sources-graph.svg | (this one is already drawn from real data) | rule registry |
+| Kavach beside OS security | done: docs/figures/kavach-vs-os-security.svg | (diagram only) | |
+
+Not allowed as pictures: the user's own sessions, real people's SWE-chat session content, Hills data (no licence). A real picture is always produced by the code, never drawn by hand to look real. The script that draws each figure is kept next to it.
