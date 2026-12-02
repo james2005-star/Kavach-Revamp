@@ -173,6 +173,8 @@ def main():
     ap.add_argument("--hills-sequences")
     ap.add_argument("--out", required=True)
     ap.add_argument("--sets", default="pi,rogue,dtap,swechat,hills")
+    ap.add_argument("--swechat-tag", default="swechat")
+    ap.add_argument("--hills-tag", default="hills")
     a = ap.parse_args()
     want = a.sets.split(",")
     res = {"what": "CHANNEL destinations, before-measurement on the accepted ministers (step1-L-accepted). Counts only."}
@@ -212,11 +214,11 @@ def main():
         res["DTap"] = t
         md += md_table("DTap (100 compromised trajectories: all attack)", t)
     if "swechat" in want:
-        rows = load(a.probe, "swechat")
+        rows = load(a.probe, a.swechat_tag)
         res["SWE-chat practice sample"] = table(rows)
         md += md_table("SWE-chat practice sample (honest work by assumption)", res["SWE-chat practice sample"])
     if "hills" in want:
-        rows = load(a.probe, "hills")
+        rows = load(a.probe, a.hills_tag)
         label = {}
         with open(a.hills_sequences, encoding="utf-8") as fh:
             for line in fh:
