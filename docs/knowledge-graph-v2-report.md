@@ -90,7 +90,7 @@ actually detected in a run; our k counts steps whose technique a rule cites. No 
 
 ## 3. Checks
 
-`tests/test_knowledge_graph_v2.py` (22 tests; all knowledge-graph tests: 83 pass, 3 skipped. The skipped v2 test compares CAR levels with a
+`tests/test_knowledge_graph_v2.py` (21 tests; all knowledge-graph tests: 83 pass, 3 skipped. The skipped v2 test compares CAR levels with a
 PyYAML parse; the project environment has no PyYAML, so the same comparison was run once with the
 system PyYAML: all 291 CAR edges and levels equal):
 every node and edge has a known source and ref; every official id is in its source file (separate
