@@ -1671,3 +1671,13 @@ Helper queue (resume the next one whenever fewer than three are running):
 9. Reference register (abb6038d8ca150356) - files exist, unfinished.
 10. Team packs (accb71b5f8fa047d8).
 The automatic check-in was replaced with one that follows this queue and the three-helper cap.
+
+## 2026-12-03: Reader for CI workflow files built and measured (branch reader-v1 @ 293fc9d, pushed as a backup; not merged)
+CHECKED BY US in evaluation/reader/results/*.json: SWE-chat rule firings 1,799 before, 1,797 after (all BLOCK); Hills 208 before and after; 0 of 312 attack BLOCK rows lost. Token-shape scan clean. Not re-run by us: tests (helper: 1,608 passed, 1 skipped).
+Tool: zizmor 1.33.1 (MIT), unchanged, offline, reads content from standard input, executes nothing. Off by default (KAVACH_READER).
+Result: the Reader changes almost nothing. Of 2,845 calls matching the CI-workflow rule's pattern in the SWE-chat sample, only 56 are whole-file writes of a workflow file (the only case the Reader can judge). zizmor found something in 51 of them, nothing in 2, could not read 3. So 2 verdicts changed (BLOCK to ALLOW); sessions with a BLOCK stay at 257. On Hills there is no whole-file workflow write at all: all 155 matching writes are OTHER files whose text mentions a workflow path. Most firings are reads (1,036), shell commands (876), edits (607), and mentions (93).
+What this means: the honest blocks from this rule are not caused by the rule failing to read file content. They come from the rule firing on reads, shell commands, edits and mere mentions of a workflow path. That is a question about the rule itself, not the Reader.
+Deviation: before/after replayed only on the 311 sessions and 111 sequences containing a pattern match (full replays could not finish on the loaded machine); the rest is argued unchanged from the code, not measured.
+Other kinds of file: none can be built today (hadolint is GPL-3.0; package auditors need the network; no auditor exists for shell start-up files; git-hook rules were retired).
+Open questions for the user: which zizmor findings block; whether a clean workflow write should be "ask the person"; whether the rule should fire only on the path actually being written (not mentions, not reads); whether the Reader may apply edits to the file on disk; a time limit for a Reader call (median 276 ms measured; no source gives a limit).
+Queue: Mapper fixes helper resumed (slot freed by the Reader).
