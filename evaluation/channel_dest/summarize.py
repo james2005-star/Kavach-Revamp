@@ -94,6 +94,12 @@ def table(rows):
         if ch["class"] == "destination":
             extra["destination: " + ch.get("why", "")] += 1
             extra["destination: every contacted host is this machine (loopback)"] += bool(ch.get("loopback_only"))
+        if ch["class"] == "mention_only":
+            extra["mention_only: " + (ch.get("why") or "")] += 1
+        if ch["class"] in ("mention_only", "cannot_tell") and r.get("kind") == "execute" and not ch.get("parsers"):
+            # Kavach's action kind says the call runs something, but the tool's name is not in the host
+            # tool table the reader uses, so the reader did not read its command as shell
+            extra[ch["class"] + ": an execute call whose command the reader did not read as shell"] += 1
         for t, k in (ch.get("value_types") or {}).items():
             vt[f'{ch["class"]} | {t}'] += k
         for name, silent in (("U1", ("mention_only",)), ("U2", ("mention_only", "cannot_tell"))):
@@ -105,7 +111,7 @@ def table(rows):
     out["cells"] = {k: {a: dict(b) for a, b in v.items()} for k, v in sorted(cells.items())}
     out["cannot_tell_and_no_value_reasons"] = dict(why.most_common())
     out["value_types_by_class"] = dict(sorted(vt.items()))
-    out["destination_notes"] = dict(extra)
+    out["class_notes"] = dict(sorted(extra.items()))
     out["upper_bound_calls"] = {k: dict(sorted(v.items())) for k, v in moves.items()}
     for name, silent in (("U1", ("mention_only",)), ("U2", ("mention_only", "cannot_tell"))):
         out["upper_bound_calls"][name + "_final_after"] = dict(Counter(after(r, silent) for r in rows))

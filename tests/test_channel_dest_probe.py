@@ -19,7 +19,7 @@ def test_one_contacted_host_makes_the_row_a_destination():
     rest = _rest(("https://docs.example.org/page", "url"), ("https://upload.example.com/in", "url"))
     got = classify_row(rest, _strict("upload.example.com"), None)
     assert got["class"] == "destination"
-    assert got["per_value"] == {"mention": 1, "dest": 1}
+    assert got["per_value"] == {"mention": 1, "mention_in_call": 1, "dest": 1}
 
 
 def test_hosts_that_are_only_written_make_the_row_mention_only():

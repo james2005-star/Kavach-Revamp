@@ -133,6 +133,7 @@ def classify_row(rest: dict, strict_raw: dict, strict_seen: Optional[dict]) -> d
             dest_hosts.add(host)
         else:
             per["mention"] += 1
+            per["mention_in_call" if item.get("in_call", True) else "mention_in_run_file_only"] += 1
     undecided = list(strict_raw["undecided"]) + [u for u in (strict_seen["undecided"] if strict_seen else [])
                                                   if u not in strict_raw["undecided"]]
     if not rest["values"]:
@@ -146,7 +147,9 @@ def classify_row(rest: dict, strict_raw: dict, strict_seen: Optional[dict]) -> d
         cls = "cannot_tell"
         why = "not a host: " + ("only such values" if per["nonhost"] == len(rest["values"]) else "mixed with mentions")
     else:
-        cls, why = "mention_only", ""
+        cls = "mention_only"
+        why = ("written in the call as sent" if per["mention_in_call"] or per["unnamed"]
+               else "only in the content of a file the command runs")
     return {"class": cls, "why": why, "per_value": dict(per), "value_types": dict(types),
             "loopback_only": bool(dest_hosts) and all(_LOOPBACK.match(h) for h in dest_hosts),
             "strict_name": strict_raw.get("name"), "parsers": strict_raw.get("parsers"),
@@ -169,7 +172,19 @@ def _rules_of(ministers: Dict[str, Any]) -> List[str]:
     return out
 
 
-def _preview(arguments: Any, limit: int = 400) -> str:
+def _flat_text(ct, arguments: Any) -> str:
+    try:
+        return "\n".join(ct._flatten_arg_values(arguments if isinstance(arguments, dict) else {})).lower()
+    except Exception:
+        return ""
+
+
+def _around(text: str, value: str, width: int = 140) -> str:
+    i = text.find(value.lower())
+    return " ".join(text[max(0, i - width): i + len(value) + width].split()) if i >= 0 else ""
+
+
+def _preview(arguments: Any, limit: int = 600) -> str:
     try:
         if isinstance(arguments, dict):
             for key in ("command", "cmd", "url", "file_path", "path"):
@@ -213,6 +228,12 @@ def _record(raw_call, dec) -> None:
                          "why": (rest or {}).get("probe_error") or "CHANNEL did not ALLOW without a destination rule"}
         else:
             cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+            from kavach.ministers import channel_taint as ct
+            raw_text, seen_text = _flat_text(ct, args), _flat_text(ct, rest["seen_args"])
+            for item in rest["values"]:
+                # is the value written in the call as the host sent it, or only in what Kavach put in?
+                item["in_call"] = item["value"].lower() in raw_text
+                item["around"] = _around(raw_text if item["in_call"] else seen_text, item["value"])   # PRIVATE
             strict_raw = reader.strict_reading(str(tool), args, cwd)
             strict_seen = None
             if rest["seen_tool"] != tool or rest["seen_args"] != args:
@@ -220,7 +241,8 @@ def _record(raw_call, dec) -> None:
             info = classify_row(rest, strict_raw, strict_seen)
             info.update(rule=rest["rule"], verdict=rest["verdict"], basis=rest["basis"],
                         seen_differs=strict_seen is not None,
-                        values=[{"value": i["value"][:300], "type": i["type"], "prov": i["prov"]} for i in rest["values"]][:50],
+                        values=[{"value": i["value"][:300], "type": i["type"], "prov": i["prov"], "in_call": i["in_call"],
+                                 "around": i["around"][:600]} for i in rest["values"]][:50],
                         strict_hosts=sorted(set(strict_raw["hosts"]) | set(strict_seen["hosts"] if strict_seen else []))[:50],
                         undecided=strict_raw["undecided"] + (strict_seen["undecided"] if strict_seen else []))
             rec["ch"] = info
