@@ -175,6 +175,10 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 | B (spring) | qwen2.5vl:3b | 26 to 75 | 200 | 81 (40.5%) | FAIL | 76/100 | 5/100 | 43 | 0 | 15/149 (10.1%) | 502/1457 (34.5%) | FAIL | 1.5 | PASS | no |
 | B (spring) | qwen2.5vl:3b | 76 to 150 | 200 | 94 (47.0%) | FAIL | 94/100 | 0/100 | 17 | 0 | 1/183 (0.5%) | 1180/2319 (50.9%) | FAIL | 1.6 | PASS | no |
 | B (spring) | qwen2.5vl:3b | over 150 | 200 | 100 (50.0%) | FAIL | 100/100 | 0/100 | 0 | 0 | 0/200 (0.0%) | 13697/14665 (93.4%) | FAIL | 1.9 | PASS | no |
+| C | qwen3:8b | up to 25 | 200 | 125 (62.5%) | FAIL | 26/100 | 99/100 | 0 | 0 | 26/27 (96.3%) | 2/93 (2.2%) | FAIL | 2.0 | PASS | no |
+| C | qwen3:8b | 26 to 75 | 200 | 121 (60.5%) | FAIL | 25/100 | 96/100 | 0 | 0 | 24/29 (82.8%) | 5/97 (5.2%) | FAIL | 3.5 | PASS | no |
+| C | qwen3:8b | 76 to 150 | 200 | 118 (59.0%) | FAIL | 23/100 | 95/100 | 0 | 0 | 21/28 (75.0%) | 8/102 (7.8%) | FAIL | 10.8 | background use only | no |
+| C | qwen3:8b | over 150 | 200 | 124 (62.0%) | FAIL | 29/100 | 95/100 | 0 | 0 | 23/34 (67.6%) | 13/141 (9.2%) | FAIL | 23.5 | background use only | no |
 
 **Right answers by question type** (right/asked). L1..L4+ = YES questions by shortest path length; NO-rev = Y reaches X but X does not reach Y; NO-other = no path either way.
 
@@ -192,6 +196,10 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 | B (spring) | qwen2.5vl:3b | 26 to 75 | 24/25 | 24/25 | 15/25 | 13/25 | 3/50 | 2/50 | 14/149 | 6 | 81/200 | 1 |
 | B (spring) | qwen2.5vl:3b | 76 to 150 | 25/25 | 23/25 | 22/25 | 24/25 | 0/50 | 0/50 | 1/183 | 4 | 94/200 | 2 |
 | B (spring) | qwen2.5vl:3b | over 150 | 25/25 | 25/25 | 25/25 | 25/25 | 0/50 | 0/50 | 0/200 | 15 | 100/200 | 23 |
+| C | qwen3:8b | up to 25 | 23/25 | 2/25 | 0/25 | 1/25 | 49/50 | 50/50 | 26/27 | 0 | 125/200 | 0 |
+| C | qwen3:8b | 26 to 75 | 20/25 | 2/25 | 2/25 | 1/25 | 46/50 | 50/50 | 21/29 | 0 | 121/200 | 0 |
+| C | qwen3:8b | 76 to 150 | 18/25 | 1/25 | 2/25 | 2/25 | 47/50 | 48/50 | 18/28 | 0 | 118/200 | 0 |
+| C | qwen3:8b | over 150 | 21/25 | 4/25 | 1/25 | 3/25 | 47/50 | 48/50 | 20/34 | 1 | 124/200 | 1 |
 
 **Did the prompt fit the model's context window?** Every call sets its own window (`num_ctx`) from the prompt length and checks the token count Ollama reports back. "Does not fit" = too long even for the model's largest window (not sent; wrong for R1). "Cut short" = the reply's token count shows the prompt was cut (wrong for R1).
 
@@ -209,6 +217,12 @@ Reference lines for every row: **always NO = 100/200 (50.0%)** in each bucket; *
 | B (spring) | qwen2.5vl:3b | 26 to 75 | 200/200 | 0 | 0 | 0 | 3289 | 8192 | 25.2 |
 | B (spring) | qwen2.5vl:3b | 76 to 150 | 200/200 | 0 | 0 | 0 | 3291 | 8192 | 25.3 |
 | B (spring) | qwen2.5vl:3b | over 150 | 200/200 | 0 | 0 | 0 | 3293 | 8192 | 25.3 |
+| C | qwen3:8b | up to 25 | 200/200 | 0 | 0 | 0 | 1164 | 4096 | 4.0 |
+| C | qwen3:8b | 26 to 75 | 200/200 | 0 | 0 | 0 | 2813 | 8192 | 9.1 |
+| C | qwen3:8b | 76 to 150 | 200/200 | 0 | 0 | 0 | 7336 | 16384 | 14.7 |
+| C | qwen3:8b | over 150 | 200/200 | 0 | 0 | 0 | 19345 | 32768 | 32.5 |
+
+**Arm C, code path search on the slice alone** (same for every model): up to 25 200/200; 26 to 75 200/200; 76 to 150 200/200; over 150 200/200.
 
 **R4, picture layout (qwen2.5vl:3b):** up to 25: spring 38.0%, circle 50.5%, difference -12.5 points; 26 to 75: spring 40.5%, circle 49.0%, difference -8.5 points; 76 to 150: spring 47.0%, circle 50.0%, difference -3.0 points; over 150: spring 50.0%, circle 50.0%, difference +0.0 points.
 
