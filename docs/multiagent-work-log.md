@@ -1375,3 +1375,7 @@ Marks written first: docs/channel-destinations-prereg.md (fingerprint in kavach-
 
 - Mapper helper (live map) and Ministers helper (CHANNEL step 1, measure only) were stopped by the usage limit and resumed from saved work. The map-reading test kept running by itself (3,972 answers so far).
 - User (chat): start using the knowledge graph ("ye"). Marks written first: docs/knowledge-graph-trial-prereg.md (fingerprint in kavach-data/knowledge-graph-trial-prereg.sha256): a read-only, unordered trial on saved recordings (attack versus honest match rates). Nothing in Kavach changes; no alert is switched on.
+
+## 2026-12-02: resumed after a session restart
+
+The Mapper helper (live map; last commit d7a3a86, live map wired behind KAVACH_LIVE_MAP), the Ministers helper (CHANNEL step 1; last commit ffd3a7d) and the Knowledge graph helper (trial on recordings; branch kg-trial, nothing committed yet) were cut off by a session restart and resumed from saved work. The map-reading test kept running by itself: 3,989 answers so far (slow stretch: gemma4:12b on whole maps). Nothing new reported or checked since the last entry.
