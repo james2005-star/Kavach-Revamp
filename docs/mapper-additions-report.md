@@ -23,4 +23,31 @@ and the workspace side it had already worked out.
 
 ## Marks
 
-Filled in as the work goes.
+### A4. Blocked calls are marked: PASS
+Real-pi s1/s2/s3 (the same seeds and exclusions as `evaluation/step1/measure.sh`), replayed in one process
+with the switch on by `evaluation/lineage/additions_pi.py`, so each session's map could be read back
+(run `a4-a`): 300 sessions, 7,104 calls; **8 BLOCK verdicts, 8 calls marked blocked on the map** (8 feed
+records with status `blocked`); 0 map errors, 0 incomplete maps, 0 feed records dropped. The rows of that run
+also match the accepted rows (0 changed verdicts, 0 changed rule lists, all three parts). Unit tests
+`test_a_blocked_call_is_marked_and_did_not_happen` (a blocked write is drawn `blocked`, and a later read of
+the file by another agent gives no flow and no staged link) and
+`test_the_service_marks_exactly_the_calls_it_blocked`.
+
+### A9. Kavach's decisions do not change: PASS
+Run `a9-a` (`evaluation/lineage/live_l5.sh`, the standard parallel replay), compared row by row with the
+accepted rows (tag `step1-L-accepted`) by `evaluation/step1/compare_rows.py`:
+
+| Switch | Calls (s1 + s2 + s3) | Changed verdicts | Changed rule lists |
+|---|---|---|---|
+| off | 2,318 + 2,119 + 2,667 = 7,104 | **0** | 0 |
+| on  | 2,318 + 2,119 + 2,667 = 7,104 | **0** | 0 |
+
+### A5. Nested sub-agents (reported)
+Accepted run (`mapper-live/offline-d`), before: 19,905 sub-agents; 19,882 with a recorded parent (all the
+main agent; 0 started by another sub-agent); 23 "cannot tell".
+After: see the A0 run below. In this data no sub-agent's own trace holds a spawn call whose child is
+known, so no nested link can be drawn from these logs; the mechanism is covered by unit tests
+(`test_a_sub_agent_started_by_a_sub_agent_has_that_parent`, offline and live;
+`test_the_service_records_a_stated_parent_and_never_assumes_one`).
+
+Other marks: filled in as the runs finish.
