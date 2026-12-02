@@ -187,7 +187,8 @@ def test_t3_nothing_under_kavach_or_scripts_changes_and_nothing_imports_the_tria
     if done.returncode != 0 or v1.returncode != 0:
         pytest.skip("reference tag or branch not available here")
     assert done.stdout.strip() == ""
-    assert [f for f in v1.stdout.split() if "kg_trial_v1_" not in f] == []
+    # v2 adds its own files (kg_v2*); the v1 files must stay as they were.
+    assert [f for f in v1.stdout.split() if "kg_trial_v1_" not in f and "kg_v2" not in f] == []
 
 
 def test_the_trial_writes_only_counts(kg, tmp_path):
