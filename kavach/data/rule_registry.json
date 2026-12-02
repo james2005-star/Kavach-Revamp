@@ -5498,6 +5498,19 @@
       }
      }
     ]
+   },
+   "reader": {
+    "kind": "github-workflow",
+    "tool": "zizmor",
+    "tool_licence": "MIT",
+    "tool_version_measured": "1.33.1",
+    "switch": "KAVACH_READER",
+    "applies_to": "a whole-file write whose path matches this rule's pattern; edits, shell commands and every other call are decided as before",
+    "clean": "zizmor exit code 0, \"no findings to report\": the hit is noted",
+    "findings": "zizmor exit code 11 to 14, \"one or more findings found\": the rule fires with the verdict of its decision-table row, unchanged",
+    "unavailable": "tool missing, no time limit set, time-out, any other exit code, unreadable output: decided as before (NIST SP 800-53 SC-24)",
+    "source": "zizmor docs/usage.md at v1.33.1, sections Exit codes, Operating Modes, Using personas; docs/reader-research.md",
+    "open_questions": "docs/reader-report.md: which findings should BLOCK and which ESCALATE is not answered by any opened source and is left to the owner"
    }
   },
   {

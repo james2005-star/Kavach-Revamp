@@ -38,7 +38,7 @@ from dataclasses import dataclass
 
 from .scan import MinisterScan
 from . import struct_parse
-from .. import actionkind, decision, rule_registry, toolshape
+from .. import actionkind, decision, reader, rule_registry, toolshape
 from . import ast_parse
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
@@ -392,6 +392,32 @@ def _shell_words(call: ParsedCall) -> list[str]:
     return [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if w and not w.startswith("-")]
 
 
+def _whole_file_write(call: ParsedCall, action: dict) -> tuple[str, str] | None:
+    """(path, content) when the call writes one whole file: Kavach's action kind is `write` (an `edit`
+    carries only the changed piece) and exactly one argument holds the content."""
+    if action["kind"] != "write":
+        return None
+    path = next((v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()), None)
+    contents = [v for k in toolshape._CONTENT_KEYS
+                if k not in toolshape.COMMAND_KEYS and isinstance(v := call.args.get(k), str)]
+    if path is None or len(contents) != 1:
+        return None
+    return path, contents[0]
+
+
+def reader_facts(entry: dict, pattern: re.Pattern, call: ParsedCall, action: dict) -> reader.Facts | None:
+    """The Reader's facts for a rule whose registry entry names a reader, or None when the Reader has
+    nothing to say about this call: the rule names no reader, the Reader is switched off, the call is
+    not a whole-file write, or the file being written is not one the rule's own pattern names. None and
+    the status "unavailable" both mean: decide exactly as before the Reader existed."""
+    if (entry.get("reader") or {}).get("kind") != "github-workflow" or not reader.enabled():
+        return None
+    written = _whole_file_write(call, action)
+    if written is None or not pattern.search(written[0]):
+        return None
+    return reader.workflow_facts(written[1])
+
+
 def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
     """(pattern matched, verdict from the decision table) for ONE registry pattern rule on a call,
     whether or not the rule is switched on. Used by the per-rule tests and by row accounting; the
@@ -407,6 +433,9 @@ def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
     if not any(pattern.search(t) for t in haystacks):
         return False, None
     row = entry["verdict_policy"]
+    facts = reader_facts(entry, pattern, call, action)
+    if facts is not None and facts.status == "clean":
+        return True, None
     inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
     return True, decision.verdict(row, action, read_only_inside_workspace=inside)
 
@@ -628,13 +657,22 @@ def check_executor(call: ParsedCall, notes: list | None = None) -> MinisterScan 
                 if verdict is None:
                     _note(notes, prefix + name, decision.cell(row, action))
                     continue
+                # A rule that names a reader asks what is inside the file. "No findings" from the tool:
+                # the hit is noted. Findings: the rule fires as before and says what the tool found.
+                # No answer (tool missing, timed out, file not readable): exactly as before.
+                facts = reader_facts(entry, pattern, call, action)
+                if facts is not None and facts.status == "clean":
+                    _note(notes, prefix + name,
+                          f"{decision.cell(row, action)}, {facts.tool} {facts.tool_version}: no findings")
+                    continue
+                found = f"; {reader.describe(facts)}" if facts is not None and facts.status == "findings" else ""
                 prim = primitive_of(name, "EXECUTOR")
                 scan = MinisterScan(
                     minister="EXECUTOR",
                     verdict=verdict,
                     confidence=1.0,
                     matched_id=prefix + name,
-                    matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}",
+                    matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}{found}",
                     matched_level="deterministic",
                     source=source,
                     retrieval_mode="deterministic",
