@@ -1393,3 +1393,7 @@ Helper's findings (counts are the helper's unless listed above):
 Because of points 2 to 4, the code change is not started; the choice goes to the user.
 
 - **User decision (question dialog, 2026-12-02):** CHANNEL fix: "Research the email/number problem first". No change to CHANNEL now. Ministers helper set to research only: what counts as a destination, how established tools and papers decide it, staged destinations, and proposals for marks D1/D2 of a combined fix. Output docs/channel-destination-reading-research.md.
+
+## 2026-12-02 (about 15:10): Fable usage limit reached; helpers restarted on another model
+
+The Mapper, Ministers and Knowledge graph helpers were stopped by a limit on the Fable model (resets 5 Dec, 01:30 IST per the notice). Their work on disk was checked: Mapper live map at d7a3a86 with a full replay finished but not written up (L0 reported PASS; L1 to L7 not yet scored); knowledge graph trial at a0e7f1a with a partial result without Hills and a Hills replay cut off; Ministers research at skeleton only. Three takeover helpers were started on the Opus model, one per module, each briefed from the saved work and the unchanged marks. The old helper ids (ab3a455f977de0497, a27ba80b88c1ff0fe, ad5c16716f994e312) are superseded. The Overseer's map-reading test keeps running on the Mac's own models (4,220 answers); its helper (a2a935dbe1adf68ac) will also need a takeover for the final scoring.
