@@ -44,7 +44,7 @@ Twin tests (a harmless look-alike per rule) are DONE; they are the test method f
 |---|---|---|---|
 | 2.1 | Mapper draws recorded sessions (9,901 drawn, 0 crashes) | DONE | |
 | 2.2 | Mapper clean-up: new reader, junk boxes removed | DONE, accepted | |
-| 2.3 | Mapper sees where data leaves (exits) | DONE: strict count passed its marks (about 97% both ways, two independent checkers agreeing 99%) | waiting for the user to accept; two small known bugs for later |
+| 2.3 | Mapper sees where data leaves (exits) | DONE: strict count passed its marks (about 97% both ways, two independent checkers agreeing 99%) | ACCEPTED by the user (tag mapper-exits-accepted); two small known bugs for later |
 | 2.4 | Mapper live (grows while agents work), joined to the new ministers, with size limits | NOT BUILT | |
 | 2.5 | Test: can a ready-made model read our maps? (three ways) | WAITING | marks drafted; needs the user's OK to run |
 | 2.6 | Overseer (code follows links; a model reads a small piece; code checks it) | NOT BUILT | design depends on 2.5 |
