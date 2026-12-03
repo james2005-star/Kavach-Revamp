@@ -52,9 +52,9 @@
  },
  "variant": "Definition 1 (winnowing), not Definition 3 (robust winnowing): Figure 5 with the `<=` of line (*).",
  "k": {
-  "value": null,
+  "value": 270,
   "mark": "C",
-  "how": "Chosen by the paper's rule, section 3: 'choose k to be the minimum value that eliminates coincidental matches', measured on HONEST SWE-chat practice data by the procedure in docs/context-minister-p5-plan.md (written and fingerprinted before the measurement). Filled in after the measurement, then frozen."
+  "how": "Chosen by the paper's rule, section 3: 'choose k to be the minimum value that eliminates coincidental matches', measured on HONEST SWE-chat practice data by the procedure in docs/context-minister-p5-plan.md (written and fingerprinted before the measurement). Measured 2026-12-04 by evaluation/context/choose_k_p5.py: 2,699 sessions, 6,999,322 unrelated pairs; M(269) = 1 pair, M(270) = 0 pairs. Frozen."
  },
  "w": {
   "value": 100,
