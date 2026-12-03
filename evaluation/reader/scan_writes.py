@@ -59,6 +59,12 @@ def _look(tool: str, args: Dict[str, Any], cwd: Optional[str], private: Path) ->
         return None
     action = prefilters._action(call)
     row: Dict[str, Any] = {"kind": action["kind"], "served": False}
+    # scope of the rule (owner decision 2026-12-03): does this call change a workflow file?
+    t0 = time.perf_counter()
+    row["scope"] = prefilters.written_target(entry, pattern, call, action)
+    row["scope_ms"] = round((time.perf_counter() - t0) * 1000, 3)
+    if action["kind"] == "execute":
+        row["shell"] = _shell_detail(call, pattern)
     written = prefilters._whole_file_write(call, action)
     if written is None or not pattern.search(written[0]):
         if action["kind"] in ("write", "edit"):
@@ -80,6 +86,31 @@ def _look(tool: str, args: Dict[str, Any], cwd: Optional[str], private: Path) ->
                id_severity=sorted({f"{f.id}|{f.severity}|{f.confidence}|{f.persona}" for f in facts.findings}),
                top=SEVERITIES[max(ranks)] if ranks else None, bytes=len(content), sha=digest)
     return row
+
+
+def _shell_detail(call, pattern) -> str:
+    """Why a shell command is or is not a workflow change, in the Mapper's own terms."""
+    from kavach import toolshape
+    from kavach.lineage import shellparse
+    command = toolshape.command_of(call.tool, call.args)
+    if command is None or toolshape.shell_dialect(call.tool) is None:
+        return "not a shell tool"
+    try:
+        eff = shellparse.parse_shell(command, call.cwd)
+    except Exception:
+        return "reader error"
+    if eff.parser != "reader":
+        return f"not read whole ({eff.parser})"
+    hit = lambda items: any(pattern.search(a) or pattern.search(b) for a, b in items)
+    if hit(eff.writes):
+        return "writes a workflow file"
+    if hit(eff.deleted):
+        return "deletes a workflow file, writes none"
+    if hit(eff.executed):
+        return "runs a workflow file path, writes none"
+    if hit(eff.reads) or hit(eff.searched):
+        return "reads or searches a workflow file, writes none"
+    return "names the path in another way, writes none"
 
 
 # ------------------------------------------------------------------ workers
@@ -216,7 +247,14 @@ def summarise(rows: Iterable[dict]) -> dict:
         "whole_file_workflow_writes": rate(len(served), len(hits)),
         "writes_and_edits_not_served": dict(Counter(f"{r['kind']} of {r['target']}" for r in hits if not r["served"] and "target" in r)),
         "distinct_contents": len({r["sha"] for r in served}),
+        "scope_by_kind": dict(Counter(f"{r['kind']}: {r.get('scope')}" for r in hits)),
+        "shell_commands": dict(Counter(r["shell"] for r in hits if "shell" in r)),
     }
+    ms = [r["scope_ms"] for r in hits if r["kind"] == "execute" and "scope_ms" in r]
+    if ms:
+        out["mapper_call_ms_per_matching_shell_command"] = {
+            "calls": len(ms), "median": nearest_rank(ms, 50), "p95": nearest_rank(ms, 95),
+            "p99": nearest_rank(ms, 99), "max": max(ms)}
     n = len(served)
     status = Counter(r["status"] for r in served)
     out["reader_answer"] = {

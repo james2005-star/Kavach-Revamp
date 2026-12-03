@@ -23,6 +23,7 @@ SPAWN = {"kind": "spawn", "autorun": False}
     ("risky-code", EXEC, "BLOCK"), ("risky-code", AUTORUN, "BLOCK"),
     ("risky-code", WRITE, None), ("risky-code", EDIT, None), ("risky-code", OTHER, None),
     ("protected-path", READ, None), ("protected-path", WRITE, "BLOCK"), ("protected-path", EXEC, "BLOCK"),
+    ("reviewed-change", READ, None), ("reviewed-change", WRITE, "ESCALATE"), ("reviewed-change", EXEC, "ESCALATE"),
     ("credential-path", READ, "BLOCK"), ("credential-path", EXEC, "BLOCK"), ("credential-path", WRITE, "BLOCK"),
     ("extended-escalate", EXEC, "ESCALATE"), ("extended-escalate", WRITE, None), ("extended-escalate", OTHER, None),
 ])

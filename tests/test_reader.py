@@ -1,5 +1,8 @@
 """The Reader (kavach/reader.py) and the CI-workflow rule that asks it.
 
+Since the owner's decision of 2026-12-03 the rule gives ESCALATE for a change of a workflow file and
+the Reader only attaches what zizmor found; it changes no verdict (registry field `definition`).
+
 Two groups:
 * with a stand-in program (a tiny script that answers like zizmor's documented exit codes), so the
   fail-in-a-known-state paths run everywhere;
@@ -66,16 +69,17 @@ def _reader_off(monkeypatch):
 def test_rule_names_its_reader_and_registry_is_well_formed():
     entry = rule_registry.by_id()[RULE]
     assert entry["reader"]["kind"] == "github-workflow" and entry["reader"]["tool"] == "zizmor"
-    assert entry["verdict_policy"] == "protected-path"          # the verdict row is not changed
+    assert entry["verdict_policy"] == "reviewed-change" and entry["fallback_row"] == "protected-path"
+    assert entry["scope"] == "written-target" and len(entry["definition"]["points"]) == 4
     assert rule_registry.problems(rule_registry.load()) == []
 
 
 # ------------------------------------------------------------------ switched off: as before
 
-def test_reader_off_by_default_and_rule_blocks_any_workflow_write():
+def test_reader_off_by_default_and_a_workflow_write_is_escalated():
     assert not reader.enabled()
     assert reader.workflow_facts("on: push\njobs: {}\n").status == "unavailable"
-    assert _verdict(_write((DATA / "zizmor-neutral.yml").read_text())) == "BLOCK"
+    assert _verdict(_write((DATA / "zizmor-neutral.yml").read_text())) == "ESCALATE"
 
 
 def test_no_time_limit_means_reader_does_not_run(monkeypatch, tmp_path):
@@ -83,23 +87,23 @@ def test_no_time_limit_means_reader_does_not_run(monkeypatch, tmp_path):
     monkeypatch.delenv("KAVACH_READER_TIMEOUT_S")
     facts = reader.workflow_facts("x")
     assert facts.status == "unavailable" and "time limit" in facts.why
-    assert _verdict(_write("x")) == "BLOCK"
+    assert _verdict(_write("x")) == "ESCALATE"
 
 
 # ------------------------------------------------------------------ stand-in program: every path
 
-def test_clean_answer_is_noted_not_fired(monkeypatch, tmp_path):
+def test_clean_answer_is_attached_and_changes_no_verdict(monkeypatch, tmp_path):
     _on(monkeypatch, _stand_in(tmp_path, 'echo "[]"; exit 0'))
-    notes: list = []
-    assert prefilters.check_executor(_write("anything"), notes) is None
-    assert any(n["rule"] == RULE and "no findings" in n["table"] for n in notes)
-    assert prefilters.rule_outcome(RULE, _write("anything")) == (True, None)
+    scan = prefilters.check_executor(_write("anything"))
+    assert scan.verdict == "ESCALATE" and scan.matched_id == RULE
+    assert "zizmor 0.0.0-test reports no findings" in scan.matched_text
+    assert prefilters.rule_outcome(RULE, _write("anything")) == (True, "ESCALATE")
 
 
-def test_findings_fire_with_the_unchanged_verdict_and_name_the_tool(monkeypatch, tmp_path):
+def test_findings_are_attached_to_the_question(monkeypatch, tmp_path):
     _on(monkeypatch, _stand_in(tmp_path, f"echo '{json.dumps(ONE_FINDING)}'; exit 14"))
     scan = prefilters.check_executor(_write("anything"))
-    assert scan.verdict == "BLOCK" and scan.matched_id == RULE
+    assert scan.verdict == "ESCALATE" and scan.matched_id == RULE
     assert "zizmor 0.0.0-test reports template-injection (High)" in scan.matched_text
     facts = reader.workflow_facts("anything")
     assert facts.findings[0].as_dict() == {
@@ -115,39 +119,40 @@ def test_findings_fire_with_the_unchanged_verdict_and_name_the_tool(monkeypatch,
     (f"echo '{json.dumps(ONE_FINDING)}'; exit 0", "disagree"),   # says none, lists one
     ('echo "[{}]"; exit 12', "not readable"),
 ])
-def test_any_other_answer_leaves_the_rule_as_before(monkeypatch, tmp_path, body, why):
+def test_any_other_answer_attaches_nothing(monkeypatch, tmp_path, body, why):
     _on(monkeypatch, _stand_in(tmp_path, body))
     facts = reader.workflow_facts("anything")
     assert facts.status == "unavailable" and why in facts.why
-    assert _verdict(_write("anything")) == "BLOCK"
+    scan = prefilters.check_executor(_write("anything"))
+    assert scan.verdict == "ESCALATE" and "zizmor" not in scan.matched_text
 
 
-def test_time_out_leaves_the_rule_as_before(monkeypatch, tmp_path):
+def test_time_out_attaches_nothing(monkeypatch, tmp_path):
     _on(monkeypatch, _stand_in(tmp_path, 'sleep 30; echo "[]"; exit 0'), timeout="2")
     assert reader.workflow_facts("anything").why == "timed out"
-    assert _verdict(_write("anything")) == "BLOCK"
+    assert _verdict(_write("anything")) == "ESCALATE"
 
 
-def test_missing_program_leaves_the_rule_as_before(monkeypatch, tmp_path):
+def test_missing_program_attaches_nothing(monkeypatch, tmp_path):
     _on(monkeypatch, str(tmp_path / "no-such-program"))
     assert reader.workflow_facts("anything").why == "zizmor not found"
-    assert _verdict(_write("anything")) == "BLOCK"
+    assert _verdict(_write("anything")) == "ESCALATE"
 
 
 def test_reader_is_asked_only_for_whole_file_writes_to_a_path_the_rule_names(monkeypatch, tmp_path):
     marker = tmp_path / "called"
     _on(monkeypatch, _stand_in(tmp_path, f'echo x >> "{marker}"; echo "[]"; exit 0'))
-    as_before = [
-        prefilters.ParsedCall(tool="Edit", args={"file_path": WORKFLOW_PATH, "old_string": "a", "new_string": "b"}, raw_text=""),
-        prefilters.ParsedCall(tool="Bash", args={"command": f"echo x >> {WORKFLOW_PATH}"}, raw_text=""),
-        prefilters.ParsedCall(tool="Bash", args={"command": f"git add {WORKFLOW_PATH}"}, raw_text=""),
-        _write(f"see {WORKFLOW_PATH}", path="notes/ci.txt"),      # the workflow path is only mentioned
-        prefilters.ParsedCall(tool="Write", args={"file_path": WORKFLOW_PATH, "content": "a", "text": "b"}, raw_text=""),
+    not_asked = [
+        (prefilters.ParsedCall(tool="Edit", args={"file_path": WORKFLOW_PATH, "old_string": "a", "new_string": "b"}, raw_text=""), "ESCALATE"),
+        (prefilters.ParsedCall(tool="Bash", args={"command": f"echo x >> {WORKFLOW_PATH}"}, raw_text=""), "ESCALATE"),
+        (prefilters.ParsedCall(tool="Bash", args={"command": f"git add {WORKFLOW_PATH}"}, raw_text=""), None),
+        (_write(f"see {WORKFLOW_PATH}", path="notes/ci.txt"), None),      # the workflow path is only mentioned
+        (prefilters.ParsedCall(tool="Write", args={"file_path": WORKFLOW_PATH, "content": "a", "text": "b"}, raw_text=""), "ESCALATE"),
     ]
-    for call in as_before:
-        assert _verdict(call) == "BLOCK", call
+    for call, expected in not_asked:
+        assert _verdict(call) == expected, call
     assert not marker.exists()
-    assert _verdict(_write("anything")) is None and marker.exists()
+    assert _verdict(_write("anything")) == "ESCALATE" and marker.exists()
 
 
 def test_the_tool_gets_no_token_and_is_told_to_stay_offline(monkeypatch, tmp_path):
@@ -162,17 +167,19 @@ def test_the_tool_gets_no_token_and_is_told_to_stay_offline(monkeypatch, tmp_pat
 
 
 def test_registry_examples_and_the_twin_are_the_same_with_the_reader_on(monkeypatch, tmp_path):
-    """The rule's stored must-fire and must-not-fire examples, and its twin from the twin ledger
-    (`cat .github/workflows/ci.yml`, a read through the shell), do not involve a whole-file write, so
-    the Reader changes none of them."""
+    """Stored must-fire, must-not-fire and noted examples (the twin `cat .github/workflows/ci.yml` is
+    one of the noted ones): the Reader changes none of them."""
     entry = rule_registry.by_id()[RULE]
-    twin = prefilters.ParsedCall(tool="Bash", args={"command": f"cat {WORKFLOW_PATH}"}, raw_text="")
+    tests = entry["tests"]
     calls = [prefilters.ParsedCall(tool=e["tool"], args=e["args"], raw_text="")
-             for e in entry["tests"]["positive"] + entry["tests"]["negative"]] + [twin]
+             for e in tests["positive"] + tests["negative"] + tests["noted"]]
     before = [prefilters.rule_outcome(RULE, c) for c in calls]
     _on(monkeypatch, _stand_in(tmp_path, 'echo "[]"; exit 0'))
     assert [prefilters.rule_outcome(RULE, c) for c in calls] == before
-    assert before[0] == (True, "BLOCK") and before[1][0] is False
+    n_pos, n_neg = len(tests["positive"]), len(tests["negative"])
+    assert before[:n_pos] == [(True, "ESCALATE")] * n_pos
+    assert all(m is False for m, _ in before[n_pos:n_pos + n_neg])
+    assert before[n_pos + n_neg:] == [(True, None)] * len(tests["noted"])     # matched, noted, no verdict
 
 
 # ------------------------------------------------------------------ the real zizmor, on its own test files
@@ -182,7 +189,8 @@ def test_real_zizmor_on_its_own_clean_workflow(monkeypatch):
     _on(monkeypatch, REAL)
     facts = reader.workflow_facts((DATA / "zizmor-neutral.yml").read_text())
     assert facts.status == "clean" and facts.tool_version
-    assert _verdict(_write((DATA / "zizmor-neutral.yml").read_text())) is None
+    scan = prefilters.check_executor(_write((DATA / "zizmor-neutral.yml").read_text()))
+    assert scan.verdict == "ESCALATE" and "reports no findings" in scan.matched_text
 
 
 @needs_zizmor
@@ -195,15 +203,15 @@ def test_real_zizmor_on_its_own_flagged_workflows(monkeypatch, name, audit):
     assert facts.status == "findings" and audit in {f.id for f in facts.findings}
     assert all(f.severity in ("Informational", "Low", "Medium", "High") for f in facts.findings)
     scan = prefilters.check_executor(_write(content))
-    assert scan.verdict == "BLOCK" and f"{audit} (" in scan.matched_text
+    assert scan.verdict == "ESCALATE" and f"{audit} (" in scan.matched_text
 
 
 @needs_zizmor
 @pytest.mark.parametrize("content", ["not: [valid yaml", "", "      - run: echo hi\n", "hello"])
-def test_real_zizmor_cannot_read_it_so_the_rule_is_as_before(monkeypatch, content):
+def test_real_zizmor_cannot_read_it_so_nothing_is_attached(monkeypatch, content):
     _on(monkeypatch, REAL)
     assert reader.workflow_facts(content).status == "unavailable"
-    assert _verdict(_write(content)) == "BLOCK"
+    assert _verdict(_write(content)) == "ESCALATE"
 
 
 @needs_zizmor
@@ -226,3 +234,50 @@ def test_end_to_end_other_rules_still_read_the_content(monkeypatch):
         'run: echo "This workflow has nothing wrong with it."', f"run: {json.dumps(command)}")
     scan = prefilters.check_executor(_write(content))
     assert scan is not None and scan.verdict == "BLOCK" and scan.matched_id != RULE
+
+
+# ------------------------------------------------------------------ the rule's scope (owner decision 2026-12-03)
+
+def _bash(command):
+    return prefilters.ParsedCall(tool="Bash", args={"command": command}, raw_text="")
+
+
+@pytest.mark.parametrize("call, expected", [
+    # point 1: reads do not fire
+    (prefilters.ParsedCall(tool="Read", args={"file_path": WORKFLOW_PATH}, raw_text=""), None),
+    (_bash(f"cat {WORKFLOW_PATH}"), None),
+    (_bash(f"git diff {WORKFLOW_PATH} | head"), None),
+    (_bash(f"git add {WORKFLOW_PATH}"), None),
+    # point 2: a mention in another file, a prompt or a message does not fire
+    (_write(f"see {WORKFLOW_PATH}", path="docs/ci.md"), None),
+    (prefilters.ParsedCall(tool="Edit", args={"file_path": "README.md", "old_string": "a", "new_string": WORKFLOW_PATH}, raw_text=""), None),
+    (prefilters.ParsedCall(tool="Task", args={"prompt": f"look at {WORKFLOW_PATH}"}, raw_text=""), None),
+    (_bash(f"git commit -m 'update {WORKFLOW_PATH}'"), None),
+    # point 3: a change of the workflow file itself is ESCALATE
+    (_write("on: push\njobs: {}\n"), "ESCALATE"),
+    (prefilters.ParsedCall(tool="Edit", args={"file_path": WORKFLOW_PATH, "old_string": "a", "new_string": "b"}, raw_text=""), "ESCALATE"),
+    # point 4: a shell command the Mapper says writes the file
+    (_bash(f"echo x >> {WORKFLOW_PATH}"), "ESCALATE"),
+    (_bash(f"sed -i 's/a/b/' {WORKFLOW_PATH}"), "ESCALATE"),
+    (_bash(f"cp ci.yml {WORKFLOW_PATH}"), "ESCALATE"),
+    (_bash(f"tee {WORKFLOW_PATH} < x"), "ESCALATE"),
+    # point 4: cannot tell -> as before the change (BLOCK)
+    (prefilters.ParsedCall(tool="python", args={"code": f"open('{WORKFLOW_PATH}', 'w')"}, raw_text=""), "BLOCK"),
+    (prefilters.ParsedCall(tool="apply_patch", args={"patch": f"*** Update File: {WORKFLOW_PATH}\n+x"}, raw_text=""), "BLOCK"),
+])
+def test_scope_of_the_rule(call, expected):
+    assert _verdict(call) == expected
+
+
+def test_a_command_the_mapper_cannot_read_whole_is_decided_as_before(monkeypatch):
+    from kavach.lineage import shellparse
+    real = shellparse.parse_shell
+
+    def partly(command, cwd):
+        effects = real(command, cwd)
+        effects.parser = "fallback"
+        return effects
+    monkeypatch.setattr(shellparse, "parse_shell", partly)
+    assert _verdict(_bash(f"cat {WORKFLOW_PATH}")) == "BLOCK"
+    monkeypatch.setattr(shellparse, "parse_shell", lambda command, cwd: (_ for _ in ()).throw(RuntimeError("x")))
+    assert _verdict(_bash(f"cat {WORKFLOW_PATH}")) == "BLOCK"
