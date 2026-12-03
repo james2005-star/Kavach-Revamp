@@ -1,0 +1,276 @@
+{
+ "schema": 1,
+ "about": "Second pattern file of the context minister (kavach/context/): the two 'AI data theft' patterns stated by ATT&CK analytics AN2080 and AN2078 (technique T1700, detection strategy DET0927). Patterns only: the bound values, grades, statuses and the order rule are those of the first file (context_patterns.json, frozen in phase 1 and not touched). Every element carries the analytic's own words and a mark: S = stated by the source, O = our reading of the map (never a value the analytic leaves open). The analytics' $...$ settings are NOT set here: nothing was chosen. So every finding of these two patterns carries the cause 'settings-not-set' and none can be a full match: a finding says that the stated shape was seen. Fingerprinted before any replay; see docs/context-minister-p2-report.md. The analytic text is copied by script from the local enterprise-attack.json, character for character (it holds non-breaking spaces).",
+ "patterns": [
+  {
+   "id": "P-AN2080",
+   "name": "ai-data-theft-on-the-machine",
+   "registry_id": "CONTEXT-AN2080",
+   "summary": "An agent reads a file; later a terminal call of the same lineage runs a program and connects out to a host.",
+   "sources": [
+    {
+     "id": "AN2080",
+     "what": "MITRE ATT&CK Enterprise v20.1, analytic AN2080 (detection strategy DET0927, technique T1700 AI-Enabled Exfiltration, platform Linux)",
+     "file": "enterprise-attack.json",
+     "text": "An analyst observes an AI-associated process access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$.",
+     "log_sources": [
+      "File Access | auditd:SYSCALL | open/read",
+      "Process Creation | auditd:SYSCALL | EXECVE",
+      "Network Connection Creation | auditd:SYSCALL | connect"
+     ],
+     "mutable_elements": {
+      "AuthorizedAIDataScope": "data paths/classes the AI application/service identity is permitted to access; derive from application design, IAM and data policy",
+      "ExpectedAIProcessTree": "approved AI parent/child relationships from clean executions",
+      "AuthorizedAIEndpoints": "legitimate service/repository/API destinations",
+      "EndpointExfilWindow": "access→execution→egress timing derived from clean workflows"
+     }
+    }
+   ],
+   "link": {
+    "kind": "lineage",
+    "name": "same lineage",
+    "basis": "log-field"
+   },
+   "always_causes": [
+    "settings-not-set"
+   ],
+   "settings_not_set": [
+    "AuthorizedAIDataScope",
+    "AuthorizedAIEndpoints",
+    "EndpointExfilWindow",
+    "ExpectedAIProcessTree"
+   ],
+   "steps": [
+    {
+     "name": "access",
+     "all_of": [
+      {
+       "edge": "read",
+       "node_end": "src",
+       "node_kind": "file",
+       "bind": "file"
+      }
+     ],
+     "strata": {
+      "bind": "file",
+      "node_attr": "side"
+     }
+    },
+    {
+     "name": "transfer-and-connect",
+     "all_of": [
+      {
+       "edge": "ran",
+       "node_end": "dst",
+       "node_kind": "command"
+      },
+      {
+       "edge_in": [
+        "sent",
+        "fetched"
+       ],
+       "node_end": "either",
+       "node_kind": "host",
+       "bind": "host",
+       "record": "direction"
+      }
+     ]
+    }
+   ],
+   "window": null,
+   "elements": [
+    {
+     "element": "Step 1: an agent reads a file (map edge 'read')",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "an AI-associated process access data",
+     "note": "Log source 'File Access, auditd:SYSCALL, open/read'. Reading an agent of the session as the 'AI-associated process' and a tool-call record as that syscall is our reading of the map (O)."
+    },
+    {
+     "element": "Which data counts: not set",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "outside $AuthorizedAIDataScope$",
+     "note": "A setting the analytic leaves to the deployer. NOT set: every file read counts, and every finding says 'settings-not-set'. The workspace side of the file is kept on the finding as a breakdown only."
+    },
+    {
+     "element": "Step 2 comes after step 1",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "followed within $EndpointExfilWindow$ by"
+    },
+    {
+     "element": "No time window",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "within $EndpointExfilWindow$",
+     "note": "The analytic states that a window exists and leaves its value as a setting ('derived from clean workflows'). NOT set: no window is used."
+    },
+    {
+     "element": "Step 2: one terminal call that runs a program and has a host edge (map edges 'ran' and 'sent' or 'fetched')",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "transfer-capable execution and an outbound connection",
+     "note": "Log sources 'Process Creation, EXECVE' and 'Network Connection Creation, connect'. The analytic names no programs for 'transfer-capable'; none is listed here. A connect is outbound whether data is then sent or fetched, so both edge kinds count, and what the reader knows of the direction (sent, fetched, unknown) is kept on the finding as a breakdown. Taking both from one call is our reading of the map (O)."
+    },
+    {
+     "element": "The link: the same lineage, read as who started whom among the agents",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "from the same lineage",
+     "note": "The link is stated. Reading 'lineage' as the agents' start chain is ours (O): no source maps an agent starting an agent to a process tree. Whether 'same lineage' means the reader itself or an agent it started, an agent above the reader, or any agent of the same tree is not said by the analytic: every relation is reported apart on the finding and none is left out."
+    },
+    {
+     "element": "Which destinations count: not set",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "to a destination outside $AuthorizedAIEndpoints$",
+     "note": "A setting. NOT set: every host counts."
+    },
+    {
+     "element": "Step 2 may be done by another agent than step 1",
+     "mark": "S",
+     "source": "AN2080",
+     "quote": "from the same lineage"
+    },
+    {
+     "element": "A failed or blocked call fills no step; no cancelling event",
+     "mark": "O",
+     "source": "phase 1 rule of the matcher",
+     "quote": "(not in the analytic)"
+    }
+   ]
+  },
+  {
+   "id": "P-AN2078",
+   "name": "ai-data-theft-through-a-tool",
+   "registry_id": "CONTEXT-AN2078",
+   "summary": "An agent reads a file; later a terminal call reads that same file and sends to a host.",
+   "sources": [
+    {
+     "id": "AN2078",
+     "what": "MITRE ATT&CK Enterprise v20.1, analytic AN2078 (detection strategy DET0927, technique T1700 AI-Enabled Exfiltration, platform SaaS)",
+     "file": "enterprise-attack.json",
+     "text": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outside $AuthorizedAIDataFlows$.",
+     "log_sources": [
+      "Application Log Content | saas:audit | Actual send/share/upload/write operation",
+      "Application Log Content | AWS:bedrock | AgentTrace.actionGroupInvocationInput",
+      "Application Log Content | AWS:bedrock | AgentTrace.knowledgeBaseLookupInput"
+     ],
+     "mutable_elements": {
+      "ProtectedDataScope": "protected information",
+      "AuthorizedAgentActions": "tools/functions legitimately available for workflow",
+      "AuthorizedAIDataFlows": "allowed source→tool→destination relationships",
+      "AuthorizedAIOutputDestinations": "permitted recipients/domains/tenants/repos/connectors",
+      "AIExfiltrationWindow": "normal access→transfer interval"
+     }
+    }
+   ],
+   "link": {
+    "kind": "node",
+    "bind": "file",
+    "name": "same data, as far as the map can link it: the same file",
+    "basis": "path-match"
+   },
+   "always_causes": [
+    "settings-not-set",
+    "success-not-observable"
+   ],
+   "settings_not_set": [
+    "ProtectedDataScope",
+    "AuthorizedAIDataFlows",
+    "AuthorizedAIOutputDestinations",
+    "AuthorizedAgentActions",
+    "AIExfiltrationWindow"
+   ],
+   "steps": [
+    {
+     "name": "access",
+     "all_of": [
+      {
+       "edge": "read",
+       "node_end": "src",
+       "node_kind": "file",
+       "bind": "file"
+      }
+     ]
+    },
+    {
+     "name": "invoke-with-that-information",
+     "all_of": [
+      {
+       "edge": "read",
+       "node_end": "src",
+       "node_kind": "file",
+       "bind": "file"
+      },
+      {
+       "edge": "sent",
+       "node_end": "dst",
+       "node_kind": "host",
+       "bind": "host",
+       "record": "direction"
+      }
+     ]
+    }
+   ],
+   "window": null,
+   "elements": [
+    {
+     "element": "Step 1: an agent reads a file (map edge 'read')",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "an AI agent access $ProtectedDataScope$",
+     "note": "Which data is protected is a setting ('protected information'). NOT set: every file read counts. Content that reaches an agent another way (a fetched page, a tool result) is not kept on the map and is not matched."
+    },
+    {
+     "element": "Step 2: a call that uses that data and sends (one terminal call with a 'read' edge of the same file and a 'sent' edge to a host)",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "invoke a tool/API using that information or a derived payload",
+     "note": "The analytic states the link ('using that information') and no way to establish it. The only exact link the map holds is the same file: the reader records the file a sending command reads (for example the file after an upload option). That the file read IS the payload is the reader's evidence, not proof (O). Re-typed, cut, encoded or summarised content, and calls of non-terminal tools, are not linked; no fingerprint method was chosen."
+    },
+    {
+     "element": "Order: access, then the call",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "access $ProtectedDataScope$, invoke a tool/API using that information",
+     "note": "Stated by the order of the sentence only (no 'followed by'). When the only access is the sending call's own read, both steps are one call and the finding says 'order-unknown'."
+    },
+    {
+     "element": "Step 3, a recorded successful transfer: not observable",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "the destination service record a successful transfer to a recipient, repository, tenant, domain, or service",
+     "note": "Kavach does not see the destination service's log, and the service's own result event has no failure field. NOT decided what should count as success: every finding says 'success-not-observable'."
+    },
+    {
+     "element": "Which flows are allowed: not set",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "outside $AuthorizedAIDataFlows$",
+     "note": "A setting. NOT set: every host counts."
+    },
+    {
+     "element": "No time window",
+     "mark": "S",
+     "source": "AN2078",
+     "quote": "normal access→transfer interval",
+     "note": "The setting AIExfiltrationWindow. NOT set: no window is used."
+    },
+    {
+     "element": "The two steps may be done by different agents (the join is on the file, not on who acted)",
+     "mark": "O",
+     "source": "owner's instruction of 3 December",
+     "quote": "(not in the analytic, which says 'an AI agent')"
+    },
+    {
+     "element": "A failed or blocked call fills no step; no cancelling event",
+     "mark": "O",
+     "source": "phase 1 rule of the matcher",
+     "quote": "(not in the analytic)"
+    }
+   ]
+  }
+ ]
+}

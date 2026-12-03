@@ -75,6 +75,10 @@ class Coordinator:
         # about to judge (`_with_channel_reading`). With the map off, or when the map cannot be relied
         # on for a session, CHANNEL is handed nothing and behaves exactly as it does without the map.
         self.live_map: Optional[Any] = None
+        # Optional context minister (kavach/context/; switch KAVACH_CONTEXT_MINISTER, off by default).
+        # Phase 1, advise only: it is told after the live map, so after the decision. Nothing here reads
+        # its findings, and it cannot change a verdict.
+        self.context: Optional[Any] = None
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -135,6 +139,8 @@ class Coordinator:
             self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
                                   proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None,
                                   verdict=decision.verdict, workspace=(action or {}).get("workspace"))
+            if self.context is not None:
+                self.context.after_event(domain)
         return decision
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
@@ -281,6 +287,8 @@ class Coordinator:
             self.live_map.on_observation(obs.event, domain, obs.session_id, obs.agent_id, obs.agent_type,
                                          obs.tool_name, obs.arguments, obs.text, obs.parent_session_id,
                                          obs.parent_agent_id)
+            if self.context is not None:
+                self.context.after_event(domain)
         return ObservationDecision(
             event=obs.event,
             verdict=sv.verdict,

@@ -24,6 +24,10 @@ verdict_policy, history, introduced, and for pattern rules pattern + tests.
            that located it, so a test can find it again. Phase 3 adds three types that point at dated
            copies kept beside the standards files: vendor-doc (a product's own documentation page),
            advisory (an OSV record) and malicious-packages (the OpenSSF malicious-packages data).
+           The context minister adds two: attack-analytic (an analytic object of the ATT&CK file, by its
+           AN id) and car (a MITRE CAR analytic, a dated copy under <standards>/kg-sources/car), and
+           paper (a published paper whose PDF and extracted text are saved under <standards>/papers
+           with their sha256; `support` is a span of that text).
   verdict_policy  the row of the decision table (kavach/decision.py) that gives the verdict.
 """
 
@@ -42,11 +46,14 @@ STATUSES = ("active", "retired", "extended", "switched")
 LIVE_STATUSES = ("active", "extended", "switched")
 OUTCOMES = ("KEEP", "REWRITE", "RETIRE", "NEW")
 SOURCE_TYPES = ("attack", "attack-procedure", "atlas", "cwe", "gitleaks", "sigma", "atomic",
-                "vendor-doc", "advisory", "malicious-packages")
+                "vendor-doc", "advisory", "malicious-packages", "attack-analytic", "car", "paper")
 REQUIRED = ("id", "minister", "kind", "class", "asserts", "status", "outcome", "sources", "standard_ids",
             "verdict_policy", "history", "introduced")
 STANDARD_ID = re.compile(r"^(?:T\d{4}(?:\.\d{3})?|CWE-\d+|AML\.T\d{4}(?:\.\d{3})?)$")
 _TRUE = ("1", "on", "true", "yes")
+# A context-minister pattern entry (kavach/context/): information only. It names the sources of a finding
+# and can never give a verdict (docs/context-minister-p1-report.md).
+ADVISE_ONLY = "none: advise only (a finding; changes no verdict)"
 _FLAGS = {"IGNORECASE": re.IGNORECASE, "DOTALL": re.DOTALL, "MULTILINE": re.MULTILINE}
 _PATH = Path(__file__).with_name("data") / "rule_registry.json"
 
@@ -155,9 +162,9 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
             out.append(f"{rid}: outcome {r.get('outcome')!r} is not one of {OUTCOMES}")
         live = r.get("status") in LIVE_STATUSES
         if r.get("status") == "switched":
-            if not re.match(r"^KAVACH_MINISTER_[A-Z]+$", str(r.get("switch") or "")):
+            if not re.match(r"^KAVACH_(?:MINISTER_[A-Z]+|CONTEXT_MINISTER)$", str(r.get("switch") or "")):
                 out.append(f"{rid}: switched rule without a KAVACH_MINISTER_* switch")
-            if r.get("verdict_policy") != "coded: ESCALATE":
+            if r.get("verdict_policy") not in ("coded: ESCALATE", ADVISE_ONLY):
                 out.append(f"{rid}: a switched rule may give ESCALATE at most")
         if live and not r.get("sources") and r.get("kind") != "opt-in":
             out.append(f"{rid}: active rule with no verified source")
