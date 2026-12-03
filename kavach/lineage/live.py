@@ -55,7 +55,7 @@ import time
 from collections import OrderedDict, deque
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
-from . import adapters, agentmap
+from . import adapters, agentmap, shellparse
 from .agentmap import (LIST_FIELDS, SEQ_FIELDS, Graph, MapState, draw_call, draw_flows, draw_reports, draw_spawns,
                        draw_staged, note_side)
 
@@ -191,6 +191,14 @@ class LiveMap:
         self.feed: Deque[dict] = deque(maxlen=max_feed)
         self.feed_n = 0
         self.feed_dropped = 0
+        # Files saved by curl or wget, for EXECUTOR-WRITTEN:download-run-temp-dir (`LiveMapper.downloads`):
+        # (fact number, "download" | "write", absolute path, agent, host). A "write" is kept only for a path
+        # that has a download fact, as it ends that download. `fact_status`: fact number -> the call's
+        # status once its result is in (until then it is running).
+        self.file_facts: List[Tuple[int, str, str, Optional[str], Optional[str]]] = []
+        self.fact_status: Dict[int, str] = {}
+        self.file_facts_cut = False
+        self._fact_no = 0
 
     # ------------------------------------------------------------------ the event feed
 
@@ -343,6 +351,7 @@ class LiveMap:
             return None
         scratch, st = Graph(), MapState()
         draw_call(scratch, st, akey, call, call["_seq"])
+        self._file_facts(akey, call, st)
         handle = id(call)
         self.pending[handle] = (akey, call, scratch, st)
         if len(self.pending) > MAX_PENDING:          # its result never came: draw it as it is
@@ -366,7 +375,38 @@ class LiveMap:
         call["_answered"] = True
         self._settle(akey, call)
 
+    def _file_facts(self, akey: str, call: dict, st: MapState) -> None:
+        """Note the files this call saves with curl or wget (the rule's own reader,
+        `written_files.downloads`, so what counts as a download is unchanged) and the other files it
+        writes (the map's own `writes_by_path` for this call). A blocked call is never noted."""
+        from .. import toolshape, written_files
+        raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
+        command = toolshape.command_of(str(call.get("raw_name") or ""), raw if isinstance(raw, dict) else {})
+        cwd = call.get("cwd") if isinstance(call.get("cwd"), str) else None
+        no = self._fact_no
+        self._fact_no += 1
+        call["_fact_no"] = no
+        saved = set()
+        for path, url in (written_files.downloads(command) if isinstance(command, str) else []):
+            absolute = written_files._absolute(path, cwd)
+            if absolute is None:                # cannot be told: the rule could never match it either
+                continue
+            saved.add(absolute)
+            self.file_facts.append((no, "download", absolute, akey, shellparse.host_of(url)))
+        known = {f[2] for f in self.file_facts if f[1] == "download"}
+        for p in sorted(st.writes_by_path):
+            for absolute in {p, "/private" + p if p.startswith("/tmp/") else p}:
+                if absolute in known and absolute not in saved:
+                    self.file_facts.append((no, "write", absolute, None, None))
+        if len(self.file_facts) > written_files.MAX_PINNED:     # the fallback's own bound
+            self.file_facts_cut = True
+            self.file_facts.clear()
+
     def _settle(self, akey: str, call: dict) -> None:
+        if "_fact_no" in call:
+            self.fact_status[call["_fact_no"]] = ("blocked" if call.get("blocked") else
+                                                  "failed" if call.get("is_error") else
+                                                  "ok" if call.get("_answered") else "no-result")
         scratch, sst = Graph(), MapState()
         draw_call(scratch, sst, akey, call, call.get("_seq", 0))
         self._record(self._call_record(akey, call, scratch, sst))
@@ -589,11 +629,42 @@ class LiveMapper:
             self.errors += 1
             return None
 
-    def staged(self, domain: str, carriers: List[str]) -> Optional[Dict[str, List[str]]]:
+    def downloads(self, domain: str) -> Optional[Dict[str, dict]]:
+        """Read by EXECUTOR-WRITTEN:download-run-temp-dir (through the coordinator): absolute path ->
+        {"agent", "host", "status"} for each file whose latest write in this session is a curl or wget
+        save by a call that was not blocked and did not fail (a call still running counts, as in
+        `staged`). None when the map of this session is not complete (an event was lost, it is frozen at
+        its size limit, or its list of file facts went over its bound); the caller then reads today's
+        record (`written_files`)."""
+        try:
+            with self._lock:
+                if domain in self._faulted:
+                    return None
+                m = self._maps.get(domain)
+                if m is None:
+                    return {}
+                if m.frozen or m.file_facts_cut:
+                    return None
+                out: "OrderedDict[str, dict]" = OrderedDict()
+                for no, op, path, agent, host in m.file_facts:
+                    status = m.fact_status.get(no, "running")
+                    if status in ("blocked", "failed"):
+                        continue                  # it saved or wrote nothing
+                    out.pop(path, None)
+                    if op == "download":
+                        out[path] = {"agent": agent, "host": host, "status": status}
+                return dict(out)
+        except Exception:
+            self.errors += 1
+            return None
+
+    def staged(self, domain: str, carriers: List[str],
+               by: Optional[Dict[str, Dict[str, str]]] = None) -> Optional[Dict[str, List[str]]]:
         """The hosts staged, as the map stands now, in each of the named carriers (`file:<path>`):
         the map's own staging steps (`MapState.stage_ops`) applied in order by `agentmap._apply`, as
         `draw_staged` does. Calls still running are included; blocked and failed calls staged nothing.
-        None when the map of this session is not complete."""
+        None when the map of this session is not complete. When `by` is given it is filled with
+        carrier -> host -> the agent whose staging step (the latest one naming that host) put it there."""
         try:
             with self._lock:
                 if domain in self._faulted:
@@ -610,13 +681,18 @@ class LiveMapper:
                 out: Dict[str, List[str]] = {}
                 for carrier in sorted(want):
                     state: tuple = ()
+                    who: Dict[str, str] = {}
                     for _key, _c, op, hosts in sorted((o for o in ops if o[1] == carrier),
                                                       key=lambda o: (tuple(o[0]), o[2], tuple(o[3]))):
                         state, cut = agentmap._apply(state, op, tuple(hosts))
                         if cut:
                             return None           # the per-carrier limit cut hosts off: not complete
+                        for h in hosts:
+                            who[h] = _key[1]      # the step's key is (time, agent, call number)
                     if state:
                         out[carrier] = list(state)
+                        if by is not None:
+                            by[carrier] = {h: who.get(h) for h in state}
                 return out
         except Exception:
             self.errors += 1

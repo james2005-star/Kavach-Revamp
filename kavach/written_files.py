@@ -103,21 +103,7 @@ class WrittenFiles:
             detection selects '/curl' or '/wget', '/tmp/' or '/dev/shm/', and 'sh -c'.
         A downloaded file run from any other directory is not returned (no published rule covers it here;
         the context minister's download-then-run pattern reports it)."""
-        remote = self._remote.get(domain)
-        if not remote:
-            return []
-        found: List[str] = []
-        for _runner, word in _executed_words(command):
-            key = _lookup_key(remote, word)
-            if key is not None:
-                path = remote[key]
-            else:                       # the same file named another way (`./f` after `cd /tmp`, or absolute)
-                path = _absolute(word, cwd)
-                if path is None or path not in remote.values():
-                    continue
-            if path is not None and path.startswith(TEMP_DIRS) and path not in found:
-                found.append(path)
-        return found
+        return temp_runs(self._remote.get(domain), command, cwd)
 
     def _combined_files(self, domain: str) -> "OrderedDict[str, str]":
         combined: "OrderedDict[str, str]" = OrderedDict()
@@ -183,6 +169,41 @@ _VALUE_OPTS = frozenset({"-H", "--header", "-d", "--data", "--data-binary", "--d
                          "--cookie-jar", "-m", "--max-time", "--connect-timeout", "-w", "--write-out",
                          "-F", "--form", "--retry", "-T", "--upload-file", "-x", "--proxy", "-r", "--range",
                          "-P", "--directory-prefix", "--header=", "-U", "-t", "--tries", "-T", "--timeout"})
+
+
+def temp_runs(remote: "Optional[OrderedDict[str, Optional[str]]]", command: str,
+              cwd: Optional[str] = None) -> List[str]:
+    """The matcher of `WrittenFiles.downloaded_temp_runs`, on a given table of downloads (key: the path as
+    a command named it, normalised; value: its absolute path, or None when that cannot be told). The
+    coordinator's own record is one such table; the live map's record (`map_table`) is another. One
+    matcher serves both, so what counts as running a downloaded file is the same either way."""
+    if not remote:
+        return []
+    found: List[str] = []
+    for _runner, word in _executed_words(command):
+        key = _lookup_key(remote, word)
+        if key is not None:
+            path = remote[key]
+        else:                       # the same file named another way (`./f` after `cd /tmp`, or absolute)
+            path = _absolute(word, cwd)
+            if path is None or path not in remote.values():
+                continue
+        if path is not None and path.startswith(TEMP_DIRS) and path not in found:
+            found.append(path)
+    return found
+
+
+def map_table(known: Dict[str, dict], command: str, cwd: Optional[str] = None) -> "OrderedDict[str, Optional[str]]":
+    """The live map's downloads (`LiveMapper.downloads`: absolute path -> facts) together with the files
+    the judged command itself saves (that call is not in the map yet: `curl -o f URL && sh f`), as a
+    table for `temp_runs`. The command's own downloads are read as `record_downloads` reads them."""
+    table: "OrderedDict[str, Optional[str]]" = OrderedDict()
+    for path in known:
+        table[_norm(path)] = path
+    for path, _url in downloads(command):
+        table.pop(_norm(path), None)
+        table[_norm(path)] = _absolute(path, cwd)
+    return table
 
 
 def downloads(command: str) -> List[Tuple[str, str]]:
