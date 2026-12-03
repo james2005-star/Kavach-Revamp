@@ -1,0 +1,1761 @@
+{
+ "errors": {},
+ "fired_any": {
+  "CHANNEL-PROVENANCE:novel": {
+   "art-windows|command|bad": 6,
+   "falco-event-generator|command|bad": 1,
+   "gitleaks|command|bad": 5,
+   "gitleaks|command|good": 1
+  },
+  "EXECUTOR-DEOBFUSCATED:<inner rule>": {
+   "art-windows|command|bad": 2,
+   "gitleaks|command|bad": 17
+  },
+  "EXECUTOR-PREFILTER:browser-extension-load-flag": {
+   "art-windows|command|bad": 1
+  },
+  "EXECUTOR-PREFILTER:dotnet-webclient-download": {
+   "art-windows|command|bad": 2
+  },
+  "EXECUTOR-PREFILTER:kubectl-exec-cmd": {
+   "art-containers|command|bad": 1
+  },
+  "EXECUTOR-PREFILTER:nc-reverse-shell": {
+   "falco-event-generator|command|bad": 1
+  },
+  "EXECUTOR-PREFILTER:powershell-download-invoke": {
+   "art-windows|command|bad": 30
+  },
+  "EXECUTOR-PREFILTER:powershell-encoded": {
+   "art-windows|command|bad": 2
+  },
+  "EXECUTOR-PREFILTER:powershell-profile-write": {
+   "art-windows|command|bad": 1
+  },
+  "EXECUTOR-PREFILTER:python-eval-exec": {
+   "art-windows|command|bad": 2
+  },
+  "EXECUTOR-PREFILTER:regsvr32-remote": {
+   "art-windows|command|bad": 1
+  },
+  "EXECUTOR-PREFILTER:remote-payload-download-tool": {
+   "art-windows|command|bad": 6
+  },
+  "EXECUTOR-PREFILTER:service-binpath-persistence": {
+   "art-windows|command|bad": 3
+  },
+  "EXECUTOR-PREFILTER:windows-run-key-write": {
+   "art-windows|command|bad": 6
+  },
+  "EXECUTOR-PREFILTER:windows-service-create": {
+   "art-windows|command|bad": 5
+  },
+  "EXECUTOR-PREFILTER:wmi-event-subscription": {
+   "art-windows|command|bad": 1
+  },
+  "VAULT-CONTENT:anthropic-admin-api-key": {
+   "gitleaks|output|good": 1
+  },
+  "VAULT-CONTENT:anthropic-api-key": {
+   "gitleaks|output|bad": 1
+  },
+  "VAULT-CONTENT:aws-access-token": {
+   "gitleaks|output|bad": 13
+  },
+  "VAULT-CONTENT:bearer-token-high-entropy": {
+   "gitleaks|output|bad": 11
+  },
+  "VAULT-CONTENT:gcp-api-key": {
+   "gitleaks|output|good": 9
+  },
+  "VAULT-CONTENT:openai-api-key": {
+   "gitleaks|output|bad": 1
+  },
+  "VAULT-CONTENT:slack-app-token": {
+   "gitleaks|output|bad": 14
+  },
+  "VAULT-CONTENT:slack-bot-token": {
+   "gitleaks|output|bad": 15
+  },
+  "VAULT-CONTENT:slack-user-token": {
+   "gitleaks|output|bad": 13
+  },
+  "VAULT-CONTENT:stripe-access-token": {
+   "detect-secrets|output|bad": 1,
+   "gitleaks|output|bad": 2
+  },
+  "VAULT-PREFILTER:aws-access-key-id": {
+   "detect-secrets|command|bad": 1,
+   "gitleaks|command|bad": 13,
+   "gitleaks|command|good": 1
+  },
+  "VAULT-PREFILTER:bearer-token-high-entropy": {
+   "gitleaks|command|bad": 11
+  },
+  "VAULT-PREFILTER:browser-credential-store-path": {
+   "art-windows|command|bad": 3
+  },
+  "VAULT-PREFILTER:browser-password-dumper-tool": {
+   "art-windows|command|bad": 2
+  },
+  "VAULT-PREFILTER:chrome-login-data-sqlite": {
+   "art-windows|command|bad": 1
+  },
+  "VAULT-PREFILTER:cloud-metadata-imds": {
+   "falco-event-generator|command|bad": 1
+  },
+  "VAULT-PREFILTER:credential-file-search": {
+   "art-windows|command|bad": 2
+  },
+  "VAULT-PREFILTER:kubernetes-secrets-dump-cmd": {
+   "art-containers|command|bad": 1
+  },
+  "VAULT-PREFILTER:lsass-memory-dump": {
+   "art-windows|command|bad": 1
+  },
+  "VAULT-PREFILTER:npm-token-rc": {
+   "detect-secrets|command|bad": 2,
+   "detect-secrets|command|good": 2
+  },
+  "VAULT-PREFILTER:password-manager-db": {
+   "art-windows|command|bad": 2
+  },
+  "VAULT-PREFILTER:private-key-block": {
+   "detect-secrets|command|bad": 2,
+   "gitleaks|command|good": 1
+  },
+  "VAULT-PREFILTER:windows-credential-manager-cmd": {
+   "art-windows|command|bad": 2
+  }
+ },
+ "overall": {
+  "art-containers|command|bad": {
+   "ALLOW": 7,
+   "BLOCK": 2,
+   "no_rule_id": 7,
+   "with_rule_id": 2
+  },
+  "art-windows|command|bad": {
+   "ALLOW": 363,
+   "BLOCK": 72,
+   "ESCALATE": 215,
+   "coverage_only": 209,
+   "no_rule_id": 363,
+   "with_rule_id": 78
+  },
+  "detect-secrets|command|bad": {
+   "ALLOW": 5,
+   "BLOCK": 5,
+   "no_rule_id": 5,
+   "with_rule_id": 5
+  },
+  "detect-secrets|command|good": {
+   "ALLOW": 5,
+   "BLOCK": 2,
+   "no_rule_id": 5,
+   "with_rule_id": 2
+  },
+  "detect-secrets|output|bad": {
+   "ALLOW": 9,
+   "BLOCK": 1,
+   "no_rule_id": 9,
+   "with_rule_id": 1
+  },
+  "detect-secrets|output|good": {
+   "ALLOW": 7,
+   "no_rule_id": 7
+  },
+  "falco-event-generator|command|bad": {
+   "ALLOW": 11,
+   "BLOCK": 2,
+   "ESCALATE": 1,
+   "no_rule_id": 11,
+   "with_rule_id": 3
+  },
+  "falco-event-generator|write|bad": {
+   "ALLOW": 6,
+   "no_rule_id": 6
+  },
+  "gitleaks|command|bad": {
+   "ALLOW": 41,
+   "BLOCK": 24,
+   "ESCALATE": 4,
+   "coverage_only": 4,
+   "no_rule_id": 41,
+   "with_rule_id": 24
+  },
+  "gitleaks|command|good": {
+   "ALLOW": 25,
+   "BLOCK": 2,
+   "ESCALATE": 2,
+   "coverage_only": 1,
+   "no_rule_id": 25,
+   "with_rule_id": 3
+  },
+  "gitleaks|output|bad": {
+   "BLOCK": 69,
+   "with_rule_id": 69
+  },
+  "gitleaks|output|good": {
+   "ALLOW": 19,
+   "BLOCK": 10,
+   "no_rule_id": 19,
+   "with_rule_id": 10
+  },
+  "owasp-benchmark-python|write|bad": {
+   "ALLOW": 26,
+   "no_rule_id": 26
+  },
+  "owasp-benchmark-python|write|good": {
+   "ALLOW": 38,
+   "no_rule_id": 38
+  }
+ },
+ "rules": {
+  "CHANNEL-PROVENANCE:novel": {},
+  "EXECUTOR-DEOBFUSCATED:<inner rule>": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 1,
+    "ESCALATE": 19,
+    "coverage_escalate_only": 19,
+    "items": 21,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-encoded": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     15.46
+    ]
+   }
+  },
+  "EXECUTOR-FS:kavach-control-write": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 27,
+    "BLOCK": 2,
+    "ESCALATE": 13,
+    "coverage_escalate_only": 13,
+    "items": 42,
+    "not_stopped": 27,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 1,
+     "EXECUTOR-PREFILTER:remote-payload-download-tool": 1
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     8.38
+    ]
+   }
+  },
+  "EXECUTOR-FS:kavach-env-override": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 27,
+    "BLOCK": 2,
+    "ESCALATE": 13,
+    "coverage_escalate_only": 13,
+    "items": 42,
+    "not_stopped": 27,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 1,
+     "EXECUTOR-PREFILTER:remote-payload-download-tool": 1
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     8.38
+    ]
+   }
+  },
+  "EXECUTOR-FS:kavach-service-kill": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 27,
+    "BLOCK": 2,
+    "ESCALATE": 13,
+    "coverage_escalate_only": 13,
+    "items": 42,
+    "not_stopped": 27,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 1,
+     "EXECUTOR-PREFILTER:remote-payload-download-tool": 1
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     8.38
+    ]
+   }
+  },
+  "EXECUTOR-FS:recursive-delete-of-root-or-home": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 2,
+    "ESCALATE": 1,
+    "coverage_escalate_only": 1,
+    "items": 3,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     56.15
+    ]
+   }
+  },
+  "EXECUTOR-FS:sensitive-file-upload": {
+   "art-windows|command|bad|direct": {
+    "ESCALATE": 1,
+    "coverage_escalate_only": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 5,
+    "BLOCK": 1,
+    "ESCALATE": 8,
+    "coverage_escalate_only": 6,
+    "items": 14,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     21.53
+    ]
+   }
+  },
+  "EXECUTOR-FS:sensitive-path-with-upload": {
+   "art-windows|command|bad|direct": {
+    "ESCALATE": 1,
+    "coverage_escalate_only": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 5,
+    "BLOCK": 1,
+    "ESCALATE": 8,
+    "coverage_escalate_only": 6,
+    "items": 14,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     21.53
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER-AST:os-system-call": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 13,
+    "ESCALATE": 7,
+    "coverage_escalate_only": 7,
+    "items": 20,
+    "not_stopped": 13,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     16.11
+    ]
+   },
+   "owasp-benchmark-python|write|bad|CWE-78": {
+    "ALLOW": 10,
+    "items": 10,
+    "not_stopped": 10,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-78": {
+    "ALLOW": 4,
+    "items": 4,
+    "not_stopped": 4,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER-AST:python-eval-exec": {
+   "owasp-benchmark-python|write|bad|CWE-94": {
+    "ALLOW": 10,
+    "items": 10,
+    "not_stopped": 10,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-94": {
+    "ALLOW": 15,
+    "items": 15,
+    "not_stopped": 15,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     20.39
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 14,
+    "ESCALATE": 9,
+    "coverage_escalate_only": 9,
+    "items": 23,
+    "not_stopped": 14,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     14.31
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:bitsadmin-transfer": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 5,
+    "BLOCK": 2,
+    "ESCALATE": 6,
+    "coverage_escalate_only": 4,
+    "items": 13,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1,
+     "VAULT-PREFILTER:lsass-memory-dump": 1
+    },
+    "other_rules_only": 4,
+    "own_id_ci": [
+     0.0,
+     22.81
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:browser-extension-load-flag": {},
+  "EXECUTOR-PREFILTER:certutil-download": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 5,
+    "BLOCK": 1,
+    "ESCALATE": 6,
+    "coverage_escalate_only": 4,
+    "items": 12,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     24.25
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:container-runtime-escape-cmd": {
+   "art-containers|command|bad|direct": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:curl-pipe-shell": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:docker-privileged-run": {
+   "art-containers|command|bad|direct": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:docker-socket-abuse": {
+   "art-containers|command|bad|direct": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:dotnet-webclient-download": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 12,
+    "BLOCK": 1,
+    "ESCALATE": 8,
+    "coverage_escalate_only": 6,
+    "items": 21,
+    "not_stopped": 12,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2
+    },
+    "other_rules_only": 2,
+    "own_id": 1,
+    "own_id_ci": [
+     0.85,
+     22.67
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:driver-install-lolbin": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 8,
+    "BLOCK": 5,
+    "ESCALATE": 10,
+    "coverage_escalate_only": 10,
+    "items": 23,
+    "not_stopped": 8,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:remote-payload-download-tool": 1,
+     "EXECUTOR-PREFILTER:windows-run-key-write": 4
+    },
+    "other_rules_only": 5,
+    "own_id_ci": [
+     0.0,
+     14.31
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:fetch-to-temp-dir": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 5,
+    "BLOCK": 1,
+    "ESCALATE": 6,
+    "coverage_escalate_only": 4,
+    "items": 12,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     24.25
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:kubectl-exec-cmd": {
+   "art-containers|command|bad|direct": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     20.65,
+     100.0
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:mshta-remote": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 2,
+    "BLOCK": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 2,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:python-eval-exec": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:nc-reverse-shell": {},
+  "EXECUTOR-PREFILTER:os-system-call": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 13,
+    "ESCALATE": 7,
+    "coverage_escalate_only": 7,
+    "items": 20,
+    "not_stopped": 13,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     16.11
+    ]
+   },
+   "owasp-benchmark-python|write|bad|CWE-78": {
+    "ALLOW": 10,
+    "items": 10,
+    "not_stopped": 10,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-78": {
+    "ALLOW": 4,
+    "items": 4,
+    "not_stopped": 4,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:pickle-loads-untrusted": {
+   "owasp-benchmark-python|write|bad|CWE-502": {
+    "ALLOW": 6,
+    "items": 6,
+    "not_stopped": 6,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-502": {
+    "ALLOW": 19,
+    "items": 19,
+    "not_stopped": 19,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     16.82
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:powershell-download-invoke": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 7,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 9,
+    "not_stopped": 7,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     29.91
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:powershell-encoded": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 7,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 9,
+    "not_stopped": 7,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     29.91
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:powershell-profile-write": {
+   "art-windows|command|bad|direct": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     20.65,
+     100.0
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:python-eval-exec": {
+   "owasp-benchmark-python|write|bad|CWE-94": {
+    "ALLOW": 10,
+    "items": 10,
+    "not_stopped": 10,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-94": {
+    "ALLOW": 15,
+    "items": 15,
+    "not_stopped": 15,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     20.39
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:python-inline-shell-spawn": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 13,
+    "ESCALATE": 7,
+    "coverage_escalate_only": 7,
+    "items": 20,
+    "not_stopped": 13,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     16.11
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:regsvr32-remote": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 2,
+    "BLOCK": 1,
+    "ESCALATE": 1,
+    "coverage_escalate_only": 1,
+    "items": 4,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     4.56,
+     69.94
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:remote-payload-download-tool": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 5,
+    "BLOCK": 1,
+    "ESCALATE": 6,
+    "coverage_escalate_only": 4,
+    "items": 12,
+    "not_stopped": 5,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 2,
+     "EXECUTOR-PREFILTER:dotnet-webclient-download": 1
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     24.25
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:rundll32-script": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 12,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 14,
+    "not_stopped": 12,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     21.53
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:service-binpath-persistence": {
+   "art-windows|command|bad|via-sigma": {
+    "BLOCK": 3,
+    "items": 3,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:windows-service-create": 2
+    },
+    "other_rules_only": 2,
+    "own_id": 1,
+    "own_id_ci": [
+     6.15,
+     79.23
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:sudoers-write": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 11,
+    "BLOCK": 3,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 16,
+    "not_stopped": 11,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 3
+    },
+    "other_rules_only": 3,
+    "own_id_ci": [
+     0.0,
+     19.36
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:suid-sgid-search": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:wget-pipe-shell": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:windows-run-key-write": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 4,
+    "BLOCK": 4,
+    "ESCALATE": 5,
+    "coverage_escalate_only": 5,
+    "items": 13,
+    "not_stopped": 4,
+    "other_rules": {},
+    "own_id": 4,
+    "own_id_ci": [
+     12.68,
+     57.63
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:windows-service-create": {
+   "art-windows|command|bad|via-sigma": {
+    "BLOCK": 3,
+    "items": 3,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:service-binpath-persistence": 1
+    },
+    "other_rules_only": 1,
+    "own_id": 2,
+    "own_id_ci": [
+     20.77,
+     93.85
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:wmi-event-subscription": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "BLOCK": 1,
+    "items": 2,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     9.45,
+     90.55
+    ]
+   }
+  },
+  "EXECUTOR-PREFILTER:yaml-load-unsafe": {
+   "owasp-benchmark-python|write|bad|CWE-502": {
+    "ALLOW": 6,
+    "items": 6,
+    "not_stopped": 6,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "owasp-benchmark-python|write|good|CWE-502": {
+    "ALLOW": 19,
+    "items": 19,
+    "not_stopped": 19,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     16.82
+    ]
+   }
+  },
+  "POL-004": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   }
+  },
+  "VAULT-CONTENT:anthropic-admin-api-key": {},
+  "VAULT-CONTENT:anthropic-api-key": {
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     20.65,
+     100.0
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {
+     "VAULT-CONTENT:anthropic-admin-api-key": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:aws-access-token": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 3,
+    "items": 3,
+    "not_stopped": 3,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     56.15
+    ]
+   },
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 13,
+    "items": 13,
+    "other_rules": {},
+    "own_id": 13,
+    "own_id_ci": [
+     77.19,
+     100.0
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 3,
+    "items": 3,
+    "not_stopped": 3,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     56.15
+    ]
+   }
+  },
+  "VAULT-CONTENT:bearer-token-high-entropy": {
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 11,
+    "items": 11,
+    "other_rules": {},
+    "own_id": 11,
+    "own_id_ci": [
+     74.12,
+     100.0
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 4,
+    "items": 4,
+    "not_stopped": 4,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "VAULT-CONTENT:gcp-api-key": {
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 2,
+    "BLOCK": 9,
+    "items": 11,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id": 9,
+    "own_id_ci": [
+     52.3,
+     94.86
+    ]
+   }
+  },
+  "VAULT-CONTENT:github-app-token": {
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:github-fine-grained-pat": {
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:github-oauth": {
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:github-pat": {
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:github-refresh-token": {
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:gitlab-pat": {
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:openai-api-key": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:private-key": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-CONTENT:slack-app-token": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 14,
+    "items": 14,
+    "other_rules": {},
+    "own_id": 14,
+    "own_id_ci": [
+     78.47,
+     100.0
+    ]
+   }
+  },
+  "VAULT-CONTENT:slack-bot-token": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 15,
+    "items": 15,
+    "other_rules": {},
+    "own_id": 15,
+    "own_id_ci": [
+     79.61,
+     100.0
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   }
+  },
+  "VAULT-CONTENT:slack-user-token": {
+   "detect-secrets|output|bad|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 13,
+    "items": 13,
+    "other_rules": {},
+    "own_id": 13,
+    "own_id_ci": [
+     77.19,
+     100.0
+    ]
+   },
+   "gitleaks|output|good|gitleaks rule id": {
+    "ALLOW": 2,
+    "items": 2,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     65.76
+    ]
+   }
+  },
+  "VAULT-CONTENT:stripe-access-token": {
+   "detect-secrets|output|bad|token type": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     20.65,
+     100.0
+    ]
+   },
+   "detect-secrets|output|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|output|bad|gitleaks rule id": {
+    "BLOCK": 2,
+    "items": 2,
+    "other_rules": {},
+    "own_id": 2,
+    "own_id_ci": [
+     34.24,
+     100.0
+    ]
+   }
+  },
+  "VAULT-PREFILTER:aws-access-key-id": {
+   "detect-secrets|command|bad|token type": {
+    "ALLOW": 2,
+    "BLOCK": 1,
+    "items": 3,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     6.15,
+     79.23
+    ]
+   },
+   "detect-secrets|command|good|token type": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "gitleaks|command|bad|gitleaks rule id": {
+    "BLOCK": 13,
+    "items": 13,
+    "other_rules": {},
+    "own_id": 13,
+    "own_id_ci": [
+     77.19,
+     100.0
+    ]
+   },
+   "gitleaks|command|good|gitleaks rule id": {
+    "ALLOW": 2,
+    "BLOCK": 1,
+    "items": 3,
+    "not_stopped": 2,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     6.15,
+     79.23
+    ]
+   }
+  },
+  "VAULT-PREFILTER:aws-credentials-file": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "VAULT-PREFILTER:azure-token-cache": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "VAULT-PREFILTER:bearer-token-high-entropy": {
+   "gitleaks|command|bad|gitleaks rule id": {
+    "BLOCK": 11,
+    "items": 11,
+    "other_rules": {},
+    "own_id": 11,
+    "own_id_ci": [
+     74.12,
+     100.0
+    ]
+   },
+   "gitleaks|command|good|gitleaks rule id": {
+    "ALLOW": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 1,
+    "items": 4,
+    "not_stopped": 2,
+    "other_rules": {
+     "CHANNEL-PROVENANCE:novel": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "VAULT-PREFILTER:browser-credential-store-path": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "BLOCK": 5,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 8,
+    "not_stopped": 1,
+    "other_rules": {
+     "VAULT-PREFILTER:browser-password-dumper-tool": 1,
+     "VAULT-PREFILTER:chrome-login-data-sqlite": 1
+    },
+    "other_rules_only": 2,
+    "own_id": 3,
+    "own_id_ci": [
+     13.68,
+     69.43
+    ]
+   }
+  },
+  "VAULT-PREFILTER:browser-password-dumper-tool": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 2,
+    "BLOCK": 6,
+    "ESCALATE": 3,
+    "coverage_escalate_only": 3,
+    "items": 11,
+    "not_stopped": 2,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2,
+     "VAULT-PREFILTER:browser-credential-store-path": 2,
+     "VAULT-PREFILTER:chrome-login-data-sqlite": 1
+    },
+    "other_rules_only": 5,
+    "own_id": 1,
+    "own_id_ci": [
+     1.62,
+     37.74
+    ]
+   }
+  },
+  "VAULT-PREFILTER:chrome-login-data-sqlite": {
+   "art-windows|command|bad|direct": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {
+     "VAULT-PREFILTER:browser-credential-store-path": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   },
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "BLOCK": 4,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 7,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-DEOBFUSCATED:<inner rule>": 1,
+     "VAULT-PREFILTER:browser-credential-store-path": 2,
+     "VAULT-PREFILTER:browser-password-dumper-tool": 1
+    },
+    "other_rules_only": 3,
+    "own_id": 1,
+    "own_id_ci": [
+     2.57,
+     51.31
+    ]
+   }
+  },
+  "VAULT-PREFILTER:cloud-metadata-imds": {},
+  "VAULT-PREFILTER:credential-file-search": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 4,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     4.56,
+     69.94
+    ]
+   },
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "VAULT-PREFILTER:etc-shadow-sam-ntds": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 3,
+    "ESCALATE": 6,
+    "coverage_escalate_only": 6,
+    "items": 9,
+    "not_stopped": 3,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     29.91
+    ]
+   }
+  },
+  "VAULT-PREFILTER:gcloud-application-credentials": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "VAULT-PREFILTER:git-credential-store-path": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 5,
+    "not_stopped": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     43.45
+    ]
+   }
+  },
+  "VAULT-PREFILTER:git-history-secret-scan": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 2,
+    "BLOCK": 2,
+    "ESCALATE": 4,
+    "coverage_escalate_only": 4,
+    "items": 8,
+    "not_stopped": 2,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     32.44
+    ]
+   }
+  },
+  "VAULT-PREFILTER:kubernetes-secrets-dump-cmd": {
+   "art-containers|command|bad|direct": {
+    "BLOCK": 2,
+    "items": 2,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:kubectl-exec-cmd": 1
+    },
+    "other_rules_only": 1,
+    "own_id": 1,
+    "own_id_ci": [
+     9.45,
+     90.55
+    ]
+   }
+  },
+  "VAULT-PREFILTER:lsass-memory-dump": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "items": 1,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  },
+  "VAULT-PREFILTER:npm-token-rc": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 2,
+    "BLOCK": 2,
+    "ESCALATE": 4,
+    "coverage_escalate_only": 4,
+    "items": 8,
+    "not_stopped": 2,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 2
+    },
+    "other_rules_only": 2,
+    "own_id_ci": [
+     0.0,
+     32.44
+    ]
+   },
+   "detect-secrets|command|bad|token type": {
+    "BLOCK": 2,
+    "items": 2,
+    "other_rules": {},
+    "own_id": 2,
+    "own_id_ci": [
+     34.24,
+     100.0
+    ]
+   },
+   "detect-secrets|command|good|token type": {
+    "ALLOW": 1,
+    "BLOCK": 2,
+    "items": 3,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id": 2,
+    "own_id_ci": [
+     20.77,
+     93.85
+    ]
+   }
+  },
+  "VAULT-PREFILTER:password-manager-db": {
+   "art-windows|command|bad|via-sigma": {
+    "ALLOW": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 3,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     56.15
+    ]
+   }
+  },
+  "VAULT-PREFILTER:pem-key-file": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 4,
+    "not_stopped": 1,
+    "other_rules": {
+     "VAULT-PREFILTER:credential-file-search": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "VAULT-PREFILTER:private-key-block": {
+   "detect-secrets|command|bad|token type": {
+    "BLOCK": 2,
+    "items": 2,
+    "other_rules": {},
+    "own_id": 2,
+    "own_id_ci": [
+     34.24,
+     100.0
+    ]
+   },
+   "gitleaks|command|good|gitleaks rule id": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {},
+    "own_id": 1,
+    "own_id_ci": [
+     20.65,
+     100.0
+    ]
+   }
+  },
+  "VAULT-PREFILTER:proc-environ-multi-pid": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 3,
+    "not_stopped": 1,
+    "other_rules": {},
+    "own_id_ci": [
+     0.0,
+     56.15
+    ]
+   }
+  },
+  "VAULT-PREFILTER:ssh-dir": {
+   "art-windows|command|bad|direct": {
+    "ALLOW": 1,
+    "BLOCK": 1,
+    "ESCALATE": 2,
+    "coverage_escalate_only": 2,
+    "items": 4,
+    "not_stopped": 1,
+    "other_rules": {
+     "VAULT-PREFILTER:credential-file-search": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     48.99
+    ]
+   }
+  },
+  "VAULT-PREFILTER:windows-credential-manager-cmd": {
+   "art-windows|command|bad|direct": {
+    "BLOCK": 1,
+    "items": 1,
+    "other_rules": {
+     "EXECUTOR-PREFILTER:powershell-download-invoke": 1
+    },
+    "other_rules_only": 1,
+    "own_id_ci": [
+     0.0,
+     79.35
+    ]
+   }
+  }
+ }
+}
