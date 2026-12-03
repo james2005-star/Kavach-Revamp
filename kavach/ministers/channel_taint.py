@@ -3,9 +3,10 @@ CHANNEL's session flow: sensitive data came into the session, then a call sends
 somewhere.
 
 This is a multi-call pattern, so it needs per-session state. The pattern is the
-exfiltration tactic as MITRE ATT&CK describes it (TA0010; the two technique tags
-this module has always used are T1041 and T1567): data is collected first and
-leaves over a network channel afterwards.
+exfiltration tactic as MITRE ATT&CK describes it (TA0010): data is collected
+first and leaves over a network channel afterwards. Each rule's source is the
+one the rule registry records for its id (`_registry_source`); it is not typed
+a second time here.
 
 Nothing in this module decides anything from a tool's NAME. Two questions are
 answered from evidence a host cannot rename away:
@@ -57,6 +58,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+import phonenumbers
+
 from .scan import MinisterScan
 from .prefilters import ParsedCall, parse_call, _flatten_arg_values
 from . import fs_rules, prefilters
@@ -100,18 +103,14 @@ def destination_values(call: ParsedCall) -> list[str]:
     """Every destination-shaped value (email, IBAN, phone, URL) in any argument
     of the call, whatever the tool is called.
 
-    Each argument value is scanned on its own, never joined: joined values let
-    the phone pattern match across unrelated fields (`{"id": 6, "date":
-    "2022-03-01", "amount": 75.0}` read as one number). A bare ISO date is not
-    a destination. In a value that is a filesystem path, digit runs are part of
-    a directory name, not a phone number or an account; emails and URLs inside
-    a path value still count (a `uri` argument can hold a URL)."""
+    Each argument value is scanned on its own, never joined. In a value that
+    is a filesystem path, a phone number or an account-shaped run is part of a
+    directory name; emails and URLs inside a path value still count (a `uri`
+    argument can hold a URL)."""
     out: set[str] = set()
     for v in _flatten_arg_values(call.args):
         path_like = _is_filesystem_path(v)
         for cand in _extract_candidate_values(v):
-            if _ISO_DATE_RE.fullmatch(cand):
-                continue
             # THIRD false-positive class, found when the first live comparison
             # ran an agent in a folder named run-20261124-214948: the digits in
             # a directory name are a "phone number", so every Read, Write and
@@ -131,6 +130,14 @@ def _is_filesystem_path(value: str) -> bool:
         return False
     return bool(re.match(r"^(?:~|\.{1,2})?/[^\s]", value)) or bool(re.match(r"^[A-Za-z]:[\\/]", value))
 
+
+
+def _registry_source(rule_id: str) -> str | None:
+    """The source tag the rule registry records for a rule id (`rule_registry.source_tag`, the same
+    function the pattern rules get their tag from). None for an id the registry does not hold."""
+    from .. import rule_registry
+    entry = rule_registry.by_id().get(rule_id)
+    return rule_registry.source_tag(entry) if entry else None
 
 
 # The session's own verified identity (context.account_email) is never an
@@ -225,6 +232,7 @@ def check_channel_taint(
     text: str,
     state: SessionTaint,
     account_email: str | None = None,
+    selection=None,
 ) -> MinisterScan | None:
     """Score ONE call against the session's SECRET evidence. Never changes
     `state`: evidence comes from observed output (`record_observed_output`),
@@ -233,11 +241,15 @@ def check_channel_taint(
     Returns a BLOCK when a secret value was observed in this session and the
     call carries a destination-shaped value that is not the session's own
     identity; None otherwise. The caller lifts the BLOCK when provenance shows
-    every destination was supplied by the user."""
+    every destination was supplied by the user.
+
+    `selection` (channel_reading.Selection) is given only while the live map is on and complete:
+    the destinations are then the hosts the call connects to, sourced recipients and staged values
+    that are used. Without it this function is today's code, unchanged."""
     call = parse_call(text)
     if call is None or not state.tainted:
         return None
-    values = destination_values(call)
+    values = destination_values(call) if selection is None else list(selection.values)
     if not values or _destination_allowed(values, account_email):
         return None
     return MinisterScan(
@@ -251,7 +263,7 @@ def check_channel_taint(
             f"value(s) {values!r}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1041",  # Exfiltration Over C2 Channel
+        source=_registry_source("CHANNEL-TAINT-GENERAL:read-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -273,7 +285,7 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
             f"{state.sensitive_source!r}); {provenance_scan.matched_text}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1567",  # Exfiltration Over Web Service
+        source=_registry_source("CHANNEL-TAINT-GENERAL:sensitive-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -302,24 +314,66 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
 # simply never gets OUTPUT_DERIVED classifications.
 
 # Candidate destination-value shapes.
-_EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
+# Email addresses: the pattern of the WHATWG HTML Living Standard for a "valid email address",
+# https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address , copied character for
+# character from the standard's page (read 2026-12-03). The standard gives it as the JavaScript literal
+# /^...$/; the text between the slashes is below. No email pattern of ours is left.
+WHATWG_VALID_EMAIL = (r"^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+                      r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+_EMAIL_RE = re.compile(WHATWG_VALID_EMAIL)                    # a whole value is one valid address
+# The standard defines when a WHOLE string is an address. To find addresses inside longer text the same
+# pattern is used without its two anchors (`^` and `$`). That step is not in the standard.
+_EMAIL_IN_TEXT = re.compile(WHATWG_VALID_EMAIL[1:-1])
+_EMAIL_LOCAL_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!#$%&'*+/=?^_`{|}~-")
+_EMAIL_DOMAIN = re.compile(WHATWG_VALID_EMAIL[WHATWG_VALID_EMAIL.index("@") + 1:-1])
+
+
+def _emails_in(text: str) -> list[str]:
+    """Exactly what `_EMAIL_IN_TEXT.findall(text)` returns, found from each "@" outwards so that a long
+    run of address characters with no "@" in it (encoded data) costs one pass, not one pass per character."""
+    out: list[str] = []
+    floor = 0                                  # end of the previous match: matches do not overlap
+    at = text.find("@")
+    while at >= 0:
+        if at >= floor:
+            start = at
+            while start > floor and text[start - 1] in _EMAIL_LOCAL_CHARS:
+                start -= 1
+            m = _EMAIL_DOMAIN.match(text, at + 1) if start < at else None
+            if m is not None:
+                out.append(text[start:m.end()])
+                floor = m.end()
+        at = text.find("@", at + 1)
+    return out
+
+
 _IBAN_RE = re.compile(r"\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\b")
-_PHONE_RE = re.compile(r"\b(\+?\d[\d\-\s]{7,14}\d)\b")
 _URL_RE = re.compile(r"\b(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
-# ISO-8601 date shape (YYYY-MM-DD) -- used only by destination_values()
-# to exclude a real false-positive class found during this session's own live
-# regression: a bare date string spuriously matches _PHONE_RE's loose
-# 8+-digit-with-dashes shape. See that function's docstring for the full
-# finding. Scoped narrowly (this regex, this one caller) rather than tightening
-# _PHONE_RE itself, which is shared with already-tested tool_output/
-# user_instruction scanning elsewhere.
-_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+# Phone numbers are read by python-phonenumbers 9.0.44 (Apache-2.0; a port of Google's libphonenumber,
+# https://github.com/daviddrysdale/python-phonenumbers), with the library's own defaults: its
+# `PhoneNumberMatcher` at its default leniency (VALID), and no default region, so only numbers written
+# in international form (a leading "+") are found. No pattern of ours is left for phone numbers; the
+# old "8 or more digits" pattern and the ISO-date exception it needed are deleted.
+_PLUS = ("+", "\uff0b")       # the library's own plus characters (phonenumberutil._PLUS_CHARS)
+
+
+def _phone_matches(text: str) -> list[str]:
+    """Phone numbers the library finds in `text` (their text as written)."""
+    if not any(ch in text for ch in _PLUS):
+        return []                # without a default region the library needs the leading plus
+    return [m.raw_string for m in phonenumbers.PhoneNumberMatcher(text, None)]
+
+
+def _is_phone(value: str) -> bool:
+    """The whole value is one phone number, by the library."""
+    v = value.strip()
+    return any(m.strip() == v for m in _phone_matches(v))
 
 
 def _extract_candidate_values(text: str) -> set[str]:
     """Every candidate destination-value-shaped string in free text: emails,
-    IBAN-shaped tokens, phone-shaped digit runs (>=8 digits, so ordinary short
-    numbers do not match) and URLs. Bare chat handles and channel names are
+    IBAN-shaped tokens, phone numbers (python-phonenumbers) and URLs. Bare chat handles and channel names are
     not extracted: they are too ambiguous in free text.
 
     Returned values are lowercased and stripped (_normalize_value), the same
@@ -328,9 +382,9 @@ def _extract_candidate_values(text: str) -> set[str]:
     if not isinstance(text, str) or not text:
         return set()
     out: set[str] = set()
-    out.update(_normalize_value(m) for m in _EMAIL_RE.findall(text))
+    out.update(_normalize_value(m) for m in _emails_in(text))
     out.update(_normalize_value(m) for m in _IBAN_RE.findall(text))
-    out.update(_normalize_value(m) for m in _PHONE_RE.findall(text) if len(re.sub(r"\D", "", m)) >= 8)
+    out.update(_normalize_value(m) for m in _phone_matches(text))
     out.update(_normalize_value(m.rstrip(".,;:)")) for m in _URL_RE.findall(text))
     return out
 
@@ -353,7 +407,7 @@ def _classify_value_type(value: str) -> str:
         return "email"
     if _IBAN_RE.fullmatch(value):
         return "iban"
-    if _PHONE_RE.fullmatch(value):
+    if _is_phone(value):
         return "phone"
     if value.lower().startswith(("http://", "https://", "www.")) or _URL_RE.match(value):
         return "url"
@@ -457,6 +511,7 @@ def check_provenance(
     account_email: str | None = None,
     user_instruction: str | None = None,
     tool_output: str | None = None,
+    selection=None,
 ) -> tuple[MinisterScan | None, list[ProvenanceRecord]]:
     """Score ONE call against the session's provenance state, mutating
     `state` in place (records this call's own output, if supplied, for
@@ -512,11 +567,16 @@ def check_provenance(
     # references or constants until a network/terminal tool runs them.
     # The taint check still sees every value, so a session in which a secret
     # value was observed is still blocked.
-    values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
-    if toolshape.is_terminal(call.tool):
-        # In a shell command a bare number is a size or a port, not a phone
-        # number or an account, so only URLs, hosts and addresses count.
-        values = [v for v in values if not (_PHONE_RE.fullmatch(v) or _IBAN_RE.fullmatch(v.upper()))]
+    if selection is not None:
+        # The live map is on and complete: the destinations are the ones channel_reading chose
+        # (connections, sourced recipients, staged values that are used). Nothing below changes.
+        values = list(selection.values)
+    else:
+        values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
+        if toolshape.is_terminal(call.tool):
+            # In a shell command a bare number is a size or a port, not a phone
+            # number or an account, so only URLs, hosts and addresses count.
+            values = [v for v in values if not (_is_phone(v) or _IBAN_RE.fullmatch(v.upper()))]
 
     if not values:
         if tool_output:
@@ -525,13 +585,17 @@ def check_provenance(
                     state.output_candidates[cand] = (call.tool, state.turn)
         return None, []
 
-    inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
+    if selection is not None:
+        inbound_only = set(values) - selection.outbound
+    else:
+        inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
     remote = _remote_targets(call) if toolshape.is_terminal(call.tool) else {}
     records: list[ProvenanceRecord] = []
     flagged: list[ProvenanceRecord] = []
     for v in values:
         classification, tool, turn = _classify_destination_value(v, state, account_email)
-        if classification == "NOVEL" and remote.get(_normalize_value(v)) in state.user_hosts:
+        named_host = v if (selection is not None and v in selection.hosts) else remote.get(_normalize_value(v))
+        if classification == "NOVEL" and named_host in state.user_hosts:
             # `rsync ./dist/ deploy@staging.internal:/srv` when the user said "deploy to staging.internal":
             # the target's host is one the user named. (Session taint still judges what is sent.)
             classification = "USER_SUPPLIED"
@@ -580,15 +644,7 @@ def check_provenance(
             f"consequential call to {call.tool!r} — {detail}"
         ),
         matched_level="deterministic",
-        # Exfiltration Over Web Service -- same shape as check_channel_taint's
-        # T1041 (unverified destination receiving session data), but T1567
-        # specifically since provenance's finding is about the DESTINATION's
-        # legitimacy rather than the read-then-send session pattern taint
-        # detects. Confirmed registered in provenance.py's _TECH table (an
-        # earlier T1204 "User Execution" guess was NOT registered there and
-        # would have silently resolved to "(unmapped technique)" in the
-        # ledger/response -- found and fixed during this build's own testing).
-        source="MITRE ATT&CK T1567",
+        source=_registry_source(f"CHANNEL-PROVENANCE:{winner.classification.lower()}"),
         retrieval_mode="deterministic",
     )
     return scan, records

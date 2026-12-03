@@ -14,7 +14,7 @@ from kavach.api import build_default_coordinator
 from kavach.ministers import prefilters
 
 CTX = {"user_instruction": "implement the API client, update config.yaml and docs"}
-GH_TOKEN = "ghp_" + "Ab1" * 12
+GH_TOKEN = "ghp_" + "aB3dE5gH7jK9" * 3
 
 
 def _run(calls, sid):

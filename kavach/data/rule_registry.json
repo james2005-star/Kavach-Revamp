@@ -6881,7 +6881,7 @@
    "minister": "VAULT",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "a 'Bearer <token>' with 24+ characters, three character classes and high entropy, not a placeholder",
+   "asserts": "a credential in a quoted curl header (gitleaks rule `curl-auth-header`, unchanged: its regex, entropy above 2.75, its keyword, the global allowlist and stopwords)",
    "status": "active",
    "outcome": "KEEP",
    "sources": [
@@ -6890,7 +6890,7 @@
      "type": "gitleaks",
      "id": "curl-auth-header",
      "name": "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed r",
-     "where": "rule regex",
+     "where": "rule regex, entropy, keywords; global allowlist",
      "support": "rule `curl-auth-header`: Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource.",
      "term": "[Bb]earer"
     }
@@ -7441,7 +7441,7 @@
    "minister": "VAULT",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "a live-looking Bearer token in observed text or in a document being written",
+   "asserts": "a credential in a quoted curl header (gitleaks rule `curl-auth-header`, unchanged: its regex, entropy above 2.75, its keyword, the global allowlist and stopwords) in observed text or in a document being written",
    "status": "active",
    "outcome": "KEEP",
    "sources": [
@@ -7450,7 +7450,7 @@
      "type": "gitleaks",
      "id": "curl-auth-header",
      "name": "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed r",
-     "where": "rule regex",
+     "where": "rule regex, entropy, keywords; global allowlist",
      "support": "rule `curl-auth-header`: Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource.",
      "term": "[Bb]earer"
     }
@@ -9990,8 +9990,8 @@
        "join": [
         "key AK",
         "IAIOSF",
-        "ODNN7E",
-        "XAMPLE end"
+        "ODNN7A",
+        "BCDEFG end"
        ]
       }
      }
@@ -9999,6 +9999,16 @@
     "negative": [
      {
       "text": "key AKIAIOSFODNN7 end"
+     },
+     {
+      "text": {
+       "join": [
+        "key AK",
+        "IAIOSF",
+        "ODNN7E",
+        "XAMPLE end"
+       ]
+      }
      }
     ]
    }
@@ -10193,21 +10203,11 @@
        "join": [
         "gi",
         "thub_p",
-        "at_aaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "a"
+        "at_",
+        {
+         "fill": "aB3dE5gH7jK9",
+         "len": 82
+        }
        ]
       }
      }

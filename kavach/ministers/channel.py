@@ -12,6 +12,11 @@ sensitive: sends are recognised by destination-shaped argument values, and
 sensitive data by observed content and paths.
 
 Optional ToolCall.context keys: account_email, user_instruction, tool_output.
+
+While the live map is on (switch KAVACH_LIVE_MAP) and complete for the session, the
+coordinator also hands over the map's reading of the call, and a destination is
+then a host the call connects to, a sourced recipient, or a staged value the call
+uses (channel_reading.py). Without that reading this minister is unchanged.
 State is in-memory and unbounded (one entry per session_id); no persistence.
 """
 
@@ -19,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from . import channel_taint as ct, observed_source, scan_to_result
+from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -43,11 +48,19 @@ class ChannelMinister:
         prov = self._provenance.setdefault(call.session_id, ct.new_provenance_state())
         account_email = _opt_str(call.context, "account_email")
 
-        taint_scan = ct.check_channel_taint(text, taint, account_email=account_email)
+        # The reading the coordinator took from the live map for this call, when the map is on and
+        # complete (channel_reading). Absent, or "not read in full": today's reading, unchanged.
+        reading = channel_reading.select(
+            ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
+            call.context.get(channel_reading.CONTEXT_KEY))
+        selection = reading if (reading is not None and not reading.as_today) else None
+
+        taint_scan = ct.check_channel_taint(text, taint, account_email=account_email, selection=selection)
         prov_scan, prov_records = ct.check_provenance(
             text, prov, account_email=account_email,
             user_instruction=_opt_str(call.context, "user_instruction"),
             tool_output=_opt_str(call.context, "tool_output"),
+            selection=selection,
         )
 
         if taint_scan is not None and taint_scan.verdict == "BLOCK" and prov_records and all(
@@ -58,6 +71,8 @@ class ChannelMinister:
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
+        if reading is not None:
+            result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
         tool_output = _opt_str(call.context, "tool_output")
         if tool_output:
             # A host that passes this call's own result with the call: evidence
