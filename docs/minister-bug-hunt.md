@@ -131,6 +131,14 @@ Line numbers are for `channel-fix` unless marked `reader-v1`.
 * Effect: replay (macOS sessions) escalation-type split shifts from coverage to risk; small recall loss for
   macOS persistence writes.
 
+### A11. `VAULT-CONTENT:gcp-api-key` flags strings that gitleaks' own allowlist for that rule excludes (added 3 Dec, user approved)
+
+Found by the published-suite test (branch `rule-test`, commit 9a1ba56; `docs/rule-test-report.md` §6 there).
+Of 29 gitleaks false-positive practice items, Kavach flagged 10 [19.9–52.7]; 9 are `gcp-api-key` strings
+that appear in gitleaks' own allowlist for that rule, which Kavach's code says it applies. Cause not yet
+investigated: check where the gitleaks allowlist is loaded for this rule and whether it is applied. Fix
+must follow gitleaks' allowlist exactly (source: gitleaks config, MIT), not a new list of ours.
+
 ## B. Confirmed behaviour that matches the written table but is probably unintended
 
 * B1. credential-path x spawn/other = BLOCK on a mere mention. `Task{prompt: "Check which keys are
