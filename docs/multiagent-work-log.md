@@ -1839,3 +1839,10 @@ What it shows: V removes blocks on both sides (fewer outputs count as a secret, 
 
 ### Demo plan (docs/demo/live-demo-plan.md; helper's report)
 Feasible. Verified read-only: allow and block work on three branches; "ask the person" on a CI workflow change works only on the reader branch; the live map grows in memory on the mapper branch. Missing: any way to read the live map from outside the service (to build); no single branch shows the whole storyboard (proposed: a demo-live branch from kavach-joined with reader-v1 and mapper-manual-fixes merged; trial merges clean); an offline replay driver. Recommended tool: Claude Code in a terminal (the only one supporting allow, block, ask and sub-agents; VS Code's hook harness is in preview and deprecated). On this Mac: the `claude` link on PATH is broken; a November Kavach service is still listening on 127.0.0.1:8088; screen-recording permission is not granted to the terminal. Effort: three working days plus one spare. Nine questions for the user are in the plan.
+
+## 2026-12-03 (evening): user decisions (question dialog)
+1. Attack data: keep Hills as the honest "we cannot see this" result AND find a fitting published attack set where data moves between agents or steps and leaves during the session. Research started (docs/attack-data-options-research.md); nothing is downloaded yet; we do not write our own attacks.
+2. Demo tool: Claude Code in a terminal.
+3. Demo branch: yes, a separate demo-live branch joining the live map work and the new CI rule. Demo helper told to build (branch, read-only live-map routes and viewer, practice project, offline replay, run-sheet); it runs no real agent session itself.
+4. Email pattern: match WHOLE VALUES only (as the standard is meant), measured again before keeping. Queued for the ministers work; not started.
+Running (three): context minister protected list (branch context-minister-p4), demo build, attack-data research. Stopped and not restarted: Reader edits and extra checkers, Clerk build, joined branch, map-test scoring, references, team packs, email whole-value change, ministers reading the map (plan stage).
