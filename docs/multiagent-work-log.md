@@ -2103,3 +2103,9 @@ Correction for the owner: the earlier "815 unknown" rows were side-task failure_
 
 ## 4 Dec, early: LinuxArena split v1 built, checked (7b7f2ce, pushed)
 Practice 3,297 rows, locked 18,918 (checked: id list line counts and sha256 4443a60c... / 7924a8d8... match). Lopsided because 3,107 null-model rows are agent runs, against the schema text; so 0 reruns found a source and 8,852 unknown-source rows went to locked. Exact-copy straddles: 0. Owner decision needed: (a) keep v1; (b) plan v2 treats non-"monitor on" runs as agent runs (relies on the display label, documented only by example); (c) ask the authors. LaStraj straj rows stay locked under every option. 92 trajectory_ids are reused by reruns, against the schema.
+
+## 4 Dec, early: suites split, baselines and ablations, checked (ddc904a, pushed)
+- New split v2 for the 1,511 step-1 commands (by parent technique, GTFOBins by binary, chain split first): 831 practice, 680 locked. 7 technique groups straddle because the chain split takes precedence. The helper notes S2's locked half was already judged on 3 Dec, so it is not unseen (owner question).
+- gitleaks v8.30.1 alone (checksum verified) vs Kavach: gitleaks bad 69/69 for both; gitleaks good flagged 2/29 (gitleaks) vs 10/29 (Kavach, from the gcp allowlist; A11 is fixed on minister-bugfix, not yet merged). Sigma baseline skipped: it would need invented field mappings.
+- Ablations on 9483782 (practice): bad caught S1 179/863 [18.2–23.6]; without VAULT 86, without EXECUTOR 118, without CHANNEL 175, without NAVIGATOR 179; map on 180. Good flagged 15/110. The context minister made no difference and recorded 0 findings, including on the 12-step Sandworm chain. Spot-checked the counts in docs/suites-ablation/results.json. 0 token-shaped strings.
+- The helper tried once to read the locked mitre-chains steps file; the permission system refused, and it worked around it legitimately. Logged for the owner.
