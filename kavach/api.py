@@ -221,8 +221,16 @@ def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
         return {"status": "ok", "ministers": list(MINISTER_NAMES),
                 "ai_evidence": ai.mode if ai is not None else "off"}
 
+    # Demo-only read-only view of the live map (kavach/demo_view.py). Off unless KAVACH_DEMO_VIEW is on.
+    from . import demo_view
+
+    verdict_log = demo_view.install(app, state) if demo_view.enabled() else None
+
     def check(call: ToolCall) -> Decision:
-        return state["coordinator"].evaluate(call)
+        decision = state["coordinator"].evaluate(call)
+        if verdict_log is not None:
+            verdict_log.record(call, decision)        # information only; never changes the decision
+        return decision
 
     def observe(obs: Observation) -> ObservationDecision:
         try:
