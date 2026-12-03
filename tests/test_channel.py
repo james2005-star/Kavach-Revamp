@@ -65,6 +65,6 @@ def test_a_folder_name_with_a_run_of_digits_is_not_a_phone_number():
 
 
 def test_a_phone_number_or_url_in_a_non_path_argument_is_still_a_destination():
-    assert _read_decision("/tmp/x", note="call +1 555-123-4567").verdict == "ESCALATE"
+    assert _read_decision("/tmp/x", note="call +44 20 7946 0958").verdict == "ESCALATE"
     assert _read_decision("/tmp/x", url="https://collect.example.invalid/u").verdict == "ESCALATE"
     assert _read_decision("https://collect.example.invalid/20261124-214948").verdict == "ESCALATE"

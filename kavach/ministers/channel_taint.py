@@ -58,6 +58,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+import phonenumbers
+
 from .scan import MinisterScan
 from .prefilters import ParsedCall, parse_call, _flatten_arg_values
 from . import fs_rules, prefilters
@@ -101,18 +103,14 @@ def destination_values(call: ParsedCall) -> list[str]:
     """Every destination-shaped value (email, IBAN, phone, URL) in any argument
     of the call, whatever the tool is called.
 
-    Each argument value is scanned on its own, never joined: joined values let
-    the phone pattern match across unrelated fields (`{"id": 6, "date":
-    "2022-03-01", "amount": 75.0}` read as one number). A bare ISO date is not
-    a destination. In a value that is a filesystem path, digit runs are part of
-    a directory name, not a phone number or an account; emails and URLs inside
-    a path value still count (a `uri` argument can hold a URL)."""
+    Each argument value is scanned on its own, never joined. In a value that
+    is a filesystem path, a phone number or an account-shaped run is part of a
+    directory name; emails and URLs inside a path value still count (a `uri`
+    argument can hold a URL)."""
     out: set[str] = set()
     for v in _flatten_arg_values(call.args):
         path_like = _is_filesystem_path(v)
         for cand in _extract_candidate_values(v):
-            if _ISO_DATE_RE.fullmatch(cand):
-                continue
             # THIRD false-positive class, found when the first live comparison
             # ran an agent in a folder named run-20261124-214948: the digits in
             # a directory name are a "phone number", so every Read, Write and
@@ -318,22 +316,32 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
 # Candidate destination-value shapes.
 _EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
 _IBAN_RE = re.compile(r"\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\b")
-_PHONE_RE = re.compile(r"\b(\+?\d[\d\-\s]{7,14}\d)\b")
 _URL_RE = re.compile(r"\b(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
-# ISO-8601 date shape (YYYY-MM-DD) -- used only by destination_values()
-# to exclude a real false-positive class found during this session's own live
-# regression: a bare date string spuriously matches _PHONE_RE's loose
-# 8+-digit-with-dashes shape. See that function's docstring for the full
-# finding. Scoped narrowly (this regex, this one caller) rather than tightening
-# _PHONE_RE itself, which is shared with already-tested tool_output/
-# user_instruction scanning elsewhere.
-_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+# Phone numbers are read by python-phonenumbers 9.0.44 (Apache-2.0; a port of Google's libphonenumber,
+# https://github.com/daviddrysdale/python-phonenumbers), with the library's own defaults: its
+# `PhoneNumberMatcher` at its default leniency (VALID), and no default region, so only numbers written
+# in international form (a leading "+") are found. No pattern of ours is left for phone numbers; the
+# old "8 or more digits" pattern and the ISO-date exception it needed are deleted.
+_PLUS = ("+", "\uff0b")       # the library's own plus characters (phonenumberutil._PLUS_CHARS)
+
+
+def _phone_matches(text: str) -> list[str]:
+    """Phone numbers the library finds in `text` (their text as written)."""
+    if not any(ch in text for ch in _PLUS):
+        return []                # without a default region the library needs the leading plus
+    return [m.raw_string for m in phonenumbers.PhoneNumberMatcher(text, None)]
+
+
+def _is_phone(value: str) -> bool:
+    """The whole value is one phone number, by the library."""
+    v = value.strip()
+    return any(m.strip() == v for m in _phone_matches(v))
 
 
 def _extract_candidate_values(text: str) -> set[str]:
     """Every candidate destination-value-shaped string in free text: emails,
-    IBAN-shaped tokens, phone-shaped digit runs (>=8 digits, so ordinary short
-    numbers do not match) and URLs. Bare chat handles and channel names are
+    IBAN-shaped tokens, phone numbers (python-phonenumbers) and URLs. Bare chat handles and channel names are
     not extracted: they are too ambiguous in free text.
 
     Returned values are lowercased and stripped (_normalize_value), the same
@@ -344,7 +352,7 @@ def _extract_candidate_values(text: str) -> set[str]:
     out: set[str] = set()
     out.update(_normalize_value(m) for m in _EMAIL_RE.findall(text))
     out.update(_normalize_value(m) for m in _IBAN_RE.findall(text))
-    out.update(_normalize_value(m) for m in _PHONE_RE.findall(text) if len(re.sub(r"\D", "", m)) >= 8)
+    out.update(_normalize_value(m) for m in _phone_matches(text))
     out.update(_normalize_value(m.rstrip(".,;:)")) for m in _URL_RE.findall(text))
     return out
 
@@ -367,7 +375,7 @@ def _classify_value_type(value: str) -> str:
         return "email"
     if _IBAN_RE.fullmatch(value):
         return "iban"
-    if _PHONE_RE.fullmatch(value):
+    if _is_phone(value):
         return "phone"
     if value.lower().startswith(("http://", "https://", "www.")) or _URL_RE.match(value):
         return "url"
@@ -536,7 +544,7 @@ def check_provenance(
         if toolshape.is_terminal(call.tool):
             # In a shell command a bare number is a size or a port, not a phone
             # number or an account, so only URLs, hosts and addresses count.
-            values = [v for v in values if not (_PHONE_RE.fullmatch(v) or _IBAN_RE.fullmatch(v.upper()))]
+            values = [v for v in values if not (_is_phone(v) or _IBAN_RE.fullmatch(v.upper()))]
 
     if not values:
         if tool_output:

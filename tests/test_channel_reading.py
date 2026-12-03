@@ -71,9 +71,11 @@ def test_a_link_that_is_only_written_is_noted():
     assert s.values == [] and s.noted == {"url": 1, "email": 1}
 
 
-def test_a_number_in_a_command_is_noted_not_a_phone_destination():
+def test_a_run_id_in_a_command_is_not_a_phone_number_and_a_real_one_is_noted():
     s = chosen("Bash", command="gh run view 16234567890 --log")
-    assert s.values == [] and s.noted == {"phone": 1}
+    assert s.values == [] and s.noted == {}                    # python-phonenumbers finds no number here
+    s = chosen("Bash", command='echo "call +44 20 7946 0958"')
+    assert s.values == [] and s.noted == {"phone": 1}          # a number that is only written
 
 
 def test_a_link_in_the_content_of_a_written_file_is_noted():

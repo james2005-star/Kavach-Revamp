@@ -73,6 +73,13 @@ gitleaks' own `detect/detect.go` does; that file is new code written from readin
 
 gitleaks is distributed under the MIT License. Copyright (c) 2019 Zachary Rice.
 
+## python-phonenumbers (dependency, not copied)
+
+`kavach/ministers/channel_taint.py` reads phone numbers with python-phonenumbers
+(https://github.com/daviddrysdale/python-phonenumbers), a Python port of Google's libphonenumber.
+It is a dependency (`requirements.txt`); no code of it is in this repository. Version measured:
+9.0.44. Licence: Apache License 2.0 (the repository's LICENSE file, checked 2026-12-03).
+
 ## SigmaHQ rules (cited, not copied)
 
 Some registry entries cite SigmaHQ detection rules (https://github.com/SigmaHQ/sigma) by rule id,

@@ -81,12 +81,21 @@ def test_a_new_address_sent_to_is_escalated_with_the_map_on_too():
             "ESCALATE", "CHANNEL-PROVENANCE:novel")
 
 
-def test_a_run_id_in_a_command_is_no_longer_a_phone_destination_after_a_secret():
+def test_a_run_id_in_a_command_is_not_a_phone_destination_after_a_secret():
+    # since python-phonenumbers reads phone numbers, a run id is no phone number with the map off either
     off, on = coordinator(False), coordinator(True)
     for c in (off, on):
         see_secret(c)
-    assert channel(call(off, "Bash", command="gh run view 16234567890 --log"))[0] == "BLOCK"
+    assert channel(call(off, "Bash", command="gh run view 16234567890 --log"))[0] == "ALLOW"
     assert channel(call(on, "Bash", command="gh run view 16234567890 --log"))[0] == "ALLOW"
+
+
+def test_a_written_phone_number_after_a_secret_counts_today_and_is_noted_with_the_map():
+    off, on = coordinator(False), coordinator(True)
+    for c in (off, on):
+        see_secret(c)
+    assert channel(call(off, "Bash", command='echo "call +44 20 7946 0958"'))[0] == "BLOCK"
+    assert channel(call(on, "Bash", command='echo "call +44 20 7946 0958"'))[0] == "ALLOW"
 
 
 def test_mail_to_a_new_recipient_after_a_secret_is_blocked_and_a_co_author_line_is_not():
