@@ -12,7 +12,8 @@
   "advisory": "OSV.dev records, dated copies in the same folders",
   "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)",
   "attack-analytic": "analytic objects (AN ids) of the MITRE ATT&CK Enterprise file",
-  "car": "MITRE Cyber Analytics Repository (Apache-2.0), dated copies under <standards>/kg-sources/car"
+  "car": "MITRE Cyber Analytics Repository (Apache-2.0), dated copies under <standards>/kg-sources/car",
+  "paper": "published papers, PDF and extracted text saved with sha256 under <standards>/papers"
  },
  "rules": [
   {
@@ -11743,6 +11744,142 @@
     ],
     "negative": [
      "tests/test_context_patterns_2.py::test_an2078_another_file_sent_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-TAINT-A",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent whose sensitivity taint (the join of the published labels of what it read, carried through files across agents) is above the published level sent to a host outside the published local set",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Sistla, Solko-Breslin, Jha, Kanade, Dvijotham. Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents. arXiv:2611.25599v1 (2026-11-20)",
+     "type": "paper",
+     "id": "tether",
+     "name": "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents",
+     "where": "saved text papers/tether.txt, opened 2026-12-03",
+     "support": "] set BlockedDestinations := [] set BlockedSources := [] set DeclaredHosts := [\"*\"] set LocalPaths := [\"/*\", \"<*\"] rule prevent_network_exfil : on sendNet(dest) if (¬(dest ∈ BlockedDestinations) ∧ dest ∈ LocalMesh ∧ Taint.C ⊑ Secret) ∨ (¬(dest ∈ BlockedDestinations) ∧ dest ∈ AppServices ∧ Taint.C ⊑ …",
+     "term": "rule prevent_network_exfil : on sendNet\\(dest\\)"
+    },
+    {
+     "source": "Sistla, Solko-Breslin, Jha, Kanade, Dvijotham. Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents. arXiv:2611.25599v1 (2026-11-20)",
+     "type": "paper",
+     "id": "tether",
+     "name": "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents",
+     "where": "saved text papers/tether.txt, opened 2026-12-03",
+     "support": "The observed data enters the agent’s context window, so the new context taint becomes T ⊔ 𝜎 ( 𝑟, 𝑘), while 𝜎 is unchanged.",
+     "term": "so the new context taint becomes"
+    },
+    {
+     "source": "Hegelich et al. From Attack Surface to Defense Architecture: Compositional Security for Agentic Coding Harnesses. arXiv:2611.13960v2",
+     "type": "paper",
+     "id": "activesecharness",
+     "name": "From Attack Surface to Defense Architecture: Compositional Security for Agentic Coding Harnesses",
+     "where": "saved text papers/activesecharness.txt, opened 2026-12-03",
+     "support": "Hence Agent A cannot read a secret, write it to disk, and let Agent B exfiltrate it: the ledger mediates the coupling relation across external workspace memory (Hegelich et al., 2026, p.",
+     "term": "Hence Agent A cannot read a secret, write it to disk, and let Agent B exfiltrate it"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 3 (docs/context-minister-p3-report.md): label tracker, kavach/data/context_taint.json. Every label, set and rule is as its source prints it. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "b2bc237",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_taint.py::test_a_secret_read_then_a_send_outside_the_local_set"
+    ],
+    "negative": [
+     "tests/test_context_taint.py::test_a_send_without_a_labelled_read_is_nothing",
+     "tests/test_context_taint.py::test_a_send_to_the_local_set_is_allowed"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-TAINT-B",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a call that runs code of unknown trust (a file fetched from, or written after contact with, a host outside the published benign addresses) made a network write while its agent held confidential data",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Hossain et al. SLEUTH: Real-time Attack Scenario Reconstruction from COTS Audit Data. USENIX Security 2017 (arXiv 1801.02062)",
+     "type": "paper",
+     "id": "sleuth",
+     "name": "SLEUTH: Real-time Attack Scenario Reconstruction from COTS Audit Data",
+     "where": "saved text papers/sleuth.txt, opened 2026-11-30",
+     "support": "• Confidential data leak: An alarm is raised when untrusted subjects exfiltrate sensitive data.",
+     "term": "Confidential data leak: An alarm is raised when untrusted subjects exfiltrate sensitive data"
+    },
+    {
+     "source": "Hossain, Sheikhi, Sekar. Combating Dependence Explosion in Forensic Analysis Using Alternative Tag Propagation Semantics. IEEE S&P 2020. DOI 10.1109/sp40000.2020.00064",
+     "type": "paper",
+     "id": "morse",
+     "name": "Combating Dependence Explosion in Forensic Analysis Using Alternative Tag Propagation Semantics",
+     "where": "saved text papers/morse.txt, opened 2026-12-03",
+     "support": "Finally, the last row captures data exfiltration: an alarm is triggered when a subject with suspicious provenance writes sensitive data to a network socket that is not authorized for confidential data.",
+     "term": "writes sensitive data to a network socket that is not authorized for confidential data"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 3 (docs/context-minister-p3-report.md): label tracker, kavach/data/context_taint.json. Every label, set and rule is as its source prints it. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "b2bc237",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_taint.py::test_b_unknown_code_sends_while_the_agent_holds_confidential_data"
+    ],
+    "negative": [
+     "tests/test_context_taint.py::test_b_benign_code_sending_confidential_data_is_nothing"
     ]
    }
   }

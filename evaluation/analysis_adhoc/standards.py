@@ -26,7 +26,8 @@ def available() -> dict:
             "advisory": any((r / d / "SOURCES.json").is_file() for d in DOC_DIRS),
             "malicious-packages": (r / "malicious-packages" / "PROVENANCE.txt").is_file(),
             "attack-analytic": (r / "enterprise-attack.json").is_file(),
-            "car": (r / "kg-sources" / "car" / "SOURCES.json").is_file()}
+            "car": (r / "kg-sources" / "car" / "SOURCES.json").is_file(),
+            "paper": (r / "papers" / "SOURCES.json").is_file()}
 
 
 DOC_DIRS = ("agent-config-docs", "package-manager-docs")
@@ -123,6 +124,22 @@ def car():
         if m:
             title = (re.search(r"^title: (.*)$", text, re.M) or [None, ""])[1].strip().strip("'\"")
             out[m.group(1)] = {"text": text, "title": title, "file": f"kg-sources/car/{f['path']}", "opened": f["date"]}
+    return out
+
+
+@lru_cache(maxsize=1)
+def papers():
+    """{paper id: {text (whitespace collapsed), reference, file, opened}} for every saved paper. The
+    recorded sha256 of the extracted text is checked."""
+    import hashlib
+    folder = root() / "papers"
+    out = {}
+    for f in json.loads((folder / "SOURCES.json").read_text())["files"]:
+        raw = (folder / f["text"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != f["text_sha256"]:
+            raise ValueError(f"papers/{f['text']}: saved text does not match its recorded sha256")
+        out[f["id"]] = {"text": re.sub(r"\s+", " ", raw.decode("utf-8", "replace")), "reference": f["reference"],
+                        "file": f"papers/{f['text']}", "opened": f["date"]}
     return out
 
 
@@ -349,4 +366,14 @@ def resolve(spec):
             raise ValueError(f"MITRE CAR {cid}: term {term!r} not in the saved copy")
         return {"source": "MITRE Cyber Analytics Repository (Apache-2.0)", "type": "car", "id": cid, "name": c["title"],
                 "where": f"saved copy {c['file']}, opened {c['opened']}", "support": excerpt(c["text"], m, 260), "term": term}
+    if kind == "paper":
+        _, pid, term = spec
+        p = papers().get(pid)
+        if p is None:
+            raise ValueError(f"paper {pid}: no saved copy (it was not opened)")
+        m = re.search(term, p["text"])
+        if not m:
+            raise ValueError(f"paper {pid}: term {term!r} not in the saved text")
+        return {"source": p["reference"], "type": "paper", "id": pid, "name": p["reference"].split(". ")[1][:120],
+                "where": f"saved text {p['file']}, opened {p['opened']}", "support": excerpt(p["text"], m, 300), "term": term}
     raise ValueError(f"unknown spec {spec!r}")

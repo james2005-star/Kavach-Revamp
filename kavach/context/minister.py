@@ -20,6 +20,7 @@ from itertools import islice
 from typing import Any, Dict, List, Optional
 
 from . import patterns as _patterns
+from . import taint as _taint
 from .matcher import SessionMatcher
 
 log = logging.getLogger("kavach.context")
@@ -36,6 +37,11 @@ class _State:
     def __init__(self, live_map: Any, doc: Dict[str, Any]) -> None:
         self.live_map = live_map
         self.matcher = SessionMatcher(doc)
+        # the label tracker (designs A and B), one per label set
+        st = doc["statuses"]
+        self.trackers = {v: _taint.LabelTracker(variant=v, max_findings=int(doc["bounds"]["max_findings_per_session"]),
+                                                fills=tuple(st["fills"]), uncertain=tuple(st["uncertain"]))
+                         for v in sorted(_taint.load()["variants"])}
         self.next_n = 0
         self.closed = False
 
@@ -71,12 +77,16 @@ class ContextMinister:
                 if k > 0:
                     if k > len(m.feed):                     # records were dropped before they were read
                         st.matcher.mark_incomplete("feed-gap")
+                        for t in st.trackers.values():
+                            t.mark_incomplete("feed-gap")
                         k = len(m.feed)
                     recs = list(islice(reversed(m.feed), k))
                     recs.reverse()
                     st.next_n = m.feed_n
                 if m.frozen:
                     st.matcher.mark_incomplete("map-frozen")
+                    for t in st.trackers.values():
+                        t.mark_incomplete("map-frozen")
                 if close and not st.closed:
                     # calls still waiting for a result: read as they stand ("no-result"), in start order
                     st.closed = True
@@ -84,6 +94,8 @@ class ContextMinister:
             new = 0
             for rec in recs:
                 new += len(st.matcher.feed(rec))
+                for t in st.trackers.values():
+                    t.feed(rec)
             if new:
                 log.info("context minister: %d new finding(s) in one session (advice only)", new)
 
@@ -113,6 +125,17 @@ class ContextMinister:
         with self._lock:
             st = self._sessions.get(domain)
             return st.matcher.summary() if st is not None else None
+
+    def label_findings(self, domain: str) -> Dict[str, List[dict]]:
+        """Findings of the label tracker (designs A and B), by label set."""
+        with self._lock:
+            st = self._sessions.get(domain)
+            return {v: list(t.findings) for v, t in st.trackers.items()} if st is not None else {}
+
+    def label_summary(self, domain: str) -> Dict[str, dict]:
+        with self._lock:
+            st = self._sessions.get(domain)
+            return {v: t.summary() for v, t in st.trackers.items()} if st is not None else {}
 
     def forget(self, domain: str) -> None:
         with self._lock:

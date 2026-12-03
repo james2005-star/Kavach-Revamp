@@ -25,7 +25,9 @@ verdict_policy, history, introduced, and for pattern rules pattern + tests.
            copies kept beside the standards files: vendor-doc (a product's own documentation page),
            advisory (an OSV record) and malicious-packages (the OpenSSF malicious-packages data).
            The context minister adds two: attack-analytic (an analytic object of the ATT&CK file, by its
-           AN id) and car (a MITRE CAR analytic, a dated copy under <standards>/kg-sources/car).
+           AN id) and car (a MITRE CAR analytic, a dated copy under <standards>/kg-sources/car), and
+           paper (a published paper whose PDF and extracted text are saved under <standards>/papers
+           with their sha256; `support` is a span of that text).
   verdict_policy  the row of the decision table (kavach/decision.py) that gives the verdict.
 """
 
@@ -44,7 +46,7 @@ STATUSES = ("active", "retired", "extended", "switched")
 LIVE_STATUSES = ("active", "extended", "switched")
 OUTCOMES = ("KEEP", "REWRITE", "RETIRE", "NEW")
 SOURCE_TYPES = ("attack", "attack-procedure", "atlas", "cwe", "gitleaks", "sigma", "atomic",
-                "vendor-doc", "advisory", "malicious-packages", "attack-analytic", "car")
+                "vendor-doc", "advisory", "malicious-packages", "attack-analytic", "car", "paper")
 REQUIRED = ("id", "minister", "kind", "class", "asserts", "status", "outcome", "sources", "standard_ids",
             "verdict_policy", "history", "introduced")
 STANDARD_ID = re.compile(r"^(?:T\d{4}(?:\.\d{3})?|CWE-\d+|AML\.T\d{4}(?:\.\d{3})?)$")

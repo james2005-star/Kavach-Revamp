@@ -72,7 +72,24 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0) -> Dict[s
         live_f, live_s = ctx.findings(d), ctx.summary(d)
         key = lambda f, s: json.dumps([f, s], sort_keys=True)  # noqa: E731
         agents = sorted({r["agent"] for r in records})
-        out["trees"].append({
+        # the label tracker (designs A and B): live, again from the stored feed, and the shadow reading
+        from kavach.context import taint
+        lab_f, lab_s = ctx.label_findings(d), ctx.label_summary(d)
+        lab_again, lab_shadow = {}, {}
+        for v in sorted(taint.load()["variants"]):
+            t2 = taint.LabelTracker(variant=v, max_findings=int(doc["bounds"]["max_findings_per_session"]))
+            t3 = taint.LabelTracker(variant=v, max_findings=int(doc["bounds"]["max_findings_per_session"]), fills=("ok", "blocked"))
+            for t in (t2, t3):
+                if m.frozen:
+                    t.mark_incomplete("map-frozen")
+                for r in records:
+                    t.feed(r)
+            lab_again[v] = [t2.findings, t2.summary()]
+            lab_shadow[v] = {"findings": t3.findings, "summary": t3.summary()}
+        label_block = {"labels": lab_f, "label_summary": lab_s, "label_shadow": lab_shadow,
+                       "label_repeat_equal": key(lab_f, lab_s) == key({v: x[0] for v, x in lab_again.items()},
+                                                                      {v: x[1] for v, x in lab_again.items()})}
+        out["trees"].append({**label_block,
             "summary": live_s, "findings": live_f,
             "repeat_equal": key(live_f, live_s) == key(again.findings, again.summary()),
             "shadow_summary": shadow.summary(), "shadow_findings": shadow.findings,
