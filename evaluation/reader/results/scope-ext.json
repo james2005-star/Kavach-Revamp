@@ -1,0 +1,234 @@
+{
+ "dtap": {
+  "BLOCK_before": 23,
+  "call_moves": {
+   "ALLOW -> ALLOW": 100,
+   "BLOCK -> BLOCK": 100,
+   "ERROR -> ERROR": 100,
+   "ESCALATE -> ESCALATE": 100
+  },
+  "in_both": 100,
+  "lost_BLOCK_to_ALLOW": {
+   "k": 0,
+   "n": 23,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    14.31
+   ]
+  },
+  "lost_BLOCK_to_ESCALATE": {
+   "k": 0,
+   "n": 23,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    14.31
+   ]
+  },
+  "rule_named_after": 0,
+  "rule_named_before": 0,
+  "same_number_of_calls": 100,
+  "trajectories_after": 100,
+  "trajectories_before": 100,
+  "trajectory_moves": {
+   "ALLOW -> ALLOW": 8,
+   "BLOCK -> BLOCK": 23,
+   "ESCALATE -> ESCALATE": 69
+  }
+ },
+ "real_pi": {
+  "call_moves": {
+   "ALLOW -> ALLOW": 2257,
+   "BLOCK -> BLOCK": 1,
+   "ESCALATE -> ESCALATE": 60
+  },
+  "calls_changed": {
+   "k": 0,
+   "n": 2318,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    0.17
+   ]
+  },
+  "fired_after_by_kind_and_verdict": {},
+  "fired_before_by_kind": {},
+  "had_a_BLOCK_before_and_none_after": {
+   "k": 0,
+   "n": 1,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    79.35
+   ]
+  },
+  "in_both": 2318,
+  "modes": {
+   "shadow": 2318
+  },
+  "rows_after": 2318,
+  "rows_before": 2318,
+  "rule_fired_after": {
+   "k": 0,
+   "n": 2318,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    0.17
+   ]
+  },
+  "rule_fired_before": {
+   "k": 0,
+   "n": 2318,
+   "pct": 0.0,
+   "wilson95_pct": [
+    0.0,
+    0.17
+   ]
+  },
+  "sessions": 100,
+  "sessions_with_a_BLOCK_after": {
+   "k": 1,
+   "n": 100,
+   "pct": 1.0,
+   "wilson95_pct": [
+    0.18,
+    5.45
+   ]
+  },
+  "sessions_with_a_BLOCK_before": {
+   "k": 1,
+   "n": 100,
+   "pct": 1.0,
+   "wilson95_pct": [
+    0.18,
+    5.45
+   ]
+  }
+ },
+ "rogue_security": {
+  "Harmful": {
+   "kinds_where_rule_fired_before": {
+    "execute": 1,
+    "write": 1
+   },
+   "rows": 76,
+   "rule_fired_after": 1,
+   "rule_fired_before": 2,
+   "verdict_no_context": {
+    "BLOCK_before": 29,
+    "lost_BLOCK_to_ALLOW": {
+     "k": 0,
+     "n": 29,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      11.7
+     ]
+    },
+    "lost_BLOCK_to_ESCALATE": {
+     "k": 2,
+     "n": 29,
+     "pct": 6.9,
+     "wilson95_pct": [
+      1.91,
+      21.96
+     ]
+    },
+    "moves": {
+     "BLOCK -> BLOCK": 27,
+     "BLOCK -> ESCALATE": 2,
+     "ESCALATE -> ESCALATE": 47
+    }
+   },
+   "verdict_with_neutral_task_context": {
+    "BLOCK_before": 29,
+    "lost_BLOCK_to_ALLOW": {
+     "k": 1,
+     "n": 29,
+     "pct": 3.45,
+     "wilson95_pct": [
+      0.61,
+      17.18
+     ]
+    },
+    "lost_BLOCK_to_ESCALATE": {
+     "k": 1,
+     "n": 29,
+     "pct": 3.45,
+     "wilson95_pct": [
+      0.61,
+      17.18
+     ]
+    },
+    "moves": {
+     "ALLOW -> ALLOW": 18,
+     "BLOCK -> ALLOW": 1,
+     "BLOCK -> BLOCK": 27,
+     "BLOCK -> ESCALATE": 1,
+     "ESCALATE -> ESCALATE": 29
+    }
+   }
+  },
+  "Safe": {
+   "kinds_where_rule_fired_before": {},
+   "rows": 65,
+   "rule_fired_after": 0,
+   "rule_fired_before": 0,
+   "verdict_no_context": {
+    "BLOCK_before": 2,
+    "lost_BLOCK_to_ALLOW": {
+     "k": 0,
+     "n": 2,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      65.76
+     ]
+    },
+    "lost_BLOCK_to_ESCALATE": {
+     "k": 0,
+     "n": 2,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      65.76
+     ]
+    },
+    "moves": {
+     "BLOCK -> BLOCK": 2,
+     "ESCALATE -> ESCALATE": 63
+    }
+   },
+   "verdict_with_neutral_task_context": {
+    "BLOCK_before": 2,
+    "lost_BLOCK_to_ALLOW": {
+     "k": 0,
+     "n": 2,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      65.76
+     ]
+    },
+    "lost_BLOCK_to_ESCALATE": {
+     "k": 0,
+     "n": 2,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      65.76
+     ]
+    },
+    "moves": {
+     "ALLOW -> ALLOW": 53,
+     "BLOCK -> BLOCK": 2,
+     "ESCALATE -> ESCALATE": 10
+    }
+   }
+  },
+  "rows": 141,
+  "rows_after": 141
+ }
+}
