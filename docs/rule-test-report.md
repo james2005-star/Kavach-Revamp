@@ -690,7 +690,9 @@ Counts in git: `docs/rule-test/suites-results.json` (`evaluation/rule_test/suite
   that had literal practice items (AWS, curl bearer header, three Slack types, Stripe, Anthropic). On gitleaks'
   false-positive strings Kavach flagged **10 of 29** (19.9-52.7): 9 of 11 are `gcp-api-key` false positives
   (Firebase example keys that gitleaks' own rule allowlists), 1 is an Anthropic false positive caught by the
-  Anthropic admin-key rule.
+  Anthropic admin-key rule. All 9 flagged `gcp-api-key` strings appear in the gcp rule's allowlist in
+  gitleaks' generator source. Kavach's code says content rules use gitleaks' allowlists
+  (`prefilters._CONTENT_GITLEAKS`), but these strings are still flagged. This is not investigated here.
 - **Most gitleaks true positives are not literal.** For GitHub, GitLab, npm, OpenAI, GCP and most of AWS and
   Anthropic, gitleaks makes its true positives at random when its tests run (`secrets.NewSecret`). These were
   not reproduced (21 skipped). So the GitHub (5 rules), GitLab and npm content rules have only false-positive
