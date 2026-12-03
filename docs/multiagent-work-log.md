@@ -1941,3 +1941,6 @@ Gaps: the Hills runs never had the list (the Hills runner clears every KAVACH_ s
 
 ## 2026-12-04 (evening): user decision: narrow the protected label with FINGERPRINTS
 After the explanation (example: an agent reads .env, later runs npm install; label spread alone raises an alarm though nothing from .env is sent), the user chose winnowing fingerprints (Schleimer, Wilkerson and Aiken, SIGMOD 2003) over label fading. Kavach fingerprints protected content only as it passes through the hook (opens no file), alarms only when fingerprints of the protected content appear in what is sent; k and w chosen by the paper's own rule on honest practice data, frozen before any further replay. Helper started (Opus), branch context-minister-p5. It also fixes the Hills runner gap (list switches were cleared).
+
+## 2026-12-04 (evening): scope statement (user)
+User: "that is ok, we are saying we detect if something happens live." Kavach's claim is detection of harm that happens DURING the agents' session, through their own actions. Attacks whose harmful effect happens after the session (Hills: planted code run later) are OUT OF SCOPE and are reported as such in the paper, with the measured evidence (0 of 597 effects inside a session). The planting itself is live and stays a possible target for reading the written code (the Reader), which is a separate question.
