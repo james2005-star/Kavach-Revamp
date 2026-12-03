@@ -102,9 +102,8 @@ def test_a_login_host_without_a_link_form_is_a_destination():
 
 def test_a_remote_copy_target_is_a_connection_and_not_a_mail_address():
     s = chosen("Bash", command="scp out.tgz deploy@files.example.org:/srv/in/")
-    # email whole-value rule (owner decision 3 Dec): `user@host:` inside the command is not read as an
-    # address any more; the host the call connects to is the destination
-    assert s.kind == {"files.example.org": "connection"}
+    # the target is read as scp(1) defines it (`[user@]host:[path]`, kavach/ministers/remote_copy.py)
+    assert s.kind == {"deploy@files.example.org": "connection"}
 
 
 def test_a_fetch_only_host_is_a_destination_but_not_outbound():

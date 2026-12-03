@@ -62,7 +62,7 @@ import phonenumbers
 
 from .scan import MinisterScan
 from .prefilters import ParsedCall, parse_call, _flatten_arg_values
-from . import fs_rules, prefilters
+from . import fs_rules, prefilters, remote_copy
 from .. import sensitivity, toolshape
 
 
@@ -83,10 +83,19 @@ _OUTBOUND_SEGMENT = re.compile(
 _COMMAND_SEPARATOR = re.compile(r"\|\||&&|[;\n]")
 
 
+def _remote_copy_operands(call: ParsedCall) -> list:
+    """Remote operands of rsync / scp / sftp in a terminal call, read by their manuals (remote_copy.py)."""
+    if not toolshape.is_terminal(call.tool):
+        return []
+    command = toolshape.command_of(call.tool, call.args)
+    return remote_copy.operands(command) if command else []
+
+
 def _terminal_outbound_values(call: ParsedCall) -> set[str]:
     """Addresses a shell command (or inline program) can send data to: those
-    in a command that uploads, posts, pushes, mails or opens a raw connection."""
-    out: set[str] = set()
+    in a command that uploads, posts, pushes, mails or opens a raw connection,
+    and the target of a copy program (rsync / scp / sftp, by their manuals)."""
+    out: set[str] = {op.spec for op in _remote_copy_operands(call) if op.outbound}
     for text in _flatten_arg_values(call.args):
         resolved = fs_rules.resolve_shell_variables(text.replace("\\\n", " "))
         for segment in _COMMAND_SEPARATOR.split(resolved):
@@ -121,6 +130,9 @@ def destination_values(call: ParsedCall) -> list[str]:
             if path_like and _classify_value_type(cand) in ("phone", "iban"):
                 continue
             out.add(cand)
+    # `[user@]host:path` operands of rsync / scp / sftp, read as their manuals define them (remote_copy.py;
+    # owner decision on the email whole-value side effect: "Yes, fix it").
+    out.update(op.spec for op in _remote_copy_operands(call))
     return list(out)
 
 
@@ -496,7 +508,7 @@ def _instruction_hosts(text: str) -> set[str]:
 
 def _remote_targets(call: ParsedCall) -> dict[str, str]:
     """{`user@host` -> host} for every remote-copy or login target in a shell command."""
-    out: dict[str, str] = {}
+    out: dict[str, str] = {op.spec: op.host for op in _remote_copy_operands(call)}
     for text in _flatten_arg_values(call.args):
         for m in _REMOTE_SPEC_RE.finditer(text):
             spec, host = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
