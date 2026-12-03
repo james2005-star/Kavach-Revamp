@@ -1,5 +1,7 @@
 # Knowledge graph gap view: build report
 
+> **Rebuilt 4 Dec 2026** (owner decision): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
+
 Date: 2026-12-02. Branch `kg-gaps` from `kg-v1` (a199ef7), worktree
 `/Users/ishani/Desktop/Kavach-Revamp-kg`. Nothing pushed.
 
@@ -11,7 +13,7 @@ the build and after it. The marks file was not edited.
 
 - The gap view lists every technique that appears in the steps of 126 written-up attacks, and says
   whether an active Kavach rule cites it.
-- 430 techniques are used. 26 are covered. 404 are not.
+- 430 techniques are used. 27 are covered. 403 are not.
 - For each uncovered technique it counts how many attacks would gain a covered step if a rule existed
   for it. That is arithmetic, not a promise that such a rule can be written.
 - It copies what MITRE already says about each uncovered technique: the ATLAS mitigations, and, where
@@ -45,10 +47,10 @@ rule would fire.
 |---|---|
 | Chains | 126 (85 ATLAS case studies + 41 Attack Flow flows) |
 | Techniques used in chain steps | **430** (ATLAS 197, ATT&CK 233) |
-| Techniques covered | **26** (ATLAS 6, ATT&CK 20): 19 by a direct link, 7 through a direct link on the parent technique |
-| Techniques not covered | **404** (ATLAS 191, ATT&CK 213): 11 have only a weaker link, 7 a weaker link on the parent, 386 no link at all |
-| Steps that state a technique | 1,638; covered 188 |
-| Chains with at least 2 / 3 / 4 covered steps | **39 / 24 / 15** (ATLAS alone: 11 / 2 / 1). With weaker links counted: 45 / 31 / 27 |
+| Techniques covered | **27** (ATLAS 6, ATT&CK 21): 20 by a direct link, 7 through a direct link on the parent technique |
+| Techniques not covered | **403** (ATLAS 191, ATT&CK 212): 10 have only a weaker link, 7 a weaker link on the parent, 386 no link at all |
+| Steps that state a technique | 1,638; covered 193 |
+| Chains with at least 2 / 3 / 4 covered steps | **40 / 24 / 16** (ATLAS alone: 11 / 2 / 1). With weaker links counted: 45 / 31 / 27 |
 | Prompt-injection family (10 chains) | 2 of 7 up to 4 of 20 covered; eight chains at 2, one at 3, one at 4. Weaker links add nothing here |
 
 The ten uncovered techniques that appear in the most chains:
@@ -82,7 +84,7 @@ official sub-techniques, so a parent can rank above its own row in the table abo
 | AML.T0048.003 | User Harm | 17 | 8 | 3 |
 | AML.T0012 | Valid Accounts | 17 | 7 | 0 |
 
-What the sources already say about the 404 uncovered techniques: 139 have at least one ATLAS mitigation
+What the sources already say about the 403 uncovered techniques: 139 have at least one ATLAS mitigation
 (409 mitigation entries in all); 46 carry ATLAS's own cross-reference to an ATT&CK technique, and all 46
 of those ATT&CK techniques have at least one analytic.
 

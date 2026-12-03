@@ -18,8 +18,10 @@ from kavach_kg import trial
 from kavach_kg.graph import KG, RULE_LINK_TYPES
 
 ROOT = Path(__file__).resolve().parents[1]
-V1_SHA256 = "b964fd1fba51c94e652b4305de22f4e124987bab4bccce28189abccbf9955137"
-GAPS_SHA256 = "aa0aee546db0e9a051f46d603ca53a0059af40a3eb24f842f8d72539d7543ea1"
+# Rebuilt 4 Dec 2026 from the current rule registry (owner decision; was b964fd1fba51... and aa0aee546db0...).
+# The trial results file kavach_kg/data/kg_trial_v1_results.json was made on the earlier graph and is not re-run.
+V1_SHA256 = "0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8"
+GAPS_SHA256 = "d48a65d206608b462d755947e325f6c573a1495747310816cafab18c71fbff38"
 
 
 @pytest.fixture(scope="module")

@@ -113374,6 +113374,62 @@
    "type": "cites-cwe"
   },
   {
+   "also": [
+    "EXECUTOR-WRITTEN:download-run-temp-dir#sources/sigma/a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa"
+   ],
+   "source": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-run-temp-dir#sources/sigma/a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa"
+   },
+   "target": "sigma:a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+   "type": "cites-sigma-rule"
+  },
+  {
+   "source": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-run-temp-dir#standard_ids/T1059.004"
+   },
+   "target": "technique:T1059.004",
+   "type": "direct"
+  },
+  {
+   "also": [
+    "rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml#tags/attack.t1059.004"
+   ],
+   "sigma_id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+   "source": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "src": {
+    "file": "sigma",
+    "ref": "rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml#tags/attack.t1059.004"
+   },
+   "target": "technique:T1059.004",
+   "type": "via-sigma-tag"
+  },
+  {
+   "also": [
+    "rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml#tags/attack.t1203"
+   ],
+   "sigma_id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+   "source": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "src": {
+    "file": "sigma",
+    "ref": "rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml#tags/attack.t1203"
+   },
+   "target": "technique:T1203",
+   "type": "via-sigma-tag"
+  },
+  {
+   "source": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-run-temp-dir#standard_ids/T1659"
+   },
+   "target": "technique:T1659",
+   "type": "direct"
+  },
+  {
    "source": "rule:INVARIANT-FAILURE",
    "src": {
     "file": "registry",
@@ -209178,9 +209234,9 @@
     "car-coverage": 291,
     "cites-atomic-test": 11,
     "cites-cwe": 17,
-    "cites-sigma-rule": 61,
+    "cites-sigma-rule": 62,
     "detects": 706,
-    "direct": 78,
+    "direct": 80,
     "has-analytic": 1771,
     "in-tactic": 1363,
     "leads-to": 2038,
@@ -209192,7 +209248,7 @@
     "subtechnique-of": 579,
     "uses-technique": 1630,
     "via-atomic-test": 11,
-    "via-sigma-tag": 68
+    "via-sigma-tag": 70
    },
    "edges_by_source": {
     "atlas": 2502,
@@ -209202,8 +209258,8 @@
     "capec": 1482,
     "car": 291,
     "cwe": 1212,
-    "registry": 167,
-    "sigma": 4962
+    "registry": 170,
+    "sigma": 4964
    },
    "nodes": {
     "analytic": 1773,
@@ -209214,7 +209270,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 136,
+    "rule": 137,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209229,7 +209285,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 136,
+    "registry": 137,
     "sigma": 4057
    }
   },
@@ -209452,7 +209508,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "6ce6a34d3130cadc5ebe8fa0fdffaffddaaae9daf6da5f22610a5a4fb65d103f"
+    "sha256": "53a5c96fc7b91df8201924a7b3c654e4745a658f1bc4a6301af097a09a6fab73"
    },
    "sigma": {
     "files": {
@@ -209578,7 +209634,7 @@
     },
     "rule-citations": {
      "added": {
-      "edges": 89,
+      "edges": 90,
       "nodes": 0
      }
     }
@@ -296026,6 +296082,16 @@
    "src": {
     "file": "registry",
     "ref": "EXECUTOR-PREFILTER:yaml-load-unsafe"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:EXECUTOR-WRITTEN:download-run-temp-dir",
+   "kind": "rule",
+   "minister": "EXECUTOR",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-run-temp-dir"
    },
    "status": "active"
   },

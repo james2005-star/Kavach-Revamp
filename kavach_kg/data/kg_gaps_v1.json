@@ -1121,7 +1121,7 @@
   {
    "chain": "chain:af:CISA AA22-138B VMWare Workspace (TA2)",
    "in_prompt_injection_family": false,
-   "k": 6,
+   "k": 7,
    "k_with_weaker_links": 7,
    "n": 11,
    "name": "CISA AA22-138B VMWare Workspace (TA2)",
@@ -1201,8 +1201,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "weaker",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:CISA AA22-138B VMWare Workspace (TA2):a0767d23-cc44-43bd-bd57-807e5e571721"
      ],
@@ -9698,7 +9698,7 @@
   {
    "chain": "chain:af:Maastricht University Ransomware",
    "in_prompt_injection_family": false,
-   "k": 3,
+   "k": 4,
    "k_with_weaker_links": 5,
    "n": 18,
    "name": "Maastricht University Ransomware",
@@ -9960,8 +9960,8 @@
      "technique_stated": "T1562.001"
     },
     {
-     "cover_kind": "weaker",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:Maastricht University Ransomware:0db59e5b-1282-4709-ab0f-ae39ad624351",
       "step:af:Maastricht University Ransomware:58f2e28f-0e34-49dc-af49-ca0906474990",
@@ -10103,7 +10103,7 @@
   {
    "chain": "chain:af:Mac Malware Steals Crypto",
    "in_prompt_injection_family": false,
-   "k": 1,
+   "k": 2,
    "k_with_weaker_links": 4,
    "n": 6,
    "name": "Mac Malware Steals Crypto",
@@ -10133,8 +10133,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:Mac Malware Steals Crypto:6de07b72-bae0-4bed-a641-002b74461961"
      ],
@@ -11729,7 +11729,7 @@
   {
    "chain": "chain:af:OceanLotus",
    "in_prompt_injection_family": false,
-   "k": 4,
+   "k": 5,
    "k_with_weaker_links": 5,
    "n": 23,
    "name": "OceanLotus",
@@ -11996,8 +11996,8 @@
      "technique_stated": "T1021.004"
     },
     {
-     "cover_kind": "weaker",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:OceanLotus:777acef5-9f4d-4ff6-b50d-5eeafd21f2ab",
       "step:af:OceanLotus:9facbe22-eb51-4968-a775-93d5c71a0141"
@@ -17090,7 +17090,7 @@
   {
    "chain": "chain:af:Turla - Carbon Emulation Plan",
    "in_prompt_injection_family": false,
-   "k": 17,
+   "k": 18,
    "k_with_weaker_links": 22,
    "n": 79,
    "name": "Turla - Carbon Emulation Plan",
@@ -18831,8 +18831,8 @@
      "technique_stated": "T1132.001"
     },
     {
-     "cover_kind": "weaker",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:8d609ef9-3ae8-4c1a-9e30-b79dc45eb661"
      ],
@@ -36298,10 +36298,10 @@
  },
  "headline": {
   "by_cover_kind": {
-   "direct": 19,
+   "direct": 20,
    "direct-via-parent": 7,
    "none": 386,
-   "weaker": 11,
+   "weaker": 10,
    "weaker-via-parent": 7
   },
   "by_framework": {
@@ -36310,14 +36310,14 @@
     "used": 197
    },
    "attack": {
-    "covered": 20,
+    "covered": 21,
     "used": 233
    }
   },
   "chains": 126,
-  "chains_with_at_least_2_covered_steps": 39,
+  "chains_with_at_least_2_covered_steps": 40,
   "chains_with_at_least_3_covered_steps": 24,
-  "chains_with_at_least_4_covered_steps": 15,
+  "chains_with_at_least_4_covered_steps": 16,
   "family_chains": [
    "chain:atlas:AML.CS0037",
    "chain:atlas:AML.CS0039",
@@ -36330,10 +36330,10 @@
    "chain:atlas:AML.CS0066",
    "chain:atlas:AML.CS0067"
   ],
-  "steps_covered": 188,
+  "steps_covered": 193,
   "steps_with_a_technique": 1638,
-  "techniques_covered": 26,
-  "techniques_not_covered": 404,
+  "techniques_covered": 27,
+  "techniques_not_covered": 403,
   "techniques_used": 430,
   "top_10_uncovered_by_chains": [
    {
@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "b964fd1fba51c94e652b4305de22f4e124987bab4bccce28189abccbf9955137"
+   "sha256": "0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8"
   }
  },
  "techniques": [
@@ -50802,7 +50802,7 @@
     "chains_gaining_a_covered_step": 8,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 9
    },
@@ -51916,7 +51916,7 @@
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -52555,7 +52555,7 @@
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -52600,12 +52600,12 @@
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 23,
-    "chains_newly_at_2": 4,
+    "chains_gaining_a_covered_step": 21,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 3,
-    "chains_newly_at_4": 10,
+    "chains_newly_at_4": 9,
     "family_chains_gaining": 0,
-    "steps_gaining": 51
+    "steps_gaining": 46
    },
    "name": "Command and Scripting Interpreter",
    "parents": [],
@@ -52762,25 +52762,19 @@
   },
   {
    "chains": 5,
-   "cover_kind": "weaker",
-   "covered": false,
+   "cover_kind": "direct",
+   "covered": true,
    "deprecated": false,
    "framework": "attack",
-   "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
-    "family_chains_gaining": 0,
-    "steps_gaining": 5
-   },
    "name": "Unix Shell",
    "parents": [
     "T1059"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [],
+    "direct": [
+     "EXECUTOR-WRITTEN:download-run-temp-dir"
+    ],
     "via-atomic-test": [],
     "via-sigma-tag": [
      "EXECUTOR-PREFILTER:fetch-pipe-interpreter",
@@ -52788,7 +52782,8 @@
      "EXECUTOR-PREFILTER:fetch-to-temp-dir",
      "EXECUTOR-PREFILTER:nc-reverse-shell",
      "EXECUTOR-PREFILTER:reverse-shell-network-exec",
-     "EXECUTOR-PREFILTER:wget-pipe-shell"
+     "EXECUTOR-PREFILTER:wget-pipe-shell",
+     "EXECUTOR-WRITTEN:download-run-temp-dir"
     ]
    },
    "rule_links_on_parent": {
@@ -52800,10 +52795,6 @@
      "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
-   },
-   "sources_state": {
-    "atlas_attack_reference": null,
-    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -52885,9 +52876,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -53048,7 +53039,7 @@
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 5
    },
@@ -54611,7 +54602,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -56088,7 +56079,8 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:fetch-to-temp-dir"
+     "EXECUTOR-PREFILTER:fetch-to-temp-dir",
+     "EXECUTOR-WRITTEN:download-run-temp-dir"
     ]
    },
    "rule_links_on_parent": {
@@ -56127,7 +56119,7 @@
     "chains_gaining_a_covered_step": 12,
     "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 14
    },
@@ -56225,7 +56217,7 @@
     "chains_gaining_a_covered_step": 10,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -56339,7 +56331,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -56385,8 +56377,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -57051,7 +57043,7 @@
     "chains_gaining_a_covered_step": 9,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 9
    },
@@ -57603,8 +57595,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
@@ -59343,7 +59335,7 @@
     "chains_gaining_a_covered_step": 8,
     "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 13
    },
@@ -59785,7 +59777,7 @@
     "chains_gaining_a_covered_step": 15,
     "chains_newly_at_2": 3,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 19
    },
@@ -59833,7 +59825,7 @@
     "chains_gaining_a_covered_step": 10,
     "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 12
    },
@@ -61205,7 +61197,7 @@
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -61303,7 +61295,7 @@
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },

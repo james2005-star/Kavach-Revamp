@@ -388,3 +388,49 @@ are still not separated by a BLOCK: 71.3% of honest units have one.
 4. **MonitoringBench "map on" is no longer information only** (5.0): 2,103 attack and 382 honest call verdicts
    differ between ON and OFF.
 5. SWE-chat and Hills before/after for both steps are still running; the finisher writes their tables.
+
+## 7. Knowledge-graph rebuild (owner decision "Rebuild", 4 Dec)
+
+Rebuilt with the existing scripts, unchanged, from the registry as it is on this branch (after the merges and the
+new rule `EXECUTOR-WRITTEN:download-run-temp-dir`): `python -I kavach_kg/build.py`, `build_v2.py`,
+`measure_v2.py`, `gaps.py` (the last two also regenerate `docs/knowledge-graph-v2-k-of-n.md` and
+`docs/knowledge-graph-gaps.md`). The hand-written reports were updated in place, each with a dated note at the
+top. Old to new:
+
+| Where | Old | New |
+|---|---|---|
+| `kg_v1.json` sha256 / bytes | `b964fd1f…9137` / 2,505,723 | `0e7506d3…faa8` / 2,507,310 |
+| `kg_v2.json` sha256 | `75ac0d6f…cd64` | `908d1852…7c45c7816` |
+| `kg_gaps_v1.json` sha256 | `aa0aee54…3ea1` | `d48a65d2…ff38` |
+| active rules (v1 nodes `rule`) | 136 | 137 |
+| v1 nodes / edges | 3,423 / 5,767 | 3,424 / 5,771 |
+| rule -> technique edges (direct, via-sigma-tag, via-atomic-test) | 157 (78, 68, 11) | 161 (80, 70, 11) |
+| K2 active rules with a direct link / only weaker / none | 67 / 29 / 40 | 68 / 29 / 40 |
+| distinct techniques reached, direct / all link types | 45 / 69 | 47 / 70 |
+| K6 chains with 2+ covered steps, direct, parent reading (ATLAS + Attack Flow); with stated order | 39 (11 + 28); 38 | 40 (11 + 29); 39 |
+| K6 same, exact id only (ATLAS + Attack Flow) | 27 (2 + 25) | 28 (2 + 26) |
+| v2 nodes / edges | 13,765 / 22,939 | 13,766 / 22,944 |
+| v2 nodes / edges from the registry | 136 / 167 | 137 / 172 |
+| chain techniques with no rule (v2) / of them with an ATT&CK detection strategy / with a CAR analytic | 411 / 206 / 75 | 410 / 205 / 75 |
+| techniques cited exactly by a rule | 19 | 20 |
+| v2 k, all chains: max k | 15 | 16 |
+| v2 chains by k | 1: 18; 2: 5; 3: 9; 4: 6; 6: 1; 15: 1 | 1: 17; 2: 6; 3: 7; 4: 8; 7: 1; 16: 1 (others unchanged) |
+| chain steps counted in k (of 1,638) | 138 | 143 |
+| steps with the ATLAS cross-reference / under v1's parent reading | 144 / 188 | 149 / 193 |
+| gaps: techniques covered (ATLAS, ATT&CK; direct, parent) | 26 (6, 20; 19, 7) | 27 (6, 21; 20, 7) |
+| gaps: techniques not covered (ATLAS, ATT&CK; weaker only, weaker on parent, none) | 404 (191, 213; 11, 7, 386) | 403 (191, 212; 10, 7, 386) |
+| gaps: chains with at least 2 / 3 / 4 covered steps | 39 / 24 / 15 | 40 / 24 / 16 |
+| trial report: chain techniques with no rule | 404 of 430 | 403 (noted; the trial itself was not re-run) |
+
+Per-chain rows that moved (generated docs): Turla - Carbon Emulation Plan k 15 to 16, CISA AA22-138B (TA2) 6 to 7,
+OceanLotus 3 to 4, Maastricht University Ransomware 3 to 4, Mac Malware Steals Crypto 1 to 2. The technique
+moved from "not covered, weaker link only" to "covered, direct": T1059.004 Unix Shell (the new rule).
+
+Tests: the stale-graph failures are gone (all of `test_knowledge_graph_v2.py`; k1, k2, k5, k6; g1 x4). The hashes
+pinned by `test_knowledge_graph_trial.py` and `test_knowledge_graph_gaps.py` are the rebuilt files' now (comment
+gives the old ones). `test_g3_version_1_graph_file_is_byte_identical` asks that `kg_v1.json` equal branch
+`kg-v1`, which a rebuild cannot satisfy: strict expected failure. Still failing in a work tree with the tags
+present, before and after the rebuild (they compare `kavach/` and the requirements with the accepted tag, and all
+the merged branches change both): `test_k7_nothing_under_kavach_or_scripts_differs_from_the_accepted_tag`,
+`test_g4_..._is_unchanged`, `test_g7_no_new_dependency`, `test_t3_nothing_under_kavach_or_scripts_changes...`.
+These skip on frozen copies without `.git`, which is why they did not show in section 1.

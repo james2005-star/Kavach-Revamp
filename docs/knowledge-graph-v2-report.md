@@ -1,5 +1,7 @@
 # Knowledge graph v2: report
 
+> **Rebuilt 4 Dec 2026** (owner decision): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
+
 Date: 2026-12-03. Branch `kg-v2` (from `kg-trial`). Not pushed.
 Owner's rule: built only from published data; every node and edge records the file and field it came
 from; nothing weighted, scored, thresholded or mapped by us. Owner decision of 2 Dec: no pass or fail
@@ -8,7 +10,7 @@ lines; counts only.
 Measurement plan: `docs/knowledge-graph-v2-measurement-plan.md`, committed in `3dffa3c` before any v2
 count, sha256 `e5cbd39a46f64f49cd09fb7351dbc833f07d651c2b99e5952526df934344eafa`.
 
-Graph: `kavach_kg/data/kg_v2.json`, sha256 `75ac0d6f38bda67e5091ff7e5887dd86e630df90738a8d862385e6d8ff9ecd64`,
+Graph: `kavach_kg/data/kg_v2.json`, sha256 `908d185209ec9c1aba3cbd461bd129cb0d8ae35c9427469973a06c8ec45c7816`,
 10.5 MB (after the owner's answers of 3 Dec, section 7). Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
 
 ## 1. What was added
@@ -25,11 +27,11 @@ Graph: `kavach_kg/data/kg_v2.json`, sha256 `75ac0d6f38bda67e5091ff7e5887dd86e630
 | Atomic Red Team | clone @ a0e3f9bc, 353 technique files | MIT | 1,950 tests | 1,950 `atomic-technique` |
 | Rule citations | `kavach/data/rule_registry.json` (active rules) | ours (the registry) | 0 | 17 `cites-cwe`, 61 `cites-sigma-rule`, 11 `cites-atomic-test` |
 
-Totals: v1 3,423 nodes and 5,767 edges; v2 **13,765 nodes and 22,939 edges**.
+Totals: v1 3,424 nodes and 5,771 edges; v2 **13,766 nodes and 22,944 edges**.
 
-Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 136; capec 615; cwe 984;
+Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 137; capec 615; cwe 984;
 car 102; sigma 4,057; atomic 1,950.
-Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 167; capec 1,482; cwe 1,212;
+Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 172; capec 1,482; cwe 1,212;
 car 291; sigma 4,962; atomic 1,961.
 
 Notes on the counts:
@@ -48,7 +50,7 @@ Notes on the counts:
   (Folder and status differ for a few files; both are recorded on each node.)
 - CAR: one file (CAR-2014-04-003) lists T1059 and T1059.001 in two coverage items with two levels
   (High, Moderate); the edge keeps both levels in order and both field paths.
-- 75 of the 411 chain techniques with no rule have a CAR analytic.
+- 75 of the 410 chain techniques with no rule have a CAR analytic.
 
 ## 2. k of n per chain
 
@@ -58,21 +60,21 @@ Kavach rule cites exactly in `standard_ids`. No yes/no "covered" anywhere.
 
 | Chains | count | k min / median / max | n min / median / max |
 |---|---|---|---|
-| all | 126 | 0 / 0 / 15 | 0 / 10 / 79 |
+| all | 126 | 0 / 0 / 16 | 0 / 10 / 79 |
 | ATLAS | 85 | 0 / 0 / 2 | 1 / 8 / 42 |
-| Attack Flow | 41 | 0 / 3 / 15 | 0 / 18 / 79 |
+| Attack Flow | 41 | 0 / 3 / 16 | 0 / 18 / 79 |
 
-Chains by k: k=0: 81; 1: 18; 2: 5; 3: 9; 4: 6; 5: 1; 6: 1; 8: 3; 9: 1; 15: 1.
-Steps: 1,638 state a technique; 138 are in k. Other readings, kept apart: 199 with Sigma or Atomic
-links; 144 with the ATLAS cross-reference; 188 under v1's parent reading (no source states that one).
+Chains by k: k=0: 81; 1: 17; 2: 6; 3: 7; 4: 8; 5: 1; 7: 1; 8: 3; 9: 1; 16: 1.
+Steps: 1,638 state a technique; 143 are in k. Other readings, kept apart: 199 with Sigma or Atomic
+links; 149 with the ATLAS cross-reference; 193 under v1's parent reading (no source states that one).
 
-Techniques in chain steps: 430 (ATLAS 197). Cited exactly by a rule: 19. **With no rule: 411** (ATLAS
-194). Of the 411: 206 have an ATT&CK detection strategy, 142 an ATLAS mitigation, 46 an ATLAS
+Techniques in chain steps: 430 (ATLAS 197). Cited exactly by a rule: 20. **With no rule: 410** (ATLAS
+194). Of the 410: 205 have an ATT&CK detection strategy, 142 an ATLAS mitigation, 46 an ATLAS
 `attack-reference`. Largest by chains: AML.T0065 (30 chains), AML.T0051.001 (21), AML.T0053 (20),
 AML.T0015 (19), AML.T0012, AML.T0048.003, AML.T0025 (17 each).
 
-v1 said "26 of 430 techniques covered". That used the parent reading (7 of the 26). Exact citation
-gives 19.
+v1 says "27 of 430 techniques covered". That uses the parent reading (7 of the 27). Exact citation
+gives 20.
 
 ### Citation for the form of the measure
 

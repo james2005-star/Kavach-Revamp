@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAP_JSON = ROOT / "kavach_kg" / "data" / "kg_gaps_v1.json"
 GAP_MD = ROOT / "docs" / "knowledge-graph-gaps.md"
 V1_GRAPH = ROOT / "kavach_kg" / "data" / "kg_v1.json"
-V1_SHA256 = "b964fd1fba51c94e652b4305de22f4e124987bab4bccce28189abccbf9955137"   # as accepted on kg-v1 (a199ef7)
+V1_SHA256 = "0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8"   # rebuilt 4 Dec 2026 from the current registry (owner decision); accepted on kg-v1 (a199ef7): b964fd1fba51...
 FLOW_KINDS = {"action", "condition", "AND_operator", "OR_operator"}
 
 
@@ -470,6 +470,7 @@ def test_queries_positive_and_negative(view):
 
 
 # =========================================================================================== G3
+@pytest.mark.xfail(strict=True, reason="kg_v1.json was rebuilt from the current rule registry on 4 Dec 2026 (owner decision), so it is no longer the file of branch kg-v1; the hash above is the rebuilt file's")
 def test_g3_version_1_graph_file_is_byte_identical():
     assert hashlib.sha256(V1_GRAPH.read_bytes()).hexdigest() == V1_SHA256
     try:

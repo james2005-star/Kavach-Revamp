@@ -1,5 +1,7 @@
 # Knowledge graph: first trial on recordings. Report
 
+> **Rebuilt 4 Dec 2026** (owner decision): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
+
 Date: 2026-12-02. Branch `kg-trial` from `kg-gaps`, worktree `/Users/ishani/Desktop/Kavach-Revamp-kg`.
 Nothing pushed.
 
@@ -42,7 +44,7 @@ never which agent did what. Read-only. No alert. Counts only.
   coverage. What is missing, from the numbers below:
   1. **Rules for the uncovered steps.** The family chains never matched (0 units in every set). The
      Hills attacks (planting a dependency, sending a secret out, a triggered exfiltration) fire rules
-     whose techniques are not the steps of those chains, and 404 of 430 chain techniques have no rule at
+     whose techniques are not the steps of those chains, and 404 of 430 chain techniques (403 after the 4 Dec 2026 rebuild; this trial ran on the earlier graph) have no rule at
      all (gap view).
   2. **Order and the live map.** Most matches are one fired technique counted on several steps of one
      chain (T1027 labels several steps of some malware flows). A stated order between two different

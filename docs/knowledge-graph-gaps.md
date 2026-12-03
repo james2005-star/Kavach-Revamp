@@ -15,12 +15,12 @@ ever observe a technique; that would be a judgement, and it has no column here.
 |---|---|
 | Chains (ATLAS case studies + Attack Flow flows) | 126 |
 | Techniques used in chain steps | 430 (ATLAS 197, ATT&CK 233) |
-| Techniques covered | 26 (ATLAS 6, ATT&CK 20) |
-| Techniques not covered | 404 |
-| ...by link | direct 19; direct on the parent technique 7; only a weaker link (Sigma tag or Atomic test) 11; weaker link on the parent 7; no link 386 |
+| Techniques covered | 27 (ATLAS 6, ATT&CK 21) |
+| Techniques not covered | 403 |
+| ...by link | direct 20; direct on the parent technique 7; only a weaker link (Sigma tag or Atomic test) 10; weaker link on the parent 7; no link 386 |
 | Steps that state a technique | 1638 |
-| Steps covered | 188 |
-| Chains with at least 2 / 3 / 4 covered steps | 39 / 24 / 15 |
+| Steps covered | 193 |
+| Chains with at least 2 / 3 / 4 covered steps | 40 / 24 / 16 |
 
 ### The ten uncovered techniques that appear in the most chains
 
@@ -51,7 +51,7 @@ sub-techniques, so it can be larger.
 | AML.T0048 | External Harms | Impact | 6 | 6 |  | 40 | 19 | 4 |  |  |
 | AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 16 | 9 |  |  |
 | AML.T0017 | Develop Capabilities | Resource Development | 12 | 11 |  | 24 | 10 | 1 |  | T1587 (1) |
-| T1059 | Command and Scripting Interpreter | Execution | 5 | 5 | yes | 23 | 4 | 0 |  |  |
+| T1059 | Command and Scripting Interpreter | Execution | 5 | 5 | yes | 21 | 3 | 0 |  |  |
 | AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 9 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
 | AML.T0010 | Supply Chain Compromise | Initial Access | 2 | 2 |  | 20 | 4 | 3 | AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195 (3) |
 | AML.T0008 | Acquire Infrastructure | Resource Development | 7 | 7 |  | 19 | 6 | 0 | AML.M0043 | T1583 (1) |
@@ -146,7 +146,6 @@ sub-techniques, so it can be larger.
 | AML.T0080.001 | Thread | Persistence | 5 | 5 |  | 5 | 1 | 1 | AML.M0020 AML.M0035 |  |
 | AML.T0081 | Modify AI Agent Configuration | Persistence, Defense Evasion | 5 | 5 |  | 5 | 1 | 0 | AML.M0035 |  |
 | T1003 | OS Credential Dumping | Credential Access | 2 | 2 |  | 5 | 1 | 0 |  |  |
-| T1059.004 | Unix Shell | Execution | 5 | 5 | yes | 5 | 1 | 0 |  |  |
 | T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 0 | 0 |  |  |
 | T1059.005 | Visual Basic | Execution | 6 | 5 | on parent | 5 | 0 | 0 |  |  |
 | T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 0 | 0 |  |  |
@@ -197,7 +196,6 @@ sub-techniques, so it can be larger.
 | AML.T0085.000 | RAG Databases | Collection | 3 | 3 |  | 3 | 2 | 1 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
 | AML.T0115.002 | AI Agent Tools | Resource Development | 3 | 3 |  | 3 | 2 | 1 | AML.M0016 AML.M0042 |  |
 | AML.T0143 | LLM Prompt Propagation | Lateral Movement | 3 | 3 |  | 3 | 2 | 1 | AML.M0026 AML.M0027 AML.M0028 AML.M0030 AML.M0032 AML.M0033 |  |
-| T1518.001 | Security Software Discovery | Discovery | 3 | 3 |  | 3 | 2 | 0 |  |  |
 | T1036.005 | Match Legitimate Resource Name or Location | Stealth | 6 | 3 |  | 3 | 1 | 0 |  |  |
 | AML.T0088 | Generate Deepfakes | AI Attack Adaptation | 4 | 3 |  | 3 | 1 | 0 | AML.M0009 AML.M0034 |  |
 | T1056 | Input Capture | Credential Access, Collection | 2 | 1 |  | 3 | 1 | 0 |  |  |
@@ -213,6 +211,7 @@ sub-techniques, so it can be larger.
 | T1074.001 | Local Data Staging | Collection | 3 | 3 |  | 3 | 1 | 0 |  |  |
 | T1222 | File and Directory Permissions Modification | Defense Impairment | 1 | 1 |  | 3 | 1 | 0 |  |  |
 | T1482 | Domain Trust Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
+| T1518.001 | Security Software Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
 | T1558.003 | Kerberoasting | Credential Access | 3 | 3 |  | 3 | 1 | 0 |  |  |
 | T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 1 | 0 |  |  |
 | T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 0 | 0 |  |  |
@@ -243,7 +242,6 @@ sub-techniques, so it can be larger.
 | AML.T0052.000 | Spearphishing via Social Engineering LLM | Initial Access, Lateral Movement | 2 | 2 |  | 2 | 2 | 0 | AML.M0018 AML.M0034 |  |
 | AML.T0092 | Manipulate User LLM Chat History | Defense Evasion | 2 | 2 |  | 2 | 2 | 0 |  |  |
 | T1586 | Compromise Accounts | Resource Development | 2 | 2 |  | 2 | 2 | 0 |  |  |
-| T1059.006 | Python | Execution | 3 | 2 | yes | 2 | 1 | 0 |  |  |
 | T1595.001 | Scanning IP Blocks | Reconnaissance | 3 | 2 |  | 2 | 1 | 0 |  |  |
 | AML.T0001 | Search Open AI Vulnerability Analysis | Reconnaissance | 2 | 2 |  | 2 | 1 | 0 | AML.M0000 |  |
 | AML.T0067.001 | Links | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 |  |  |
@@ -260,6 +258,7 @@ sub-techniques, so it can be larger.
 | T1132.001 | Standard Encoding | Command and Control | 5 | 2 |  | 2 | 0 | 0 |  |  |
 | T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | AML.T0084.001 | Tool Definitions | Discovery | 3 | 2 |  | 2 | 0 | 2 | AML.M0000 |  |
+| T1059.006 | Python | Execution | 3 | 2 | yes | 2 | 0 | 0 |  |  |
 | T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | T1204.001 | Malicious Link | Execution | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 0 | 0 |  |  |
@@ -336,7 +335,6 @@ sub-techniques, so it can be larger.
 | AML.T0138 | Indicator Removal | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0032 | T1070 (6) |
 | AML.T0141 | AI Service Request Metadata Sanitization | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0042 |  |
 | AML.T0142 | Event Triggered Execution | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0013 | T1546 (6) |
-| T1211 | Exploitation for Stealth | Stealth | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1584 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1615 | Group Policy Discovery | Discovery | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1621 | Multi-Factor Authentication Request Generation | Credential Access | 1 | 1 |  | 1 | 1 | 0 |  |  |
@@ -408,6 +406,7 @@ sub-techniques, so it can be larger.
 | T1183 | Image File Execution Options Injection | Persistence, Privilege Escalation, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1185 | Browser Session Hijacking | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1199 | Trusted Relationship | Initial Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1211 | Exploitation for Stealth | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1212 | Exploitation for Credential Access | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1217 | Browser Information Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1218.004 | InstallUtil | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -467,6 +466,7 @@ sub-techniques, so it can be larger.
 | T1027 | Obfuscated Files or Information | 8 | 7 | direct | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
 | AML.T0051.002 | Triggered | 5 | 5 | direct link on parent AML.T0051 | `POL-003` |
 | T1027.009 | Embedded Payloads | 8 | 5 | direct link on parent T1027 | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
+| T1059.004 | Unix Shell | 5 | 5 | direct | `EXECUTOR-WRITTEN:download-run-temp-dir` |
 | T1218.011 | Rundll32 | 7 | 5 | direct | `EXECUTOR-PREFILTER:rundll32-script` |
 | T1485 | Data Destruction | 4 | 4 | direct | `EXECUTOR-FS:recursive-delete-of-root-or-home` |
 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | 3 | 3 | direct | `EXECUTOR-FS:recursive-delete-of-root-or-home` |
@@ -678,19 +678,20 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 | Chain | Name | Covered steps | With weaker links | Steps with a technique |
 |---|---|---|---|---|
-| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 17 | 22 | 79 |
+| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 18 | 22 | 79 |
 | Shamoon | Shamoon | 10 | 12 | 23 |
 | Turla - Snake Emulation Plan | Turla - Snake Emulation Plan | 10 | 15 | 74 |
 | Hancitor DLL | Hancitor DLL | 9 | 12 | 22 |
 | Muddy Water | Muddy Water | 9 | 14 | 22 |
+| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 7 | 7 | 11 |
 | WhisperGate | WhisperGate | 7 | 10 | 19 |
-| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 6 | 7 | 11 |
+| OceanLotus | OceanLotus | 5 | 5 | 23 |
 | Black Basta Ransomware | Black Basta Ransomware | 4 | 8 | 38 |
 | CISA Iranian APT | CISA Iranian APT | 4 | 6 | 22 |
 | FIN13 Case 2 | FIN13 Case 2 | 4 | 6 | 16 |
 | Ivanti Vulnerabilities | Ivanti Vulnerabilities | 4 | 6 | 18 |
+| Maastricht University Ransomware | Maastricht University Ransomware | 4 | 5 | 18 |
 | NotPetya | NotPetya | 4 | 4 | 23 |
-| OceanLotus | OceanLotus | 4 | 5 | 23 |
 | REvil | REvil | 4 | 6 | 25 |
 | AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 4 | 4 | 20 |
 | CISA AA22-138B VMWare Workspace (Alt) | CISA AA22-138B VMWare Workspace (Alt) | 3 | 5 | 9 |
@@ -698,12 +699,12 @@ Covered: **2 of 11** steps (2 with weaker links).
 | Conti Ransomware | Conti Ransomware | 3 | 4 | 18 |
 | DFIR - BumbleBee Round 2 | DFIR - BumbleBee Round 2 | 3 | 6 | 19 |
 | MITRE NERVE | MITRE NERVE | 3 | 6 | 24 |
-| Maastricht University Ransomware | Maastricht University Ransomware | 3 | 5 | 18 |
 | Ragnar Locker | Ragnar Locker | 3 | 5 | 16 |
 | Sony Malware | Sony Malware | 3 | 4 | 14 |
 | AML.CS0037 | Data Exfiltration via Agent Tools in Copilot Studio | 3 | 3 | 14 |
 | CISA AA22-138B VMWare Workspace (TA1) | CISA AA22-138B VMWare Workspace (TA1) | 2 | 3 | 10 |
 | Equifax Breach | Equifax Breach (with Mitigations/Detections) | 2 | 2 | 12 |
+| Mac Malware Steals Crypto | Mac Malware Steals Crypto | 2 | 4 | 6 |
 | OpenClaw | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | OpenClaw Command & Control via Prompt Injection | OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections) | 2 | 2 | 18 |
 | SearchAwesome Adware | SearchAwesome Adware | 2 | 3 | 11 |
@@ -720,7 +721,6 @@ Covered: **2 of 11** steps (2 with weaker links).
 | Conti PWC | Conti PWC | 1 | 1 | 5 |
 | FIN13 Case 1 | FIN13 Case 1 | 1 | 3 | 36 |
 | Gootloader | Gootloader | 1 | 9 | 36 |
-| Mac Malware Steals Crypto | Mac Malware Steals Crypto | 1 | 4 | 6 |
 | SWIFT Heist | SWIFT Heist | 1 | 1 | 6 |
 | ToolShell Vulnerability in Sharepoint | ToolShell Vulnerability in Sharepoint | 1 | 2 | 14 |
 | Uber Breach | Uber Breach | 1 | 1 | 7 |
@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `b964fd1fba51c94e652b4305de22f4e124987bab4bccce28189abccbf9955137`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8`
