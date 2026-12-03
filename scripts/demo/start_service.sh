@@ -12,6 +12,6 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "Port $PORT is already in use. Stop that program or set KAVACH_DEMO_PORT." >&2; exit 1
 fi
 cd "$HERE"
-export KAVACH_LIVE_MAP=on KAVACH_DEMO_VIEW=on PYTHONDONTWRITEBYTECODE=1
+export KAVACH_LIVE_MAP=on KAVACH_CONTEXT_MINISTER=on KAVACH_DEMO_VIEW=on PYTHONDONTWRITEBYTECODE=1
 echo "Kavach DEMO service: http://127.0.0.1:$PORT   live map: http://127.0.0.1:$PORT/demo/map   (practice data)"
 exec "$PY" -m uvicorn kavach.api:app --host 127.0.0.1 --port "$PORT" --log-level warning
