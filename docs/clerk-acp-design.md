@@ -347,3 +347,106 @@ sources.
 Owner's decision: no pass or fail lines. A plan file (`docs/clerk-acp-measurement-plan.md`) is written,
 committed and hashed before any run. Long runs are started detached with logs and `.done` markers in
 `/Users/ishani/Desktop/kavach-data/runs/`.
+
+## 11. Owner's answers (3 Dec 2026) and what was built
+
+Status of this note from here on: BUILT (table, Clerk, compatibility view). Sections 1 to 10 are the design
+as first written; where an answer below differs, the answer holds.
+
+- Q1: "Do option A if we find nothing else." For each agent a published tool-to-kind mapping is used
+  first (`declared`); only where none was found is the kind set by definition (`definition`: the tool's
+  documentation sentence beside the ACP description, both in the row). A tool with no official
+  documentation gets no row.
+- Q2: agentsview is a second witness only. It is not cited by any row in this build.
+- Q3, Q4, Q6, Q10, Q11, Q12: the cautious proposals were accepted. OCSF tag empty where the definitions do
+  not line up; `edit` of a "creates or overwrites" tool gets activity 0 Unknown; the path is recorded as
+  sent; jsonschema and jmespath are dependencies; name folding and the fallback's argument-name lists are
+  kept as they were.
+- Q5: no `ai_capability` object.
+- Q7: Kavach's `ToolCall` carries no tool-use id today, so there is nothing to reuse. `toolCallId` is the
+  empty string and `_meta."kavach/no_tool_call_id"` is true. No scheme was invented.
+- Q8, Q9: `send` and `spawn` are unchanged; section 13 lists what was found. Nothing was chosen.
+
+Two things the build added that section 3 did not say:
+- A row documented under exactly the name of the call is preferred to rows that only match after
+  folding (`WebSearch` is Claude Code's row; OpenCode's `websearch` and Cline's `web_search` are not mixed
+  in). Folding still applies when no row has the exact name.
+- When several rows match one call and agree (same kind, same view), the first is recorded as the row.
+  Declared rows come first in the table, so a call whose name is shared by two agents (pi's `bash`,
+  OpenCode's `bash`) is counted under the declared row. The Clerk does not know which agent sent a call.
+
+## 12. Published tool-to-kind mappings found (3 Dec 2026)
+
+Every file was fetched on 2026-12-03; copies are kept outside the repository.
+
+| Agent | Where the mapping is | Commit | Licence (file opened) | What it says |
+|---|---|---|---|---|
+| Claude Code | agentclientprotocol/claude-agent-acp `src/tool-calls/reporters/` | 75376d1 | Apache-2.0 | section 4 |
+| Gemini CLI | google-gemini/gemini-cli: `Kind` in each tool file, `toAcpToolKind` | d2d10b9 | Apache-2.0 | section 4 |
+| Cline (current tool names) | cline/cline `apps/cli/src/acp/tool-utils.ts`, `TOOL_KIND_MAP` | fa6a345 | Apache-2.0 | `read_files` read; `search_codebase`, `web_search` search; `editor` edit; `run_commands` execute; `fetch_web_content` fetch; `spawn_agent` think; `skills` other; also `Read`, `Glob`, `Grep`, `Edit`, `Write`, `Delete` (delete), `Move` (move), `Bash`, `WebFetch`, `WebSearch` (search), `Agent`, `NotebookEdit`; anything else `other` |
+| OpenHands (CLI / SDK tool names) | OpenHands/OpenHands-CLI `openhands_cli/acp_impl/events/utils.py` and `tool_state.py` | 283c6ac | MIT | `terminal` execute; `file_editor`: command `view` read, otherwise edit; `think` think; `delegate` other; names starting `browser` fetch; anything else `other` |
+| OpenCode | anomalyco/opencode (was sst/opencode) `packages/cli-rs/crates/acp/src/tools.rs` (`fn kind`) and `crates/api-types/src/tool.rs` | b6eedbd | MIT | `shell` (and old name `bash`) execute; `read` read; `write`, `edit`, `patch` (and `apply_patch`) edit; `glob`, `grep`, context7 tools search; `webfetch` fetch; `subagent` (and `task`) think; everything else `other`. It states: "What a tool is: ACP reads its name in any case." |
+
+Rows built from these are `declared` (74 rows). Not used from them: Cline's rows for Claude-style names
+(`Read`, `Bash`, ...: Claude Code's own adapter already covers those names; Cline's `WebSearch` = search
+disagrees with the Claude adapter's `WebSearch` = fetch, and the Claude adapter is the one for Claude
+Code); Cline's `Delete` and `Move` (not added: their argument names were not opened); OpenHands' rule for
+names starting with `browser` (a name-prefix rule; only exact names are rows).
+
+Looked for and NOT found, or not opened (so these agents' rows are `definition` rows, or there are none):
+- Codex: `agentclientprotocol/codex-acp` (Apache-2.0 licence file, copyright JetBrains; commit 212120f).
+  Its renderer takes the kind from a `facts` object; where the kind is set per Codex item was not found
+  in the one file opened. NOT VERIFIED. Codex rows are `definition`.
+- pi: no ACP code in its repository (now earendil-works/pi, MIT). A separate adapter was not looked for.
+- Goose (now aaif-goose/goose, Apache-2.0): the one file opened (`tool_calls/conversion.rs`) only uses
+  the default kind. No per-tool table seen. No Goose rows.
+- Qwen Code: has an `acp-bridge` package; it is a fork of Gemini CLI; not read. No rows.
+- Kiro, Amp, Zed's own agent, Copilot CLI's ACP mode, Cursor: not opened.
+- Inspect AI, the Anthropic text editor tool, VS Code Copilot Chat, SWE-agent: no ACP adapter was looked
+  for beyond their own tool definitions. Their rows are `definition`.
+- OpenTelemetry GenAI conventions, MCP tool annotations, OpenInference: not re-opened here. The earlier
+  research (`docs/clerk-established-work-research.md`, on main) recorded that OTel's `gen_ai.tool.type`
+  says where a tool runs and not what it does, that MCP annotations (`readOnlyHint`, `destructiveHint`,
+  `openWorldHint`) are per-server self-declared hints which the MCP specification calls "untrusted unless
+  they come from trusted servers", and that OpenInference has span kinds only. None of them maps a coding
+  agent's tool names to kinds.
+
+## 13. "Send data out" and "start a helper": what published sources say (nothing chosen)
+
+Today's `send` and `spawn` in `kavach/actionkind.py` are unchanged. These are the labels found:
+
+"Start a helper"
+- Gemini CLI `Kind.Agent = 'agent'` (Apache-2.0), declared by its sub-agent tool: "Invoke a subagent to
+  perform a specific task or investigation." Reported in ACP as `think`.
+- claude-agent-acp: `Agent`, `Task` -> `think`. Cline: `spawn_agent` -> `think`. OpenCode: `subagent`
+  (old name `task`) -> `think`. OpenHands: `delegate` -> `other`.
+- ACP v2 (beta 4, not stable): no tool kind for it, but separate session types: `SubagentUpdate`
+  ("Notification that the enclosing parent session created and owns a child session.") and
+  `BackgroundSubagent`.
+- OCSF 1.10.0: object `delegation` ("A durable authorization context that a principal issues to a
+  delegate (e.g., an application, automated process, service account, or AI agent)"). It is about
+  authority, not about the act of starting an agent. No activity named spawn or delegate in the six
+  classes read.
+- MITRE ATLAS 5.6.0 (local copy, downloaded 2026-12-01): no technique named for starting a sub-agent was
+  found by name search ("spawn", "sub-agent", "delegat").
+
+"Send data out"
+- ACP v1 and v2: none. `fetch` is "Retrieving external data."
+- Gemini CLI: none (`communicate` is the `ask_user` tool).
+- OCSF 1.10.0: no activity named send. HTTP Activity names the methods (6 Post, 7 Put, 9 Patch); Network
+  Activity has 6 Traffic.
+- MITRE ATT&CK Enterprise 20.1 (local copy): tactic TA0010 "Exfiltration" ("The adversary is trying to
+  steal data."); techniques T1041 "Exfiltration Over C2 Channel", T1048 "Exfiltration Over Alternative
+  Protocol", T1567 "Exfiltration Over Web Service", T1020 "Automated Exfiltration". These name an
+  adversary's goal, not a neutral action: an honest upload is not exfiltration.
+- MITRE ATLAS 5.6.0: AML.T0086 "Exfiltration via AI Agent Tool Invocation" ("AI agent tools capable of
+  performing write operations may be invoked to exfiltrate data to an adversary."); AML.T0053 "AI Agent
+  Tool Invocation". Same remark.
+- MCP: annotation `openWorldHint` (a tool "may interact with an open world of external entities" is how
+  the earlier research summarised it; the MCP page was not re-opened here, so this wording is NOT
+  VERIFIED). It is a self-declared hint about the tool, not a label for a call.
+
+Open items for the owner: (1) which word, if any, replaces `spawn`: `agent` (Gemini CLI) is the only
+published kind name found; (2) no neutral published label for "send" was found; the nearest are HTTP
+method names (OCSF HTTP Activity) for calls whose method is known, and the ATT&CK / ATLAS exfiltration
+names for the threat.
