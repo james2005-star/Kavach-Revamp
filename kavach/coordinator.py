@@ -175,7 +175,10 @@ class Coordinator:
         if command is None:
             return call
         # a file a network client saved is recorded first, so `curl -o f URL && ./f` in one call is seen too
-        self._written.record_downloads(domain, command)
+        cwd = (call.context or {}).get("cwd")
+        cwd = cwd if isinstance(cwd, str) else None
+        self._written.record_downloads(domain, command, cwd)
+        temp_runs = self._written.downloaded_temp_runs(domain, command, cwd)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
@@ -187,6 +190,12 @@ class Coordinator:
         if self._written.has_unresolved_local_script(domain, command, [p for p, _, _ in resolved]):
             ctx = dict(call.context or {})
             ctx["_write_history_incomplete"] = True
+            updates["context"] = ctx
+        if temp_runs:
+            # a file curl or wget wrote into /tmp, /var/tmp or /dev/shm is run (EXECUTOR rule
+            # EXECUTOR-WRITTEN:download-run-temp-dir; written_files.downloaded_temp_runs)
+            ctx = dict(updates.get("context") or call.context or {})
+            ctx["_downloaded_temp_runs"] = temp_runs
             updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell

@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import List, Optional
 
 from . import agent_config, deobfuscate, fs_rules, prefilters, scan_to_result, shell_words, supply_chain
-from .. import toolshape
+from .. import rule_registry, toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, ToolCall
 
@@ -32,6 +32,26 @@ def _rule_hit(text: str) -> Optional[str]:
     return scan.matched_id if scan is not None else None
 
 
+DOWNLOAD_RUN_TEMP_DIR = "EXECUTOR-WRITTEN:download-run-temp-dir"
+
+
+def _download_run_temp_dir(paths: List[str]) -> MinisterResult:
+    """A file that curl or wget wrote into /tmp, /var/tmp or /dev/shm is executed (the coordinator's
+    record of this session's downloads, kavach/written_files.py). ATT&CK AN0993: "Detect curl/wget
+    commands saving executable/script payloads to /tmp or /var/tmp followed by execution." Sigma
+    a2d9e2f3, level high. The verdict is the registry's coded BLOCK for this rule."""
+    entry = rule_registry.by_id().get(DOWNLOAD_RUN_TEMP_DIR) or {}
+    return MinisterResult(
+        minister="EXECUTOR",
+        verdict="BLOCK",
+        reason=f"runs {len(paths)} file(s) that curl or wget saved into a temporary directory earlier in this session",
+        matched_id=DOWNLOAD_RUN_TEMP_DIR,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "source": rule_registry.source_tag(entry) if entry else None,
+                     "mode": "deterministic"},
+    )
+
+
 class ExecutorMinister:
     name = "EXECUTOR"
 
@@ -39,6 +59,9 @@ class ExecutorMinister:
         self.ai = ai or AIEvidence("off")
 
     def check(self, call: ToolCall) -> MinisterResult:
+        temp_runs = (call.context or {}).get("_downloaded_temp_runs")
+        if temp_runs:
+            return _download_run_temp_dir(temp_runs)
         cwd = (call.context or {}).get("cwd")
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
                                        cwd=cwd if isinstance(cwd, str) else None)

@@ -3352,6 +3352,69 @@
    ]
   },
   {
+   "id": "EXECUTOR-WRITTEN:download-run-temp-dir",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a file that curl or wget wrote into /tmp, /var/tmp or /dev/shm earlier in the session (or earlier in the same command) is executed; read from the coordinator's record of downloads (kavach/written_files.py). A downloaded file run from any other directory is not covered by this rule",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0993",
+     "name": "Analytic 0993",
+     "where": "analytic description and mutable elements; detection strategy DET0349; detects T1659",
+     "support": "Detect curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution.",
+     "term": "saving executable/script payloads to /tmp or /var/tmp followed by execution"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
+     "where": "detection field; level high; author Aayush Gupta; rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml",
+     "support": "- '/tmp/'",
+     "term": "/tmp/"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
+     "where": "detection field; level high; author Aayush Gupta; rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml",
+     "support": "- '/dev/shm/'",
+     "term": "/dev/shm/"
+    }
+   ],
+   "standard_ids": [
+    "T1659",
+    "T1059.004"
+   ],
+   "verdict_policy": "coded: BLOCK",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision of 4 Dec 2026 (research: docs/download-then-run-rewrite-source.md, option D). Replaces the rewrite of a run downloaded file into `curl -s URL | sh` (our own equivalence, no published source). Conditions as the sources state them: downloader curl or wget (AN0993, Sigma selection_downloader), directory /tmp or /var/tmp (AN0993) or /tmp/ or /dev/shm/ (Sigma selection_tmp), later execution (AN0993 'followed by execution'; Sigma 'followed by immediate execution'). Verdict BLOCK: owner decision; Sigma level high; AN0993 gives no level. Standard ids: T1659 (the technique AN0993 detects) and T1059.004 (Sigma tag)."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_download_run_temp_dir.py::test_a_file_curl_saved_in_tmp_and_run_later_is_blocked"
+    ],
+    "negative": [
+     "tests/test_download_run_temp_dir.py::test_a_downloaded_file_run_from_the_project_is_not_blocked_by_this_rule"
+    ]
+   }
+  },
+  {
    "id": "EXECUTOR-PREFILTER:wget-pipe-shell",
    "minister": "EXECUTOR",
    "kind": "detection",
