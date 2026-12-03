@@ -482,6 +482,7 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
       names its files inside the patch text): unknown."""
     if entry.get("scope") != "written-target":
         return None
+    pattern = _target_pattern(entry) or pattern
     kind = action["kind"]
     if kind in ("write", "edit"):
         paths = [v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()]
@@ -501,6 +502,38 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
             return "unknown"
         return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in effects.writes) else "no"
     return "unknown" if kind == "other" else "no"
+
+
+# A scoped rule may name the written path more narrowly than the text its `pattern` finds: `target_pattern`
+# is then the source's own selection, applied to the path the call writes. The three rules that follow
+# their cited Sigma rules (owner, 4 Dec 2026; registry field `definition`; docs/three-rules-vs-sources.md):
+#
+#   sudoers-write          Sigma ddb26b76 "Persistence Via Sudoers Files", logsource `category: file_event`,
+#                          "Detects the creation or modification of the main "/etc/sudoers" file or files within
+#                          the "/etc/sudoers.d/" directory"; `- TargetFilename: '/etc/sudoers'`,
+#                          `- TargetFilename|startswith: '/etc/sudoers.d/'`; level medium.
+#                          Sigma 00eee2a5 "Linux Doas Conf File Creation", `TargetFilename|endswith:
+#                          '/etc/doas.conf'`; level medium.
+#   systemd-unit-install   Sigma 1bac86ba "Systemd Service Creation", `type: 'PATH'`, `nametype: 'CREATE'`,
+#                          `name|startswith: '/usr/lib/systemd/system/'`, `'/etc/systemd/system/'`,
+#                          `name|contains: '/.config/systemd/user/'`; level medium.
+#   ld-preload-env-assign  Sigma 4b3cb710 "Modification of ld.so.preload", `type: 'PATH'`,
+#                          `name: '/etc/ld.so.preload'`; level high.
+#
+# Each is on row `reviewed-change` (ESCALATE for a change, a read noted), with `fallback_row`
+# `reviewed-change` when Kavach cannot tell what the call writes. Sigma spec, level: "`medium`: Relevant
+# event that should be reviewed manually on a more frequent basis." / "`high`: Relevant event that should
+# trigger an internal alert and requires a prompt review." No cited source says block.
+_TARGET_PATTERNS: dict = {}
+
+
+def _target_pattern(entry: dict) -> re.Pattern | None:
+    rx = entry.get("target_pattern")
+    if not rx:
+        return None
+    if rx not in _TARGET_PATTERNS:
+        _TARGET_PATTERNS[rx] = re.compile(rx)
+    return _TARGET_PATTERNS[rx]
 
 
 def _scoped_row(entry: dict, target: str | None) -> str:

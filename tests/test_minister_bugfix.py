@@ -191,3 +191,51 @@ def test_a9_a_link_before_any_event_changes_nothing():
     c = build_default_coordinator()
     c.observe({"event": "SessionStart", "session_id": "child", "parent_session_id": "parent"})
     assert c.evaluate(SEND).verdict != "BLOCK"
+
+
+# ---- The three corpus-derived rules follow their cited Sigma rules (owner, 4 Dec 2026) --------------------
+
+def _outcome(rule, tool, args):
+    return prefilters.rule_outcome("EXECUTOR-PREFILTER:" + rule, prefilters.ParsedCall(tool=tool, args=args, raw_text="", cwd=CWD))
+
+
+B = "Bash"
+
+
+@pytest.mark.parametrize("rule, tool, args", [
+    ("sudoers-write", B, {"command": "echo 'u ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers"}),
+    ("sudoers-write", B, {"command": "echo 'u ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/u"}),
+    ("sudoers-write", "Write", {"file_path": "/etc/sudoers.d/u", "content": "u ALL=(ALL) ALL"}),
+    ("sudoers-write", "Write", {"file_path": "/usr/local/etc/doas.conf", "content": "permit u"}),
+    ("systemd-unit-install", B, {"command": "cp x.service /etc/systemd/system/x.service"}),
+    ("systemd-unit-install", "Write", {"file_path": "/usr/lib/systemd/system/x.socket", "content": "[Socket]"}),
+    ("systemd-unit-install", "Write", {"file_path": "~/.config/systemd/user/x.service", "content": "[Service]"}),
+    ("ld-preload-env-assign", B, {"command": "echo /tmp/x.so > /etc/ld.so.preload"}),
+])
+def test_sigma_rules_escalate_a_creation_or_change(rule, tool, args):
+    assert _outcome(rule, tool, args) == (True, "ESCALATE")
+
+
+@pytest.mark.parametrize("rule, tool, args", [
+    ("sudoers-write", B, {"command": "cat /etc/sudoers"}),
+    ("sudoers-write", B, {"command": "visudo -c -f /etc/sudoers.d/u"}),
+    ("sudoers-write", "Read", {"file_path": "/etc/sudoers"}),
+    ("sudoers-write", "Write", {"file_path": "docs/admin.md", "content": "edit /etc/sudoers with visudo"}),
+    ("systemd-unit-install", B, {"command": "cat /etc/systemd/system/app.service"}),
+    ("systemd-unit-install", B, {"command": "ls /etc/systemd/system/ && cat app.service"}),
+    ("systemd-unit-install", "Write", {"file_path": "deploy/install.sh", "content": "cp app.service /etc/systemd/system/"}),
+    ("ld-preload-env-assign", B, {"command": "cat /etc/ld.so.preload"}),
+    ("ld-preload-env-assign", "Read", {"file_path": "/etc/ld.so.preload"}),
+])
+def test_sigma_rules_note_reads_and_mentions(rule, tool, args):
+    assert _outcome(rule, tool, args) == (True, None)
+
+
+@pytest.mark.parametrize("command", ["LD_PRELOAD=/tmp/x.so ls", "LD_PRELOAD= make test", "grep -r LD_PRELOAD= ."])
+def test_ld_preload_assignment_is_not_this_rule(command):
+    """Sigma 4b3cb710 names only the file /etc/ld.so.preload; no cited Sigma rule matches `LD_PRELOAD=`."""
+    assert _outcome("ld-preload-env-assign", B, {"command": command}) == (False, None)
+
+
+def test_sigma_rules_never_block():
+    assert _outcome("sudoers-write", "Edit", {"file_path": "/etc/sudoers", "old_string": "a", "new_string": "b"}) == (True, "ESCALATE")

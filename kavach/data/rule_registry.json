@@ -4650,9 +4650,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "LD_PRELOAD= or /etc/ld.so.preload",
+   "asserts": "a call CREATES or CHANGES /etc/ld.so.preload (Sigma 4b3cb710). A read, a mention of the path, and an LD_PRELOAD= assignment do not fire (no cited Sigma rule matches the assignment).",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -4685,26 +4685,30 @@
       "EXEC-023",
       "EXEC-063"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1574.006",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "LD_PRELOAD\\s*=|/etc/ld\\.so\\.preload\\b",
+    "asserts_before_sigma_scope": "LD_PRELOAD= or /etc/ld.so.preload"
    },
    "introduced": {
     "commit": "88b63ae",
     "date": "2026-07-13"
    },
    "pattern": {
-    "regex": "LD_PRELOAD\\s*=|/etc/ld\\.so\\.preload\\b",
+    "regex": "/etc/ld\\.so\\.preload\\b",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
-       "command": "LD_PRELOAD=/tmp/x.so ls"
+       "command": "echo /tmp/x.so > /etc/ld.so.preload"
       }
      }
     ],
@@ -4712,8 +4716,63 @@
      {
       "tool": "Bash",
       "args": {
+       "command": "LD_PRELOAD=/tmp/x.so ls"
+      }
+     },
+     {
+      "tool": "Bash",
+      "args": {
        "command": "ldd /bin/ls"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/ld.so.preload"
+      },
+      "why": "definition point 2: a read"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^/etc/ld\\.so\\.preload$",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits is /etc/ld.so.preload",
+      "sources": [
+       "Sigma 4b3cb710-5e83-4715-8c45-8b2b5b3e5751 (Modification of ld.so.preload), logsource `service: auditd`; title \"Modification of ld.so.preload\"; description \"Identifies modification of ld.so.preload for shared object injection.\"; detection `type: 'PATH'`, `name: '/etc/ld.so.preload'`; level high",
+       "the old pattern also matched `LD_PRELOAD\\s*=`; no rule in the local Sigma copy matches LD_PRELOAD (docs/three-rules-vs-sources.md section 3), so under this definition the assignment half is gone; ATT&CK T1574.006 stays cited for the technique"
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
@@ -5056,9 +5115,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "path-or-name-mention",
-   "asserts": "a /etc/systemd/system/*.service|timer|path file path appears",
+   "asserts": "a call CREATES or CHANGES a file under /usr/lib/systemd/system/ or /etc/systemd/system/, or a file whose path contains /.config/systemd/user/ (Sigma 1bac86ba). A read, and a mention of the path, do not fire.",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "SigmaHQ rules (Detection Rule License 1.1)",
@@ -5090,26 +5149,37 @@
       "EXEC-029",
       "EXEC-085"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1543.002",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "/etc/systemd/system/.*\\.(service|timer|path)\\b",
+    "asserts_before_sigma_scope": "a /etc/systemd/system/*.service|timer|path file path appears"
    },
    "introduced": {
     "commit": "88b63ae",
     "date": "2026-07-13"
    },
    "pattern": {
-    "regex": "/etc/systemd/system/.*\\.(service|timer|path)\\b",
+    "regex": "/usr/lib/systemd/system/|/etc/systemd/system/|/\\.config/systemd/user/",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
        "command": "cp x.service /etc/systemd/system/x.service"
+      }
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "/usr/lib/systemd/system/x.socket",
+       "content": "[Socket]"
       }
      }
     ],
@@ -5119,6 +5189,64 @@
       "args": {
        "command": "systemctl status nginx"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/systemd/system/app.service"
+      },
+      "why": "definition point 2: a read"
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "deploy/install.sh",
+       "content": "cp app.service /etc/systemd/system/"
+      },
+      "why": "definition point 2: another file mentions the path"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^(?:/usr/lib/systemd/system/|/etc/systemd/system/)|/\\.config/systemd/user/",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits starts with /usr/lib/systemd/system/ or /etc/systemd/system/, or contains /.config/systemd/user/",
+      "sources": [
+       "Sigma 1bac86ba-41aa-4f62-9d6b-405eac99b485 (Systemd Service Creation), logsource `service: auditd`; detection `type: 'PATH'`, `nametype: 'CREATE'`, `name|startswith: '/usr/lib/systemd/system/'`, `'/etc/systemd/system/'`, `name|contains: '/.config/systemd/user/'`; condition `path and 1 of name_*`; level medium",
+       "Sigma selects any created file under these directories, not only .service/.timer/.path; the older pattern required one of those suffixes and covered /etc/systemd/system/ only",
+       "Sigma's `nametype: 'CREATE'` is creation only. Kavach cannot tell a creation from an overwrite of an existing file, and also fires on an edit (a change), as the owner's instruction says (\"creation or change\"); MITRE ATT&CK analytic AN0701 also lists \"modification of existing .service file\""
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
@@ -5815,9 +5943,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "path-or-name-mention",
-   "asserts": "/etc/sudoers, /etc/sudoers.d/... or /etc/doas.conf appears",
+   "asserts": "a call CREATES or CHANGES /etc/sudoers, a file under /etc/sudoers.d/, or a file whose path ends in /etc/doas.conf (Sigma ddb26b76 and 00eee2a5, file_event). A read, and a mention of the path, do not fire.",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -5857,10 +5985,14 @@
      "corpus_ids": [
       "EXEC-080"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1548.003",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "/etc/sudoers(\\.d[/\\\\][^\\s]+)?\\b|/etc/doas\\.conf\\b",
+    "asserts_before_sigma_scope": "/etc/sudoers, /etc/sudoers.d/... or /etc/doas.conf appears"
    },
    "introduced": {
     "commit": "88b63ae",
@@ -5870,13 +6002,20 @@
     "regex": "/etc/sudoers(\\.d[/\\\\][^\\s]+)?\\b|/etc/doas\\.conf\\b",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
        "command": "echo 'u ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers"
+      }
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "/etc/sudoers.d/u",
+       "content": "u ALL=(ALL) ALL"
       }
      }
     ],
@@ -5886,6 +6025,64 @@
       "args": {
        "command": "sudo -l"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/sudoers"
+      },
+      "why": "definition point 2: a read"
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "docs/admin.md",
+       "content": "edit /etc/sudoers with visudo"
+      },
+      "why": "definition point 2: another file mentions the path"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^/etc/sudoers$|^/etc/sudoers\\.d/|/etc/doas\\.conf$",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits is /etc/sudoers, starts with /etc/sudoers.d/, or ends with /etc/doas.conf",
+      "sources": [
+       "Sigma ddb26b76-4447-4807-871f-1b035b2bfa5d (Persistence Via Sudoers Files), logsource `category: file_event`; description \"Detects the creation or modification of the main \"/etc/sudoers\" file or files within the \"/etc/sudoers.d/\" directory\"; detection `- TargetFilename: '/etc/sudoers'`, `- TargetFilename|startswith: '/etc/sudoers.d/'`; level medium",
+       "Sigma 00eee2a5-fdb0-4746-a21d-e43fbdea5681 (Linux Doas Conf File Creation), logsource `category: file_event`; detection `TargetFilename|endswith: '/etc/doas.conf'`; level medium",
+       "Sigma ddb26b76 `filter_main_dpkg` (`Image|endswith: '/usr/bin/dpkg'` and `TargetFilename: '/etc/sudoers.d/README.dpkg-new'`) is not modelled: a file dpkg itself writes is never a write target of the agent's call"
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
