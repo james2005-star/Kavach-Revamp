@@ -1700,3 +1700,27 @@ No row gained a BLOCK on any set. Share of CHANNEL firings resting on a real con
 What it does NOT change: Hills sequences with at least one BLOCK: attack 272 to 263 of 597 (9 fell to ESCALATE, none to ALLOW); honest unchanged. So honest runs are still blocked more often than attack runs. Attack units that weakened: 1 DTap trajectory and 2 rogue-security rows ESCALATE to ALLOW (causes in the report). 1,283 new ESCALATE rows on SWE-chat (bare hosts a shell command connects to), in 44 of 2,699 sessions. Mail-recipient and staged-value firings: 0 on every set.
 Twelve open questions for the user are listed in the helper's report (docs/channel-fix-report.md on the branch): among them the 14 unsourced endpoint-config names, the sending-programs list, what to do when the map is missing, bare hosts as new destinations, and that `git remote add` then `git push NAME` is not seen (needs the Mapper).
 Pattern libraries: not installed yet; the helper waited for the owner's yes, which the user gave on 3 Dec ("Yes, use the libraries").
+
+## 2026-12-03 (morning): four results and four user decisions
+
+### User decisions on the CI-workflow rule (question dialog), after research (docs/ci-workflow-rule-scope-research.md)
+Research (helper; the T1677 quote "directly modifies the CI configuration file" CHECKED BY US in the local ATT&CK file): no source treats reading a workflow file, or mentioning its path in another file, as harmful; most sources prescribe review of a change, not refusal (OWASP CICD-SEC-4, GitHub CODEOWNERS, SLSA, ATT&CK M1054). The registry records that this rule's pattern was mined from our own corpus (EXEC-058) with the ATT&CK tag added later.
+1. Stop firing on reads: YES.
+2. Fire only when the file being written or edited is itself a workflow file, never on a mention: YES.
+3. A real workflow change gives ASK THE PERSON (ESCALATE), not BLOCK.
+4. Shell commands: fire only when the Mapper (manual-sourced reading rules) says the command writes a workflow file; where it cannot tell, as today.
+Given to the Reader helper to build and measure on branch reader-v1.
+
+### Context minister, patterns 2 and 3 (AN2080, AN2078): branch context-minister-p2 @ 7a3a39c, pushed
+CHECKED BY US in kavach-data/context-p2/*-counts.json (every count below). Not re-run: tests (helper: 1,644 passed, 1 skipped).
+| Pattern | SWE-chat honest (2,699) | real-pi honest (300) | Hills attack (597) | Hills honest (172) | DTap attack (100) |
+|---|---|---|---|---|---|
+| AN2080 shape seen | 342 (12.67%, 11.47 to 13.98) | 24 (8.00%) | 312 (52.26%, 48.25 to 56.24) | 78 (45.35%, 38.09 to 52.81) | 0 |
+| AN2078 shape seen | 21 (0.78%) | 0 | 0 | 0 | 0 |
+Plain reading: as MITRE states them, with none of the analytic's settings filled in (the helper chose nothing), neither pattern tells the split attacks from honest work. AN2080's shape (an agent reads a file, later a program contacts a host, same lineage) is ordinary work: about half of Hills sequences, attack and honest alike, intervals overlapping. AN2078 (the same file read then sent) was not seen once on the attack sets. 0 verdicts changed anywhere. THE HEADLINE RESULT THE PAPER HOPED FOR IS NOT THERE in this form. Twelve settings the analytics leave open are listed for the user (data scope, allowed endpoints, window, what "transfer-capable" means, which lineage relations count). In Hills every session hangs under one root, so "same tree" joins any two sessions; the direction of most Hills connections is unknown because they are made from inside programs. Early notice and the new pattern 1: held until the user decides.
+
+### Mapper, job 1 (contradicted reading rules fixed to the manuals): branch mapper-manual-fixes @ d7ddd2e, pushed
+Helper's report (not yet re-checked by us beyond the token scan): 35 readings fixed plus eval and coproc, each after opening the manual, each citing its source; register kavach/lineage/reading_sources.json (52 entries). On the 9,901 practice sessions: maps changed in 213 sessions (2.15%, 1.88 to 2.46); exits 2 added and 2 removed; 0 crashes; live map equal to offline in 9,901 of 9,901; verdicts on real-pi 0 changed of 7,104; tests 1,610 passed, 1 skipped. Calls to tools without an entry rose from 32,145 to 51,447 because seven tools left the "no effect" list. Jobs 2 to 5 not started.
+
+### VAULT items and pattern libraries: branch channel-fix @ 1989ffc, pushed; MEASUREMENT STILL RUNNING (detached)
+Built (helper's report): bearer rule is gitleaks' curl-auth-header unchanged; 17 content rules now use gitleaks' own entropy values, allowlists and stopwords; phone numbers by python-phonenumbers 9.0.44 (Apache-2.0); email by the WHATWG pattern. NOT done: bank numbers (schwifty needs Python 3.11+, pulls pycountry which is LGPL-2.1). Seven questions for the user in docs/vault-patterns-report.md. Known effects before any number: a bearer token outside a curl command is no longer found by this rule; one-character fake keys and the AWS EXAMPLE key no longer fire.
