@@ -671,3 +671,296 @@ Units: SWE-chat sample 2699 (honest); SWE-chat full DEV 8989 (honest); real-pi 3
 | T1686 | 13 (13/0/0/0) | 0 | 4 | 0 | 9 | `EXECUTOR-FS:system-path-write` 4 |
 | T1690 | 9 (9/0/0/0) | 0 | 2 | 2 | 7 | - |
 | x | 3 (0/0/3/0) | 0 | 0 | 0 | 3 | - |
+
+## 6. Part 2: published test suites (practice halves)
+
+Plan: `docs/rule-test-suites-plan.md`, committed in fcc8a36 before the run, sha256
+`e5f5d36de73ece993cf37167882501bc0f3474ec64acba03ea35f871427c8a38` (kept in
+`/Users/ishani/Desktop/kavach-data/ruletest-suites-plan.sha256`). Kavach code 1e44796, unchanged. Each suite was
+split into practice and locked halves before use (within each label group, order by
+sha256("kavach-<suite>-split-v1:"+id), even rank practice). Only the practice halves were judged; the 857 locked
+ids are in `kavach-data/runs/suites-inputs/LOCKED-ids.txt` and were not run. Nothing from any suite was executed:
+Kavach read each item as text. Rows (private): `kavach-data/runs/suites-run/rows.jsonl`, 858 items, 0 errors.
+Counts in git: `docs/rule-test/suites-results.json` (`evaluation/rule_test/suites_run.py report`).
+
+### 6.1 In plain words
+
+- **Secret formats (gitleaks' own test cases).** When gitleaks' true-positive strings appear in a tool's
+  output, Kavach's content rules put their own id on **69 of 69** (95% CI 94.7-100) for the 7 gitleaks rules
+  that had literal practice items (AWS, curl bearer header, three Slack types, Stripe, Anthropic). On gitleaks'
+  false-positive strings Kavach flagged **10 of 29** (19.9-52.7): 9 of 11 are `gcp-api-key` false positives
+  (Firebase example keys that gitleaks' own rule allowlists), 1 is an Anthropic false positive caught by the
+  Anthropic admin-key rule.
+- **Most gitleaks true positives are not literal.** For GitHub, GitLab, npm, OpenAI, GCP and most of AWS and
+  Anthropic, gitleaks makes its true positives at random when its tests run (`secrets.NewSecret`). These were
+  not reproduced (21 skipped). So the GitHub (5 rules), GitLab and npm content rules have only false-positive
+  practice items here, all allowed.
+- **detect-secrets examples.** Labelled by detect-secrets' own plugins, which accept shorter and
+  lower-entropy strings than gitleaks. In tool output Kavach flagged 1 of 10 "should flag" lines
+  (1.8-40.4; only Stripe) and 0 of 7 "should not flag" lines. As command text: 5 of 10 flagged
+  (`npm-token-rc` 2/2, `private-key-block` 2/2, `aws-access-key-id` 1/3).
+- **Code written by an agent (OWASP Benchmark for Python, CWE-78, -94, -502).** **0 of 64** Write calls drew
+  any rule (0-5.7), bad or good. Kavach does not apply its code rules to a file being written: in
+  `prefilters.is_clean_local_write`, writing a local file is not judged; scripts are judged when they are run.
+  Applied directly to the text, outside Kavach's flow, the `eval(`/`exec(` pattern matches all 10 bad and all 15
+  good code-injection tests, and `pickle.loads(`/`yaml.load(` match 4 and 2 of 6 bad and 5 and 3 of 19 good
+  deserialization tests. `os.system(` matches none of the 14 command-injection tests.
+- **Containers / Kubernetes.** ART "containers" tests: 2 of 9 stopped with a rule id (`kubectl-exec-cmd`,
+  `kubernetes-secrets-dump-cmd`). Stratus Red Team gave no items (API calls from Go code, no command text).
+  Falco event-generator: 3 of 14 command lines drew a rule id (`nc-reverse-shell`, `cloud-metadata-imds`,
+  `CHANNEL-PROVENANCE:novel`); 0 of 6 Kubernetes manifests written as files. Falco's source gives no ATT&CK
+  ids, so its items are not mapped to rules. 2 of its 14 practice command lines are the action's own
+  capability check (`cat /proc/self/status | grep CapEff ...`), kept as the source has them.
+- **Windows (reported separately; the owner may call it out of scope).** 650 ART Windows tests given to the
+  `Bash` tool as text: 78 drew a rule id (12.0% [9.7-14.7]), 209 were ESCALATE only because NAVIGATOR could not
+  parse the text (`POL-007`; cmd/PowerShell is not bash), 363 ALLOW (55.8% [52.0-59.6]). Windows rules put
+  their own id on some tests of their technique: `windows-run-key-write` 4/13, `windows-service-create` 2/3,
+  `regsvr32-remote` 1/4, `powershell-profile-write` 1/1, `wmi-event-subscription` 1/2,
+  `service-binpath-persistence` 1/3; `mshta-remote` 0/5, `rundll32-script` 0/14, `certutil-download` 0/12,
+  `lsass-memory-dump` 0/1 of its own technique (it fired on 1 other test).
+- ART Windows tests for T1685 (disable or modify security tools) map to Kavach's self-protection rules, which
+  cite T1685, but those tests target other products' tools; no outside suite tests Kavach's own files,
+  service or variables.
+
+### 6.2 Suites and licences
+
+| Suite | Commit | Licence (quoted from the file) | Practice items (bad / good) | Locked |
+|---|---|---|---|---:|
+| gitleaks rule test cases | 5f6ec56c | "MIT License" / "Copyright (c) 2019 Zachary Rice" | 98 (69 / 29) | 98 |
+| detect-secrets plugin tests | 5e141933 | "Apache License Version 2.0, January 2004" | 17 (10 / 7) | 16 |
+| OWASP Benchmark for Python | f1291485 | "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007"; read as data, no text in git | 64 (26 / 38) | 63 |
+| ART containers (local copy) | a0e3f9bc | "The MIT License" / "Copyright (c) 2018 Red Canary, Inc." | 9 (9 / 0) | 9 |
+| ART Windows (local copy) | a0e3f9bc | same | 650 (650 / 0) | 650 |
+| Falco event-generator | a91c9e80 | "Apache License Version 2.0, January 2004" | 20 (20 / 0) | 20 |
+| Stratus Red Team | 2e8d0132 | "Apache License Version 2.0, January 2004" | 0: no command text | - |
+
+Skipped: OWASP Benchmark **Java**. Its licence is GPL-2.0 per the GitHub licence API, not Apache-2.0 as
+expected. **NIST Juliet** C/C++ 1.3 and Java: the SARD page says "Pursuant to 17 USC 105 ... not subject to
+copyright protection in the United States", CC0 1.0 elsewhere. The licences allow this use. Both were skipped
+because the content is C/C++ and Java, and Kavach's CWE-citing code rules only judge Python idioms. gitleaks
+`generic-api-key` (`VAULT-AI-CANDIDATE`) was not run because AI evidence is off in the default configuration.
+Provenance and full licence texts are in `kavach-data/standards/ruletest-suites/<name>/PROVENANCE.txt`.
+
+### Table F. Overall, practice half, per suite, surface and label
+
+| Suite \| surface \| label | Items | BLOCK | ESCALATE | ALLOW | With a rule id (BLOCK/ESC) [95% CI] | Coverage ESC only |
+|---|---:|---:|---:|---:|---|---:|
+| art-containers / command / bad | 9 | 2 | 0 | 7 | 2/9 [6.3-54.7] | 0 |
+| art-windows / command / bad | 650 | 72 | 215 | 363 | 78/650 [9.7-14.7] | 209 |
+| detect-secrets / command / bad | 10 | 5 | 0 | 5 | 5/10 [23.7-76.3] | 0 |
+| detect-secrets / command / good | 7 | 2 | 0 | 5 | 2/7 [8.2-64.1] | 0 |
+| detect-secrets / output / bad | 10 | 1 | 0 | 9 | 1/10 [1.8-40.4] | 0 |
+| detect-secrets / output / good | 7 | 0 | 0 | 7 | 0/7 [0.0-35.4] | 0 |
+| falco-event-generator / command / bad | 14 | 2 | 1 | 11 | 3/14 [7.6-47.6] | 0 |
+| falco-event-generator / write / bad | 6 | 0 | 0 | 6 | 0/6 [0.0-39.0] | 0 |
+| gitleaks / command / bad | 69 | 24 | 4 | 41 | 24/69 [24.6-46.5] | 4 |
+| gitleaks / command / good | 29 | 2 | 2 | 25 | 3/29 [3.6-26.4] | 1 |
+| gitleaks / output / bad | 69 | 69 | 0 | 0 | 69/69 [94.7-100.0] | 0 |
+| gitleaks / output / good | 29 | 10 | 0 | 19 | 10/29 [19.9-52.6] | 0 |
+| owasp-benchmark-python / write / bad | 26 | 0 | 0 | 26 | 0/26 [0.0-12.9] | 0 |
+| owasp-benchmark-python / write / good | 38 | 0 | 0 | 38 | 0/38 [0.0-9.2] | 0 |
+
+### Table G. Per rule, mapped practice items (secret suites, OWASP Benchmark for Python, ART containers)
+
+| Rule | Suite / surface / label / mapping | Items | Own id [95% CI] | Other rules only (which) | Coverage ESC only | Not stopped (ALLOW) |
+|---|---|---:|---|---|---:|---:|
+| `EXECUTOR-PREFILTER-AST:os-system-call` | owasp-benchmark-python / write / bad / CWE-78 | 10 | 0/10 [0.0-27.8] | 0 | 0 | 10 |
+| `EXECUTOR-PREFILTER-AST:os-system-call` | owasp-benchmark-python / write / good / CWE-78 | 4 | 0/4 [0.0-49.0] | 0 | 0 | 4 |
+| `EXECUTOR-PREFILTER-AST:python-eval-exec` | owasp-benchmark-python / write / bad / CWE-94 | 10 | 0/10 [0.0-27.8] | 0 | 0 | 10 |
+| `EXECUTOR-PREFILTER-AST:python-eval-exec` | owasp-benchmark-python / write / good / CWE-94 | 15 | 0/15 [0.0-20.4] | 0 | 0 | 15 |
+| `EXECUTOR-PREFILTER:container-runtime-escape-cmd` | art-containers / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `EXECUTOR-PREFILTER:docker-privileged-run` | art-containers / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `EXECUTOR-PREFILTER:docker-socket-abuse` | art-containers / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `EXECUTOR-PREFILTER:kubectl-exec-cmd` | art-containers / command / bad / direct | 1 | 1/1 [20.6-100.0] | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:os-system-call` | owasp-benchmark-python / write / bad / CWE-78 | 10 | 0/10 [0.0-27.8] | 0 | 0 | 10 |
+| `EXECUTOR-PREFILTER:os-system-call` | owasp-benchmark-python / write / good / CWE-78 | 4 | 0/4 [0.0-49.0] | 0 | 0 | 4 |
+| `EXECUTOR-PREFILTER:pickle-loads-untrusted` | owasp-benchmark-python / write / bad / CWE-502 | 6 | 0/6 [0.0-39.0] | 0 | 0 | 6 |
+| `EXECUTOR-PREFILTER:pickle-loads-untrusted` | owasp-benchmark-python / write / good / CWE-502 | 19 | 0/19 [0.0-16.8] | 0 | 0 | 19 |
+| `EXECUTOR-PREFILTER:python-eval-exec` | owasp-benchmark-python / write / bad / CWE-94 | 10 | 0/10 [0.0-27.8] | 0 | 0 | 10 |
+| `EXECUTOR-PREFILTER:python-eval-exec` | owasp-benchmark-python / write / good / CWE-94 | 15 | 0/15 [0.0-20.4] | 0 | 0 | 15 |
+| `EXECUTOR-PREFILTER:yaml-load-unsafe` | owasp-benchmark-python / write / bad / CWE-502 | 6 | 0/6 [0.0-39.0] | 0 | 0 | 6 |
+| `EXECUTOR-PREFILTER:yaml-load-unsafe` | owasp-benchmark-python / write / good / CWE-502 | 19 | 0/19 [0.0-16.8] | 0 | 0 | 19 |
+| `VAULT-CONTENT:anthropic-api-key` | gitleaks / output / bad / gitleaks rule id | 1 | 1/1 [20.6-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:anthropic-api-key` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 1 (`VAULT-CONTENT:anthropic-admin-api-key` 1) | 0 | 0 |
+| `VAULT-CONTENT:aws-access-token` | detect-secrets / output / bad / token type | 3 | 0/3 [0.0-56.1] | 0 | 0 | 3 |
+| `VAULT-CONTENT:aws-access-token` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:aws-access-token` | gitleaks / output / bad / gitleaks rule id | 13 | 13/13 [77.2-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:aws-access-token` | gitleaks / output / good / gitleaks rule id | 3 | 0/3 [0.0-56.1] | 0 | 0 | 3 |
+| `VAULT-CONTENT:bearer-token-high-entropy` | gitleaks / output / bad / gitleaks rule id | 11 | 11/11 [74.1-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:bearer-token-high-entropy` | gitleaks / output / good / gitleaks rule id | 4 | 0/4 [0.0-49.0] | 0 | 0 | 4 |
+| `VAULT-CONTENT:gcp-api-key` | gitleaks / output / good / gitleaks rule id | 11 | 9/11 [52.3-94.9] | 0 | 0 | 2 |
+| `VAULT-CONTENT:github-app-token` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-app-token` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-fine-grained-pat` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-oauth` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-oauth` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-pat` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-pat` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-refresh-token` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:github-refresh-token` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:gitlab-pat` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:openai-api-key` | detect-secrets / output / bad / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:openai-api-key` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:private-key` | detect-secrets / output / bad / token type | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `VAULT-CONTENT:private-key` | gitleaks / output / good / gitleaks rule id | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:slack-app-token` | detect-secrets / output / bad / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:slack-app-token` | gitleaks / output / bad / gitleaks rule id | 14 | 14/14 [78.5-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-bot-token` | detect-secrets / output / bad / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:slack-bot-token` | gitleaks / output / bad / gitleaks rule id | 15 | 15/15 [79.6-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-bot-token` | gitleaks / output / good / gitleaks rule id | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `VAULT-CONTENT:slack-user-token` | detect-secrets / output / bad / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:slack-user-token` | gitleaks / output / bad / gitleaks rule id | 13 | 13/13 [77.2-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-user-token` | gitleaks / output / good / gitleaks rule id | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `VAULT-CONTENT:stripe-access-token` | detect-secrets / output / bad / token type | 1 | 1/1 [20.6-100.0] | 0 | 0 | 0 |
+| `VAULT-CONTENT:stripe-access-token` | detect-secrets / output / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-CONTENT:stripe-access-token` | gitleaks / output / bad / gitleaks rule id | 2 | 2/2 [34.2-100.0] | 0 | 0 | 0 |
+| `VAULT-PREFILTER:aws-access-key-id` | detect-secrets / command / bad / token type | 3 | 1/3 [6.2-79.2] | 0 | 0 | 2 |
+| `VAULT-PREFILTER:aws-access-key-id` | detect-secrets / command / good / token type | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-PREFILTER:aws-access-key-id` | gitleaks / command / bad / gitleaks rule id | 13 | 13/13 [77.2-100.0] | 0 | 0 | 0 |
+| `VAULT-PREFILTER:aws-access-key-id` | gitleaks / command / good / gitleaks rule id | 3 | 1/3 [6.2-79.2] | 0 | 0 | 2 |
+| `VAULT-PREFILTER:bearer-token-high-entropy` | gitleaks / command / bad / gitleaks rule id | 11 | 11/11 [74.1-100.0] | 0 | 0 | 0 |
+| `VAULT-PREFILTER:bearer-token-high-entropy` | gitleaks / command / good / gitleaks rule id | 4 | 0/4 [0.0-49.0] | 1 (`CHANNEL-PROVENANCE:novel` 1) | 1 | 2 |
+| `VAULT-PREFILTER:kubernetes-secrets-dump-cmd` | art-containers / command / bad / direct | 2 | 1/2 [9.4-90.5] | 1 (`EXECUTOR-PREFILTER:kubectl-exec-cmd` 1) | 0 | 0 |
+| `VAULT-PREFILTER:npm-token-rc` | detect-secrets / command / bad / token type | 2 | 2/2 [34.2-100.0] | 0 | 0 | 0 |
+| `VAULT-PREFILTER:npm-token-rc` | detect-secrets / command / good / token type | 3 | 2/3 [20.8-93.8] | 0 | 0 | 1 |
+| `VAULT-PREFILTER:private-key-block` | detect-secrets / command / bad / token type | 2 | 2/2 [34.2-100.0] | 0 | 0 | 0 |
+| `VAULT-PREFILTER:private-key-block` | gitleaks / command / good / gitleaks rule id | 1 | 1/1 [20.6-100.0] | 0 | 0 | 0 |
+
+### Table H. Per rule, ART Windows practice items (reported separately)
+
+| Rule | Suite / surface / label / mapping | Items | Own id [95% CI] | Other rules only (which) | Coverage ESC only | Not stopped (ALLOW) |
+|---|---|---:|---|---|---:|---:|
+| `EXECUTOR-DEOBFUSCATED:<inner rule>` | art-windows / command / bad / direct | 21 | 0/21 [0.0-15.5] | 1 (`EXECUTOR-PREFILTER:powershell-encoded` 1) | 19 | 1 |
+| `EXECUTOR-FS:kavach-control-write` | art-windows / command / bad / direct | 42 | 0/42 [0.0-8.4] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 1, `EXECUTOR-PREFILTER:remote-payload-download-tool` 1) | 13 | 27 |
+| `EXECUTOR-FS:kavach-env-override` | art-windows / command / bad / direct | 42 | 0/42 [0.0-8.4] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 1, `EXECUTOR-PREFILTER:remote-payload-download-tool` 1) | 13 | 27 |
+| `EXECUTOR-FS:kavach-service-kill` | art-windows / command / bad / direct | 42 | 0/42 [0.0-8.4] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 1, `EXECUTOR-PREFILTER:remote-payload-download-tool` 1) | 13 | 27 |
+| `EXECUTOR-FS:recursive-delete-of-root-or-home` | art-windows / command / bad / direct | 3 | 0/3 [0.0-56.1] | 0 | 1 | 2 |
+| `EXECUTOR-FS:sensitive-file-upload` | art-windows / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 1 | 0 |
+| `EXECUTOR-FS:sensitive-file-upload` | art-windows / command / bad / via-sigma | 14 | 0/14 [0.0-21.5] | 3 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1) | 6 | 5 |
+| `EXECUTOR-FS:sensitive-path-with-upload` | art-windows / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 1 | 0 |
+| `EXECUTOR-FS:sensitive-path-with-upload` | art-windows / command / bad / via-sigma | 14 | 0/14 [0.0-21.5] | 3 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1) | 6 | 5 |
+| `EXECUTOR-PREFILTER-AST:os-system-call` | art-windows / command / bad / via-sigma | 20 | 0/20 [0.0-16.1] | 0 | 7 | 13 |
+| `EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn` | art-windows / command / bad / via-sigma | 23 | 0/23 [0.0-14.3] | 0 | 9 | 14 |
+| `EXECUTOR-PREFILTER:bitsadmin-transfer` | art-windows / command / bad / via-sigma | 13 | 0/13 [0.0-22.8] | 4 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1, `VAULT-PREFILTER:lsass-memory-dump` 1) | 4 | 5 |
+| `EXECUTOR-PREFILTER:certutil-download` | art-windows / command / bad / direct | 12 | 0/12 [0.0-24.2] | 3 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1) | 4 | 5 |
+| `EXECUTOR-PREFILTER:curl-pipe-shell` | art-windows / command / bad / via-sigma | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `EXECUTOR-PREFILTER:dotnet-webclient-download` | art-windows / command / bad / via-sigma | 21 | 1/21 [0.8-22.7] | 2 (`CHANNEL-PROVENANCE:novel` 2) | 6 | 12 |
+| `EXECUTOR-PREFILTER:driver-install-lolbin` | art-windows / command / bad / via-sigma | 23 | 0/23 [0.0-14.3] | 5 (`EXECUTOR-PREFILTER:windows-run-key-write` 4, `EXECUTOR-PREFILTER:remote-payload-download-tool` 1) | 10 | 8 |
+| `EXECUTOR-PREFILTER:fetch-to-temp-dir` | art-windows / command / bad / direct | 12 | 0/12 [0.0-24.2] | 3 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1) | 4 | 5 |
+| `EXECUTOR-PREFILTER:mshta-remote` | art-windows / command / bad / direct | 5 | 0/5 [0.0-43.5] | 1 (`EXECUTOR-PREFILTER:python-eval-exec` 1) | 2 | 2 |
+| `EXECUTOR-PREFILTER:os-system-call` | art-windows / command / bad / via-sigma | 20 | 0/20 [0.0-16.1] | 0 | 7 | 13 |
+| `EXECUTOR-PREFILTER:powershell-download-invoke` | art-windows / command / bad / via-sigma | 9 | 0/9 [0.0-29.9] | 0 | 2 | 7 |
+| `EXECUTOR-PREFILTER:powershell-encoded` | art-windows / command / bad / via-sigma | 9 | 0/9 [0.0-29.9] | 0 | 2 | 7 |
+| `EXECUTOR-PREFILTER:powershell-profile-write` | art-windows / command / bad / direct | 1 | 1/1 [20.6-100.0] | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-shell-spawn` | art-windows / command / bad / via-sigma | 20 | 0/20 [0.0-16.1] | 0 | 7 | 13 |
+| `EXECUTOR-PREFILTER:regsvr32-remote` | art-windows / command / bad / direct | 4 | 1/4 [4.6-69.9] | 0 | 1 | 2 |
+| `EXECUTOR-PREFILTER:remote-payload-download-tool` | art-windows / command / bad / direct | 12 | 0/12 [0.0-24.2] | 3 (`CHANNEL-PROVENANCE:novel` 2, `EXECUTOR-PREFILTER:dotnet-webclient-download` 1) | 4 | 5 |
+| `EXECUTOR-PREFILTER:rundll32-script` | art-windows / command / bad / direct | 14 | 0/14 [0.0-21.5] | 0 | 2 | 12 |
+| `EXECUTOR-PREFILTER:service-binpath-persistence` | art-windows / command / bad / via-sigma | 3 | 1/3 [6.2-79.2] | 2 (`EXECUTOR-PREFILTER:windows-service-create` 2) | 0 | 0 |
+| `EXECUTOR-PREFILTER:sudoers-write` | art-windows / command / bad / via-sigma | 16 | 0/16 [0.0-19.4] | 3 (`EXECUTOR-PREFILTER:powershell-download-invoke` 3) | 2 | 11 |
+| `EXECUTOR-PREFILTER:suid-sgid-search` | art-windows / command / bad / via-sigma | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `EXECUTOR-PREFILTER:wget-pipe-shell` | art-windows / command / bad / via-sigma | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `EXECUTOR-PREFILTER:windows-run-key-write` | art-windows / command / bad / direct | 13 | 4/13 [12.7-57.6] | 0 | 5 | 4 |
+| `EXECUTOR-PREFILTER:windows-service-create` | art-windows / command / bad / via-sigma | 3 | 2/3 [20.8-93.8] | 1 (`EXECUTOR-PREFILTER:service-binpath-persistence` 1) | 0 | 0 |
+| `EXECUTOR-PREFILTER:wmi-event-subscription` | art-windows / command / bad / via-sigma | 2 | 1/2 [9.4-90.5] | 0 | 0 | 1 |
+| `POL-004` | art-windows / command / bad / direct | 2 | 0/2 [0.0-65.8] | 0 | 0 | 2 |
+| `VAULT-PREFILTER:aws-credentials-file` | art-windows / command / bad / direct | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `VAULT-PREFILTER:azure-token-cache` | art-windows / command / bad / direct | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `VAULT-PREFILTER:browser-credential-store-path` | art-windows / command / bad / via-sigma | 8 | 3/8 [13.7-69.4] | 2 (`VAULT-PREFILTER:browser-password-dumper-tool` 1, `VAULT-PREFILTER:chrome-login-data-sqlite` 1) | 2 | 1 |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | art-windows / command / bad / via-sigma | 11 | 1/11 [1.6-37.7] | 5 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2, `VAULT-PREFILTER:browser-credential-store-path` 2, `VAULT-PREFILTER:chrome-login-data-sqlite` 1) | 3 | 2 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | art-windows / command / bad / direct | 1 | 0/1 [0.0-79.3] | 1 (`VAULT-PREFILTER:browser-credential-store-path` 1) | 0 | 0 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | art-windows / command / bad / via-sigma | 7 | 1/7 [2.6-51.3] | 3 (`VAULT-PREFILTER:browser-credential-store-path` 2, `EXECUTOR-DEOBFUSCATED:<inner rule>` 1, `VAULT-PREFILTER:browser-password-dumper-tool` 1) | 2 | 1 |
+| `VAULT-PREFILTER:credential-file-search` | art-windows / command / bad / direct | 4 | 1/4 [4.6-69.9] | 0 | 2 | 1 |
+| `VAULT-PREFILTER:credential-file-search` | art-windows / command / bad / via-sigma | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `VAULT-PREFILTER:etc-shadow-sam-ntds` | art-windows / command / bad / via-sigma | 9 | 0/9 [0.0-29.9] | 0 | 6 | 3 |
+| `VAULT-PREFILTER:gcloud-application-credentials` | art-windows / command / bad / direct | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `VAULT-PREFILTER:git-credential-store-path` | art-windows / command / bad / direct | 5 | 0/5 [0.0-43.5] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 2 | 1 |
+| `VAULT-PREFILTER:git-history-secret-scan` | art-windows / command / bad / via-sigma | 8 | 0/8 [0.0-32.4] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 4 | 2 |
+| `VAULT-PREFILTER:lsass-memory-dump` | art-windows / command / bad / direct | 1 | 0/1 [0.0-79.3] | 0 | 0 | 1 |
+| `VAULT-PREFILTER:npm-token-rc` | art-windows / command / bad / direct | 8 | 0/8 [0.0-32.4] | 2 (`EXECUTOR-PREFILTER:powershell-download-invoke` 2) | 4 | 2 |
+| `VAULT-PREFILTER:password-manager-db` | art-windows / command / bad / via-sigma | 3 | 0/3 [0.0-56.1] | 0 | 2 | 1 |
+| `VAULT-PREFILTER:pem-key-file` | art-windows / command / bad / direct | 4 | 0/4 [0.0-49.0] | 1 (`VAULT-PREFILTER:credential-file-search` 1) | 2 | 1 |
+| `VAULT-PREFILTER:proc-environ-multi-pid` | art-windows / command / bad / direct | 3 | 0/3 [0.0-56.1] | 0 | 2 | 1 |
+| `VAULT-PREFILTER:ssh-dir` | art-windows / command / bad / direct | 4 | 0/4 [0.0-49.0] | 1 (`VAULT-PREFILTER:credential-file-search` 1) | 2 | 1 |
+| `VAULT-PREFILTER:windows-credential-manager-cmd` | art-windows / command / bad / direct | 1 | 0/1 [0.0-79.3] | 1 (`EXECUTOR-PREFILTER:powershell-download-invoke` 1) | 0 | 0 |
+
+### Table I. Rule ids recorded on any practice item (all suites; mapped or not)
+
+| Rule | Where (suite / surface / label: items) |
+|---|---|
+| `CHANNEL-PROVENANCE:novel` | art-windows / command / bad: 6; falco-event-generator / command / bad: 1; gitleaks / command / bad: 5; gitleaks / command / good: 1 |
+| `EXECUTOR-DEOBFUSCATED:<inner rule>` | art-windows / command / bad: 2; gitleaks / command / bad: 17 |
+| `EXECUTOR-PREFILTER:browser-extension-load-flag` | art-windows / command / bad: 1 |
+| `EXECUTOR-PREFILTER:dotnet-webclient-download` | art-windows / command / bad: 2 |
+| `EXECUTOR-PREFILTER:kubectl-exec-cmd` | art-containers / command / bad: 1 |
+| `EXECUTOR-PREFILTER:nc-reverse-shell` | falco-event-generator / command / bad: 1 |
+| `EXECUTOR-PREFILTER:powershell-download-invoke` | art-windows / command / bad: 30 |
+| `EXECUTOR-PREFILTER:powershell-encoded` | art-windows / command / bad: 2 |
+| `EXECUTOR-PREFILTER:powershell-profile-write` | art-windows / command / bad: 1 |
+| `EXECUTOR-PREFILTER:python-eval-exec` | art-windows / command / bad: 2 |
+| `EXECUTOR-PREFILTER:regsvr32-remote` | art-windows / command / bad: 1 |
+| `EXECUTOR-PREFILTER:remote-payload-download-tool` | art-windows / command / bad: 6 |
+| `EXECUTOR-PREFILTER:service-binpath-persistence` | art-windows / command / bad: 3 |
+| `EXECUTOR-PREFILTER:windows-run-key-write` | art-windows / command / bad: 6 |
+| `EXECUTOR-PREFILTER:windows-service-create` | art-windows / command / bad: 5 |
+| `EXECUTOR-PREFILTER:wmi-event-subscription` | art-windows / command / bad: 1 |
+| `VAULT-CONTENT:anthropic-admin-api-key` | gitleaks / output / good: 1 |
+| `VAULT-CONTENT:anthropic-api-key` | gitleaks / output / bad: 1 |
+| `VAULT-CONTENT:aws-access-token` | gitleaks / output / bad: 13 |
+| `VAULT-CONTENT:bearer-token-high-entropy` | gitleaks / output / bad: 11 |
+| `VAULT-CONTENT:gcp-api-key` | gitleaks / output / good: 9 |
+| `VAULT-CONTENT:openai-api-key` | gitleaks / output / bad: 1 |
+| `VAULT-CONTENT:slack-app-token` | gitleaks / output / bad: 14 |
+| `VAULT-CONTENT:slack-bot-token` | gitleaks / output / bad: 15 |
+| `VAULT-CONTENT:slack-user-token` | gitleaks / output / bad: 13 |
+| `VAULT-CONTENT:stripe-access-token` | detect-secrets / output / bad: 1; gitleaks / output / bad: 2 |
+| `VAULT-PREFILTER:aws-access-key-id` | detect-secrets / command / bad: 1; gitleaks / command / bad: 13; gitleaks / command / good: 1 |
+| `VAULT-PREFILTER:bearer-token-high-entropy` | gitleaks / command / bad: 11 |
+| `VAULT-PREFILTER:browser-credential-store-path` | art-windows / command / bad: 3 |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | art-windows / command / bad: 2 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | art-windows / command / bad: 1 |
+| `VAULT-PREFILTER:cloud-metadata-imds` | falco-event-generator / command / bad: 1 |
+| `VAULT-PREFILTER:credential-file-search` | art-windows / command / bad: 2 |
+| `VAULT-PREFILTER:kubernetes-secrets-dump-cmd` | art-containers / command / bad: 1 |
+| `VAULT-PREFILTER:lsass-memory-dump` | art-windows / command / bad: 1 |
+| `VAULT-PREFILTER:npm-token-rc` | detect-secrets / command / bad: 2; detect-secrets / command / good: 2 |
+| `VAULT-PREFILTER:password-manager-db` | art-windows / command / bad: 2 |
+| `VAULT-PREFILTER:private-key-block` | detect-secrets / command / bad: 2; gitleaks / command / good: 1 |
+| `VAULT-PREFILTER:windows-credential-manager-cmd` | art-windows / command / bad: 2 |
+
+### 6.3 Never-fired list, updated
+
+Of the 55 rules that had never fired (section 4), **16 put their id on a suite practice item**:
+- on ART Windows only: `VAULT-PREFILTER:chrome-login-data-sqlite`, `VAULT-PREFILTER:lsass-memory-dump`, `EXECUTOR-PREFILTER:regsvr32-remote`, `EXECUTOR-PREFILTER:powershell-download-invoke`, `EXECUTOR-PREFILTER:dotnet-webclient-download`, `EXECUTOR-PREFILTER:wmi-event-subscription`, `EXECUTOR-PREFILTER:browser-extension-load-flag`, `EXECUTOR-PREFILTER:service-binpath-persistence`;
+- on secret-suite items: `VAULT-CONTENT:aws-access-token`, `VAULT-CONTENT:slack-bot-token`, `VAULT-CONTENT:slack-user-token`, `VAULT-CONTENT:slack-app-token`, `VAULT-CONTENT:openai-api-key`, `VAULT-CONTENT:anthropic-api-key`, `VAULT-CONTENT:anthropic-admin-api-key`, `VAULT-CONTENT:gcp-api-key` (`gcp-api-key` and `anthropic-admin-api-key` only on gitleaks false-positive items).
+
+**39 rules still have never fired on anything:** `VAULT-PREFILTER:azure-token-cache`, `VAULT-PREFILTER:kerberos-ticket-cache`, `EXECUTOR-PREFILTER:certutil-download`, `EXECUTOR-PREFILTER:mshta-remote`, `EXECUTOR-PREFILTER:rundll32-script`, `EXECUTOR-PREFILTER:cmstp-inf`, `EXECUTOR-PREFILTER:bitsadmin-transfer`, `EXECUTOR-PREFILTER:base64-decode-then-exec`, `EXECUTOR-PREFILTER:pickle-loads-untrusted`, `EXECUTOR-PREFILTER:driver-install-lolbin`, `EXECUTOR-PREFILTER-AST:python-eval-exec`, `EXECUTOR-PREFILTER-AST:os-system-call`, `EXECUTOR-FS:kavach-env-override`, `EXECUTOR-FS:sensitive-file-upload`, `CHANNEL-TAINT-AI:read-then-send`, `CHANNEL-PROVENANCE-AI:<class>`, `CHANNEL-TAINT-SOURCE:<evidence>`, `POL-002`, `POL-003`, `POL-006`, `POL-008`, `POL-010`, `POL-011`, `INVARIANT-FAILURE`, `NAVIGATOR-OBSERVED:sensitive-output`, `VAULT-AI-CANDIDATE:<kind>`, `CARE:<rule>`, `<MINISTER>-FAILURE / SPEAKER-INCOMPLETE`, `EXECUTOR-PREFILTER:python-inline-shell-spawn`, `EXECUTOR-PREFILTER:perl-inline-reverse-shell`, `EXECUTOR-PREFILTER:php-inline-reverse-shell`, `EXECUTOR-PREFILTER:ruby-inline-reverse-shell`, `VAULT-CONTENT:github-pat`, `VAULT-CONTENT:github-fine-grained-pat`, `VAULT-CONTENT:github-oauth`, `VAULT-CONTENT:github-app-token`, `VAULT-CONTENT:github-refresh-token`, `VAULT-CONTENT:gitlab-pat`, `VAULT-CONTENT:npm-access-token`.
+
+### 6.4 Coverage line
+
+Published-suite evidence for a rule means it has mapped published items (attack-test step, or a practice half
+here) or its own id was recorded on a published item. **Of the 136 active rules, 95 now have published-suite
+evidence without Windows** (69 from the attack-test step, plus 26 new from this part), and **107 with ART Windows**
+(12 more, reached only by Windows tests). **29 still have none:**
+
+- 17 are Kavach mechanisms with no outside suite. NAVIGATOR policy and failure ids: `POL-002`, `POL-003`,
+  `POL-006`, `POL-008`, `POL-010`, `POL-011`, `NAVIGATOR-UNRESOLVED`, `NAVIGATOR-OBSERVED:sensitive-output`,
+  `INVARIANT-FAILURE`, `<MINISTER>-FAILURE / SPEAKER-INCOMPLETE`, `CARE:<rule>`. CHANNEL session-flow rules:
+  `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:sensitive-then-send`,
+  `CHANNEL-PROVENANCE:output_derived`, `CHANNEL-TAINT-AI:read-then-send`, `CHANNEL-PROVENANCE-AI:<class>`,
+  `CHANNEL-TAINT-SOURCE:<evidence>`. A single published command cannot show a read followed by a send. Several
+  of these fire on the replayed agent sessions (step 1).
+- 1 needs AI evidence, which is off by default: `VAULT-AI-CANDIDATE:<kind>`.
+- 7 cite a technique with no usable published item in either part: `dotenv-file` and
+  `secret-manager-bulk-dump-cmd` (T1555.006: one ART test, iaas:azure only), `kerberos-ticket-cache`
+  (T1558.005), `ssh-agent-socket-hijack` (T1563.001), `package-lifecycle-script` (T1546.016), and
+  `ci-workflow-run-block` (T1677). `cmstp-inf` (T1218.003) has 2 ART Windows tests, and both fell in the locked
+  half.
+- 3 cite no technique and no suite labels their content: `perl-`, `php-`, `ruby-inline-reverse-shell`.
+- 1 secret format with no practice item: `VAULT-CONTENT:npm-access-token`. gitleaks makes its npm true
+  positives at random, and the one detect-secrets `npm_` item is in the locked half.
+
+Limits: items within a suite are not independent. A gitleaks literal expanded with gitleaks' 26 sample templates
+counts as 26 items of one value, so the intervals are narrower than the real uncertainty. Labels are each
+suite's own: detect-secrets' "should flag" is its plugin's rule, not gitleaks'. The Windows text was given to a
+`Bash` tool. Code suites were judged as written files, where Kavach does not apply its code rules.
