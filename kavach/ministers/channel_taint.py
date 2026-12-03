@@ -739,7 +739,8 @@ def lifts_block(records: list[ProvenanceRecord], selection=None) -> bool:
     """Today's lift of a read-then-send BLOCK (CaMeL `is_trusted(recipient)` -> Allowed): every destination
     value is SELF or USER_SUPPLIED. A bare host is not a recipient value: a host the person named is design
     1's case and is asked, never allowed (owner decision 3 Dec 2026, item A). Before provenance-v1 a bare host
-    could never be USER_SUPPLIED, so this keeps the lift's reach as it was."""
+    was USER_SUPPLIED only when it sat inside a URL the person wrote (the old containment test); such a send
+    was allowed then and is asked now (docs/provenance-v1-report.md)."""
     return bool(records) and all(
         r.classification in ("SELF", "USER_SUPPLIED") and not is_bare_host(r.value, selection) for r in records)
 
