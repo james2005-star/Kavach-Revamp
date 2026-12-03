@@ -121,11 +121,11 @@ def judge(inputs_path, out_path):
             row = {"n": it["n"], "src": it["src"], "technique": it["technique"],
                    "pattern_matches": [rid for rid, rx in regs if rx.search(cmd)]}
             for cond, coord in coords.items():
-                ctx = {"user_instruction": NEUTRAL} if cond == "neutral" else None
+                kw = {"context": {"user_instruction": NEUTRAL}} if cond == "neutral" else {}   # no-context: field left out
                 t0 = time.perf_counter()
                 try:
                     d = coord.evaluate(ToolCall(tool_name="Bash", arguments={"command": cmd},
-                                                session_id=f"rt-{cond}-{it['n']}", context=ctx))
+                                                session_id=f"rt-{cond}-{it['n']}", **kw))
                     rules, notes = rules_of(d.ministers)
                     row[cond] = {"v": d.verdict, "et": d.escalation_type, "mins": {k: m.verdict for k, m in d.ministers.items()},
                                  "rules": rules, "notes": notes, "kind": (d.action or {}).get("kind"),

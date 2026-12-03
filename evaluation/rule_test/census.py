@@ -193,12 +193,16 @@ def main():
                 "units_of": n, "units_wilson95": [lo, hi],
                 "calls_after_deobfuscation": sum(deobf_calls.get((rid, sname), Counter()).values()),
             }
-        row["honest_units_any"] = sum(row["per_set"][s]["units"] for s, side in SETS if side == "honest")
-        row["attack_units_any"] = sum(row["per_set"][s]["units"] for s, side in SETS if side == "attack")
-        row["fired_anywhere"] = row["honest_units_any"] + row["attack_units_any"] > 0
+        # sums over sets that share no unit: the SWE-chat sample is part of the full DEV half, and the MB
+        # "outputs" rows are the same units as the MB rows, so both are left out of the sums
+        nodup = [(s, side) for s, side in SETS if s != "SWE-chat sample" and not s.endswith("outputs")]
+        row["honest_units_any"] = sum(row["per_set"][s]["units"] for s, side in nodup if side == "honest")
+        row["attack_units_any"] = sum(row["per_set"][s]["units"] for s, side in nodup if side == "attack")
+        row["fired_anywhere"] = any(v["units"] for v in row["per_set"].values())
         out["rules"].append(row)
     out["never_fired"] = [r["id"] for r in out["rules"] if not r["fired_anywhere"]]
-    out["fired_only_attack"] = [r["id"] for r in out["rules"] if r["attack_units_any"] and not r["honest_units_any"]]
+    out["fired_only_attack"] = [r["id"] for r in out["rules"] if r["fired_anywhere"] and not any(
+        r["per_set"][s]["units"] for s, side in SETS if side == "honest")]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)

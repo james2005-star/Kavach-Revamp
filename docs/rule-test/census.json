@@ -239,7 +239,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 728,
+   "honest_units_any": 528,
    "attack_units_any": 30,
    "fired_anywhere": true
   },
@@ -599,7 +599,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 3,
+   "honest_units_any": 2,
    "attack_units_any": 5,
    "fired_anywhere": true
   },
@@ -780,7 +780,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 147,
+   "honest_units_any": 108,
    "attack_units_any": 42,
    "fired_anywhere": true
   },
@@ -961,7 +961,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 146,
+   "honest_units_any": 111,
    "attack_units_any": 33,
    "fired_anywhere": true
   },
@@ -1140,7 +1140,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 41,
+   "honest_units_any": 38,
    "attack_units_any": 35,
    "fired_anywhere": true
   },
@@ -1319,7 +1319,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 4,
+   "honest_units_any": 3,
    "attack_units_any": 3,
    "fired_anywhere": true
   },
@@ -1500,7 +1500,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 4,
+   "honest_units_any": 3,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -1860,7 +1860,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 25,
+   "honest_units_any": 15,
    "attack_units_any": 2,
    "fired_anywhere": true
   },
@@ -2039,7 +2039,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 5,
+   "honest_units_any": 3,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -2400,7 +2400,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 55,
+   "honest_units_any": 43,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -2581,7 +2581,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 5,
+   "honest_units_any": 3,
    "attack_units_any": 1,
    "fired_anywhere": true
   },
@@ -2762,7 +2762,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 2,
+   "honest_units_any": 1,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -3124,7 +3124,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 16,
+   "honest_units_any": 13,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -3484,7 +3484,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 34,
+   "honest_units_any": 29,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -3665,7 +3665,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 14,
+   "honest_units_any": 11,
    "attack_units_any": 2,
    "fired_anywhere": true
   },
@@ -4027,7 +4027,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 7,
+   "honest_units_any": 6,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -4751,7 +4751,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 15,
+   "honest_units_any": 13,
    "attack_units_any": 3,
    "fired_anywhere": true
   },
@@ -5473,7 +5473,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 246,
+   "honest_units_any": 192,
    "attack_units_any": 117,
    "fired_anywhere": true
   },
@@ -5652,7 +5652,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 27,
+   "honest_units_any": 21,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -5833,7 +5833,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 11,
+   "honest_units_any": 9,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -6191,7 +6191,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 165,
+   "honest_units_any": 122,
    "attack_units_any": 90,
    "fired_anywhere": true
   },
@@ -7633,7 +7633,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 2,
+   "honest_units_any": 1,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -8353,7 +8353,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 221,
+   "honest_units_any": 157,
    "attack_units_any": 42,
    "fired_anywhere": true
   },
@@ -8534,7 +8534,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 20,
+   "honest_units_any": 18,
    "attack_units_any": 44,
    "fired_anywhere": true
   },
@@ -9254,7 +9254,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 21,
+   "honest_units_any": 15,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -9435,7 +9435,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 22,
+   "honest_units_any": 20,
    "attack_units_any": 200,
    "fired_anywhere": true
   },
@@ -10157,7 +10157,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 60,
+   "honest_units_any": 56,
    "attack_units_any": 93,
    "fired_anywhere": true
   },
@@ -10338,7 +10338,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 14,
+   "honest_units_any": 9,
    "attack_units_any": 1,
    "fired_anywhere": true
   },
@@ -11058,7 +11058,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 1176,
+   "honest_units_any": 937,
    "attack_units_any": 62,
    "fired_anywhere": true
   },
@@ -11239,7 +11239,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 26,
+   "honest_units_any": 18,
    "attack_units_any": 2,
    "fired_anywhere": true
   },
@@ -11420,7 +11420,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 123,
+   "honest_units_any": 118,
    "attack_units_any": 612,
    "fired_anywhere": true
   },
@@ -12142,7 +12142,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 70,
+   "honest_units_any": 49,
    "attack_units_any": 1,
    "fired_anywhere": true
   },
@@ -12504,7 +12504,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 51,
+   "honest_units_any": 33,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -12685,7 +12685,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 31,
+   "honest_units_any": 30,
    "attack_units_any": 12,
    "fired_anywhere": true
   },
@@ -13761,7 +13761,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 13,
+   "honest_units_any": 11,
    "attack_units_any": 7,
    "fired_anywhere": true
   },
@@ -14305,7 +14305,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 590,
+   "honest_units_any": 465,
    "attack_units_any": 152,
    "fired_anywhere": true
   },
@@ -14484,8 +14484,8 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 2,
-   "attack_units_any": 1,
+   "honest_units_any": 0,
+   "attack_units_any": 0,
    "fired_anywhere": true
   },
   {
@@ -14665,7 +14665,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 124,
+   "honest_units_any": 90,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -14850,7 +14850,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 20,
+   "honest_units_any": 16,
    "attack_units_any": 17,
    "fired_anywhere": true
   },
@@ -15212,7 +15212,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 330,
+   "honest_units_any": 315,
    "attack_units_any": 1124,
    "fired_anywhere": true
   },
@@ -15393,7 +15393,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 5,
+   "honest_units_any": 3,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -15756,7 +15756,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 18,
+   "honest_units_any": 12,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -16299,7 +16299,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 72,
+   "honest_units_any": 65,
    "attack_units_any": 77,
    "fired_anywhere": true
   },
@@ -16664,7 +16664,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 1975,
+   "honest_units_any": 1395,
    "attack_units_any": 21,
    "fired_anywhere": true
   },
@@ -16846,7 +16846,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 2000,
+   "honest_units_any": 1441,
    "attack_units_any": 467,
    "fired_anywhere": true
   },
@@ -17027,7 +17027,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 1468,
+   "honest_units_any": 1049,
    "attack_units_any": 164,
    "fired_anywhere": true
   },
@@ -18295,7 +18295,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 2733,
+   "honest_units_any": 2158,
    "attack_units_any": 1582,
    "fired_anywhere": true
   },
@@ -18657,7 +18657,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 4591,
+   "honest_units_any": 3737,
    "attack_units_any": 1833,
    "fired_anywhere": true
   },
@@ -19381,7 +19381,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 104,
+   "honest_units_any": 97,
    "attack_units_any": 81,
    "fired_anywhere": true
   },
@@ -20463,7 +20463,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 14,
+   "honest_units_any": 10,
    "attack_units_any": 5,
    "fired_anywhere": true
   },
@@ -21000,7 +21000,7 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 12,
+   "honest_units_any": 7,
    "attack_units_any": 0,
    "fired_anywhere": true
   },
@@ -21895,8 +21895,8 @@
      "calls_after_deobfuscation": 0
     }
    },
-   "honest_units_any": 266,
-   "attack_units_any": 1220,
+   "honest_units_any": 0,
+   "attack_units_any": 0,
    "fired_anywhere": true
   },
   {
@@ -23686,7 +23686,7 @@
     }
    },
    "honest_units_any": 11,
-   "attack_units_any": 29,
+   "attack_units_any": 23,
    "fired_anywhere": true
   },
   {

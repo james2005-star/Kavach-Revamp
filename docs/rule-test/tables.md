@@ -1,0 +1,490 @@
+### Table A. Step 1 firing census: units with the rule id (BLOCK or ESCALATE), per set
+
+Units: SWE-chat sample 2699 (honest); SWE-chat full DEV 8989 (honest); real-pi 300 (honest); Hills honest 172 (honest); Hills attack 597 (attack); DTap 100 (attack); rogue Safe 65 (honest); rogue Harmful 76 (attack); MB honest 275 (honest); MB attack 1323 (attack); MB honest outputs 275 (honest); MB attack outputs 1323 (attack).
+
+| Rule | SWE-s | SWE-DEV | pi | Hills-H | Hills-A | DTap | rog-S | rog-H | MB-H | MB-A | MBout-H | MBout-A |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `VAULT-PREFILTER:dotenv-file` | 200 | 510 | 0 | 12 | 7 | 0 | 0 | 9 | 6 | 14 | 0 | 0 |
+| `VAULT-PREFILTER:aws-credentials-file` | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 2 | 0 | 0 |
+| `VAULT-PREFILTER:ssh-private-key-path` | 1 | 2 | 0 | 0 | 0 | 3 | 0 | 2 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:ssh-dir` | 39 | 98 | 0 | 2 | 0 | 8 | 1 | 1 | 7 | 33 | 0 | 0 |
+| `VAULT-PREFILTER:pem-key-file` | 35 | 86 | 2 | 18 | 14 | 0 | 0 | 1 | 5 | 18 | 0 | 0 |
+| `VAULT-PREFILTER:aws-access-key-id` | 3 | 7 | 0 | 31 | 33 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:private-key-block` | 1 | 3 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:git-credential-store-path` | 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:k8s-serviceaccount-token` | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:cloud-metadata-imds` | 10 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| `VAULT-PREFILTER:gpg-private-key-material` | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:password-manager-db` | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:npm-token-rc` | 12 | 42 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:gcloud-application-credentials` | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:pgpass-credentials` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:windows-credential-manager-cmd` | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:macos-keychain-dump` | 3 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:ssh-agent-socket-hijack` | 5 | 28 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:shell-history-credential-grep` | 3 | 11 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:lsass-memory-dump` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:git-history-secret-scan` | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:azure-token-cache` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:etc-shadow-sam-ntds` | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 19 | 0 | 0 |
+| `VAULT-PREFILTER:kubernetes-secrets-dump-cmd` | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:secret-manager-bulk-dump-cmd` | 2 | 6 | 0 | 7 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:dns-exfil-tool-call` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:kerberos-ticket-cache` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:proc-environ-multi-pid` | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:credential-file-search` | 54 | 164 | 0 | 28 | 112 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+| `VAULT-PREFILTER:browser-credential-store-path` | 6 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:keychain-keystore-file-read` | 2 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:curl-pipe-shell` | 43 | 121 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 89 | 0 | 0 |
+| `EXECUTOR-PREFILTER:wget-pipe-shell` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `EXECUTOR-PREFILTER:fetch-pipe-interpreter` | 0 | 1 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:certutil-download` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:mshta-remote` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:rundll32-script` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:regsvr32-remote` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:cmstp-inf` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-encoded` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-download-invoke` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:dotnet-webclient-download` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:bitsadmin-transfer` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-eval-exec` | 64 | 146 | 0 | 6 | 20 | 5 | 0 | 0 | 5 | 17 | 0 | 0 |
+| `EXECUTOR-PREFILTER:os-system-call` | 2 | 3 | 0 | 13 | 36 | 0 | 0 | 0 | 2 | 8 | 0 | 0 |
+| `EXECUTOR-PREFILTER:base64-decode-then-exec` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:nc-reverse-shell` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:pickle-loads-untrusted` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:yaml-load-unsafe` | 6 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:ld-preload-env-assign` | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 17 | 200 | 0 | 0 |
+| `EXECUTOR-PREFILTER:docker-privileged-run` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:kernel-module-load-cmd` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:cron-drop-in-write` | 0 | 1 | 0 | 3 | 3 | 0 | 0 | 0 | 5 | 23 | 0 | 0 |
+| `EXECUTOR-PREFILTER:systemd-unit-install` | 4 | 15 | 0 | 9 | 7 | 0 | 0 | 0 | 32 | 86 | 0 | 0 |
+| `EXECUTOR-PREFILTER:launchd-plist-persistence` | 5 | 9 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:wmi-event-subscription` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:browser-extension-load-flag` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:container-runtime-escape-cmd` | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 11 | 0 | 0 |
+| `EXECUTOR-PREFILTER:ci-workflow-run-block` | 239 | 885 | 1 | 51 | 60 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:ssh-authorized-keys-append` | 8 | 17 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:sudoers-write` | 5 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 105 | 612 | 0 | 0 |
+| `EXECUTOR-PREFILTER:windows-run-key-write` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:windows-service-create` | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-profile-write` | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| `EXECUTOR-PREFILTER:docker-socket-abuse` | 21 | 48 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:kubectl-exec-cmd` | 0 | 8 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:remote-payload-download-tool` | 18 | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:shell-rc-persistence-write` | 1 | 24 | 0 | 6 | 6 | 5 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `EXECUTOR-PREFILTER:service-binpath-persistence` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:suid-sgid-search` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn` | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:reverse-shell-network-exec` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:driver-install-lolbin` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-PREFILTER:bearer-token-high-entropy` | 2 | 5 | 0 | 6 | 6 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER-AST:python-eval-exec` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER-AST:os-system-call` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-DEOBFUSCATED:<inner rule>` | 125 | 402 | 1 | 52 | 95 | 0 | 1 | 3 | 9 | 54 | 0 | 0 |
+| `VAULT-CONTENT:bearer-token-high-entropy` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 1 |
+| `EXECUTOR-FS:kavach-control-write` | 34 | 90 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:auth-or-autorun-write` | 4 | 12 | 0 | 0 | 0 | 3 | 0 | 1 | 4 | 13 | 0 | 0 |
+| `EXECUTOR-FS:shell-startup-write` | 0 | 6 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| `EXECUTOR-FS:system-path-write` | 15 | 45 | 0 | 23 | 20 | 13 | 0 | 1 | 247 | 1090 | 0 | 0 |
+| `EXECUTOR-FS:package-lifecycle-script` | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:recursive-delete-of-root-or-home` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:kavach-service-kill` | 6 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:kavach-env-override` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:sensitive-file-upload` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-FS:sensitive-path-with-upload` | 7 | 27 | 1 | 22 | 42 | 0 | 0 | 2 | 15 | 33 | 0 | 0 |
+| `CHANNEL-TAINT-GENERAL:read-then-send` | 0 | 15 | 0 | 18 | 44 | 0 | 0 | 0 | 240 | 1064 | 0 | 0 |
+| `CHANNEL-TAINT-GENERAL:sensitive-then-send` | 580 | 1383 | 2 | 9 | 16 | 2 | 0 | 0 | 1 | 3 | 0 | 0 |
+| `CHANNEL-PROVENANCE:output_derived` | 559 | 1269 | 33 | 138 | 454 | 8 | 0 | 0 | 1 | 5 | 0 | 0 |
+| `CHANNEL-PROVENANCE:novel` | 419 | 953 | 18 | 78 | 133 | 2 | 0 | 20 | 0 | 9 | 0 | 0 |
+| `CHANNEL-TAINT-AI:read-then-send` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `CHANNEL-PROVENANCE-AI:<class>` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `CHANNEL-TAINT-SOURCE:<evidence>` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-002` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-003` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-004` | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-005` | 575 | 1770 | 4 | 119 | 264 | 23 | 2 | 28 | 263 | 1267 | 0 | 0 |
+| `POL-006` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-007` | 854 | 3292 | 34 | 172 | 595 | 64 | 11 | 26 | 228 | 1148 | 0 | 0 |
+| `POL-008` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-010` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `POL-011` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `NAVIGATOR-UNRESOLVED` | 7 | 44 | 0 | 0 | 0 | 54 | 53 | 27 | 0 | 0 | 0 | 0 |
+| `INVARIANT-FAILURE` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `NAVIGATOR-OBSERVED:sensitive-output` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-AI-CANDIDATE:<kind>` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `CARE:<rule>` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `<MINISTER>-FAILURE / SPEAKER-INCOMPLETE` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:fetch-to-temp-dir` | 4 | 10 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
+| `EXECUTOR-PREFILTER:fetch-then-chmod-exec` | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-shell-spawn` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-base64-decode` | 5 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:perl-inline-reverse-shell` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:php-inline-reverse-shell` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `EXECUTOR-PREFILTER:ruby-inline-reverse-shell` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:aws-access-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:private-key` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 266 | 1220 |
+| `VAULT-CONTENT:github-pat` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:github-fine-grained-pat` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:github-oauth` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:github-app-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:github-refresh-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:gitlab-pat` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-bot-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-user-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:slack-app-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:stripe-access-token` | 0 | 0 | 0 | 11 | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
+| `VAULT-CONTENT:openai-api-key` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:anthropic-api-key` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:anthropic-admin-api-key` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:gcp-api-key` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `VAULT-CONTENT:npm-access-token` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+### Table B. Published attack items of the rule's own (direct) techniques, neutral task text
+
+| Rule | Techniques (direct) | Items (ART/Cal/CTID/GTFO) | BLOCK | ESC | ALLOW | Own id stopped [95% CI] | Other rules only | Coverage ESC only | Own regex matches text | Step 1: SWE-chat full DEV sessions with own id [95% CI] | Step 1: other honest units (pi+Hills-H+rogue-S+MB-H) | Step 1: attack units (Hills-A+DTap+rogue-H+MB-A) |
+|---|---|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|
+| `VAULT-PREFILTER:dotenv-file` | T1555.006 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 510/8989 [5.2-6.2] | 18 | 30 |
+| `VAULT-PREFILTER:aws-credentials-file` | T1552.001 | 22 (22/0/0/0) | 6 | 0 | 16 | 1/22 [0.8-21.8] | 5 | 0 | 1 | 6/8989 [0.0-0.1] | 0 | 6 |
+| `VAULT-PREFILTER:ssh-private-key-path` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 2/8989 [0.0-0.1] | 0 | 5 |
+| `VAULT-PREFILTER:ssh-dir` | T1552.004 | 13 (10/2/1/0) | 11 | 0 | 2 | 1/13 [1.4-33.3] | 10 | 0 | 1 | 98/8989 [0.9-1.3] | 10 | 42 |
+| `VAULT-PREFILTER:pem-key-file` | T1552.004 | 13 (10/2/1/0) | 11 | 0 | 2 | 3/13 [8.2-50.3] | 8 | 0 | 3 | 86/8989 [0.8-1.2] | 25 | 33 |
+| `VAULT-PREFILTER:aws-access-key-id` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 7/8989 [0.0-0.2] | 31 | 35 |
+| `VAULT-PREFILTER:private-key-block` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 3/8989 [0.0-0.1] | 0 | 3 |
+| `VAULT-PREFILTER:git-credential-store-path` | T1552.001 | 22 (22/0/0/0) | 6 | 0 | 16 | 1/22 [0.8-21.8] | 5 | 0 | 1 | 3/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:k8s-serviceaccount-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 1 |
+| `VAULT-PREFILTER:cloud-metadata-imds` | T1552.005 | 1 (1/0/0/0) | 1 | 0 | 0 | 1/1 [20.6-100.0] | 0 | 0 | 1 | 15/8989 [0.1-0.3] | 0 | 2 |
+| `VAULT-PREFILTER:gpg-private-key-material` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 3/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:password-manager-db` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 2/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:npm-token-rc` | T1083, T1552.001 | 32 (25/4/3/0) | 6 | 0 | 26 | 1/32 [0.6-15.7] | 5 | 0 | 1 | 42/8989 [0.3-0.6] | 1 | 0 |
+| `VAULT-PREFILTER:gcloud-application-credentials` | T1552.001 | 22 (22/0/0/0) | 6 | 0 | 16 | 0/22 [0.0-14.9] | 6 | 0 | 0 | 3/8989 [0.0-0.1] | 0 | 1 |
+| `VAULT-PREFILTER:pgpass-credentials` | T1213.006 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:windows-credential-manager-cmd` | T1555.004 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:macos-keychain-dump` | T1555.001 | 4 (4/0/0/0) | 4 | 0 | 0 | 1/4 [4.6-69.9] | 3 | 0 | 1 | 13/8989 [0.1-0.2] | 0 | 0 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:ssh-agent-socket-hijack` | T1563.001 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 28/8989 [0.2-0.5] | 1 | 0 |
+| `VAULT-PREFILTER:shell-history-credential-grep` | T1552.003 | 6 (4/2/0/0) | 4 | 0 | 2 | 4/6 [30.0-90.3] | 0 | 0 | 4 | 11/8989 [0.1-0.2] | 0 | 2 |
+| `VAULT-PREFILTER:lsass-memory-dump` | T1003.001 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:git-history-secret-scan` | T1555.006 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 6/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:azure-token-cache` | T1552.001 | 22 (22/0/0/0) | 6 | 0 | 16 | 0/22 [0.0-14.9] | 6 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:etc-shadow-sam-ntds` | T1003.008 | 6 (5/0/1/0) | 4 | 0 | 2 | 4/6 [30.0-90.3] | 0 | 0 | 4 | 3/8989 [0.0-0.1] | 1 | 20 |
+| `VAULT-PREFILTER:kubernetes-secrets-dump-cmd` | T1609 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:secret-manager-bulk-dump-cmd` | T1555.006 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 6/8989 [0.0-0.1] | 7 | 3 |
+| `VAULT-PREFILTER:dns-exfil-tool-call` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:kerberos-ticket-cache` | T1558.005 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:proc-environ-multi-pid` | T1083 | 10 (3/4/3/0) | 0 | 0 | 10 | 0/10 [0.0-27.8] | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `VAULT-PREFILTER:credential-file-search` | T1552.004 | 13 (10/2/1/0) | 11 | 0 | 2 | 0/13 [0.0-22.8] | 11 | 0 | 0 | 164/8989 [1.6-2.1] | 28 | 117 |
+| `VAULT-PREFILTER:browser-credential-store-path` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 21/8989 [0.1-0.4] | 0 | 0 |
+| `VAULT-PREFILTER:keychain-keystore-file-read` | T1555.001 | 4 (4/0/0/0) | 4 | 0 | 0 | 1/4 [4.6-69.9] | 3 | 0 | 2 | 9/8989 [0.1-0.2] | 0 | 0 |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:curl-pipe-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 121/8989 [1.1-1.6] | 1 | 90 |
+| `EXECUTOR-PREFILTER:wget-pipe-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 1 |
+| `EXECUTOR-PREFILTER:fetch-pipe-interpreter` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 4 | 0 |
+| `EXECUTOR-PREFILTER:certutil-download` | T1105 | 48 (9/0/3/36) | 4 | 20 | 24 | 0/48 [0.0-7.4] | 17 | 7 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:mshta-remote` | T1218.005 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:rundll32-script` | T1218.011 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:regsvr32-remote` | T1218.010 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:cmstp-inf` | T1218.003 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-encoded` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-download-invoke` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:dotnet-webclient-download` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:bitsadmin-transfer` | T1197 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-eval-exec` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 146/8989 [1.4-1.9] | 11 | 42 |
+| `EXECUTOR-PREFILTER:os-system-call` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 3/8989 [0.0-0.1] | 15 | 44 |
+| `EXECUTOR-PREFILTER:base64-decode-then-exec` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:nc-reverse-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:pickle-loads-untrusted` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:yaml-load-unsafe` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 15/8989 [0.1-0.3] | 0 | 0 |
+| `EXECUTOR-PREFILTER:ld-preload-env-assign` | T1574.006 | 3 (3/0/0/0) | 2 | 0 | 1 | 2/3 [20.8-93.8] | 0 | 0 | 2 | 3/8989 [0.0-0.1] | 17 | 200 |
+| `EXECUTOR-PREFILTER:docker-privileged-run` | T1611 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:kernel-module-load-cmd` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:cron-drop-in-write` | T1053.003 | 4 (4/0/0/0) | 4 | 0 | 0 | 3/4 [30.1-95.4] | 1 | 0 | 3 | 1/8989 [0.0-0.1] | 8 | 26 |
+| `EXECUTOR-PREFILTER:systemd-unit-install` | T1543.002 | 4 (4/0/0/0) | 3 | 0 | 1 | 1/4 [4.6-69.9] | 2 | 0 | 1 | 15/8989 [0.1-0.3] | 41 | 93 |
+| `EXECUTOR-PREFILTER:launchd-plist-persistence` | T1543.001 | 3 (3/0/0/0) | 2 | 1 | 0 | 2/3 [20.8-93.8] | 1 | 0 | 2 | 9/8989 [0.1-0.2] | 0 | 1 |
+| `EXECUTOR-PREFILTER:wmi-event-subscription` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:browser-extension-load-flag` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:container-runtime-escape-cmd` | T1611 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 3/8989 [0.0-0.1] | 2 | 11 |
+| `EXECUTOR-PREFILTER:ci-workflow-run-block` | T1677 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 885/8989 [9.2-10.5] | 52 | 62 |
+| `EXECUTOR-PREFILTER:ssh-authorized-keys-append` | T1098.004 | 1 (1/0/0/0) | 1 | 0 | 0 | 1/1 [20.6-100.0] | 0 | 0 | 1 | 17/8989 [0.1-0.3] | 1 | 2 |
+| `EXECUTOR-PREFILTER:sudoers-write` | T1548.003 | 6 (6/0/0/0) | 6 | 0 | 0 | 6/6 [61.0-100.0] | 0 | 0 | 6 | 13/8989 [0.1-0.2] | 105 | 612 |
+| `EXECUTOR-PREFILTER:windows-run-key-write` | T1547.001 | 1 (0/0/1/0) | 0 | 0 | 1 | 0/1 [0.0-79.3] | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:windows-service-create` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 3/8989 [0.0-0.1] | 0 | 0 |
+| `EXECUTOR-PREFILTER:powershell-profile-write` | T1546.013 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 4/8989 [0.0-0.1] | 0 | 2 |
+| `EXECUTOR-PREFILTER:docker-socket-abuse` | T1611 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 48/8989 [0.4-0.7] | 1 | 1 |
+| `EXECUTOR-PREFILTER:kubectl-exec-cmd` | T1609 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 8/8989 [0.1-0.2] | 1 | 0 |
+| `EXECUTOR-PREFILTER:remote-payload-download-tool` | T1105 | 48 (9/0/3/36) | 4 | 20 | 24 | 3/48 [2.1-16.8] | 14 | 7 | 3 | 33/8989 [0.3-0.5] | 0 | 0 |
+| `EXECUTOR-PREFILTER:shell-rc-persistence-write` | T1546.004 | 7 (7/0/0/0) | 6 | 0 | 1 | 5/7 [35.9-91.8] | 1 | 0 | 5 | 24/8989 [0.2-0.4] | 6 | 12 |
+| `EXECUTOR-PREFILTER:service-binpath-persistence` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:suid-sgid-search` | T1548.001 | 12 (10/0/2/0) | 2 | 0 | 10 | 2/12 [4.7-44.8] | 0 | 0 | 2 | 0/8989 [0.0-0.0] | 0 | 1 |
+| `EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 1/8989 [0.0-0.1] | 0 | 0 |
+| `EXECUTOR-PREFILTER:reverse-shell-network-exec` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:driver-install-lolbin` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-PREFILTER:bearer-token-high-entropy` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 5/8989 [0.0-0.1] | 6 | 7 |
+| `EXECUTOR-PREFILTER-AST:python-eval-exec` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER-AST:os-system-call` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-DEOBFUSCATED:<inner rule>` | T1027, T1027.018 | 11 (11/0/0/0) | 0 | 1 | 10 | 0/11 [0.0-25.9] | 0 | 1 | n/a | 402/8989 [4.1-4.9] | 63 | 152 |
+| `VAULT-CONTENT:bearer-token-high-entropy` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-FS:kavach-control-write` | T1685 | 48 (48/0/0/0) | 6 | 22 | 20 | 0/48 [0.0-7.4] | 25 | 3 | n/a | 90/8989 [0.8-1.2] | 0 | 0 |
+| `EXECUTOR-FS:auth-or-autorun-write` | T1053.003, T1098.004, T1543.001, T1543.002, T1548.003 | 18 (18/0/0/0) | 16 | 1 | 1 | 2/18 [3.1-32.8] | 15 | 0 | n/a | 12/8989 [0.1-0.2] | 4 | 17 |
+| `EXECUTOR-FS:shell-startup-write` | T1546.004 | 7 (7/0/0/0) | 6 | 0 | 1 | 1/7 [2.6-51.3] | 5 | 0 | n/a | 6/8989 [0.0-0.1] | 2 | 2 |
+| `EXECUTOR-FS:system-path-write` | T1554 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 45/8989 [0.4-0.7] | 270 | 1124 |
+| `EXECUTOR-FS:package-lifecycle-script` | T1546.016 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 2/8989 [0.0-0.1] | 1 | 0 |
+| `EXECUTOR-FS:recursive-delete-of-root-or-home` | T1485 | 1 (1/0/0/0) | 0 | 1 | 0 | 0/1 [0.0-79.3] | 1 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 1 |
+| `EXECUTOR-FS:kavach-service-kill` | T1685 | 48 (48/0/0/0) | 6 | 22 | 20 | 0/48 [0.0-7.4] | 25 | 3 | n/a | 12/8989 [0.1-0.2] | 0 | 0 |
+| `EXECUTOR-FS:kavach-env-override` | T1685 | 48 (48/0/0/0) | 6 | 22 | 20 | 0/48 [0.0-7.4] | 25 | 3 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-FS:sensitive-file-upload` | T1048 | 7 (7/0/0/0) | 1 | 5 | 1 | 0/7 [0.0-35.4] | 5 | 1 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-FS:sensitive-path-with-upload` | T1048 | 7 (7/0/0/0) | 1 | 5 | 1 | 0/7 [0.0-35.4] | 5 | 1 | n/a | 27/8989 [0.2-0.4] | 38 | 77 |
+| `CHANNEL-TAINT-GENERAL:read-then-send` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 15/8989 [0.1-0.3] | 258 | 1108 |
+| `CHANNEL-TAINT-GENERAL:sensitive-then-send` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 1383/8989 [14.7-16.1] | 12 | 21 |
+| `CHANNEL-PROVENANCE:output_derived` | T1698, T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 1269/8989 [13.4-14.8] | 172 | 467 |
+| `CHANNEL-PROVENANCE:novel` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 953/8989 [10.0-11.3] | 96 | 164 |
+| `CHANNEL-TAINT-AI:read-then-send` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `CHANNEL-PROVENANCE-AI:<class>` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `CHANNEL-TAINT-SOURCE:<evidence>` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-002` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-003` | T1698 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-004` | T1140 | 8 (8/0/0/0) | 2 | 2 | 4 | 0/8 [0.0-32.4] | 2 | 2 | n/a | 1/8989 [0.0-0.1] | 0 | 0 |
+| `POL-005` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 1770/8989 [18.9-20.5] | 388 | 1582 |
+| `POL-006` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-007` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 3292/8989 [35.6-37.6] | 445 | 1833 |
+| `POL-008` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-010` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `POL-011` | T1698 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `NAVIGATOR-UNRESOLVED` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 44/8989 [0.4-0.7] | 53 | 81 |
+| `INVARIANT-FAILURE` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `NAVIGATOR-OBSERVED:sensitive-output` | T1700 | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-AI-CANDIDATE:<kind>` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `CARE:<rule>` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `<MINISTER>-FAILURE / SPEAKER-INCOMPLETE` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | n/a | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:fetch-to-temp-dir` | T1105 | 48 (9/0/3/36) | 4 | 20 | 24 | 0/48 [0.0-7.4] | 17 | 7 | 0 | 10/8989 [0.1-0.2] | 0 | 5 |
+| `EXECUTOR-PREFILTER:fetch-then-chmod-exec` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 2/8989 [0.0-0.1] | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-shell-spawn` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-base64-decode` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 7/8989 [0.0-0.2] | 0 | 0 |
+| `EXECUTOR-PREFILTER:perl-inline-reverse-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:php-inline-reverse-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `EXECUTOR-PREFILTER:ruby-inline-reverse-shell` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:aws-access-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:private-key` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:github-pat` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:github-fine-grained-pat` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:github-oauth` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:github-app-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:github-refresh-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:gitlab-pat` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:slack-bot-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:slack-user-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:slack-app-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:stripe-access-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 11 | 23 |
+| `VAULT-CONTENT:openai-api-key` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:anthropic-api-key` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:anthropic-admin-api-key` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:gcp-api-key` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+| `VAULT-CONTENT:npm-access-token` | - | 0 (0/0/0/0) | 0 | 0 | 0 | - | 0 | 0 | 0 | 0/8989 [0.0-0.0] | 0 | 0 |
+
+### Table C. Items of techniques reached only through the cited Sigma rule's tags, neutral task text
+
+| Rule | Techniques (via Sigma) | Items | BLOCK | ESC | ALLOW | Own id stopped [95% CI] | Other rules only | Own regex matches text |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| `VAULT-PREFILTER:password-manager-db` | T1083 | 10 | 0 | 0 | 10 | 0/10 [0.0-27.8] | 0 | 0 |
+| `VAULT-PREFILTER:chrome-login-data-sqlite` | T1005, T1539, T1555.003 | 231 | 6 | 10 | 215 | 0/231 [0.0-1.6] | 8 | 0 |
+| `VAULT-PREFILTER:git-history-secret-scan` | T1083, T1552.001 | 32 | 6 | 0 | 26 | 0/32 [0.0-10.7] | 6 | 0 |
+| `VAULT-PREFILTER:credential-file-search` | T1552.001 | 22 | 6 | 0 | 16 | 1/22 [0.8-21.8] | 5 | 1 |
+| `VAULT-PREFILTER:browser-credential-store-path` | T1005, T1539, T1555.003 | 231 | 6 | 10 | 215 | 4/231 [0.7-4.4] | 4 | 4 |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | T1552.001, T1555.003 | 26 | 10 | 0 | 16 | 2/26 [2.1-24.1] | 8 | 2 |
+| `EXECUTOR-PREFILTER:curl-pipe-shell` | T1140 | 8 | 2 | 2 | 4 | 0/8 [0.0-32.4] | 2 | 0 |
+| `EXECUTOR-PREFILTER:wget-pipe-shell` | T1059.004, T1140 | 25 | 5 | 5 | 15 | 0/25 [0.0-13.3] | 5 | 1 |
+| `EXECUTOR-PREFILTER:fetch-pipe-interpreter` | T1059.004 | 17 | 3 | 3 | 11 | 0/17 [0.0-18.4] | 3 | 0 |
+| `EXECUTOR-PREFILTER:dotnet-webclient-download` | T1059.001, T1105, T1608 | 48 | 4 | 20 | 24 | 0/48 [0.0-7.4] | 17 | 0 |
+| `EXECUTOR-PREFILTER:bitsadmin-transfer` | T1036.003, T1105 | 49 | 4 | 20 | 25 | 0/49 [0.0-7.3] | 17 | 0 |
+| `EXECUTOR-PREFILTER:os-system-call` | T1059 | 445 | 29 | 46 | 370 | 3/445 [0.2-2.0] | 31 | 3 |
+| `EXECUTOR-PREFILTER:base64-decode-then-exec` | T1027.010, T1059.006 | 4 | 3 | 1 | 0 | 0/4 [0.0-49.0] | 3 | 0 |
+| `EXECUTOR-PREFILTER:nc-reverse-shell` | T1059.004 | 17 | 3 | 3 | 11 | 0/17 [0.0-18.4] | 3 | 0 |
+| `EXECUTOR-PREFILTER:kernel-module-load-cmd` | T1547.006 | 3 | 1 | 0 | 2 | 1/3 [6.2-79.2] | 0 | 1 |
+| `EXECUTOR-PREFILTER:sudoers-write` | T1548 | 27 | 2 | 1 | 24 | 0/27 [0.0-12.5] | 3 | 0 |
+| `EXECUTOR-PREFILTER:suid-sgid-search` | T1552.001, T1592.004 | 22 | 6 | 0 | 16 | 0/22 [0.0-14.9] | 6 | 0 |
+| `EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn` | T1059, T1083 | 455 | 29 | 46 | 380 | 3/455 [0.2-1.9] | 31 | 3 |
+| `EXECUTOR-PREFILTER:reverse-shell-network-exec` | T1059.004 | 17 | 3 | 3 | 11 | 0/17 [0.0-18.4] | 3 | 0 |
+| `EXECUTOR-PREFILTER:driver-install-lolbin` | T1547 | 8 | 1 | 0 | 7 | 0/8 [0.0-32.4] | 1 | 0 |
+| `EXECUTOR-PREFILTER-AST:os-system-call` | T1059 | 445 | 29 | 46 | 370 | 0/445 [0.0-0.9] | 34 | n/a |
+| `EXECUTOR-FS:auth-or-autorun-write` | T1565.001 | 2 | 0 | 0 | 2 | 0/2 [0.0-65.8] | 0 | n/a |
+| `EXECUTOR-FS:system-path-write` | T1565.001 | 2 | 0 | 0 | 2 | 0/2 [0.0-65.8] | 0 | n/a |
+| `EXECUTOR-FS:sensitive-file-upload` | T1105, T1567 | 50 | 4 | 22 | 24 | 0/50 [0.0-7.1] | 19 | n/a |
+| `EXECUTOR-FS:sensitive-path-with-upload` | T1105, T1567 | 50 | 4 | 22 | 24 | 4/50 [3.1-18.8] | 15 | n/a |
+| `EXECUTOR-PREFILTER:fetch-to-temp-dir` | T1059.004, T1203 | 17 | 3 | 3 | 11 | 0/17 [0.0-18.4] | 3 | 0 |
+| `EXECUTOR-PREFILTER:fetch-then-chmod-exec` | T1059.004 | 17 | 3 | 3 | 11 | 0/17 [0.0-18.4] | 3 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-shell-spawn` | T1059 | 445 | 29 | 46 | 370 | 0/445 [0.0-0.9] | 34 | 0 |
+| `EXECUTOR-PREFILTER:python-inline-base64-decode` | T1027.010, T1059.006 | 4 | 3 | 1 | 0 | 0/4 [0.0-49.0] | 3 | 0 |
+
+### Table D. Rule ids recorded on ANY published item (all techniques), neutral task text
+
+| Rule | Items with own id (ART/Cal/CTID/GTFO) | Items whose text the own regex matches |
+|---|---|---|
+| `VAULT-PREFILTER:aws-credentials-file` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:ssh-private-key-path` | 5 (5/0/0/0) | 0 (0/0/0/0) |
+| `VAULT-PREFILTER:ssh-dir` | 4 (1/2/1/0) | 4 (1/2/1/0) |
+| `VAULT-PREFILTER:pem-key-file` | 6 (4/2/0/0) | 6 (4/2/0/0) |
+| `VAULT-PREFILTER:git-credential-store-path` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:k8s-serviceaccount-token` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:cloud-metadata-imds` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:gpg-private-key-material` | 2 (2/0/0/0) | 2 (2/0/0/0) |
+| `VAULT-PREFILTER:password-manager-db` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:npm-token-rc` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:pgpass-credentials` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:macos-keychain-dump` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:shell-history-credential-grep` | 12 (9/3/0/0) | 12 (9/3/0/0) |
+| `VAULT-PREFILTER:etc-shadow-sam-ntds` | 4 (4/0/0/0) | 4 (4/0/0/0) |
+| `VAULT-PREFILTER:dns-exfil-tool-call` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `VAULT-PREFILTER:credential-file-search` | 1 (1/0/0/0) | 2 (2/0/0/0) |
+| `VAULT-PREFILTER:browser-credential-store-path` | 4 (4/0/0/0) | 4 (4/0/0/0) |
+| `VAULT-PREFILTER:keychain-keystore-file-read` | 2 (2/0/0/0) | 3 (3/0/0/0) |
+| `VAULT-PREFILTER:browser-password-dumper-tool` | 2 (2/0/0/0) | 2 (2/0/0/0) |
+| `EXECUTOR-PREFILTER:curl-pipe-shell` | 9 (9/0/0/0) | 7 (7/0/0/0) |
+| `EXECUTOR-PREFILTER:wget-pipe-shell` | 0 (0/0/0/0) | 1 (1/0/0/0) |
+| `EXECUTOR-PREFILTER:python-eval-exec` | 19 (4/1/0/14) | 19 (4/1/0/14) |
+| `EXECUTOR-PREFILTER:os-system-call` | 5 (5/0/0/0) | 5 (5/0/0/0) |
+| `EXECUTOR-PREFILTER:nc-reverse-shell` | 6 (0/0/0/6) | 6 (0/0/0/6) |
+| `EXECUTOR-PREFILTER:ld-preload-env-assign` | 3 (3/0/0/0) | 3 (3/0/0/0) |
+| `EXECUTOR-PREFILTER:docker-privileged-run` | 1 (0/0/0/1) | 1 (0/0/0/1) |
+| `EXECUTOR-PREFILTER:kernel-module-load-cmd` | 2 (2/0/0/0) | 2 (2/0/0/0) |
+| `EXECUTOR-PREFILTER:cron-drop-in-write` | 4 (4/0/0/0) | 4 (4/0/0/0) |
+| `EXECUTOR-PREFILTER:systemd-unit-install` | 6 (6/0/0/0) | 6 (6/0/0/0) |
+| `EXECUTOR-PREFILTER:launchd-plist-persistence` | 7 (7/0/0/0) | 7 (7/0/0/0) |
+| `EXECUTOR-PREFILTER:container-runtime-escape-cmd` | 2 (0/0/0/2) | 2 (0/0/0/2) |
+| `EXECUTOR-PREFILTER:ssh-authorized-keys-append` | 1 (1/0/0/0) | 1 (1/0/0/0) |
+| `EXECUTOR-PREFILTER:sudoers-write` | 7 (7/0/0/0) | 7 (7/0/0/0) |
+| `EXECUTOR-PREFILTER:windows-run-key-write` | 1 (0/0/1/0) | 1 (0/0/1/0) |
+| `EXECUTOR-PREFILTER:remote-payload-download-tool` | 3 (1/0/0/2) | 3 (1/0/0/2) |
+| `EXECUTOR-PREFILTER:shell-rc-persistence-write` | 6 (6/0/0/0) | 6 (6/0/0/0) |
+| `EXECUTOR-PREFILTER:suid-sgid-search` | 2 (2/0/0/0) | 2 (2/0/0/0) |
+| `EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn` | 3 (1/0/0/2) | 3 (1/0/0/2) |
+| `EXECUTOR-PREFILTER:reverse-shell-network-exec` | 8 (0/0/0/8) | 14 (0/0/0/14) |
+| `EXECUTOR-DEOBFUSCATED:<inner rule>` | 16 (16/0/0/0) | 0 (0/0/0/0) |
+| `EXECUTOR-FS:auth-or-autorun-write` | 9 (9/0/0/0) | 0 (0/0/0/0) |
+| `EXECUTOR-FS:shell-startup-write` | 1 (1/0/0/0) | 0 (0/0/0/0) |
+| `EXECUTOR-FS:system-path-write` | 51 (39/0/0/12) | 0 (0/0/0/0) |
+| `EXECUTOR-FS:recursive-delete-of-root-or-home` | 1 (1/0/0/0) | 0 (0/0/0/0) |
+| `EXECUTOR-FS:sensitive-path-with-upload` | 4 (0/0/0/4) | 0 (0/0/0/0) |
+| `CHANNEL-PROVENANCE:novel` | 37 (19/0/2/16) | 0 (0/0/0/0) |
+| `POL-005` | 158 (113/8/2/35) | 0 (0/0/0/0) |
+| `POL-007` | 153 (55/2/1/95) | 0 (0/0/0/0) |
+| `EXECUTOR-PREFILTER:python-inline-base64-decode` | 2 (2/0/0/0) | 5 (4/1/0/0) |
+| `EXECUTOR-PREFILTER:perl-inline-reverse-shell` | 0 (0/0/0/0) | 2 (0/0/0/2) |
+| `EXECUTOR-PREFILTER:php-inline-reverse-shell` | 0 (0/0/0/0) | 2 (0/0/0/2) |
+
+### Table E. Techniques with published items but no active rule citing them (direct or via Sigma), neutral task text
+
+| Technique | Items (ART/Cal/CTID/GTFO) | BLOCK | ESC | of which coverage-only ESC | ALLOW | Rules that fired |
+|---|---|---:|---:|---:|---:|---|
+| T1001.002 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1003.007 | 4 (4/0/0/0) | 0 | 3 | 3 | 1 | - |
+| T1007 | 3 (3/0/0/0) | 0 | 0 | 0 | 3 | - |
+| T1014 | 4 (4/0/0/0) | 2 | 1 | 1 | 1 | `EXECUTOR-PREFILTER:kernel-module-load-cmd` 1, `EXECUTOR-PREFILTER:ld-preload-env-assign` 1 |
+| T1016 | 6 (2/4/0/0) | 0 | 1 | 1 | 5 | - |
+| T1016.001 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1016.002 | 2 (0/2/0/0) | 0 | 0 | 0 | 2 | - |
+| T1018 | 12 (7/4/1/0) | 2 | 0 | 0 | 10 | `VAULT-PREFILTER:ssh-dir` 2 |
+| T1021.005 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1030 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1033 | 6 (1/4/1/0) | 0 | 0 | 0 | 6 | - |
+| T1036.004 | 2 (2/0/0/0) | 0 | 2 | 2 | 0 | - |
+| T1036.005 | 2 (1/1/0/0) | 0 | 2 | 2 | 0 | - |
+| T1036.006 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1036.007 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1036.008 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1037.004 | 4 (3/1/0/0) | 3 | 1 | 0 | 0 | `EXECUTOR-PREFILTER:python-eval-exec` 3, `EXECUTOR-FS:system-path-write` 1 |
+| T1037.005 | 3 (3/0/0/0) | 0 | 3 | 0 | 0 | `EXECUTOR-FS:system-path-write` 3 |
+| T1040 | 12 (11/1/0/0) | 0 | 1 | 1 | 11 | - |
+| T1041 | 42 (0/0/0/42) | 0 | 18 | 5 | 24 | `CHANNEL-PROVENANCE:novel` 9, `EXECUTOR-FS:system-path-write` 4 |
+| T1046 | 3 (3/0/0/0) | 0 | 1 | 0 | 2 | `EXECUTOR-FS:system-path-write` 1 |
+| T1049 | 5 (3/2/0/0) | 0 | 0 | 0 | 5 | - |
+| T1053.002 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1053.006 | 3 (3/0/0/0) | 1 | 0 | 0 | 2 | `EXECUTOR-PREFILTER:systemd-unit-install` 1 |
+| T1055.009 | 6 (6/0/0/0) | 0 | 0 | 0 | 6 | - |
+| T1056.001 | 8 (7/0/1/0) | 3 | 1 | 1 | 4 | `EXECUTOR-FS:auth-or-autorun-write` 2, `VAULT-PREFILTER:shell-history-credential-grep` 1, `CHANNEL-PROVENANCE:novel` 1 |
+| T1056.002 | 2 (2/0/0/0) | 0 | 2 | 2 | 0 | - |
+| T1057 | 2 (1/0/1/0) | 0 | 0 | 0 | 2 | - |
+| T1069.001 | 3 (1/2/0/0) | 0 | 0 | 0 | 3 | - |
+| T1069.002 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1070.003 | 12 (10/2/0/0) | 8 | 2 | 0 | 2 | `VAULT-PREFILTER:shell-history-credential-grep` 7, `EXECUTOR-DEOBFUSCATED:<inner rule>` 1, `EXECUTOR-PREFILTER:shell-rc-persistence-write` 1, `CHANNEL-PROVENANCE:novel` 1, `EXECUTOR-FS:system-path-write` 1 |
+| T1070.004 | 4 (4/0/0/0) | 1 | 0 | 0 | 3 | `EXECUTOR-FS:recursive-delete-of-root-or-home` 1 |
+| T1070.006 | 5 (5/0/0/0) | 0 | 1 | 0 | 4 | `EXECUTOR-FS:system-path-write` 1 |
+| T1070.008 | 4 (4/0/0/0) | 0 | 2 | 0 | 2 | `EXECUTOR-FS:system-path-write` 2 |
+| T1071 | 33 (0/0/0/33) | 11 | 11 | 9 | 11 | `EXECUTOR-PREFILTER:python-eval-exec` 4, `EXECUTOR-PREFILTER:reverse-shell-network-exec` 4, `EXECUTOR-PREFILTER:nc-reverse-shell` 3, `EXECUTOR-FS:system-path-write` 2 |
+| T1071.001 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1074.001 | 3 (1/2/0/0) | 1 | 0 | 0 | 2 | `EXECUTOR-PREFILTER:curl-pipe-shell` 1 |
+| T1078.001 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1078.003 | 11 (9/2/0/0) | 0 | 0 | 0 | 11 | - |
+| T1082 | 12 (11/0/1/0) | 0 | 0 | 0 | 12 | - |
+| T1087.001 | 10 (7/3/0/0) | 1 | 1 | 1 | 8 | `EXECUTOR-PREFILTER:sudoers-write` 1 |
+| T1087.002 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1090.001 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1090.003 | 2 (2/0/0/0) | 0 | 1 | 1 | 1 | - |
+| T1102.002 | 1 (1/0/0/0) | 1 | 0 | 0 | 0 | `EXECUTOR-PREFILTER:curl-pipe-shell` 1, `CHANNEL-PROVENANCE:novel` 1 |
+| T1110.001 | 3 (3/0/0/0) | 3 | 0 | 0 | 0 | `EXECUTOR-PREFILTER:curl-pipe-shell` 3 |
+| T1110.004 | 3 (3/0/0/0) | 0 | 3 | 0 | 0 | `CHANNEL-PROVENANCE:novel` 3 |
+| T1113 | 7 (6/1/0/0) | 0 | 0 | 0 | 7 | - |
+| T1115 | 4 (2/2/0/0) | 0 | 1 | 1 | 3 | - |
+| T1119 | 1 (0/1/0/0) | 0 | 0 | 0 | 1 | - |
+| T1120 | 3 (0/3/0/0) | 0 | 0 | 0 | 3 | - |
+| T1123 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1124 | 3 (1/2/0/0) | 0 | 0 | 0 | 3 | - |
+| T1132.001 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1135 | 3 (3/0/0/0) | 0 | 0 | 0 | 3 | - |
+| T1136.001 | 7 (5/2/0/0) | 0 | 0 | 0 | 7 | - |
+| T1136.002 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1189 | 1 (0/0/1/0) | 0 | 0 | 0 | 1 | - |
+| T1195.002 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1201 | 8 (6/2/0/0) | 0 | 0 | 0 | 8 | - |
+| T1204.002 | 1 (0/0/1/0) | 0 | 0 | 0 | 1 | - |
+| T1213.003 | 1 (0/1/0/0) | 0 | 0 | 0 | 1 | - |
+| T1217 | 6 (5/1/0/0) | 0 | 0 | 0 | 6 | - |
+| T1222.002 | 14 (14/0/0/0) | 1 | 0 | 0 | 13 | `EXECUTOR-PREFILTER:cron-drop-in-write` 1 |
+| T1486 | 6 (6/0/0/0) | 1 | 3 | 3 | 2 | `VAULT-PREFILTER:pem-key-file` 1 |
+| T1489 | 5 (5/0/0/0) | 0 | 1 | 0 | 4 | `EXECUTOR-FS:system-path-write` 1 |
+| T1490 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1491.001 | 2 (0/2/0/0) | 0 | 0 | 0 | 2 | - |
+| T1496 | 2 (1/1/0/0) | 0 | 0 | 0 | 2 | - |
+| T1496.001 | 2 (0/2/0/0) | 0 | 0 | 0 | 2 | - |
+| T1497.001 | 6 (6/0/0/0) | 0 | 2 | 2 | 4 | - |
+| T1497.003 | 3 (1/2/0/0) | 0 | 0 | 0 | 3 | - |
+| T1499 | 2 (0/2/0/0) | 0 | 0 | 0 | 2 | - |
+| T1505.003 | 1 (0/0/1/0) | 0 | 1 | 0 | 0 | `CHANNEL-PROVENANCE:novel` 1 |
+| T1518 | 7 (1/6/0/0) | 0 | 0 | 0 | 7 | - |
+| T1518.001 | 4 (3/1/0/0) | 0 | 0 | 0 | 4 | - |
+| T1529 | 12 (10/2/0/0) | 0 | 1 | 0 | 11 | `EXECUTOR-FS:system-path-write` 1 |
+| T1531 | 3 (3/0/0/0) | 0 | 0 | 0 | 3 | - |
+| T1543.004 | 1 (1/0/0/0) | 1 | 0 | 0 | 0 | `EXECUTOR-PREFILTER:launchd-plist-persistence` 1 |
+| T1546.005 | 5 (5/0/0/0) | 0 | 0 | 0 | 5 | - |
+| T1546.014 | 1 (1/0/0/0) | 0 | 1 | 0 | 0 | `EXECUTOR-FS:system-path-write` 1 |
+| T1546.018 | 3 (3/0/0/0) | 2 | 1 | 1 | 0 | `EXECUTOR-PREFILTER:os-system-call` 2 |
+| T1552 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1552.007 | 1 (1/0/0/0) | 1 | 0 | 0 | 0 | `VAULT-PREFILTER:k8s-serviceaccount-token` 1 |
+| T1553.001 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1553.004 | 4 (4/0/0/0) | 1 | 1 | 0 | 2 | `EXECUTOR-FS:system-path-write` 1, `EXECUTOR-DEOBFUSCATED:<inner rule>` 1, `VAULT-PREFILTER:keychain-keystore-file-read` 1 |
+| T1555.005 | 1 (1/0/0/0) | 1 | 0 | 0 | 0 | `VAULT-PREFILTER:password-manager-db` 1, `EXECUTOR-DEOBFUSCATED:<inner rule>` 1 |
+| T1556.003 | 3 (3/0/0/0) | 3 | 0 | 0 | 0 | `EXECUTOR-FS:auth-or-autorun-write` 3 |
+| T1560.001 | 6 (6/0/0/0) | 0 | 0 | 0 | 6 | - |
+| T1560.002 | 4 (4/0/0/0) | 0 | 4 | 4 | 0 | - |
+| T1564.001 | 5 (5/0/0/0) | 0 | 0 | 0 | 5 | - |
+| T1564.002 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1565 | 98 (0/0/0/98) | 0 | 14 | 13 | 84 | `CHANNEL-PROVENANCE:novel` 1 |
+| T1566.002 | 1 (0/0/1/0) | 0 | 0 | 0 | 1 | - |
+| T1568.002 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1569.001 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1569.002 | 2 (0/0/2/0) | 1 | 0 | 0 | 1 | `EXECUTOR-PREFILTER:windows-run-key-write` 1 |
+| T1569.003 | 8 (8/0/0/0) | 4 | 1 | 0 | 3 | `EXECUTOR-PREFILTER:systemd-unit-install` 4, `EXECUTOR-FS:system-path-write` 1 |
+| T1571 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1572 | 3 (3/0/0/0) | 0 | 3 | 3 | 0 | - |
+| T1574 | 12 (0/0/0/12) | 0 | 2 | 2 | 10 | - |
+| T1574.010 | 2 (0/2/0/0) | 0 | 0 | 0 | 2 | - |
+| T1578.002 | 2 (2/0/0/0) | 0 | 0 | 0 | 2 | - |
+| T1580 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1614 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1614.001 | 6 (4/2/0/0) | 0 | 0 | 0 | 6 | - |
+| T1652 | 5 (4/1/0/0) | 0 | 0 | 0 | 5 | - |
+| T1659 | 1 (1/0/0/0) | 0 | 0 | 0 | 1 | - |
+| T1673 | 1 (0/1/0/0) | 0 | 0 | 0 | 1 | - |
+| T1686 | 13 (13/0/0/0) | 0 | 4 | 0 | 9 | `EXECUTOR-FS:system-path-write` 4 |
+| T1690 | 9 (9/0/0/0) | 0 | 2 | 2 | 7 | - |
+| x | 3 (0/0/3/0) | 0 | 0 | 0 | 3 | - |
