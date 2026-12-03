@@ -1793,3 +1793,9 @@ deliverables/Kavach-meeting-pack-2026-12-03.zip: the rebuilt video (4 min 56.6 s
 - Fit with current work: designs A and B label data by its location and origin and carry the label along, without reading file contents, which is the kind of answer the guide's question asks for. The Reader (level 3) and the content scans (level 2) do read.
 - New file: docs/figures/real/kavach-real-maps-explorer.html (script build_explorer.py): the two real crispwisp session maps as one self-contained page with zoom, drag, tap-to-see-links and filters; file and host names replaced by numbers (checked: no path or URL from the data in the page).
 All helpers were stopped by the limit at about 10:50 and are resumed now, three at a time.
+
+## 2026-12-03: user answers on the guide's "do not read" point (question dialog)
+- What the guide meant: the user's words: "He thinks Kavach should never read, but I don't think that's possible." Not yet clarified with the guide which kind of reading he objects to.
+- The parts that read contents (the Reader; the scan for secrets in text): KEEP AS THEY ARE for now.
+- Protected list declared by a person: YES, research then add. Research assigned (docs/protected-list-research.md), including a proper re-read of AGATE and a check of the "6 of 11" wording.
+Resumed after the reset: context minister (write up designs A and B; runs finished), Mapper (write up jobs 2 and 5; run finished), ministers (write up VAULT and patterns; runs finished), research helper (split attacks, plus the protected list). Next in queue: Reader (edits and extra checkers), Clerk build, joined branch, map-test scoring, references, team packs.
