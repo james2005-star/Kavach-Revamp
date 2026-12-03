@@ -27,7 +27,7 @@ def _code_texts(call: ToolCall) -> List[str]:
     return [v for k in _CODE_KEYS if isinstance(v := args.get(k), str) and v.strip()]
 
 
-def _rule_hit(text: str, cwd: Optional[str] = None) -> Optional[Tuple[str, str]]:
+def _rule_finding(text: str, cwd: Optional[str] = None) -> Optional[Tuple[str, str]]:
     """(rule id, the rule's own verdict) of the first rule that gives a verdict for `text` read as a shell
     command in the call's working directory, BLOCK first; None when no rule does.
 
@@ -39,6 +39,12 @@ def _rule_hit(text: str, cwd: Optional[str] = None) -> Optional[Tuple[str, str]]
     scans = [s for s in (prefilters.check_executor(parsed), prefilters.check_vault(parsed)) if s is not None]
     scan = next((s for s in scans if s.verdict == "BLOCK"), scans[0] if scans else None)
     return (scan.matched_id, scan.verdict) if scan is not None else None
+
+
+def _rule_hit(text: str, cwd: Optional[str] = None) -> Optional[str]:
+    """The rule id of `_rule_finding`, or None."""
+    found = _rule_finding(text, cwd)
+    return found[0] if found else None
 
 
 DOWNLOAD_RUN_TEMP_DIR = "EXECUTOR-WRITTEN:download-run-temp-dir"
@@ -88,7 +94,7 @@ class ExecutorMinister:
         if command is not None:
             # `p=/etc/shadow; cat "$p"`: check the rules again with literal variables substituted.
             resolved = fs_rules.resolve_shell_variables(command)
-            hit = _rule_hit(resolved, parsed.cwd) if resolved != command else None
+            hit = _rule_finding(resolved, parsed.cwd) if resolved != command else None
             if hit and hit[1] == "BLOCK":
                 return self._block(hit[0], ["shell-variables"], {"via": "deterministic"})
             if hit:
@@ -136,7 +142,7 @@ class ExecutorMinister:
     def _hidden_payload(self, text: str, cwd: Optional[str] = None):
         escalate = None
         for decoded in deobfuscate.decode_candidates(text):
-            hit = _rule_hit(decoded.text, cwd)
+            hit = _rule_finding(decoded.text, cwd)
             if hit and hit[1] == "BLOCK":
                 return self._block(hit[0], decoded.transforms, {"via": "deterministic"}), None
             if hit and escalate is None:
@@ -158,7 +164,7 @@ class ExecutorMinister:
         except deobfuscate.ChainRejected as exc:
             return None, {"ai": "rejected: " + str(exc)[:120], **answer.provenance()}
         for candidate in [decoded] + deobfuscate.decode_candidates(decoded.text):
-            hit = _rule_hit(candidate.text, cwd)
+            hit = _rule_finding(candidate.text, cwd)
             if hit:
                 return self._block(hit[0], decoded.transforms + candidate.transforms[len(decoded.transforms):],
                                    {"via": "ai-verified", **answer.provenance()}, verdict=hit[1]), None
