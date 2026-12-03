@@ -48,6 +48,7 @@ verdict table (`channel_taint`), which is unchanged.
 from __future__ import annotations
 
 from collections import Counter
+from email.utils import getaddresses
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set
 from urllib.parse import urlsplit
@@ -178,25 +179,30 @@ _HEADER_FIELD = ("to", "cc", "bcc")          # RFC 5322 section 3.6.3
 def header_recipients(message: str) -> Set[str]:
     """Addresses in the To, Cc and Bcc fields of a message's header section. RFC 5322 section 2.1:
     the header section ends at the first empty line; section 2.2.3: a line that starts with a
-    space or a tab continues the field before it."""
-    out: Set[str] = set()
+    space or a tab continues the field before it ("unfolding" joins them). Each field body is an
+    address-list (RFC 5322 section 3.4), split into its addresses by the standard library's
+    `email.utils.getaddresses`; each address is then one whole value for the WHATWG test
+    (channel_taint._whole_value_email)."""
+    fields: List[str] = []
     current = None
     for line in message.splitlines():
         if not line.strip():
             break
         if line[0] in " \t" and current is not None:
             if current in _HEADER_FIELD:
-                out |= _addresses(line)
+                fields[-1] += " " + line.strip()
             continue
         name, sep, body = line.partition(":")
         current = name.strip().lower() if sep else None
         if current in _HEADER_FIELD:
-            out |= _addresses(body)
-    return out
+            fields.append(body.strip())
+    return {a for _name, addr in getaddresses(fields) for a in _addresses(addr)}
 
 
 def _addresses(text: str) -> Set[str]:
-    return {v for v in ct._extract_candidate_values(text) if ct._classify_value_type(v) == "email"}
+    """The value as one address when the WHOLE value is a valid email address (WHATWG), else nothing."""
+    email = ct._whole_value_email(text)
+    return {ct._normalize_value(email)} if email is not None else set()
 
 
 def mail_recipients(command: str, programs: Set[str]) -> tuple[List[str], Optional[str]]:
@@ -496,6 +502,11 @@ def select(call: ParsedCall, reading: Any) -> Optional[Selection]:
             keep(value, "as-today", True)
         else:
             sel.noted[vtype] += 1
+    for value in sorted(recipients - set(sel.kind)):
+        # A recipient read by a sourced mail-program row is itself a whole value (an operand, or one
+        # address of a header address-list). Since emails are no longer searched for inside a command's
+        # text (WHATWG whole-value rule), it is kept from the row directly.
+        keep(value, "recipient", True)
     for host in sorted(connected - covered):
         # a host the call connects to that has no link or address form in the call (`ssh build-box`)
         keep(host, "connection", (not terminal) or host in sends)

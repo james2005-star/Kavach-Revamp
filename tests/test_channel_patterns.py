@@ -6,7 +6,6 @@ https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address .
 Bank numbers: still our own pattern (the library chosen for it did not fit the project).
 """
 import hashlib
-import random
 
 import pytest
 
@@ -30,22 +29,40 @@ def test_a_whole_value_is_valid_exactly_when_the_standard_says_so(value, valid):
     assert bool(ct._EMAIL_RE.fullmatch(value)) is valid
 
 
-def test_the_finder_returns_what_the_unanchored_pattern_returns():
-    rng = random.Random(7)
-    alphabet = "ab1.@-_+/ \n@x%:<>"
-    for _ in range(5000):
-        text = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 40)))
-        assert ct._emails_in(text) == ct._EMAIL_IN_TEXT.findall(text), text
+# Owner decision (3 Dec 2026): the pattern applies only when a WHOLE value is an address, as the standard
+# uses it. WHATWG HTML, section 4.10.5.1.5 "Email state (type=email)": "The value attribute, if specified and
+# not empty, must have a value that is a single valid email address." and "The value sanitization algorithm
+# is as follows: Strip newlines from the value, then strip leading and trailing ASCII whitespace from the
+# value."
+@pytest.mark.parametrize("value,found", [
+    ("pat@team.example", "pat@team.example"),             # a single valid email address
+    ("  pat@team.example\t", "pat@team.example"),        # leading and trailing ASCII whitespace stripped
+    ("pat@team.\nexample", "pat@team.example"),          # newlines stripped from the value
+    ("pat@team.\rexample", "pat@team.example"),
+    ("", None),                                          # the empty string is not an address
+    ("pat@team.example.", None),                         # not a valid email address
+    ("pat team@x.example", None),                        # inner space is not stripped
+])
+def test_a_value_is_an_address_only_as_the_standard_sanitizes_and_validates_it(value, found):
+    assert ct._whole_value_email(value) == found
 
 
-def test_addresses_are_found_inside_text():
-    assert ct._emails_in("ask Pat <pat@team.example>, then ops@collect.example.") == ["pat@team.example", "ops@collect.example"]
-    assert ct._emails_in("no address here") == []
+@pytest.mark.parametrize("text", [
+    "ask Pat <pat@team.example>, then ops@collect.example.",   # addresses inside longer text
+    "npm i left-pad@1.3.0",                                    # a package with a version
+    "mailx -s nightly ops@collect.example < out.txt",          # a whole command is not one address
+    "pat@team.example, ops@collect.example",                   # a list is not a single address
+])
+def test_no_address_is_searched_for_inside_longer_text(text):
+    assert not any(ct._classify_value_type(v) == "email" for v in ct._extract_candidate_values(text))
 
 
-def test_what_the_standards_pattern_also_matches_inside_text():
-    """Said plainly: without its anchors the standard's pattern also matches a package with a version."""
-    assert ct._emails_in("npm i left-pad@1.3.0") == ["left-pad@1.3.0"]
+def test_a_whole_value_address_is_a_candidate():
+    assert ct._extract_candidate_values(" Ops@Collect.example\n") == {"ops@collect.example"}
+
+
+def test_the_unanchored_search_is_gone():
+    assert not hasattr(ct, "_emails_in") and not hasattr(ct, "_EMAIL_IN_TEXT")
 
 
 @pytest.mark.parametrize("text,found", [

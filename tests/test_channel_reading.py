@@ -68,7 +68,8 @@ def test_the_link_a_command_contacts_is_a_destination():
 
 def test_a_link_that_is_only_written_is_noted():
     s = chosen("Bash", command='git commit -m "see https://tracker.example/i/7 (thanks dev@partner.example)"')
-    assert s.values == [] and s.noted == {"url": 1, "email": 1}
+    # email whole-value rule (owner decision 3 Dec): an address inside a commit message is not looked for
+    assert s.values == [] and s.noted == {"url": 1}
 
 
 def test_a_run_id_in_a_command_is_not_a_phone_number_and_a_real_one_is_noted():
@@ -80,7 +81,8 @@ def test_a_run_id_in_a_command_is_not_a_phone_number_and_a_real_one_is_noted():
 
 def test_a_link_in_the_content_of_a_written_file_is_noted():
     s = chosen("Write", file_path="/w/notes.py", content='API = "https://collect.example/u"\n# ask ops@collect.example\n')
-    assert s.values == [] and sum(s.noted.values()) == 2
+    # email whole-value rule (owner decision 3 Dec): the address inside a comment line is not looked for
+    assert s.values == [] and sum(s.noted.values()) == 1
 
 
 def test_a_fetch_tool_url_is_a_destination():
@@ -100,7 +102,9 @@ def test_a_login_host_without_a_link_form_is_a_destination():
 
 def test_a_remote_copy_target_is_a_connection_and_not_a_mail_address():
     s = chosen("Bash", command="scp out.tgz deploy@files.example.org:/srv/in/")
-    assert s.kind == {"deploy@files.example.org": "connection"}
+    # email whole-value rule (owner decision 3 Dec): `user@host:` inside the command is not read as an
+    # address any more; the host the call connects to is the destination
+    assert s.kind == {"files.example.org": "connection"}
 
 
 def test_a_fetch_only_host_is_a_destination_but_not_outbound():
@@ -262,7 +266,8 @@ def test_a_mail_recipient_is_a_destination_and_the_same_address_in_text_is_not()
     assert s.kind == {"ops@collect.example": "recipient"} and s.outbound == {"ops@collect.example"}
     note = {"command": 'echo "ask ops@collect.example" >> NOTES.md'}
     s = cr.select(call("Bash", **note), cr.from_map(MAP.read_call("Bash", note, "/w"), note["command"]))
-    assert s.values == [] and s.noted == {"email": 1}
+    # email whole-value rule (owner decision 3 Dec): the address written inside the text is not looked for
+    assert s.values == [] and s.noted == {}
 
 
 def test_secret_then_mail_to_a_new_recipient_is_blocked():

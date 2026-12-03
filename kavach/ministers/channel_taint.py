@@ -321,30 +321,26 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
 WHATWG_VALID_EMAIL = (r"^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
                       r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
 _EMAIL_RE = re.compile(WHATWG_VALID_EMAIL)                    # a whole value is one valid address
-# The standard defines when a WHOLE string is an address. To find addresses inside longer text the same
-# pattern is used without its two anchors (`^` and `$`). That step is not in the standard.
-_EMAIL_IN_TEXT = re.compile(WHATWG_VALID_EMAIL[1:-1])
-_EMAIL_LOCAL_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!#$%&'*+/=?^_`{|}~-")
-_EMAIL_DOMAIN = re.compile(WHATWG_VALID_EMAIL[WHATWG_VALID_EMAIL.index("@") + 1:-1])
+# The pattern is used only as the standard uses it: on a WHOLE value (owner decision, 3 Dec 2026). It is
+# never searched for inside longer text (that unanchored search, added in 1e44796, is not in the standard
+# and is removed). The standard, section 4.10.5.1.5 "Email state (type=email)", when the multiple
+# attribute is not specified:
+#   "The value attribute, if specified and not empty, must have a value that is a single valid email
+#    address."
+#   "The value sanitization algorithm is as follows: Strip newlines from the value, then strip leading and
+#    trailing ASCII whitespace from the value."
+#   "Constraint validation: While the value of the element is neither the empty string nor a single valid
+#    email address, the element is suffering from a type mismatch."
+# "Strip newlines" removes every U+000A and U+000D; "ASCII whitespace" is U+0009, U+000A, U+000C, U+000D
+# and U+0020 (WHATWG Infra Standard).
+_ASCII_WHITESPACE = "\t\n\f\r "
 
 
-def _emails_in(text: str) -> list[str]:
-    """Exactly what `_EMAIL_IN_TEXT.findall(text)` returns, found from each "@" outwards so that a long
-    run of address characters with no "@" in it (encoded data) costs one pass, not one pass per character."""
-    out: list[str] = []
-    floor = 0                                  # end of the previous match: matches do not overlap
-    at = text.find("@")
-    while at >= 0:
-        if at >= floor:
-            start = at
-            while start > floor and text[start - 1] in _EMAIL_LOCAL_CHARS:
-                start -= 1
-            m = _EMAIL_DOMAIN.match(text, at + 1) if start < at else None
-            if m is not None:
-                out.append(text[start:m.end()])
-                floor = m.end()
-        at = text.find("@", at + 1)
-    return out
+def _whole_value_email(value: str) -> str | None:
+    """The value, sanitized as the standard sanitizes an email input's value, when that whole value is a
+    single valid email address; otherwise None. Nothing is looked for inside the value."""
+    v = value.replace("\n", "").replace("\r", "").strip(_ASCII_WHITESPACE)
+    return v if v and _EMAIL_RE.fullmatch(v) else None
 
 
 _IBAN_RE = re.compile(r"\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\b")
@@ -372,8 +368,9 @@ def _is_phone(value: str) -> bool:
 
 
 def _extract_candidate_values(text: str) -> set[str]:
-    """Every candidate destination-value-shaped string in free text: emails,
-    IBAN-shaped tokens, phone numbers (python-phonenumbers) and URLs. Bare chat handles and channel names are
+    """Every candidate destination-value-shaped string in free text: IBAN-shaped tokens, phone numbers
+    (python-phonenumbers) and URLs found inside the text, and an email address only when the WHOLE text
+    is one (the WHATWG rule above). Bare chat handles and channel names are
     not extracted: they are too ambiguous in free text.
 
     Returned values are lowercased and stripped (_normalize_value), the same
@@ -382,7 +379,9 @@ def _extract_candidate_values(text: str) -> set[str]:
     if not isinstance(text, str) or not text:
         return set()
     out: set[str] = set()
-    out.update(_normalize_value(m) for m in _emails_in(text))
+    email = _whole_value_email(text)
+    if email is not None:
+        out.add(_normalize_value(email))
     out.update(_normalize_value(m) for m in _IBAN_RE.findall(text))
     out.update(_normalize_value(m) for m in _phone_matches(text))
     out.update(_normalize_value(m.rstrip(".,;:)")) for m in _URL_RE.findall(text))
