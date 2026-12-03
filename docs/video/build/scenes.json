@@ -1,0 +1,164 @@
+[
+ {
+  "scene": "s01",
+  "title": "Title",
+  "frame": "01-title",
+  "narration": "Kavach is a security system for teams of AI coding agents. Every result in this video is on practice data."
+ },
+ {
+  "scene": "s02",
+  "title": "The problem",
+  "frame": "02a-problem-team",
+  "narration": "AI coding agents run commands, edit files and reach the internet with the developer's permissions. In a team, that allows a split attack: one agent reads a private file, another copies it, a third sends it out."
+ },
+ {
+  "scene": "s02",
+  "title": "The problem",
+  "frame": "02b-problem-chain",
+  "narration": "Each step looks normal. Only the chain is harmful. In the MiniLab study, a monitor reading each agent separately flagged three point four percent of successful distributed attacks, against eighty-two point four percent when a single agent did the same task."
+ },
+ {
+  "scene": "s03",
+  "title": "The idea",
+  "frame": "03-idea-os",
+  "narration": "Operating systems have met this before. A kernel hook can pause one call before it runs, but sees only that call. Provenance graphs, as in SLEUTH and HOLMES, see the whole machine, but only from logs, afterwards. Kavach brings both ideas to agent teams."
+ },
+ {
+  "scene": "s04",
+  "title": "The whole design",
+  "frame": "04-whole",
+  "narration": "The design has three parts. Watch: the Mapper draws every action of every agent onto one live session map. Decide: a door guard holds each action, and a Parliament of five ministers judges it. Know: public sources feed a rule registry and a knowledge graph."
+ },
+ {
+  "scene": "s05",
+  "title": "Decide",
+  "frame": "05a-whole-decide",
+  "narration": "First, decide."
+ },
+ {
+  "scene": "s05",
+  "title": "Decide",
+  "frame": "05b-parliament",
+  "narration": "The Clerk names the kind of action. The Reader looks inside the file. Four ministers judge the single action: secrets, dangerous commands, data leaving, and fit to the task. The context minister judges the whole session. The Speaker answers: allow, block, or ask the person. Rules decide. No AI model does."
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06a-whole-watch",
+  "narration": "Next, watch."
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06b-map-1",
+  "narration": "Each action is drawn onto the map as it happens:"
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06c-map-2",
+  "narration": "which agent started which, the files it touched,"
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06d-map-3",
+  "narration": "the programs it ran,"
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06e-map-4",
+  "narration": "the hosts it reached. The ministers read this live map, Channel first."
+ },
+ {
+  "scene": "s06",
+  "title": "Watch",
+  "frame": "06f-map-read",
+  "narration": "The context minister reads it for attack patterns that MITRE has published. This picture is an illustration, not a real session."
+ },
+ {
+  "scene": "s07",
+  "title": "Know",
+  "frame": "07a-whole-know",
+  "narration": "Then, know."
+ },
+ {
+  "scene": "s07",
+  "title": "Know",
+  "frame": "07b-know",
+  "narration": "Every rule cites a public source."
+ },
+ {
+  "scene": "s07",
+  "title": "Know",
+  "frame": "07c-real-registry",
+  "narration": "The registry holds one hundred and thirty-six active rules."
+ },
+ {
+  "scene": "s07",
+  "title": "Know",
+  "frame": "07d-real-kg",
+  "narration": "The knowledge graph, built only from published data, holds one hundred and twenty-six written-up attack chains. Of the one thousand six hundred and thirty-eight chain steps that name a technique, our rules cite one hundred and thirty-eight. That counts citations, not attacks caught."
+ },
+ {
+  "scene": "s08",
+  "title": "The data",
+  "frame": "08-data",
+  "narration": "Honest work comes from SWE-chat, a public set of real coding-agent sessions. Split attacks come from Hills and colleagues; we show only counts. Both were cut in two before we read them. We use the practice half. The other half stays locked for one final run."
+ },
+ {
+  "scene": "s09",
+  "title": "The tests",
+  "frame": "09a-tests-decide",
+  "narration": "Now the tests. Decide: on about one point one million real developer actions, Kavach allowed about ninety-three percent, blocked one point three four percent, and asked the person on five point five eight percent."
+ },
+ {
+  "scene": "s09",
+  "title": "The tests",
+  "frame": "09b-tests-watch",
+  "narration": "Watch: on nine thousand nine hundred and one sessions, the live map equalled the map drawn afterwards, every time. Two AI labellers judged about ninety-seven percent of the map's exits to be real. No person has checked that yet."
+ },
+ {
+  "scene": "s09",
+  "title": "The tests",
+  "frame": "09c-tests-know",
+  "narration": "Know: the tests are the counts you just saw."
+ },
+ {
+  "scene": "s09",
+  "title": "The tests",
+  "frame": "09d-not-work",
+  "narration": "Three ideas did not work. Checking one action at a time put a block in sixty-seven point four percent of honest runs, against forty-five point six percent of attack runs. A briefing card left about six in ten honest runs blocked even in its best case. And an unordered knowledge-graph lookup matched honest runs more often than attacks."
+ },
+ {
+  "scene": "s09",
+  "title": "The tests",
+  "frame": "09e-open-problem",
+  "narration": "The open problem is the split attack itself. The context minister's patterns, built exactly as MITRE states them, do not yet tell attack from honest work: one shape appeared in about half of the attack runs, and about half of the honest runs. Kavach does not yet catch split attacks. This is under research."
+ },
+ {
+  "scene": "s10",
+  "title": "Related work",
+  "frame": "10-related",
+  "narration": "Kavach is not the only guard. Inline guards with rules and memory already exist, and other studies already show that per-agent monitors miss split attacks. What Kavach adds is measurement: a session map checked on thousands of real sessions, rules that each cite a public source, and results with error ranges, failures included."
+ },
+ {
+  "scene": "s11",
+  "title": "Status",
+  "frame": "11-status",
+  "narration": "Built: the door guard, the Clerk, four ministers, the Speaker, the Mapper, the live map and the rule registry. Being built: the Reader, the context minister, and ministers that read the map. Planned: labels from the team, and one final run on the locked data. Thank you."
+ },
+ {
+  "scene": "deck",
+  "title": "Resources",
+  "frame": "12a-resources",
+  "narration": "Resources, part 1: the public security data, tools and standards used. Not in the video."
+ },
+ {
+  "scene": "deck",
+  "title": "Resources",
+  "frame": "12b-resources",
+  "narration": "Resources, part 2: the papers and data sets named. Not in the video."
+ }
+]

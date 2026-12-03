@@ -1,0 +1,201 @@
+{
+ "total": 291.6,
+ "frames": [
+  {
+   "frame": "01-title",
+   "start": 0.0
+  },
+  {
+   "frame": "02a-problem-team",
+   "start": 7.94
+  },
+  {
+   "frame": "02b-problem-chain",
+   "start": 22.46
+  },
+  {
+   "frame": "03-idea-os",
+   "start": 38.68
+  },
+  {
+   "frame": "04-whole",
+   "start": 57.18
+  },
+  {
+   "frame": "05a-whole-decide",
+   "start": 76.8
+  },
+  {
+   "frame": "05b-parliament",
+   "start": 79.96
+  },
+  {
+   "frame": "06a-whole-watch",
+   "start": 103.24
+  },
+  {
+   "frame": "06b-map-1",
+   "start": 106.6
+  },
+  {
+   "frame": "06c-map-2",
+   "start": 108.98
+  },
+  {
+   "frame": "06d-map-3",
+   "start": 111.62
+  },
+  {
+   "frame": "06e-map-4",
+   "start": 114.38
+  },
+  {
+   "frame": "06f-map-read",
+   "start": 119.22
+  },
+  {
+   "frame": "07a-whole-know",
+   "start": 127.12
+  },
+  {
+   "frame": "07b-know",
+   "start": 130.12
+  },
+  {
+   "frame": "07c-real-registry",
+   "start": 132.94
+  },
+  {
+   "frame": "07d-real-kg",
+   "start": 136.62
+  },
+  {
+   "frame": "07b-know",
+   "start": 142.9
+  },
+  {
+   "frame": "08-data",
+   "start": 153.48
+  },
+  {
+   "frame": "09a-tests-decide",
+   "start": 171.5
+  },
+  {
+   "frame": "09b-tests-watch",
+   "start": 186.18
+  },
+  {
+   "frame": "09c-tests-know",
+   "start": 201.38
+  },
+  {
+   "frame": "09d-not-work",
+   "start": 206.78
+  },
+  {
+   "frame": "09e-open-problem",
+   "start": 228.08
+  },
+  {
+   "frame": "10-related",
+   "start": 248.64
+  },
+  {
+   "frame": "11-status",
+   "start": 270.58
+  }
+ ],
+ "audio": [
+  {
+   "file": "s01.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 0.4
+  },
+  {
+   "file": "s02.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 8.34
+  },
+  {
+   "file": "s03.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 39.08
+  },
+  {
+   "file": "s04.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 57.58
+  },
+  {
+   "file": "s05.mp3",
+   "from": 0.0,
+   "to": 1.58,
+   "at": 77.2
+  },
+  {
+   "file": "s05.mp3",
+   "from": 1.58,
+   "to": null,
+   "at": 80.08
+  },
+  {
+   "file": "s06.mp3",
+   "from": 0.0,
+   "to": 1.78,
+   "at": 103.64
+  },
+  {
+   "file": "s06.mp3",
+   "from": 1.78,
+   "to": null,
+   "at": 106.72
+  },
+  {
+   "file": "s07.mp3",
+   "from": 0.0,
+   "to": 1.42,
+   "at": 127.52
+  },
+  {
+   "file": "s07.mp3",
+   "from": 1.42,
+   "to": null,
+   "at": 130.24
+  },
+  {
+   "file": "s08.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 153.88
+  },
+  {
+   "file": "s09.mp3",
+   "from": 0.0,
+   "to": 33.0,
+   "at": 171.9
+  },
+  {
+   "file": "s09.mp3",
+   "from": 33.0,
+   "to": null,
+   "at": 206.9
+  },
+  {
+   "file": "s10.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 249.04
+  },
+  {
+   "file": "s11.mp3",
+   "from": 0.0,
+   "to": null,
+   "at": 270.98
+  }
+ ]
+}
