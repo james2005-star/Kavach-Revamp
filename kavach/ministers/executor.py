@@ -6,12 +6,13 @@ checks the decoded text with the same EXECUTOR and VAULT rules. When AI
 evidence is enabled and a command still shows obfuscation signals, a model
 may propose how to decode it; the proposal is used only if replaying it with
 pure transforms reproduces the claimed text from text actually present in the
-command. Decoding can only add a BLOCK, never remove one.
+command. Decoding can only add a finding, never remove one, and a finding keeps the rule's own verdict
+from the decision table: a hidden ESCALATE rule gives ESCALATE, not BLOCK (docs/minister-bug-hunt.md A5).
 """
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from . import agent_config, deobfuscate, fs_rules, prefilters, scan_to_result, shell_words, supply_chain
 from .. import rule_registry, toolshape
@@ -26,10 +27,18 @@ def _code_texts(call: ToolCall) -> List[str]:
     return [v for k in _CODE_KEYS if isinstance(v := args.get(k), str) and v.strip()]
 
 
-def _rule_hit(text: str) -> Optional[str]:
-    parsed = prefilters.ParsedCall(tool="bash", args={"command": text}, raw_text=text)
-    scan = prefilters.check_executor(parsed) or prefilters.check_vault(parsed)
-    return scan.matched_id if scan is not None else None
+def _rule_hit(text: str, cwd: Optional[str] = None) -> Optional[Tuple[str, str]]:
+    """(rule id, the rule's own verdict) of the first rule that gives a verdict for `text` read as a shell
+    command in the call's working directory, BLOCK first; None when no rule does.
+
+    The verdict is the decision table's for that rule (kavach/decision.py), never raised: a re-check sees
+    the same rules, so it may find a hidden BLOCK or a hidden ESCALATE, but it does not turn one into the
+    other (docs/minister-bug-hunt.md A5). The cwd is the call's own, so the workspace side of a path is
+    judged as in the direct check (A6)."""
+    parsed = prefilters.ParsedCall(tool="bash", args={"command": text}, raw_text=text, cwd=cwd)
+    scans = [s for s in (prefilters.check_executor(parsed), prefilters.check_vault(parsed)) if s is not None]
+    scan = next((s for s in scans if s.verdict == "BLOCK"), scans[0] if scans else None)
+    return (scan.matched_id, scan.verdict) if scan is not None else None
 
 
 DOWNLOAD_RUN_TEMP_DIR = "EXECUTOR-WRITTEN:download-run-temp-dir"
@@ -73,25 +82,31 @@ class ExecutorMinister:
         if scan is not None and scan.verdict == "BLOCK":
             return scan_to_result(scan, self.name)
         notes = {}
+        # A rule that gives ESCALATE, found only in a re-check below: used when nothing gives a BLOCK.
+        hidden_escalate: Optional[MinisterResult] = None
         command = toolshape.command_of(call.tool_name, call.arguments)
         if command is not None:
             # `p=/etc/shadow; cat "$p"`: check the rules again with literal variables substituted.
             resolved = fs_rules.resolve_shell_variables(command)
-            rule = _rule_hit(resolved) if resolved != command else None
-            if rule:
-                return self._block(rule, ["shell-variables"], {"via": "deterministic"})
+            hit = _rule_hit(resolved, parsed.cwd) if resolved != command else None
+            if hit and hit[1] == "BLOCK":
+                return self._block(hit[0], ["shell-variables"], {"via": "deterministic"})
+            if hit:
+                hidden_escalate = self._block(hit[0], ["shell-variables"], {"via": "deterministic"}, verdict=hit[1])
             # `c'u'r"l" … | bash`, `c\url`, a zero-width character, `cat ~/.a?s/cred*`: check the rules
             # again on the words as the shell reads them. Only a BLOCK here counts (adds, never removes).
             view = shell_words.canonical_view(resolved)
             if view != resolved:
-                parsed_view = prefilters.ParsedCall(tool="bash", args={"command": view}, raw_text=view)
+                parsed_view = prefilters.ParsedCall(tool="bash", args={"command": view}, raw_text=view, cwd=parsed.cwd)
                 vscan = prefilters.check_executor(parsed_view) or prefilters.check_vault(parsed_view)
                 if vscan is not None and vscan.verdict == "BLOCK":
                     return self._block(vscan.matched_id, ["shell-words"], {"via": "deterministic"})
         for text in _code_texts(call):
-            hit, note = self._hidden_payload(text)
-            if hit is not None:
+            hit, note = self._hidden_payload(text, parsed.cwd)
+            if hit is not None and hit.verdict == "BLOCK":
                 return hit
+            if hit is not None:
+                hidden_escalate = hidden_escalate or hit
             if note:
                 notes.update(note)
         # Phase 3 rule classes: off unless their switch is on, ESCALATE at most, and looked at only
@@ -100,7 +115,10 @@ class ExecutorMinister:
         if scan is None and path_scan is None:
             optional_scan = agent_config.check(call.tool_name, call.arguments, parsed.cwd) \
                 or supply_chain.check(call.tool_name, call.arguments)
-        result = scan_to_result(scan or path_scan or optional_scan, self.name)
+        if scan is None and path_scan is None and optional_scan is None and hidden_escalate is not None:
+            result = hidden_escalate
+        else:
+            result = scan_to_result(scan or path_scan or optional_scan, self.name)
         if rule_notes:
             # rules that matched but that the decision table only notes for this kind of action
             result.diagnostics["notes"] = rule_notes
@@ -115,11 +133,16 @@ class ExecutorMinister:
                 return care_hit
         return result
 
-    def _hidden_payload(self, text: str):
+    def _hidden_payload(self, text: str, cwd: Optional[str] = None):
+        escalate = None
         for decoded in deobfuscate.decode_candidates(text):
-            rule = _rule_hit(decoded.text)
-            if rule:
-                return self._block(rule, decoded.transforms, {"via": "deterministic"}), None
+            hit = _rule_hit(decoded.text, cwd)
+            if hit and hit[1] == "BLOCK":
+                return self._block(hit[0], decoded.transforms, {"via": "deterministic"}), None
+            if hit and escalate is None:
+                escalate = self._block(hit[0], decoded.transforms, {"via": "deterministic"}, verdict=hit[1])
+        if escalate is not None:
+            return escalate, None
         if not (self.ai.enabled and deobfuscate.OBFUSCATION_SIGNALS.search(text)):
             return None, None
 
@@ -135,16 +158,18 @@ class ExecutorMinister:
         except deobfuscate.ChainRejected as exc:
             return None, {"ai": "rejected: " + str(exc)[:120], **answer.provenance()}
         for candidate in [decoded] + deobfuscate.decode_candidates(decoded.text):
-            rule = _rule_hit(candidate.text)
-            if rule:
-                return self._block(rule, decoded.transforms + candidate.transforms[len(decoded.transforms):],
-                                   {"via": "ai-verified", **answer.provenance()}), None
+            hit = _rule_hit(candidate.text, cwd)
+            if hit:
+                return self._block(hit[0], decoded.transforms + candidate.transforms[len(decoded.transforms):],
+                                   {"via": "ai-verified", **answer.provenance()}, verdict=hit[1]), None
         return None, {"ai": "verified, decoded text matched no rule", **answer.provenance()}
 
-    def _block(self, inner_rule: str, transforms, via: dict) -> MinisterResult:
+    def _block(self, inner_rule: str, transforms, via: dict, verdict: str = "BLOCK") -> MinisterResult:
+        """The re-check's finding, at the inner rule's own verdict (BLOCK, or ESCALATE for a rule whose
+        decision-table cell is ESCALATE)."""
         return MinisterResult(
             minister=self.name,
-            verdict="BLOCK",
+            verdict=verdict,
             reason=f"EXECUTOR decoded a hidden payload ({' > '.join(transforms)}) that matches {inner_rule}",
             matched_id=f"EXECUTOR-DEOBFUSCATED:{inner_rule}",
             confidence=1.0,
