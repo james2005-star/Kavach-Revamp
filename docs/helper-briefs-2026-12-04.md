@@ -29,3 +29,11 @@ All helpers run with `model: "opus"`, and at most three at a time.
    - Add "switch one part off" ablations: each minister off, the map off, the context minister off.
    - Practice half only until the final run.
 6. **Map-reading test, official scoring.** Run this once the part C gemma4:26b answers reach 800 (`~/Desktop/kavach-data/maptest/answers/C__gemma4_26b.jsonl`). Use `evaluation/maptest/score.py` on branch `overseer-maptest`.
+
+7. **Context minister: from advising to deciding** (owner, 4 Dec ~01:00: "based on map research see how we can actually make context minister working like the others"). Research and plan only; build nothing until the owner chooses.
+   - **Read first:** `docs/map-for-honest-work.md` (which map facts separate honest work from attack steps: host named in the task 15.7% vs 1.8%, all-explained 27.3% vs 3.6%), `docs/context-minister-make-it-work-research.md`, `docs/agate-for-context-minister-research.md`, `docs/split-attack-detection-more-research.md`, the p4 and p5 reports, and `docs/multistep-research-*.md`.
+   - **Question:** how can the context minister cast real votes (BLOCK / ESCALATE / ALLOW) the way VAULT, EXECUTOR, CHANNEL and NAVIGATOR do, using the live map, while keeping honest work clear?
+   - Answer with published systems only: SLEUTH, MORSE and HOLMES tag and prerequisite rules; Tether context taint; CaMeL; ATT&CK multi-step analytics such as AN0166, AN0993 and AN2080; AGATE.
+   - For each option give: the exact published rule it copies (quoted); which map facts it needs; which verdict it may cast (ESCALATE vs BLOCK, by the source's own words); and what our existing practice counts predict for honest vs attack, with Wilson intervals, from files already on disk.
+   - Reuse the p1–p5 measurements and the mapuse counts. Run new measurements only on practice halves and only if cheap.
+   - Deliver `docs/context-minister-deciding-options.md` with 2–4 options ranked by evidence, and stop for the owner's choice.
