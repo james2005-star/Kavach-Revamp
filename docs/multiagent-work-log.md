@@ -2131,3 +2131,5 @@ Fingerprint k: the search is still narrowing (last line k=268, with 1 unrelated 
 Joined finisher done: joined helper resumed to commit results. bugfix-mb-before-attacks done; after-attacks still running.
 
 4 Dec ~04:00: joined finisher results committed (kavach-joined 336b44d, pushed; 5,875 and 482,062 checked in email-20261203.json). Email step on SWE-chat: 5,875/482,062 rows changed (1.22%, 1.19–1.25), 5,859 ESCALATE->ALLOW; Hills attack 13/94,598, Hills honest 6/30,317; no Hills sequence worst verdict moved (attack BLOCK 244/597, 40.9%; honest 109/172, 63.4%). Download-then-run step: only Hills honest moved, 42/30,317, all away from BLOCK (fetch-pipe-interpreter rewrite removed); the new temp-dir rule fired nowhere in these sets. These passes predate ca16231.
+
+Moved (idle): Kavach-Revamp-joined -> ~/Desktop/Kavach/worktrees/joined; Kavach-Revamp-overseer -> ~/Desktop/Kavach/worktrees/overseer. Left on the Desktop: Kavach-Revamp (main), Kavach-Revamp-context (fingerprint run reads it), kavach-data (jobs write there).
