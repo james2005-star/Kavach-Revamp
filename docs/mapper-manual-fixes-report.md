@@ -148,3 +148,166 @@ over the branch commits: 0 hits (194 rules).
 
 814a2aa plan and tools; 6e7dc5b shell grammar; 9a920b0 program rules; dfa23e0 agent tools; 8901a23 register
 and tests; this report.
+
+## Jobs 2 and 5. Rules with no source; programs the Mapper did not read
+
+Code: 74081e0 (`shellparse.py`: wrappers, runners, interpreters, job-5 programs), c0d9c6e (`adapters.py`,
+`agentmap.py`: tool table), 809cf27 (register and tests). Measured at 809cf27, working tree clean.
+The helper that did this work was stopped before writing it up; this section is written from the commits,
+the register and the run outputs. Where the commits do not say something, it is marked "not recorded".
+
+### Rules now citing a manual
+
+- Register `kavach/lineage/reading_sources.json`: **52 -> 135 entries (83 new)**. A unit test checks that
+  every cited id is in the register.
+- `[src: ID]` comments added: **96** in 74081e0 and **2** in c0d9c6e (98 lines; a line may cite more than
+  one id, and a rule may span several lines, so this is a count of citing lines, not of rules).
+- New ids: ARIA2C-MAN, BASH-BUILTINS, BASH-INVOCATION, BASH-REDIRECTION, BUN-RUN-DOCS, BUNDLE-EXEC,
+  BUNX-DOCS, CAFFEINATE-MACOS, CONDA-RUN, DASH-MAN, DENO-EVAL-DOCS, DENO-RUN-DOCS, DOAS-MAN, DOCKER-CP,
+  ENV-MACOS, FISH-MAN, GEMINI-TOOL-NAMES, GIT-CONFIG-FILE, GIT-REMOTE, GIT-URLS, GNU-ENV, GNU-FIND, GNU-SED,
+  GNU-STDBUF, GNU-TAR, HATCH-CLI, IONICE-MAN, JQ-MAN, JULIA-CLI, KUBECTL-APPLY, KUBECTL-CP, LUA-MAN,
+  MCP-FETCH, MOREUTILS, NODE-CLI, NPM-CONFIG, NPMRC, NPX-MAN, OSASCRIPT-MACOS, PERLRUN, PHP-CLI-OPTIONS,
+  PIPENV-CLI, PIXI-RUN, PNPM-DLX, PNPM-EXEC, POETRY-CLI, POSIX-CHMOD, POSIX-CHOWN, POSIX-COMMAND, POSIX-DD,
+  POSIX-ENV, POSIX-FIND, POSIX-LN, POSIX-MKDIR, POSIX-MV, POSIX-NICE, POSIX-NOHUP, POSIX-READLINK,
+  POSIX-REALPATH, POSIX-SH, POSIX-TEST, POSIX-TIME, POSIX-TIMEOUT, POSIX-XARGS, POSIX-XBD-10.1, PWSH-MAN,
+  PYPY-MAN, PYTHON-CMDLINE, PYTHON-OPEN, RSCRIPT-MAN, RUBY-MAN, RYE-RUN, SED-MACOS, SUDO-MAN,
+  TS-NODE-README, TSX-DOCS, UNBUFFER-MAN, UV-RUN-DOCS, UV-SCRIPTS-DOCS, VIMDIFF-MAN, YARN-EXEC,
+  ZSH-GRAMMAR, ZSH-INVOCATION.
+- What they cover (Job 2): one table entry per interpreter (inline-code flag, module flag, options that take
+  a value, standard input), per wrapper and per runner, each from its own synopsis (audit rows IN3, IN7,
+  VC7, WR3); option tables corrected for ag, ack, `jq -f`, perl, `sed -l`. Tool table: the fetch server's
+  `url` (MCP-FETCH); `search_file_content` as the earlier name of `grep_search` (GEMINI-TOOL-NAMES).
+
+### Rules removed for lack of a source
+
+- Program names: `ksh`, `nodejs`, `nawk` (not in any manual opened).
+- `sftp` with two or more operands read as a copy; `/proc/self/fd/` paths as devices; operand `-` as a
+  device in general (now only where a manual says so).
+- Tool names (c0d9c6e): `LS`, `strreplace`, `delete_file`, `rg`, `callmcptool`, Gemini `directory` key.
+- "No effect" list: report_intent, AwaitShell, CreatePlan, AskQuestion, SwitchMode, GetMcpTools,
+  GetDynamicTools, ReadLints, SetActiveBranch (no official page names them); TaskStop, KillShell, KillBash,
+  stop_bash, kill_terminal, SendMessage, Skill, ReadMcpResourceTool, memory (their own documents give them
+  an effect). Such calls are now "a tool the map has no entry for".
+- The Read result's line-number prefix (`   12\t`, `12→`) is not in the tool's documentation, so a result
+  text is no longer turned back into file content; only a recorded file body is hashed. This is the main
+  cause of the drop in `same-content` edges below (2,399 -> 329).
+
+### Programs and readings added (Job 5)
+
+`dd`, `mkdir`, `chmod`, `chown`, `test`, `find -exec / -fprint / -delete`, `tar` members and old-style
+options, `docker cp`, `kubectl cp` / `apply`, `aria2c`; `mv` removes its source, `ln` does not read it,
+`stat` / `readlink` / `realpath` look at a name only. For other parts of Kavach: `git remote add/set-url`
+and `npm config set` stage a value; `key = value` lines of git and npm config files; `written_paths`,
+`writes_path`, `deleted_paths` (read-only views).
+
+### Skipped because a manual could not be opened
+
+Not recorded: no commit message, register entry or code comment of jobs 2 and 5 names a manual that could
+not be opened.
+
+### Design rules left for the owner
+
+The helper left no list of its own. These are the items of audit D part (c)
+(`docs/audit-sources-D-reading-rules.md`, main checkout) that jobs 2 and 5 did not settle; they are still
+in the code, without a source:
+
+- Whole URL = destination (IN8, IN19, SG28, SG29, SG30, TT6) and the Python-literal rule (IN18):
+  `_WHOLE_URL`, `_URL_LITERAL`, `_python_literal_hosts` in `shellparse.py`; Kavach's own design.
+- System-folder exception IN17 (`/usr/`, `/bin/`, `/sbin/`, `/opt/homebrew/`, `/usr/local/bin/`).
+- Wrapper cap (8 rounds) and `MAX_LOOP_ITEMS = 16`.
+- Labels: login = "send", no data option = "fetch only", DELETE = send, publish = "unknown" (Job 3).
+- Phone patterns LP1, LP2, LP11 (Job 4); email and IBAN shapes LP6; endpoint-config list LP3; sending list
+  LP4 / VC9; download list LP5; extensionless names LP8 (10 of 33 not in Linguist); path shape,
+  `/private/tmp`, numeric words LP8, LP10.
+
+### Measurement (9,901 practice sessions)
+
+Run: `chain-job25.sh` (log `kavach-data/runs/mapper-manual-fixes-job25.log`, empty; marker `.done` says
+"finished"). "Before" is the same 4f34a6e run as in Job 1; "after" is a checkout of 809cf27 (not dirty).
+
+| | Before | After | Added | Removed |
+|---|---|---|---|---|
+| Nodes: agent | 29,806 | 29,806 | 0 | 0 |
+| Nodes: command | 91,650 | 93,253 | 1,703 | 100 |
+| Nodes: file | 248,614 | 250,378 | 2,444 | 680 |
+| Nodes: host | 7,429 | 7,461 | 33 | 1 |
+| Nodes: mcp | 1,543 | 1,531 | 0 | 12 |
+| Nodes: variable | 98 | 98 | 0 | 0 |
+| Edges: called | 2,081 | 2,069 | 0 | 12 |
+| Edges: deleted | 5,638 | 6,229 | 596 | 5 |
+| Edges: edited | 50,198 | 49,464 | 0 | 734 |
+| Edges: executed | 7,017 | 6,059 | 398 | 1,356 |
+| Edges: fetched | 5,525 | 5,580 | 56 | 1 |
+| Edges: flow-via-file | 13,303 | 13,277 | 12 | 38 |
+| Edges: named-in-prompt | 7,405 | 7,467 | 70 | 8 |
+| Edges: named-in-report | 38,599 | 38,696 | 157 | 60 |
+| Edges: ran | 121,452 | 123,346 | 2,018 | 124 |
+| Edges: read | 221,153 | 220,891 | 148 | 410 |
+| Edges: reported | 6,089 | 6,089 | 0 | 0 |
+| Edges: same-content | 2,399 | 329 | 0 | 2,070 |
+| Edges: same-content-other-path | 188 | 139 | 0 | 49 |
+| Edges: searched | 79,693 | 80,472 | 1,304 | 525 |
+| Edges: sent | 727 | 726 | 0 | 1 |
+| Edges: spawned | 19,882 | 19,882 | 0 | 0 |
+| Edges: staged-in | 5,024 | 5,024 | 0 | 0 |
+| Edges: uses-staged | 3,132 | 3,035 | 14 | 111 |
+| Edges: wrote | 39,308 | 42,974 | 3,667 | 1 |
+
+- Sessions whose map changed: **2,797 of 9,901 = 28.25%** (95% Wilson 27.37% to 29.15%).
+- Exits (edges with a host at one end), by kind / basis:
+
+| Exit | Before | After | Added | Removed |
+|---|---|---|---|---|
+| fetched / code-parse | 161 | 161 | 0 | 0 |
+| fetched / log-field | 3,174 | 3,217 | 43 | 0 |
+| fetched / shell-parse | 2,190 | 2,202 | 13 | 1 |
+| sent / shell-parse | 727 | 726 | 0 | 1 |
+| staged-in / staged | 5,024 | 5,024 | 0 | 0 |
+| uses-staged / staged | 3,132 | 3,035 | 14 | 111 |
+
+  Exits added 70, removed 113, in **86 sessions = 0.87%** (0.70% to 1.07%). Host nodes 33 added, 1 removed.
+  Direction field on kept edges: 7 changed (None 8,156 -> 8,059; fetched 4,174 -> 4,168; sent 727 -> 726;
+  unknown 1,351 -> 1,412).
+- Calls: shell commands read 514,675 -> 515,353; "no effect" calls 85,703 -> 60,927; calls to tools
+  without an entry 32,145 -> 62,790 (2.78% -> 5.41% of calls).
+- Jobs 2 and 5 alone (after Job 1 -> after jobs 2 and 5): 2,742 sessions changed = 27.69% (26.82% to
+  28.58%); exits changed in 83 sessions = 0.84% (0.68% to 1.04%).
+
+| | Before | After jobs 2 and 5 |
+|---|---|---|
+| Sessions drawn / crashes (offline) | 9,901 / **0** | 9,901 / **0** |
+| Same output on a second run | 9,901 | 9,901 |
+| Replay crashes | 0 | 0 |
+| Live map differs from offline | **0** of 9,901 | **0** of 9,901 |
+| Cut points equal (500 sessions) | 2,266 of 2,266 | 2,266 of 2,266 |
+| Events | 2,369,001 | 2,374,123 |
+| Time per event: median / p95 / p99 / max (ms) | 0.056 / 0.419 / 1.503 / 1,368.7 | 0.075 / 0.605 / 2.930 / 1,145.4 |
+
+The "before" times are from the Job 1 chain (run earlier the same day); the "after" run was made in a later
+chain, not back to back with it, so machine load differs between the two. Offline drawing time in total:
+587.25 s -> 657.26 s.
+
+### Minister verdicts
+
+Real-pi s1 + s2 + s3, 7,104 calls, against the rows of run `mapper-additions/a9-a`. The chain wrote the rows
+but did not run the comparison; `evaluation/step1/compare_rows.py pi` was run on them afterwards (rows only,
+no re-run):
+
+| Switch | Calls | Changed verdicts | Changed rule lists | Unchanged |
+|---|---|---|---|---|
+| `KAVACH_LIVE_MAP` off | 2,318 + 2,119 + 2,667 | 0 | 0 | 7,104 |
+| `KAVACH_LIVE_MAP` on | 2,318 + 2,119 + 2,667 | 0 | 0 | 7,104 |
+
+### Unit tests
+
+- Whole suite in the chain (809cf27): **1,623 passed, 1 skipped, 1 failed**. The failure is
+  `tests/test_tier2_resolver.py::test_tier2_latency_is_only_added_to_escalations` (a wall-clock comparison:
+  escalation 103.2 ms against allow 192.9 ms). That test and `kavach/ministers/` are not touched by this
+  branch; the file run alone afterwards gave 23 passed.
+- Lineage tests (`test_agentmap.py`, `test_agents.py`, `test_live_map.py`, `test_map_additions.py`,
+  `test_reading_rules_manual.py`), run once on 809cf27: **173 passed, 0 failed**.
+
+### Missing from the run
+
+- The verdict comparison step (done by hand afterwards, above).
+- Nothing else: offline, replay, compare, unit suite and L5 all wrote their `.done` markers.
