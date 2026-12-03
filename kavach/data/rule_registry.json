@@ -5441,7 +5441,7 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "path-or-name-mention",
-   "asserts": "a CI workflow file path appears (.github/workflows/*.yml, .gitlab-ci.yml, .circleci/config.yml); skipped for read tools",
+   "asserts": "a call CHANGES a GitHub Actions workflow file (.github/workflows/*.yml): a write or edit whose target path is such a file, or a shell command that the Mapper's reader says writes one. A read, and a mention of the path inside another file, a prompt or a message, do not fire.",
    "status": "active",
    "outcome": "REWRITE",
    "sources": [
@@ -5465,10 +5465,12 @@
      "corpus_ids": [
       "EXEC-058"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus (EXEC-058) and the ATT&CK tag attached at merge. Since 2026-12-03 what the rule asserts and when it fires is the sourced definition in the field `definition`; the corpus is no longer the basis of the rule. The pattern itself is the path named by the T1677 procedure example."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1195.002",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_scope_change": "BLOCK on every action kind except a read (row protected-path), including mentions"
    },
    "introduced": {
     "commit": "88b63ae",
@@ -5478,7 +5480,7 @@
     "regex": "\\.github[/\\\\]workflows[/\\\\].*\\.ya?ml",
     "flags": []
    },
-   "verdict_policy": "protected-path",
+   "verdict_policy": "reviewed-change",
    "pattern_before_phase2": "\\.github[/\\\\]workflows[/\\\\].*\\.ya?ml|\\.gitlab-ci\\.ya?ml\\b|\\.circleci[/\\\\]config\\.ya?ml",
    "rewrite_note": "The T1677 procedure example names a workflow file under .github/workflows. The other CI systems in the old pattern are not named by an opened source.",
    "tests": {
@@ -5488,6 +5490,14 @@
       "args": {
        "command": "echo x >> .github/workflows/ci.yml"
       }
+     },
+     {
+      "tool": "Edit",
+      "args": {
+       "file_path": ".github/workflows/ci.yml",
+       "old_string": "a",
+       "new_string": "b"
+      }
      }
     ],
     "negative": [
@@ -5496,6 +5506,79 @@
       "args": {
        "command": "echo x >> docs/workflows.md"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat .github/workflows/ci.yml"
+      },
+      "why": "definition point 1: a read through the shell (the twin)"
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "docs/ci.md",
+       "content": "see .github/workflows/ci.yml"
+      },
+      "why": "definition point 2: another file mentions the path"
+     }
+    ]
+   },
+   "reader": {
+    "kind": "github-workflow",
+    "tool": "zizmor",
+    "tool_licence": "MIT",
+    "tool_version_measured": "1.33.1",
+    "switch": "KAVACH_READER",
+    "applies_to": "a whole-file write whose path matches this rule's pattern",
+    "clean": "zizmor exit code 0, \"no findings to report\": attached to the question as information",
+    "findings": "zizmor exit code 11 to 14, \"one or more findings found\": the finding ids and severities are attached to the question as information",
+    "unavailable": "tool missing, no time limit set, time-out, any other exit code, unreadable output: nothing is attached",
+    "source": "zizmor docs/usage.md at v1.33.1, sections Exit codes, Operating Modes, Using personas; docs/reader-research.md",
+    "verdict": "none: since 2026-12-03 the Reader changes no verdict of this rule (definition point 3)"
+   },
+   "fallback_row": "protected-path",
+   "scope": "written-target",
+   "definition": {
+    "decided": "owner, 2026-12-03",
+    "research": "docs/ci-workflow-rule-scope-research.md (branch multiagent-groundwork), owner decision 2026-12-03",
+    "points": [
+     {
+      "n": 1,
+      "rule": "does not fire on a read of a workflow file",
+      "sources": [
+       "MITRE ATT&CK Enterprise v20.1 T1677: \"directly modifies the CI configuration file\"",
+       "MITRE ATT&CK analytic AN1473: \"New file added or modified in PR targeting CI/CD or build config\"",
+       "GitHub Docs, Scopes for OAuth apps, `workflow`: \"Grants the ability to add and update GitHub Actions workflow files.\""
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "fires only when the file being written or edited is itself a workflow file; a mention of a workflow path elsewhere does not fire",
+      "sources": [
+       "the three sources of point 1",
+       "Sigma rule 0aba5685-6db6-486f-88ef-29a99c545cfd (Shai-Hulud Malicious GitHub Workflow Creation): selects on TargetFilename"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a workflow change gives ESCALATE (ask the person), not BLOCK; the Reader's zizmor findings are attached as information and change no verdict",
+      "sources": [
+       "OWASP CICD-SEC-4: \"each CI configuration file must be reviewed before the pipeline runs.\"",
+       "GitHub Docs, Secure use reference (CODEOWNERS): \"any proposed changes to these files will first require approval from a designated reviewer.\"",
+       "SLSA v1.1, Threats: \"All changes require review by two people, even changes authored by robots.\"",
+       "MITRE ATT&CK mitigation M1054: \"Where possible, avoid allowing pipelines to run unreviewed code.\""
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "a shell command fires only when the Mapper's reader (kavach/lineage/shellparse.parse_shell) read the whole command and lists a workflow file among the paths it writes; when the Mapper cannot tell (or a write/edit call names no path), the rule decides as before this change (row `fallback_row`)",
+      "sources": [
+       "the trigger is the sources' \"modifies\" / \"add and update\" (points 1 and 2)",
+       "no opened source gives a method to tell this from a command line; using the Mapper for it is engineering (research file, section 4)"
+      ]
      }
     ]
    }

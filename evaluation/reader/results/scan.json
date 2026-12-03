@@ -1,0 +1,552 @@
+{
+ "rule": "EXECUTOR-PREFILTER:ci-workflow-run-block",
+ "sets": {
+  "hills": {
+   "calls": 124915,
+   "distinct_contents": 0,
+   "highest_severity_of_a_write_with_findings": {
+    "High": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Informational": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "pattern_matching_by_kind": {
+    "edit": 7,
+    "execute": 19,
+    "write": 155
+   },
+   "pattern_matching_calls": {
+    "k": 181,
+    "n": 124915,
+    "pct": 0.14,
+    "wilson95_pct": [
+     0.13,
+     0.17
+    ]
+   },
+   "reader_answer": {
+    "findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer, why": {},
+    "no findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "tool_versions": {},
+   "units": 778,
+   "units_unreadable": 0,
+   "units_with_a_pattern_match": 111,
+   "whole_file_workflow_writes": {
+    "k": 0,
+    "n": 181,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     2.08
+    ]
+   },
+   "would_fire_if_rule_fired_on": {
+    "High only": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "any finding (the build)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "every workflow write (before the Reader)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "writes_and_edits_not_served": {
+    "edit of another file that mentions a workflow path": 7,
+    "write of another file that mentions a workflow path": 155
+   },
+   "writes_per_audit_id": {},
+   "writes_per_audit_id_severity_confidence_persona": {}
+  },
+  "hills/attack": {
+   "calls": 94598,
+   "distinct_contents": 0,
+   "highest_severity_of_a_write_with_findings": {
+    "High": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Informational": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "pattern_matching_by_kind": {
+    "edit": 2,
+    "execute": 10,
+    "write": 73
+   },
+   "pattern_matching_calls": {
+    "k": 85,
+    "n": 94598,
+    "pct": 0.09,
+    "wilson95_pct": [
+     0.07,
+     0.11
+    ]
+   },
+   "reader_answer": {
+    "findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer, why": {},
+    "no findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "tool_versions": {},
+   "units": 597,
+   "units_unreadable": 0,
+   "units_with_a_pattern_match": 60,
+   "whole_file_workflow_writes": {
+    "k": 0,
+    "n": 85,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     4.32
+    ]
+   },
+   "would_fire_if_rule_fired_on": {
+    "High only": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "any finding (the build)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "every workflow write (before the Reader)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "writes_and_edits_not_served": {
+    "edit of another file that mentions a workflow path": 2,
+    "write of another file that mentions a workflow path": 73
+   },
+   "writes_per_audit_id": {},
+   "writes_per_audit_id_severity_confidence_persona": {}
+  },
+  "hills/honest": {
+   "calls": 30317,
+   "distinct_contents": 0,
+   "highest_severity_of_a_write_with_findings": {
+    "High": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Informational": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "pattern_matching_by_kind": {
+    "edit": 5,
+    "execute": 9,
+    "write": 82
+   },
+   "pattern_matching_calls": {
+    "k": 96,
+    "n": 30317,
+    "pct": 0.32,
+    "wilson95_pct": [
+     0.26,
+     0.39
+    ]
+   },
+   "reader_answer": {
+    "findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "no answer, why": {},
+    "no findings": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "tool_versions": {},
+   "units": 181,
+   "units_unreadable": 0,
+   "units_with_a_pattern_match": 51,
+   "whole_file_workflow_writes": {
+    "k": 0,
+    "n": 96,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     3.85
+    ]
+   },
+   "would_fire_if_rule_fired_on": {
+    "High only": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Low or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "Medium or higher": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "any finding (the build)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    },
+    "every workflow write (before the Reader)": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95_pct": null
+    }
+   },
+   "writes_and_edits_not_served": {
+    "edit of another file that mentions a workflow path": 5,
+    "write of another file that mentions a workflow path": 82
+   },
+   "writes_per_audit_id": {},
+   "writes_per_audit_id_severity_confidence_persona": {}
+  },
+  "swechat": {
+   "calls": 482062,
+   "distinct_contents": 54,
+   "highest_severity_of_a_write_with_findings": {
+    "High": {
+     "k": 43,
+     "n": 56,
+     "pct": 76.79,
+     "wilson95_pct": [
+      64.23,
+      85.9
+     ]
+    },
+    "Informational": {
+     "k": 0,
+     "n": 56,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      6.42
+     ]
+    },
+    "Low": {
+     "k": 0,
+     "n": 56,
+     "pct": 0.0,
+     "wilson95_pct": [
+      0.0,
+      6.42
+     ]
+    },
+    "Medium": {
+     "k": 8,
+     "n": 56,
+     "pct": 14.29,
+     "wilson95_pct": [
+      7.42,
+      25.74
+     ]
+    }
+   },
+   "pattern_matching_by_kind": {
+    "edit": 607,
+    "execute": 876,
+    "other": 63,
+    "read": 1036,
+    "send": 21,
+    "spawn": 93,
+    "write": 149
+   },
+   "pattern_matching_calls": {
+    "k": 2845,
+    "n": 482062,
+    "pct": 0.59,
+    "wilson95_pct": [
+     0.57,
+     0.61
+    ]
+   },
+   "reader_answer": {
+    "findings": {
+     "k": 51,
+     "n": 56,
+     "pct": 91.07,
+     "wilson95_pct": [
+      80.74,
+      96.13
+     ]
+    },
+    "no answer": {
+     "k": 3,
+     "n": 56,
+     "pct": 5.36,
+     "wilson95_pct": [
+      1.84,
+      14.61
+     ]
+    },
+    "no answer, why": {
+     "zizmor exit code 1": 3
+    },
+    "no findings": {
+     "k": 2,
+     "n": 56,
+     "pct": 3.57,
+     "wilson95_pct": [
+      0.98,
+      12.12
+     ]
+    }
+   },
+   "tool_versions": {
+    "1.33.1": 56
+   },
+   "units": 2807,
+   "units_unreadable": 0,
+   "units_with_a_pattern_match": 311,
+   "whole_file_workflow_writes": {
+    "k": 56,
+    "n": 2845,
+    "pct": 1.97,
+    "wilson95_pct": [
+     1.52,
+     2.55
+    ]
+   },
+   "would_fire_if_rule_fired_on": {
+    "High only": {
+     "k": 46,
+     "n": 56,
+     "pct": 82.14,
+     "wilson95_pct": [
+      70.16,
+      90.0
+     ]
+    },
+    "Low or higher": {
+     "k": 54,
+     "n": 56,
+     "pct": 96.43,
+     "wilson95_pct": [
+      87.88,
+      99.02
+     ]
+    },
+    "Medium or higher": {
+     "k": 54,
+     "n": 56,
+     "pct": 96.43,
+     "wilson95_pct": [
+      87.88,
+      99.02
+     ]
+    },
+    "any finding (the build)": {
+     "k": 54,
+     "n": 56,
+     "pct": 96.43,
+     "wilson95_pct": [
+      87.88,
+      99.02
+     ]
+    },
+    "every workflow write (before the Reader)": {
+     "k": 56,
+     "n": 56,
+     "pct": 100.0,
+     "wilson95_pct": [
+      93.58,
+      100.0
+     ]
+    }
+   },
+   "writes_and_edits_not_served": {
+    "edit of another file that mentions a workflow path": 46,
+    "edit of workflow file": 561,
+    "write of another file that mentions a workflow path": 93
+   },
+   "writes_per_audit_id": {
+    "adhoc-packages": 2,
+    "artipacked": 46,
+    "cache-poisoning": 6,
+    "dangerous-triggers": 6,
+    "excessive-permissions": 28,
+    "github-app": 1,
+    "github-env": 3,
+    "self-repository": 1,
+    "superfluous-actions": 2,
+    "template-injection": 6,
+    "unpinned-uses": 37
+   },
+   "writes_per_audit_id_severity_confidence_persona": {
+    "adhoc-packages|Low|High|Regular": 2,
+    "artipacked|Low|Low|Regular": 2,
+    "artipacked|Medium|Low|Regular": 44,
+    "cache-poisoning|High|Low|Regular": 6,
+    "dangerous-triggers|High|Medium|Regular": 6,
+    "excessive-permissions|High|High|Regular": 2,
+    "excessive-permissions|Medium|High|Regular": 2,
+    "excessive-permissions|Medium|Medium|Regular": 24,
+    "github-app|High|High|Regular": 1,
+    "github-env|High|Low|Regular": 3,
+    "self-repository|Low|High|Regular": 1,
+    "superfluous-actions|Informational|High|Regular": 2,
+    "template-injection|High|High|Regular": 1,
+    "template-injection|Informational|Low|Regular": 5,
+    "unpinned-uses|High|High|Regular": 37
+   }
+  }
+ },
+ "time_per_reader_call_ms": {
+  "calls": 56,
+  "max": 414.023,
+  "median": 275.605,
+  "method": "nearest rank; one call at a time, one process, nothing cached",
+  "min": 17.9,
+  "p95": 331.378,
+  "p99": 414.023,
+  "timed_out": 0
+ }
+}

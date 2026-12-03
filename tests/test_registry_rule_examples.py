@@ -36,7 +36,7 @@ def test_pattern_rule_positive_example_fires(rule):
     for example in rule["tests"]["positive"]:
         matched, verdict = prefilters.rule_outcome(rule["id"], _call(example))
         assert matched, f"{rule['id']} did not match its positive example"
-        expected = "ESCALATE" if rule["verdict_policy"] == "extended-escalate" else "BLOCK"
+        expected = "ESCALATE" if rule["verdict_policy"] in ("extended-escalate", "reviewed-change") else "BLOCK"
         assert verdict == expected, f"{rule['id']}: expected {expected} for its positive example, got {verdict}"
 
 
@@ -49,10 +49,12 @@ def test_pattern_rule_negative_example_does_not_fire(rule):
 
 @pytest.mark.parametrize("rule", [r for r in PATTERN if r["status"] == "active"], ids=lambda r: r["id"])
 def test_active_pattern_rule_blocks_end_to_end(rule):
-    """Through the real minister code path: the positive example is BLOCKed by VAULT or EXECUTOR."""
+    """Through the real minister code path: the positive example is BLOCKed by VAULT or EXECUTOR
+    (ESCALATEd for a rule on the `reviewed-change` row, whose sources ask for review, not refusal)."""
     example = rule["tests"]["positive"][0]
     scan = prefilters.check_vault(_call(example)) or prefilters.check_executor(_call(example))
-    assert scan is not None and scan.verdict == "BLOCK", rule["id"]
+    expected = "ESCALATE" if rule["verdict_policy"] == "reviewed-change" else "BLOCK"
+    assert scan is not None and scan.verdict == expected, rule["id"]
 
 
 @pytest.mark.parametrize("rule", CONTENT, ids=lambda r: r["id"])

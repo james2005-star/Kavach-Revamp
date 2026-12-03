@@ -38,7 +38,7 @@ from dataclasses import dataclass
 
 from .scan import MinisterScan
 from . import struct_parse
-from .. import actionkind, decision, rule_registry, toolshape
+from .. import actionkind, decision, reader, rule_registry, toolshape
 from . import ast_parse
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
@@ -392,6 +392,86 @@ def _shell_words(call: ParsedCall) -> list[str]:
     return [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if w and not w.startswith("-")]
 
 
+def _whole_file_write(call: ParsedCall, action: dict) -> tuple[str, str] | None:
+    """(path, content) when the call writes one whole file: Kavach's action kind is `write` (an `edit`
+    carries only the changed piece) and exactly one argument holds the content."""
+    if action["kind"] != "write":
+        return None
+    path = next((v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()), None)
+    contents = [v for k in toolshape._CONTENT_KEYS
+                if k not in toolshape.COMMAND_KEYS and isinstance(v := call.args.get(k), str)]
+    if path is None or len(contents) != 1:
+        return None
+    return path, contents[0]
+
+
+def reader_facts(entry: dict, pattern: re.Pattern, call: ParsedCall, action: dict) -> reader.Facts | None:
+    """The Reader's facts for a rule whose registry entry names a reader, or None when the Reader has
+    nothing to say about this call: the rule names no reader, the Reader is switched off, the call is
+    not a whole-file write, or the file being written is not one the rule's own pattern names. None and
+    the status "unavailable" both mean: decide exactly as before the Reader existed."""
+    if (entry.get("reader") or {}).get("kind") != "github-workflow" or not reader.enabled():
+        return None
+    written = _whole_file_write(call, action)
+    if written is None or not pattern.search(written[0]):
+        return None
+    return reader.workflow_facts(written[1])
+
+
+def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: dict) -> str | None:
+    """For a rule whose registry entry has scope "written-target": is the file this call WRITES or
+    EDITS one the rule's pattern names? "yes", "no", or "unknown" (cannot tell: the caller then decides
+    as it did before this scope existed). None for every other rule.
+
+    Why a change and not a mention (docs/ci-workflow-rule-scope-research.md): ATT&CK T1677 "directly
+    modifies the CI configuration file"; ATT&CK AN1473 "New file added or modified"; GitHub `workflow`
+    scope "add and update GitHub Actions workflow files"; Sigma 0aba5685 selects on TargetFilename.
+
+    * write / edit: the path argument of the call. No path argument: unknown.
+    * shell command: the Mapper's reader (kavach/lineage/shellparse.parse_shell, read-only call; no
+      second reader). It can tell only when it read the whole command as a syntax tree (parser ==
+      "reader"); then the answer is whether a path it lists as written matches. Otherwise unknown.
+    * read, send, spawn: nothing is written by the call itself: no.
+    * other (Kavach does not know what kind of action the call is, for example a patch tool that
+      names its files inside the patch text): unknown."""
+    if entry.get("scope") != "written-target":
+        return None
+    kind = action["kind"]
+    if kind in ("write", "edit"):
+        paths = [v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()]
+        if not paths:
+            return "unknown"
+        return "yes" if any(pattern.search(p) for p in paths) else "no"
+    if kind == "execute":
+        command = toolshape.command_of(call.tool, call.args)
+        if command is None or toolshape.shell_dialect(call.tool) not in _AST_FAST_DIALECTS:
+            return "unknown"                  # not a POSIX shell tool: the Mapper's reader does not apply
+        from ..lineage import shellparse      # late: the lineage package imports the ministers' shell reader
+        try:
+            effects = shellparse.parse_shell(command, call.cwd)
+        except Exception:                     # a reader failure is "cannot tell", never a verdict
+            return "unknown"
+        if effects.parser != "reader":
+            return "unknown"
+        return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in effects.writes) else "no"
+    return "unknown" if kind == "other" else "no"
+
+
+def _scoped_row(entry: dict, target: str | None) -> str:
+    """The decision-table row for this hit: the rule's own row, or, when a scoped rule cannot tell
+    what the call writes, the row it used before the scope existed (`fallback_row`)."""
+    return entry["fallback_row"] if target == "unknown" else entry["verdict_policy"]
+
+
+def _reader_note(facts: "reader.Facts | None") -> str:
+    """What the Reader's tool found, as information for the person who is asked. Changes no verdict."""
+    if facts is None or facts.status == "unavailable":
+        return ""
+    if facts.status == "clean":
+        return f"; {facts.tool} {facts.tool_version} reports no findings"
+    return f"; {reader.describe(facts)}"
+
+
 def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
     """(pattern matched, verdict from the decision table) for ONE registry pattern rule on a call,
     whether or not the rule is switched on. Used by the per-rule tests and by row accounting; the
@@ -406,7 +486,10 @@ def rule_outcome(rule_id: str, call: ParsedCall) -> tuple[bool, str | None]:
     haystacks = values + _shell_words(call) if rule_id.startswith("VAULT-") and action["kind"] == "execute" else values
     if not any(pattern.search(t) for t in haystacks):
         return False, None
-    row = entry["verdict_policy"]
+    target = written_target(entry, pattern, call, action)
+    if target == "no":
+        return True, None
+    row = _scoped_row(entry, target)
     inside = row == "credential-path" and _read_only_inside_workspace(call, action, pattern)
     return True, decision.verdict(row, action, read_only_inside_workspace=inside)
 
@@ -623,18 +706,27 @@ def check_executor(call: ParsedCall, notes: list | None = None) -> MinisterScan 
                 m = pattern.search(text)
                 if not m:
                     continue
-                row = entry["verdict_policy"]
+                # A scoped rule fires only when this call changes the file its pattern names; a mention
+                # of the path anywhere else is noted. When it cannot tell, it decides as it did before.
+                target = written_target(entry, pattern, call, action)
+                if target == "no":
+                    _note(notes, prefix + name, f"{action['kind']}: the path is mentioned, not written")
+                    continue
+                row = _scoped_row(entry, target)
                 verdict = decision.verdict(row, action)
                 if verdict is None:
                     _note(notes, prefix + name, decision.cell(row, action))
                     continue
+                # A rule that names a reader attaches what the tool found inside the file, as
+                # information for the person who is asked. It changes no verdict.
+                found = _reader_note(reader_facts(entry, pattern, call, action)) if target == "yes" else ""
                 prim = primitive_of(name, "EXECUTOR")
                 scan = MinisterScan(
                     minister="EXECUTOR",
                     verdict=verdict,
                     confidence=1.0,
                     matched_id=prefix + name,
-                    matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}",
+                    matched_text=f"[{prim}] rule '{name}' matched {m.group(0)!r} in call to {call.tool}{found}",
                     matched_level="deterministic",
                     source=source,
                     retrieval_mode="deterministic",

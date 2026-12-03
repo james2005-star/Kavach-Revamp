@@ -1,0 +1,251 @@
+{
+ "all": {
+  "M1_rule_fired": {
+   "after": {
+    "k": 712,
+    "n": 113188,
+    "pct": 0.63,
+    "wilson95_pct": [
+     0.58,
+     0.68
+    ]
+   },
+   "after_by_final_verdict": {
+    "BLOCK": 95,
+    "ESCALATE": 617
+   },
+   "after_by_kind": {
+    "edit": 551,
+    "execute": 46,
+    "other": 63,
+    "write": 52
+   },
+   "before": {
+    "k": 1799,
+    "n": 113188,
+    "pct": 1.59,
+    "wilson95_pct": [
+     1.52,
+     1.66
+    ]
+   },
+   "before_by_final_verdict": {
+    "BLOCK": 1799
+   },
+   "before_by_kind": {
+    "edit": 606,
+    "execute": 871,
+    "other": 63,
+    "send": 19,
+    "spawn": 93,
+    "write": 147
+   },
+   "units_with_a_firing_after": 141,
+   "units_with_a_firing_before": 239
+  },
+  "M3_calls_changed": {
+   "ALLOW -> BLOCK, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "ALLOW -> ESCALATE, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "BLOCK -> ALLOW, of all calls": {
+    "k": 935,
+    "n": 113188,
+    "pct": 0.83,
+    "wilson95_pct": [
+     0.77,
+     0.88
+    ]
+   },
+   "BLOCK -> ESCALATE, of all calls": {
+    "k": 734,
+    "n": 113188,
+    "pct": 0.65,
+    "wilson95_pct": [
+     0.6,
+     0.7
+    ]
+   },
+   "ESCALATE -> ALLOW, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "ESCALATE -> BLOCK, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "changed_by_kind": {
+    "edit": 591,
+    "execute": 827,
+    "send": 19,
+    "spawn": 92,
+    "write": 140
+   },
+   "changed_where_the_rule_had_not_fired_before": 0,
+   "of_all_calls": {
+    "k": 1669,
+    "n": 113188,
+    "pct": 1.47,
+    "wilson95_pct": [
+     1.41,
+     1.55
+    ]
+   },
+   "of_calls_where_the_rule_fired_before": {
+    "k": 1669,
+    "n": 1799,
+    "pct": 92.77,
+    "wilson95_pct": [
+     91.48,
+     93.88
+    ]
+   }
+  },
+  "M3_final_verdict_share": {
+   "after": {
+    "ALLOW": {
+     "k": 103659,
+     "n": 113188,
+     "pct": 91.58,
+     "wilson95_pct": [
+      91.42,
+      91.74
+     ]
+    },
+    "BLOCK": {
+     "k": 915,
+     "n": 113188,
+     "pct": 0.81,
+     "wilson95_pct": [
+      0.76,
+      0.86
+     ]
+    },
+    "ESCALATE": {
+     "k": 8614,
+     "n": 113188,
+     "pct": 7.61,
+     "wilson95_pct": [
+      7.46,
+      7.77
+     ]
+    }
+   },
+   "before": {
+    "ALLOW": {
+     "k": 102724,
+     "n": 113188,
+     "pct": 90.76,
+     "wilson95_pct": [
+      90.59,
+      90.92
+     ]
+    },
+    "BLOCK": {
+     "k": 2584,
+     "n": 113188,
+     "pct": 2.28,
+     "wilson95_pct": [
+      2.2,
+      2.37
+     ]
+    },
+    "ESCALATE": {
+     "k": 7880,
+     "n": 113188,
+     "pct": 6.96,
+     "wilson95_pct": [
+      6.82,
+      7.11
+     ]
+    }
+   }
+  },
+  "M3_verdict_before_to_after": {
+   "ALLOW -> ALLOW": 102724,
+   "BLOCK -> ALLOW": 935,
+   "BLOCK -> BLOCK": 915,
+   "BLOCK -> ESCALATE": 734,
+   "ESCALATE -> ESCALATE": 7880
+  },
+  "calls": 113188,
+  "per_unit": {
+   "had_a_BLOCK_before_and_none_after": {
+    "k": 121,
+    "n": 257,
+    "pct": 47.08,
+    "wilson95_pct": [
+     41.07,
+     53.18
+    ]
+   },
+   "units": 311,
+   "with_a_BLOCK_after": {
+    "k": 136,
+    "n": 311,
+    "pct": 43.73,
+    "wilson95_pct": [
+     38.33,
+     49.29
+    ]
+   },
+   "with_a_BLOCK_before": {
+    "k": 257,
+    "n": 311,
+    "pct": 82.64,
+    "wilson95_pct": [
+     78.04,
+     86.44
+    ]
+   },
+   "with_an_ESCALATE_after": {
+    "k": 256,
+    "n": 311,
+    "pct": 82.32,
+    "wilson95_pct": [
+     77.69,
+     86.15
+    ]
+   },
+   "with_an_ESCALATE_before": {
+    "k": 226,
+    "n": 311,
+    "pct": 72.67,
+    "wilson95_pct": [
+     67.46,
+     77.32
+    ]
+   }
+  },
+  "units": 311
+ },
+ "rows_after": 113188,
+ "rows_before": 113188,
+ "rows_only_after": 0,
+ "rows_only_before": 0,
+ "set": "swechat"
+}
