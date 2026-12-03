@@ -229,6 +229,10 @@ def parse_sample(sample: Dict[str, Any], order: int, seen_messages: set, seen_ca
     by_id: Dict[str, Call] = {}
     carried = hidden = 0
     task_text = _text(sample.get("input"), attachments).strip()
+    if not task_text:
+        # `input` empty (MonitoringBenchHonest): the task text is the first user message
+        first = next((m for m in sample.get("messages") or [] if isinstance(m, dict) and m.get("role") == "user"), None)
+        task_text = _text(first.get("content"), attachments).strip() if first is not None else ""
     if task_text:
         prompts.append(task_text[:MAX_PROMPT_CHARS])
     for m in sample.get("messages") or []:

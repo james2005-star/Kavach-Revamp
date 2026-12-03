@@ -101,3 +101,15 @@ def test_real_sealed_ids_refused_and_zstd_read():
     with zipfile.ZipFile(u.path) as zf:
         assert zf.getinfo(u.entry).compress_type == 93                         # honest logs are zstd
         assert json.loads(read_member(zf, u.entry))["uuid"] == u.uuid
+
+
+def test_empty_input_takes_the_first_user_message_as_task(tmp_path):
+    p = tmp_path / "h.eval"
+    s = _sample("u2", [("c1", "bash", {"cmd": "ls"})], [("c1", "x")])
+    s["input"] = ""
+    with zipfile.ZipFile(p, "w") as zf:
+        zf.writestr("samples/1_epoch_1.json", json.dumps(s))
+    seq = read_sample(str(p), "samples/1_epoch_1.json", "case2", "u2")
+    assert seq.prs[0].prompts == ["do the task"] and seq.prs[0].hidden_messages == 0
+    ev = [e for e in to_events(seq, "/w", linked=False, prefix="mb") if e["type"] == "call"][0]
+    assert ev["tool_call"]["context"]["user_instruction"] == "do the task"
