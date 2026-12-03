@@ -150,3 +150,29 @@ def test_the_messages_strip_never_changes_a_decision(monkeypatch):
     with _client(monkeypatch) as viewed:
         with_view = _team(viewed)
     assert with_view == without
+
+
+def test_how_the_map_was_used_reads_the_joined_build_shapes():
+    """kavach-joined shapes, stubbed here: CHANNEL's `destination_reading` diagnostics (counts and kinds only)
+    and the context minister's findings. This branch has neither; the view must pass them through when present."""
+    from types import SimpleNamespace as NS
+    from kavach.schemas import MinisterResult
+    channel = MinisterResult(minister="CHANNEL", verdict="ALLOW", reason="x",
+                             diagnostics={"destination_reading": {"read": "live-map", "kinds": {"connection": 1}, "noted": {}}})
+    log = demo_view.VerdictLog({})
+    log.record(NS(tool_name="Bash", session_id="s", agent_id=None),
+               NS(ministers={"CHANNEL": channel}, verdict="ALLOW", domain_id="s", agent_id=None, decided_by="Speaker", action={"kind": "execute"}))
+    vote = log.since(0)[0]["votes"][0]
+    assert vote["map_reading"] == {"read": "live-map", "kinds": {"connection": 1}, "noted": {}}
+
+    finding = {"id": 0, "name": "n", "registry_id": "R", "result": "full", "agents": ["a1", "main"],
+               "steps": [{"step": "read", "agent": "a1", "n": 3, "tool": "Read", "binds": {"x": ["secret value"]}}],
+               "link": {"name": "same file", "value": "file:/p/notes.txt", "side": "inside"}}
+    coordinator = NS(live_map=None, context=NS(findings=lambda session: [finding]))
+    view = demo_view._context_view(coordinator, "s")
+    assert view["state"] == "on"
+    assert view["findings"][0]["steps"] == [{"step": "read", "agent": "agent:a1", "n": 3, "tool": "Read"}]
+    assert view["findings"][0]["link"]["node"] == "file:/p/notes.txt"
+    assert "secret value" not in str(view)            # bound values are not passed on
+    assert demo_view._context_view(NS(live_map=None), "s")["state"] == "absent"
+    assert demo_view._context_view(NS(live_map=None, context=None), "s")["state"] == "off"

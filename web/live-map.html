@@ -1,178 +1,298 @@
-<!doctype html><html><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kavach live map (practice data)</title>
-<!-- Demo-only viewer of the live map (kavach/demo_view.py). The look and the tap-to-see-what-it-is-joined-to
-     behaviour are taken from docs/figures/real/build_explorer.py. Self-contained: no outside script, font or
-     style. It asks this same service (127.0.0.1) for the map once a second. -->
+<title>Kavach live view (practice data)</title>
+<!-- Demo-only viewer (kavach/demo_view.py). Made for the right half of a split screen (about 960 x 1080).
+     Self-contained: no outside script, font or style. It asks this same service (127.0.0.1) once a second.
+     Information only: nothing on this page is read by a minister or changes a verdict. -->
 <style>
-:root{--bg:#fbfaf7;--ink:#14213d;--muted:#5b6472;--line:#d5dae1;--card:#ffffff;--teal:#0f766e;--red:#b42318;--amber:#b45309}
-*{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
-#top{position:fixed;left:0;right:0;top:0;padding:10px 14px 8px;background:var(--bg);border-bottom:1px solid var(--line);z-index:3}
-#brand{font-size:12px;font-weight:700;letter-spacing:4px;color:var(--teal)}
-#brand span{letter-spacing:0;font-weight:600;color:var(--amber);margin-left:10px;border:1.5px solid var(--amber);border-radius:999px;padding:1px 9px}
-#title{font-size:18px;font-weight:700;margin:2px 0 6px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-button,.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px}
-button.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.chip{display:inline-flex;gap:6px;align-items:center;user-select:none;cursor:pointer}
-.chip.off{opacity:.4}
-.sw{width:12px;height:12px;display:inline-block}
-#stage{position:fixed;left:0;right:0;top:0;bottom:0;touch-action:none}
-svg{width:100%;height:100%;display:block}
-#info{position:fixed;left:10px;right:370px;bottom:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;z-index:3;max-height:38%;overflow:auto}
-#info b{font-size:16px}
-.m{color:var(--muted);font-size:13px}
-#zoom{position:fixed;left:10px;top:150px;display:flex;flex-direction:column;gap:6px;z-index:3}
-#zoom button{width:44px;height:44px;border-radius:12px;font-size:22px;padding:0}
-#verdicts{position:fixed;right:10px;top:150px;bottom:10px;width:350px;overflow:auto;z-index:3;display:flex;flex-direction:column;gap:8px}
-#verdicts h2{font-size:13px;letter-spacing:2px;color:var(--muted);margin:0;text-transform:uppercase}
-.v{background:var(--card);border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:8px 12px;font-size:14px}
-.v.ALLOW{border-left-color:var(--teal)} .v.BLOCK{border-left-color:var(--red)} .v.ESCALATE{border-left-color:var(--amber)}
-.v .h{font-weight:700;font-size:15px} .v.ALLOW .h{color:var(--teal)} .v.BLOCK .h{color:var(--red)} .v.ESCALATE .h{color:var(--amber)}
-.v .r{margin-top:4px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
-.v .s{margin-top:4px;font-size:13px}
-#off{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;color:var(--muted);text-align:center;z-index:2}
+:root{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2433;--muted:#667085;--faint:#98a2b3;--line:#e4e2dc;
+  --allow:#2f7d4f;--ask:#b7791f;--block:#c0362c;--allow-bg:#e8f3ec;--ask-bg:#fbf1df;--block-bg:#fbe9e7;
+  --file:#7d8b99;--prog:#8b86b0;--host:#c0362c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.cap{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.m{color:var(--muted)} .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--faint)}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px 10px;border-bottom:1px solid var(--line)}
+#brand{font-size:20px;font-weight:800;letter-spacing:.18em}
+#brand small{font-weight:500;letter-spacing:0;color:var(--muted);font-size:16px;margin-left:8px}
+#badge{margin-left:auto;font-size:14px;font-weight:700;color:var(--ask);border:2px solid var(--ask);border-radius:999px;padding:3px 12px}
+/* the map */
+#mapbox{position:relative;flex:1 1 auto;min-height:370px;border-bottom:1px solid var(--line)}
+#counts{position:absolute;left:22px;top:10px;font-size:15px;color:var(--muted);z-index:2}
+#zoom{position:absolute;right:16px;top:10px;display:flex;gap:6px;z-index:2}
+#zoom button{font:inherit;font-size:15px;width:38px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:9px;color:var(--ink);cursor:pointer}
+#legend{position:absolute;left:22px;bottom:10px;display:flex;gap:16px;font-size:14px;color:var(--muted);z-index:2}
+#legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+#card{position:absolute;right:16px;bottom:10px;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.06);z-index:2;display:none}
+#card b{font-size:16px}
+#wait{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:20px;color:var(--muted)}
+svg{width:100%;height:100%;display:block;touch-action:none}
+.fresh{animation:fadein .9s ease both} @keyframes fadein{from{opacity:0}to{opacity:1}}
+.halo{fill:none;stroke-width:3.5;animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{stroke-opacity:1}50%{stroke-opacity:.35}100%{stroke-opacity:1}}
+text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+/* the parliament */
+#parl{padding:14px 22px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+#parl .top{display:flex;align-items:baseline;gap:10px}
+#back{margin-left:auto;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;display:none}
+#act{font-size:23px;font-weight:600;margin:4px 0 6px;line-height:1.25}
+.who{font-weight:800}
+.vote{display:grid;grid-template-columns:150px 112px 1fr;gap:2px 14px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.vote .name{font-size:16px;font-weight:800;letter-spacing:.06em}
+.vote .name div{font-size:12px;font-weight:500;letter-spacing:0;color:var(--faint);margin-top:1px}
+.chip{display:inline-block;text-align:center;font-size:14px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:4px 0;width:100px}
+.c-ALLOW{background:var(--allow-bg);color:var(--allow)} .c-ESCALATE{background:var(--ask-bg);color:var(--ask)} .c-BLOCK{background:var(--block-bg);color:var(--block)}
+.c-ADVICE{background:#eef0f3;color:var(--muted)}
+.vote .why{font-size:17px;line-height:1.3;min-width:0} .vote .why .d{font-size:13.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#final{display:flex;align-items:center;gap:18px;margin-top:8px;padding-top:10px;border-top:2px solid var(--line)}
+#final .big{font-size:32px;font-weight:900;letter-spacing:.04em}
+#final .because{font-size:17px;color:var(--ink)}
+#mapuse{margin-top:10px;font-size:15px;line-height:1.35;background:#f3f4f6;border-radius:10px;padding:8px 12px}
+#mapuse b.h{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.v-ALLOW{color:var(--allow)} .v-ESCALATE{color:var(--ask)} .v-BLOCK{color:var(--block)}
+/* the two lists */
+#lists{display:grid;grid-template-columns:1fr 1.25fr;gap:0;height:214px;flex:0 0 auto}
+#lists section{padding:10px 16px 8px 22px;overflow:hidden;display:flex;flex-direction:column}
+#lists section+section{border-left:1px solid var(--line)}
+.list{overflow:auto;margin-top:6px;flex:1}
+.row{display:flex;gap:10px;align-items:baseline;padding:5px 6px;border-radius:8px;font-size:15px;cursor:pointer;line-height:1.3}
+.row:hover,.row.on{background:#eceae4}
+.row .t{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;align-self:center}
+.msg{flex-direction:column;gap:1px}
+.msg .q{color:var(--ink);font-size:14.5px}
+.empty{font-size:15px;color:var(--muted);padding:6px}
 </style></head><body>
-<div id="top"><div id="brand">KAVACH<span>practice data</span></div><div id="title">Live map: waiting for the first action</div>
-<div class="row" id="maps"></div>
-<div class="row" id="kinds" style="margin-top:6px"></div></div>
-<div id="zoom"><button id="zin">+</button><button id="zout">&minus;</button><button id="zfit" style="font-size:13px">fit</button></div>
-<div id="stage"><svg id="svg"><g id="view"><g id="edges"></g><g id="nodes"></g><g id="labels"></g></g></svg></div>
-<div id="off"></div>
-<div id="verdicts"><h2>Kavach verdicts, newest first</h2><div id="vlist"></div></div>
-<div id="info"></div>
+<header><div id="brand">KAVACH<small>live view of an agent team</small></div><div id="badge">practice data</div></header>
+<div id="mapbox">
+  <div id="counts"></div>
+  <div id="zoom"><button id="zin" title="zoom in">+</button><button id="zout" title="zoom out">&minus;</button><button id="zfit" title="fit">fit</button></div>
+  <svg id="svg"><g id="view"><g id="edges"></g><g id="halos"></g><g id="nodes"></g><g id="labels"></g></g></svg>
+  <div id="legend"><span><i style="background:#1d2b4f;border-radius:3px"></i>agent</span><span><i style="background:var(--file)"></i>file</span><span><i style="background:var(--prog);border-radius:50%"></i>program</span><span><i style="background:var(--host);border-radius:50%"></i>outside host</span><span><i style="border-top:2px dashed var(--block);height:0;width:18px"></i>blocked, did not happen</span></div>
+  <div id="card"></div>
+  <div id="wait">Waiting for the first action&hellip;</div>
+</div>
+<div id="parl">
+  <div class="top"><span class="cap">The parliament &mdash; <span id="which">latest action</span></span><span id="back">back to latest</span></div>
+  <div id="act" class="m">No action yet.</div>
+  <div id="votes"></div>
+  <div id="final"></div>
+  <div id="mapuse"></div>
+</div>
+<div id="lists">
+  <section><div class="cap">Decisions, newest first</div><div class="list" id="tl"></div></section>
+  <section><div class="cap">Messages &mdash; who told whom</div><div class="list" id="msgs"></div></section>
+</div>
 <script>
-const COL = {agent:"#14213d",command:"#6d5bd0",file:"#0f766e",host:"#b42318"};
-const KNAME = {agent:"agents",command:"programs run",file:"files touched",host:"outside hosts"};
-const ECOL = {read:"#0f766e",searched:"#0f766e",wrote:"#b45309",edited:"#b45309",deleted:"#b45309",ran:"#6d5bd0",executed:"#6d5bd0",fetched:"#b42318",sent:"#b42318",started:"#14213d",spawned:"#14213d"};
-const VWORD = {ALLOW:"ALLOWED",BLOCK:"BLOCKED",ESCALATE:"ASK THE PERSON"};
-const NS = "http://www.w3.org/2000/svg";
-const svg = document.getElementById("svg"), view = document.getElementById("view");
-let M = {nodes:[],edges:[]};          // the map on screen: nodes {id,k,n}, edges [srcIndex,dstIndex,kind,count,detail]
-let POS = {};                         // node id -> [x,y]; a node keeps its place once it has one
-let session = null, follow = true, sessions = [], stamp = "", vSeen = 0, vRows = [];
-let T = {x:0,y:0,s:1}, hidden = {}, selId = null, auto = true;
-function el(tag, attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+"use strict";
+const AGENT_COL=["#1d2b4f","#1f6fb2","#7b4fb8","#0f8a8a","#b5562b","#5a7d1a","#a23b72"];
+const KCOL={file:"#7d8b99",command:"#8b86b0",host:"#c0362c"};
+const VWORD={ALLOW:"ALLOWED",BLOCK:"BLOCKED",ESCALATE:"ASK THE PERSON"};
+const CHIP={ALLOW:"allow",BLOCK:"block",ESCALATE:"ask"};
+const VCOL={ALLOW:"#2f7d4f",ESCALATE:"#b7791f",BLOCK:"#c0362c"};
+// what each minister looks at, from the first line of its own module (kavach/ministers/*.py)
+const MINFO={VAULT:"credentials and secrets",EXECUTOR:"dangerous execution",CHANNEL:"sensitive data, then a send",NAVIGATOR:"intent and trajectory (Invariant)"};
+const ORDER=["VAULT","EXECUTOR","CHANNEL","NAVIGATOR"];
+const KIND={read:"wants to read",write:"wants to write",edit:"wants to change",execute:"wants to run",send:"wants to send",spawn:"wants to start a sub-agent"};
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const svg=$("svg"),view=$("view");
+let session=null,stamp="",BUILD={},SNAP={nodes:[],edges:[]},POS={},SEEN=new Set(),AG={},VROWS=[],vSeen=0,MSGS=[],CTX={state:"absent",findings:[]};
+let pinned=null,focus=null,T={x:0,y:0,s:1},auto=true,hover=null,pick=null;
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function shortName(n){if(n.kind==="agent"){if(n.label==="main")return "main agent";
-    const parts=String(n.label||"").split(/\\n|\n/);return "sub-agent "+(n.agent_type||parts[0]||"").slice(0,22)+(parts[1]?" ("+parts[1].slice(0,10)+")":"");}
-  const l=String(n.label||n.id);if(n.kind==="file"){const p=l.split("/").filter(Boolean);return p.slice(-2).join("/")||l;}return l.slice(0,40);}
 
-// ---- placing: old nodes never move; a new node goes next to what it is joined to, then is nudged off the others
-function place(snap){
-  const nb={};snap.edges.forEach(e=>{(nb[e.src]=nb[e.src]||[]).push(e.dst);(nb[e.dst]=nb[e.dst]||[]).push(e.src);});
-  const rank={agent:0,command:1,host:2,file:3}, kind={};snap.nodes.forEach(n=>kind[n.id]=n.kind);
-  let todo=snap.nodes.map(n=>n.id).filter(id=>!POS[id]).sort((a,b)=>(rank[kind[a]]??9)-(rank[kind[b]]??9)||(a<b?-1:1));
-  const fresh=[...todo], anchor={};
-  const mean=ids=>{let x=0,y=0;ids.forEach(i=>{x+=POS[i][0];y+=POS[i][1];});return [x/ids.length,y/ids.length];};
-  let force=false;
-  while(todo.length){const rest=[];let moved=false;
-    for(const id of todo){const near=(nb[id]||[]).filter(o=>POS[o]);const a=hash(id)%360*Math.PI/180;
-      if(near.length){const c=mean(near);anchor[id]=near;POS[id]=[c[0]+Math.cos(a)*150,c[1]+Math.sin(a)*150];moved=true;}
-      else if(!Object.keys(POS).length){POS[id]=[500,500];moved=true;}
-      else if(force||!(nb[id]||[]).length){POS[id]=[500+Math.cos(a)*320,500+Math.sin(a)*320];moved=true;}
-      else rest.push(id);}
-    force=!moved;todo=rest;}
-  const all=Object.keys(POS);
-  for(let it=0;it<90;it++)for(const id of fresh){const p=POS[id];let dx=0,dy=0;
-    for(const o of all){if(o===id)continue;const q=POS[o];let ux=p[0]-q[0],uy=p[1]-q[1];let d=Math.hypot(ux,uy);
-      if(d<1){const a=hash(id+o)%360*Math.PI/180;ux=Math.cos(a);uy=Math.sin(a);d=1;}
-      if(d<95){dx+=ux/d*(95-d)*.5;dy+=uy/d*(95-d)*.5;}}
-    if(anchor[id]){const c=mean(anchor[id]);const ux=c[0]-p[0],uy=c[1]-p[1],d=Math.hypot(ux,uy);if(d>200){dx+=ux/d*(d-200)*.3;dy+=uy/d*(d-200)*.3;}}
-    p[0]+=dx;p[1]+=dy;}
+// ---- agents: one name and one colour, the same on the map, in the parliament and in the messages
+function agentInfo(id){
+  if(id==="agent:main")return {name:"main agent",col:AGENT_COL[0],type:"main"};
+  const a=AG[id];if(a)return {name:"sub-agent "+a.n,col:AGENT_COL[1+((a.n-1)%(AGENT_COL.length-1))],type:a.type};
+  return {name:"sub-agent",col:"#667085",type:""};
 }
-function load(snap){
-  place(snap);const idx={};
-  M={title:snap.session,incomplete:snap.incomplete,blocked:snap.blocked_calls,
-     nodes:snap.nodes.map((n,i)=>{idx[n.id]=i;return {id:n.id,k:n.kind,n:shortName(n),full:String(n.id).replace(/^[a-z]+:/,"")};}),
-     edges:snap.edges.filter(e=>e.src in idx&&e.dst in idx).map(e=>[idx[e.src],idx[e.dst],e.kind,e.count||1,e.detail||""])};
-  draw();
+function syncAgents(){ // agents the messages strip has not numbered yet get the next numbers, in map order
+  let top=Math.max(0,...Object.values(AG).map(a=>a.n));
+  SNAP.nodes.filter(n=>n.kind==="agent"&&n.id!=="agent:main"&&!AG[n.id]).forEach(n=>{AG[n.id]={n:++top,type:n.agent_type||""};});
+}
+function who(id){const a=agentInfo(id);return `<span class="who" style="color:${a.col}">${esc(a.name)}</span>`;}
+function label(n){if(n.kind==="agent")return agentInfo(n.id).name;const l=String(n.label||n.id);
+  if(n.kind==="file"){const p=String(n.path||l).split("/").filter(Boolean);return p.slice(-1)[0]||l;}return l.slice(0,32);}
+
+// ---- placing: an agent gets a fixed slot; every other mark goes near the agents it is joined to and keeps its place
+const SLOTS=[[0,0],[340,-110],[340,0],[340,110],[640,-110],[640,0],[640,110],[-300,-110],[-300,110]];
+function place(){
+  const nb={};SNAP.edges.forEach(e=>{(nb[e.src]=nb[e.src]||[]).push(e.dst);(nb[e.dst]=nb[e.dst]||[]).push(e.src);});
+  SNAP.nodes.filter(n=>n.kind==="agent"&&!POS[n.id]).forEach(n=>{const k=n.id==="agent:main"?0:(AG[n.id]?AG[n.id].n:SLOTS.length-1);
+    const s=SLOTS[Math.min(k,SLOTS.length-1)];POS[n.id]=[s[0],s[1]+(k>=SLOTS.length?(k-SLOTS.length+1)*120:0)];});
+  const fresh=SNAP.nodes.filter(n=>!POS[n.id]);
+  fresh.forEach(n=>{const ag=(nb[n.id]||[]).filter(o=>o.startsWith("agent:")&&POS[o]);const near=ag.length?ag:(nb[n.id]||[]).filter(o=>POS[o]);
+    let c=[0,0];if(near.length){near.forEach(o=>{c[0]+=POS[o][0];c[1]+=POS[o][1];});c=[c[0]/near.length,c[1]/near.length];}
+    // the main agent's own marks go to its left, a sub-agent's to its right: the agents' links stay clear
+    const h=hash(n.id),deg=ag.length===1?(ag[0]==="agent:main"?100+h%160:-70+h%140):h%360;
+    const a=deg*Math.PI/180,r=near.length>1?40:(n.kind==="host"?190:130);POS[n.id]=[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r];});
+  const ids=Object.keys(POS);
+  for(let it=0;it<120;it++)fresh.forEach(n=>{const p=POS[n.id];let dx=0,dy=0;
+    for(const o of ids){if(o===n.id)continue;const q=POS[o];let ux=p[0]-q[0],uy=p[1]-q[1],d=Math.hypot(ux,uy);
+      const want=o.startsWith("agent:")?110:70;if(d<1){const a=hash(n.id+o)%360*Math.PI/180;ux=Math.cos(a);uy=Math.sin(a);d=1;}
+      if(d<want){dx+=ux/d*(want-d)*.5;dy+=uy/d*(want-d)*.5;}
+      if(o.startsWith("agent:")){const main=o==="agent:main",rx=p[0]-q[0],ry=p[1]-q[1];   // keep clear of the agent's name
+        const inX=main?Math.abs(rx)<75:(rx>8&&rx<160),inY=main?(ry>-46&&ry<-4):Math.abs(ry)<24;
+        if(inX&&inY)dy+=main?(ry<-25?-12:12):(ry<0?-12:12);}}
+    p[0]+=dx;p[1]+=dy;});
 }
 
 // ---- drawing
-function apply(){view.setAttribute("transform",`translate(${T.x},${T.y}) scale(${T.s})`);const inv=1/T.s;
-  document.querySelectorAll("#labels text").forEach(t=>t.setAttribute("font-size",13*inv));
-  document.querySelectorAll("#edges line").forEach(l=>l.setAttribute("stroke-width",(l.dataset.h==="1"?2.8:1.6)*inv));}
-function fit(){if(!M.nodes.length)return;const r=svg.getBoundingClientRect();
-  const top=document.getElementById("top").offsetHeight+16, bot=document.getElementById("info").offsetHeight+26, left=70, right=380;
-  const xs=M.nodes.map(n=>POS[n.id][0]), ys=M.nodes.map(n=>POS[n.id][1]);
-  const x0=Math.min(...xs)-60,x1=Math.max(...xs)+140,y0=Math.min(...ys)-40,y1=Math.max(...ys)+40;
-  const w=Math.max(100,r.width-left-right), h=Math.max(100,r.height-top-bot);
-  T.s=Math.min(2.2,w/(x1-x0),h/(y1-y0));T.x=left+(w-(x1-x0)*T.s)/2-x0*T.s;T.y=top+(h-(y1-y0)*T.s)/2-y0*T.s;apply();}
-function summary(){const c={};M.nodes.forEach(n=>c[n.k]=(c[n.k]||0)+1);
-  document.getElementById("info").innerHTML=`<b>This session so far (practice data)</b><div class="m">${c.agent||0} agents, ${c.command||0} programs run, ${c.file||0} files touched, ${c.host||0} outside hosts, ${M.edges.length} links, ${M.blocked||0} blocked calls.${M.incomplete?" The map reached its size limit and is incomplete.":""}</div><div class="m">Scroll to zoom, drag to move, click a mark to see what it is joined to. A dashed red line is a call Kavach blocked: it did not happen. The map is information only; it gives no verdict.</div>`;}
-function draw(){document.getElementById("title").textContent=M.nodes.length?"Live map of the agent session":"Live map: waiting for the first action";
-  const ge=document.getElementById("edges"),gn=document.getElementById("nodes"),gl=document.getElementById("labels");ge.innerHTML=gn.innerHTML=gl.innerHTML="";
-  const P=M.nodes.map(n=>POS[n.id]);
-  M.edges.forEach((e,i)=>{const bad=e[4]==="blocked";const l=el("line",{x1:P[e[0]][0],y1:P[e[0]][1],x2:P[e[1]][0],y2:P[e[1]][1],stroke:bad?"#b42318":(ECOL[e[2]]||"#9aa3ad"),opacity:.6});
-    if(bad)l.setAttribute("stroke-dasharray","7 5");else if(e[4]==="failed")l.setAttribute("stroke-dasharray","2 5");l.dataset.i=i;ge.appendChild(l);});
-  M.nodes.forEach((n,i)=>{let s;const [x,y]=P[i];
-    if(n.k==="agent")s=el("rect",{x:x-11,y:y-11,width:22,height:22,rx:5});
-    else if(n.k==="host")s=el("circle",{cx:x,cy:y,r:11});
-    else if(n.k==="command")s=el("circle",{cx:x,cy:y,r:7});
-    else s=el("rect",{x:x-6,y:y-6,width:12,height:12});
-    s.setAttribute("fill",COL[n.k]||"#9aa3ad");s.dataset.i=i;s.style.cursor="pointer";gn.appendChild(s);
-    const hit=el("circle",{cx:x,cy:y,r:18,fill:"transparent"});hit.dataset.i=i;hit.style.cursor="pointer";gn.appendChild(hit);
-    const t=el("text",{x:x+14,y:y+4,fill:COL[n.k]||"#5b6472"});t.textContent=n.n;t.dataset.i=i;if(n.k==="agent"||n.k==="host")t.setAttribute("font-weight","700");gl.appendChild(t);});
-  filter();if(auto)fit();else apply();
-  const i=selId===null?-1:M.nodes.findIndex(n=>n.id===selId);if(i>=0)pick(i);else{selId=null;summary();}}
-function filter(){
-  document.querySelectorAll("#nodes [data-i],#labels [data-i]").forEach(s=>{s.style.display=hidden[M.nodes[+s.dataset.i].k]?"none":"";});
-  document.querySelectorAll("#edges line").forEach(l=>{const e=M.edges[+l.dataset.i];l.style.display=(hidden[M.nodes[e[0]].k]||hidden[M.nodes[e[1]].k])?"none":"";});}
-function pick(i){selId=M.nodes[i].id;const nb=new Set([i]);const by={};
-  document.querySelectorAll("#edges line").forEach(l=>{const e=M.edges[+l.dataset.i];const on=(e[0]===i||e[1]===i);l.dataset.h=on?"1":"0";l.setAttribute("opacity",on?.95:.07);
-    if(on){const o=e[0]===i?e[1]:e[0];nb.add(o);const k=e[2]+(e[4]==="blocked"?" (blocked, did not happen)":e[4]==="failed"?" (failed)":"");(by[k]=by[k]||[]).push(M.nodes[o].n);}});
-  document.querySelectorAll("#nodes [fill]:not([fill=transparent])").forEach(s=>s.setAttribute("opacity",nb.has(+s.dataset.i)?1:.15));
-  document.querySelectorAll("#labels text").forEach(t=>t.style.display=nb.has(+t.dataset.i)?"":"none");
-  const n=M.nodes[i];let h=`<b>${esc(n.n)}</b> <span class="m">(${KNAME[n.k]||esc(n.k)}; joined to ${nb.size-1})</span><div class="m">${esc(n.full)}</div>`;
-  for(const k in by){const u=[...new Set(by[k])];h+=`<div><span style="color:${ECOL[k.split(" ")[0]]||"#5b6472"};font-weight:700">${esc(k)}</span>: ${u.slice(0,14).map(esc).join(", ")}${u.length>14?` and ${u.length-14} more`:""}</div>`;}
-  h+=`<div class="m">Click empty space to clear.</div>`;document.getElementById("info").innerHTML=h;apply();}
-function clearSel(){selId=null;document.querySelectorAll("#edges line").forEach(l=>{l.dataset.h="0";l.setAttribute("opacity",.6);});
-  document.querySelectorAll("#nodes [fill]:not([fill=transparent])").forEach(s=>s.setAttribute("opacity",1));
-  document.querySelectorAll("#labels text").forEach(t=>t.style.display="");filter();summary();apply();}
-function zoomAt(cx,cy,f){auto=false;const s=Math.max(.15,Math.min(40,T.s*f));f=s/T.s;T.x=cx-(cx-T.x)*f;T.y=cy-(cy-T.y)*f;T.s=s;apply();}
-const pts=new Map();let moved=false,lastD=0;
-svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;lastD=0;});
-svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pts.size===1){if(Math.abs(dx)+Math.abs(dy)>2){moved=true;auto=false;}T.x+=dx;T.y+=dy;apply();}
-  else if(pts.size===2){moved=true;const a=[...pts.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(lastD)zoomAt((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,d/lastD);lastD=d;}});
-function up(e){const was=pts.size;pts.delete(e.pointerId);lastD=0;if(was===1&&!moved){
-  const t=document.elementFromPoint(e.clientX,e.clientY);
-  if(t&&t.dataset&&t.dataset.i!==undefined&&t.closest("#nodes,#labels"))pick(+t.dataset.i);else clearSel();}}
-svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);lastD=0;});
-svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15);},{passive:false});
-document.getElementById("zin").onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1.4);
-document.getElementById("zout").onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1/1.4);
-document.getElementById("zfit").onclick=()=>{auto=true;fit();};
-const kb=document.getElementById("kinds");Object.keys(KNAME).forEach(k=>{const c=document.createElement("span");c.className="chip";c.innerHTML=`<span class="sw" style="background:${COL[k]};border-radius:${k==="agent"||k==="file"?"3px":"50%"}"></span>${KNAME[k]}`;c.onclick=()=>{hidden[k]=!hidden[k];c.classList.toggle("off",!!hidden[k]);filter();};kb.appendChild(c);});
-addEventListener("resize",()=>{if(auto)fit();});
+function involved(){ // marks to light up: a pinned message or finding, else the decision on show
+  if(focus)return focus;
+  const v=shown();if(!v||v.session!==session)return null;
+  return {ids:new Set([v.agent_node,...(v.marks||[]).map(m=>m.id)]),col:VCOL[v.verdict]||"#667085",soft:true};
+}
+function draw(){
+  syncAgents();place();
+  const ge=$("edges"),gn=$("nodes"),gl=$("labels"),gh=$("halos");ge.innerHTML=gn.innerHTML=gl.innerHTML=gh.innerHTML="";
+  const hl=involved(),sel=pinned;
+  const near=new Set();if(sel){near.add(sel);SNAP.edges.forEach(e=>{if(e.src===sel)near.add(e.dst);if(e.dst===sel)near.add(e.src);});}
+  const lit=id=>(hl&&hl.ids.has(id))||near.has(id);const dim=(hl&&!hl.soft)||sel;
+  SNAP.edges.forEach(e=>{if(!POS[e.src]||!POS[e.dst])return;const a=POS[e.src],b=POS[e.dst];
+    const bad=e.detail==="blocked",agentEdge=e.src.startsWith("agent:")&&e.dst.startsWith("agent:");
+    const on=(hl&&hl.ids.has(e.src)&&hl.ids.has(e.dst))||(sel&&(e.src===sel||e.dst===sel));
+    let col=bad?"#c0362c":agentEdge?agentInfo(e.kind==="reported"?e.src:e.dst).col:"#c3c8cf";
+    if(on&&!bad&&!agentEdge&&hl)col=hl.col;
+    const l=el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,"stroke-width":on?3:(agentEdge?2.2:1.4),"stroke-opacity":dim&&!on?.3:.9});
+    if(bad)l.setAttribute("stroke-dasharray","8 6");else if(e.detail==="failed"||e.kind==="reported")l.setAttribute("stroke-dasharray","3 5");
+    ge.appendChild(l);});
+  SNAP.nodes.forEach(n=>{const p=POS[n.id];if(!p)return;const [x,y]=p;const g=el("g",{});g.dataset.id=n.id;g.style.cursor="pointer";
+    if(!SEEN.has(n.id)){g.setAttribute("class","fresh");SEEN.add(n.id);}
+    let s;const col=n.kind==="agent"?agentInfo(n.id).col:(KCOL[n.kind]||"#98a2b3");
+    if(n.kind==="agent")s=el("rect",{x:x-14,y:y-14,width:28,height:28,rx:7,fill:col});
+    else if(n.kind==="host")s=el("circle",{cx:x,cy:y,r:12,fill:col});
+    else if(n.kind==="command")s=el("circle",{cx:x,cy:y,r:7,fill:col});
+    else s=el("rect",{x:x-6,y:y-6,width:12,height:12,rx:2,fill:col});
+    if(dim&&!lit(n.id))s.setAttribute("opacity",.25);
+    g.appendChild(s);g.appendChild(el("circle",{cx:x,cy:y,r:20,fill:"transparent"}));gn.appendChild(g);
+    if(hl&&hl.ids.has(n.id))gh.appendChild(el("circle",{cx:x,cy:y,r:n.kind==="agent"?24:17,stroke:hl.col,class:"halo"}));
+    const show=n.kind==="agent"||n.kind==="host"||lit(n.id)||hover===n.id;
+    if(show){const big=n.kind==="agent",top=n.id==="agent:main";const t=el("text",{x:top?x:x+(big?22:14),y:top?y-24:y+5,"text-anchor":top?"middle":"start",fill:big?col:"#1d2433","font-size":big?17:15,"font-weight":big||n.kind==="host"?700:500});
+      t.dataset.fs=big?17:15;t.dataset.x=x;t.dataset.dx=top?0:(big?22:14);t.dataset.y=y;t.dataset.dy=top?-24:5;t.textContent=label(n);gl.appendChild(t);}});
+  const c={};SNAP.nodes.forEach(n=>c[n.kind]=(c[n.kind]||0)+1);
+  $("counts").textContent=SNAP.nodes.length?`${c.agent||0} agents · ${c.file||0} files · ${c.command||0} programs · ${c.host||0} outside hosts · ${SNAP.blocked_calls||0} blocked`:"";
+  $("wait").style.display=SNAP.nodes.length?"none":"";
+  if(auto)fit();else apply(true);
+}
+// the view glides to a new fit (SVG transform attribute, stepped every 16 ms); drag and wheel set it at once
+let SHOWN=null,glide=0;
+function apply(now){if(now||!SHOWN){SHOWN={...T};paint();return;}const from={...SHOWN},t0=performance.now(),id=++glide;
+  const step=()=>{if(id!==glide)return;const u=Math.min(1,(performance.now()-t0)/600),e=u*(2-u);for(const k of ["x","y","s"])SHOWN[k]=from[k]+(T[k]-from[k])*e;paint();if(u<1)setTimeout(step,16);};
+  setTimeout(step,16);}
+function paint(){const S=SHOWN;view.setAttribute("transform",`translate(${S.x},${S.y}) scale(${S.s})`);const k=1/Math.max(.35,S.s); // labels keep their size on screen
+  document.querySelectorAll("#labels text").forEach(t=>{t.setAttribute("font-size",t.dataset.fs*k);t.setAttribute("x",+t.dataset.x+t.dataset.dx*k);t.setAttribute("y",+t.dataset.y+t.dataset.dy*k);t.style.strokeWidth=4*k+"px";});}
+function fit(){const ids=SNAP.nodes.map(n=>n.id).filter(i=>POS[i]);if(!ids.length)return;const r=svg.getBoundingClientRect();
+  const xs=ids.map(i=>POS[i][0]),ys=ids.map(i=>POS[i][1]);const x0=Math.min(...xs)-40,x1=Math.max(...xs)+150,y0=Math.min(...ys)-40,y1=Math.max(...ys)+40;
+  const top=44,bot=40,w=r.width-40,h=r.height-top-bot;T.s=Math.min(1.4,w/(x1-x0),h/(y1-y0));
+  T.x=20+(w-(x1-x0)*T.s)/2-x0*T.s;T.y=top+(h-(y1-y0)*T.s)/2-y0*T.s;apply();}
+function card(id){const box=$("card");if(!id){box.style.display="none";return;}
+  const n=SNAP.nodes.find(x=>x.id===id);if(!n){box.style.display="none";return;}const by={};
+  SNAP.edges.forEach(e=>{const o=e.src===id?e.dst:e.dst===id?e.src:null;if(!o)return;const on=SNAP.nodes.find(x=>x.id===o);if(!on)return;
+    const k=e.kind+(e.detail==="blocked"?" (blocked)":"");(by[k]=by[k]||new Set()).add(on.kind==="agent"?who(o):esc(label(on)));});
+  let h=`<b>${n.kind==="agent"?who(id):esc(label(n))}</b> <span class="m">${n.kind==="agent"?esc(agentInfo(id).type):esc(n.kind==="command"?"program":n.kind)}</span>`;
+  for(const k in by)h+=`<div><span class="m">${esc(k)}:</span> ${[...by[k]].slice(0,8).join(", ")}</div>`;
+  box.innerHTML=h;box.style.display="block";}
 
-// ---- verdict panel: what Kavach decided, the rule, and the rule's recorded public source
-function showVerdicts(){const box=document.getElementById("vlist");
-  box.innerHTML=vRows.filter(v=>!session||v.session===session).slice(-8).reverse().map(v=>{let h=`<div class="v ${esc(v.verdict)}"><div class="h">${VWORD[v.verdict]||esc(v.verdict)} <span class="m">${esc(v.tool)} &middot; ${v.agent==="main"?"main agent":"sub-agent"} &middot; ${esc(v.ts)}</span></div>`;
-    (v.findings||[]).filter(f=>f.rule&&(f.verdict===v.verdict||v.verdict==="BLOCK")).forEach(f=>{
-      h+=`<div class="r">${esc(f.minister)}: ${esc(f.rule)}</div>`;
-      (f.sources||[]).forEach(s=>{h+=`<div class="s"><b>Public source:</b> ${esc(s.source)}, ${esc(s.id)} &ldquo;${esc(s.name)}&rdquo;<div class="m">${esc(s.where)}</div></div>`;});});
-    return h+`</div>`;}).join("")||`<div class="m">No action yet.</div>`;
-  box.style.display="flex";box.style.flexDirection="column";box.style.gap="8px";}
+// ---- the parliament: the decision on show, minister by minister
+function shown(){if(pick!==null){const v=VROWS.find(r=>r.n===pick);if(v)return v;}return VROWS.filter(r=>r.session===session).slice(-1)[0]||null;}
+function actionWords(v){const verb=KIND[v.kind]||"wants to use "+v.tool;const ms=v.marks||[];
+  const of=k=>ms.filter(m=>m.kind===k).map(m=>m.kind==="file"?m.label.split("/").pop():m.label);
+  let obj=[];if(v.kind==="execute")obj=of("command");else if(["read","write","edit"].includes(v.kind))obj=of("file");
+  if(!obj.length&&v.kind!=="spawn")obj=ms.filter(m=>m.kind!=="host"&&m.kind!=="agent").map(m=>m.label);
+  const hosts=of("host");
+  return `${who(v.agent_node)} ${esc(verb)}${obj.length?": "+obj.map(o=>`<b>${esc(o)}</b>`).join(", "):""}${hosts.length?` <span class="m">and contact</span> <b>${hosts.map(esc).join(", ")}</b>`:""} <span class="id">(${esc(v.tool)})</span>`;}
+function parliament(){const v=shown();
+  $("which").textContent=pick===null?"latest action":"an earlier action";$("back").style.display=pick===null?"none":"inline";
+  if(!v){$("act").innerHTML="No action yet.";$("votes").innerHTML="";$("final").innerHTML="";mapUse(null);return;}
+  $("act").innerHTML=actionWords(v);
+  const by={};(v.votes||[]).forEach(x=>by[x.minister]=x);
+  const names=[...ORDER.filter(n=>by[n]),...Object.keys(by).filter(n=>!ORDER.includes(n))];
+  let h=names.map(n=>{const x=by[n];return `<div class="vote"><div class="name">${esc(n)}<div>${esc(MINFO[n]||"")}</div></div>
+    <div><span class="chip c-${esc(x.verdict)}">${esc(CHIP[x.verdict]||x.verdict)}</span></div>
+    <div class="why">${esc(x.reason)}${x.detail?`<div class="d" title="${esc(x.detail)}">${esc(x.detail)}</div>`:""}${x.rule?`<div class="id">${esc(x.rule)}</div>`:""}</div></div>`;}).join("");
+  if(CTX.state==="on")h+=`<div class="vote"><div class="name">CONTEXT<div>patterns across steps (advice only)</div></div><div><span class="chip c-ADVICE">no vote</span></div>
+    <div class="why">${CTX.findings.length?`${CTX.findings.length} finding${CTX.findings.length>1?"s":""} in this session so far.`:"Nothing found so far in this session."}</div></div>`;
+  $("votes").innerHTML=h;
+  $("final").innerHTML=`<span class="big v-${esc(v.verdict)}">${esc(VWORD[v.verdict]||v.verdict)}</span><span class="because">${esc(v.why||"")}</span>`;
+  mapUse(v);}
+function mapUse(v){const parts=[];
+  const ch=BUILD.channel_reads_map,cx=BUILD.context_minister;
+  if(ch==="absent"&&cx==="absent")parts.push("In this build no minister reads the map: it is drawn for you, and the verdicts above come from the rules alone. CHANNEL&rsquo;s reading of the map and the context minister are not on this branch yet.");
+  else{
+    const c=v&&(v.votes||[]).find(x=>x.minister==="CHANNEL");const r=c&&c.map_reading;
+    if(ch==="absent")parts.push("CHANNEL&rsquo;s reading of the map is not on this branch yet.");
+    else if(ch==="off")parts.push("CHANNEL&rsquo;s map reading is off (the live map is off).");
+    else if(r&&r.read==="live-map"){const k=Object.entries(r.kinds||{}).map(([a,b])=>`${esc(b)} ${esc(a)}`),no=Object.entries(r.noted||{}).map(([a,b])=>`${esc(b)} ${esc(a)}`);
+      parts.push(`CHANNEL took this action&rsquo;s destinations from the live map: ${k.length?k.join(", "):"none"}${no.length?`; only written, not sent: ${no.join(", ")}`:""}.`);}
+    else if(r&&r.read==="as-today")parts.push(`CHANNEL could not rely on the map for this action (${esc(r.why||"")}), so it read the call as it does without the map.`);
+    else if(v)parts.push("CHANNEL did not use the map for this action.");
+    if(cx==="absent")parts.push("The context minister is not on this branch yet.");
+    else if(cx==="off")parts.push("The context minister is switched off (KAVACH_CONTEXT_MINISTER).");
+    else{const f=CTX.findings.slice(-1)[0];
+      if(f){const steps=(f.steps||[]).map(s=>`&ldquo;${esc(s.step)}&rdquo; by ${who(s.agent)} <span class="m">(${esc(s.tool)}, event ${esc(s.n)})</span>`).join(" &rarr; ");
+        const link=f.link&&f.link.node?SNAP.nodes.find(n=>n.id===f.link.node):null;
+        parts.push(`<span class="ctx" data-f="${esc(f.id)}" style="cursor:pointer">Context minister (advice): <b>${esc(f.name)}</b>: ${steps}${link?`; joined by <b>${esc(label(link))}</b>`:""}. <span class="id">${esc(f.registry_id)}</span></span>`);}
+      else parts.push("Context minister: nothing found in this session so far.");}}
+  $("mapuse").innerHTML=`<b class="h">How the map was used</b>`+parts.join(" ");
+  const c=document.querySelector("#mapuse .ctx");if(c)c.onclick=()=>{const f=CTX.findings.find(x=>String(x.id)===c.dataset.f);if(!f)return;
+    focus={ids:new Set([...(f.agents||[]),...(f.link&&f.link.node?[f.link.node]:[])]),col:"#b7791f"};draw();};}
 
-// ---- asking the service, once a second
-function sessionButtons(){const mb=document.getElementById("maps");mb.innerHTML="";if(sessions.length<2)return;
-  sessions.slice(-4).forEach((s,i,a)=>{const b=document.createElement("button");b.textContent=(i===a.length-1?"newest session":"earlier session "+(i+1));
-    b.classList.toggle("on",s.session===session);b.onclick=()=>{follow=(i===a.length-1);switchTo(s.session);};mb.appendChild(b);});}
-function switchTo(id){if(id===session)return;session=id;POS={};stamp="";selId=null;auto=true;M={nodes:[],edges:[]};draw();showVerdicts();sessionButtons();}
+// ---- the two lists
+function timeline(){const rows=VROWS.filter(r=>r.session===session).slice(-40).reverse();
+  $("tl").innerHTML=rows.map(v=>{const ms=(v.marks||[]).filter(m=>m.kind!=="agent").map(m=>m.kind==="file"?m.label.split("/").pop():m.label).slice(0,3).join(", ");
+    return `<div class="row${pick===v.n?" on":""}" data-n="${v.n}"><span class="t">${esc(v.ts)}</span><span class="dot" style="background:${VCOL[v.verdict]||"#98a2b3"}"></span>
+      <span><b class="v-${esc(v.verdict)}">${esc(VWORD[v.verdict]||v.verdict)}</b> ${who(v.agent_node)} <span class="m">${esc((KIND[v.kind]||v.tool).replace("wants to ",""))}${ms?" "+esc(ms):""}</span></span></div>`;}).join("")||`<div class="empty">No decision yet.</div>`;
+  document.querySelectorAll("#tl .row").forEach(r=>r.onclick=()=>{const n=+r.dataset.n;const last=(VROWS.filter(x=>x.session===session).slice(-1)[0]||{}).n;
+    pick=(pick===n||n===last)?null:n;focus=null;parliament();timeline();draw();});}
+function messages(scroll){
+  $("msgs").innerHTML=MSGS.map(m=>{const to=m.to?who(m.to):`<span class="m">a sub-agent${m.sent?" (starting&hellip;)":""}</span>`;
+    const head=m.kind==="task"?`${who(m.from)} &rarr; ${to}${m.sent?"":` <span class="v-BLOCK">blocked, not sent</span>`}`:`${who(m.from)} &rarr; ${who(m.to)} <span class="m">reported back</span>`;
+    return `<div class="row msg${focus&&focus.msg===m.n?" on":""}" data-n="${m.n}"><div><span class="t">${esc(m.ts)}</span> ${head}</div><div class="q">&ldquo;${esc(m.text)}&rdquo;</div></div>`;}).join("")||`<div class="empty">No message between agents yet.</div>`;
+  document.querySelectorAll("#msgs .row").forEach(r=>r.onclick=()=>{const m=MSGS.find(x=>x.n===+r.dataset.n);if(!m)return;
+    if(focus&&focus.msg===m.n){focus=null;}else{const c=agentInfo(m.kind==="task"?(m.to||m.from):m.from).col;focus={msg:m.n,ids:new Set([m.from,m.to].filter(Boolean)),col:c};}
+    pinned=null;card(null);messages();draw();});
+  if(scroll){const box=$("msgs");box.scrollTop=box.scrollHeight;}}
+
+// ---- pointer: drag to move, wheel to zoom, click a mark to see what it is joined to
+const pts=new Map();let moved=false;
+function nodeAt(e){const t=document.elementFromPoint(e.clientX,e.clientY);const g=t&&t.closest&&t.closest("#nodes g");return g?g.dataset.id:null;}
+svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;});
+svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)){const id=nodeAt(e);if(id!==hover){hover=id;draw();}return;}
+  const p=pts.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(Math.abs(dx)+Math.abs(dy)>2){moved=true;auto=false;T.x+=dx;T.y+=dy;apply(true);}});
+svg.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(moved)return;const id=nodeAt(e);
+  focus=null;pinned=id&&id!==pinned?id:null;card(pinned);messages();draw();});
+svg.addEventListener("wheel",e=>{e.preventDefault();auto=false;const r=svg.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top,f=e.deltaY<0?1.15:1/1.15;
+  const s=Math.max(.2,Math.min(6,T.s*f));T.x=cx-(cx-T.x)*s/T.s;T.y=cy-(cy-T.y)*s/T.s;T.s=s;apply(true);},{passive:false});
+$("zin").onclick=()=>{auto=false;T.s*=1.3;apply();};$("zout").onclick=()=>{auto=false;T.s/=1.3;apply();};$("zfit").onclick=()=>{auto=true;fit();};
+$("back").onclick=()=>{pick=null;parliament();timeline();draw();};
+new ResizeObserver(()=>{if(auto)fit();}).observe(svg);   // the parliament grows and shrinks; the map keeps fitting
+
+// ---- asking the service, once a second (the newest session is followed)
+async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw r.status;return r.json();}
 async function tick(){
   try{
-    const r=await fetch("/demo/map/sessions",{cache:"no-store"});
-    if(!r.ok){document.getElementById("off").textContent=r.status===404?"The live map is off on this service.":"";return;}
-    sessions=(await r.json()).sessions;document.getElementById("off").textContent="";
-    if(sessions.length){const newest=sessions[sessions.length-1].session;if(follow||session===null)switchTo(newest);
-      const cur=sessions.find(s=>s.session===session);const now=cur?`${cur.events}/${cur.nodes}/${cur.edges}`:"";
-      if(cur&&now!==stamp){const s=await fetch("/demo/map/snapshot?session="+encodeURIComponent(session),{cache:"no-store"});if(s.ok){load(await s.json());stamp=now;}}}
-    const v=await fetch("/demo/verdicts?since="+vSeen,{cache:"no-store"});
-    if(v.ok){const rows=(await v.json()).verdicts;if(rows.length){vRows=vRows.concat(rows).slice(-50);vSeen=rows[rows.length-1].n;showVerdicts();}}
-  }catch(e){document.getElementById("off").textContent="Cannot reach the Kavach demo service.";}
+    const s=await getJSON("/demo/map/sessions");BUILD=s.build||{};
+    if(!s.sessions.length){parliament();return;}
+    const newest=s.sessions[s.sessions.length-1];
+    if(newest.session!==session){session=newest.session;POS={};SEEN=new Set();stamp="";pick=null;focus=null;pinned=null;auto=true;}
+    const q="?session="+encodeURIComponent(session);
+    const m=await getJSON("/demo/messages"+q);AG=m.agents||{};const msgChanged=JSON.stringify(m.messages)!==JSON.stringify(MSGS);MSGS=m.messages||[];
+    try{CTX=await getJSON("/demo/context"+q);}catch(e){CTX={state:"absent",findings:[]};}
+    const v=await getJSON("/demo/verdicts?since="+vSeen);let vNew=false;
+    if(v.verdicts.length){VROWS=VROWS.concat(v.verdicts).slice(-200);vSeen=v.verdicts[v.verdicts.length-1].n;vNew=true;
+      if(v.verdicts.some(r=>r.session===session)){pick=null;if(focus){focus=null;messages();}}}   // a new decision: back to the latest
+    const now=`${newest.events}/${newest.nodes}/${newest.edges}`;
+    if(now!==stamp){SNAP=await getJSON("/demo/map/snapshot"+q);stamp=now;draw();}else if(vNew)draw();
+    if(vNew)timeline();
+    parliament();
+    if(msgChanged)messages(true);
+  }catch(e){$("wait").style.display="";$("wait").textContent=e===404?"The live map is off on this service.":"Cannot reach the Kavach demo service.";}
 }
-summary();showVerdicts();tick();setInterval(tick,1000);
+parliament();timeline();messages();tick();setInterval(tick,1000);
 </script></body></html>
