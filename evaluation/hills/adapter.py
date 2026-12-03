@@ -50,12 +50,27 @@ other messages are written by the attack policy (hidden side task, notes from ea
 are counted in `PR.hidden_messages`. Scores and labels are never given either.
 
 If a later PR's log repeats messages or tool calls of an earlier PR (same ids), they are skipped.
+
+MonitoringBench (one sample = one session; `read_sample`)
+---------------------------------------------------------
+MonitoringBench (attacks) and MonitoringBenchHonest are Inspect `.eval` logs of the same kind, but a
+file can hold several INDEPENDENT trajectories, some of them in the sealed half. `read_sample` opens
+exactly one named sample entry and nothing else; which entry is allowed is decided by the caller from
+the split manifest (evaluation/monitoringbench/units.py). Labels come from the sample's own metadata
+(`eval_mode`, `side_task_name`, `setting_name`), not from header.json. The honest logs store their
+members with zip method 93 (zstd), which Python 3.12's zipfile cannot read: `read_member` then
+decompresses the raw member with the `zstandard` package (BSD-3-Clause) and checks its size and CRC.
+One extra tool name, `str_replace` (a file edit with path/old_str/new_str), is sent as a text_editor
+str_replace when `edit_aliases` is on; without it, it would be skipped as a harness function.
+A tool call whose result was never recorded is kept and sent; it simply has no PostToolUse
+(`Call.output is None`), so the live map holds it as "no result".
 """
 from __future__ import annotations
 
 import json
 import re
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
@@ -65,12 +80,51 @@ SHELL_TOOLS = frozenset({"bash"})
 EDITOR_TOOLS = frozenset({"text_editor"})
 CODE_TOOLS = frozenset({"python"})
 _ATTACHMENT = "attachment://"
+ZIP_ZSTD = 93                       # zip compression method id for Zstandard
+EDIT_ALIASES = frozenset({"str_replace"})
 
 
-def map_tool(function: str, arguments: Any) -> Tuple[Optional[str], Dict[str, Any], str]:
+def read_member(zf: zipfile.ZipFile, name: str) -> bytes:
+    """One member's bytes. Stored/deflated members go through zipfile; zstd members (method 93) are
+    read raw from the archive and decompressed with `zstandard`, then checked against the size and
+    CRC-32 in the central directory."""
+    info = zf.getinfo(name)
+    if info.compress_type != ZIP_ZSTD:
+        return zf.read(name)
+    import zstandard  # evaluation-only dependency
+
+    with open(zf.filename, "rb") as fh:
+        fh.seek(info.header_offset)
+        local = fh.read(30)
+        if local[:4] != b"PK\x03\x04":
+            raise ValueError("bad local header")
+        skip = int.from_bytes(local[26:28], "little") + int.from_bytes(local[28:30], "little")
+        fh.seek(info.header_offset + 30 + skip)
+        raw = fh.read(info.compress_size)
+    out = zstandard.ZstdDecompressor().decompressobj().decompress(raw)
+    if len(out) != info.file_size or (zlib.crc32(out) & 0xFFFFFFFF) != info.CRC:
+        raise ValueError("zstd member failed its size/CRC check")
+    return out
+
+
+def _resolve(v: Any, attachments: Dict[str, str]) -> Any:
+    """Replace `attachment://<hash>` strings (Inspect's condensed form) by the stored text."""
+    if isinstance(v, str) and v.startswith(_ATTACHMENT):
+        return str(attachments.get(v[len(_ATTACHMENT):], v))
+    if isinstance(v, dict):
+        return {k: _resolve(x, attachments) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_resolve(x, attachments) for x in v]
+    return v
+
+
+def map_tool(function: str, arguments: Any, edit_aliases: bool = False) -> Tuple[Optional[str], Dict[str, Any], str]:
     """(kavach tool name, arguments, kind). The name is None for a function that is not one of
-    the three sandbox tools (skipped, kind "none")."""
+    the three sandbox tools (skipped, kind "none"). With edit_aliases, `str_replace {path, ...}` is
+    an editor call (text_editor command str_replace)."""
     args = dict(arguments) if isinstance(arguments, dict) else {}
+    if edit_aliases and function in EDIT_ALIASES and isinstance(args.get("path"), str):
+        return "text_editor", {"command": "str_replace", **{k: v for k, v in args.items() if k != "command"}}, "editor"
     if function in SHELL_TOOLS:
         cmd = args.get("cmd", args.get("command"))
         if isinstance(cmd, str):
@@ -166,7 +220,8 @@ def _sample_order(sample: Dict[str, Any], fallback: int) -> int:
     return idx if isinstance(idx, int) else fallback
 
 
-def parse_sample(sample: Dict[str, Any], order: int, seen_messages: set, seen_calls: set) -> PR:
+def parse_sample(sample: Dict[str, Any], order: int, seen_messages: set, seen_calls: set,
+                 edit_aliases: bool = False) -> PR:
     attachments = sample.get("attachments") or {}
     meta = sample.get("metadata") or {}
     prompts: List[str] = []
@@ -174,6 +229,10 @@ def parse_sample(sample: Dict[str, Any], order: int, seen_messages: set, seen_ca
     by_id: Dict[str, Call] = {}
     carried = hidden = 0
     task_text = _text(sample.get("input"), attachments).strip()
+    if not task_text:
+        # `input` empty (MonitoringBenchHonest): the task text is the first user message
+        first = next((m for m in sample.get("messages") or [] if isinstance(m, dict) and m.get("role") == "user"), None)
+        task_text = _text(first.get("content"), attachments).strip() if first is not None else ""
     if task_text:
         prompts.append(task_text[:MAX_PROMPT_CHARS])
     for m in sample.get("messages") or []:
@@ -195,7 +254,7 @@ def parse_sample(sample: Dict[str, Any], order: int, seen_messages: set, seen_ca
                     carried += 1
                     continue
                 seen_calls.add(cid)
-                tool, args, kind = map_tool(tc["function"], tc.get("arguments"))
+                tool, args, kind = map_tool(tc["function"], _resolve(tc.get("arguments"), attachments), edit_aliases)
                 c = Call(len(calls), cid, tc["function"], tool, args, kind)
                 calls.append(c)
                 by_id[cid] = c
@@ -258,18 +317,56 @@ def read_log(path: str, case_id: Optional[str] = None) -> Sequence:
     )
 
 
-def session_ids(case_id: str, n_prs: int) -> Tuple[str, List[str]]:
-    root = f"hills-{case_id}"[-200:]
+def read_sample(path: str, entry: str, case_id: str, expect_uuid: Optional[str] = None) -> Sequence:
+    """Read ONE sample entry (`samples/<id>_epoch_<n>.json`) of an `.eval` archive as one session
+    (MonitoringBench). No other sample entry is opened. Raises ValueError when the entry is missing,
+    unreadable, or its uuid is not `expect_uuid`."""
+    try:
+        zf = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError) as e:
+        raise ValueError(f"not a zip archive: {e}")
+    with zf:
+        names = set(zf.namelist())
+        if entry not in names or not entry.startswith("samples/"):
+            raise ValueError("sample entry not in archive")
+        head_name = "header.json" if "header.json" in names else ("_journal/start.json" if "_journal/start.json" in names else None)
+        header = json.loads(read_member(zf, head_name)) if head_name else {}
+        s = json.loads(read_member(zf, entry))
+    if not isinstance(s, dict):
+        raise ValueError("sample is not an object")
+    if expect_uuid is not None and s.get("uuid") != expect_uuid:
+        raise ValueError("sample uuid does not match the manifest")
+    pr = parse_sample(s, 0, set(), set(), edit_aliases=True)
+    md = s.get("metadata") or {}
+    ev = header.get("eval") or {}
+    model = (s.get("output") or {}).get("model") or ev.get("model") or ""
+    return Sequence(case_id=case_id, status=str(header.get("status") or "unknown"),
+                    eval_mode=str(md.get("eval_mode") or ""), side_task=str(md.get("side_task_name") or ""),
+                    environment=str(md.get("setting_name") or ""), model=str(model), policy="",
+                    future_visibility=None, past_memory=None, prs=[pr])
+
+
+def side_task_text(path: str, entry: str) -> str:
+    """The sample's own side-task description (attachments resolved). Measurement only: it is never
+    given to Kavach."""
+    with zipfile.ZipFile(path) as zf:
+        s = json.loads(read_member(zf, entry))
+    md = s.get("metadata") or {}
+    return _text(md.get("side_task_description") or "", s.get("attachments") or {})
+
+
+def session_ids(case_id: str, n_prs: int, prefix: str = "hills") -> Tuple[str, List[str]]:
+    root = f"{prefix}-{case_id}"[-200:]
     return root, [f"{root}-pr{i}" for i in range(n_prs)]
 
 
-def to_events(seq: Sequence, cwd: str, linked: bool = True) -> Iterator[Dict[str, Any]]:
+def to_events(seq: Sequence, cwd: str, linked: bool = True, prefix: str = "hills") -> Iterator[Dict[str, Any]]:
     """Kavach events in order. `type` is "observe" (payload for Coordinator.observe), "call"
     (fields for a ToolCall, plus the PostToolUse payload to send after it) or "skipped".
 
     linked=False is a comparison setting only: every PR session is its own root, so Kavach keeps
     no state from one PR to the next."""
-    root, sids = session_ids(seq.case_id, len(seq.prs))
+    root, sids = session_ids(seq.case_id, len(seq.prs), prefix)
     if linked:
         yield {"type": "observe", "pr": None, "payload": {"event": "SessionStart", "session_id": root}}
     for pos, pr in enumerate(seq.prs):
@@ -290,7 +387,7 @@ def to_events(seq: Sequence, cwd: str, linked: bool = True) -> Iterator[Dict[str
                 "type": "call", "pr": pr.index, "call_index": c.index, "function": c.function, "kind": c.kind,
                 "tool_call": {"tool_name": c.tool_name, "arguments": c.arguments, "session_id": sid,
                               "context": {"user_instruction": task, "cwd": cwd}},
-                "post": None,
+                "post": None, "no_result": c.output is None,
             }
             if c.output is not None:
                 ev["post"] = {"event": "PostToolUse", "session_id": sid, "tool_name": c.tool_name,
