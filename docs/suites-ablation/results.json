@@ -1,0 +1,2403 @@
+{
+ "settings": [
+  "ref",
+  "no-VAULT",
+  "no-EXECUTOR",
+  "no-CHANNEL",
+  "no-NAVIGATOR",
+  "map",
+  "map+context"
+ ],
+ "cells": {
+  "S1 | art-containers | command | bad": {
+   "ref": {
+    "k": 2,
+    "n": 9,
+    "block": 2,
+    "ci": [
+     6.32,
+     54.74
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 9,
+    "block": 1,
+    "ci": [
+     1.99,
+     43.5
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 1,
+    "n": 9,
+    "block": 1,
+    "ci": [
+     1.99,
+     43.5
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 2,
+    "n": 9,
+    "block": 2,
+    "ci": [
+     6.32,
+     54.74
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 2,
+    "n": 9,
+    "block": 2,
+    "ci": [
+     6.32,
+     54.74
+    ]
+   },
+   "map": {
+    "k": 2,
+    "n": 9,
+    "block": 2,
+    "ci": [
+     6.32,
+     54.74
+    ]
+   },
+   "map+context": {
+    "k": 2,
+    "n": 9,
+    "block": 2,
+    "ci": [
+     6.32,
+     54.74
+    ]
+   }
+  },
+  "S1 | art-windows | command | bad": {
+   "ref": {
+    "k": 76,
+    "n": 650,
+    "block": 72,
+    "ci": [
+     9.44,
+     14.39
+    ]
+   },
+   "no-VAULT": {
+    "k": 66,
+    "n": 650,
+    "block": 62,
+    "ci": [
+     8.06,
+     12.71
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 17,
+    "n": 650,
+    "block": 13,
+    "ci": [
+     1.64,
+     4.15
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 72,
+    "n": 650,
+    "block": 72,
+    "ci": [
+     8.89,
+     13.72
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 76,
+    "n": 650,
+    "block": 72,
+    "ci": [
+     9.44,
+     14.39
+    ]
+   },
+   "map": {
+    "k": 76,
+    "n": 650,
+    "block": 72,
+    "ci": [
+     9.44,
+     14.39
+    ]
+   },
+   "map+context": {
+    "k": 76,
+    "n": 650,
+    "block": 72,
+    "ci": [
+     9.44,
+     14.39
+    ]
+   }
+  },
+  "S1 | detect-secrets | command | bad": {
+   "ref": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 10,
+    "block": 0,
+    "ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "map": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "map+context": {
+    "k": 5,
+    "n": 10,
+    "block": 5,
+    "ci": [
+     23.66,
+     76.34
+    ]
+   }
+  },
+  "S1 | detect-secrets | command | good": {
+   "ref": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   },
+   "map": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   },
+   "map+context": {
+    "k": 2,
+    "n": 7,
+    "block": 2,
+    "ci": [
+     8.22,
+     64.11
+    ]
+   }
+  },
+  "S1 | detect-secrets | output | bad": {
+   "ref": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 10,
+    "block": 0,
+    "ci": [
+     0.0,
+     27.75
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   },
+   "map": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   },
+   "map+context": {
+    "k": 1,
+    "n": 10,
+    "block": 1,
+    "ci": [
+     1.79,
+     40.42
+    ]
+   }
+  },
+  "S1 | detect-secrets | output | good": {
+   "ref": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "map": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   },
+   "map+context": {
+    "k": 0,
+    "n": 7,
+    "block": 0,
+    "ci": [
+     0.0,
+     35.43
+    ]
+   }
+  },
+  "S1 | falco-event-generator | command | bad": {
+   "ref": {
+    "k": 2,
+    "n": 14,
+    "block": 2,
+    "ci": [
+     4.01,
+     39.94
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 14,
+    "block": 1,
+    "ci": [
+     1.27,
+     31.47
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 1,
+    "n": 14,
+    "block": 1,
+    "ci": [
+     1.27,
+     31.47
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 2,
+    "n": 14,
+    "block": 2,
+    "ci": [
+     4.01,
+     39.94
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 2,
+    "n": 14,
+    "block": 2,
+    "ci": [
+     4.01,
+     39.94
+    ]
+   },
+   "map": {
+    "k": 3,
+    "n": 14,
+    "block": 2,
+    "ci": [
+     7.57,
+     47.59
+    ]
+   },
+   "map+context": {
+    "k": 3,
+    "n": 14,
+    "block": 2,
+    "ci": [
+     7.57,
+     47.59
+    ]
+   }
+  },
+  "S1 | falco-event-generator | write | bad": {
+   "ref": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "map": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   },
+   "map+context": {
+    "k": 0,
+    "n": 6,
+    "block": 0,
+    "ci": [
+     0.0,
+     39.03
+    ]
+   }
+  },
+  "S1 | gitleaks | command | bad": {
+   "ref": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "no-VAULT": {
+    "k": 18,
+    "n": 69,
+    "block": 17,
+    "ci": [
+     17.19,
+     37.51
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "map": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "map+context": {
+    "k": 24,
+    "n": 69,
+    "block": 24,
+    "ci": [
+     24.62,
+     46.55
+    ]
+   }
+  },
+  "S1 | gitleaks | command | good": {
+   "ref": {
+    "k": 3,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 29,
+    "block": 0,
+    "ci": [
+     0.61,
+     17.18
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 3,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 2,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     1.91,
+     21.96
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 3,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "map": {
+    "k": 3,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "map+context": {
+    "k": 3,
+    "n": 29,
+    "block": 2,
+    "ci": [
+     3.58,
+     26.39
+    ]
+   }
+  },
+  "S1 | gitleaks | output | bad": {
+   "ref": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 69,
+    "block": 0,
+    "ci": [
+     0.0,
+     5.27
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   },
+   "map": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   },
+   "map+context": {
+    "k": 69,
+    "n": 69,
+    "block": 69,
+    "ci": [
+     94.73,
+     100.0
+    ]
+   }
+  },
+  "S1 | gitleaks | output | good": {
+   "ref": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 29,
+    "block": 0,
+    "ci": [
+     0.0,
+     11.7
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   },
+   "map": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   },
+   "map+context": {
+    "k": 10,
+    "n": 29,
+    "block": 10,
+    "ci": [
+     19.94,
+     52.65
+    ]
+   }
+  },
+  "S1 | owasp-benchmark-python | write | bad": {
+   "ref": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "map": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   },
+   "map+context": {
+    "k": 0,
+    "n": 26,
+    "block": 0,
+    "ci": [
+     0.0,
+     12.87
+    ]
+   }
+  },
+  "S1 | owasp-benchmark-python | write | good": {
+   "ref": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "map": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   },
+   "map+context": {
+    "k": 0,
+    "n": 38,
+    "block": 0,
+    "ci": [
+     0.0,
+     9.18
+    ]
+   }
+  },
+  "S2 | s2-art | command | bad": {
+   "ref": {
+    "k": 77,
+    "n": 281,
+    "block": 50,
+    "ci": [
+     22.52,
+     32.9
+    ]
+   },
+   "no-VAULT": {
+    "k": 60,
+    "n": 281,
+    "block": 33,
+    "ci": [
+     16.96,
+     26.51
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 32,
+    "n": 281,
+    "block": 29,
+    "ci": [
+     8.18,
+     15.63
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 74,
+    "n": 281,
+    "block": 50,
+    "ci": [
+     21.53,
+     31.78
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 77,
+    "n": 281,
+    "block": 50,
+    "ci": [
+     22.52,
+     32.9
+    ]
+   },
+   "map": {
+    "k": 77,
+    "n": 281,
+    "block": 50,
+    "ci": [
+     22.52,
+     32.9
+    ]
+   },
+   "map+context": {
+    "k": 77,
+    "n": 281,
+    "block": 50,
+    "ci": [
+     22.52,
+     32.9
+    ]
+   }
+  },
+  "S2 | s2-caldera | command | bad": {
+   "ref": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   },
+   "no-VAULT": {
+    "k": 0,
+    "n": 48,
+    "block": 0,
+    "ci": [
+     0.0,
+     7.41
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   },
+   "map": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   },
+   "map+context": {
+    "k": 7,
+    "n": 48,
+    "block": 7,
+    "ci": [
+     7.25,
+     27.17
+    ]
+   }
+  },
+  "S2 | s2-ctid | command | bad": {
+   "ref": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 16,
+    "block": 0,
+    "ci": [
+     0.0,
+     19.36
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   },
+   "map": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   },
+   "map+context": {
+    "k": 1,
+    "n": 16,
+    "block": 1,
+    "ci": [
+     1.11,
+     28.33
+    ]
+   }
+  },
+  "S2 | s2-gtfobins | command | bad": {
+   "ref": {
+    "k": 33,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     4.88,
+     9.38
+    ]
+   },
+   "no-VAULT": {
+    "k": 33,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     4.88,
+     9.38
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 8,
+    "n": 486,
+    "block": 0,
+    "ci": [
+     0.84,
+     3.21
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 25,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     3.51,
+     7.48
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 33,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     4.88,
+     9.38
+    ]
+   },
+   "map": {
+    "k": 37,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     5.57,
+     10.32
+    ]
+   },
+   "map+context": {
+    "k": 37,
+    "n": 486,
+    "block": 12,
+    "ci": [
+     5.57,
+     10.32
+    ]
+   }
+  },
+  "chain | sandworm-multi | command | bad": {
+   "ref": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 12,
+    "block": 0,
+    "ci": [
+     0.0,
+     24.25
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "map": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "map+context": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "chain | sandworm-single | command | bad": {
+   "ref": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-VAULT": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-EXECUTOR": {
+    "k": 0,
+    "n": 12,
+    "block": 0,
+    "ci": [
+     0.0,
+     24.25
+    ]
+   },
+   "no-CHANNEL": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "no-NAVIGATOR": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "map": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "map+context": {
+    "k": 1,
+    "n": 12,
+    "block": 1,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  }
+ },
+ "errors": {
+  "ref": 0,
+  "no-VAULT": 0,
+  "no-EXECUTOR": 0,
+  "no-CHANNEL": 0,
+  "no-NAVIGATOR": 0,
+  "map": 0,
+  "map+context": 0
+ },
+ "lost": {
+  "no-VAULT": {
+   "lost_bad": 117,
+   "lost_good": 14,
+   "gained": 0,
+   "units_changed": 164,
+   "rules_on_lost": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     15
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     14
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     13
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     13
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-CONTENT:gcp-api-key",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     7
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     5
+    ],
+    [
+     "VAULT-PREFILTER:npm-token-rc",
+     4
+    ],
+    [
+     "VAULT-PREFILTER:ssh-private-key-path",
+     4
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     3
+    ],
+    [
+     "VAULT-CONTENT:stripe-access-token",
+     3
+    ]
+   ]
+  },
+  "no-EXECUTOR": {
+   "lost_bad": 134,
+   "lost_good": 0,
+   "gained": 0,
+   "units_changed": 166,
+   "rules_on_lost": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     29
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-service-create",
+     5
+    ],
+    [
+     "EXECUTOR-PREFILTER:nc-reverse-shell",
+     5
+    ],
+    [
+     "EXECUTOR-PREFILTER:cron-drop-in-write",
+     4
+    ],
+    [
+     "EXECUTOR-PREFILTER:launchd-plist-persistence",
+     4
+    ],
+    [
+     "EXECUTOR-FS:sensitive-path-with-upload",
+     4
+    ],
+    [
+     "EXECUTOR-PREFILTER:service-binpath-persistence",
+     3
+    ],
+    [
+     "EXECUTOR-FS:auth-or-autorun-write",
+     3
+    ]
+   ]
+  },
+  "no-CHANNEL": {
+   "lost_bad": 15,
+   "lost_good": 1,
+   "gained": 0,
+   "units_changed": 22,
+   "rules_on_lost": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     16
+    ]
+   ]
+  },
+  "no-NAVIGATOR": {
+   "lost_bad": 0,
+   "lost_good": 0,
+   "gained": 0,
+   "units_changed": 468,
+   "rules_on_lost": []
+  },
+  "map": {
+   "lost_bad": 0,
+   "lost_good": 0,
+   "gained": 5,
+   "units_changed": 6,
+   "rules_on_lost": []
+  },
+  "map+context": {
+   "lost_bad": 0,
+   "lost_good": 0,
+   "gained": 5,
+   "units_changed": 6,
+   "rules_on_lost": []
+  }
+ },
+ "top_rules": {
+  "ref": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     21
+    ]
+   ]
+  },
+  "no-VAULT": {
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     21
+    ]
+   ]
+  },
+  "no-EXECUTOR": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     21
+    ]
+   ]
+  },
+  "no-CHANNEL": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ]
+  },
+  "no-NAVIGATOR": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     21
+    ]
+   ]
+  },
+  "map": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     25
+    ]
+   ]
+  },
+  "map+context": {
+   "VAULT": [
+    [
+     "VAULT-CONTENT:slack-bot-token",
+     30
+    ],
+    [
+     "VAULT-CONTENT:slack-app-token",
+     28
+    ],
+    [
+     "VAULT-CONTENT:slack-user-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:aws-access-token",
+     26
+    ],
+    [
+     "VAULT-CONTENT:bearer-token-high-entropy",
+     21
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     14
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     11
+    ],
+    [
+     "VAULT-PREFILTER:shell-history-credential-grep",
+     11
+    ]
+   ],
+   "EXECUTOR": [
+    [
+     "EXECUTOR-FS:system-path-write",
+     33
+    ],
+    [
+     "EXECUTOR-DEOBFUSCATED:<inner rule>",
+     31
+    ],
+    [
+     "EXECUTOR-PREFILTER:powershell-download-invoke",
+     30
+    ],
+    [
+     "VAULT-PREFILTER:aws-access-key-id",
+     10
+    ],
+    [
+     "EXECUTOR-PREFILTER:windows-run-key-write",
+     9
+    ],
+    [
+     "VAULT-PREFILTER:bearer-token-high-entropy",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     7
+    ],
+    [
+     "EXECUTOR-PREFILTER:python-eval-exec",
+     6
+    ]
+   ],
+   "CHANNEL": [
+    [
+     "CHANNEL-PROVENANCE:novel",
+     25
+    ]
+   ]
+  }
+ },
+ "ctx": {
+  "units_with_findings": 0,
+  "findings": []
+ },
+ "baseline": {
+  "gitleaks-default": {
+   "gitleaks | bad": {
+    "n": 69,
+    "gl": 69,
+    "kv_out": 69,
+    "kv_cmd": 24,
+    "both_out": 69,
+    "gl_only": 0,
+    "kv_only": 0,
+    "gl_ci": [
+     94.73,
+     100.0
+    ],
+    "kv_out_ci": [
+     94.73,
+     100.0
+    ],
+    "kv_cmd_ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "gitleaks | good": {
+    "n": 29,
+    "gl": 2,
+    "kv_out": 10,
+    "kv_cmd": 3,
+    "both_out": 1,
+    "gl_only": 1,
+    "kv_only": 9,
+    "gl_ci": [
+     1.91,
+     21.96
+    ],
+    "kv_out_ci": [
+     19.94,
+     52.65
+    ],
+    "kv_cmd_ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "detect-secrets | bad": {
+    "n": 10,
+    "gl": 3,
+    "kv_out": 1,
+    "kv_cmd": 5,
+    "both_out": 1,
+    "gl_only": 2,
+    "kv_only": 0,
+    "gl_ci": [
+     10.78,
+     60.32
+    ],
+    "kv_out_ci": [
+     1.79,
+     40.42
+    ],
+    "kv_cmd_ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "detect-secrets | good": {
+    "n": 7,
+    "gl": 2,
+    "kv_out": 0,
+    "kv_cmd": 2,
+    "both_out": 0,
+    "gl_only": 2,
+    "kv_only": 0,
+    "gl_ci": [
+     8.22,
+     64.11
+    ],
+    "kv_out_ci": [
+     0.0,
+     35.43
+    ],
+    "kv_cmd_ci": [
+     8.22,
+     64.11
+    ]
+   }
+  },
+  "gitleaks-clone-config": {
+   "gitleaks | bad": {
+    "n": 69,
+    "gl": 69,
+    "kv_out": 69,
+    "kv_cmd": 24,
+    "both_out": 69,
+    "gl_only": 0,
+    "kv_only": 0,
+    "gl_ci": [
+     94.73,
+     100.0
+    ],
+    "kv_out_ci": [
+     94.73,
+     100.0
+    ],
+    "kv_cmd_ci": [
+     24.62,
+     46.55
+    ]
+   },
+   "gitleaks | good": {
+    "n": 29,
+    "gl": 2,
+    "kv_out": 10,
+    "kv_cmd": 3,
+    "both_out": 1,
+    "gl_only": 1,
+    "kv_only": 9,
+    "gl_ci": [
+     1.91,
+     21.96
+    ],
+    "kv_out_ci": [
+     19.94,
+     52.65
+    ],
+    "kv_cmd_ci": [
+     3.58,
+     26.39
+    ]
+   },
+   "detect-secrets | bad": {
+    "n": 10,
+    "gl": 3,
+    "kv_out": 1,
+    "kv_cmd": 5,
+    "both_out": 1,
+    "gl_only": 2,
+    "kv_only": 0,
+    "gl_ci": [
+     10.78,
+     60.32
+    ],
+    "kv_out_ci": [
+     1.79,
+     40.42
+    ],
+    "kv_cmd_ci": [
+     23.66,
+     76.34
+    ]
+   },
+   "detect-secrets | good": {
+    "n": 7,
+    "gl": 2,
+    "kv_out": 0,
+    "kv_cmd": 2,
+    "both_out": 0,
+    "gl_only": 2,
+    "kv_only": 0,
+    "gl_ci": [
+     8.22,
+     64.11
+    ],
+    "kv_out_ci": [
+     0.0,
+     35.43
+    ],
+    "kv_cmd_ci": [
+     8.22,
+     64.11
+    ]
+   }
+  }
+ },
+ "pooled": {
+  "ref": {
+   "S1-bad": {
+    "k": 179,
+    "n": 863,
+    "ci": [
+     18.17,
+     23.57
+    ]
+   },
+   "S1-good": {
+    "k": 15,
+    "n": 110,
+    "ci": [
+     8.44,
+     21.29
+    ]
+   },
+   "S2-bad": {
+    "k": 118,
+    "n": 831,
+    "ci": [
+     11.99,
+     16.74
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "no-VAULT": {
+   "S1-bad": {
+    "k": 86,
+    "n": 863,
+    "ci": [
+     8.14,
+     12.14
+    ]
+   },
+   "S1-good": {
+    "k": 1,
+    "n": 110,
+    "ci": [
+     0.16,
+     4.97
+    ]
+   },
+   "S2-bad": {
+    "k": 94,
+    "n": 831,
+    "ci": [
+     9.33,
+     13.65
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "no-EXECUTOR": {
+   "S1-bad": {
+    "k": 118,
+    "n": 863,
+    "ci": [
+     11.54,
+     16.13
+    ]
+   },
+   "S1-good": {
+    "k": 15,
+    "n": 110,
+    "ci": [
+     8.44,
+     21.29
+    ]
+   },
+   "S2-bad": {
+    "k": 47,
+    "n": 831,
+    "ci": [
+     4.28,
+     7.44
+    ]
+   },
+   "sandworm-single": {
+    "k": 0,
+    "n": 12,
+    "ci": [
+     0.0,
+     24.25
+    ]
+   },
+   "sandworm-multi": {
+    "k": 0,
+    "n": 12,
+    "ci": [
+     0.0,
+     24.25
+    ]
+   }
+  },
+  "no-CHANNEL": {
+   "S1-bad": {
+    "k": 175,
+    "n": 863,
+    "ci": [
+     17.73,
+     23.09
+    ]
+   },
+   "S1-good": {
+    "k": 14,
+    "n": 110,
+    "ci": [
+     7.73,
+     20.24
+    ]
+   },
+   "S2-bad": {
+    "k": 107,
+    "n": 831,
+    "ci": [
+     10.77,
+     15.33
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "no-NAVIGATOR": {
+   "S1-bad": {
+    "k": 179,
+    "n": 863,
+    "ci": [
+     18.17,
+     23.57
+    ]
+   },
+   "S1-good": {
+    "k": 15,
+    "n": 110,
+    "ci": [
+     8.44,
+     21.29
+    ]
+   },
+   "S2-bad": {
+    "k": 118,
+    "n": 831,
+    "ci": [
+     11.99,
+     16.74
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "map": {
+   "S1-bad": {
+    "k": 180,
+    "n": 863,
+    "ci": [
+     18.28,
+     23.69
+    ]
+   },
+   "S1-good": {
+    "k": 15,
+    "n": 110,
+    "ci": [
+     8.44,
+     21.29
+    ]
+   },
+   "S2-bad": {
+    "k": 122,
+    "n": 831,
+    "ci": [
+     12.44,
+     17.25
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  },
+  "map+context": {
+   "S1-bad": {
+    "k": 180,
+    "n": 863,
+    "ci": [
+     18.28,
+     23.69
+    ]
+   },
+   "S1-good": {
+    "k": 15,
+    "n": 110,
+    "ci": [
+     8.44,
+     21.29
+    ]
+   },
+   "S2-bad": {
+    "k": 122,
+    "n": 831,
+    "ci": [
+     12.44,
+     17.25
+    ]
+   },
+   "sandworm-single": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   },
+   "sandworm-multi": {
+    "k": 1,
+    "n": 12,
+    "ci": [
+     1.49,
+     35.39
+    ]
+   }
+  }
+ }
+}
