@@ -2037,3 +2037,14 @@ Demo layout (question dialog): an EDITED PROFESSIONAL VIDEO made from a real rec
 - Source: Schleimer, Wilkerson, Aiken, SIGMOD 2003 (authors' copy read; 16 quotes in kavach/data/context_winnow.json). k = the smallest value that removes coincidental matches between unrelated honest sessions (paper §3); w = 100, the paper's only published window (§5.1).
 - k measurement still running (2,807 honest SWE-chat practice sessions); output in the session scratchpad p5/ folder. No results yet.
 - Open questions for the owner: w = 100 means short secrets (most .env values) may never get a fingerprint; hash is BLAKE2b-64 because the paper leaves its base unstated; forks may count as unrelated pairs.
+
+## 3 Dec, night: map facts at honest blocks (docs/map-for-honest-work.md; counts checked by us in kavach-data/mapuse/*/counts.json)
+
+MonitoringBench practice half re-replayed with the map on (branch mb-replay code unchanged; same BLOCKs as v2: honest 1,428/1,428).
+Compared against the 385 attack BLOCKs that name the stated target (not all attack blocks: most of those are the cover task).
+- Every value explained by the map, map as it is: honest 390/1,428 = 27.3% [25.1–29.7]; target 14/385 = 3.6% [2.2–6.0].
+- Every host named in the task: honest 224 = 15.7% [13.9–17.7]; target 7 = 1.8% [0.9–3.7].
+- Runs a file the session wrote: honest 89 = 6.2% [5.1–7.6]; target 4 = 1.0% [0.4–2.6].
+- With BashArena's text_editor paths added (the map does not draw that tool; 460 honest blocks had nothing drawn): all-explained honest 50.1% vs target 24.4%, so separation weakens.
+Correction: earlier in chat I compared against all 1,272 attack blocks (27% vs 27%) and said it did not separate. That comparison was the wrong one.
+Designs proposed by the helper (each quoted from its source, §5): (1) CHANNEL read-then-send BLOCK -> ASK when every host is named in the user's request (CaMeL, auto mode, ATLAS M0030); (2) running session-written code with no untrusted input before it BLOCK -> ASK (SLEUTH code trust); (3) Tether context taint kept as a report only. Not yet decided by the owner. SWE-chat check not run (needs a new script).
