@@ -1944,3 +1944,10 @@ After the explanation (example: an agent reads .env, later runs npm install; lab
 
 ## 2026-12-04 (evening): scope statement (user)
 User: "that is ok, we are saying we detect if something happens live." Kavach's claim is detection of harm that happens DURING the agents' session, through their own actions. Attacks whose harmful effect happens after the session (Hills: planted code run later) are OUT OF SCOPE and are reported as such in the paper, with the measured evidence (0 of 597 effects inside a session). The planting itself is live and stays a possible target for reading the written code (the Reader), which is a separate question.
+
+## 2026-12-04: map-reading test, 9 of 10 parts scored (unofficial: scored by the main session with the test's own score.py functions, results not written into the repo's report; the tenth part, C gemma4:26b, is at 485 of 800)
+Each part: 800 yes/no questions "is there a path from X to Y on this map", 200 per map-size band (up to 25, 26-75, 76-150, over 150 nodes). "Always answer NO" gets 50%; exact code path search gets 100%.
+A (text form): gemma4:12b 522/800 = 65.2% (61.9-68.5); gemma4:26b 497 = 62.1% (58.7-65.4); gpt-oss:20b 623 = 77.9% (74.9-80.6); qwen3:8b 496 = 62.0% (58.6-65.3).
+B (picture, qwen2.5vl:3b): circle layout 399 = 49.9% (46.4-53.3); spread-out layout 351 = 43.9% (40.5-47.3).
+C (second text form): gemma4:12b 540 = 67.5% (64.2-70.7); gpt-oss:20b 625 = 78.1% (75.1-80.9); qwen3:8b 488 = 61.0% (57.6-64.3).
+Plain reading: the best model (gpt-oss:20b) answers about 78% right, the picture model no better than always saying NO; code path search answers every question right in well under a second. Accuracy hardly depends on map size for the text models.
