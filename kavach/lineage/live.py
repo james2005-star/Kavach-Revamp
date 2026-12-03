@@ -491,6 +491,7 @@ class LiveMapper:
         self.max_sessions = max_sessions
         self.errors = 0
         self.content_fp = content_wanted()
+        self.times: Optional[List[float]] = None     # seconds per event, measurement only (None: not kept)
 
     @staticmethod
     def _akey(domain: str, session_id: str, agent_id: Optional[str]) -> str:
@@ -521,6 +522,7 @@ class LiveMapper:
                 workspace: Optional[str] = None) -> None:
         """A proposed tool call (the service's /check), told after the decision: its verdict (a BLOCK is
         drawn as blocked) and the workspace side Kavach's action-kind reading gave it."""
+        t0 = time.perf_counter() if self.times is not None else 0.0
         try:
             with self._lock:
                 m = self._map(domain)
@@ -540,12 +542,15 @@ class LiveMapper:
                     self._waiting.setdefault((domain, akey), deque()).append((self._match(tool_name, arguments), handle))
         except Exception:
             self.errors += 1
+        if self.times is not None:
+            self.times.append(time.perf_counter() - t0)
 
     def on_observation(self, event: str, domain: str, session_id: str, agent_id: Optional[str] = None,
                        agent_type: Optional[str] = None, tool_name: Optional[str] = None,
                        arguments: Optional[Dict[str, Any]] = None, text: str = "",
                        parent_session_id: Optional[str] = None, parent_agent_id: Optional[str] = None) -> None:
         """An observation (the service's /observe): what came back, a prompt, an agent starting or stopping."""
+        t0 = time.perf_counter() if self.times is not None else 0.0
         try:
             with self._lock:
                 m = self._map(domain)
@@ -577,6 +582,8 @@ class LiveMapper:
                     m.events += 1                     # a prompt, a final answer, a compaction: nothing is drawn
         except Exception:
             self.errors += 1
+        if self.times is not None:
+            self.times.append(time.perf_counter() - t0)
 
     def snapshot(self, domain: str) -> Optional[dict]:
         """The map of one session tree, or None when nothing has been seen of it."""

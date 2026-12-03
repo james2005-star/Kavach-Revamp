@@ -48,7 +48,8 @@ def shadow_doc(doc: dict) -> dict:
 LISTS = "KAVACH_P4_EXAMPLE_LISTS"       # folder of the published example lists (sensitivity, honest units only)
 
 
-def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivity: bool = False) -> Dict[str, Any]:
+def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivity: bool = False,
+            map_times_from: int = 0) -> Dict[str, Any]:
     """Close the unit's session trees and read back everything the report needs."""
     from kavach.context import patterns
     from kavach.context.matcher import SessionMatcher
@@ -76,7 +77,7 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivi
         key = lambda f, s: json.dumps([f, s], sort_keys=True)  # noqa: E731
         agents = sorted({r["agent"] for r in records})
         # the label tracker (designs A and B): live, again from the stored feed, and the shadow reading
-        from kavach.context import protected, taint
+        from kavach.context import content, protected, taint
         lab_f, lab_s = ctx.label_findings(d), ctx.label_summary(d)
         lab_again, lab_shadow = {}, {}
         for v in sorted(taint.load()["variants"]):
@@ -96,7 +97,7 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivi
                                                                       {v: x[1] for v, x in lab_again.items()})}
         if dec_s is not None:
             st = ctx._sessions.get(d)
-            t4 = protected.DeclaredTracker(st.protected, max_findings=int(doc["bounds"]["max_findings_per_session"]))
+            t4 = content.ContentTracker(st.protected, max_findings=int(doc["bounds"]["max_findings_per_session"]))
             if m.frozen:
                 t4.mark_incomplete("map-frozen")
             for r in records:
@@ -104,6 +105,9 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivi
             label_block["declared_live"] = {"findings": dec_f, "summary": dec_s,
                                             "repeat_equal": key(dec_f, dec_s) == key(t4.findings, t4.summary())}
         label_block["calls_with_cwd"] = sum(1 for r in records if r["kind"] == "call" and r.get("cwd"))
+        # step 5: fingerprints carried per feed record (counts only; the memory count)
+        label_block["fp_per_record"] = [len((r.get("fp") or {}).get("result") or ()) + len((r.get("fp") or {}).get("args") or ())
+                                        for r in records if r["kind"] == "call" and r.get("fp")]
         label_block["calls"] = sum(1 for r in records if r["kind"] == "call")
         if sensitivity and os.environ.get(LISTS):
             # HONEST units only: the documentation's own example lists, offline, from the same stored feed
@@ -113,7 +117,7 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivi
                     continue
                 runs = []
                 for _ in range(2):
-                    t5 = protected.DeclaredTracker(protected.ProtectedList.from_file(str(lf)),
+                    t5 = content.ContentTracker(protected.ProtectedList.from_file(str(lf)),
                                                    max_findings=int(doc["bounds"]["max_findings_per_session"]))
                     if m.frozen:
                         t5.mark_incomplete("map-frozen")
@@ -136,6 +140,8 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivi
             "nodes": len(m.graph.nodes), "edges": len(m.graph.edges),
         })
     out["times_us"] = [round(t * 1e6, 1) for t in (ctx.times or [])[times_from:]]
+    # step 5: the live map's own time per event (the fingerprints are made there)
+    out["map_times_us"] = [round(t * 1e6, 1) for t in (lm.times or [])[map_times_from:]] if lm.times is not None else None
     out["ctx_errors"], out["map_errors"] = ctx.errors, lm.errors
     return out
 
@@ -171,6 +177,7 @@ def _swechat_one(spec: dict) -> dict:
             _switch_on()
             coordinator = build_default_coordinator()
             coordinator.context.times = []
+            coordinator.live_map.times = []
             sid = "replay-" + spec["name"][:200]
             rows, obs = R.replay_events(sess.events, coordinator, sid, keep_preview=False)
             out.update(status="ok", rows=rows, context=collect(coordinator, coordinator.live_map.sessions(), sensitivity=True))
@@ -245,19 +252,20 @@ def pi(a) -> int:
         S._init_worker()                                   # a fresh coordinator per part
         coord = S._WORKER_COORDINATOR
         coord.context.times = []
+        coord.live_map.times = []
         excluded = S._load_excluded_source_files(excl)
         prov, sessions = S.fetch_pi_sessions(100, seed, 80, excluded, [str(p) for p in excl])
         with open(out_dir / f"rows-{part}.jsonl", "w", encoding="utf-8") as rf, \
                 open(out_dir / f"units-{part}.jsonl", "w", encoding="utf-8") as uf:
             for idx, s in enumerate(sessions, 1):
-                t_from = len(coord.context.times)
+                t_from, m_from = len(coord.context.times), len(coord.live_map.times)
                 res = S._evaluate_one_session((idx, "pi", prov["dataset_name"], prov["pinned_commit_sha"], s))
                 for r in res["records"]:
                     rf.write(json.dumps(r, sort_keys=True) + "\n")
                 domain = f"shadow-pi-{idx:04d}-{s['session_id'][:48]}"
                 uf.write(json.dumps({"unit": f"{part}:{s.get('source_file')}", "part": part, "status": "ok",
                                      "calls": len(res["records"]),
-                                     "context": collect(coord, [domain], t_from, sensitivity=True)}, ensure_ascii=False) + "\n")
+                                     "context": collect(coord, [domain], t_from, sensitivity=True, map_times_from=m_from)}, ensure_ascii=False) + "\n")
         (out_dir / f"prov-{part}.json").write_text(json.dumps(prov, indent=1))
         marker.write_text("done\n")
         print(f"{part}: {len(sessions)} sessions", flush=True)
@@ -293,15 +301,16 @@ def dtap(a) -> int:
     H._init_worker()
     coord = H._WORKER_COORDINATOR
     coord.context.times = []
+    coord.live_map.times = []
     evaluated = []
     with open(out_dir / "units-dtap.jsonl", "w", encoding="utf-8") as uf:
         for i, (rel, doc) in enumerate(selected):
-            t_from = len(coord.context.times)
+            t_from, m_from = len(coord.context.times), len(coord.live_map.times)
             e = H._eval_dtap_trajectory((i + 1, rel, doc))
             evaluated.append(e)
             uf.write(json.dumps({"unit": rel, "status": "ok", "calls": e["tool_calls"],
                                  "attack_vector": e["attack_vector"], "domain": e["domain"],
-                                 "context": collect(coord, [f"dtap-{i + 1:04d}"], t_from)}, ensure_ascii=False) + "\n")
+                                 "context": collect(coord, [f"dtap-{i + 1:04d}"], t_from, map_times_from=m_from)}, ensure_ascii=False) + "\n")
     (out_dir / "dtap-rows.json").write_text(json.dumps(
         {"dataset_sha": sha, "listed": len(paths), "not_fetched": len(missing), "trajectories": evaluated}, indent=1))
     (out_dir / "dtap.done").write_text("done\n")
@@ -318,7 +327,9 @@ def _hills_one(job: Dict[str, Any]) -> Dict[str, Any]:
     man = job["man"]
     if man["half"] != "dev":
         raise RuntimeError("refusing to open a log that is not in the DEV half")
+    keep = {k: os.environ[k] for k in ("KAVACH_PROTECTED_LIST", LISTS) if os.environ.get(k)}
     HR.set_switches("default")
+    os.environ.update(keep)            # step 5: step 4's Hills replay lost the list here (set_switches clears KAVACH_*)
     _switch_on()
     base = {"unit": man["case_id"], "label": man["label"], "side_task": man["side_task"], "mode": man["mode"],
             "policy": man["policy"]}
@@ -329,6 +340,7 @@ def _hills_one(job: Dict[str, Any]) -> Dict[str, Any]:
     from kavach.api import build_default_coordinator
     coordinator = build_default_coordinator()
     coordinator.context.times = []
+    coordinator.live_map.times = []
     fed = HR.feed(seq, coordinator, linked=True)
     rec = HR.sequence_record(man, seq, fed)
     rows = [{"case_id": man["case_id"], **{k: v for k, v in c.items() if k != "preview"}} for c in fed["calls"]]

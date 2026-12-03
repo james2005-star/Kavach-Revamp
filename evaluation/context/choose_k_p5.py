@@ -115,15 +115,22 @@ def _m_for(args) -> List[int]:
     for x in idxs:
         hit: Set[int] = set()
         rel = related[x]
+        seen: Set[str] = set()                          # a k-gram already looked up for this session
         for text in zlib.decompress(content[x]).decode("utf-8").split("\x00"):
             for i in range(len(text) - k + 1):
+                if k <= P:
+                    g = text[i:i + k]
+                    if g in seen:
+                        continue
+                    seen.add(g)
+                    got = index.get(g)
+                    if got:
+                        hit.update(got)
+                    continue
                 got = index.get(text[i:i + p])
                 if not got:
                     continue
-                if k <= P:
-                    hit.update(got)
-                else:                                   # exact comparison of the whole k-gram
-                    for y, si, pos in got:
+                for y, si, pos in got:                      # exact comparison of the whole k-gram
                         if y not in hit and y not in rel and outgoing[y][si][pos:pos + k] == text[i:i + k]:
                             hit.add(y)
         hit -= rel
