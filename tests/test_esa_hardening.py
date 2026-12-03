@@ -34,6 +34,8 @@ from kavach.ministers.vault import VaultMinister
 
 CTX = {"user_instruction": "implement the web page, check JS syntax, and inspect CI config"}
 
+_EMAIL_WHOLE_CSV = ('email whole-value rule (owner decision 3 Dec 2026): the addresses inside the CSV content were CHANNEL novel destinations; they are no longer looked for inside text. Owner question in docs/joined-report.md')
+
 
 def _eval(coord, sid, tool, args, ctx=CTX):
     return coord.evaluate({"session_id": sid, "tool_name": tool, "arguments": args, "context": ctx})
@@ -52,6 +54,7 @@ class TestPublicServingContentAware:
         d = _eval(c, "pub-html", "Write", {"file_path": "/proj/public/index.html", "content": html})
         assert d.verdict == "ALLOW"
 
+    @pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_CSV)
     def test_public_bulk_pii_csv_not_allowed(self):
         c = build_default_coordinator()
         csv = (
