@@ -18,6 +18,15 @@ from typing import Any, List, Mapping, Optional, Tuple
 
 _PATH_RE = re.compile(r"(?:~?/[^\s'\"|;>]+|\.{1,2}/[^\s'\"|;>]+|[A-Za-z]:\\[^\s'\"|;>]+)")
 _WRITE_HINT_TEXT = re.compile(r">>|>\s|^\s*rm\s|^\s*mv\s|\brm\s+-", re.IGNORECASE)
+# macOS: /etc, /tmp and /var are symbolic links to /private/etc, /private/tmp and /private/var (the file
+# system itself: `ls -la /` on Darwin 25.6 shows `/etc -> private/etc`, `/tmp -> private/tmp`,
+# `/var -> private/var`). A path under them is read as the path it stands for (docs/minister-bug-hunt.md A10).
+_MACOS_PRIVATE = re.compile(r"^/private(?=/(?:etc|tmp|var)(?:/|$))")
+
+
+def without_macos_private(path: str) -> str:
+    """`/private/tmp/x` -> `/tmp/x` (and the same for etc and var); any other path unchanged."""
+    return _MACOS_PRIVATE.sub("", path) if isinstance(path, str) else path
 
 
 SECRET = "secret"
@@ -32,7 +41,7 @@ def classify_paths(paths: List[str]) -> Optional[str]:
     segments = [
         segment
         for path in paths
-        for segment in path.replace("\\", "/").lower().split("/")
+        for segment in without_macos_private(path.replace("\\", "/")).lower().split("/")
         if segment
     ]
     secret_names = {
@@ -68,12 +77,28 @@ def classify_paths(paths: List[str]) -> Optional[str]:
 
 
 def artifacts_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Tuple[List[str], List[str]]:
-    """(paths read, paths written) named in a call's string arguments."""
-    text_parts = [v for v in (arguments or {}).values() if isinstance(v, str)]
+    """(paths read, paths written) named in a call's string arguments.
+
+    A path argument (`file_path`, `path`, ... as `actionkind` names them) is a path as a whole, also when
+    it has no `/` (`.env`). A write or edit call writes every path it names. In a shell command a path is
+    written only when the shell reader Kavach already has (`fs_rules.mutated_paths`: redirect targets,
+    operands of rm, mv, cp, tee, ...) says the command changes it; every other path is read
+    (docs/minister-bug-hunt.md A8). Any other call keeps the older text hint."""
+    from . import actionkind, toolshape           # late: actionkind reads the host tool table
+    args = arguments or {}
+    text_parts = [v for v in args.values() if isinstance(v, str)]
     blob = "\n".join(text_parts)
-    paths = sorted(set(_PATH_RE.findall(blob)))
+    found = set(_PATH_RE.findall(blob))
+    found |= {v.strip() for k, v in args.items()
+              if actionkind._PATH_KEY.match(str(k)) and isinstance(v, str) and v.strip() and "\n" not in v}
+    paths = sorted(found)
     if not paths:
         return [], []
-    from . import actionkind                      # late: actionkind reads the host tool table
-    is_write = actionkind.classify(tool_name, arguments).kind in ("write", "edit") or bool(_WRITE_HINT_TEXT.search(blob))
-    return ([], paths) if is_write else (paths, [])
+    if actionkind.classify(tool_name, arguments).kind in ("write", "edit"):
+        return [], paths
+    command = toolshape.command_of(tool_name, args)
+    if command is not None:
+        from .ministers import fs_rules           # late: the ministers import this module
+        changed = {m.strip().strip("'\"") for m in fs_rules.mutated_paths(command)}
+        return [p for p in paths if p not in changed], [p for p in paths if p in changed]
+    return ([], paths) if _WRITE_HINT_TEXT.search(blob) else (paths, [])

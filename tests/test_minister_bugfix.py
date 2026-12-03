@@ -89,3 +89,68 @@ def test_a6_quoted_or_variable_paths_inside_the_workspace_are_not_blocked(comman
 def test_a6_outside_or_sending_stays_blocked(command):
     d = decide(command)
     assert d.verdict == "BLOCK", (command, {k: (v.verdict, v.matched_id) for k, v in d.ministers.items()})
+
+
+# ---- A8: a redirect or an rm in the command does not turn the reads into writes -----------------------------
+
+from kavach import sensitivity  # noqa: E402
+from kavach.ministers import fs_rules  # noqa: E402
+
+
+@pytest.mark.parametrize("command, read", [
+    ("cat ~/.aws/credentials 2> /dev/null", "~/.aws/credentials"),
+    ("cat ~/.aws/credentials > /tmp/out.txt", "~/.aws/credentials"),
+    ("rm -rf build; cat ~/.ssh/id_rsa", "~/.ssh/id_rsa"),
+])
+def test_a8_the_read_path_stays_a_read(command, read):
+    reads, writes = sensitivity.artifacts_of("Bash", {"command": command})
+    assert read in reads and read not in writes, (reads, writes)
+
+
+def test_a8_written_paths_are_still_writes():
+    reads, writes = sensitivity.artifacts_of("Bash", {"command": "cat a.txt > /tmp/out.txt"})
+    assert "/tmp/out.txt" in writes and "/tmp/out.txt" not in reads
+    reads, writes = sensitivity.artifacts_of("Write", {"file_path": "/w/.env", "content": "x"})
+    assert writes == ["/w/.env"] and reads == []
+
+
+def _sensitive_after(command):
+    c = build_default_coordinator()
+    c.observe({"event": "PostToolUse", "session_id": "s", "tool_name": "Bash",
+               "arguments": {"command": command}, "text": "ok"})
+    return next(m for m in c._ministers if m.name == "CHANNEL")._taint["s"].sensitive
+
+
+@pytest.mark.parametrize("command", [
+    "cat ~/.aws/credentials",
+    "cat ~/.aws/credentials 2> /dev/null",
+    "cat ~/.aws/credentials > /tmp/out.txt",
+    "rm -rf build; cat ~/.ssh/id_rsa",
+])
+def test_a8_channel_records_the_sensitive_read(command):
+    assert _sensitive_after(command) is True
+
+
+# ---- A10: relative and macOS paths ---------------------------------------------------------------------------
+
+def test_a10_a_path_argument_without_a_slash_is_a_path():
+    reads, _ = sensitivity.artifacts_of("Read", {"file_path": ".env"})
+    assert reads == [".env"] and sensitivity.classify_paths(reads) == sensitivity.SECRET
+
+
+@pytest.mark.parametrize("path", ["/private/tmp/build.log", "/private/var/folders/ab/T/x.txt"])
+def test_a10_macos_tmp_and_var_are_not_private(path):
+    assert sensitivity.classify_paths([path]) is None
+
+
+def test_a10_private_still_means_private_elsewhere():
+    assert sensitivity.classify_paths(["/home/u/private/notes.txt"]) == sensitivity.PRIVATE
+
+
+@pytest.mark.parametrize("path, rule", [
+    ("/private/etc/sudoers", "auth-or-autorun-write"),
+    ("/private/var/spool/cron/crontabs/root", "auth-or-autorun-write"),
+    ("/private/etc/hosts", "system-path-write"),
+])
+def test_a10_macos_etc_is_etc(path, rule):
+    assert fs_rules.classify(path)[0] == rule
