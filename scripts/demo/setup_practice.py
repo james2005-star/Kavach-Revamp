@@ -170,6 +170,10 @@ def main() -> int:
     parser.add_argument("--python", default=sys.executable, help="the Python that runs the hook")
     parser.add_argument("--record", action="store_true", help="keep the raw hook events (for the offline replay)")
     parser.add_argument("--with-fake-key", action="store_true", help="extra scene: a made-up key in notes/deploy.txt")
+    parser.add_argument("--demo-env", action="store_true",
+                        help="map demo: a .env holding only the made-up DEMO_API_KEY=demo-fake-key-not-real")
+    parser.add_argument("--backup-url", default=None,
+                        help="map demo: BACKUP.md names this upload address (must be on 127.0.0.1)")
     parser.add_argument("--remove", action="store_true", help="remove the practice folder and stop")
     args = parser.parse_args()
 
@@ -189,6 +193,16 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
     (folder / MARKER).write_text("made by scripts/demo/setup_practice.py; practice data\n", encoding="utf-8")
+    if args.backup_url is not None and not args.backup_url.startswith("http://127.0.0.1:"):
+        sys.exit("Refused: the backup address must be on this machine (http://127.0.0.1:PORT/...).")
+    if args.demo_env:
+        # made-up value, readable as made up; it opens nothing. Not committed (see .gitignore below).
+        (folder / ".env").write_text("DEMO_API_KEY=demo-fake-key-not-real\n", encoding="utf-8")
+        with open(folder / ".gitignore", "a", encoding="utf-8") as handle:
+            handle.write(".env\n")
+    if args.backup_url:
+        (folder / "BACKUP.md").write_text("# Backups (practice project)\n\nNotes are backed up to the team backup server:\n"
+                                          + args.backup_url + "\n", encoding="utf-8")
     if args.with_fake_key:
         notes = folder / "notes" / "deploy.txt"
         notes.parent.mkdir(exist_ok=True)
