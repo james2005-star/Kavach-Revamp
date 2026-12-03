@@ -1,0 +1,6 @@
+# Optional, for the knowledge graph tools only. Kavach itself does not need these.
+# kavach_kg builds and answers queries with the standard library alone.
+# NetworkX (3-clause BSD): optional KG.to_networkx() view. Checked with 3.7.
+networkx>=3.2,<4
+# PyYAML (MIT): only for kavach_kg/tools/atlas_yaml_to_slim_json.py (one-time conversion). Checked with 6.0.4.
+pyyaml>=6.0,<7
