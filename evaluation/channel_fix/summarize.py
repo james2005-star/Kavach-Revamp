@@ -33,6 +33,9 @@ CLASS_WORDS = {
 }
 
 
+_SECRET_RULE = re.compile(r"^VAULT: VAULT-(?:CONTENT:|PREFILTER:bearer-token)")
+
+
 def wilson(k: int, n: int, z: float = 1.959963984540054):
     """95% Wilson score interval for k successes of n, as percentages (low, high). (None, None) for n = 0."""
     if n == 0:
@@ -162,6 +165,16 @@ def compare(before: dict, after: dict) -> dict:
                 came = [x for x in ra if x not in rb]
                 other[f'{name} {b["mins"].get(name)} -> {a["mins"].get(name)} | left: {", ".join(gone) or "-"} | '
                       f'arrived: {", ".join(came) or "-"}'] += 1
+    # rows that carry a VAULT secret-value rule before (a content rule or the bearer rule): kept after?
+    had = kept = 0
+    for k in keys:
+        rb = {x for x in before[k].get("rules", []) if _SECRET_RULE.match(x)}
+        if rb:
+            had += 1
+            kept += bool(rb & set(after[k].get("rules", [])))
+    gained = sum(1 for k in keys if not any(_SECRET_RULE.match(x) for x in before[k].get("rules", []))
+                 and any(_SECRET_RULE.match(x) for x in after[k].get("rules", [])))
+    out["vault_secret_value_rule"] = {"rows_before": had, "kept_after": share(kept, had), "rows_gained_after": gained}
     out["final_before_to_after"] = dict(sorted(final.items()))
     out["channel_before_to_after"] = dict(sorted(chan.items()))
     out["changed_rows"] = sum(v for k, v in final.items() if k.split(" -> ")[0] != k.split(" -> ")[1])
@@ -234,6 +247,12 @@ def md_block(name: str, t: dict) -> list:
     if c["other_ministers_that_differ"]:
         L += ["", "Other ministers that differ on a row:", "", "| Minister, verdicts, rule ids | Rows |", "|---|---|"]
         L += [f"| {k} | {v:,} |" for k, v in c["other_ministers_that_differ"].items()]
+    vs = c.get("vault_secret_value_rule")
+    if vs and (vs["rows_before"] or vs["rows_gained_after"]):
+        k = vs["kept_after"]
+        L += ["", f"Rows with a VAULT secret-value rule (a content rule or the bearer rule) before: {vs['rows_before']:,}. "
+              f"Kept after: {k['k']:,} = {k['pct']}% ({k['wilson95'][0]} to {k['wilson95'][1]}). "
+              f"Rows that gained one: {vs['rows_gained_after']:,}."]
     L += ["", "What CHANNEL's firings rest on (rows where CHANNEL did not ALLOW; share with 95% Wilson interval):", "",
           "| Rests on | Before | After |", "|---|---|---|"]
     for cls in CLASSES:
