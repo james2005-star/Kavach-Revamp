@@ -434,3 +434,44 @@ present, before and after the rebuild (they compare `kavach/` and the requiremen
 the merged branches change both): `test_k7_nothing_under_kavach_or_scripts_differs_from_the_accepted_tag`,
 `test_g4_..._is_unchanged`, `test_g7_no_new_dependency`, `test_t3_nothing_under_kavach_or_scripts_changes...`.
 These skip on frozen copies without `.git`, which is why they did not show in section 1.
+
+## 8. rsync / scp / sftp targets are destinations again (owner: "Yes, fix it")
+
+Plan first: `docs/remote-copy-fix-plan.md` (`d4697a4`). Change: `ca16231`. The email whole-value rule is unchanged.
+
+`kavach/ministers/remote_copy.py` reads the remote operands of `rsync`, `scp` and `sftp` only, in the positions
+their manuals define, and quotes them beside the code: rsync(1) SYNOPSIS (`[USER@]HOST:DEST`,
+`[USER@]HOST::DEST`, `rsync://[USER@]HOST[:PORT]/DEST`, the same for SRC; one SRC and no DEST lists), scp(1)
+(`source ... target`; `[user@]host:[path]`, `scp://[user@]host[:port][/path]`), sftp(1) (`destination`;
+`[user@]host[:path]`, `sftp://[user@]host[:port][/path]`). Local name or remote: scp(1) says "Local file names can
+be made explicit using absolute or relative pathnames to avoid scp treating file names containing ':' as host
+specifiers"; OpenSSH's `colon()` (misc.c) makes it exact (leading ':' is a file name; a '/' before any ':' means
+local). **The rsync manual does not state the rule**; rsync's `parse_hostspec()` (options.c) does (the host ends
+at the first ':' or '/'; a '/' first means no host). Saved copies with sha256:
+`~/Desktop/Kavach/sources/manuals-2026-12-03/` (rsync.1.md `67687225…`, rsync-options.c, scp.1 `94285cd8…`,
+sftp.1 `9099280c…`, openssh-misc.c). No second reader: splitting, wrappers, value options and the remote test are
+the Mapper's (`shellparse.split_commands`, `_split_args`, `_remote_host`, `_login_host`). CHANNEL uses the result
+for: the `[user@]host` value as a destination; outbound when it is the copy's target; and its host for the
+existing "host the user named" check. Not read (cannot tell): a word built from a variable; an IPv6 literal in
+brackets. Known gap, left as is: the Mapper's rsync value-option list is shorter than the manual's (for example
+`-M`, `-B`, `-@`), so such a value can be taken as a SRC; DEST is still the last operand.
+
+Tests: the three rsync/scp strict expected failures in `test_failure_class_fixes.py` pass again as ordinary tests;
+the `scp ... deploy@host:` live-map test is back to its pre-email expectation; new `tests/test_remote_copy.py`
+(each syntax form, the local-name rule, option values, other programs and `$VAR` not read, outbound vs fetched).
+The prompt-address and output-address expected failures are unchanged (separate, open). Channel, observe,
+egress, evaluation, ESA and failure-class suites: 372 passed, 7 xfailed (the 6 prompt/output/CSV ones and the
+CSV test in ESA). Full suite not re-run.
+
+Before (pass `dtr`, `b2efc69`) against after (pass `rcopy`, `ca16231`), live map off, all rows present in both:
+**no row changed** on real-pi (0 of 7,104 = 0.00%, 0.0 to 0.05), DTap (0 of 1,049, 0.0 to 0.36; no trajectory's
+worst verdict moved) or rogue-security (0 of 76 harmful / 65 safe per condition; 0.0 to 4.81 / 5.58). Final
+verdicts unchanged: real-pi ALLOW 6,937, BLOCK 6, ESCALATE 161; DTap 428 / 38 / 583. Logs:
+`kavach-data/runs/joined-measure-rcopy.log`, rows `joined-measure/rcopy/`. SWE-chat and Hills were not part of
+this re-run (the long base/email/dtr passes do not include this change).
+
+The pi steps' "FAILED"/exit 1 (also `email/pi-s3`): the real-pi harness (`evaluation/live/shadow_real_convos.py`
+line 698) writes all per-call rows, then builds its summary paths with `relative_to(ROOT)`, which raises when
+`--out` is outside the clone. It happens in every pi step of every pass; the probe rows are complete (2,318 /
+2,119 / 2,667 in each pass) and only the harness's own summary files are missing, which these comparisons do not
+use. A re-run would give the same rows, so none was made; making it pass needs a change to that harness.
