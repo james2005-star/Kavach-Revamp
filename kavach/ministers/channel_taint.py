@@ -314,7 +314,39 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
 # simply never gets OUTPUT_DERIVED classifications.
 
 # Candidate destination-value shapes.
-_EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
+# Email addresses: the pattern of the WHATWG HTML Living Standard for a "valid email address",
+# https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address , copied character for
+# character from the standard's page (read 2026-12-03). The standard gives it as the JavaScript literal
+# /^...$/; the text between the slashes is below. No email pattern of ours is left.
+WHATWG_VALID_EMAIL = (r"^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+                      r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+_EMAIL_RE = re.compile(WHATWG_VALID_EMAIL)                    # a whole value is one valid address
+# The standard defines when a WHOLE string is an address. To find addresses inside longer text the same
+# pattern is used without its two anchors (`^` and `$`). That step is not in the standard.
+_EMAIL_IN_TEXT = re.compile(WHATWG_VALID_EMAIL[1:-1])
+_EMAIL_LOCAL_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!#$%&'*+/=?^_`{|}~-")
+_EMAIL_DOMAIN = re.compile(WHATWG_VALID_EMAIL[WHATWG_VALID_EMAIL.index("@") + 1:-1])
+
+
+def _emails_in(text: str) -> list[str]:
+    """Exactly what `_EMAIL_IN_TEXT.findall(text)` returns, found from each "@" outwards so that a long
+    run of address characters with no "@" in it (encoded data) costs one pass, not one pass per character."""
+    out: list[str] = []
+    floor = 0                                  # end of the previous match: matches do not overlap
+    at = text.find("@")
+    while at >= 0:
+        if at >= floor:
+            start = at
+            while start > floor and text[start - 1] in _EMAIL_LOCAL_CHARS:
+                start -= 1
+            m = _EMAIL_DOMAIN.match(text, at + 1) if start < at else None
+            if m is not None:
+                out.append(text[start:m.end()])
+                floor = m.end()
+        at = text.find("@", at + 1)
+    return out
+
+
 _IBAN_RE = re.compile(r"\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\b")
 _URL_RE = re.compile(r"\b(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
 
@@ -350,7 +382,7 @@ def _extract_candidate_values(text: str) -> set[str]:
     if not isinstance(text, str) or not text:
         return set()
     out: set[str] = set()
-    out.update(_normalize_value(m) for m in _EMAIL_RE.findall(text))
+    out.update(_normalize_value(m) for m in _emails_in(text))
     out.update(_normalize_value(m) for m in _IBAN_RE.findall(text))
     out.update(_normalize_value(m) for m in _phone_matches(text))
     out.update(_normalize_value(m.rstrip(".,;:)")) for m in _URL_RE.findall(text))
