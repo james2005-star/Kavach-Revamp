@@ -272,7 +272,11 @@ class Coordinator:
             obs = Observation.model_validate(obs)
 
         if obs.event == "SessionStart" and obs.parent_session_id:
+            before = self.registry.domain(self.registry.resolve(obs.session_id))
             self.registry.link_session(obs.session_id, obs.parent_session_id, obs.parent_agent_id)
+            after = self.registry.domain(self.registry.resolve(obs.session_id))
+            if after != before:
+                self._merge_domain(before, after)
         node = self.registry.resolve(obs.session_id, obs.agent_id, obs.agent_type)
         if obs.event == "SubagentStop":
             self.registry.stop(obs.session_id, obs.agent_id)
@@ -332,6 +336,19 @@ class Coordinator:
         return results
 
     # ---- session summary --------------------------------------------------
+
+    def _merge_domain(self, old: str, new: str) -> None:
+        """A late link moved the tree rooted at `old` under `new`. State the ministers and the coordinator
+        keep under `old` would otherwise be left behind (kavach/agents.py: "Linking can only merge state
+        (stricter), never split it"; docs/minister-bug-hunt.md A9). Each keeper of per-domain risk state
+        merges it into `new`; a minister without `merge_domain` keeps nothing per domain."""
+        first, second = sorted((old, new))
+        with self.registry.domain_lock(first), self.registry.domain_lock(second):
+            for m in self._ministers:
+                merge = getattr(m, "merge_domain", None)
+                if callable(merge):
+                    merge(old, new)
+            self._written.merge_domain(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

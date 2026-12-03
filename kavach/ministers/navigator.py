@@ -65,6 +65,11 @@ class NavigatorMinister:
             diagnostics={"engine": "invariant-localpolicy", "event_id": event.event_id},
         )
 
+    def merge_domain(self, old: str, new: str) -> None:
+        """A late parent link moved domain `old` into `new`: `old`'s event ledger (risk state: what was
+        read, with its labels) joins `new`'s. The task contract is trust state and is not merged."""
+        self.navigator2.ledger.merge_into(old, new)
+
     def summary(self, session_id: str) -> Dict[str, Any]:
         # SECRET only: PRIVATE is also derived from another minister merely
         # escalating a call, which is too weak to tell an agent its session

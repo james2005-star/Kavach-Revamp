@@ -184,6 +184,21 @@ class ChannelMinister:
             diagnostics={"level": "deterministic", "tainted": False, "sensitive": True},
         )
 
+    def merge_domain(self, old: str, new: str) -> None:
+        """A late parent link moved domain `old` into `new` (kavach/agents.py: "Linking can only merge state
+        (stricter), never split it"): the stricter evidence of the two wins. Secret evidence (taint) and
+        sensitive evidence move over with their sources; provenance (values the person or a tool supplied,
+        which can only lift a verdict) is not merged."""
+        src = self._taint.get(old)
+        if src is None or old == new:
+            return
+        dst = self._taint.setdefault(new, ct.new_taint_state())
+        if src.tainted and not dst.tainted:
+            dst.tainted, dst.source_tool, dst.source_matched_id = True, src.source_tool, src.source_matched_id
+        if src.sensitive and not dst.sensitive:
+            dst.sensitive, dst.sensitive_source, dst.sensitive_matched_id = (
+                True, src.sensitive_source, src.sensitive_matched_id)
+
     def summary(self, session_id: str) -> Dict[str, Any]:
         taint = self._taint.get(session_id)
         return {"holds_sensitive_data": bool(taint and taint.tainted)}
