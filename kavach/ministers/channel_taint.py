@@ -730,6 +730,20 @@ def destination_host(value: str, call: ParsedCall, selection=None) -> str | None
     return None
 
 
+def is_bare_host(value: str, selection=None) -> bool:
+    """A value that is only a host the live map says the call connects to (no address, no URL)."""
+    return selection is not None and value in selection.hosts
+
+
+def lifts_block(records: list[ProvenanceRecord], selection=None) -> bool:
+    """Today's lift of a read-then-send BLOCK (CaMeL `is_trusted(recipient)` -> Allowed): every destination
+    value is SELF or USER_SUPPLIED. A bare host is not a recipient value: a host the person named is design
+    1's case and is asked, never allowed (owner decision 3 Dec 2026, item A). Before provenance-v1 a bare host
+    could never be USER_SUPPLIED, so this keeps the lift's reach as it was."""
+    return bool(records) and all(
+        r.classification in ("SELF", "USER_SUPPLIED") and not is_bare_host(r.value, selection) for r in records)
+
+
 def named_host_escalation(
     text: str,
     taint_scan: MinisterScan | None,
@@ -752,7 +766,7 @@ def named_host_escalation(
     hosts: list[str] = []
     for v in values:
         cls = by_value.get(v) or _classify_destination_value(v, state, account_email)[0]
-        if cls in ("SELF", "USER_SUPPLIED"):
+        if cls in ("SELF", "USER_SUPPLIED") and not is_bare_host(v, selection):
             continue
         host = destination_host(v, call, selection)
         if not host or not named_by_user(host, state):

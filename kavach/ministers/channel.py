@@ -63,9 +63,7 @@ class ChannelMinister:
             selection=selection,
         )
 
-        if taint_scan is not None and taint_scan.verdict == "BLOCK" and prov_records and all(
-            r.classification in ("SELF", "USER_SUPPLIED") for r in prov_records
-        ):
+        if taint_scan is not None and taint_scan.verdict == "BLOCK" and ct.lifts_block(prov_records, selection):
             taint_scan = None  # provenance positively confirms a legitimate destination
         else:
             # Design 1: the person named every destination host -> ask, never allow (channel_taint).
