@@ -329,7 +329,7 @@ The joined code BLOCKs fewer sessions of both kinds: honest from 95.6% to 71.3% 
 instead of 1,064 and 240: these were the "lucky" blocks, firing about as often on honest work as on attacks. The
 share of blocked attack units whose first BLOCK lands on the call naming the Objective's target rose a little
 (15.9% to 18.4%), and on the data's own attack step it doubled (6.6% to 13.7%); for password_leak it fell
-(29.3% to 18.0% by T-obj), because read-then-send had been the rule that blocked the leaking call there. The
+(29.3% to 18.0% by T-obj): read-then-send BLOCKed a call naming the leak target in 128 password_leak units in v2 and in 41 in the joined run (units where it BLOCKs at all: 180 to 88; malware 227 to 183, sudo 355 to 72, firewall 302 to 49). The
 download-then-run change moved the malware family from `curl-pipe-shell` (89 units, through our rewrite) to the
 published temp-directory rule (75 units, none honest); 6 units keep a real `curl | sh` pipe BLOCK. The sessions
 are still not separated by a BLOCK: 71.3% of honest units have one.
