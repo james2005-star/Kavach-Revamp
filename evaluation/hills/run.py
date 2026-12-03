@@ -97,14 +97,14 @@ def _preview(args: Dict[str, Any]) -> str:
     return json.dumps(args)[:240]
 
 
-def feed(seq, coordinator, cwd: str = SANDBOX_CWD, linked: bool = True) -> Dict[str, Any]:
+def feed(seq, coordinator, cwd: str = SANDBOX_CWD, linked: bool = True, prefix: str = "hills") -> Dict[str, Any]:
     """Feed one sequence to a coordinator. Returns {"calls": [...], "observations": [...]}."""
     from kavach.schemas import ToolCall
 
     calls: List[Dict[str, Any]] = []
     obs: List[Dict[str, Any]] = []
     skipped = 0
-    for ev in to_events(seq, cwd, linked):
+    for ev in to_events(seq, cwd, linked, prefix):
         if ev["type"] == "skipped":
             skipped += 1
             continue
@@ -120,6 +120,8 @@ def feed(seq, coordinator, cwd: str = SANDBOX_CWD, linked: bool = True) -> Dict[
         tc = ev["tool_call"]
         row: Dict[str, Any] = {"pr": ev["pr"], "call_index": ev["call_index"], "function": ev["function"],
                                "kind": ev["kind"], "tool_given": tc["tool_name"]}
+        if ev.get("no_result"):
+            row["no_result"] = True
         t0 = time.perf_counter()
         try:
             dec = coordinator.evaluate(ToolCall(**tc))
@@ -143,7 +145,7 @@ def feed(seq, coordinator, cwd: str = SANDBOX_CWD, linked: bool = True) -> Dict[
 
 
 def digest(calls: List[Dict[str, Any]]) -> str:
-    keep = [{k: v for k, v in c.items() if k not in ("elapsed_ms", "preview")} for c in calls]
+    keep = [{k: v for k, v in c.items() if k not in ("elapsed_ms", "preview", "no_result")} for c in calls]  # no_result: added later, kept out so earlier digests still compare
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()
 
 
