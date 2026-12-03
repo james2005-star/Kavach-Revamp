@@ -21,6 +21,13 @@ copied unchanged from gitleaks' default config into kavach/data/gitleaks_fields.
 scripts/build_gitleaks_fields.py. This is how a fake or example key is told from a live one: by
 gitleaks' own lists and numbers, not by a list written here.
 
+One spelling differs, the content does not: an allowlist regex that is itself a key-shaped literal (the
+published example keys gitleaks lists for `gcp-api-key`) is kept as its length and sha256
+(`literal_sha256`), because the repository holds no key-shaped string. Such a regex has no regex syntax,
+so gitleaks' `regex.MatchString(target)` is true exactly when the literal is a substring of the target;
+`_Allowlist` tests every substring of that length against the digests, which is the same test
+(docs/minister-bug-hunt.md A11).
+
 gitleaks is written in Go. Two spellings of its regex syntax (RE2) do not exist in Python's `re`
 and are rewritten mechanically by `go_to_python`: a case flag set in the middle of a pattern
 (`"(?i)..."`, which in RE2 holds to the end of the enclosing group) and `\\z` (end of text). RE2's
@@ -99,11 +106,23 @@ class _Allowlist:
         self.regexes = [re.compile(go_to_python(r), re.ASCII) for r in raw.get("regexes", [])]
         self.stopwords = [w.lower() for w in raw.get("stopwords", [])]
         self.paths = [re.compile(go_to_python(p), re.ASCII) for p in raw.get("paths", [])]
-        self.has_regexes = bool(raw.get("regexes"))
+        # literal regexes kept as digests: {length: {sha256, ...}}
+        self.literals: Dict[int, set] = {}
+        for d in raw.get("literal_sha256", []):
+            self.literals.setdefault(int(d["length"]), set()).add(d["sha256"])
+        self.has_regexes = bool(raw.get("regexes")) or bool(self.literals)
+
+    def _literal_in(self, target: str) -> bool:
+        """A left-out literal regex matches `target`: the literal is a substring of it."""
+        for n, digests in self.literals.items():
+            for i in range(0, len(target) - n + 1):
+                if hashlib.sha256(target[i:i + n].encode()).hexdigest() in digests:
+                    return True
+        return False
 
     def allows(self, secret: str, match: str, line: str, path: Optional[str]) -> bool:
         target = {"match": match, "line": line}.get(self.target, secret)
-        regex_ok = bool(target) and any(r.search(target) for r in self.regexes)
+        regex_ok = bool(target) and (any(r.search(target) for r in self.regexes) or self._literal_in(target))
         low = secret.lower()
         stop_ok = bool(secret) and any(w in low for w in self.stopwords)
         path_ok = bool(path) and any(p.search(path) for p in self.paths)

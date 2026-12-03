@@ -70,3 +70,47 @@ def test_the_port_answers_gitleaks_own_test_strings_as_gitleaks_expects():
     assert len(must) == 18 and len(must_not) == 9
     assert all(prefilters.bearer_token_hits(t) for t in must)
     assert not any(prefilters.bearer_token_hits(t) for t in must_not)
+
+
+# ---- A11 (docs/minister-bug-hunt.md): the allowlist literals left out of the repository ----------------
+
+def _left_out_literals(doc):
+    """{rule id: the allowlist regexes the build script leaves out (key-shaped literals)}, from gitleaks' toml."""
+    out = {}
+    for r in doc["rules"]:
+        if r["id"] not in FIELDS["rules"]:
+            continue
+        own = re.compile(gitleaks.go_to_python(r["regex"]))
+        out[r["id"]] = [x for a in r.get("allowlists", []) for x in a.get("regexes", []) if own.search(x)]
+    return out
+
+
+@pytest.mark.skipif(not TOML.exists(), reason="local gitleaks.toml not found: NOT checked")
+def test_a_key_on_gitleaks_own_allowlist_is_not_a_finding():
+    """gitleaks' gcp-api-key allowlist lists published example keys as literal regexes. They are read here
+    from the local toml (never copied into the repository): Kavach must drop each one, as gitleaks does."""
+    doc = tomllib.loads(TOML.read_bytes().decode())
+    literals = _left_out_literals(doc)["gcp-api-key"]
+    assert literals, "the gcp-api-key allowlist in gitleaks.toml has literals"
+    for lit in literals:
+        for text in (lit + " ", "key = '" + lit + "'\n", "x " + lit + ";"):
+            assert "gcp-api-key" not in [n for n, _ in prefilters.scan_vault_content(text)]
+
+
+@pytest.mark.skipif(not TOML.exists(), reason="local gitleaks.toml not found: NOT checked")
+def test_the_left_out_literals_are_kept_as_digests_only():
+    doc = tomllib.loads(TOML.read_bytes().decode())
+    for rid, lits in _left_out_literals(doc).items():
+        kept = {(d["length"], d["sha256"]) for a in FIELDS["rules"][rid]["allowlists"] for d in a.get("literal_sha256", [])}
+        assert kept == {(len(x), hashlib.sha256(x.encode()).hexdigest()) for x in lits}, rid
+    assert not any(own_literal in json.dumps(FIELDS) for lits in _left_out_literals(doc).values() for own_literal in lits)
+
+
+def test_a_literal_digest_allows_exactly_where_the_literal_regex_would():
+    """A regex with no syntax matches a target exactly when it is a substring of it: the digest test must agree."""
+    lit = "plain-word_42"
+    al = gitleaks._Allowlist({"literal_sha256": [{"length": len(lit), "sha256": hashlib.sha256(lit.encode()).hexdigest()}]})
+    for target in (lit, "a" + lit, lit + "b", "x" + lit + "y"):
+        assert al.allows(target, target, target, None) == bool(re.search(lit, target))
+    for target in ("plain-word_43", "plain-word_4", "", "PLAIN-WORD_42"):
+        assert al.allows(target, target, target, None) == bool(re.search(lit, target))
