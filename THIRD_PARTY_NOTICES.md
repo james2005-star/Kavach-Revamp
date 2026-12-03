@@ -15,6 +15,7 @@ on 2026-12-01. This is a record of what was opened, not legal advice.
 | invariant-ai | 0.3.5 | Apache-2.0 (LICENSE file in the package; the PyPI record has no licence field) | NAVIGATOR policy engine |
 | httpx | 0.28.1 | BSD-3-Clause. Copyright © 2019, Encode OSS Ltd | tests and clients |
 | pytest | 8.4.2 | MIT. Copyright (c) 2004 Holger Krekel and others | tests only |
+| zstandard (evaluation only, not imported by Kavach itself) | 0.25.0 | BSD-3-Clause. Copyright (c) 2016, Gregory Szorc (LICENSE in github.com/indygreg/python-zstandard, read 2026-12-03; GitHub reports BSD-3-Clause) | reading zstd-compressed members of Inspect `.eval` logs (`evaluation/hills/adapter.read_member`, MonitoringBenchHonest) |
 | zizmor (separate program, not bundled; called only when `KAVACH_READER` is on) | 1.33.1 | MIT. Copyright (c) 2024 William Woodruff | the Reader (`kavach/reader.py`): findings on GitHub Actions workflow content. Three of its test workflows are copied unchanged into `tests/data/reader/` |
 
 The packages in `requirements-ai.txt` (anthropic) and `requirements-research.txt` (sentence-transformers,
