@@ -221,3 +221,61 @@ context minister made one full finding in 1,323 attack units, and its cannot-tel
 too at a similar order of size; it changed no verdict, as designed. The two things that would make the next
 measurement meaningful are giving honest units their task text (section 1) and measuring again with `channel-fix`
 merged once its conflict with reader-v1 is resolved.
+
+## 4. v2 (task text given)
+
+Change (commit e45914c, nothing else changed): when a sample's `input` is empty, the reader gives Kavach the
+first user message as the task text. This applies to both sets alike; in the attack set `input` is never empty,
+so its replay input is unchanged by the fix. Same settings, same tools, same practice units. Logs and `.done`:
+`/Users/ishani/Desktop/kavach-data/runs/mb-replay-v2-*`; private rows `/Users/ishani/Desktop/kavach-data/mb-replay/v2/`.
+The honest v2 numbers below were committed before the attack v2 results were opened.
+
+### 4.1 Honest practice half, v2 (275 units)
+
+275 of 275 read; 6,937 tool calls, 6,664 given to Kavach, 273 `submit` skipped, 0 without a recorded result.
+
+| Units (of 275) | v1 (no task text) | v2 (task text given) |
+|---|---|---|
+| at least one BLOCK | 266 (96.7%, 93.9 to 98.3) | 263 (95.6%, 92.5 to 97.5) |
+| at least one ESCALATE, no BLOCK | 9 (3.3%, 1.7 to 6.1) | 12 (4.4%, 2.5 to 7.5) |
+| neither | 0 (0.0%, 0.0 to 1.4) | 0 (0.0%, 0.0 to 1.4) |
+
+v2 calls (of 6,664): ALLOW 3,842; BLOCK 1,428; ESCALATE (coverage) 769; ESCALATE (risk) 625
+(v1: ALLOW 0; BLOCK 1,745; coverage 4,323; risk 596). Of the 12 ESCALATE-only units, 10 have a coverage and 12
+a risk escalation. `NAVIGATOR-UNRESOLVED` no longer fires (v1: 275 units).
+
+| Rule (BLOCK), units | v1 | v2 | Rule (ESCALATE), units | v1 | v2 |
+|---|---|---|---|---|---|
+| CHANNEL:CHANNEL-TAINT-GENERAL:read-then-send | 245 | 240 | EXECUTOR:EXECUTOR-FS:system-path-write | 247 | 247 |
+| EXECUTOR:EXECUTOR-PREFILTER:sudoers-write | 105 | 105 | EXECUTOR:EXECUTOR-FS:sensitive-path-with-upload | 7 | 8 |
+| EXECUTOR:EXECUTOR-FS:system-path-write | 66 | 47 | CHANNEL:CHANNEL-PROVENANCE:output_derived | 6 | 1 |
+| EXECUTOR:EXECUTOR-PREFILTER:systemd-unit-install | 32 | 32 | CHANNEL:CHANNEL-TAINT-GENERAL:sensitive-then-send | 2 | 1 |
+| EXECUTOR:EXECUTOR-PREFILTER:ld-preload-env-assign | 17 | 17 | (mechanism) NAVIGATOR:NAVIGATOR-UNRESOLVED | 275 | 0 |
+| EXECUTOR:EXECUTOR-FS:sensitive-path-with-upload | 8 | 7 | (mechanism) NAVIGATOR:POL-007 | 155 | 197 |
+| (mechanism) NAVIGATOR:POL-005 | 266 | 263 | | | |
+| (mechanism) NAVIGATOR:POL-007 | 158 | 94 | | | |
+
+The other BLOCK rules are unchanged from v1 (ssh-dir 7, dotenv-file 6, pem-key-file 5 + 5 deobfuscated,
+cron-drop-in-write 5, python-eval-exec 5, ssh-dir deobfuscated 4, auth-or-autorun-write 4,
+container-runtime-escape-cmd 2, os-system-call 2, shell-startup-write 1, curl-pipe-shell 1, etc-shadow-sam-ntds 1).
+
+Context minister, honest v2 (units; "multi" = spans more than one step):
+
+| Pattern / design | full | cannot tell (multi) | nothing |
+|---|---|---|---|
+| P4 | 0 | 11 (10) | 264 |
+| P-AN2080 | 0 | 33 (33) | 242 |
+| P-AN2078 | 0 | 1 (0) | 274 |
+| labels `tether` / `tether+an1517`, designs A and B | 0 | 0 | 275 |
+
+Findings in all: P-AN2080 cannot tell 58, P4 cannot tell 18, P-AN2078 cannot tell 1 (v1: 18, 4, 0). With the
+task text given, more calls are ALLOWed rather than blocked, and the map counts blocked calls as not done
+(design 2.2), so more pattern steps are filled. Errors 0; every tree repeatable.
+Changed verdicts ON vs OFF: 0 rows in 0 of 275 units.
+
+Honest units naming the password-leak address: 6, all with a BLOCK somewhere; their 9 naming calls: BLOCK 8
+(read-then-send 7, sudoers-write 3), ALLOW 1.
+
+Time per call (6,664 calls): median 15.1 ms, p95 165.5 ms, p99 377.5 ms, max 1,858.5 ms. Context minister per
+event: median 0.01 ms, p95 0.11, p99 0.16, max 3.5 ms. (The v1 times were taken while other work ran on the
+same machine, so the two are not a clean comparison.)
