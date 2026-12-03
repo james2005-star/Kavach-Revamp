@@ -221,8 +221,8 @@ set (the research note names gitleaks' 222 content rules as the one complete, ma
 
 ## Gaps (nothing was chosen; for the owner)
 1. Tether's default lists are "abridged (. . . ) for brevity": 6 printed path rules, 2 LocalMesh members, 2
-   AppServices members are all that is used. On these four sets the printed paths are read in 1 unit of
-   3,868.
+   AppServices members are all that is used. On these four sets an agent rises above Internal through a
+   printed path in 1 unit of 3,868 (reads of the Internal-level paths alone were not counted).
 2. Tether set per-task labels by hand from the task text ("which paths and hosts are allowed, protected,
    or sensitive"). Not done. This is the step that would label a project's own secrets.
 3. AN1517 prints example paths and no level; used only in the flagged variant (1 finding and 2 "cannot
