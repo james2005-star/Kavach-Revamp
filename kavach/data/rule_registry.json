@@ -8264,7 +8264,7 @@
     }
    },
    "introduced": {
-    "commit": "provenance-v1",
+    "commit": "d17f016",
     "date": "2026-12-04"
    },
    "verdict_policy": "coded: ESCALATE",
