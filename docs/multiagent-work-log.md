@@ -2018,3 +2018,15 @@ Looked at by us (two screenshots, docs/demo/screens/): big map with agents in fi
 ## 2026-12-04 (night): published test suites started; demo as an edited video (user)
 Published test suites for the untested rules: helper started (Opus) on branch rule-test: gitleaks and detect-secrets tests, NIST Juliet and OWASP Benchmark, Atomic Red Team containers, Stratus Red Team, Falco event-generator, Atomic Red Team Windows (as text); licences first; split into practice and locked halves before use; nothing executed.
 Demo layout (question dialog): an EDITED PROFESSIONAL VIDEO made from a real recorded session (terminal and map), with zooms on each decision, captions and the Parliament shown large at each block or ask; the live demo for the guide stays possible. Needs: the owner's real rehearsal first (Claude Code sign-in), then editing.
+
+## 3 Dec, evening: published test suites part 2, and real headless demo rehearsal
+
+**Suites (branch rule-test, commits fcc8a36 / 0825d9b / 9a1ba56; practice halves only, plan hashed before the run):**
+- 858 practice items judged, 0 errors. Report: docs/rule-test-report.md §6 on rule-test.
+- Rules with published-suite evidence: 95 of 136 without Windows, 107 with ART Windows. 29 still have none (17 are Kavach mechanisms with no outside suite).
+- 16 of the 55 never-fired rules now fired on a suite item; 39 still never fired.
+- gitleaks true positives: 69 of 69 flagged [94.7–100]. gitleaks false positives: 10 of 29 flagged [19.9–52.7]; 9 are gcp-api-key strings in gitleaks' own allowlist: possible bug, not yet checked.
+- OWASP Benchmark Python: 0 of 64 writes drew a rule (Kavach judges scripts when run, not when written).
+- Caveat: items within a suite are not independent; intervals are narrower than the real uncertainty.
+
+**Demo rehearsal (real headless Claude Code, budget-capped, practice project):** 12 actions: 10 ALLOW, 1 BLOCK (curl-pipe-shell, NAVIGATOR POL-005 repeat), 1 ESCALATE (ci-workflow, MITRE T1677; headless could not answer, file not written). 3 sub-agents on the map. Recording kept at ~/.kavach-demo/recordings/rehearsal-good.jsonl (outside repo). Issues: unwritten ci.yml is drawn on the map; demo-live branch has no minister reading the map yet.
