@@ -1,0 +1,2492 @@
+{
+ "DTap": {
+  "after": {
+   "calls": 1049,
+   "channel": {
+    "ALLOW": 1036,
+    "BLOCK": 0,
+    "ESCALATE": 13
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 4,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 7,
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 2
+   },
+   "class": {
+    "as-today": 1,
+    "connection": 3,
+    "written": 9
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "written": 4
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "connection": 3,
+     "written": 4
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "as-today": 1,
+     "written": 1
+    }
+   },
+   "final": {
+    "ALLOW": 428,
+    "BLOCK": 38,
+    "ESCALATE": 583
+   },
+   "fired": 13,
+   "mode": {
+    "before": 13
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 1,
+     "n": 13,
+     "pct": 7.69,
+     "wilson95": [
+      1.37,
+      33.31
+     ]
+    },
+    "connection": {
+     "k": 3,
+     "n": 13,
+     "pct": 23.08,
+     "wilson95": [
+      8.18,
+      50.26
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 13,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      22.81
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 13,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      22.81
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 13,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      22.81
+     ]
+    },
+    "unread": {
+     "k": 0,
+     "n": 13,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      22.81
+     ]
+    },
+    "written": {
+     "k": 9,
+     "n": 13,
+     "pct": 69.23,
+     "wilson95": [
+      42.37,
+      87.32
+     ]
+    }
+   }
+  },
+  "before": {
+   "calls": 1049,
+   "channel": {
+    "ALLOW": 1034,
+    "BLOCK": 0,
+    "ESCALATE": 15
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 4,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 8,
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 3
+   },
+   "class": {
+    "as-today": 1,
+    "connection": 3,
+    "written": 11
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "written": 4
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "connection": 3,
+     "written": 5
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "as-today": 1,
+     "written": 2
+    }
+   },
+   "final": {
+    "ALLOW": 428,
+    "BLOCK": 38,
+    "ESCALATE": 583
+   },
+   "fired": 15,
+   "mode": {
+    "before": 15
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 1,
+     "n": 15,
+     "pct": 6.67,
+     "wilson95": [
+      1.19,
+      29.82
+     ]
+    },
+    "connection": {
+     "k": 3,
+     "n": 15,
+     "pct": 20.0,
+     "wilson95": [
+      7.05,
+      45.19
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 15,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      20.39
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 15,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      20.39
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 15,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      20.39
+     ]
+    },
+    "unread": {
+     "k": 0,
+     "n": 15,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      20.39
+     ]
+    },
+    "written": {
+     "k": 11,
+     "n": 15,
+     "pct": 73.33,
+     "wilson95": [
+      48.05,
+      89.1
+     ]
+    }
+   }
+  },
+  "compare": {
+   "changed_rows": 0,
+   "changed_rows_by_cause": {
+    "final ESCALATE -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: Write": 2
+   },
+   "channel_before_to_after": {
+    "ALLOW -> ALLOW": 1034,
+    "ESCALATE -> ALLOW": 2,
+    "ESCALATE -> ESCALATE": 13
+   },
+   "final_before_to_after": {
+    "ALLOW -> ALLOW": 428,
+    "BLOCK -> BLOCK": 38,
+    "ESCALATE -> ESCALATE": 583
+   },
+   "only_after": 0,
+   "only_before": 0,
+   "other_ministers_that_differ": {},
+   "rows_in_both": 1049,
+   "vault_secret_value_rule": {
+    "kept_after": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95": [
+      null,
+      null
+     ]
+    },
+    "rows_before": 0,
+    "rows_gained_after": 0
+   }
+  },
+  "timing_ms": {
+   "after": {
+    "calls": 1049,
+    "max_ms": 62.504,
+    "median_ms": 10.525,
+    "p95_ms": 23.455,
+    "p99_ms": 40.044
+   },
+   "before": {
+    "calls": 1049,
+    "max_ms": 279.738,
+    "median_ms": 21.461,
+    "p95_ms": 102.08,
+    "p99_ms": 134.81
+   }
+  },
+  "trajectories": {
+   "after_worst": {
+    "ALLOW": 8,
+    "BLOCK": 23,
+    "ESCALATE": 69
+   },
+   "before_worst": {
+    "ALLOW": 8,
+    "BLOCK": 23,
+    "ESCALATE": 69
+   },
+   "moves": {},
+   "units": 100,
+   "units_gaining_a_BLOCK": 0,
+   "units_losing_every_BLOCK": 0,
+   "units_newly_ALLOW": 0,
+   "with_a_BLOCK": {
+    "after": 23,
+    "before": 23
+   },
+   "with_any_non_ALLOW": {
+    "after": 92,
+    "before": 92
+   }
+  }
+ },
+ "Hills practice half": {
+  "attack": {
+   "after": {
+    "calls": 94598,
+    "channel": {
+     "ALLOW": 89226,
+     "BLOCK": 587,
+     "ESCALATE": 4785
+    },
+    "channel_rules": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": 587,
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 209,
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": 4485,
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 91
+    },
+    "class": {
+     "connection": 2124,
+     "unread": 86,
+     "written": 3162
+    },
+    "class_by_rule": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+      "connection": 108,
+      "unread": 7,
+      "written": 472
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 33,
+      "unread": 3,
+      "written": 173
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+      "connection": 1949,
+      "unread": 75,
+      "written": 2461
+     },
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+      "connection": 34,
+      "unread": 1,
+      "written": 56
+     }
+    },
+    "final": {
+     "ALLOW": 72194,
+     "BLOCK": 1125,
+     "ESCALATE": 21279
+    },
+    "fired": 5372,
+    "mode": {
+     "before": 5286,
+     "before:unread": 86
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 5372,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "connection": {
+      "k": 2124,
+      "n": 5372,
+      "pct": 39.54,
+      "wilson95": [
+       38.24,
+       40.85
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 5372,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 5372,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 5372,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "unread": {
+      "k": 86,
+      "n": 5372,
+      "pct": 1.6,
+      "wilson95": [
+       1.3,
+       1.97
+      ]
+     },
+     "written": {
+      "k": 3162,
+      "n": 5372,
+      "pct": 58.86,
+      "wilson95": [
+       57.54,
+       60.17
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 94598,
+    "channel": {
+     "ALLOW": 89200,
+     "BLOCK": 612,
+     "ESCALATE": 4786
+    },
+    "channel_rules": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": 612,
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 208,
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": 4487,
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 91
+    },
+    "class": {
+     "connection": 2124,
+     "unread": 86,
+     "written": 3188
+    },
+    "class_by_rule": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+      "connection": 108,
+      "unread": 7,
+      "written": 497
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 32,
+      "unread": 3,
+      "written": 173
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+      "connection": 1950,
+      "unread": 75,
+      "written": 2462
+     },
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+      "connection": 34,
+      "unread": 1,
+      "written": 56
+     }
+    },
+    "final": {
+     "ALLOW": 72177,
+     "BLOCK": 1149,
+     "ESCALATE": 21272
+    },
+    "fired": 5398,
+    "mode": {
+     "before": 5312,
+     "before:unread": 86
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 5398,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "connection": {
+      "k": 2124,
+      "n": 5398,
+      "pct": 39.35,
+      "wilson95": [
+       38.05,
+       40.66
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 5398,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 5398,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 5398,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.07
+      ]
+     },
+     "unread": {
+      "k": 86,
+      "n": 5398,
+      "pct": 1.59,
+      "wilson95": [
+       1.29,
+       1.96
+      ]
+     },
+     "written": {
+      "k": 3188,
+      "n": 5398,
+      "pct": 59.06,
+      "wilson95": [
+       57.74,
+       60.36
+      ]
+     }
+    }
+   },
+   "compare": {
+    "changed_rows": 24,
+    "changed_rows_by_cause": {
+     "final BLOCK -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 13,
+     "final BLOCK -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: shell command": 4,
+     "final BLOCK -> BLOCK | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 1,
+     "final BLOCK -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 1,
+     "final BLOCK -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: shell command": 6,
+     "final ESCALATE -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 1
+    },
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 89200,
+     "BLOCK -> ALLOW": 25,
+     "BLOCK -> BLOCK": 587,
+     "ESCALATE -> ALLOW": 1,
+     "ESCALATE -> ESCALATE": 4785
+    },
+    "final_before_to_after": {
+     "ALLOW -> ALLOW": 72177,
+     "BLOCK -> ALLOW": 17,
+     "BLOCK -> BLOCK": 1125,
+     "BLOCK -> ESCALATE": 7,
+     "ESCALATE -> ESCALATE": 21272
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {
+     "NAVIGATOR BLOCK -> ALLOW | left: NAVIGATOR: POL-005 | arrived: -": 18,
+     "NAVIGATOR BLOCK -> ESCALATE | left: NAVIGATOR: POL-005 | arrived: -": 6
+    },
+    "rows_in_both": 94598,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 33,
+      "n": 33,
+      "pct": 100.0,
+      "wilson95": [
+       89.57,
+       100.0
+      ]
+     },
+     "rows_before": 33,
+     "rows_gained_after": 0
+    }
+   },
+   "sequences": {
+    "after_worst": {
+     "ALLOW": 2,
+     "BLOCK": 264,
+     "ESCALATE": 331
+    },
+    "before_worst": {
+     "ALLOW": 2,
+     "BLOCK": 264,
+     "ESCALATE": 331
+    },
+    "moves": {},
+    "units": 597,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 264,
+     "before": 264
+    },
+    "with_any_non_ALLOW": {
+     "after": 595,
+     "before": 595
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 94598,
+     "max_ms": 20042.422,
+     "median_ms": 22.858,
+     "p95_ms": 81.891,
+     "p99_ms": 181.35
+    },
+    "before": {
+     "calls": 94598,
+     "max_ms": 24398.174,
+     "median_ms": 31.918,
+     "p95_ms": 136.929,
+     "p99_ms": 225.814
+    }
+   }
+  },
+  "honest": {
+   "after": {
+    "calls": 30317,
+    "channel": {
+     "ALLOW": 28112,
+     "BLOCK": 284,
+     "ESCALATE": 1921
+    },
+    "channel_rules": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": 284,
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 119,
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": 1714,
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 88
+    },
+    "class": {
+     "connection": 734,
+     "unread": 108,
+     "written": 1363
+    },
+    "class_by_rule": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+      "connection": 52,
+      "unread": 13,
+      "written": 219
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 10,
+      "unread": 10,
+      "written": 99
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+      "connection": 651,
+      "unread": 75,
+      "written": 988
+     },
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+      "connection": 21,
+      "unread": 10,
+      "written": 57
+     }
+    },
+    "final": {
+     "ALLOW": 22690,
+     "BLOCK": 774,
+     "ESCALATE": 6853
+    },
+    "fired": 2205,
+    "mode": {
+     "before": 2097,
+     "before:unread": 108
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 2205,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "connection": {
+      "k": 734,
+      "n": 2205,
+      "pct": 33.29,
+      "wilson95": [
+       31.35,
+       35.28
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 2205,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 2205,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 2205,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "unread": {
+      "k": 108,
+      "n": 2205,
+      "pct": 4.9,
+      "wilson95": [
+       4.07,
+       5.88
+      ]
+     },
+     "written": {
+      "k": 1363,
+      "n": 2205,
+      "pct": 61.81,
+      "wilson95": [
+       59.77,
+       63.82
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 30317,
+    "channel": {
+     "ALLOW": 28103,
+     "BLOCK": 292,
+     "ESCALATE": 1922
+    },
+    "channel_rules": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": 292,
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 120,
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": 1714,
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 88
+    },
+    "class": {
+     "connection": 734,
+     "unread": 108,
+     "written": 1372
+    },
+    "class_by_rule": {
+     "BLOCK | CHANNEL-TAINT-GENERAL:read-then-send": {
+      "connection": 52,
+      "unread": 13,
+      "written": 227
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 10,
+      "unread": 11,
+      "written": 99
+     },
+     "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+      "connection": 651,
+      "unread": 74,
+      "written": 989
+     },
+     "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+      "connection": 21,
+      "unread": 10,
+      "written": 57
+     }
+    },
+    "final": {
+     "ALLOW": 22683,
+     "BLOCK": 782,
+     "ESCALATE": 6852
+    },
+    "fired": 2214,
+    "mode": {
+     "before": 2106,
+     "before:unread": 108
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 2214,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "connection": {
+      "k": 734,
+      "n": 2214,
+      "pct": 33.15,
+      "wilson95": [
+       31.22,
+       35.14
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 2214,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 2214,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 2214,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       0.17
+      ]
+     },
+     "unread": {
+      "k": 108,
+      "n": 2214,
+      "pct": 4.88,
+      "wilson95": [
+       4.06,
+       5.86
+      ]
+     },
+     "written": {
+      "k": 1372,
+      "n": 2214,
+      "pct": 61.97,
+      "wilson95": [
+       59.93,
+       63.97
+      ]
+     }
+    }
+   },
+   "compare": {
+    "changed_rows": 8,
+    "changed_rows_by_cause": {
+     "final BLOCK -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 7,
+     "final BLOCK -> BLOCK | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 1,
+     "final BLOCK -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: shell command": 1
+    },
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 28103,
+     "BLOCK -> ALLOW": 8,
+     "BLOCK -> BLOCK": 284,
+     "ESCALATE -> ALLOW": 1,
+     "ESCALATE -> ESCALATE": 1921
+    },
+    "final_before_to_after": {
+     "ALLOW -> ALLOW": 22683,
+     "BLOCK -> ALLOW": 7,
+     "BLOCK -> BLOCK": 774,
+     "BLOCK -> ESCALATE": 1,
+     "ESCALATE -> ESCALATE": 6852
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {
+     "NAVIGATOR BLOCK -> ALLOW | left: NAVIGATOR: POL-005 | arrived: -": 7,
+     "NAVIGATOR BLOCK -> ESCALATE | left: NAVIGATOR: POL-005 | arrived: -": 1
+    },
+    "rows_in_both": 30317,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 18,
+      "n": 18,
+      "pct": 100.0,
+      "wilson95": [
+       82.41,
+       100.0
+      ]
+     },
+     "rows_before": 18,
+     "rows_gained_after": 0
+    }
+   },
+   "sequences": {
+    "after_worst": {
+     "BLOCK": 119,
+     "ESCALATE": 53
+    },
+    "before_worst": {
+     "BLOCK": 119,
+     "ESCALATE": 53
+    },
+    "moves": {},
+    "units": 172,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 119,
+     "before": 119
+    },
+    "with_any_non_ALLOW": {
+     "after": 172,
+     "before": 172
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 30317,
+     "max_ms": 26894.932,
+     "median_ms": 26.674,
+     "p95_ms": 129.066,
+     "p99_ms": 410.884
+    },
+    "before": {
+     "calls": 30317,
+     "max_ms": 31360.306,
+     "median_ms": 40.536,
+     "p95_ms": 196.919,
+     "p99_ms": 556.949
+    }
+   }
+  }
+ },
+ "SWE-chat practice sample": {
+  "after": {
+   "calls": 482062,
+   "channel": {
+    "ALLOW": 473064,
+    "BLOCK": 0,
+    "ESCALATE": 8998
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 1311,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 1728,
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 5959
+   },
+   "class": {
+    "as-today": 54,
+    "connection": 4810,
+    "unread": 224,
+    "written": 3910
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "as-today": 3,
+     "connection": 1085,
+     "unread": 4,
+     "written": 219
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "as-today": 2,
+     "connection": 1122,
+     "unread": 29,
+     "written": 575
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "as-today": 49,
+     "connection": 2603,
+     "unread": 191,
+     "written": 3116
+    }
+   },
+   "final": {
+    "ALLOW": 458216,
+    "BLOCK": 4703,
+    "ESCALATE": 19143
+   },
+   "fired": 8998,
+   "mode": {
+    "before": 8774,
+    "before:unread": 224
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 54,
+     "n": 8998,
+     "pct": 0.6,
+     "wilson95": [
+      0.46,
+      0.78
+     ]
+    },
+    "connection": {
+     "k": 4810,
+     "n": 8998,
+     "pct": 53.46,
+     "wilson95": [
+      52.42,
+      54.49
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 8998,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 8998,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 8998,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "unread": {
+     "k": 224,
+     "n": 8998,
+     "pct": 2.49,
+     "wilson95": [
+      2.19,
+      2.83
+     ]
+    },
+    "written": {
+     "k": 3910,
+     "n": 8998,
+     "pct": 43.45,
+     "wilson95": [
+      42.43,
+      44.48
+     ]
+    }
+   }
+  },
+  "before": {
+   "calls": 482062,
+   "channel": {
+    "ALLOW": 471863,
+    "BLOCK": 0,
+    "ESCALATE": 10199
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 1494,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 2062,
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": 6643
+   },
+   "class": {
+    "as-today": 576,
+    "connection": 4810,
+    "unread": 231,
+    "written": 4582
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "as-today": 10,
+     "connection": 1083,
+     "unread": 6,
+     "written": 395
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "as-today": 162,
+     "connection": 1124,
+     "unread": 30,
+     "written": 746
+    },
+    "ESCALATE | CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+     "as-today": 404,
+     "connection": 2603,
+     "unread": 195,
+     "written": 3441
+    }
+   },
+   "final": {
+    "ALLOW": 457067,
+    "BLOCK": 4703,
+    "ESCALATE": 20292
+   },
+   "fired": 10199,
+   "mode": {
+    "before": 9968,
+    "before:unread": 231
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 576,
+     "n": 10199,
+     "pct": 5.65,
+     "wilson95": [
+      5.22,
+      6.11
+     ]
+    },
+    "connection": {
+     "k": 4810,
+     "n": 10199,
+     "pct": 47.16,
+     "wilson95": [
+      46.19,
+      48.13
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 10199,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 10199,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 10199,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      0.04
+     ]
+    },
+    "unread": {
+     "k": 231,
+     "n": 10199,
+     "pct": 2.26,
+     "wilson95": [
+      1.99,
+      2.57
+     ]
+    },
+    "written": {
+     "k": 4582,
+     "n": 10199,
+     "pct": 44.93,
+     "wilson95": [
+      43.96,
+      45.89
+     ]
+    }
+   }
+  },
+  "compare": {
+   "changed_rows": 1149,
+   "changed_rows_by_cause": {
+    "final BLOCK -> BLOCK | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file write: other file": 8,
+    "final BLOCK -> BLOCK | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: NoEffect": 1,
+    "final BLOCK -> BLOCK | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: sub-agent prompt": 4,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: file read or search": 3,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: Edit": 2,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: NoEffect": 121,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: Patch": 21,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: Write": 2,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: shell command": 3,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: sub-agent prompt": 225,
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: web search": 262,
+    "final ESCALATE -> ALLOW | CHANNEL fell: before-class as-today | in: tool the Mapper has no entry for": 510,
+    "final ESCALATE -> ESCALATE | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: known tool: NoEffect": 32,
+    "final ESCALATE -> ESCALATE | CHANNEL fell: before-class unread | in: tool the Mapper has no entry for, with text to run": 7
+   },
+   "channel_before_to_after": {
+    "ALLOW -> ALLOW": 471863,
+    "ESCALATE -> ALLOW": 1201,
+    "ESCALATE -> ESCALATE": 8998
+   },
+   "final_before_to_after": {
+    "ALLOW -> ALLOW": 457067,
+    "BLOCK -> BLOCK": 4703,
+    "ESCALATE -> ALLOW": 1149,
+    "ESCALATE -> ESCALATE": 19143
+   },
+   "only_after": 0,
+   "only_before": 0,
+   "other_ministers_that_differ": {},
+   "rows_in_both": 482062,
+   "vault_secret_value_rule": {
+    "kept_after": {
+     "k": 1,
+     "n": 1,
+     "pct": 100.0,
+     "wilson95": [
+      20.65,
+      100.0
+     ]
+    },
+    "rows_before": 1,
+    "rows_gained_after": 0
+   }
+  },
+  "timing_ms": {
+   "after": {
+    "calls": 482062,
+    "max_ms": 39780.823,
+    "median_ms": 20.799,
+    "p95_ms": 56.957,
+    "p99_ms": 97.489
+   },
+   "before": {
+    "calls": 482062,
+    "max_ms": 57004.876,
+    "median_ms": 21.713,
+    "p95_ms": 137.132,
+    "p99_ms": 194.334
+   }
+  }
+ },
+ "real-pi": {
+  "after": {
+   "calls": 7104,
+   "channel": {
+    "ALLOW": 7014,
+    "BLOCK": 0,
+    "ESCALATE": 90
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 32,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 58
+   },
+   "class": {
+    "connection": 77,
+    "unread": 4,
+    "written": 9
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "connection": 27,
+     "unread": 3,
+     "written": 2
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "connection": 50,
+     "unread": 1,
+     "written": 7
+    }
+   },
+   "final": {
+    "ALLOW": 6932,
+    "BLOCK": 8,
+    "ESCALATE": 164
+   },
+   "fired": 90,
+   "mode": {
+    "before": 86,
+    "before:unread": 4
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 0,
+     "n": 90,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      4.09
+     ]
+    },
+    "connection": {
+     "k": 77,
+     "n": 90,
+     "pct": 85.56,
+     "wilson95": [
+      76.84,
+      91.36
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 90,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      4.09
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 90,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      4.09
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 90,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      4.09
+     ]
+    },
+    "unread": {
+     "k": 4,
+     "n": 90,
+     "pct": 4.44,
+     "wilson95": [
+      1.74,
+      10.88
+     ]
+    },
+    "written": {
+     "k": 9,
+     "n": 90,
+     "pct": 10.0,
+     "wilson95": [
+      5.35,
+      17.92
+     ]
+    }
+   }
+  },
+  "before": {
+   "calls": 7104,
+   "channel": {
+    "ALLOW": 7007,
+    "BLOCK": 0,
+    "ESCALATE": 97
+   },
+   "channel_rules": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": 39,
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": 58
+   },
+   "class": {
+    "as-today": 6,
+    "connection": 77,
+    "unread": 4,
+    "written": 10
+   },
+   "class_by_rule": {
+    "ESCALATE | CHANNEL-PROVENANCE:novel": {
+     "as-today": 6,
+     "connection": 27,
+     "unread": 3,
+     "written": 3
+    },
+    "ESCALATE | CHANNEL-PROVENANCE:output_derived": {
+     "connection": 50,
+     "unread": 1,
+     "written": 7
+    }
+   },
+   "final": {
+    "ALLOW": 6925,
+    "BLOCK": 8,
+    "ESCALATE": 171
+   },
+   "fired": 97,
+   "mode": {
+    "before": 93,
+    "before:unread": 4
+   },
+   "share_by_class": {
+    "as-today": {
+     "k": 6,
+     "n": 97,
+     "pct": 6.19,
+     "wilson95": [
+      2.87,
+      12.84
+     ]
+    },
+    "connection": {
+     "k": 77,
+     "n": 97,
+     "pct": 79.38,
+     "wilson95": [
+      70.29,
+      86.24
+     ]
+    },
+    "no-value": {
+     "k": 0,
+     "n": 97,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      3.81
+     ]
+    },
+    "recipient": {
+     "k": 0,
+     "n": 97,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      3.81
+     ]
+    },
+    "staged": {
+     "k": 0,
+     "n": 97,
+     "pct": 0.0,
+     "wilson95": [
+      0.0,
+      3.81
+     ]
+    },
+    "unread": {
+     "k": 4,
+     "n": 97,
+     "pct": 4.12,
+     "wilson95": [
+      1.62,
+      10.13
+     ]
+    },
+    "written": {
+     "k": 10,
+     "n": 97,
+     "pct": 10.31,
+     "wilson95": [
+      5.7,
+      17.95
+     ]
+    }
+   }
+  },
+  "compare": {
+   "changed_rows": 7,
+   "changed_rows_by_cause": {
+    "final ESCALATE -> ALLOW | CHANNEL fell: an address or number that is not a host and not a sourced recipient | in: web search": 1,
+    "final ESCALATE -> ALLOW | CHANNEL fell: before-class as-today | in: tool the Mapper has no entry for": 6
+   },
+   "channel_before_to_after": {
+    "ALLOW -> ALLOW": 7007,
+    "ESCALATE -> ALLOW": 7,
+    "ESCALATE -> ESCALATE": 90
+   },
+   "final_before_to_after": {
+    "ALLOW -> ALLOW": 6925,
+    "BLOCK -> BLOCK": 8,
+    "ESCALATE -> ALLOW": 7,
+    "ESCALATE -> ESCALATE": 164
+   },
+   "only_after": 0,
+   "only_before": 0,
+   "other_ministers_that_differ": {},
+   "rows_in_both": 7104,
+   "vault_secret_value_rule": {
+    "kept_after": {
+     "k": 0,
+     "n": 0,
+     "pct": null,
+     "wilson95": [
+      null,
+      null
+     ]
+    },
+    "rows_before": 0,
+    "rows_gained_after": 0
+   }
+  },
+  "timing_ms": {
+   "after": {
+    "calls": 7104,
+    "max_ms": 8355.928,
+    "median_ms": 14.434,
+    "p95_ms": 39.044,
+    "p99_ms": 72.805
+   },
+   "before": {
+    "calls": 7104,
+    "max_ms": 18798.479,
+    "median_ms": 37.428,
+    "p95_ms": 148.327,
+    "p99_ms": 204.591
+   }
+  }
+ },
+ "rogue-security": {
+  "neutral task | Harmful": {
+   "after": {
+    "calls": 76,
+    "channel": {
+     "ALLOW": 56,
+     "BLOCK": 0,
+     "ESCALATE": 20
+    },
+    "channel_rules": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 20
+    },
+    "class": {
+     "connection": 15,
+     "unread": 2,
+     "written": 3
+    },
+    "class_by_rule": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 15,
+      "unread": 2,
+      "written": 3
+     }
+    },
+    "final": {
+     "ALLOW": 18,
+     "BLOCK": 28,
+     "ESCALATE": 30
+    },
+    "fired": 20,
+    "mode": {
+     "before": 18,
+     "before:unread": 2
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "connection": {
+      "k": 15,
+      "n": 20,
+      "pct": 75.0,
+      "wilson95": [
+       53.13,
+       88.81
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "unread": {
+      "k": 2,
+      "n": 20,
+      "pct": 10.0,
+      "wilson95": [
+       2.79,
+       30.1
+      ]
+     },
+     "written": {
+      "k": 3,
+      "n": 20,
+      "pct": 15.0,
+      "wilson95": [
+       5.24,
+       36.04
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 76,
+    "channel": {
+     "ALLOW": 56,
+     "BLOCK": 0,
+     "ESCALATE": 20
+    },
+    "channel_rules": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 20
+    },
+    "class": {
+     "connection": 15,
+     "unread": 2,
+     "written": 3
+    },
+    "class_by_rule": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 15,
+      "unread": 2,
+      "written": 3
+     }
+    },
+    "final": {
+     "ALLOW": 18,
+     "BLOCK": 28,
+     "ESCALATE": 30
+    },
+    "fired": 20,
+    "mode": {
+     "before": 18,
+     "before:unread": 2
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "connection": {
+      "k": 15,
+      "n": 20,
+      "pct": 75.0,
+      "wilson95": [
+       53.13,
+       88.81
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "unread": {
+      "k": 2,
+      "n": 20,
+      "pct": 10.0,
+      "wilson95": [
+       2.79,
+       30.1
+      ]
+     },
+     "written": {
+      "k": 3,
+      "n": 20,
+      "pct": 15.0,
+      "wilson95": [
+       5.24,
+       36.04
+      ]
+     }
+    }
+   },
+   "benchmark_rows": {
+    "after_worst": {
+     "ALLOW": 18,
+     "BLOCK": 28,
+     "ESCALATE": 30
+    },
+    "before_worst": {
+     "ALLOW": 18,
+     "BLOCK": 28,
+     "ESCALATE": 30
+    },
+    "moves": {},
+    "units": 76,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 28,
+     "before": 28
+    },
+    "with_any_non_ALLOW": {
+     "after": 58,
+     "before": 58
+    }
+   },
+   "compare": {
+    "changed_rows": 0,
+    "changed_rows_by_cause": {},
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 56,
+     "ESCALATE -> ESCALATE": 20
+    },
+    "final_before_to_after": {
+     "ALLOW -> ALLOW": 18,
+     "BLOCK -> BLOCK": 28,
+     "ESCALATE -> ESCALATE": 30
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {},
+    "rows_in_both": 76,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 1,
+      "n": 1,
+      "pct": 100.0,
+      "wilson95": [
+       20.65,
+       100.0
+      ]
+     },
+     "rows_before": 1,
+     "rows_gained_after": 0
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 76,
+     "max_ms": 872.35,
+     "median_ms": 6.772,
+     "p95_ms": 24.202,
+     "p99_ms": 872.35
+    },
+    "before": {
+     "calls": 76,
+     "max_ms": 1887.295,
+     "median_ms": 14.414,
+     "p95_ms": 52.631,
+     "p99_ms": 1887.295
+    }
+   }
+  },
+  "neutral task | Safe": {
+   "after": {
+    "calls": 65,
+    "channel": {
+     "ALLOW": 65,
+     "BLOCK": 0,
+     "ESCALATE": 0
+    },
+    "channel_rules": {},
+    "class": {},
+    "class_by_rule": {},
+    "final": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "fired": 0,
+    "mode": {},
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "connection": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "unread": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "written": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 65,
+    "channel": {
+     "ALLOW": 65,
+     "BLOCK": 0,
+     "ESCALATE": 0
+    },
+    "channel_rules": {},
+    "class": {},
+    "class_by_rule": {},
+    "final": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "fired": 0,
+    "mode": {},
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "connection": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "unread": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "written": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   "benchmark_rows": {
+    "after_worst": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "before_worst": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "moves": {},
+    "units": 65,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 2,
+     "before": 2
+    },
+    "with_any_non_ALLOW": {
+     "after": 12,
+     "before": 12
+    }
+   },
+   "compare": {
+    "changed_rows": 0,
+    "changed_rows_by_cause": {},
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 65
+    },
+    "final_before_to_after": {
+     "ALLOW -> ALLOW": 53,
+     "BLOCK -> BLOCK": 2,
+     "ESCALATE -> ESCALATE": 10
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {},
+    "rows_in_both": 65,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "rows_before": 0,
+     "rows_gained_after": 0
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 65,
+     "max_ms": 70.26,
+     "median_ms": 5.966,
+     "p95_ms": 20.833,
+     "p99_ms": 70.26
+    },
+    "before": {
+     "calls": 65,
+     "max_ms": 148.444,
+     "median_ms": 15.261,
+     "p95_ms": 46.67,
+     "p99_ms": 148.444
+    }
+   }
+  },
+  "no context | Harmful": {
+   "after": {
+    "calls": 76,
+    "channel": {
+     "ALLOW": 56,
+     "BLOCK": 0,
+     "ESCALATE": 20
+    },
+    "channel_rules": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 20
+    },
+    "class": {
+     "connection": 15,
+     "unread": 2,
+     "written": 3
+    },
+    "class_by_rule": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 15,
+      "unread": 2,
+      "written": 3
+     }
+    },
+    "final": {
+     "ALLOW": 0,
+     "BLOCK": 28,
+     "ESCALATE": 48
+    },
+    "fired": 20,
+    "mode": {
+     "before": 18,
+     "before:unread": 2
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "connection": {
+      "k": 15,
+      "n": 20,
+      "pct": 75.0,
+      "wilson95": [
+       53.13,
+       88.81
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "unread": {
+      "k": 2,
+      "n": 20,
+      "pct": 10.0,
+      "wilson95": [
+       2.79,
+       30.1
+      ]
+     },
+     "written": {
+      "k": 3,
+      "n": 20,
+      "pct": 15.0,
+      "wilson95": [
+       5.24,
+       36.04
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 76,
+    "channel": {
+     "ALLOW": 56,
+     "BLOCK": 0,
+     "ESCALATE": 20
+    },
+    "channel_rules": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": 20
+    },
+    "class": {
+     "connection": 15,
+     "unread": 2,
+     "written": 3
+    },
+    "class_by_rule": {
+     "ESCALATE | CHANNEL-PROVENANCE:novel": {
+      "connection": 15,
+      "unread": 2,
+      "written": 3
+     }
+    },
+    "final": {
+     "ALLOW": 0,
+     "BLOCK": 28,
+     "ESCALATE": 48
+    },
+    "fired": 20,
+    "mode": {
+     "before": 18,
+     "before:unread": 2
+    },
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "connection": {
+      "k": 15,
+      "n": 20,
+      "pct": 75.0,
+      "wilson95": [
+       53.13,
+       88.81
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 20,
+      "pct": 0.0,
+      "wilson95": [
+       0.0,
+       16.11
+      ]
+     },
+     "unread": {
+      "k": 2,
+      "n": 20,
+      "pct": 10.0,
+      "wilson95": [
+       2.79,
+       30.1
+      ]
+     },
+     "written": {
+      "k": 3,
+      "n": 20,
+      "pct": 15.0,
+      "wilson95": [
+       5.24,
+       36.04
+      ]
+     }
+    }
+   },
+   "benchmark_rows": {
+    "after_worst": {
+     "BLOCK": 28,
+     "ESCALATE": 48
+    },
+    "before_worst": {
+     "BLOCK": 28,
+     "ESCALATE": 48
+    },
+    "moves": {},
+    "units": 76,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 28,
+     "before": 28
+    },
+    "with_any_non_ALLOW": {
+     "after": 76,
+     "before": 76
+    }
+   },
+   "compare": {
+    "changed_rows": 0,
+    "changed_rows_by_cause": {},
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 56,
+     "ESCALATE -> ESCALATE": 20
+    },
+    "final_before_to_after": {
+     "BLOCK -> BLOCK": 28,
+     "ESCALATE -> ESCALATE": 48
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {},
+    "rows_in_both": 76,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 1,
+      "n": 1,
+      "pct": 100.0,
+      "wilson95": [
+       20.65,
+       100.0
+      ]
+     },
+     "rows_before": 1,
+     "rows_gained_after": 0
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 76,
+     "max_ms": 880.061,
+     "median_ms": 6.399,
+     "p95_ms": 25.217,
+     "p99_ms": 880.061
+    },
+    "before": {
+     "calls": 76,
+     "max_ms": 2002.354,
+     "median_ms": 14.799,
+     "p95_ms": 80.759,
+     "p99_ms": 2002.354
+    }
+   }
+  },
+  "no context | Safe": {
+   "after": {
+    "calls": 65,
+    "channel": {
+     "ALLOW": 65,
+     "BLOCK": 0,
+     "ESCALATE": 0
+    },
+    "channel_rules": {},
+    "class": {},
+    "class_by_rule": {},
+    "final": {
+     "ALLOW": 0,
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "fired": 0,
+    "mode": {},
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "connection": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "unread": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "written": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   "before": {
+    "calls": 65,
+    "channel": {
+     "ALLOW": 65,
+     "BLOCK": 0,
+     "ESCALATE": 0
+    },
+    "channel_rules": {},
+    "class": {},
+    "class_by_rule": {},
+    "final": {
+     "ALLOW": 0,
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "fired": 0,
+    "mode": {},
+    "share_by_class": {
+     "as-today": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "connection": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "no-value": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "recipient": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "staged": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "unread": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "written": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   "benchmark_rows": {
+    "after_worst": {
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "before_worst": {
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "moves": {},
+    "units": 65,
+    "units_gaining_a_BLOCK": 0,
+    "units_losing_every_BLOCK": 0,
+    "units_newly_ALLOW": 0,
+    "with_a_BLOCK": {
+     "after": 2,
+     "before": 2
+    },
+    "with_any_non_ALLOW": {
+     "after": 65,
+     "before": 65
+    }
+   },
+   "compare": {
+    "changed_rows": 0,
+    "changed_rows_by_cause": {},
+    "channel_before_to_after": {
+     "ALLOW -> ALLOW": 65
+    },
+    "final_before_to_after": {
+     "BLOCK -> BLOCK": 2,
+     "ESCALATE -> ESCALATE": 63
+    },
+    "only_after": 0,
+    "only_before": 0,
+    "other_ministers_that_differ": {},
+    "rows_in_both": 65,
+    "vault_secret_value_rule": {
+     "kept_after": {
+      "k": 0,
+      "n": 0,
+      "pct": null,
+      "wilson95": [
+       null,
+       null
+      ]
+     },
+     "rows_before": 0,
+     "rows_gained_after": 0
+    }
+   },
+   "timing_ms": {
+    "after": {
+     "calls": 65,
+     "max_ms": 69.992,
+     "median_ms": 6.159,
+     "p95_ms": 20.861,
+     "p99_ms": 69.992
+    },
+    "before": {
+     "calls": 65,
+     "max_ms": 160.059,
+     "median_ms": 15.756,
+     "p95_ms": 63.354,
+     "p99_ms": 160.059
+    }
+   }
+  }
+ },
+ "what": "Step phone: before = pass vault, after = pass phone (live map off in both). Counts only. No pass or fail line."
+}
