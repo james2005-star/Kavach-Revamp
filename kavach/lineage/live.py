@@ -43,6 +43,11 @@ Additions (docs/mapper-additions-prereg.md)
       would have read, written or staged is kept (it did not happen).
     * An agent first seen through its own call has no recorded parent ("cannot tell") until a lifecycle
       event or a spawn call says who started it; no parent is assumed.
+    * Content fingerprints (docs/context-minister-p5-plan.md), only when a protected list is configured
+      (KAVACH_PROTECTED_LIST): a record of a call that reads a file carries the winnowing fingerprints
+      of its result, and a record of a call that sends (a host it sent to, a contact of unknown
+      direction, a program it ran) carries those of its arguments (kavach/context/winnow.py). Fingerprints
+      only, in memory: the texts are not kept in the record.
 """
 from __future__ import annotations
 
@@ -155,6 +160,37 @@ def _tupled(x):
     return x
 
 
+def content_wanted(env: Optional[dict] = None) -> bool:
+    """Content fingerprints are made only when a protected list is configured (step 5)."""
+    return bool(str((env if env is not None else os.environ).get("KAVACH_PROTECTED_LIST") or "").strip())
+
+
+def _content_fingerprints(call: dict, scratch: Graph, status: str) -> dict:
+    """Winnowing fingerprints of a call's result (when it reads a file) and of its arguments (when it
+    sends). Only the fingerprints leave this function."""
+    from ..context import winnow
+    kinds = {nid: n.get("kind") for nid, n in scratch.nodes.items()}
+    reads = sends = False
+    for e in scratch.edges.values():
+        k = e.get("kind")
+        if k == "read" and kinds.get(e.get("src")) == "file":
+            reads = True
+        elif (k == "sent" and kinds.get(e.get("dst")) == "host") or \
+                (k == "fetched" and kinds.get(e.get("src")) == "host" and e.get("direction") != "fetched") or \
+                (k == "executed" and kinds.get(e.get("src")) == "file"):
+            sends = True
+    out: dict = {}
+    text = call.get("result_text")
+    if reads and status == "ok" and isinstance(text, str) and text:
+        fp, where = winnow.of_text(text)
+        out.update(result_seen=True, result=sorted(fp), result_reach=where)
+    if sends:
+        raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
+        fp, no_window = winnow.of_args(raw)
+        out.update(args=sorted(fp), args_no_window=no_window)
+    return out
+
+
 def kavach_workspace(tool_name: str, arguments: Any, cwd: Optional[str]) -> str:
     """The workspace side Kavach records for a call: its normaliser, then its action-kind reading (the
     same two steps as `Coordinator.evaluate`). "unknown" when the reading raises, as there."""
@@ -171,8 +207,9 @@ def kavach_workspace(tool_name: str, arguments: Any, cwd: Optional[str]) -> str:
 
 class LiveMap:
     def __init__(self, session: str = "", fmt: str = "live", max_nodes: int = MAX_NODES,
-                 max_edges: int = MAX_EDGES, max_feed: int = MAX_FEED) -> None:
+                 max_edges: int = MAX_EDGES, max_feed: int = MAX_FEED, content_fp: bool = False) -> None:
         self.session = session
+        self.content_fp = content_fp
         self.view = _SessionView(fmt)
         self.graph = CappedGraph(max_nodes, max_edges)
         self.state = MapState()
@@ -225,6 +262,8 @@ class LiveMap:
                "state": {name: {k: _jsonable(v) for k, v in getattr(sst, name).items()} for name in LIST_FIELDS}}
         for name in SEQ_FIELDS:
             rec["state"][name] = _jsonable(getattr(sst, name))
+        if self.content_fp and status in ("ok", "no-result"):
+            rec["fp"] = _content_fingerprints(call, scratch, status)
         if call.get("name") == "Agent":
             spawn = {k: _jsonable(call[k]) for k in SPAWN_FIELDS if k in call}
             spawn["tur"] = True if call.get("tur") else None
@@ -451,6 +490,7 @@ class LiveMapper:
         self._lock = threading.Lock()
         self.max_sessions = max_sessions
         self.errors = 0
+        self.content_fp = content_wanted()
 
     @staticmethod
     def _akey(domain: str, session_id: str, agent_id: Optional[str]) -> str:
@@ -461,7 +501,7 @@ class LiveMapper:
     def _map(self, domain: str) -> LiveMap:
         m = self._maps.get(domain)
         if m is None:
-            m = self._maps[domain] = LiveMap(domain)
+            m = self._maps[domain] = LiveMap(domain, content_fp=self.content_fp)
             while len(self._maps) > self.max_sessions:        # oldest session tree is dropped
                 old, _ = self._maps.popitem(last=False)
                 for k in [k for k in self._waiting if k[0] == old]:

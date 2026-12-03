@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "about": "Winnowing fingerprints for the context minister's protected list (kavach/context/winnow.py, kavach/context/content.py). DATA. Each part with the sentence of its source, copied from the text extracted (pdftotext 'poppler') from the authors' copy of the paper. Marks: S = stated by the source, C = chosen by the source's own stated rule (how, below), P = the source's published value used as published, Q = the source leaves it open; a standard named choice is used and listed as an open question. Advise only. No fingerprint is ever written to disk.",
+ "source": {
+  "id": "winnowing",
+  "title": "Winnowing: Local Algorithms for Document Fingerprinting",
+  "authors": "Saul Schleimer, Daniel S. Wilkerson, Alex Aiken",
+  "venue": "SIGMOD 2003, June 9-12, 2003, San Diego, CA",
+  "doi": "10.1145/872757.872770",
+  "copy_opened": "https://theory.stanford.edu/~aiken/publications/papers/sigmod03.pdf (authors' copy, 10 pages)",
+  "pdf_sha256": "6b984302aeff299f7cccf4bdccdc62cb46ead6a0b5d475c4d9f618a5ce4be9d5",
+  "opened_on": "2026-12-03"
+ },
+ "elements": [
+  {"element": "k-grams", "mark": "S", "where": "1",
+   "quote": "A k-gram is a contiguous substring of length k. Divide a document into k-grams, where k is a parameter chosen by the user."},
+  {"element": "hash each k-gram and keep a subset as fingerprints", "mark": "S", "where": "1",
+   "quote": "Now hash each k-gram and select some subset of these hashes to be the document’s fingerprints."},
+  {"element": "the window", "mark": "S", "where": "1",
+   "quote": "Define a window of size w to be w consecutive hashes of k-grams in a document (w is a parameter set by the user)."},
+  {"element": "the guarantee", "mark": "S", "where": "1",
+   "quote": "In fact, our algorithm is guaranteed to detect at least one k-gram in any shared substring of length at least w + k − 1."},
+  {"element": "the two thresholds", "mark": "S", "where": "3",
+   "quote": "1. If there is a substring match at least as long as the guarantee threshold, t, then this match is detected, and 2. We do not detect any matches shorter than the noise threshold, k. The constants t and k ≤ t are chosen by the user."},
+  {"element": "the rule for choosing k", "mark": "S", "where": "3",
+   "quote": "The larger k is, the more confident we can be that matches between documents are not coincidental. On the other hand, larger values of k also limit the sensitivity to reordering of document contents, as we cannot detect the relocation of any substring of length less than k. Thus, it is important to choose k to be the minimum value that eliminates coincidental matches (see Section 5)."},
+  {"element": "the window from the thresholds", "mark": "S", "where": "3",
+   "quote": "Let the window size be w = t − k + 1."},
+  {"element": "winnowing (the selection rule, rightmost tie)", "mark": "S", "where": "3, Definition 1",
+   "quote": "In each window select the minimum hash value. If there is more than one hash with the minimum value, select the rightmost occurrence. Now save all selected hashes as the fingerprints of the document."},
+  {"element": "the loop as built (Figure 5)", "mark": "S", "where": "5.2",
+   "quote": "This loop implements winnowing—it always selects the rightmost minimal hash in a window."},
+  {"element": "density", "mark": "S", "where": "1",
+   "quote": "show that, with a given window size w, the density is asymptotically 2/(w + 1)."},
+  {"element": "normalisation", "mark": "S", "where": "2.1",
+   "quote": "For example, whitespace and punctuation are removed, all letters are converted to lower case, or all variable names are replaced by the identifier “V”. The exact details vary from one type of document to the next"},
+  {"element": "a match: one or more shared fingerprints", "mark": "S", "where": "1",
+   "quote": "If the hash function is chosen so that the probability of collisions is very small, then whenever two documents share one or more fingerprints, it is extremely likely that they share a k-gram as well."},
+  {"element": "64-bit hashes", "mark": "S", "where": "5.1",
+   "quote": "we use 64-bit hashes to avoid accidental collisions."},
+  {"element": "the paper's own hash (Karp-Rabin rolling hash; base b not given)", "mark": "Q", "where": "2.2",
+   "quote": "Treat a k-gram c1 . . . ck as a k-digit number in some base b."},
+  {"element": "noise threshold in practice (MOSS)", "mark": "S", "where": "5.2",
+   "quote": "There is some value of k (dependent on the document type) for which the reported matches are likely to be the result of copying, and for a slightly smaller value of k significant numbers of obvious false positives appear in the results."},
+  {"element": "the only published window and noise threshold (web pages)", "mark": "S", "where": "5.1",
+   "quote": "Again the winnowing window size is 100 and the noise threshold is 50."}
+ ],
+ "hash": {
+  "mark": "Q",
+  "function": "BLAKE2b, digest_size 8 (64 bits), over the UTF-8 bytes of the k-gram, Python hashlib",
+  "why": "The paper hashes with a Karp-Rabin rolling hash but does not give the base b; a standard named 64-bit hash is used instead. Open question for the owner."
+ },
+ "variant": "Definition 1 (winnowing), not Definition 3 (robust winnowing): Figure 5 with the `<=` of line (*).",
+ "k": {
+  "value": null,
+  "mark": "C",
+  "how": "Chosen by the paper's rule, section 3: 'choose k to be the minimum value that eliminates coincidental matches', measured on HONEST SWE-chat practice data by the procedure in docs/context-minister-p5-plan.md (written and fingerprinted before the measurement). Filled in after the measurement, then frozen."
+ },
+ "w": {
+  "value": 100,
+  "mark": "P",
+  "how": "The paper gives no rule for w (or t): 'The constants t and k <= t are chosen by the user'. Its only published window is used as published (5.1: 'the winnowing window size is 100'); that value is for web pages. Open question for the owner."
+ }
+}

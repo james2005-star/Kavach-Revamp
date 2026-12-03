@@ -19,6 +19,7 @@ from collections import OrderedDict
 from itertools import islice
 from typing import Any, Dict, List, Optional
 
+from . import content as _content
 from . import patterns as _patterns
 from . import protected as _protected
 from . import taint as _taint
@@ -47,7 +48,8 @@ class _State:
         # for the session (AGATE 4.3). Not configured: no third tracker, and nothing differs from step 3.
         self.protected = _protected.ProtectedList.from_env()
         if self.protected is not None:
-            self.trackers[_protected.VARIANT] = _protected.DeclaredTracker(
+            # step 5: the declared tracker also reads each finding against content fingerprints (content.py)
+            self.trackers[_protected.VARIANT] = _content.ContentTracker(
                 self.protected, max_findings=int(doc["bounds"]["max_findings_per_session"]),
                 fills=tuple(st["fills"]), uncertain=tuple(st["uncertain"]))
         self.next_n = 0
