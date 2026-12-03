@@ -155,10 +155,11 @@ def main():
     ap.add_argument("--after", required=True)
     ap.add_argument("--out", required=True, help="NAME: writes NAME.md and NAME.json (counts only)")
     ap.add_argument("--private", default=None, help="per-row list, PRIVATE (outside git)")
+    ap.add_argument("--sets", default="honest,attacks", help="mb only: which halves to compare")
     a = ap.parse_args()
     md, private, js = [f"# Before/after: {a.mode}", "", f"before: `{a.before}`  ", f"after: `{a.after}`"], [], {}
     if a.mode == "mb":
-        for which in ("honest", "attacks"):
+        for which in a.sets.split(","):
             js[which] = compare(f"MonitoringBench practice, {which}", mb_rows(a.before, which), mb_rows(a.after, which),
                                 md, private, split_target=(which == "attacks"))
     else:
