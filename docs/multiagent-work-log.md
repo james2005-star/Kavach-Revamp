@@ -1765,3 +1765,6 @@ Video and PPT (helper's report; five frames looked at by us: whole design with D
 User decisions (question dialog), after docs/context-minister-make-it-work-research.md:
 1. Context minister design: build A AND B TOGETHER. A = Tether-style sensitivity taint carried through files and across agents, alarm on a send outside the local machine. B = SLEUTH/MORSE two-tag leak (confidential data sent by code of unknown origin).
 2. The hard limit (leaks that happen when written code runs later): ALSO RESEARCH CODE READING (how the published code-reading rule works and whether a sourced version could be a Reader job), as well as stating the limit.
+
+## 2026-12-03: user listened to the video
+Everything is fine except the name: "Kavach" is pronounced "kah-vach". The video helper is regenerating only the scenes that say the name (credit check first) and rebuilding the video; the first version is kept as v1.
