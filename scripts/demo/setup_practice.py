@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Make the practice project for the live demo, and install Kavach's hook in that folder only.
 
-    python3 scripts/demo/setup_practice.py                 # ~/Desktop/kavach-demo-practice, made fresh
+    python3 scripts/demo/setup_practice.py                 # ~/Desktop/Kavach/demo-practice, made fresh
     python3 scripts/demo/setup_practice.py --record        # also keep the raw hook events of the session
     python3 scripts/demo/setup_practice.py --remove        # take the practice folder away again
 
 What it writes
-  * The practice folder (default ~/Desktop/kavach-demo-practice): a tiny to-do program with one small bug and
+  * The practice folder (default ~/Desktop/Kavach/demo-practice): a tiny to-do program with one small bug and
     its tests, a README, its own `git init` with NO remote, and `.claude/settings.local.json` holding the
     hook registration for Claude Code. Nothing else on this machine gets a hook.
   * The demo data folder (default ~/.kavach-demo): the hook launcher, the hook's own audit folder and, with
@@ -164,7 +164,7 @@ def git(folder: Path, *args: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--folder", default="~/Desktop/kavach-demo-practice")
+    parser.add_argument("--folder", default="~/Desktop/Kavach/demo-practice")
     parser.add_argument("--data", default="~/.kavach-demo", help="demo data folder (launcher, audit, recordings)")
     parser.add_argument("--api-url", default=DEFAULT_API, help="the demo service; must be a 127.0.0.1 address")
     parser.add_argument("--python", default=sys.executable, help="the Python that runs the hook")

@@ -89,7 +89,7 @@ def rules(output: dict) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("events")
-    parser.add_argument("--practice", default="~/Desktop/kavach-demo-practice")
+    parser.add_argument("--practice", default="~/Desktop/Kavach/demo-practice")
     parser.add_argument("--api-url", default="http://127.0.0.1:8188")
     parser.add_argument("--data", default="~/.kavach-demo", help="demo data folder; the replay's audit goes below it")
     parser.add_argument("--delay", type=float, default=1.5, help="seconds between events")

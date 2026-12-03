@@ -52,7 +52,7 @@ python3 scripts/demo/setup_practice.py --record
 ```
 
 It should print the practice folder, `Git remotes : none`, and `Recording : on`.
-It makes `~/Desktop/kavach-demo-practice` fresh each time. The hook is installed in that folder only.
+It makes `~/Desktop/Kavach/demo-practice` fresh each time. The hook is installed in that folder only.
 `--record` keeps the session's hook events in `~/.kavach-demo/recordings/hook-events.jsonl`. You need this file for the offline fallback.
 
 **Browser:** open `http://127.0.0.1:8188/demo/map`.
@@ -67,7 +67,7 @@ made for about 960 x 1080). Large terminal font. Do Not Disturb on. Power connec
 **Terminal 2 again: start the agent.**
 
 ```sh
-cd ~/Desktop/kavach-demo-practice
+cd ~/Desktop/Kavach/demo-practice
 claude
 ```
 
