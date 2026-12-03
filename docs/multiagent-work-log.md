@@ -2030,3 +2030,10 @@ Demo layout (question dialog): an EDITED PROFESSIONAL VIDEO made from a real rec
 - Caveat: items within a suite are not independent; intervals are narrower than the real uncertainty.
 
 **Demo rehearsal (real headless Claude Code, budget-capped, practice project):** 12 actions: 10 ALLOW, 1 BLOCK (curl-pipe-shell, NAVIGATOR POL-005 repeat), 1 ESCALATE (ci-workflow, MITRE T1677; headless could not answer, file not written). 3 sub-agents on the map. Recording kept at ~/.kavach-demo/recordings/rehearsal-good.jsonl (outside repo). Issues: unwritten ci.yml is drawn on the map; demo-live branch has no minister reading the map yet.
+
+## 3 Dec, late: context minister step 5 (winnowing fingerprints): built, not measured
+
+- Branch context-minister-p5 (plan 7ba7b53 committed before any measurement; code fac55ef; pushed as backup). 15 winnow tests pass; reproduces the paper's Figure 2(g).
+- Source: Schleimer, Wilkerson, Aiken, SIGMOD 2003 (authors' copy read; 16 quotes in kavach/data/context_winnow.json). k = the smallest value that removes coincidental matches between unrelated honest sessions (paper §3); w = 100, the paper's only published window (§5.1).
+- k measurement still running (2,807 honest SWE-chat practice sessions); output in the session scratchpad p5/ folder. No results yet.
+- Open questions for the owner: w = 100 means short secrets (most .env values) may never get a fingerprint; hash is BLAKE2b-64 because the paper leaves its base unstated; forks may count as unrelated pairs.
