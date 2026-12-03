@@ -56,6 +56,7 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
         c: Counter = Counter()
         fcls: Counter = Counter()
         gone: Counter = Counter()
+        short: Counter = Counter()
         held: List[int] = []
         for u in units:
             ts = [t["declared_examples"].get(name) for t in u["context"]["trees"]]
@@ -66,6 +67,13 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
             classes = [f["facts"]["content"] for f in fs]
             for x in classes:
                 fcls[x] += 1
+            for f in fs:                                  # what t = w + k - 1 leaves out (counts only)
+                fx = f["facts"]
+                short[ "findings"] += 1
+                short["a source's content shorter than k (no k-gram)"] += fx["below_k_sources"] > 0
+                short["a source's content k..t-1 long (no window)"] += fx["content"] == content.SHORT and not fx["outgoing_field_without_window"]
+                short["an outgoing field k..t-1 long (no window)"] += bool(fx["outgoing_field_without_window"])
+                short["no outgoing field reaches t (no outgoing fingerprint)"] += fx["outgoing_fingerprints"] == 0
             if fs:
                 c["step-4 finding or cannot tell (A or B)"] += 1
                 c["... a fingerprint-match finding"] += content.MATCH in classes
@@ -103,6 +111,7 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
             "step4_spread_alone_findings": {k: (P2.share(v, gone["step-4 spread-alone findings"]) if k.startswith("...") else v)
                                             for k, v in sorted(gone.items())},
             "totals": {k: v for k, v in c.items() if not k.startswith("...")},
+            "findings_and_the_guarantee_threshold": {k: (P2.share(v, short["findings"]) if k != "findings" else v) for k, v in short.items()},
             "fingerprints_held_per_session": dist(held)}
     return out
 
