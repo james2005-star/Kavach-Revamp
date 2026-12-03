@@ -3361,7 +3361,7 @@
    "note": "Was listed as no-effect (audit D, contradicted). The characters are input to a running program, not a command line: no command is read."
   },
   {
-   "id": "cline-legacy.execute_command",
+   "id": "cline.execute_command",
    "agent": "Cline v3.17.0",
    "tool": "execute_command",
    "acp_kind": "execute",
@@ -3406,7 +3406,7 @@
    }
   },
   {
-   "id": "cline-legacy.read_file",
+   "id": "cline.read_file",
    "agent": "Cline v3.17.0",
    "tool": "read_file",
    "acp_kind": "read",
@@ -3451,7 +3451,7 @@
    }
   },
   {
-   "id": "cline-legacy.write_to_file",
+   "id": "cline.write_to_file",
    "agent": "Cline v3.17.0",
    "tool": "write_to_file",
    "acp_kind": "edit",
@@ -3502,7 +3502,7 @@
    }
   },
   {
-   "id": "cline-legacy.replace_in_file",
+   "id": "cline.replace_in_file",
    "agent": "Cline v3.17.0",
    "tool": "replace_in_file",
    "acp_kind": "edit",
@@ -3555,7 +3555,7 @@
    "note": "The view passes the SEARCH/REPLACE text as the new text (as today)."
   },
   {
-   "id": "cline-legacy.list_files",
+   "id": "cline.list_files",
    "agent": "Cline v3.17.0",
    "tool": "list_files",
    "acp_kind": "search",

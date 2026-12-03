@@ -308,19 +308,19 @@ df("codex.apply_patch", "Codex CLI", "apply_patch", "edit", "CXA", "The `apply_p
 df("codex.view_image", "Codex CLI", "view_image", "read", "CXV", "View a local image file from the filesystem when visual inspection is needed.")
 df("codex.write_stdin", "Codex CLI", "write_stdin", "execute", "CXS", "Writes characters to an existing unified exec session and returns recent output.",
    note="Was listed as no-effect (audit D, contradicted). The characters are input to a running program, not a command line: no command is read.")
-df("cline-legacy.execute_command", "Cline v3.17.0", "execute_command", "execute", "CLS", "The CLI command to execute",
+df("cline.execute_command", "Cline v3.17.0", "execute_command", "execute", "CLS", "The CLI command to execute",
    schema=obj(["command"], ["requires_approval"], command=NE), shell=True, ocsf=BASH, view={"tool": "Bash", "args": {"command": "command"}},
    example={"command": "npm test", "requires_approval": False})
-df("cline-legacy.read_file", "Cline v3.17.0", "read_file", "read", "CLS", "path: The path of the file to read",
+df("cline.read_file", "Cline v3.17.0", "read_file", "read", "CLS", "path: The path of the file to read",
    schema=obj(["path"], path=NE), locations=["path"], ocsf=READF, view={"tool": "Read", "args": {"file_path": "path"}}, example={"path": "/w/a.py"})
-df("cline-legacy.write_to_file", "Cline v3.17.0", "write_to_file", "edit", "CLS", "content: (required) The content to write to the file",
+df("cline.write_to_file", "Cline v3.17.0", "write_to_file", "edit", "CLS", "content: (required) The content to write to the file",
    schema=obj(["path", "content"], path=NE, content=S), locations=["path"], ocsf=WRITEF,
    view={"tool": "Write", "args": {"file_path": "path", "content": "content"}}, example={"path": "/w/c.py", "content": "z"})
-df("cline-legacy.replace_in_file", "Cline v3.17.0", "replace_in_file", "edit", "CLS", "diff: (required) One or more SEARCH/REPLACE blocks",
+df("cline.replace_in_file", "Cline v3.17.0", "replace_in_file", "edit", "CLS", "diff: (required) One or more SEARCH/REPLACE blocks",
    schema=obj(["path", "diff"], path=NE, diff=S), locations=["path"], ocsf=EDITF,
    view={"tool": "Edit", "args": {"file_path": "path", "old_string": "''", "new_string": "diff"}}, example={"path": "/w/a.py", "diff": "x"},
    note="The view passes the SEARCH/REPLACE text as the new text (as today).")
-df("cline-legacy.list_files", "Cline v3.17.0", "list_files", "search", "CLS", 'toolUseNames: ..., "list_files", "list_code_definition_names"')
+df("cline.list_files", "Cline v3.17.0", "list_files", "search", "CLS", 'toolUseNames: ..., "list_files", "list_code_definition_names"')
 vs = lambda n, kind, quote, src="VSP": df("vscode." + n, "VS Code Copilot Chat", n, kind, src, quote)
 row("vscode.run_in_terminal", "VS Code Copilot Chat", "run_in_terminal", "execute", "definition", "ACP", ACPQ["execute"], "VSP",
     "For moving or renaming files, use run in terminal tool with the 'mv' command instead.", shell=True, ocsf=BASH,

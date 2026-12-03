@@ -81,3 +81,12 @@ rule's id and author as the licence asks.
 Registry entries quote single sentences from MITRE ATT&CK (c) The MITRE Corporation, MITRE ATLAS and
 CWE as the support for a rule, with the technique or weakness id. This work is reproduced and
 distributed with the permission of The MITRE Corporation under their terms of use.
+
+## Agent Client Protocol schema excerpt (tests only)
+
+`tests/data/acp_v1_toolcall.schema.json` is an excerpt of the Agent Client Protocol v1 JSON schema
+(tag `schema-v1.35.0`, https://github.com/agentclientprotocol/agent-client-protocol), Apache License 2.0
+(LICENSE file read at that tag on 2026-12-03). The five definitions are verbatim except that the item type of
+`ToolCall.content` is left open; the file's own `$comment` says so. `kavach/data/clerk_tool_map.json` quotes
+the ten `ToolKind` descriptions of the same schema, and short sentences of the tool documentation each row cites.
+

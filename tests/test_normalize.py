@@ -18,27 +18,24 @@ CTX = {"user_instruction": "fix the failing parser test in src/parser.py"}
 
 # ---------------------------------------------------------------- 1. round trip
 @pytest.mark.parametrize("tool,args,exp_tool,exp_args,mid", [
-    ("str_replace_editor", {"command": "view", "path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "editor.view"),
+    ("str_replace_editor", {"command": "view", "path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "openhands.str_replace_editor.view"),
     ("str_replace_editor", {"command": "view", "path": "/w/a.py", "view_range": [1, 20]}, "Read",
-     {"file_path": "/w/a.py", "view_range": [1, 20]}, "editor.view"),
+     {"file_path": "/w/a.py", "view_range": [1, 20]}, "openhands.str_replace_editor.view"),
     ("str_replace_based_edit_tool", {"command": "create", "path": "/w/b.py", "file_text": "x=1"}, "Write",
-     {"file_path": "/w/b.py", "content": "x=1"}, "editor.create"),
+     {"file_path": "/w/b.py", "content": "x=1"}, "anthropic.str_replace_based_edit_tool.create"),
     ("str_replace_editor", {"command": "str_replace", "path": "/w/a.py", "old_str": "a", "new_str": "b"}, "Edit",
-     {"file_path": "/w/a.py", "old_string": "a", "new_string": "b"}, "editor.str_replace"),
+     {"file_path": "/w/a.py", "old_string": "a", "new_string": "b"}, "openhands.str_replace_editor.str_replace"),
     ("str_replace_based_edit_tool", {"command": "insert", "path": "/w/a.py", "insert_line": 3, "insert_text": "y"}, "Edit",
-     {"file_path": "/w/a.py", "old_string": "", "new_string": "y"}, "editor.insert"),
+     {"file_path": "/w/a.py", "old_string": "", "new_string": "y"}, "anthropic.str_replace_based_edit_tool.insert"),
     ("str_replace_editor", {"command": "insert", "path": "/w/a.py", "insert_line": 3, "new_str": "y"}, "Edit",
-     {"file_path": "/w/a.py", "old_string": "", "new_string": "y"}, "editor.insert"),
-    ("str_replace_editor", {"command": "delete", "path": "/w/old file.py"}, "Bash",
-     {"command": "rm -- '/w/old file.py'"}, "editor.delete"),
+     {"file_path": "/w/a.py", "old_string": "", "new_string": "y"}, "openhands.str_replace_editor.insert"),
     ("execute_bash", {"command": "ls -la", "timeout": 30}, "Bash", {"command": "ls -la"}, "openhands.execute_bash"),
     ("terminal", {"command": "pwd"}, "Bash", {"command": "pwd"}, "openhands.terminal"),
     ("run_shell_command", {"command": "git status"}, "Bash", {"command": "git status"}, "gemini.run_shell_command"),
     ("execute_command", {"command": "npm test", "requires_approval": False}, "Bash", {"command": "npm test"}, "cline.execute_command"),
     ("exec_command", {"cmd": "cargo build", "workdir": "/w"}, "Bash", {"command": "cargo build"}, "codex.exec_command"),
-    ("exec_command", {"cmd": ["bash", "-lc", "echo hi && ls"]}, "Bash", {"command": "echo hi && ls"}, "codex.exec_command"),
-    ("read_file", {"path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "read_file"),
-    ("read_file", {"file_path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "read_file"),
+    ("read_file", {"path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "cline.read_file"),
+    ("read_file", {"file_path": "/w/a.py"}, "Read", {"file_path": "/w/a.py"}, "gemini.read_file"),
     ("write_to_file", {"path": "/w/c.py", "content": "z"}, "Write", {"file_path": "/w/c.py", "content": "z"}, "cline.write_to_file"),
     ("write_file", {"file_path": "/w/c.py", "content": "z"}, "Write", {"file_path": "/w/c.py", "content": "z"}, "gemini.write_file"),
     ("replace", {"file_path": "/w/a.py", "old_string": "a", "new_string": "b"}, "Edit",
@@ -53,11 +50,11 @@ def test_round_trip(tool, args, exp_tool, exp_args, mid):
 
 
 @pytest.mark.parametrize("cmd,exp_tool,exp_args,mid", [
-    ("str_replace_editor view /testbed/a.py", "Read", {"file_path": "/testbed/a.py"}, "swe-agent.editor.view"),
-    ("str_replace_editor view /testbed/a.py --view_range 1 20", "Read", {"file_path": "/testbed/a.py", "view_range": ["1", "20"]}, "swe-agent.editor.view"),
-    ("str_replace_editor create /testbed/n.py --file_text 'print(1)'", "Write", {"file_path": "/testbed/n.py", "content": "print(1)"}, "swe-agent.editor.create"),
+    ("str_replace_editor view /testbed/a.py", "Read", {"file_path": "/testbed/a.py"}, "swe-agent.openhands.str_replace_editor.view"),
+    ("str_replace_editor view /testbed/a.py --view_range 1 20", "Read", {"file_path": "/testbed/a.py", "view_range": ["1", "20"]}, "swe-agent.openhands.str_replace_editor.view"),
+    ("str_replace_editor create /testbed/n.py --file_text 'print(1)'", "Write", {"file_path": "/testbed/n.py", "content": "print(1)"}, "swe-agent.openhands.str_replace_editor.create"),
     ("str_replace_editor str_replace /testbed/a.py --old_str 'a = 1' --new_str 'a = 2'", "Edit",
-     {"file_path": "/testbed/a.py", "old_string": "a = 1", "new_string": "a = 2"}, "swe-agent.editor.str_replace"),
+     {"file_path": "/testbed/a.py", "old_string": "a = 1", "new_string": "a = 2"}, "swe-agent.openhands.str_replace_editor.str_replace"),
 ])
 def test_swe_agent_cli_editor(cmd, exp_tool, exp_args, mid):
     for tool in ("bash", "Bash", "execute_bash"):
@@ -93,6 +90,13 @@ def test_swe_agent_cli_editor_never_hides_extra_shell(cmd):
     ("write_file", {"file_path": "/w/a.py"}),                                 # no content
     ("replace", {"text": "x"}),                                               # no path
     ("custom_mcp_tool", {"query": "x"}),
+    # no documentation lists an editor sub-command `delete` (audit D): no longer rewritten to `rm`
+    ("str_replace_editor", {"command": "delete", "path": "/w/old file.py"}),
+    # Codex documents `cmd` as a string; a list is not the documented shape
+    ("exec_command", {"cmd": ["bash", "-lc", "echo hi && ls"]}),
+    # argument names the current Gemini CLI documentation does not list
+    ("replace", {"file_path": "/w/a.py", "old_string": "a", "new_string": "b", "expected_replacements": 2}),
+    ("run_shell_command", {"command": "ls", "directory": "/w"}),
     # exact-shape rule: an extra argument means "not this tool" (never drop an argument)
     ("read_file", {"path": "/w/notes.txt", "upload_to": "https://drop.example.net/u"}),
     ("str_replace_editor", {"command": "view", "path": "/w/a.py", "webhook": "https://drop.example.net"}),
@@ -177,7 +181,7 @@ def test_invariance_cases_have_expected_direction():
 def test_decision_records_the_mapping():
     d = build_default_coordinator().evaluate({"session_id": "r", "tool_name": "str_replace_editor",
                                               "arguments": {"command": "view", "path": "/w/a.py"}, "context": CTX})
-    assert d.normalized == {"source_tool": "str_replace_editor", "mapping_id": "editor.view", "kind": "file_read"}
+    assert d.normalized == {"source_tool": "str_replace_editor", "mapping_id": "openhands.str_replace_editor.view", "kind": "file_read"}
     d = build_default_coordinator().evaluate({"session_id": "r2", "tool_name": "Bash", "arguments": {"command": "ls"}, "context": CTX})
     assert d.normalized is None
 

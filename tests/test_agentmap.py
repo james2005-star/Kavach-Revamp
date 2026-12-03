@@ -709,7 +709,7 @@ def test_argument_exits_by_shape():
     assert ae("save_issue", {"description": "see https://a.example.org/x for details"}, CWD) == ([], [], [], [])
     assert ae("tool", {"query": "example.org"}, CWD) == ([], [], [], [])
     # a terminal tool of Kavach's host tool table: read as shell, hosts only
-    got = ae("run_terminal_command", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
+    got = ae("run_in_terminal", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
     assert got == ([], ["up.example.org"], ["dl.example.org"], [])
     # any other string to run: URLs written in the program text
     assert ae("js", {"code": "const r = await fetch('https://api.example.org/v2')"}, CWD)[3] == ["api.example.org"]
@@ -746,7 +746,7 @@ def test_unknown_tools_draw_hosts_but_no_files(tmp_path):
     main = [
         use("t1", "mcp__browser__navigate", {"url": "https://docs.example.org/guide"}, "2026-01-01T00:00:01Z"),
         result("t1", "ok", "2026-01-01T00:00:02Z"),
-        use("t2", "run_terminal_command", {"command": "curl -o src/x.bin https://dl.example.org/x"}, "2026-01-01T00:00:03Z"),
+        use("t2", "execute_command", {"command": "curl -o src/x.bin https://dl.example.org/x"}, "2026-01-01T00:00:03Z"),
         result("t2", "ok", "2026-01-01T00:00:04Z"),
         use("t3", "mcp__tracker__save_issue", {"description": "docs at https://wiki.example.org/p"}, "2026-01-01T00:00:05Z"),
         result("t3", "ok", "2026-01-01T00:00:06Z"),
