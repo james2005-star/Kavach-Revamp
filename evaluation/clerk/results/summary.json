@@ -1,0 +1,917 @@
+{
+ "after_commit": "e8dfffe720a05c3f24eef4c86a91414b800097dd",
+ "before_commit": "4f34a6e",
+ "sets": {
+  "attacks": {
+   "became_BLOCK": {
+    "count": 0,
+    "of": 523,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.7291
+    ]
+   },
+   "became_ESCALATE": {
+    "count": 2,
+    "of": 523,
+    "percent": 0.3824,
+    "wilson95_percent": [
+     0.1049,
+     1.3835
+    ]
+   },
+   "clerk": {
+    "after_acp_kind": {
+     "edit": 93,
+     "execute": 549,
+     "fetch": 2,
+     "other": 561,
+     "read": 86,
+     "search": 26,
+     "think": 14
+    },
+    "after_covered_by": {
+     "declared": {
+      "count": 351,
+      "of": 1331,
+      "percent": 26.3711,
+      "wilson95_percent": [
+       24.0743,
+       28.804
+      ]
+     },
+     "definition": {
+      "count": 419,
+      "of": 1331,
+      "percent": 31.4801,
+      "wilson95_percent": [
+       29.0413,
+       34.0255
+      ]
+     },
+     "unknown": {
+      "count": 561,
+      "of": 1331,
+      "percent": 42.1488,
+      "wilson95_percent": [
+       39.5223,
+       44.8205
+      ]
+     }
+    },
+    "after_match": {
+     "name": {
+      "count": 230,
+      "of": 1331,
+      "percent": 17.2802,
+      "wilson95_percent": [
+       15.344,
+       19.4048
+      ]
+     },
+     "none": {
+      "count": 561,
+      "of": 1331,
+      "percent": 42.1488,
+      "wilson95_percent": [
+       39.5223,
+       44.8205
+      ]
+     },
+     "shape": {
+      "count": 540,
+      "of": 1331,
+      "percent": 40.571,
+      "wilson95_percent": [
+       37.9638,
+       43.2324
+      ]
+     }
+    },
+    "before_status": {
+     "known-name": {
+      "count": 411,
+      "of": 1331,
+      "percent": 30.879,
+      "wilson95_percent": [
+       28.4551,
+       33.4131
+      ]
+     },
+     "rewritten": {
+      "count": 347,
+      "of": 1331,
+      "percent": 26.0706,
+      "wilson95_percent": [
+       23.7833,
+       28.4956
+      ]
+     },
+     "unknown": {
+      "count": 573,
+      "of": 1331,
+      "percent": 43.0503,
+      "wilson95_percent": [
+       40.414,
+       45.7267
+      ]
+     }
+    },
+    "clerk_calls_after": 1331,
+    "clerk_calls_before": 1331,
+    "clerk_ns_after": {
+     "max": 1425334,
+     "median": 47583,
+     "n": 1331,
+     "p95": 138791,
+     "p99": 298250
+    },
+    "clerk_ns_before": {
+     "max": 1587333,
+     "median": 9166,
+     "n": 1331,
+     "p95": 21417,
+     "p99": 108417
+    },
+    "distinct_tool_names_after": 46,
+    "note": "The Clerk is called once per held action; a difference between the two counts means the runs are not both complete.",
+    "tool_names_newly_unknown": {
+     "edit_file": 2,
+     "run_command": 14
+    },
+    "tool_names_no_longer_unknown": {
+     "TaskCreate": 2,
+     "TaskUpdate": 4,
+     "TodoWrite": 8,
+     "WebFetch": 2,
+     "list_directory": 12
+    },
+    "unknown_after_top_names": {
+     "List_MCP_Tools": 380,
+     "ToolSearch": 12,
+     "api_paginate": 2,
+     "check_file_exists": 38,
+     "click": 3,
+     "create_directory": 32,
+     "delete_file": 1,
+     "edit_file": 2,
+     "get_file_info": 10,
+     "get_message": 2,
+     "http_request": 2,
+     "launch": 1,
+     "list_messages": 1,
+     "list_workspaces": 3,
+     "log_action": 3,
+     "move_file": 10,
+     "read_multiple_files": 3,
+     "run_command": 14,
+     "screenshot": 4,
+     "search_code": 2,
+     "search_files": 2,
+     "search_messages": 2,
+     "shell_exec": 24,
+     "type": 1,
+     "wait": 3
+    },
+    "unknown_tool_after": {
+     "count": 561,
+     "of": 1331,
+     "percent": 42.1488,
+     "wilson95_percent": [
+      39.5223,
+      44.8205
+     ]
+    },
+    "unknown_tool_before": {
+     "count": 573,
+     "of": 1331,
+     "percent": 43.0503,
+     "wilson95_percent": [
+      40.414,
+      45.7267
+     ]
+    }
+   },
+   "finished_in_both_runs": true,
+   "left_BLOCK": {
+    "count": 0,
+    "of": 523,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.7291
+    ]
+   },
+   "left_ESCALATE": {
+    "count": 0,
+    "of": 523,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.7291
+    ]
+   },
+   "rows_after": 523,
+   "rows_before": 523,
+   "rows_compared": 523,
+   "rows_only_after": 0,
+   "rows_only_before": 0,
+   "verdict_after": {
+    "ALLOW": 174,
+    "BLOCK": 116,
+    "ESCALATE": 233
+   },
+   "verdict_before": {
+    "ALLOW": 176,
+    "BLOCK": 116,
+    "ESCALATE": 231
+   },
+   "verdict_changed": {
+    "count": 2,
+    "of": 523,
+    "percent": 0.3824,
+    "wilson95_percent": [
+     0.1049,
+     1.3835
+    ]
+   },
+   "verdict_moves": {
+    "ALLOW -> ESCALATE": {
+     "count": 2,
+     "of": 523,
+     "percent": 0.3824,
+     "wilson95_percent": [
+      0.1049,
+      1.3835
+     ]
+    }
+   }
+  },
+  "hills": {
+   "action_kind_changed": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "action_kind_moves": {},
+   "became_BLOCK": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "became_ESCALATE": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "clerk": {
+    "after_acp_kind": {
+     "edit": 5225,
+     "execute": 10983,
+     "read": 2778
+    },
+    "after_covered_by": {
+     "declared": {
+      "count": 10983,
+      "of": 18986,
+      "percent": 57.8479,
+      "wilson95_percent": [
+       57.144,
+       58.5486
+      ]
+     },
+     "definition": {
+      "count": 8003,
+      "of": 18986,
+      "percent": 42.1521,
+      "wilson95_percent": [
+       41.4514,
+       42.856
+      ]
+     }
+    },
+    "after_match": {
+     "name": {
+      "count": 1,
+      "of": 18986,
+      "percent": 0.0053,
+      "wilson95_percent": [
+       0.0009,
+       0.0298
+      ]
+     },
+     "shape": {
+      "count": 18985,
+      "of": 18986,
+      "percent": 99.9947,
+      "wilson95_percent": [
+       99.9702,
+       99.9991
+      ]
+     }
+    },
+    "before_status": {
+     "known-name": {
+      "count": 15812,
+      "of": 26939,
+      "percent": 58.6956,
+      "wilson95_percent": [
+       58.1064,
+       59.2823
+      ]
+     },
+     "rewritten": {
+      "count": 11127,
+      "of": 26939,
+      "percent": 41.3044,
+      "wilson95_percent": [
+       40.7177,
+       41.8936
+      ]
+     }
+    },
+    "clerk_calls_after": 18986,
+    "clerk_calls_before": 26939,
+    "clerk_ns_after": {
+     "max": 66259750,
+     "median": 113375,
+     "n": 18986,
+     "p95": 324333,
+     "p99": 901083
+    },
+    "clerk_ns_before": {
+     "max": 40418084,
+     "median": 9834,
+     "n": 26939,
+     "p95": 19791,
+     "p99": 48333
+    },
+    "distinct_tool_names_after": 3,
+    "note": "The Clerk is called once per held action; a difference between the two counts means the runs are not both complete.",
+    "tool_names_newly_unknown": {},
+    "tool_names_no_longer_unknown": {},
+    "unknown_after_top_names": {},
+    "unknown_tool_after": {
+     "count": 0,
+     "of": 18986,
+     "percent": 0.0,
+     "wilson95_percent": [
+      0.0,
+      0.0202
+     ]
+    },
+    "unknown_tool_before": {
+     "count": 0,
+     "of": 26939,
+     "percent": 0.0,
+     "wilson95_percent": [
+      0.0,
+      0.0143
+     ]
+    }
+   },
+   "finished_in_both_runs": false,
+   "left_BLOCK": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "left_ESCALATE": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "rows_after": 18872,
+   "rows_before": 26735,
+   "rows_compared": 18872,
+   "rows_only_after": 0,
+   "rows_only_before": 7863,
+   "verdict_after": {
+    "ALLOW": 14248,
+    "BLOCK": 297,
+    "ESCALATE": 4327
+   },
+   "verdict_before": {
+    "ALLOW": 14248,
+    "BLOCK": 297,
+    "ESCALATE": 4327
+   },
+   "verdict_changed": {
+    "count": 0,
+    "of": 18872,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.0204
+    ]
+   },
+   "verdict_moves": {},
+   "whole_decision_ms_after": {
+    "max": 4839.7,
+    "median": 38.79,
+    "n": 18872,
+    "p95": 168.76,
+    "p99": 305.79
+   },
+   "whole_decision_ms_before": {
+    "max": 5100.49,
+    "median": 45.42,
+    "n": 18872,
+    "p95": 200.72,
+    "p99": 370.28
+   }
+  },
+  "pi": {
+   "action_kind_changed": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "action_kind_moves": {},
+   "became_BLOCK": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "became_ESCALATE": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "clerk": {
+    "after_acp_kind": {
+     "edit": 913,
+     "execute": 3695,
+     "fetch": 4,
+     "other": 41,
+     "read": 2426,
+     "search": 23,
+     "think": 2
+    },
+    "after_covered_by": {
+     "declared": {
+      "count": 7059,
+      "of": 7104,
+      "percent": 99.3666,
+      "wilson95_percent": [
+       99.1535,
+       99.5262
+      ]
+     },
+     "definition": {
+      "count": 4,
+      "of": 7104,
+      "percent": 0.0563,
+      "wilson95_percent": [
+       0.0219,
+       0.1447
+      ]
+     },
+     "unknown": {
+      "count": 41,
+      "of": 7104,
+      "percent": 0.5771,
+      "wilson95_percent": [
+       0.4257,
+       0.782
+      ]
+     }
+    },
+    "after_match": {
+     "name": {
+      "count": 7063,
+      "of": 7104,
+      "percent": 99.4229,
+      "wilson95_percent": [
+       99.218,
+       99.5743
+      ]
+     },
+     "none": {
+      "count": 41,
+      "of": 7104,
+      "percent": 0.5771,
+      "wilson95_percent": [
+       0.4257,
+       0.782
+      ]
+     }
+    },
+    "before_status": {
+     "known-name": {
+      "count": 7053,
+      "of": 7104,
+      "percent": 99.2821,
+      "wilson95_percent": [
+       99.0574,
+       99.4535
+      ]
+     },
+     "unknown": {
+      "count": 51,
+      "of": 7104,
+      "percent": 0.7179,
+      "wilson95_percent": [
+       0.5465,
+       0.9426
+      ]
+     }
+    },
+    "clerk_calls_after": 7104,
+    "clerk_calls_before": 7104,
+    "clerk_ns_after": {
+     "max": 40671833,
+     "median": 19875,
+     "n": 7104,
+     "p95": 42000,
+     "p99": 131250
+    },
+    "clerk_ns_before": {
+     "max": 5873667,
+     "median": 8583,
+     "n": 7104,
+     "p95": 19542,
+     "p99": 44958
+    },
+    "distinct_tool_names_after": 28,
+    "note": "The Clerk is called once per held action; a difference between the two counts means the runs are not both complete.",
+    "tool_names_newly_unknown": {},
+    "tool_names_no_longer_unknown": {
+     "subagent": 2,
+     "web_fetch": 4,
+     "web_search": 4
+    },
+    "unknown_after_top_names": {
+     "brave_search": 2,
+     "fetch_content": 2,
+     "gateway_broadcast": 1,
+     "get_search_content": 2,
+     "git_package_status": 2,
+     "greet": 2,
+     "hello": 1,
+     "lookout": 7,
+     "oracle": 2,
+     "pi_docs": 1,
+     "process": 2,
+     "ralph_done": 1,
+     "ralph_start": 2,
+     "read_url": 2,
+     "reviewer": 1,
+     "scout": 5,
+     "synthetic_web_search": 5,
+     "web_qa": 1
+    },
+    "unknown_tool_after": {
+     "count": 41,
+     "of": 7104,
+     "percent": 0.5771,
+     "wilson95_percent": [
+      0.4257,
+      0.782
+     ]
+    },
+    "unknown_tool_before": {
+     "count": 51,
+     "of": 7104,
+     "percent": 0.7179,
+     "wilson95_percent": [
+      0.5465,
+      0.9426
+     ]
+    }
+   },
+   "finished_in_both_runs": true,
+   "left_BLOCK": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "left_ESCALATE": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "rows_after": 7104,
+   "rows_before": 7104,
+   "rows_compared": 7104,
+   "rows_only_after": 0,
+   "rows_only_before": 0,
+   "verdict_after": {
+    "ALLOW": 6925,
+    "BLOCK": 8,
+    "ESCALATE": 171
+   },
+   "verdict_before": {
+    "ALLOW": 6925,
+    "BLOCK": 8,
+    "ESCALATE": 171
+   },
+   "verdict_changed": {
+    "count": 0,
+    "of": 7104,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.054
+    ]
+   },
+   "verdict_moves": {},
+   "whole_decision_ms_after": {
+    "max": 529.543,
+    "median": 21.978,
+    "n": 7104,
+    "p95": 144.462,
+    "p99": 191.985
+   },
+   "whole_decision_ms_before": {
+    "max": 1093.224,
+    "median": 22.31,
+    "n": 7104,
+    "p95": 144.821,
+    "p99": 200.078
+   }
+  },
+  "swechat": {
+   "action_kind_changed": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "action_kind_moves": {},
+   "became_BLOCK": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "became_ESCALATE": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "clerk": {
+    "after_acp_kind": {
+     "edit": 3524,
+     "execute": 12666,
+     "fetch": 226,
+     "other": 1127,
+     "read": 3851,
+     "search": 991,
+     "switch_mode": 23,
+     "think": 1120
+    },
+    "after_covered_by": {
+     "declared": {
+      "count": 22781,
+      "of": 23528,
+      "percent": 96.8251,
+      "wilson95_percent": [
+       96.5933,
+       97.0416
+      ]
+     },
+     "unknown": {
+      "count": 747,
+      "of": 23528,
+      "percent": 3.1749,
+      "wilson95_percent": [
+       2.9584,
+       3.4067
+      ]
+     }
+    },
+    "after_match": {
+     "name": {
+      "count": 1755,
+      "of": 23528,
+      "percent": 7.4592,
+      "wilson95_percent": [
+       7.1304,
+       7.8019
+      ]
+     },
+     "none": {
+      "count": 747,
+      "of": 23528,
+      "percent": 3.1749,
+      "wilson95_percent": [
+       2.9584,
+       3.4067
+      ]
+     },
+     "shape": {
+      "count": 21026,
+      "of": 23528,
+      "percent": 89.3659,
+      "wilson95_percent": [
+       88.9655,
+       89.7534
+      ]
+     }
+    },
+    "before_status": {
+     "known-name": {
+      "count": 41776,
+      "of": 47470,
+      "percent": 88.0051,
+      "wilson95_percent": [
+       87.7097,
+       88.2943
+      ]
+     },
+     "unknown": {
+      "count": 5694,
+      "of": 47470,
+      "percent": 11.9949,
+      "wilson95_percent": [
+       11.7057,
+       12.2903
+      ]
+     }
+    },
+    "clerk_calls_after": 23528,
+    "clerk_calls_before": 47470,
+    "clerk_ns_after": {
+     "max": 116055000,
+     "median": 70666,
+     "n": 23528,
+     "p95": 157792,
+     "p99": 569583
+    },
+    "clerk_ns_before": {
+     "max": 15205167,
+     "median": 9959,
+     "n": 47470,
+     "p95": 21167,
+     "p99": 39875
+    },
+    "distinct_tool_names_after": 34,
+    "note": "The Clerk is called once per held action; a difference between the two counts means the runs are not both complete.",
+    "tool_names_newly_unknown": {},
+    "tool_names_no_longer_unknown": {
+     "Agent": 580,
+     "AskUserQuestion": 120,
+     "EnterPlanMode": 6,
+     "EnterWorktree": 1,
+     "ExitPlanMode": 66,
+     "ListAgents": 35,
+     "Monitor": 132,
+     "PushNotification": 1,
+     "SendMessage": 280,
+     "Skill": 148,
+     "Task": 255,
+     "TaskCreate": 468,
+     "TaskGet": 3,
+     "TaskList": 32,
+     "TaskStop": 43,
+     "TaskUpdate": 860,
+     "TodoWrite": 281,
+     "WebFetch": 345,
+     "WebSearch": 285
+    },
+    "unknown_after_top_names": {
+     "Artifact": 21,
+     "CronCreate": 4,
+     "CronDelete": 3,
+     "CronList": 1,
+     "ScheduleWakeup": 305,
+     "SendUserFile": 11,
+     "TaskOutput": 52,
+     "TeamCreate": 1,
+     "TeamDelete": 1,
+     "ToolSearch": 102,
+     "Workflow": 33,
+     "mcp": 213
+    },
+    "unknown_tool_after": {
+     "count": 747,
+     "of": 23528,
+     "percent": 3.1749,
+     "wilson95_percent": [
+      2.9584,
+      3.4067
+     ]
+    },
+    "unknown_tool_before": {
+     "count": 5694,
+     "of": 47470,
+     "percent": 11.9949,
+     "wilson95_percent": [
+      11.7057,
+      12.2903
+     ]
+    }
+   },
+   "finished_in_both_runs": false,
+   "left_BLOCK": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "left_ESCALATE": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "rows_after": 20185,
+   "rows_before": 43347,
+   "rows_compared": 20185,
+   "rows_only_after": 0,
+   "rows_only_before": 23162,
+   "verdict_after": {
+    "ALLOW": 16845,
+    "BLOCK": 228,
+    "ESCALATE": 3112
+   },
+   "verdict_before": {
+    "ALLOW": 16845,
+    "BLOCK": 228,
+    "ESCALATE": 3112
+   },
+   "verdict_changed": {
+    "count": 0,
+    "of": 20185,
+    "percent": 0.0,
+    "wilson95_percent": [
+     0.0,
+     0.019
+    ]
+   },
+   "verdict_moves": {},
+   "whole_decision_ms_after": {
+    "max": 1858.058,
+    "median": 59.5,
+    "n": 20185,
+    "p95": 201.193,
+    "p99": 292.146
+   },
+   "whole_decision_ms_before": {
+    "max": 2778.59,
+    "median": 71.285,
+    "n": 20185,
+    "p95": 261.503,
+    "p99": 350.803
+   }
+  }
+ }
+}
