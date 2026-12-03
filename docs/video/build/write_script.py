@@ -91,7 +91,8 @@ out = ["# Kavach explainer video: final script and storyboard", "",
        "- Nothing is called \"first\", \"novel\" or \"state of the art\". The video says plainly that Kavach does not yet catch split attacks.",
        "- The session-map frames are a hand-drawn illustration and say so on screen and in the voice. No session content and no Hills content is shown (counts only).",
        "- Not in the design, and not shown: the briefing card (only as a test that did not work) and the Overseer.",
-       "- Voice: one male ElevenLabs voice, calm, neutral accent. Numbers are written the way they are spoken. The name is sent to the voice as IPA /ˈkʌvətʃ/.",
+       "- Voice: one male ElevenLabs voice, calm, neutral accent. Numbers are written the way they are spoken. The name is sent to the voice as IPA /ˈkɑːvʌtʃ/ (\"kah-vach\").",
+       "- \"Practice data\" is explained right after its first mention, on the title frame and in the voice: the half of each data set we may look at while we build; the other half stays locked and unopened for one final run. Every later \"practice data\" label means this.",
        "- Frames: `docs/video/build/frames/<frame>.png`, drawn by `docs/video/build/draw_frames.py`.", ""]
 total = 0
 for sid, title, frames in SCENES:

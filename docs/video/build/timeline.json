@@ -1,5 +1,5 @@
 {
- "total": 291.6,
+ "total": 296.55,
  "frames": [
   {
    "frame": "01-title",
@@ -7,103 +7,103 @@
   },
   {
    "frame": "02a-problem-team",
-   "start": 7.94
+   "start": 20.43
   },
   {
    "frame": "02b-problem-chain",
-   "start": 22.46
+   "start": 34.9
   },
   {
    "frame": "03-idea-os",
-   "start": 38.68
+   "start": 51.02
   },
   {
    "frame": "04-whole",
-   "start": 57.18
+   "start": 69.45
   },
   {
    "frame": "05a-whole-decide",
-   "start": 76.8
+   "start": 88.92
   },
   {
    "frame": "05b-parliament",
-   "start": 79.96
+   "start": 91.83
   },
   {
    "frame": "06a-whole-watch",
-   "start": 103.24
+   "start": 115.01
   },
   {
    "frame": "06b-map-1",
-   "start": 106.6
+   "start": 118.12
   },
   {
    "frame": "06c-map-2",
-   "start": 108.98
+   "start": 120.5
   },
   {
    "frame": "06d-map-3",
-   "start": 111.62
+   "start": 123.14
   },
   {
    "frame": "06e-map-4",
-   "start": 114.38
+   "start": 125.9
   },
   {
    "frame": "06f-map-read",
-   "start": 119.22
+   "start": 130.74
   },
   {
    "frame": "07a-whole-know",
-   "start": 127.12
+   "start": 138.54
   },
   {
    "frame": "07b-know",
-   "start": 130.12
+   "start": 141.29
   },
   {
    "frame": "07c-real-registry",
-   "start": 132.94
+   "start": 144.11
   },
   {
    "frame": "07d-real-kg",
-   "start": 136.62
+   "start": 147.79
   },
   {
    "frame": "07b-know",
-   "start": 142.9
+   "start": 154.07
   },
   {
    "frame": "08-data",
-   "start": 153.48
+   "start": 164.55
   },
   {
    "frame": "09a-tests-decide",
-   "start": 171.5
+   "start": 177.7
   },
   {
    "frame": "09b-tests-watch",
-   "start": 186.18
+   "start": 191.93
   },
   {
    "frame": "09c-tests-know",
-   "start": 201.38
+   "start": 207.13
   },
   {
    "frame": "09d-not-work",
-   "start": 206.78
+   "start": 211.58
   },
   {
    "frame": "09e-open-problem",
-   "start": 228.08
+   "start": 232.88
   },
   {
    "frame": "10-related",
-   "start": 248.64
+   "start": 253.33
   },
   {
    "frame": "11-status",
-   "start": 270.58
+   "start": 275.68
   }
  ],
  "audio": [
@@ -111,91 +111,91 @@
    "file": "s01.mp3",
    "from": 0.0,
    "to": null,
-   "at": 0.4
+   "at": 0.35
   },
   {
    "file": "s02.mp3",
    "from": 0.0,
    "to": null,
-   "at": 8.34
+   "at": 20.78
   },
   {
    "file": "s03.mp3",
    "from": 0.0,
    "to": null,
-   "at": 39.08
+   "at": 51.37
   },
   {
    "file": "s04.mp3",
    "from": 0.0,
    "to": null,
-   "at": 57.58
+   "at": 69.8
   },
   {
    "file": "s05.mp3",
    "from": 0.0,
    "to": 1.58,
-   "at": 77.2
+   "at": 89.27
   },
   {
    "file": "s05.mp3",
    "from": 1.58,
    "to": null,
-   "at": 80.08
+   "at": 91.95
   },
   {
    "file": "s06.mp3",
    "from": 0.0,
    "to": 1.78,
-   "at": 103.64
+   "at": 115.36
   },
   {
    "file": "s06.mp3",
    "from": 1.78,
    "to": null,
-   "at": 106.72
+   "at": 118.24
   },
   {
    "file": "s07.mp3",
    "from": 0.0,
    "to": 1.42,
-   "at": 127.52
+   "at": 138.89
   },
   {
    "file": "s07.mp3",
    "from": 1.42,
    "to": null,
-   "at": 130.24
+   "at": 141.41
   },
   {
    "file": "s08.mp3",
    "from": 0.0,
    "to": null,
-   "at": 153.88
+   "at": 164.9
   },
   {
    "file": "s09.mp3",
    "from": 0.0,
-   "to": 33.0,
-   "at": 171.9
+   "to": 32.45,
+   "at": 178.05
   },
   {
    "file": "s09.mp3",
-   "from": 33.0,
+   "from": 32.45,
    "to": null,
-   "at": 206.9
+   "at": 211.7
   },
   {
    "file": "s10.mp3",
    "from": 0.0,
    "to": null,
-   "at": 249.04
+   "at": 253.68
   },
   {
    "file": "s11.mp3",
    "from": 0.0,
    "to": null,
-   "at": 270.98
+   "at": 276.03
   }
  ]
 }

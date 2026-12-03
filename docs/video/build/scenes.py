@@ -8,11 +8,13 @@ In the text sent to the voice, "Kavach" is given as IPA (see SPOKEN_NAME); the s
 import json
 from pathlib import Path
 
-SPOKEN_NAME = "/ˈkʌvətʃ/"
+SPOKEN_NAME = "/ˈkɑːvʌtʃ/"   # "kah-vach": long "ah" as in "car", then "a" as in "much" (Hindi कवच)
 
 SCENES = [
     ("s01", "Title", [
-        ("01-title", "Kavach is a security system for teams of AI coding agents. Every result in this video is on practice data."),
+        ("01-title", "Kavach is a security system for teams of AI coding agents. Every result in this video is on practice data. "
+                     "Practice data means the half of each data set we are allowed to look at while we build. "
+                     "The other half stays locked and unopened, for one final run, so the final numbers are not tuned to data we have already seen."),
     ]),
     ("s02", "The problem", [
         ("02a-problem-team", "AI coding agents run commands, edit files and reach the internet with the developer's permissions. "
@@ -56,8 +58,7 @@ SCENES = [
     ]),
     ("s08", "The data", [
         ("08-data", "Honest work comes from SWE-chat, a public set of real coding-agent sessions. "
-                    "Split attacks come from Hills and colleagues; we show only counts. Both were cut in two before we read them. "
-                    "We use the practice half. The other half stays locked for one final run."),
+                    "Split attacks come from Hills and colleagues; we show only counts. Both were cut in two before we read them."),
     ]),
     ("s09", "The tests", [
         ("09a-tests-decide", "Now the tests. Decide: on about one point one million real developer actions, Kavach allowed about ninety-three percent, "

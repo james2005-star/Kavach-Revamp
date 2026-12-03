@@ -1,4 +1,4 @@
-# Explaining the new Kavach to Prof. Banginwar: speaking script (3 December 2026)
+# Explaining the new Kavach to Prof. Banginwar: speaking script (3 December 2026, updated midday)
 
 About 6 to 7 minutes of speaking, then questions. Every number here is copied from a result file
 (see the table at the end). All numbers are on practice data. Nothing here is a final result.
@@ -56,10 +56,10 @@ rules to known attack chains."
 ## 5. What is built and what is not (45 seconds)
 
 "Built and measured: the door guard, the Clerk, the four ministers, the decision table, the Mapper,
-and the live map.
+the live map, and the fix to how CHANNEL reads destinations. CHANNEL now reads the live map.
 
-Being built now: the Reader, the context minister, the ministers reading the live map, and a fix to
-how CHANNEL reads destinations.
+Being built now: the context minister, the Reader, the Clerk on a published standard, and the other
+ministers reading the live map.
 
 Not done: one joined version of everything, and the final run on data we have never opened."
 
@@ -75,12 +75,24 @@ The map reads where data really leaves correctly on 193 of 198 checked cases, 97
 range of 94 to 99 percent. I must be honest about this one: the checking was done by two AI
 labellers, not by people. Our team will hand-label a sample to confirm it.
 
+The CHANNEL fix cut blocks on real developer work from 4,820 to 4,710, and "ask the person" from
+20,244 to 18,117, and no action gained a block.
+
 The knowledge graph shows how little of the known attack chains our rules cover: 138 of 1,638 chain
 steps. That is a weakness, and we will report it as it is."
 
 ## 7. What did not work (45 seconds)
 
-"Three things did not work, and we stopped each one before building on it.
+"Four things did not work as hoped. I will say each one plainly.
+
+The most important one first. We built the context minister's patterns exactly as MITRE states
+them. In that form they do not tell a split attack from honest work. One pattern showed up in 312
+of 597 attack runs and in 78 of 172 honest runs, which is about half of both. So today Kavach does
+not yet catch split attacks. We then researched how published systems make this work. Each of them
+adds a second label, such as how sensitive the data is and whether the sender can be trusted. We
+are building that now, from the Tether, SLEUTH and MORSE papers.
+
+The other three we stopped before building on them.
 
 One. A briefing card of facts for the ministers. Its best case barely moved the numbers, because
 most honest blocks come from rules that look only at a file's name. So we are building the Reader.
@@ -109,8 +121,8 @@ Each rule that stays will cite its manual, the same way each minister rule cites
 
 ## 9. What is next, and the paper (30 seconds)
 
-"Next: finish the context minister on the two data-theft patterns MITRE states, join everything into
-one version, and do one final run on the locked data.
+"Next: build and measure the context minister with the sensitivity and trust labels, join everything
+into one version, and do one final run on the locked data.
 
 The paper is for IEEE COMPSAC 2027, due 31 January. We will not claim to be the first guard. We will
 present a measured study on real sessions: a multi-agent session map checked on thousands of real
@@ -129,9 +141,11 @@ sessions, rules traced to public sources, and honest results including the negat
 
 ## Likely questions, with short honest answers
 
-- **"Does it catch the split attacks now?"** Not yet shown. The first pattern we built (download,
-  then run) is not what the attack data contains, and it found no attack there. The two data-theft
-  patterns are being built now. We will know after they are measured.
+- **"Does it catch the split attacks now?"** No, not yet. The three patterns built exactly as MITRE
+  states them do not separate attack runs from honest runs. Research shows published systems add a
+  sensitivity label and a trust label. We are building that now. The papers also name a limit: in
+  this data the leak often happens later, when the written code runs, and only reading the final
+  code caught it (33 of 93 in the authors' own test).
 - **"Why no AI model?"** So the same action always gets the same answer, and every block can be
   traced to a published source. An AI judge can also be talked into things by the same text an
   attacker plants.
@@ -139,7 +153,10 @@ sessions, rules traced to public sources, and honest results including the negat
   cite a source and are tested against a harmless look-alike; and the measured results. Guards that
   check one action already exist, and we say so.
 - **"How much honest work gets blocked?"** 1.34 percent of actions. But 19.7 percent of real
-  sessions have at least one block. That is too high, and the Reader is the fix we are testing.
+  sessions have at least one block. That is too high. The biggest cause was one rule about CI
+  workflow files, which fired on reading a file or just mentioning its path. No source calls that
+  harmful, so the rule now fires only on a real change and asks the person. Its firings on real
+  work fell from 1,799 to 712, and only 95 of those are still blocks.
 - **"Are these final numbers?"** No. All are on practice data. Half of each data set is locked and
   has never been opened. The final numbers come from one run on those halves.
 
@@ -157,4 +174,6 @@ sessions, rules traced to public sources, and honest results including the negat
 | 136 active rules | rule registry; docs/kavach-build-roadmap.md |
 | 138 of 1,638 chain steps | knowledge graph v2, branch kg-v2 (checked in the data file) |
 | 598 reading rules checked: 290 / 163 / 91 / 34 | docs/multiagent-work-log.md, audit D (helpers' counts, not re-checked row by row) |
-| Context minister pattern 1: 0 attack matches | branch context-minister-p1, draft report (helper's, not yet checked by us) |
+| Context minister: 312 of 597 attack and 78 of 172 honest (AN2080); 0 attack matches for the other two | docs/multiagent-work-log.md, 3 Dec; counts checked in the result files |
+| CHANNEL fix: 4,820 to 4,710 blocks; 20,244 to 18,117 asks | docs/multiagent-work-log.md, 3 Dec; checked in the result file |
+| CI-workflow rule: 1,799 to 712 firings, 95 still blocks | docs/multiagent-work-log.md, 3 Dec; checked in the result files |

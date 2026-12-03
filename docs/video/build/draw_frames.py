@@ -144,7 +144,7 @@ def page(scene, title, body, footer, marker=None):
     return S.page(scene, esc(title), b, esc(footer))
 
 
-PRACTICE = "All figures are on practice data. The final run on the locked data is not done."
+PRACTICE = "All figures are on practice data (the half we may look at). The final run on the locked half is not done."
 
 # ================================================================== 1 title
 def f_title():
@@ -156,9 +156,11 @@ def f_title():
          txt(96, 644, "Capstone project. Paper aimed at IEEE COMPSAC 2027.", 26, fill=MUTED),
          txt(96, 720, "Team: Ishani Chakraborty · Parv Parmar · Janya Mahesh · Pranitha Goduguluri", 26),
          txt(96, 762, "Guide: Prof. Rajesh Banginwar", 26),
-         rect(96, 830, 1728, 96, AMBER, A_FILL),
-         txt(960, 872, "Every result in this video is on practice data.", 30, True, "middle", AMBER),
-         txt(960, 908, "The other half of each data set is locked for one final run, which is not done yet.", 24, False, "middle")]
+         rect(96, 800, 1728, 168, AMBER, A_FILL),
+         txt(960, 842, "Every result in this video is on practice data.", 30, True, "middle", AMBER),
+         txt(960, 880, "Practice data: the half of each data set we are allowed to look at while we build.", 24, False, "middle"),
+         txt(960, 912, "The other half stays locked and unopened, for one final run, so the final numbers are not tuned to data we have already seen.", 24, False, "middle", maxw=1690),
+         txt(960, 946, "Researchers' terms: practice half = development set; locked half = held-out test set.", 19, False, "middle", MUTED)]
     html = S.page("1 · Title", "", "\n".join(b), "December 2026")
     return html.replace('<text x="96" y="196" font-size="52" font-weight="700"></text>', "")
 
@@ -495,7 +497,7 @@ def f_data():
         b.append(card(96 + (i % 2) * 876, 236 + (i // 2) * 282, 852, 262, head, body, head_fill=TEAL, head_size=27, body_size=22))
     b.append(sentence(852, "SWE-chat and the Hills data were each cut in two before we read them."))
     b.append(sentence(900, "Practice half: used for everything shown here.   Locked half: opened once, for the final run.", 25, False, MUTED))
-    b.append(sentence(946, "We test on data we did not write.", 25, False, MUTED))
+    b.append(sentence(946, "Practice half = development set.   Locked half = held-out test set.", 22, False, MUTED))
     return page("8 · The data", "The data: what, why, and from where", "\n".join(b), PRACTICE)
 
 
@@ -803,7 +805,13 @@ ZOOM_2X = {"05a-whole-decide", "06a-whole-watch", "07a-whole-know"}
 def shot(html, png, scale=1):
     cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080",
            f"--force-device-scale-factor={scale}", "--allow-file-access-from-files", f"--screenshot={png}", html.as_uri()]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for attempt in range(5):   # headless Chrome sometimes fails when the machine is busy; try again
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if r.returncode == 0:
+            return
+        import time
+        time.sleep(2)
+    raise SystemExit(f"Chrome could not render {html}")
 
 
 if __name__ == "__main__":

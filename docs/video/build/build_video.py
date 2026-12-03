@@ -17,17 +17,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from scenes import SCENES, ZOOM  # noqa: E402
 
-FPS, LEAD, TAIL, FADE, STEP_FADE, ZOOM_PAUSE = 30, 0.40, 0.50, 0.5, 0.3, 1.3
+FPS, LEAD, TAIL, FADE, STEP_FADE, ZOOM_PAUSE = 30, 0.35, 0.40, 0.5, 0.3, 1.1
 # start time (in the scene's own audio) of the narration that belongs to each later frame of the scene
 CUES = {
     "s02": {"02b-problem-chain": 14.24},
     "s05": {"05b-parliament": 1.58},
     "s06": {"06b-map-1": 1.78, "06c-map-2": 4.16, "06d-map-3": 6.80, "06e-map-4": 9.56, "06f-map-read": 14.40},
     "s07": {"07b-know": 1.42, "07c-real-registry": 4.24, "07d-real-kg": 7.92},
-    "s09": {"09b-tests-watch": 14.40, "09c-tests-know": 29.60, "09d-not-work": 33.00, "09e-open-problem": 54.30},
+    "s09": {"09b-tests-watch": 14.00, "09c-tests-know": 29.20, "09d-not-work": 32.45, "09e-open-problem": 53.75},
 }
 # a silent pause added to a scene's audio at a quiet point: (time in the scene's audio, seconds added)
-PAUSES = {"s09": [(33.00, 2.0)]}
+PAUSES = {"s09": [(32.45, 1.2)]}
 # a frame shown a second time inside its scene: (frame, time in the scene's audio)
 REVISIT = {"s07": [("07b-know", 14.20)]}
 CENTRE = {"DECIDE": (960, 566), "WATCH": (370, 566), "KNOW": (1550, 566)}
