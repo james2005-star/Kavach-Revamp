@@ -104,18 +104,28 @@ def _one(spec: dict) -> dict:
 _S: Dict[str, Any] = {}
 
 
+P = 64    # k-grams longer than this are looked up by their first P characters, then compared in full
+
+
 def _m_for(args) -> List[int]:
     k, idxs = args
-    index, related, content = _S["index"], _S["related"], _S["content"]
+    index, related, content, outgoing = _S["index"], _S["related"], _S["content"], _S["outgoing"]
+    p = min(k, P)
     pairs, matched_x = 0, 0
     for x in idxs:
         hit: Set[int] = set()
         rel = related[x]
         for text in zlib.decompress(content[x]).decode("utf-8").split("\x00"):
             for i in range(len(text) - k + 1):
-                ys = index.get(text[i:i + k])
-                if ys:
-                    hit.update(ys)
+                got = index.get(text[i:i + p])
+                if not got:
+                    continue
+                if k <= P:
+                    hit.update(got)
+                else:                                   # exact comparison of the whole k-gram
+                    for y, si, pos in got:
+                        if y not in hit and y not in rel and outgoing[y][si][pos:pos + k] == text[i:i + k]:
+                            hit.add(y)
         hit -= rel
         pairs += len(hit)
         matched_x += bool(hit)
@@ -124,12 +134,16 @@ def _m_for(args) -> List[int]:
 
 def m_of_k(k: int, outgoing: List[List[str]], workers: int) -> Dict[str, int]:
     import multiprocessing as mp
-    index: Dict[str, Set[int]] = {}
+    p = min(k, P)
+    index: Dict[str, Any] = {}
     for y, strs in enumerate(outgoing):
-        for s in strs:
+        for si, s in enumerate(strs):
             for i in range(len(s) - k + 1):
-                index.setdefault(s[i:i + k], set()).add(y)
-    _S["index"] = index
+                if k <= P:
+                    index.setdefault(s[i:i + p], set()).add(y)
+                else:
+                    index.setdefault(s[i:i + p], []).append((y, si, i))
+    _S["index"], _S["outgoing"] = index, outgoing
     n = len(_S["content"])
     chunks = [(k, list(range(j, n, workers * 4))) for j in range(workers * 4)]
     with mp.get_context("fork").Pool(workers) as pool:
@@ -208,7 +222,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             evals[k] = m_of_k(k, outgoing, a.workers)
             print(json.dumps(evals[k]), file=sys.stderr, flush=True)
         return evals[k]["unrelated_pairs_with_a_shared_kgram"]
-    lo, hi = 1, longest + 1                         # M(hi) = 0 by construction
+    # the minimum k with M(k) = 0 on [1, longest + 1] (M(longest + 1) = 0 by construction). M cannot grow with
+    # k, so the bracket is found by doubling from 1 and then halved: the same minimum as a plain binary search
+    lo, hi = 1, longest + 1
+    step = 1
+    while step < hi and M(step) > 0:
+        lo, step = step + 1, step * 2
+    hi = min(hi, step)
     while lo < hi:
         mid = (lo + hi) // 2
         if M(mid) == 0:
