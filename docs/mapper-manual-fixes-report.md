@@ -4,7 +4,7 @@ Branch `mapper-manual-fixes` (from `mapper-additions`, 4f34a6e). Plan: `docs/map
 sha256 `fecc627c3af40d87e38410f53587799b8230b011d08133263aec136bde5bc5a6`, committed (814a2aa) before any
 measurement. No pass/fail lines: counts and shares only. Practice data, seen in every earlier Mapper round.
 
-Status: **Job 1 done and measured (2026-12-03). Jobs 2 to 5 not started.**
+Status: **Jobs 1, 2 and 5 done and measured (2026-12-03). Jobs 3 and 4 not started.**
 
 ## Job 1. Rules the manuals contradict
 
