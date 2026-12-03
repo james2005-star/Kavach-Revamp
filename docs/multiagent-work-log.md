@@ -2117,3 +2117,15 @@ Practice 3,297 rows, locked 18,918 (checked: id list line counts and sha256 4443
 
 ## 4 Dec, early: context minister deciding options (ctx-deciding efc0294, pushed; plan only)
 Published systems all vote at the final action and read earlier steps as stored state. Ranked: (1) final-action sequence rules: AN0993 download-then-run BLOCKed 75/1,323 MonitoringBench attack units (4.5–7.0%) and 0/275 honest; AN0166 and AN2078 rarely fire; (2) Tether taint plus protected list and fingerprints: about zero attack gain on our data; (3) HOLMES prerequisites around AN2080: the shape alone does not separate; (4) Splunk-style correlation: 1/275 honest vs 1/1,323 attack. Nine owner questions (placement, verdicts, failure handling, Sandworm zero findings, and more). Numbers come from the helper; rba-counts.json spot-checked.
+
+## 4 Dec, ~03:45: map-reading test finished; official scoring run (overseer-maptest, score.py --set test)
+All 10 parts have 800 answers. Overall correct, 95% Wilson (our ranges; the pre-registered PASS/FAIL marks are not used, by the owner's 3 Dec decision on pass lines):
+- gpt-oss:20b: A 623/800 = 77.9% (74.9–80.6); C 625/800 = 78.1% (75.1–80.9)
+- gemma4:12b: A 65.2% (61.9–68.5); C 67.5% (64.2–70.7)
+- gemma4:26b: A 62.1% (58.7–65.4); C 63.7% (60.4–67.0)
+- qwen3:8b: A 62.0% (58.6–65.3); C 61.0% (57.6–64.3)
+- qwen2.5vl:3b pictures: circle 49.9% (46.4–53.3); spring 43.9% (40.5–47.3); answering "always NO" scores 50%.
+- Code path search (arm C reference): 200/200 in every size bucket.
+Reading: no model reads the map reliably; code lookups are exact. This supports ministers reading the map by code lookups, not by AI.
+Fingerprint k: the search is still narrowing (last line k=268, with 1 unrelated pair still sharing a k-gram); choose-k.json is empty, so not final. A snapshot of the p5 scratch files is copied to kavach-data/context-p5/.
+Joined finisher done: joined helper resumed to commit results. bugfix-mb-before-attacks done; after-attacks still running.
