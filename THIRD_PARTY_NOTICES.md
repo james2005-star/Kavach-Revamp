@@ -14,6 +14,8 @@ on 2026-12-01. This is a record of what was opened, not legal advice.
 | pydantic | 2.14.1 | MIT. Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors | schemas |
 | invariant-ai | 0.3.5 | Apache-2.0 (LICENSE file in the package; the PyPI record has no licence field) | NAVIGATOR policy engine |
 | httpx | 0.28.1 | BSD-3-Clause. Copyright © 2019, Encode OSS Ltd | tests and clients |
+| jsonschema | 4.26.0 | MIT (`licenses/COPYING` in the package, read 2026-12-03). It installs attrs, referencing, rpds-py, jsonschema-specifications (each declares MIT in its package metadata; their licence files were not read one by one) | the Clerk's argument-shape gate (`kavach/clerk.py`) |
+| jmespath | 1.1.0 | MIT (`LICENSE` in the package, read 2026-12-03) | the Clerk's field extraction (`kavach/clerk.py`) |
 | pytest | 8.4.2 | MIT. Copyright (c) 2004 Holger Krekel and others | tests only |
 
 The packages in `requirements-ai.txt` (anthropic) and `requirements-research.txt` (sentence-transformers,

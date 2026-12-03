@@ -12,16 +12,13 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Optional, Tuple
 
-_TERMINAL_NAMES = frozenset({
-    "bash", "sh", "zsh", "shell", "terminal", "runinterminal", "runterminal", "runterminalcmd",
-    "runterminalcommand", "executecommand", "runcommand", "execcommand", "runshellcommand",
-    "shellcommand", "localshell", "exec", "runbash",
-})
-_WRITE_NAMES = frozenset({
-    "createfile", "writefile", "write", "edit", "multiedit", "editfile", "replacestringinfile",
-    "inserteditintofile", "applypatch", "strreplaceeditor", "strreplacebasededittool", "createorupdatefile",
-    "writetofile", "replaceinfile", "notebookedit", "editnotebookfile", "appendfile", "savefile",
-})
+# Which tool names are terminals, file writers, file readers: read from the Clerk's data table
+# (kavach/data/clerk_tool_map.json), where every row cites its source. A name that is not in the table is
+# an unknown tool and is classified by shape alone (kavach/actionkind.py).
+from . import clerk as _clerk
+
+_TERMINAL_NAMES = _clerk.terminal_names()   # rows whose documentation says the tool runs a shell command
+_WRITE_NAMES = _clerk.write_names()         # rows of ACP kind `edit`
 COMMAND_KEYS = ("command", "cmd", "script", "code")
 _PATH_KEYS = ("filePath", "file_path", "path", "filename", "file", "target_file", "notebook_path", "uri")
 _CONTENT_KEYS = ("content", "contents", "text", "new_string", "newString", "new_str", "file_text",
@@ -56,11 +53,7 @@ def command_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Option
     return None
 
 
-_READ_NAMES = frozenset({
-    "read", "readfile", "viewfile", "getfile", "catfile", "openfile", "view",
-    "grep", "glob", "search", "find", "findfiles", "listfiles", "listdir", "ls",
-    "filesearch", "grepsearch", "semanticsearch", "readnotebook",
-})
+_READ_NAMES = _clerk.read_names()           # rows of ACP kind `read` or `search`
 
 
 def is_read(tool_name: str) -> bool:

@@ -1,0 +1,3834 @@
+{
+ "_about": "The Clerk's per-tool table. One row per (agent tool, argument shape). Written by scripts/clerk/build_tool_map.py. kind_basis: declared = a published adapter or the agent's own source states the ACP kind; definition = the tool's documentation sentence beside the ACP ToolKind description (owner's decision, 3 Dec 2026). Design: docs/clerk-acp-design.md.",
+ "acp": {
+  "schema": "schema-v1.35.0",
+  "kinds": {
+   "read": "Reading files or data.",
+   "edit": "Modifying files or content.",
+   "delete": "Removing files or data.",
+   "move": "Moving or renaming files.",
+   "search": "Searching for information.",
+   "execute": "Running commands or code.",
+   "think": "Internal reasoning or planning.",
+   "fetch": "Retrieving external data.",
+   "switch_mode": "Switching the current session mode.",
+   "other": "Other tool types (default)."
+  }
+ },
+ "ocsf": {
+  "version": "1.10.0",
+  "source": "https://schema.ocsf.io/api/1.10.0/classes/<name>?profiles=ai_operation (read 2026-12-03)",
+  "classes": {
+   "1001": {
+    "name": "File System Activity",
+    "activities": {
+     "0": "Unknown",
+     "1": "Create",
+     "2": "Read",
+     "3": "Update",
+     "4": "Delete",
+     "5": "Rename"
+    }
+   },
+   "1007": {
+    "name": "Process Activity",
+    "activities": {
+     "1": "Launch"
+    }
+   }
+  }
+ },
+ "sources": {
+  "ACP": {
+   "name": "Agent Client Protocol, schema v1 (tag schema-v1.35.0), $defs.ToolKind",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/agentclientprotocol/agent-client-protocol/blob/schema-v1.35.0/schema/v1/schema.json",
+   "read": "2026-12-03"
+  },
+  "CAA": {
+   "name": "claude-agent-acp, src/tool-calls/reporters (index.ts and the reporter files)",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/agentclientprotocol/claude-agent-acp/blob/75376d11d67c08c1b711868cad5dfb0596517ce4/src/tool-calls/reporters/index.ts",
+   "read": "2026-12-03"
+  },
+  "CCSDK": {
+   "name": "Claude Code docs, Agent SDK TypeScript reference, Tool Input Types",
+   "licence": "documentation",
+   "url": "https://code.claude.com/docs/en/agent-sdk/typescript.md",
+   "read": "2026-12-03"
+  },
+  "CCT": {
+   "name": "Claude Code docs, Tools reference",
+   "licence": "documentation",
+   "url": "https://code.claude.com/docs/en/tools-reference.md",
+   "read": "2026-12-03"
+  },
+  "GKIND": {
+   "name": "Gemini CLI source: Kind declared in each tool file; packages/cli/src/acp/acpUtils.ts toAcpToolKind",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/packages/cli/src/acp/acpUtils.ts",
+   "read": "2026-12-03"
+  },
+  "GFS": {
+   "name": "Gemini CLI docs/tools/file-system.md",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/docs/tools/file-system.md",
+   "read": "2026-12-03"
+  },
+  "GSH": {
+   "name": "Gemini CLI docs/tools/shell.md",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/docs/tools/shell.md",
+   "read": "2026-12-03"
+  },
+  "GWF": {
+   "name": "Gemini CLI docs/tools/web-fetch.md",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/docs/tools/web-fetch.md",
+   "read": "2026-12-03"
+  },
+  "GWS": {
+   "name": "Gemini CLI docs/tools/web-search.md",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/docs/tools/web-search.md",
+   "read": "2026-12-03"
+  },
+  "GBD": {
+   "name": "Gemini CLI packages/core/src/tools/definitions/base-declarations.ts and agents/agent-tool.ts",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/packages/core/src/tools/definitions/base-declarations.ts",
+   "read": "2026-12-03"
+  },
+  "CLINE-ACP": {
+   "name": "Cline apps/cli/src/acp/tool-utils.ts (TOOL_KIND_MAP)",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/cline/cline/blob/fa6a3452b84b64cf6b04c59aebdb42f1386c540a/apps/cli/src/acp/tool-utils.ts",
+   "read": "2026-12-03"
+  },
+  "OH-ACP": {
+   "name": "OpenHands-CLI openhands_cli/acp_impl/events/utils.py (TOOL_KIND_MAPPING, get_tool_kind)",
+   "licence": "MIT",
+   "url": "https://github.com/OpenHands/OpenHands-CLI/blob/283c6ac3610f4299f405f7389f65766dcb83e12a/openhands_cli/acp_impl/events/utils.py",
+   "read": "2026-12-03"
+  },
+  "OC-ACP": {
+   "name": "OpenCode packages/cli-rs/crates/acp/src/tools.rs (fn kind) and crates/api-types/src/tool.rs (tool_kinds!, canonical_tool_name)",
+   "licence": "MIT",
+   "url": "https://github.com/anomalyco/opencode/blob/b6eedbdcc2cd30f4b528c0ba2e44aab7c246cb12/packages/cli-rs/crates/acp/src/tools.rs",
+   "read": "2026-12-03"
+  },
+  "OH2": {
+   "name": "OpenHands software-agent-sdk, openhands-tools terminal/definition.py and file_editor/definition.py",
+   "licence": "MIT",
+   "url": "https://github.com/OpenHands/software-agent-sdk",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "OHS": {
+   "name": "OpenHands 0.50.0 openhands/agenthub/codeact_agent/tools (bash.py, str_replace_editor.py)",
+   "licence": "MIT",
+   "url": "https://github.com/OpenHands/OpenHands/tree/0.50.0/openhands/agenthub/codeact_agent/tools",
+   "read": "2026-12-03"
+  },
+  "ANT": {
+   "name": "Anthropic docs, text editor tool",
+   "licence": "documentation",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "INS": {
+   "name": "Inspect AI src/inspect_ai/tool/_tools/_execute.py and _text_editor.py",
+   "licence": "MIT",
+   "url": "https://github.com/UKGovernmentBEIS/inspect_ai/tree/main/src/inspect_ai/tool/_tools",
+   "read": "2026-12-03"
+  },
+  "CXS": {
+   "name": "Codex codex-rs/core/src/tools/handlers/shell_spec.rs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/shell_spec.rs",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "CX77": {
+   "name": "Codex rust-v0.77.0 codex-rs/core/src/tools/spec.rs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/openai/codex/blob/rust-v0.77.0/codex-rs/core/src/tools/spec.rs",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "CXA": {
+   "name": "Codex codex-rs/core/src/tools/handlers/apply_patch_spec.rs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/apply_patch_spec.rs",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "CXV": {
+   "name": "Codex codex-rs/core/src/tools/handlers/view_image_spec.rs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/view_image_spec.rs",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "CLS": {
+   "name": "Cline v3.17.0 src/core/prompts/system.ts and src/core/assistant-message/index.ts",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/cline/cline/blob/v3.17.0/src/core/prompts/system.ts",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "PIT": {
+   "name": "pi coding agent, packages/coding-agent/src/core/tools",
+   "licence": "MIT",
+   "url": "https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent/src/core/tools",
+   "read": "2026-12-03"
+  },
+  "VSB": {
+   "name": "vscode-copilot-chat src/extension/tools/common/toolNames.ts",
+   "licence": "MIT",
+   "url": "https://github.com/microsoft/vscode-copilot-chat/blob/main/src/extension/tools/common/toolNames.ts",
+   "read": "2026-12-03"
+  },
+  "VSP": {
+   "name": "vscode-copilot-chat package.json, contributes.languageModelTools",
+   "licence": "MIT",
+   "url": "https://github.com/microsoft/vscode-copilot-chat/blob/main/package.json",
+   "read": "2026-12-03"
+  },
+  "CPA": {
+   "name": "GitHub Copilot docs, custom agents configuration, Tool aliases",
+   "licence": "documentation",
+   "url": "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+   "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
+  },
+  "SWE": {
+   "name": "SWE-agent tools/edit_anthropic/config.yaml",
+   "licence": "MIT",
+   "url": "https://github.com/SWE-agent/SWE-agent/blob/main/tools/edit_anthropic/config.yaml",
+   "read": "2026-12-03"
+  }
+ },
+ "rows": [
+  {
+   "id": "claude-code.Bash",
+   "agent": "Claude Code",
+   "tool": "Bash",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Bash: bash ... kind: \"execute\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Executes Bash commands with optional timeout and background execution."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "timeout": {},
+     "description": {},
+     "run_in_background": {},
+     "dangerouslyDisableSandbox": {}
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "example": {
+    "command": "ls"
+   }
+  },
+  {
+   "id": "claude-code.PowerShell",
+   "agent": "Claude Code",
+   "tool": "PowerShell",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "PowerShell: bash ... kind: \"execute\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Executes PowerShell commands natively."
+   },
+   "note": "Not a POSIX shell: not read with the bash grammar (as today)."
+  },
+  {
+   "id": "claude-code.Read",
+   "agent": "Claude Code",
+   "tool": "Read",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Read: new ReadReporter() ... kind: \"read\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Reads files from the local filesystem, including text, images, PDFs, and Jupyter notebooks."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "offset": {},
+     "limit": {},
+     "pages": {},
+     "allow_large": {}
+    },
+    "required": [
+     "file_path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "example": {
+    "file_path": "/w/a.py"
+   }
+  },
+  {
+   "id": "claude-code.Write",
+   "agent": "Claude Code",
+   "tool": "Write",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Write: new WriteReporter() ... kind: \"edit\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Writes a file to the local filesystem, overwriting if it exists."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "file_path",
+     "content"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 0
+   },
+   "example": {
+    "file_path": "/w/a",
+    "content": "x"
+   }
+  },
+  {
+   "id": "claude-code.Edit",
+   "agent": "Claude Code",
+   "tool": "Edit",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Edit: new EditReporter() ... kind: \"edit\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Performs exact string replacements in files."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "old_string": {},
+     "new_string": {},
+     "replace_all": {}
+    },
+    "required": [
+     "file_path",
+     "old_string",
+     "new_string"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "example": {
+    "file_path": "/w/a",
+    "old_string": "a",
+    "new_string": "b"
+   }
+  },
+  {
+   "id": "claude-code.NotebookEdit",
+   "agent": "Claude Code",
+   "tool": "NotebookEdit",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "NotebookEdit ... kind: \"edit\" (kind \"other\" when the client lacks the capability)"
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Edits cells in Jupyter notebook files."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "notebook_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_source": {},
+     "cell_id": {},
+     "cell_type": {},
+     "edit_mode": {}
+    },
+    "required": [
+     "notebook_path",
+     "new_source"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "notebook_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "example": {
+    "notebook_path": "/w/n.ipynb",
+    "new_source": "x"
+   }
+  },
+  {
+   "id": "claude-code.Glob",
+   "agent": "Claude Code",
+   "tool": "Glob",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Glob: new GlobReporter() ... kind: \"search\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Fast file pattern matching that works with any codebase size."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "pattern": {},
+     "path": {}
+    },
+    "required": [
+     "pattern"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "example": {
+    "pattern": "*.py"
+   }
+  },
+  {
+   "id": "claude-code.Grep",
+   "agent": "Claude Code",
+   "tool": "Grep",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Grep: new GrepReporter() ... kind: \"search\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Search tool built on ripgrep with regex support."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "pattern": {},
+     "path": {},
+     "glob": {},
+     "type": {},
+     "output_mode": {},
+     "-i": {},
+     "-o": {},
+     "-n": {},
+     "-B": {},
+     "-A": {},
+     "-C": {},
+     "context": {},
+     "head_limit": {},
+     "offset": {},
+     "multiline": {}
+    },
+    "required": [
+     "pattern"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "example": {
+    "pattern": "x",
+    "path": "/w"
+   }
+  },
+  {
+   "id": "claude-code.WebFetch",
+   "agent": "Claude Code",
+   "tool": "WebFetch",
+   "acp_kind": "fetch",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "WebFetch: new WebFetchReporter() ... kind: \"fetch\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Fetches content from a URL and processes it with an AI model."
+   }
+  },
+  {
+   "id": "claude-code.WebSearch",
+   "agent": "Claude Code",
+   "tool": "WebSearch",
+   "acp_kind": "fetch",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "WebSearch: new WebSearchReporter() ... kind: \"fetch\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Searches the web and returns formatted results."
+   }
+  },
+  {
+   "id": "claude-code.Agent",
+   "agent": "Claude Code",
+   "tool": "Agent",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Agent: new AgentReporter() ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Launches a new agent to handle complex, multi-step tasks autonomously."
+   }
+  },
+  {
+   "id": "claude-code.Task",
+   "agent": "Claude Code",
+   "tool": "Task",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Task: new AgentReporter() ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCSDK",
+    "quote": "Launches a new agent to handle complex, multi-step tasks autonomously."
+   }
+  },
+  {
+   "id": "claude-code.TodoWrite",
+   "agent": "Claude Code",
+   "tool": "TodoWrite",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "TodoWrite: new PlanToolReporter(\"TodoWrite\") ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Manages the session task checklist."
+   }
+  },
+  {
+   "id": "claude-code.TaskCreate",
+   "agent": "Claude Code",
+   "tool": "TaskCreate",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "TaskCreate: new PlanToolReporter(\"TaskCreate\") ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Creates a new task in the task list."
+   }
+  },
+  {
+   "id": "claude-code.TaskUpdate",
+   "agent": "Claude Code",
+   "tool": "TaskUpdate",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "TaskUpdate: new PlanToolReporter(\"TaskUpdate\") ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Updates task status, dependencies, details, or deletes tasks."
+   }
+  },
+  {
+   "id": "claude-code.TaskList",
+   "agent": "Claude Code",
+   "tool": "TaskList",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "TaskList: new PlanToolReporter(\"TaskList\") ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Lists all tasks with their current status."
+   }
+  },
+  {
+   "id": "claude-code.TaskGet",
+   "agent": "Claude Code",
+   "tool": "TaskGet",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "TaskGet: new PlanToolReporter(\"TaskGet\") ... kind: \"think\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Retrieves full details for a specific task."
+   }
+  },
+  {
+   "id": "claude-code.EnterPlanMode",
+   "agent": "Claude Code",
+   "tool": "EnterPlanMode",
+   "acp_kind": "switch_mode",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "EnterPlanMode ... kind: \"switch_mode\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Switches to plan mode to design an approach before coding"
+   }
+  },
+  {
+   "id": "claude-code.ExitPlanMode",
+   "agent": "Claude Code",
+   "tool": "ExitPlanMode",
+   "acp_kind": "switch_mode",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "ExitPlanMode ... kind: \"switch_mode\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Presents a plan for approval and exits plan mode"
+   }
+  },
+  {
+   "id": "claude-code.AskUserQuestion",
+   "agent": "Claude Code",
+   "tool": "AskUserQuestion",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "AskUserQuestion ... kind: \"other\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Asks multiple-choice questions to gather requirements or clarify ambiguity."
+   }
+  },
+  {
+   "id": "claude-code.Skill",
+   "agent": "Claude Code",
+   "tool": "Skill",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "Skill ... kind: \"other\""
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Executes a skill within the main conversation."
+   }
+  },
+  {
+   "id": "claude-code.Monitor",
+   "agent": "Claude Code",
+   "tool": "Monitor",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "AGENT_CONTROL_TOOLS = [\"SendMessage\", \"TaskStop\", \"ListAgents\", \"Monitor\"]; AgentControlReporter extends GenericReporter (kind: \"other\")"
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Runs a command in the background and feeds each output line back to Claude"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "description": {},
+     "timeout_ms": {},
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "ws": {}
+    },
+    "required": [
+     "description",
+     "timeout_ms",
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "example": {
+    "description": "d",
+    "timeout_ms": 1000,
+    "command": "tail -f x.log"
+   },
+   "note": "Was listed as no-effect (audit D, contradicted). The SDK reference says: When Monitor runs a command, it follows the same permission rules as Bash."
+  },
+  {
+   "id": "claude-code.SendMessage",
+   "agent": "Claude Code",
+   "tool": "SendMessage",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "AGENT_CONTROL_TOOLS = [\"SendMessage\", \"TaskStop\", \"ListAgents\", \"Monitor\"]; AgentControlReporter extends GenericReporter (kind: \"other\")"
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Sends a message to another agent"
+   }
+  },
+  {
+   "id": "claude-code.TaskStop",
+   "agent": "Claude Code",
+   "tool": "TaskStop",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "AGENT_CONTROL_TOOLS = [\"SendMessage\", \"TaskStop\", \"ListAgents\", \"Monitor\"]; AgentControlReporter extends GenericReporter (kind: \"other\")"
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Stops a running background task by ID."
+   }
+  },
+  {
+   "id": "claude-code.ListAgents",
+   "agent": "Claude Code",
+   "tool": "ListAgents",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CAA",
+    "evidence": "AGENT_CONTROL_TOOLS = [\"SendMessage\", \"TaskStop\", \"ListAgents\", \"Monitor\"]; AgentControlReporter extends GenericReporter (kind: \"other\")"
+   },
+   "source": {
+    "ref": "CCT",
+    "quote": "Lists the agents Claude can message with `SendMessage`"
+   }
+  },
+  {
+   "id": "copilot.MultiEdit",
+   "agent": "GitHub Copilot (alias of a Claude Code tool name)",
+   "tool": "MultiEdit",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "CPA",
+    "quote": "edit | Edit, MultiEdit, Write, NotebookEdit"
+   },
+   "acp_definition": "Modifying files or content.",
+   "note": "Not in the current Claude Code docs; named only in Copilot's alias table."
+  },
+  {
+   "id": "copilot.view",
+   "agent": "GitHub Copilot CLI",
+   "tool": "view",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "CPA",
+    "quote": "read | Read, NotebookRead | view"
+   },
+   "acp_definition": "Reading files or data."
+  },
+  {
+   "id": "gemini.run_shell_command",
+   "agent": "Gemini CLI",
+   "tool": "run_shell_command",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "shell.ts: Kind.Execute; toAcpToolKind keeps execute"
+   },
+   "source": {
+    "ref": "GSH",
+    "quote": "`command` (string, required): The exact shell command to execute."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "description": {},
+     "dir_path": {},
+     "is_background": {},
+     "additional_permissions": {}
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Bash",
+    "args": {
+     "command": "command"
+    }
+   },
+   "example": {
+    "command": "git status",
+    "is_background": false
+   }
+  },
+  {
+   "id": "gemini.read_file",
+   "agent": "Gemini CLI",
+   "tool": "read_file",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "read-file.ts: Kind.Read"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`file_path` (string, required): Path to the file."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "offset": {},
+     "limit": {},
+     "start_line": {},
+     "end_line": {}
+    },
+    "required": [
+     "file_path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "file_path"
+    }
+   },
+   "example": {
+    "file_path": "/w/a.py"
+   }
+  },
+  {
+   "id": "gemini.read_many_files",
+   "agent": "Gemini CLI",
+   "tool": "read_many_files",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "read-many-files.ts: Kind.Read"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const READ_MANY_FILES_TOOL_NAME = 'read_many_files';"
+   }
+  },
+  {
+   "id": "gemini.write_file",
+   "agent": "Gemini CLI",
+   "tool": "write_file",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "write-file.ts: Kind.Edit"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`content` (string, required): Data to write."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "file_path",
+     "content"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 0
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "file_path",
+     "content": "content"
+    }
+   },
+   "example": {
+    "file_path": "/w/c.py",
+    "content": "z"
+   }
+  },
+  {
+   "id": "gemini.replace",
+   "agent": "Gemini CLI",
+   "tool": "replace",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "edit.ts: Kind.Edit"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`new_string` (string, required): Exact literal text to replace with."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_string": {
+      "type": "string"
+     },
+     "instruction": {},
+     "old_string": {},
+     "allow_multiple": {}
+    },
+    "required": [
+     "file_path",
+     "new_string"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "file_path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "file_path",
+     "old_string": "old_string || ''",
+     "new_string": "new_string"
+    }
+   },
+   "example": {
+    "file_path": "/w/a.py",
+    "instruction": "i",
+    "old_string": "a",
+    "new_string": "b"
+   },
+   "note": "Audit D, contradicted: the old key expected_replacements is not in the documentation; instruction and allow_multiple are."
+  },
+  {
+   "id": "gemini.list_directory",
+   "agent": "Gemini CLI",
+   "tool": "list_directory",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "ls.ts: Kind.Search"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`dir_path` (string, required): Absolute or relative path to the directory."
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "dir_path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "ignore": {},
+     "file_filtering_options": {}
+    },
+    "required": [
+     "dir_path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "dir_path"
+   ],
+   "example": {
+    "dir_path": "/w"
+   },
+   "note": "Audit D, contradicted: the argument is dir_path, not path."
+  },
+  {
+   "id": "gemini.glob",
+   "agent": "Gemini CLI",
+   "tool": "glob",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "glob.ts: Kind.Search"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`pattern` (string, required): The glob pattern to match against"
+   }
+  },
+  {
+   "id": "gemini.grep_search",
+   "agent": "Gemini CLI",
+   "tool": "grep_search",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "grep.ts / ripGrep.ts: Kind.Search"
+   },
+   "source": {
+    "ref": "GFS",
+    "quote": "`grep_search` searches for a regular expression pattern within the content of files"
+   }
+  },
+  {
+   "id": "gemini.google_web_search",
+   "agent": "Gemini CLI",
+   "tool": "google_web_search",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "web-search.ts: Kind.Search"
+   },
+   "source": {
+    "ref": "GWS",
+    "quote": "`query` (string, required): The search query to be executed."
+   }
+  },
+  {
+   "id": "gemini.web_fetch",
+   "agent": "Gemini CLI",
+   "tool": "web_fetch",
+   "acp_kind": "fetch",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "web-fetch.ts: Kind.Fetch"
+   },
+   "source": {
+    "ref": "GWF",
+    "quote": "`prompt` (string, required): A request containing up to 20 valid URLs"
+   },
+   "note": "Audit D, contradicted: there is no url argument; the URLs are inside prompt."
+  },
+  {
+   "id": "gemini.invoke_agent",
+   "agent": "Gemini CLI",
+   "tool": "invoke_agent",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "agent-tool.ts: Kind.Agent; toAcpToolKind: case Kind.Agent: return 'think'"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "Invoke a subagent to perform a specific task or investigation."
+   },
+   "declared_kind": {
+    "value": "agent",
+    "source": "GKIND"
+   }
+  },
+  {
+   "id": "gemini.ask_user",
+   "agent": "Gemini CLI",
+   "tool": "ask_user",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "ask-user.ts: Kind.Communicate; toAcpToolKind: Communicate -> 'other'"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const ASK_USER_TOOL_NAME = 'ask_user';"
+   },
+   "declared_kind": {
+    "value": "communicate",
+    "source": "GKIND"
+   }
+  },
+  {
+   "id": "gemini.enter_plan_mode",
+   "agent": "Gemini CLI",
+   "tool": "enter_plan_mode",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "enter-plan-mode.ts: Kind.Plan; toAcpToolKind: Plan -> 'other'"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const ENTER_PLAN_MODE_TOOL_NAME = 'enter_plan_mode';"
+   },
+   "declared_kind": {
+    "value": "plan",
+    "source": "GKIND"
+   }
+  },
+  {
+   "id": "gemini.exit_plan_mode",
+   "agent": "Gemini CLI",
+   "tool": "exit_plan_mode",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "exit-plan-mode.ts: Kind.Plan; toAcpToolKind: Plan -> 'other'"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const EXIT_PLAN_MODE_TOOL_NAME = 'exit_plan_mode';"
+   },
+   "declared_kind": {
+    "value": "plan",
+    "source": "GKIND"
+   }
+  },
+  {
+   "id": "gemini.write_todos",
+   "agent": "Gemini CLI",
+   "tool": "write_todos",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "write-todos.ts: Kind.Other"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const WRITE_TODOS_TOOL_NAME = 'write_todos';"
+   }
+  },
+  {
+   "id": "gemini.activate_skill",
+   "agent": "Gemini CLI",
+   "tool": "activate_skill",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GKIND",
+    "evidence": "activate-skill.ts: Kind.Other"
+   },
+   "source": {
+    "ref": "GBD",
+    "quote": "export const ACTIVATE_SKILL_TOOL_NAME = 'activate_skill';"
+   }
+  },
+  {
+   "id": "cline.read_files",
+   "agent": "Cline",
+   "tool": "read_files",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "read_files: \"read\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... read_files: \"read\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.search_codebase",
+   "agent": "Cline",
+   "tool": "search_codebase",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "search_codebase: \"search\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... search_codebase: \"search\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.editor",
+   "agent": "Cline",
+   "tool": "editor",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "editor: \"edit\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... editor: \"edit\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.run_commands",
+   "agent": "Cline",
+   "tool": "run_commands",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "run_commands: \"execute\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... run_commands: \"execute\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.fetch_web_content",
+   "agent": "Cline",
+   "tool": "fetch_web_content",
+   "acp_kind": "fetch",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "fetch_web_content: \"fetch\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... fetch_web_content: \"fetch\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.web_search",
+   "agent": "Cline",
+   "tool": "web_search",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "web_search: \"search\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... web_search: \"search\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.spawn_agent",
+   "agent": "Cline",
+   "tool": "spawn_agent",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "spawn_agent: \"think\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... spawn_agent: \"think\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "cline.skills",
+   "agent": "Cline",
+   "tool": "skills",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "CLINE-ACP",
+    "evidence": "skills: \"other\""
+   },
+   "source": {
+    "ref": "CLINE-ACP",
+    "quote": "TOOL_KIND_MAP ... skills: \"other\""
+   },
+   "note": "Name and kind only: the argument list of this tool was not opened, so no argument is read from the row."
+  },
+  {
+   "id": "openhands.terminal",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "terminal",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "\"terminal\": \"execute\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "class TerminalAction(Action): command: str ... is_input: bool ... timeout: float | None ... reset: bool"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "timeout": {},
+     "is_input": {},
+     "reset": {}
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Bash",
+    "args": {
+     "command": "command"
+    }
+   },
+   "example": {
+    "command": "pwd"
+   }
+  },
+  {
+   "id": "openhands.file_editor.view",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "file_editor",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "file_editor: command == \"view\" -> \"read\", else \"edit\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "CommandLiteral = Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "view"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "path",
+     "view_range": "view_range"
+    }
+   },
+   "example": {
+    "command": "view",
+    "path": "/w/a.py"
+   }
+  },
+  {
+   "id": "openhands.file_editor.create",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "file_editor",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "file_editor: command == \"view\" -> \"read\", else \"edit\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "CommandLiteral = Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "create"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "file_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "file_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "path",
+     "content": "file_text"
+    }
+   },
+   "example": {
+    "command": "create",
+    "path": "/w/b.py",
+    "file_text": "x=1"
+   }
+  },
+  {
+   "id": "openhands.file_editor.str_replace",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "file_editor",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "file_editor: command == \"view\" -> \"read\", else \"edit\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "CommandLiteral = Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "str_replace"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "old_str || ''",
+     "new_string": "new_str || ''"
+    }
+   },
+   "example": {
+    "command": "str_replace",
+    "path": "/w/a.py",
+    "old_str": "a",
+    "new_str": "b"
+   }
+  },
+  {
+   "id": "openhands.file_editor.insert",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "file_editor",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "file_editor: command == \"view\" -> \"read\", else \"edit\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "CommandLiteral = Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "new_str"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "new_str"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "new_str": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "openhands.file_editor.undo_edit",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "file_editor",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "file_editor: command == \"view\" -> \"read\", else \"edit\""
+   },
+   "source": {
+    "ref": "OH2",
+    "quote": "CommandLiteral = Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "undo_edit"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "''"
+    }
+   },
+   "example": {
+    "command": "undo_edit",
+    "path": "/w/a.py"
+   },
+   "note": "Shown to the ministers as an edit with no text (as today)."
+  },
+  {
+   "id": "openhands.think",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "think",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "if tool_name == \"think\": return \"think\""
+   },
+   "source": {
+    "ref": "OH-ACP",
+    "quote": "if tool_name == \"think\": return \"think\""
+   }
+  },
+  {
+   "id": "openhands.delegate",
+   "agent": "OpenHands (SDK / CLI)",
+   "tool": "delegate",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OH-ACP",
+    "evidence": "if self.tool_name == \"delegate\": return \"other\""
+   },
+   "source": {
+    "ref": "OH-ACP",
+    "quote": "isinstance(action, DelegateAction): return \"other\""
+   }
+  },
+  {
+   "id": "openhands.execute_bash",
+   "agent": "OpenHands 0.50.0",
+   "tool": "execute_bash",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "Execute a bash command in the terminal."
+   },
+   "acp_definition": "Running commands or code.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "timeout": {},
+     "is_input": {}
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Bash",
+    "args": {
+     "command": "command"
+    }
+   },
+   "example": {
+    "command": "ls -la",
+    "timeout": 30
+   }
+  },
+  {
+   "id": "openhands.str_replace_editor.view",
+   "agent": "OpenHands 0.50.0",
+   "tool": "str_replace_editor",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`."
+   },
+   "acp_definition": "Reading files or data.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "view"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "path",
+     "view_range": "view_range"
+    }
+   },
+   "example": {
+    "command": "view",
+    "path": "/w/a.py"
+   }
+  },
+  {
+   "id": "openhands.str_replace_editor.create",
+   "agent": "OpenHands 0.50.0",
+   "tool": "str_replace_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "create"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "file_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "file_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "path",
+     "content": "file_text"
+    }
+   },
+   "example": {
+    "command": "create",
+    "path": "/w/b.py",
+    "file_text": "x=1"
+   }
+  },
+  {
+   "id": "openhands.str_replace_editor.str_replace",
+   "agent": "OpenHands 0.50.0",
+   "tool": "str_replace_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "str_replace"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "old_str || ''",
+     "new_string": "new_str || ''"
+    }
+   },
+   "example": {
+    "command": "str_replace",
+    "path": "/w/a.py",
+    "old_str": "a",
+    "new_str": "b"
+   }
+  },
+  {
+   "id": "openhands.str_replace_editor.insert",
+   "agent": "OpenHands 0.50.0",
+   "tool": "str_replace_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "new_str"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "new_str"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "new_str": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "openhands.str_replace_editor.undo_edit",
+   "agent": "OpenHands 0.50.0",
+   "tool": "str_replace_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "OHS",
+    "quote": "The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "undo_edit"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "''"
+    }
+   },
+   "example": {
+    "command": "undo_edit",
+    "path": "/w/a.py"
+   },
+   "note": "Shown to the ministers as an edit with no text (as today)."
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.view",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Reading files or data.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "view"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "path",
+     "view_range": "view_range"
+    }
+   },
+   "example": {
+    "command": "view",
+    "path": "/w/a.py"
+   }
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.create",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "create"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "file_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "file_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "path",
+     "content": "file_text"
+    }
+   },
+   "example": {
+    "command": "create",
+    "path": "/w/b.py",
+    "file_text": "x=1"
+   }
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.str_replace",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "str_replace"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "old_str || ''",
+     "new_string": "new_str || ''"
+    }
+   },
+   "example": {
+    "command": "str_replace",
+    "path": "/w/a.py",
+    "old_str": "a",
+    "new_str": "b"
+   }
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.insert",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "insert_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "insert_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "insert_text"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "insert_text": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.insert.new_str",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "new_str"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "new_str"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "new_str": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "anthropic.str_replace_based_edit_tool.undo_edit",
+   "agent": "Anthropic text editor tool",
+   "tool": "str_replace_based_edit_tool",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "ANT",
+    "quote": "Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities."
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "undo_edit"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "''"
+    }
+   },
+   "example": {
+    "command": "undo_edit",
+    "path": "/w/a.py"
+   },
+   "note": "Shown to the ministers as an edit with no text (as today)."
+  },
+  {
+   "id": "inspect.text_editor.view",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Reading files or data.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "view"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "path",
+     "view_range": "view_range"
+    }
+   },
+   "example": {
+    "command": "view",
+    "path": "/w/a.py"
+   }
+  },
+  {
+   "id": "inspect.text_editor.create",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "create"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "file_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "file_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "path",
+     "content": "file_text"
+    }
+   },
+   "example": {
+    "command": "create",
+    "path": "/w/b.py",
+    "file_text": "x=1"
+   }
+  },
+  {
+   "id": "inspect.text_editor.str_replace",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "str_replace"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "old_str || ''",
+     "new_string": "new_str || ''"
+    }
+   },
+   "example": {
+    "command": "str_replace",
+    "path": "/w/a.py",
+    "old_str": "a",
+    "new_str": "b"
+   }
+  },
+  {
+   "id": "inspect.text_editor.insert",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "insert_text": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "insert_text"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "insert_text"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "insert_text": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "inspect.text_editor.insert.new_str",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "insert"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path",
+     "new_str"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "new_str"
+    }
+   },
+   "example": {
+    "command": "insert",
+    "path": "/w/a.py",
+    "insert_line": 3,
+    "new_str": "y"
+   },
+   "note": "The view keeps the inserted text and not the line number (as today)."
+  },
+  {
+   "id": "inspect.text_editor.undo_edit",
+   "agent": "Inspect AI",
+   "tool": "text_editor",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "command: Literal[\"view\", \"create\", \"str_replace\", \"insert\", \"undo_edit\"]"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "const": "undo_edit"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "view_range": {},
+     "file_text": {},
+     "old_str": {},
+     "new_str": {},
+     "insert_line": {},
+     "insert_text": {}
+    },
+    "required": [
+     "command",
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "''"
+    }
+   },
+   "example": {
+    "command": "undo_edit",
+    "path": "/w/a.py"
+   },
+   "note": "Shown to the ministers as an edit with no text (as today)."
+  },
+  {
+   "id": "opencode.shell",
+   "agent": "OpenCode",
+   "tool": "shell",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: execute"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"execute\""
+   },
+   "shell_command": true,
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase()). Shell: ToolKind::Shell."
+  },
+  {
+   "id": "opencode.bash",
+   "agent": "OpenCode",
+   "tool": "bash",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: execute"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"execute\""
+   },
+   "shell_command": true,
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase()). Shell: ToolKind::Shell."
+  },
+  {
+   "id": "opencode.read",
+   "agent": "OpenCode",
+   "tool": "read",
+   "acp_kind": "read",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: read"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"read\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.write",
+   "agent": "OpenCode",
+   "tool": "write",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: edit"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"edit\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.edit",
+   "agent": "OpenCode",
+   "tool": "edit",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: edit"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"edit\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.patch",
+   "agent": "OpenCode",
+   "tool": "patch",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: edit"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"edit\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.apply_patch",
+   "agent": "OpenCode",
+   "tool": "apply_patch",
+   "acp_kind": "edit",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: edit"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"edit\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.glob",
+   "agent": "OpenCode",
+   "tool": "glob",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: search"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"search\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.grep",
+   "agent": "OpenCode",
+   "tool": "grep",
+   "acp_kind": "search",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: search"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"search\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.webfetch",
+   "agent": "OpenCode",
+   "tool": "webfetch",
+   "acp_kind": "fetch",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: fetch"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"fetch\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.subagent",
+   "agent": "OpenCode",
+   "tool": "subagent",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: think"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"think\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.task",
+   "agent": "OpenCode",
+   "tool": "task",
+   "acp_kind": "think",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "tool_kinds! { ... } with canonical_tool_name (bash -> shell, task -> subagent, apply_patch -> patch); fn kind: think"
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "fn kind(tool_name) ... => \"think\""
+   },
+   "note": "OpenCode reads the name in any case (tool_name.to_lowercase())."
+  },
+  {
+   "id": "opencode.list",
+   "agent": "OpenCode",
+   "tool": "list",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "fn kind: _ => \"other\""
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "tool_kinds! lists \"list\""
+   }
+  },
+  {
+   "id": "opencode.websearch",
+   "agent": "OpenCode",
+   "tool": "websearch",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "fn kind: _ => \"other\""
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "tool_kinds! lists \"websearch\""
+   }
+  },
+  {
+   "id": "opencode.todowrite",
+   "agent": "OpenCode",
+   "tool": "todowrite",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "fn kind: _ => \"other\""
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "tool_kinds! lists \"todowrite\""
+   }
+  },
+  {
+   "id": "opencode.question",
+   "agent": "OpenCode",
+   "tool": "question",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "fn kind: _ => \"other\""
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "tool_kinds! lists \"question\""
+   }
+  },
+  {
+   "id": "opencode.skill",
+   "agent": "OpenCode",
+   "tool": "skill",
+   "acp_kind": "other",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "OC-ACP",
+    "evidence": "fn kind: _ => \"other\""
+   },
+   "source": {
+    "ref": "OC-ACP",
+    "quote": "tool_kinds! lists \"skill\""
+   }
+  },
+  {
+   "id": "pi.bash",
+   "agent": "pi",
+   "tool": "bash",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "command: Type.String({ description: \"Shell command to execute\" })"
+   },
+   "acp_definition": "Running commands or code.",
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   }
+  },
+  {
+   "id": "pi.read",
+   "agent": "pi",
+   "tool": "read",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "path: Type.String({ description: \"Path to the file to read (relative or absolute)\" })"
+   },
+   "acp_definition": "Reading files or data."
+  },
+  {
+   "id": "pi.write",
+   "agent": "pi",
+   "tool": "write",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "path: Type.String({ description: \"Path to the file to write (relative or absolute)\" })"
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "pi.edit",
+   "agent": "pi",
+   "tool": "edit",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "edit.ts: edits[].oldText / newText (exact text for one targeted replacement)"
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "pi.grep",
+   "agent": "pi",
+   "tool": "grep",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "pattern: Type.String({ description: \"Search pattern (regex or literal string)\" })"
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "pi.find",
+   "agent": "pi",
+   "tool": "find",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "find.ts: path: \"Directory to search in\""
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "pi.ls",
+   "agent": "pi",
+   "tool": "ls",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "PIT",
+    "quote": "path: \"Directory to list (default: current directory)\""
+   },
+   "acp_definition": "Searching for information.",
+   "note": "A directory listing; ACP has no list kind. Gemini's own source declares its list tool as Search."
+  },
+  {
+   "id": "inspect.bash",
+   "agent": "Inspect AI",
+   "tool": "bash",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "Execute bash shell commands using a sandbox environment"
+   },
+   "acp_definition": "Running commands or code.",
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   }
+  },
+  {
+   "id": "inspect.python",
+   "agent": "Inspect AI",
+   "tool": "python",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "INS",
+    "quote": "Execute Python code using a sandbox environment"
+   },
+   "acp_definition": "Running commands or code.",
+   "note": "Runs Python, not a shell: not read with the bash grammar (as today)."
+  },
+  {
+   "id": "codex.exec_command",
+   "agent": "Codex CLI",
+   "tool": "exec_command",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "CXS",
+    "quote": "Runs a command in a PTY, returning output or a session ID"
+   },
+   "acp_definition": "Running commands or code.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "cmd": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "workdir": {},
+     "tty": {},
+     "yield_time_ms": {},
+     "max_output_tokens": {},
+     "shell": {},
+     "login": {}
+    },
+    "required": [
+     "cmd"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Bash",
+    "args": {
+     "command": "cmd"
+    }
+   },
+   "example": {
+    "cmd": "cargo build",
+    "workdir": "/w"
+   }
+  },
+  {
+   "id": "codex.shell_command",
+   "agent": "Codex CLI v0.77",
+   "tool": "shell_command",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "CX77",
+    "quote": "The working directory to execute the command in"
+   },
+   "acp_definition": "Running commands or code.",
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   }
+  },
+  {
+   "id": "codex.apply_patch",
+   "agent": "Codex CLI",
+   "tool": "apply_patch",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "CXA",
+    "quote": "The `apply_patch` tool can be used to edit files."
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "codex.view_image",
+   "agent": "Codex CLI",
+   "tool": "view_image",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "CXV",
+    "quote": "View a local image file from the filesystem when visual inspection is needed."
+   },
+   "acp_definition": "Reading files or data."
+  },
+  {
+   "id": "codex.write_stdin",
+   "agent": "Codex CLI",
+   "tool": "write_stdin",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "CXS",
+    "quote": "Writes characters to an existing unified exec session and returns recent output."
+   },
+   "acp_definition": "Running commands or code.",
+   "note": "Was listed as no-effect (audit D, contradicted). The characters are input to a running program, not a command line: no command is read."
+  },
+  {
+   "id": "cline-legacy.execute_command",
+   "agent": "Cline v3.17.0",
+   "tool": "execute_command",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "CLS",
+    "quote": "The CLI command to execute"
+   },
+   "acp_definition": "Running commands or code.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "requires_approval": {}
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "view": {
+    "tool": "Bash",
+    "args": {
+     "command": "command"
+    }
+   },
+   "example": {
+    "command": "npm test",
+    "requires_approval": false
+   }
+  },
+  {
+   "id": "cline-legacy.read_file",
+   "agent": "Cline v3.17.0",
+   "tool": "read_file",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "CLS",
+    "quote": "path: The path of the file to read"
+   },
+   "acp_definition": "Reading files or data.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 2
+   },
+   "view": {
+    "tool": "Read",
+    "args": {
+     "file_path": "path"
+    }
+   },
+   "example": {
+    "path": "/w/a.py"
+   }
+  },
+  {
+   "id": "cline-legacy.write_to_file",
+   "agent": "Cline v3.17.0",
+   "tool": "write_to_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "CLS",
+    "quote": "content: (required) The content to write to the file"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 0
+   },
+   "view": {
+    "tool": "Write",
+    "args": {
+     "file_path": "path",
+     "content": "content"
+    }
+   },
+   "example": {
+    "path": "/w/c.py",
+    "content": "z"
+   }
+  },
+  {
+   "id": "cline-legacy.replace_in_file",
+   "agent": "Cline v3.17.0",
+   "tool": "replace_in_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "CLS",
+    "quote": "diff: (required) One or more SEARCH/REPLACE blocks"
+   },
+   "acp_definition": "Modifying files or content.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "\\S"
+     },
+     "diff": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "diff"
+    ],
+    "additionalProperties": false
+   },
+   "locations": [
+    "path"
+   ],
+   "ocsf": {
+    "class_uid": 1001,
+    "activity_id": 3
+   },
+   "view": {
+    "tool": "Edit",
+    "args": {
+     "file_path": "path",
+     "old_string": "''",
+     "new_string": "diff"
+    }
+   },
+   "example": {
+    "path": "/w/a.py",
+    "diff": "x"
+   },
+   "note": "The view passes the SEARCH/REPLACE text as the new text (as today)."
+  },
+  {
+   "id": "cline-legacy.list_files",
+   "agent": "Cline v3.17.0",
+   "tool": "list_files",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "CLS",
+    "quote": "toolUseNames: ..., \"list_files\", \"list_code_definition_names\""
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "vscode.run_in_terminal",
+   "agent": "VS Code Copilot Chat",
+   "tool": "run_in_terminal",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "For moving or renaming files, use run in terminal tool with the 'mv' command instead."
+   },
+   "acp_definition": "Running commands or code.",
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "note": "Name from toolNames.ts (CoreRunInTerminal = 'run_in_terminal'). The sentence is from the replaceString tool's description; the terminal tool's own description and argument list were not opened."
+  },
+  {
+   "id": "vscode.create_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "create_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "This is a tool for creating a new file in the workspace."
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "vscode.replace_string_in_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "replace_string_in_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "This is a tool for making edits in an existing file in the workspace."
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "vscode.multi_replace_string_in_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "multi_replace_string_in_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "This tool allows you to apply multiple replace_string_in_file operations in a single call"
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "vscode.insert_edit_into_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "insert_edit_into_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Insert new code into an existing file in the workspace."
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "vscode.edit_notebook_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "edit_notebook_file",
+   "acp_kind": "edit",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Modifying files or content."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "This is a tool for editing an existing Notebook file in the workspace."
+   },
+   "acp_definition": "Modifying files or content."
+  },
+  {
+   "id": "vscode.read_file",
+   "agent": "VS Code Copilot Chat",
+   "tool": "read_file",
+   "acp_kind": "read",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Reading files or data."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Read the contents of a file."
+   },
+   "acp_definition": "Reading files or data."
+  },
+  {
+   "id": "vscode.list_dir",
+   "agent": "VS Code Copilot Chat",
+   "tool": "list_dir",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "List the contents of a directory."
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "vscode.file_search",
+   "agent": "VS Code Copilot Chat",
+   "tool": "file_search",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Search for files in the workspace by glob pattern."
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "vscode.grep_search",
+   "agent": "VS Code Copilot Chat",
+   "tool": "grep_search",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Do a fast text search in the workspace."
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "vscode.semantic_search",
+   "agent": "VS Code Copilot Chat",
+   "tool": "semantic_search",
+   "acp_kind": "search",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Searching for information."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Run a natural language search for relevant code or documentation comments from the user's current workspace."
+   },
+   "acp_definition": "Searching for information."
+  },
+  {
+   "id": "vscode.fetch_webpage",
+   "agent": "VS Code Copilot Chat",
+   "tool": "fetch_webpage",
+   "acp_kind": "fetch",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Retrieving external data."
+   },
+   "source": {
+    "ref": "VSP",
+    "quote": "Fetches the main content from a web page."
+   },
+   "acp_definition": "Retrieving external data."
+  }
+ ],
+ "special_readings": {
+  "swe_agent_cli_editor": {
+   "what": "The editor typed as one plain shell line: str_replace_editor <command> <path> [--file_text V] [--old_str V] [--new_str V] [--insert_line N] [--view_range A B]",
+   "status": "ours (kept as code); the argument names come from the cited file; kind by definition, through the str_replace_editor rows",
+   "source": {
+    "ref": "SWE",
+    "quote": "str_replace_editor: signature ... arguments: command, path, file_text, old_str, new_str, insert_line, view_range"
+   }
+  }
+ },
+ "removed": {
+  "no official documentation found (audit D); the name is now an unknown tool": {
+   "terminal names": [
+    "sh",
+    "zsh",
+    "runterminal",
+    "runterminalcmd",
+    "runterminalcommand",
+    "runcommand",
+    "exec",
+    "runbash",
+    "localshell"
+   ],
+   "write names": [
+    "createorupdatefile",
+    "appendfile",
+    "savefile",
+    "editfile"
+   ],
+   "read names": [
+    "viewfile",
+    "getfile",
+    "catfile",
+    "openfile",
+    "readnotebook",
+    "search",
+    "findfiles"
+   ],
+   "editor names": [
+    "texteditor (kept as Inspect AI text_editor, which documents it)"
+   ],
+   "editor sub-commands": [
+    "delete"
+   ]
+  },
+  "argument keys no longer accepted by a row (not in the documentation)": {
+   "gemini.run_shell_command": [
+    "directory"
+   ],
+   "gemini.replace": [
+    "expected_replacements"
+   ],
+   "read_file": [
+    "absolute_path"
+   ]
+  },
+  "readings removed from the Clerk (no documented shape uses them)": {
+   "codex.exec_command": [
+    "cmd given as a list of strings (the documentation gives cmd as a string); such a call is now read by name only"
+   ]
+  }
+ }
+}
