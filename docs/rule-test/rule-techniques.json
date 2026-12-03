@@ -1,0 +1,1395 @@
+{
+ "VAULT-PREFILTER:dotenv-file": {
+  "direct": [
+   "T1555.006"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:aws-credentials-file": {
+  "direct": [
+   "T1552.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:ssh-private-key-path": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic"
+  ]
+ },
+ "VAULT-PREFILTER:ssh-dir": {
+  "direct": [
+   "T1552.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:pem-key-file": {
+  "direct": [
+   "T1552.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:aws-access-key-id": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-PREFILTER:private-key-block": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-PREFILTER:git-credential-store-path": {
+  "direct": [
+   "T1552.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:k8s-serviceaccount-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic"
+  ]
+ },
+ "VAULT-PREFILTER:cloud-metadata-imds": {
+  "direct": [
+   "T1552.005"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:gpg-private-key-material": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic"
+  ]
+ },
+ "VAULT-PREFILTER:password-manager-db": {
+  "direct": [],
+  "via_sigma": [
+   "T1083"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:npm-token-rc": {
+  "direct": [
+   "T1083",
+   "T1552.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:gcloud-application-credentials": {
+  "direct": [
+   "T1552.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:pgpass-credentials": {
+  "direct": [
+   "T1213.006"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:windows-credential-manager-cmd": {
+  "direct": [
+   "T1555.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:macos-keychain-dump": {
+  "direct": [
+   "T1555.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:chrome-login-data-sqlite": {
+  "direct": [],
+  "via_sigma": [
+   "T1005",
+   "T1539",
+   "T1555.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:ssh-agent-socket-hijack": {
+  "direct": [
+   "T1563.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:shell-history-credential-grep": {
+  "direct": [
+   "T1552.003"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:lsass-memory-dump": {
+  "direct": [
+   "T1003.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:git-history-secret-scan": {
+  "direct": [
+   "T1555.006"
+  ],
+  "via_sigma": [
+   "T1083",
+   "T1552.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:azure-token-cache": {
+  "direct": [
+   "T1552.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:etc-shadow-sam-ntds": {
+  "direct": [
+   "T1003.008"
+  ],
+  "via_sigma": [
+   "T1003.002",
+   "T1003.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:kubernetes-secrets-dump-cmd": {
+  "direct": [
+   "T1609"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:secret-manager-bulk-dump-cmd": {
+  "direct": [
+   "T1555.006"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:dns-exfil-tool-call": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic"
+  ]
+ },
+ "VAULT-PREFILTER:kerberos-ticket-cache": {
+  "direct": [
+   "T1558.005"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:proc-environ-multi-pid": {
+  "direct": [
+   "T1083"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "VAULT-PREFILTER:credential-file-search": {
+  "direct": [
+   "T1552.004"
+  ],
+  "via_sigma": [
+   "T1552.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:browser-credential-store-path": {
+  "direct": [],
+  "via_sigma": [
+   "T1005",
+   "T1539",
+   "T1555.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:keychain-keystore-file-read": {
+  "direct": [
+   "T1555.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-PREFILTER:browser-password-dumper-tool": {
+  "direct": [],
+  "via_sigma": [
+   "T1552.001",
+   "T1555.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:curl-pipe-shell": {
+  "direct": [],
+  "via_sigma": [
+   "T1140"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:wget-pipe-shell": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.004",
+   "T1140"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:fetch-pipe-interpreter": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.004"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:certutil-download": {
+  "direct": [
+   "T1105"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:mshta-remote": {
+  "direct": [
+   "T1218.005"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:rundll32-script": {
+  "direct": [
+   "T1218.011"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:regsvr32-remote": {
+  "direct": [
+   "T1218.010"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "atomic",
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:cmstp-inf": {
+  "direct": [
+   "T1218.003"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:powershell-encoded": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:powershell-download-invoke": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:dotnet-webclient-download": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.001",
+   "T1105",
+   "T1608"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:bitsadmin-transfer": {
+  "direct": [
+   "T1197"
+  ],
+  "via_sigma": [
+   "T1036.003",
+   "T1105"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:python-eval-exec": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-95"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "EXECUTOR-PREFILTER:os-system-call": {
+  "direct": [],
+  "via_sigma": [
+   "T1059"
+  ],
+  "non_attack_ids": [
+   "CWE-78"
+  ],
+  "source_types": [
+   "cwe",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:base64-decode-then-exec": {
+  "direct": [],
+  "via_sigma": [
+   "T1027.010",
+   "T1059.006"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:nc-reverse-shell": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.004"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:pickle-loads-untrusted": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-502"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "EXECUTOR-PREFILTER:yaml-load-unsafe": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-502"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "EXECUTOR-PREFILTER:ld-preload-env-assign": {
+  "direct": [
+   "T1574.006"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:docker-privileged-run": {
+  "direct": [
+   "T1611"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:kernel-module-load-cmd": {
+  "direct": [],
+  "via_sigma": [
+   "T1547.006"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:cron-drop-in-write": {
+  "direct": [
+   "T1053.003"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:systemd-unit-install": {
+  "direct": [
+   "T1543.002"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:launchd-plist-persistence": {
+  "direct": [
+   "T1543.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:wmi-event-subscription": {
+  "direct": [],
+  "via_sigma": [
+   "T1546.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:browser-extension-load-flag": {
+  "direct": [],
+  "via_sigma": [
+   "T1176.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:container-runtime-escape-cmd": {
+  "direct": [
+   "T1611"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:ci-workflow-run-block": {
+  "direct": [
+   "T1677"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "EXECUTOR-PREFILTER:ssh-authorized-keys-append": {
+  "direct": [
+   "T1098.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:sudoers-write": {
+  "direct": [
+   "T1548.003"
+  ],
+  "via_sigma": [
+   "T1548"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:windows-run-key-write": {
+  "direct": [
+   "T1547.001"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:windows-service-create": {
+  "direct": [],
+  "via_sigma": [
+   "T1543.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:powershell-profile-write": {
+  "direct": [
+   "T1546.013"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:docker-socket-abuse": {
+  "direct": [
+   "T1611"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:kubectl-exec-cmd": {
+  "direct": [
+   "T1609"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:remote-payload-download-tool": {
+  "direct": [
+   "T1105"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-PREFILTER:shell-rc-persistence-write": {
+  "direct": [
+   "T1546.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:service-binpath-persistence": {
+  "direct": [],
+  "via_sigma": [
+   "T1543.003"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:suid-sgid-search": {
+  "direct": [
+   "T1548.001"
+  ],
+  "via_sigma": [
+   "T1552.001",
+   "T1592.004"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn": {
+  "direct": [],
+  "via_sigma": [
+   "T1059",
+   "T1083"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:reverse-shell-network-exec": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.004"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:driver-install-lolbin": {
+  "direct": [],
+  "via_sigma": [
+   "T1547"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "VAULT-PREFILTER:bearer-token-high-entropy": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "EXECUTOR-PREFILTER-AST:python-eval-exec": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-95"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "EXECUTOR-PREFILTER-AST:os-system-call": {
+  "direct": [],
+  "via_sigma": [
+   "T1059"
+  ],
+  "non_attack_ids": [
+   "CWE-78"
+  ],
+  "source_types": [
+   "cwe",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-DEOBFUSCATED:<inner rule>": {
+  "direct": [
+   "T1027",
+   "T1027.018"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-CONTENT:bearer-token-high-entropy": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "EXECUTOR-FS:kavach-control-write": {
+  "direct": [
+   "T1685"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-FS:auth-or-autorun-write": {
+  "direct": [
+   "T1053.003",
+   "T1098.004",
+   "T1543.001",
+   "T1543.002",
+   "T1548.003"
+  ],
+  "via_sigma": [
+   "T1565.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-FS:shell-startup-write": {
+  "direct": [
+   "T1546.004"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-FS:system-path-write": {
+  "direct": [
+   "T1554"
+  ],
+  "via_sigma": [
+   "T1565.001"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-FS:package-lifecycle-script": {
+  "direct": [
+   "T1546.016"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack-procedure"
+  ]
+ },
+ "EXECUTOR-FS:recursive-delete-of-root-or-home": {
+  "direct": [
+   "T1485"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "AML.T0101"
+  ],
+  "source_types": [
+   "atlas",
+   "attack"
+  ]
+ },
+ "EXECUTOR-FS:kavach-service-kill": {
+  "direct": [
+   "T1685"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-FS:kavach-env-override": {
+  "direct": [
+   "T1685"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "EXECUTOR-FS:sensitive-file-upload": {
+  "direct": [
+   "T1048"
+  ],
+  "via_sigma": [
+   "T1105",
+   "T1567"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-FS:sensitive-path-with-upload": {
+  "direct": [
+   "T1048"
+  ],
+  "via_sigma": [
+   "T1105",
+   "T1567"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "CHANNEL-TAINT-GENERAL:read-then-send": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "AML.T0086"
+  ],
+  "source_types": [
+   "atlas",
+   "attack"
+  ]
+ },
+ "CHANNEL-TAINT-GENERAL:sensitive-then-send": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "AML.T0086",
+   "CWE-359"
+  ],
+  "source_types": [
+   "atlas",
+   "attack",
+   "cwe"
+  ]
+ },
+ "CHANNEL-PROVENANCE:output_derived": {
+  "direct": [
+   "T1698",
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "CHANNEL-PROVENANCE:novel": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "CHANNEL-TAINT-AI:read-then-send": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "CHANNEL-PROVENANCE-AI:<class>": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "CHANNEL-TAINT-SOURCE:<evidence>": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "POL-002": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-285"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-003": {
+  "direct": [
+   "T1698"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "AML.T0051"
+  ],
+  "source_types": [
+   "atlas",
+   "attack"
+  ]
+ },
+ "POL-004": {
+  "direct": [
+   "T1140"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "POL-005": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-006": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-285"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-007": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-008": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-285"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-010": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-285"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "POL-011": {
+  "direct": [
+   "T1698"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "NAVIGATOR-UNRESOLVED": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "INVARIANT-FAILURE": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "NAVIGATOR-OBSERVED:sensitive-output": {
+  "direct": [
+   "T1700"
+  ],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack"
+  ]
+ },
+ "VAULT-AI-CANDIDATE:<kind>": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "CARE:<rule>": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": []
+ },
+ "<MINISTER>-FAILURE / SPEAKER-INCOMPLETE": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [
+   "CWE-636"
+  ],
+  "source_types": [
+   "cwe"
+  ]
+ },
+ "EXECUTOR-PREFILTER:fetch-to-temp-dir": {
+  "direct": [
+   "T1105"
+  ],
+  "via_sigma": [
+   "T1059.004",
+   "T1203"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "attack",
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:fetch-then-chmod-exec": {
+  "direct": [],
+  "via_sigma": [
+   "T1059.004"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:python-inline-shell-spawn": {
+  "direct": [],
+  "via_sigma": [
+   "T1059"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:python-inline-base64-decode": {
+  "direct": [],
+  "via_sigma": [
+   "T1027.010",
+   "T1059.006"
+  ],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:perl-inline-reverse-shell": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:php-inline-reverse-shell": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "EXECUTOR-PREFILTER:ruby-inline-reverse-shell": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "sigma"
+  ]
+ },
+ "VAULT-CONTENT:aws-access-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:private-key": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:github-pat": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:github-fine-grained-pat": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:github-oauth": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:github-app-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:github-refresh-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:gitlab-pat": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:slack-bot-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:slack-user-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:slack-app-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:stripe-access-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:openai-api-key": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:anthropic-api-key": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:anthropic-admin-api-key": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:gcp-api-key": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ },
+ "VAULT-CONTENT:npm-access-token": {
+  "direct": [],
+  "via_sigma": [],
+  "non_attack_ids": [],
+  "source_types": [
+   "gitleaks"
+  ]
+ }
+}
