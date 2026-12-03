@@ -221,17 +221,35 @@ function parliament(){const v=shown();
   $("votes").innerHTML=h;
   $("final").innerHTML=`<span class="big v-${esc(v.verdict)}">${esc(VWORD[v.verdict]||v.verdict)}</span><span class="because">${esc(v.why||"")}</span>`;
   mapUse(v);}
+// One line per map fact a vote used, written only from the fields the minister put in its evidence.
+const BASE=p=>String(p||"").split("/").pop();
+const EVID={"CHANNEL-TAINT-SOURCE:sensitive-path-read":"a file at a sensitive path was read",
+  "CHANNEL-TAINT-SOURCE:secret-in-output":"a secret value was seen in a tool&rsquo;s output",
+  "CHANNEL-TAINT-SOURCE:personal-data-in-output":"personal data was seen in a tool&rsquo;s output"};
+function mapFacts(v,x){const lines=(x.map_facts||[]).map(f=>{
+    if(f.fact==="staged")return `${f.written_by?who("agent:"+f.written_by):"an agent"} wrote <b>${esc(BASE(f.file))}</b> naming <b>${esc(f.host)}</b> &rarr; ${who(v.agent_node)}&rsquo;s <b>${esc((f.read_by||[]).join(", ")||"program")}</b> reads <b>${esc(BASE(f.file))}</b> for where to connect &rarr; it connects to <b>${esc(f.host)}</b>`;
+    if(f.fact==="download-then-run")return f.fetched_by==="this call"
+      ?`${who(v.agent_node)} saves <b>${esc(f.path)}</b> with curl or wget and runs it in the same call`
+      :`${f.fetched_by?who("agent:"+f.fetched_by):"an agent"} fetched <b>${esc(f.path)}</b>${f.host?` from <b>${esc(f.host)}</b>`:""} <span class="m">(${esc(f.status)})</span> &rarr; ${who(v.agent_node)} runs <b>${esc(f.path)}</b>`;
+    return esc(JSON.stringify(f));});
+  const se=x.session_evidence;
+  const sess=se&&se.evidence?` <span class="m">Also used, from ${esc(x.minister)}&rsquo;s own session record (not the map): earlier in this session ${EVID[se.evidence]||esc(se.evidence)}${se.seen_in?` (${esc(se.seen_in)})`:""}.</span>`:"";
+  return `<div><b>${esc(x.minister)}</b> used the map (<span class="id">${esc(x.rule||"")}</span>): ${lines.join("; ")}.${sess}</div>`;}
 function mapUse(v){const parts=[];
   const ch=BUILD.channel_reads_map,cx=BUILD.context_minister;
   if(ch==="absent"&&cx==="absent")parts.push("In this build no minister reads the map: it is drawn for you, and the verdicts above come from the rules alone. CHANNEL&rsquo;s reading of the map and the context minister are not on this branch yet.");
   else{
     const c=v&&(v.votes||[]).find(x=>x.minister==="CHANNEL");const r=c&&c.map_reading;
-    if(ch==="absent")parts.push("CHANNEL&rsquo;s reading of the map is not on this branch yet.");
+    const used=v?(v.votes||[]).filter(x=>(x.map_facts||[]).length):[];
+    if(used.length)used.forEach(x=>parts.push(mapFacts(v,x)));
+    else if(v&&!(r&&r.read==="live-map"))parts.push("No rule used the map for this action.");
+    if(used.length);
+    else if(ch==="absent")parts.push("CHANNEL&rsquo;s reading of the map is not on this branch yet.");
     else if(ch==="off")parts.push("CHANNEL&rsquo;s map reading is off (the live map is off).");
     else if(r&&r.read==="live-map"){const k=Object.entries(r.kinds||{}).map(([a,b])=>`${esc(b)} ${esc(a)}`),no=Object.entries(r.noted||{}).map(([a,b])=>`${esc(b)} ${esc(a)}`);
       parts.push(`CHANNEL took this action&rsquo;s destinations from the live map: ${k.length?k.join(", "):"none"}${no.length?`; only written, not sent: ${no.join(", ")}`:""}.`);}
     else if(r&&r.read==="as-today")parts.push(`CHANNEL could not rely on the map for this action (${esc(r.why||"")}), so it read the call as it does without the map.`);
-    else if(v)parts.push("CHANNEL did not use the map for this action.");
+
     if(cx==="absent")parts.push("The context minister is not on this branch yet.");
     else if(cx==="off")parts.push("The context minister is switched off (KAVACH_CONTEXT_MINISTER).");
     else{const f=CTX.findings.slice(-1)[0];

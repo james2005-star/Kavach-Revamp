@@ -171,6 +171,12 @@ class VerdictLog:
                 rule = getattr(result, "matched_id", None)
                 entry = self._rules.get(rule or "")
                 vote = {"minister": name, "verdict": verdict, "rule": rule, **explain(rule, verdict, self._rules)}
+                diag = getattr(result, "diagnostics", None) or {}
+                if verdict not in (None, "ALLOW") and isinstance(diag.get("map_facts"), list):
+                    # the live map's facts this vote used, exactly as the minister put them in its evidence
+                    vote["map_facts"] = [dict(f) for f in diag["map_facts"][:MAX_ACTION_MARKS] if isinstance(f, dict)]
+                if verdict not in (None, "ALLOW") and isinstance(diag.get("session_evidence"), dict):
+                    vote["session_evidence"] = {k: diag["session_evidence"].get(k) for k in ("evidence", "seen_in")}
                 if name == "CHANNEL":
                     reading = (getattr(result, "diagnostics", None) or {}).get("destination_reading")
                     if isinstance(reading, dict):         # counts and kinds only (channel-fix); never a value
