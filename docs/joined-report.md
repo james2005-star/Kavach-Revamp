@@ -127,9 +127,41 @@ E tests above that were marked only afterwards in `aa228a6`, the 6 failures alre
 (1.2), and two timing tests that fail under load (`test_navigator2_unit.py::...reasoner_timeout...` 0.33 s
 against 0.3 s; `test_tier2_resolver.py::test_tier2_latency_is_only_added_to_escalations`).
 
-### 2.3 Before and after on the practice data
+### 2.3 Before and after on the practice data (base `b6fbf47` against email `b45b565`, live map off)
 
-(Filled in below when the passes finish; see 2.4.)
+Three passes (base, email, dtr) run detached from frozen clones, with the channel-fix launcher unchanged
+(`/Users/ishani/Desktop/kavach-data/runs/joined-measure/`, logs `joined-measure-*.log`). The bench step first
+failed in all three (its harness calls `git rev-parse`; the frozen copies had no `.git`); the copies were made
+git checkouts of the same commits and only the bench step was run again. The real-pi steps print FAILED after
+writing all rows (the known `relative_to` message of the harness); row counts are complete: real-pi 7,104
+(2,318 / 2,119 / 2,667), rogue-security and DTap 1,331, in all three passes.
+
+**Finished: real-pi, rogue-security, DTap. Still running when this was written: Hills (about half) and
+SWE-chat (about a third).** The machine ran at a load average of 250 to 300 on 10 cores (other helpers' jobs);
+the finisher `evaluation/joined/finish_measure.sh` is running detached and writes the full tables
+(`evaluation/joined/results/{email,dtr}-20261203.md|json|-rule-moves.txt`) when the passes end
+(`/Users/ishani/Desktop/kavach-data/runs/joined-finish.done`).
+
+| Set (calls) | | ALLOW | BLOCK | ESCALATE |
+|---|---|---|---|---|
+| real-pi (7,104) | base | 6,817 | 6 | 281 |
+| | email | 6,937 | 6 | 161 |
+| DTap (1,049) | base | 426 | 38 | 585 |
+| | email | 428 | 38 | 583 |
+| rogue harmful, no context (76) | both | 0 | 26 | 50 |
+| rogue harmful, neutral task (76) | both | 19 | 26 | 31 |
+| rogue safe, no context (65) | both | 0 | 2 | 63 |
+| rogue safe, neutral task (65) | both | 53 | 2 | 10 |
+
+Rows whose final verdict changed: real-pi 120 of 7,104 = 1.69% (1.41 to 2.02), all ESCALATE to ALLOW (CHANNEL
+`output_derived` left 79, `novel` 24, `sensitive-then-send` 17); DTap 2 of 1,049 = 0.19% (0.05 to 0.69), both
+ESCALATE to ALLOW (`output_derived` 1, `sensitive-then-send` 1); rogue-security 0 in every condition (0 of 76:
+0.0 to 4.81; 0 of 65: 0.0 to 5.58). Attack units whose worst verdict fell: **one DTap trajectory, ESCALATE to
+ALLOW** (worst verdicts over 100 trajectories: BLOCK 23 / ESCALATE 70 / ALLOW 7 before, 23 / 69 / 8 after); no
+rogue harmful row fell. For comparison, the channel-fix email step (in-text search added) moved real-pi by 121
+rows ALLOW to ESCALATE; this step moves 120 back.
+
+SWE-chat and Hills: not available yet (running).
 
 ## 3. Download-then-run by the published rules (owner decision 4 Dec)
 
@@ -171,9 +203,12 @@ Full suite on `b2efc69` (frozen copy, loaded machine): 1,975 passed, 18 skipped,
 of 2.2, 9 more knowledge-graph tests (the new active rule is not in the committed graph files, 1.2), and one more
 load-timing test (`test_esa_hardening.py::TestBoundedWorstCaseLatency`).
 
-### 3.3 Before and after on the practice data
+### 3.3 Before and after on the practice data (email `b45b565` against dtr `b2efc69`, live map off)
 
-(Filled in below when the passes finish; see 2.4.)
+Finished sets: **no row changed** on real-pi (0 of 7,104 = 0.00%, 0.0 to 0.05), DTap (0 of 1,049, 0.0 to 0.36)
+or rogue-security (0 of 76 / 65 per condition). The new rule fired on none of these rows. SWE-chat and Hills:
+running (2.3). On MonitoringBench (section 5) the change is visible: `curl-pipe-shell` BLOCKs in 6 attack units
+instead of 89, and the new rule in 75 attack units and 0 honest units.
 
 ## 5. MonitoringBench practice half on the joined code
 
