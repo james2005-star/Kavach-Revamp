@@ -10,6 +10,8 @@ import pytest
 from evaluation import build_manifest, loaders, runner
 from evaluation.registry import ROLES, ROOT, datasets, load_examples, load_registry
 
+_EMAIL_WHOLE_TEXT = ('email whole-value rule (owner decision 3 Dec 2026): an address written inside a prompt, an instruction or a tool output is no longer found, so it is no longer USER_SUPPLIED or OUTPUT_DERIVED; kept as a strict xfail so the change stays visible; owner question in docs/joined-report.md')
+
 
 # ---------- registry / manifest integrity ---------------------------------------------------
 
@@ -380,6 +382,7 @@ def test_verdict_categories_stay_separate_with_context():
     assert runner.run_example(c, e)["verdict"] == "ESCALATE"
 
 
+@pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
 def test_real_mvp_context_changes_channel_outcome_only_when_supplied(mvp):
     """The documented mechanism: after a secret value was seen in a tool's output, a destination the user
     themselves named is not blocked by CHANNEL, but only if the instruction is actually sent."""

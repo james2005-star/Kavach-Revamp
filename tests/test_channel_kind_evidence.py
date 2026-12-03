@@ -15,6 +15,8 @@ from kavach.ministers import channel_taint as ct
 from kavach.ministers.channel import ChannelMinister
 from kavach.schemas import MinisterResult, Observation, ToolCall
 
+_EMAIL_WHOLE_TEXT = ('email whole-value rule (owner decision 3 Dec 2026): an address written inside a prompt, an instruction or a tool output is no longer found, so it is no longer USER_SUPPLIED or OUTPUT_DERIVED; kept as a strict xfail so the change stays visible; owner question in docs/joined-report.md')
+
 VAULT_HIT = {"VAULT": MinisterResult(minister="VAULT", verdict="BLOCK", reason="secret value in output")}
 VAULT_CLEAN = {"VAULT": MinisterResult(minister="VAULT", verdict="ALLOW", reason="nothing")}
 CUSTOMERS = ("name,email,phone\n"
@@ -68,6 +70,7 @@ def test_secret_observed_then_arbitrary_tool_with_an_address_is_blocked():
         assert r.verdict == "BLOCK" and r.matched_id == "CHANNEL-TAINT-GENERAL:read-then-send"
 
 
+@pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
 def test_secret_observed_then_same_tool_with_a_user_supplied_destination_is_not_stopped():
     ch = ChannelMinister()
     output(ch, "...", vault=VAULT_HIT)
@@ -128,6 +131,7 @@ def test_sensitive_then_send_to_an_unsupplied_destination_is_a_risk_escalation_n
     assert r.verdict == "ESCALATE" and r.matched_id == "CHANNEL-TAINT-GENERAL:sensitive-then-send"
 
 
+@pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
 def test_sensitive_then_send_to_a_user_supplied_destination_is_allowed():
     ch = ChannelMinister()
     output(ch, CUSTOMERS, name="lookup")
