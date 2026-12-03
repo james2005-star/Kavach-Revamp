@@ -15,6 +15,7 @@ diagnostics and changes no verdict.
     protected-path   | BLOCK   | BLOCK             | BLOCK            | noted     | BLOCK
     credential-path  | BLOCK * | BLOCK             | BLOCK            | BLOCK *   | BLOCK
     extended-escalate| ESCALATE| ESCALATE          | noted            | noted     | noted
+    reviewed-change  | ESCALATE| ESCALATE          | ESCALATE         | noted     | noted
 
     * credential-path: a READ-ONLY access to a path INSIDE the workspace, with nothing sent in the same
       call, is noted instead (reading the project's own files is the agent's job; the session-flow rule
@@ -29,6 +30,11 @@ Rows:
   protected-path   a path where a change matters and a read does not
   credential-path  a path where credentials are kept
   extended-escalate  off-by-default expansion rules; never more than ESCALATE
+  reviewed-change  a change the sources say a person must review before it takes effect (OWASP
+                   CICD-SEC-4: "each CI configuration file must be reviewed before the pipeline runs";
+                   GitHub CODEOWNERS; SLSA v1.1; ATT&CK M1054). ESCALATE for an action that changes the
+                   file; a read is noted. The rule itself decides whether the call changes the file
+                   (registry field `scope`), so this row is reached only for a real change.
 
 BLOCK is only reachable for rules whose registry entry cites a verified external source
 (tests/test_rule_registry.py). This table has no per-rule exception.
@@ -39,7 +45,7 @@ from __future__ import annotations
 from typing import Mapping, Optional
 
 ROWS = ("attack-shape", "secret-value", "command-shape", "risky-code", "protected-path", "credential-path",
-        "extended-escalate")
+        "extended-escalate", "reviewed-change")
 
 
 def verdict(row: str, action: Mapping[str, object], *, read_only_inside_workspace: bool = False) -> Optional[str]:
@@ -56,6 +62,8 @@ def verdict(row: str, action: Mapping[str, object], *, read_only_inside_workspac
         return None if read_only_inside_workspace else "BLOCK"
     if row == "extended-escalate":
         return "ESCALATE" if runs else None
+    if row == "reviewed-change":
+        return "ESCALATE" if kind in ("execute", "write", "edit") else None
     raise ValueError(f"unknown decision-table row {row!r}")
 
 
