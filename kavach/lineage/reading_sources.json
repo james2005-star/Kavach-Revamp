@@ -1,0 +1,1085 @@
+{
+ "_about": "Sources of the reading rules of kavach/lineage. A rule cites an entry as [src: ID] in a comment beside it. Each page was opened as raw text on date_read; copy_sha256 is the SHA-256 of the copy that was read (kept outside the repository). \"states\" says in our own words what the cited section states.",
+ "sources": {
+  "ACK-MAN": {
+   "name": "ack 3 manual (POD in the ack script of beyondgrep/ack3)",
+   "section": "SYNOPSIS; OPTIONS -f, -g",
+   "url": "https://raw.githubusercontent.com/beyondgrep/ack3/master/ack",
+   "date_read": "2026-12-03",
+   "copy_sha256": "1e3c8555ef8ed7efa8ea00e617dfcd49aafdadd4c98dce272ba3294ceb2cb561",
+   "states": "ack -f [options] [DIRECTORY...]: with -f no PATTERN is given. ack -g PATTERN is the same as ack -f piped to ack PATTERN."
+  },
+  "AG-MAN": {
+   "name": "ag manual page ag(1) (doc/ag.1.md of ggreer/the_silver_searcher)",
+   "section": "SYNOPSIS; OPTIONS -g",
+   "url": "https://raw.githubusercontent.com/ggreer/the_silver_searcher/master/doc/ag.1.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "2340155c7a2cede93e0c76f94201dca23c8e03a2cc125ceabf531498168aa328",
+   "states": "ag [options] pattern [path ...]; -g PATTERN prints file names matching PATTERN. How operands are read with -g is not stated."
+  },
+  "ARIA2C-MAN": {
+   "name": "aria2c manual (doc/manual-src/en/aria2c.rst)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "https://raw.githubusercontent.com/aria2/aria2/master/doc/manual-src/en/aria2c.rst",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0b7e635aff6c663f62274cb1b863394870e8b3ab05f553d6233e927120a03032",
+   "states": "aria2c [<OPTIONS>] [<URI>|<MAGNET>|<TORRENT_FILE>|<METALINK_FILE>] ...: a download utility; -o/--out=<FILE>, -d/--dir=<DIR>, -i/--input-file=<FILE>."
+  },
+  "BASH-BUILTINS": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "SHELL BUILTIN COMMANDS: builtin, exec",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "builtin shell-builtin [arguments] runs the named shell builtin; exec [-cl] [-a name] [command [arguments]] replaces the shell with command."
+  },
+  "BASH-COMPOUND-ARITH": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "SHELL GRAMMAR, Compound Commands: ((expression)) and the arithmetic for command",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "The expression of ((expression)) gets the same expansions as text inside double quotes. The arithmetic for command evaluates its three arithmetic expressions by the same ARITHMETIC EVALUATION rules (the page states the expansions for ((..)); for the for-header this is read from the shared term \"arithmetic expression\")."
+  },
+  "BASH-COPROC": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "SHELL GRAMMAR, Coprocesses",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "coproc [NAME] command [redirections]: a coprocess is a shell command preceded by the reserved word coproc; with a simple command the name is always COPROC."
+  },
+  "BASH-HERE-STRING": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "REDIRECTION, Here Strings",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "[n]<<<word: the expanded word, with a newline added, is supplied to the command on its standard input."
+  },
+  "BASH-INVOCATION": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "OPTIONS",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "With -c, commands are read from the first non-option argument command_string."
+  },
+  "BASH-REDIRECTION": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "REDIRECTION",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "Bash handles /dev/fd/fd, /dev/stdin, /dev/stdout and /dev/stderr specially in redirections."
+  },
+  "BUN-RUN-DOCS": {
+   "name": "Bun documentation, bun run",
+   "section": "Usage",
+   "url": "https://bun.sh/docs/cli/run",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9bf982a986d8fe471fd55ab7852968f92d7b23ae08c314679354f61317cc4b36",
+   "states": "bun [bun flags] run <script>; bun index.tsx runs a file; --eval and --print take a string."
+  },
+  "BUNDLE-EXEC": {
+   "name": "RubyGems Guides, bundle exec",
+   "section": "SYNOPSIS",
+   "url": "https://guides.rubygems.org/command-reference/bundle-exec/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "98cd3ebd7d120d09379ddd1ac8ec20c1e839a8f80323fdae9b295b5c0185721a",
+   "states": "bundle exec [--gemfile=GEMFILE] command."
+  },
+  "BUNX-DOCS": {
+   "name": "Bun documentation, bunx (docs/pm/bunx.mdx)",
+   "section": "bunx",
+   "url": "https://raw.githubusercontent.com/oven-sh/bun/main/docs/pm/bunx.mdx",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5d9b5e34f6098ac1d4df316b5068c2aa772cae5782e87ae10210f4de91d48fc3",
+   "states": "bunx is an alias for bun x; it auto-installs and runs packages from npm."
+  },
+  "CAFFEINATE-MACOS": {
+   "name": "macOS manual page caffeinate(8), macOS 26.6.2 (local man)",
+   "section": "SYNOPSIS",
+   "url": "local: man caffeinate",
+   "date_read": "2026-12-03",
+   "copy_sha256": "22d7d7b331b1dfc97a46b099a55c6cc6245406eda76c62ef8bfdd5818156c594",
+   "states": "caffeinate [-disu] [-t timeout] [-w pid] [utility arguments...]."
+  },
+  "CLAUDE-SDK-TS": {
+   "name": "Claude Agent SDK documentation, TypeScript reference",
+   "section": "Tool input types: MonitorInput, ExitWorktree",
+   "url": "https://code.claude.com/docs/en/agent-sdk/typescript.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "f10df0bb1293ec8f1da37e3bff6f9bb2ed93e306149bab7c010a9e75f3b232b3",
+   "states": "MonitorInput has command (a script to run) or ws.url, exactly one of the two. ExitWorktree with action remove deletes the worktree and its branch."
+  },
+  "CLAUDE-TOOLS": {
+   "name": "Claude Code documentation, Tools reference",
+   "section": "tool table; Monitor tool; EnterWorktree tool behavior",
+   "url": "https://code.claude.com/docs/en/tools-reference.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "57449e49aef768429a3b0c2c83626d68ef0a2c0b21c777b2e99da923af3ee8dd",
+   "states": "Monitor runs a command in the background (or opens a WebSocket). EnterWorktree creates a git worktree and switches into it. ExitWorktree leaves a worktree session."
+  },
+  "CODEX-MULTI-AGENT-SPEC": {
+   "name": "Codex CLI source (openai/codex), codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
+   "section": "close_agent, followup_task tools",
+   "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
+   "date_read": "2026-12-03",
+   "copy_sha256": "f80cdfc3dacb0dad2a4d9a9f3bf81aa2d1019a1d6401c32ec74df1cc4b93047f",
+   "states": "close_agent closes an agent and its open descendants; followup_task sends a follow-up task to another agent."
+  },
+  "CODEX-SHELL-SPEC": {
+   "name": "Codex CLI source (openai/codex), codex-rs/core/src/tools/handlers/shell_spec.rs",
+   "section": "write_stdin tool",
+   "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/shell_spec.rs",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9790b02f52f1b05d37362e8766859e0049c2e386e575e3356efb0369a8a41a27",
+   "states": "write_stdin writes characters to an existing exec session (arguments session_id, chars)."
+  },
+  "COLUMN-MACOS": {
+   "name": "macOS manual page column(1), macOS 26.6.2 (local man)",
+   "section": "SYNOPSIS",
+   "url": "local: man column",
+   "date_read": "2026-12-03",
+   "copy_sha256": "8b836a0f81b73b598f22c70458f87e252759e8e8b3d44a35e4937c4189671c50",
+   "states": "column [-tx] [-c columns] [-s sep] [file ...]: -t is a flag."
+  },
+  "COLUMN-UTIL-LINUX": {
+   "name": "column manual page column(1), util-linux (text-utils/column.1.adoc)",
+   "section": "DESCRIPTION / OPTIONS",
+   "url": "https://raw.githubusercontent.com/util-linux/util-linux/master/text-utils/column.1.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "e8cda2546f616230980bbaf10b4c503ea7e1a019fcd069da337b314e869a321b",
+   "states": "Table mode is switched on with the -t/--table option (a flag)."
+  },
+  "CONDA-RUN": {
+   "name": "conda documentation, conda run",
+   "section": "usage",
+   "url": "https://docs.conda.io/projects/conda/en/latest/commands/run.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "604381cfea091cf82f84f17aed5d21d5804a903429ab9ad23ed0abb27e7f4e61",
+   "states": "conda run [-h] [-n ENVIRONMENT | -p PATH] [-v] [--dev] [--debug-wrapper-scripts] [--cwd CWD] ... executable_call."
+  },
+  "COPILOT-CLI-REFERENCE": {
+   "name": "GitHub Docs, Copilot CLI command reference",
+   "section": "Tool availability values, shell tools",
+   "url": "https://docs.github.com/en/copilot/reference/cli-command-reference",
+   "date_read": "2026-12-03",
+   "copy_sha256": "d4ab4d4858d4cb120ae3b0070f43aa35208c210902e0040c2e1611b9f39aebb9",
+   "states": "write_bash sends input to a shell session."
+  },
+  "DASH-MAN": {
+   "name": "dash manual page dash(1)",
+   "section": "SYNOPSIS",
+   "url": "local copy: B/pages/dash.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "eec955ac61e22199d20c2acb6a197cbe1ab58da29fcb05c39a199b2ddee6bc96",
+   "states": "dash -c [options] command_string [command_name [argument...]]; dash -s reads standard input."
+  },
+  "DENO-EVAL-DOCS": {
+   "name": "Deno documentation, deno eval (runtime/reference/cli/eval.md)",
+   "section": "deno eval",
+   "url": "https://raw.githubusercontent.com/denoland/docs/main/runtime/reference/cli/eval.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "cde86caa640afa82fc1c927d287d8c5ed4a6d609c3efa5200f28e3eca98d7dfd",
+   "states": "deno eval executes a string of code from the command line."
+  },
+  "DENO-RUN-DOCS": {
+   "name": "Deno documentation, deno run (runtime/reference/cli/run.md)",
+   "section": "Usage; Running code from stdin",
+   "url": "https://raw.githubusercontent.com/denoland/docs/main/runtime/reference/cli/run.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "402ea580122684e1b59c8b2bd30bbb00d81028f845c3a37e9398501d5317cd94",
+   "states": "deno run main.ts runs a script; deno run - reads the code from standard input."
+  },
+  "DOAS-MAN": {
+   "name": "OpenBSD manual page doas(1)",
+   "section": "SYNOPSIS",
+   "url": "https://man.openbsd.org/doas",
+   "date_read": "2026-12-03",
+   "copy_sha256": "b6c2ba035e416367beb7db9a679f6b6f6a620ae5bcdf18fdd13f4fe729266b48",
+   "states": "doas [-Lns] [-a style] [-C config] [-u user] command [arg ...]."
+  },
+  "DOCKER-CP": {
+   "name": "Docker CLI reference, docker container cp (docs/reference/commandline/container_cp.md)",
+   "section": "Description; Examples",
+   "url": "https://raw.githubusercontent.com/docker/cli/master/docs/reference/commandline/container_cp.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "808ca152d4ea8bb4dbb12d31dcff15e9d3c958b85eaab4ccd4026cef1f14f764",
+   "states": "docker cp copies SRC_PATH to DEST_PATH between a container (CONTAINER:path) and the local filesystem; - is a tar stream."
+  },
+  "ENV-MACOS": {
+   "name": "macOS manual page env(1), macOS 26.6.2 (local man)",
+   "section": "SYNOPSIS",
+   "url": "local: man env",
+   "date_read": "2026-12-03",
+   "copy_sha256": "85f2f457f26e662e92fa54a4f185fd62f305c95c880ce257900eab121203de8e",
+   "states": "env [-iv] [-C altwd] [-P altpath] [-S string] [-u name] [name=value ...] utility [argument ...]."
+  },
+  "FD-MAN": {
+   "name": "fd manual page fd(1) (doc/fd.1 of sharkdp/fd)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "https://raw.githubusercontent.com/sharkdp/fd/master/doc/fd.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "a29acad9131aa08a142f5ee112e39e35afb11ce970ca57afb54a4e8c94310ffe",
+   "states": "fd [options] [pattern [path...]]; --search-path gives the paths instead of the operands; -g/--glob is a flag; after -x/--exec and -X/--exec-batch the following arguments are the command."
+  },
+  "FISH-MAN": {
+   "name": "fish documentation, fish command",
+   "section": "OPTIONS",
+   "url": "https://fishshell.com/docs/current/cmds/fish.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "7bbeccb6fe9493849e7d62654ebf6ee39a6b2197d51aca12087cc9d8bb2186f4",
+   "states": "-c or --command=COMMAND evaluates the commands; -C or --init-command=COMMANDS."
+  },
+  "GEMINI-FS-DOCS": {
+   "name": "Gemini CLI documentation, File system tools (docs/tools/file-system.md)",
+   "section": "list_directory; glob; grep_search",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/file-system.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "bcdf392eddc135811976d045f19f8a2d782003fa528add7c98f3a6e59a97ef3b",
+   "states": "list_directory takes dir_path. The page lists path for glob and grep_search."
+  },
+  "GEMINI-GLOB-TS": {
+   "name": "Gemini CLI source, packages/core/src/tools/glob.ts",
+   "section": "tool parameters",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/core/src/tools/glob.ts",
+   "date_read": "2026-12-03",
+   "copy_sha256": "70acec5ab198c5d28f767efa38efd02bf224f7ec3989256e9f7f48bda27c8549",
+   "states": "The glob tool parameter for the directory is dir_path."
+  },
+  "GEMINI-GREP-TS": {
+   "name": "Gemini CLI source, packages/core/src/tools/grep.ts",
+   "section": "tool parameters",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/core/src/tools/grep.ts",
+   "date_read": "2026-12-03",
+   "copy_sha256": "cc86a7709d67aa3df9dee6fc24e3248239c1f212273b83119f53fe7632d430ea",
+   "states": "The grep_search tool parameter for the directory is dir_path."
+  },
+  "GEMINI-SHELL-DOCS": {
+   "name": "Gemini CLI documentation, Shell tool (docs/tools/shell.md)",
+   "section": "Arguments",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/shell.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "21fd8bb33ccbdb7ea149f4aa53505df343fce8a07eaf1cd7edccafc32d9d70e9",
+   "states": "run_shell_command takes command and, for where it runs, dir_path."
+  },
+  "GEMINI-TOOL-NAMES": {
+   "name": "Gemini CLI source, packages/core/src/tools/tool-names.ts",
+   "section": "TOOL_LEGACY_ALIASES",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/core/src/tools/tool-names.ts",
+   "date_read": "2026-12-03",
+   "copy_sha256": "200e9a585face540955fdd4c50b2388eaa1fb7f3d0344f531166eb9060f9bf37",
+   "states": "search_file_content is a legacy alias of grep_search."
+  },
+  "GEMINI-WEB-FETCH-DOCS": {
+   "name": "Gemini CLI documentation, Web fetch tool (docs/tools/web-fetch.md)",
+   "section": "Arguments",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/web-fetch.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "1881535b18fc9786f5e3afd74c066161296fc9b1086dfcef4e6087891cf17b9e",
+   "states": "web_fetch takes one argument, prompt: a request holding up to 20 URLs that start with http:// or https://."
+  },
+  "GIT-CONFIG-FILE": {
+   "name": "Git manual, configuration file (Documentation/config.adoc)",
+   "section": "Syntax",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/config.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "d6f6906c99f9dbf3614b786adc9d70fbb929c71efb94889670ace8aa213e82fc",
+   "states": "Variables are written name = value inside sections such as [remote \"origin\"]."
+  },
+  "GIT-MAN": {
+   "name": "Git manual page git(1) (Documentation/git.adoc, master)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/git.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "fcd890f1e4241379094dd673da9280de15a49e2d6fd0f3c7fdb08d9eaa9f8f1a",
+   "states": "-C <path> and -c <name>=<value> take the next word. --exec-path[=<path>]: without a path git prints the setting and exits. --git-dir, --work-tree, --namespace, --config-env are written joined with \"=\". --html-path, --man-path, --info-path print and exit."
+  },
+  "GIT-REMOTE": {
+   "name": "Git manual page git-remote(1) (Documentation/git-remote.adoc)",
+   "section": "SYNOPSIS; COMMANDS",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/git-remote.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "7a1d52d6bc738ea116cdcb6332092c8a3ccc0970ef71e2a2118bcf205cfedcf2",
+   "states": "git remote add <name> <URL> adds a remote named <name> for the repository at <URL>; git remote set-url <name> <newurl> changes it."
+  },
+  "GIT-URLS": {
+   "name": "Git manual, GIT URLS (Documentation/urls.adoc)",
+   "section": "GIT URLS",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/urls.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "fdb794ca2466f9450b84997cee517983d6c6f4ce4279d88ccb3d2d107fee6faa",
+   "states": "ssh://, git://, http[s]:// URL forms and the scp-like [<user>@]<host>:/<path> form."
+  },
+  "GNU-CMP": {
+   "name": "GNU Diffutils manual (doc/diffutils.texi)",
+   "section": "Invoking cmp",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/diffutils.git/plain/doc/diffutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "states": "cmp options... from-file [to-file [from-skip [to-skip]]]: the skip operands are byte counts."
+  },
+  "GNU-DIFF": {
+   "name": "GNU Diffutils manual (doc/diffutils.texi)",
+   "section": "Invoking diff",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/diffutils.git/plain/doc/diffutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "states": "--context[=LINES] and --unified[=LINES]: the value is optional and joined with \"=\"."
+  },
+  "GNU-ENV": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "env invocation",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "env [option]... [name=value]... [command [args]...]; -u, -C, -S and -a take a value."
+  },
+  "GNU-FIND": {
+   "name": "GNU Findutils manual (doc/find.texi)",
+   "section": "Actions",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/findutils.git/plain/doc/find.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "aaeaa4e88519fc0c629410c61b6b4c953881f15dacff864229d697c325f436a4",
+   "states": "-exec / -execdir command ; run a command; -delete removes the files found; -fprint, -fprint0, -fls, -fprintf write to the named file."
+  },
+  "GNU-INSTALL": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "install invocation",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "install [option]... -d directory...: with -d each operand is a directory that is created."
+  },
+  "GNU-LS": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "ls invocation, --color",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "--color[=WHEN]: the value is optional and joined with \"=\"."
+  },
+  "GNU-SED": {
+   "name": "GNU sed manual (doc/sed.texi)",
+   "section": "Command-Line Options",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/sed.git/plain/doc/sed.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "29880e55bf482990f3f9c79c81037c9f4d4bf98d70b861220104b06eb5f50cb5",
+   "states": "-l N / --line-length=N takes a number."
+  },
+  "GNU-SHRED": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "shred invocation",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "shred overwrites files; with -u/--remove it removes them after overwriting."
+  },
+  "GNU-STAT": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "stat invocation",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "-f/--file-system and -t/--terse are flags; -c/--format=FORMAT and --printf=FORMAT take a format."
+  },
+  "GNU-STDBUF": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi)",
+   "section": "stdbuf invocation",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "stdbuf option... command; -i, -o, -e take a mode."
+  },
+  "GNU-TAR": {
+   "name": "GNU tar manual (doc/tar.texi)",
+   "section": "Old Option Style; option summary",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/tar.git/plain/doc/tar.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5a860025642dcc517fc010ef81f03ce8862169c000e7881a11736f4c0e3d21d9",
+   "states": "If the first argument has no dash it is a clump of old-style option letters whose arguments follow in the same order; -c creates, -x extracts, -t lists, -f names the archive, -C the directory."
+  },
+  "GNU-XARGS": {
+   "name": "GNU Findutils manual (doc/find.texi)",
+   "section": "Invoking xargs, --arg-file",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/findutils.git/plain/doc/find.texi",
+   "date_read": "2026-12-03",
+   "copy_sha256": "aaeaa4e88519fc0c629410c61b6b4c953881f15dacff864229d697c325f436a4",
+   "states": "--arg-file=inputfile / -a inputfile: names are read from the file instead of standard input."
+  },
+  "HATCH-CLI": {
+   "name": "Hatch documentation, CLI reference",
+   "section": "hatch run",
+   "url": "https://hatch.pypa.io/latest/cli/reference/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "1e484f964b7cb45ffc5c16d8360fae2e6a81c412bda7efed789cc557fb7eff1f",
+   "states": "hatch run [OPTIONS] [ENV:]ARGS...: if the first argument has a colon, the part before it names environments."
+  },
+  "HTTPIE-DOCS-ITEMS": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "Request items; File based separators",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "Request items are key/value pairs: \":\" header, \"==\" URL parameter, \"=\" data field, \":=\" raw JSON field, \"@\" file upload field; an added \"@\" takes the value from a file. Data and file fields are request data."
+  },
+  "HTTPIE-DOCS-METHOD": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "HTTP method; Optional GET and POST",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "The method name comes right before the URL and may be a custom name. When it is left out HTTPie uses GET for a request without body and POST for a request with body."
+  },
+  "HTTPIE-DOCS-OFFLINE": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "Offline mode",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "With --offline the request is built and printed; no network connection is made."
+  },
+  "HTTPIE-DOCS-RAW": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "Raw request body (Redirected Input; --raw; Request data from a filename)",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "Raw request data comes from redirected standard input, from --raw, or from a file named as @/path."
+  },
+  "HTTPIE-DOCS-URL": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "Request URL; URL shortcuts for localhost",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "The default scheme is http:// and can be left out; the https executable defaults to https://; a URL starting with a colon is a localhost shorthand."
+  },
+  "HTTPIE-DOCS-USAGE": {
+   "name": "HTTPie documentation (docs/README.md of httpie/cli)",
+   "section": "Usage (Synopsis)",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "states": "http [flags] [METHOD] URL [ITEM [ITEM]]."
+  },
+  "HTTPIE-MAN": {
+   "name": "HTTPie manual page http(1), HTTPie 3.2.4 (extras/man/http.1)",
+   "section": "Positional arguments; options",
+   "url": "https://raw.githubusercontent.com/httpie/cli/master/extras/man/http.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "723643da78314b692b500f2d354c233f15356bf35f9f8696a33bc14729ebcbdb",
+   "states": "--download, -d saves the response body to a file; --json, -j and --form, -f choose how data fields are serialised; --output, -o FILE; the options listed with a value."
+  },
+  "IONICE-MAN": {
+   "name": "ionice manual page ionice(1), util-linux",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/util-linux/util-linux/master/schedutils/ionice.1.adoc",
+   "date_read": "2026-12-03",
+   "copy_sha256": "d2fa4333357848515aa7332e6668683a5e512958c824a3bbb7d80c7c15f2214b",
+   "states": "ionice [-c class] [-n level] [-t] command [argument]...; the -p, -P, -u forms name running processes."
+  },
+  "JQ-MAN": {
+   "name": "jq manual page jq(1) (jq.1.prebuilt)",
+   "section": "INVOKING JQ, -f / --from-file",
+   "url": "https://raw.githubusercontent.com/jqlang/jq/master/jq.1.prebuilt",
+   "date_read": "2026-12-03",
+   "copy_sha256": "7921459526b4c9ea3d02a0cb8ee20404263cecfdde793de71421cd664c4ac5d3",
+   "states": "-f / --from-file makes the filter argument a file name."
+  },
+  "JULIA-CLI": {
+   "name": "Julia documentation, Command-line Interface",
+   "section": "Command-line switches",
+   "url": "https://docs.julialang.org/en/v1/manual/command-line-interface/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "c6d617fbb94e82bc7e62ca5b65ef3ec044f2be3aa2d56e598e1a556b7c3a9e09",
+   "states": "julia [switches] -- [programfile] [args...]; -e/--eval and -E/--print take an expression; -p is the number of processes; -L file; -m Package."
+  },
+  "KUBECTL-APPLY": {
+   "name": "Kubernetes documentation, kubectl apply",
+   "section": "Synopsis; Options",
+   "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/reference/kubectl/generated/kubectl_apply/_index.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "54aa6dcca8493746c7d40252c4c4b05ea7b748e711b3986001f40d2a91da7bb0",
+   "states": "kubectl apply (-f FILENAME | -k DIRECTORY)."
+  },
+  "KUBECTL-CP": {
+   "name": "Kubernetes documentation, kubectl cp",
+   "section": "Synopsis; Examples",
+   "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/reference/kubectl/generated/kubectl_cp/_index.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "6e38b36e754337e0650614c58249e0f34ad912c7fb1506104ce4f2185de2ba1b",
+   "states": "kubectl cp <file-spec-src> <file-spec-dest>; a pod side is [namespace/]pod:path."
+  },
+  "LUA-MAN": {
+   "name": "Lua manual page lua(1)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "https://www.lua.org/manual/5.4/lua.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "f4157c863a0adb30add89b9abc73f63c62760cc5bd3db555bc483a4d66b859aa",
+   "states": "lua [options] [script [args]]; -e stat executes a statement; -l mod requires a library; - reads standard input."
+  },
+  "MCP-FETCH": {
+   "name": "Model Context Protocol servers, fetch server README",
+   "section": "Available Tools",
+   "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/fetch/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "bc75990b92691a7c3941b1a68705a0a5d38d9aa17f7f6c129b4c62aa028a8322",
+   "states": "The fetch tool takes url (string, required): the URL to fetch."
+  },
+  "MOREUTILS": {
+   "name": "moreutils home page",
+   "section": "tool list",
+   "url": "https://joeyh.name/code/moreutils/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "71e03e4df0cd80a0ab6ef2dfca7f965c6c1468d426148d473425fd6838fcc02a",
+   "states": "chronic runs a command quietly unless it fails."
+  },
+  "NODE-CLI": {
+   "name": "Node.js documentation, Command-line API (doc/api/cli.md)",
+   "section": "Synopsis; Options",
+   "url": "https://raw.githubusercontent.com/nodejs/node/main/doc/api/cli.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "831e5cba8b1418c76c20d775fb5435dba8019a3656b7fed413d2a6b95237c9ad",
+   "states": "node [options] [<program-entry-point> | -e \"script\" | -] [--] [arguments]; -e/--eval and -p/--print take a script; -c/--check only checks syntax; -r/--require module; - is standard input."
+  },
+  "NPM-CONFIG": {
+   "name": "npm documentation, npm config (docs/lib/content/commands/npm-config.md)",
+   "section": "set",
+   "url": "https://raw.githubusercontent.com/npm/cli/latest/docs/lib/content/commands/npm-config.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "99137e9ebbab92558743c9c864cc27e41425b32b98fdf8c2daf75992e1e02ee5",
+   "states": "npm config set key=value [key=value...] (also key value) sets the keys in the user configuration file unless a location is passed."
+  },
+  "NPMRC": {
+   "name": "npm documentation, npmrc (docs/lib/content/configuring-npm/npmrc.md)",
+   "section": "Files",
+   "url": "https://raw.githubusercontent.com/npm/cli/latest/docs/lib/content/configuring-npm/npmrc.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "27679e35984fed04bb01697704e096092839c968fd797ce6e50c4660959d4df6",
+   "states": "The per-user config file is ~/.npmrc; npm config files are ini-formatted lists of key = value parameters."
+  },
+  "NPX-MAN": {
+   "name": "npm documentation, npx (docs/lib/content/commands/npx.md)",
+   "section": "Description",
+   "url": "https://raw.githubusercontent.com/npm/cli/latest/docs/lib/content/commands/npx.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "a693693cab74b87f3b59cf584c009734c55dda811b5ba28aa8cba82f6d3458b7",
+   "states": "npx runs a command from a local or remote npm package; packages not present are installed to the npm cache; --package names packages; -c / --call gives a command string."
+  },
+  "OPENSSH-SCP": {
+   "name": "OpenSSH manual page scp(1) (openssh-portable, master)",
+   "section": "SYNOPSIS; DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/scp.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "94285cd82889fe2a8d26dfdd6f168664cf5ef345b66244a6a91e4ac9f73babcc",
+   "states": "scp source ... target; an operand is [user@]host:[path] or scp://[user@]host[:port][/path]; local names can be made explicit with absolute or relative pathnames. Options with a value: -c -D -F -i -J -l -o -P -S -X."
+  },
+  "OPENSSH-SFTP": {
+   "name": "OpenSSH manual page sftp(1) (openssh-portable, master)",
+   "section": "SYNOPSIS; DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/sftp.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9099280c7a8a7d26099a3dc03984ce1a15a953a8ee7c0752b4e0a65587ba6995",
+   "states": "One destination, [user@]host[:path] or sftp://[user@]host[:port][/path]. A path that is not a directory is retrieved; with no path or a directory, sftp logs in and enters interactive mode; a trailing slash forces a directory."
+  },
+  "OPENSSH-SSH": {
+   "name": "OpenSSH manual page ssh(1) (openssh-portable, master)",
+   "section": "SYNOPSIS; -G; -V",
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/ssh.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "4a405d11103a4c72b067e5a80fc5b2c23bf66e71eeeb5b31cf08f2f2e1d69b31",
+   "states": "-G makes ssh print its configuration and exit; -V shows the version and exits."
+  },
+  "OSASCRIPT-MACOS": {
+   "name": "macOS manual page osascript(1), macOS 26.6.2 (local man)",
+   "section": "SYNOPSIS",
+   "url": "local: man osascript",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5b4dc69aa232e5501eb35843751a682515a270210795d61a2fbb434a00978486",
+   "states": "osascript [-l language] [-i] [-s flags] [-e statement | programfile] [argument ...]."
+  },
+  "PERLRUN": {
+   "name": "perlrun (pod/perlrun.pod of Perl5)",
+   "section": "SYNOPSIS; Command Switches",
+   "url": "https://raw.githubusercontent.com/Perl/perl5/blead/pod/perlrun.pod",
+   "date_read": "2026-12-03",
+   "copy_sha256": "7234a8ecf4a5ca07d72368e7906bae6d4c44a419e42269aea30e20c1d6cb5d9f",
+   "states": "-e commandline and -E commandline give one line of program; -Idirectory, -Mmodule, -Fpattern are written joined; -l, -0, -x, -i have optional joined values; the program is otherwise the first filename, or standard input."
+  },
+  "PHP-CLI-OPTIONS": {
+   "name": "PHP Manual, Command line usage: Options",
+   "section": "Options",
+   "url": "https://www.php.net/manual/en/features.commandline.options.php",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9dc0c6eefc7e0245ef1088d33dbbca853d513b99da1e63e9e83fe22dc78db544",
+   "states": "-r/--run runs code given on the command line; -c/--php-ini is a path; -f/--file runs a file; -B, -R, -E take code; -F a file; -d, -S, -t take a value."
+  },
+  "PIPENV-CLI": {
+   "name": "Pipenv documentation, commands",
+   "section": "pipenv run",
+   "url": "local copy: B/pages/pipenv-commands.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "62d0b2720e5ca50294bb4a303ad67406d34f25cd0c0c65630ee03bafb4262778",
+   "states": "pipenv run [command]."
+  },
+  "PIXI-RUN": {
+   "name": "Pixi documentation, pixi run",
+   "section": "Usage",
+   "url": "https://pixi.sh/latest/reference/cli/pixi/run/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5fbaf7166be2c23cacbb1776d8d042d1b4bc33b33afcca47e50dbe67f59b8def",
+   "states": "pixi run [OPTIONS] [TASK]...: the task or command to execute."
+  },
+  "PNPM-DLX": {
+   "name": "pnpm documentation, pnpm dlx",
+   "section": "pnpx",
+   "url": "https://pnpm.io/cli/dlx",
+   "date_read": "2026-12-03",
+   "copy_sha256": "1d98a2dac1b157ef2566ad9b90944f2befe49b9f9816138e7b45e5e2c679248e",
+   "states": "pnpx fetches a package from the registry without installing it and runs its command."
+  },
+  "PNPM-EXEC": {
+   "name": "pnpm documentation, pnpm exec",
+   "section": "pnpm exec",
+   "url": "https://pnpm.io/cli/exec",
+   "date_read": "2026-12-03",
+   "copy_sha256": "43f72a4dd2fdbf88d9df053953313cd04edbadacdb5e78f412bfc998a7720b98",
+   "states": "pnpm exec executes a shell command in the scope of a project."
+  },
+  "POETRY-CLI": {
+   "name": "Poetry documentation, Commands (docs/cli.md)",
+   "section": "run",
+   "url": "https://raw.githubusercontent.com/python-poetry/poetry/main/docs/cli.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "e122d79efa155b999c6cfa63b319412d62cdee05ed0d80c9e4a9da41a64427ca",
+   "states": "The run command executes the given command inside the project virtualenv."
+  },
+  "POSIX-AWK": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), awk",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "6df7d0776af4b28dbc3ec667a02a18e51ccd5066ea45a22166214e7e3832f898",
+   "states": "An operand of the form name=value is a variable assignment, not a pathname."
+  },
+  "POSIX-CHMOD": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), chmod",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/chmod.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "29ea831c77491fb8b1f4e84320a273d5f16411a960bb18436459afe25cb4b7b7",
+   "states": "chmod [-R] mode file...: changes the file mode bits of each file."
+  },
+  "POSIX-CHOWN": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), chown",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/chown.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "aaadc605c8f8657f517ca7f87efe45b2cabd1a40eeab79ba07b83228e0d59aa0",
+   "states": "chown [-h] owner[:group] file...: sets the owner of each file."
+  },
+  "POSIX-COMMAND": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), command",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/command.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "43db4a94e14a93d7c3afff243853d0d5a5e284ef2b19324805660fa83b50e1ab",
+   "states": "command [-p] command_name [argument...] runs it; with -v or -V it only reports how the name would be found."
+  },
+  "POSIX-CP": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), cp",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cp.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "777d1c06255117e8ea9d8c5ede3996ef77b7c5ddecd1cbf9e584deef239a5836",
+   "states": "A source_file or target_file operand \"-\" is a file named \"-\", not standard input or output."
+  },
+  "POSIX-DD": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), dd",
+   "section": "SYNOPSIS; OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/dd.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "876cebeba49456b8e22b53057bc861120f092c36522193823685cea8b821e249",
+   "states": "if=file names the input pathname and of=file the output pathname."
+  },
+  "POSIX-ENV": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), env",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/env.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0304635ac8176ad6602bdffcc43b50c938cf2ebc1b24acccc60c5814d7e68d33",
+   "states": "env [-i] [name=value]... [utility [argument...]]: invokes the utility with the changed environment."
+  },
+  "POSIX-FIND": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), find",
+   "section": "OPERANDS, -exec",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "6293363b063c9de0bc4d190b62a09d3cd03906a1fa40d3ddc52ecd6a09a62502",
+   "states": "-exec utility_name [argument...] ; or {} +: the utility is invoked; -ok likewise after asking."
+  },
+  "POSIX-LN": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), ln",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ln.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "c4e793bb510483faef398e4c16fb7adc2d60b99c712ea7e6b5f2751a4c6c453c",
+   "states": "source_file is a pathname of a file to be linked; with -s there is no restriction on its type or existence."
+  },
+  "POSIX-MKDIR": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), mkdir",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mkdir.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "7d37d11b3829422919fbc928cf3e4e0e2c9ba3d0eaba2e2e36362e80f4086576",
+   "states": "mkdir [-p] [-m mode] dir...: creates the directories."
+  },
+  "POSIX-MV": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), mv",
+   "section": "DESCRIPTION",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mv.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "c17c6279d2fdf408e2aa82bd674d5eff5130f391361b2e175e4862d6c4a89662",
+   "states": "mv moves the file named by source_file to the destination."
+  },
+  "POSIX-NICE": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), nice",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nice.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "f58df3354b5b441e729e615b08423a385ee6115b2c8dd0831070e5ac2e1eb78d",
+   "states": "nice [-n increment] utility [argument...]."
+  },
+  "POSIX-NOHUP": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), nohup",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nohup.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "19f5b7797e78cf87bdd03570dd482abf685ca76b7ea371cb415e3e4c0cce0377",
+   "states": "nohup utility [argument...]: invokes the named utility."
+  },
+  "POSIX-READLINK": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), readlink",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "b8af59cd805ca79ad73dab35ad008a55b9f8bbef0fc84ce7334ffac7b8f0f4dc",
+   "states": "file is a pathname of a symbolic link to be read (the link, not file content)."
+  },
+  "POSIX-REALPATH": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), realpath",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/realpath.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "dfded63f96378a20c8952547dea666f07d0006e8868fa37a883b8553de684cc5",
+   "states": "file is a pathname to be canonicalized."
+  },
+  "POSIX-SH": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), sh",
+   "section": "SYNOPSIS; OPTIONS -c",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sh.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "b6f11dc31fccb2145dd51ccd92704779dfce1faa00b3a5bec27f0007b711a054",
+   "states": "-c: commands are read from the command_string operand; without operands the shell reads commands from standard input."
+  },
+  "POSIX-SH-2.2.3": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.2.3 Double-Quotes",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "Inside double quotes a backslash is an escape character only before $, a backquote, a double quote, a backslash or a newline; otherwise it stays."
+  },
+  "POSIX-SH-2.6.2": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.6.2 Parameter Expansion",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "The word of ${parameter:-word} and the related forms is itself expanded (command substitution included) when it is needed."
+  },
+  "POSIX-SH-2.6.3": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.6.3 Command Substitution",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "In the backquoted form a backslash keeps its literal meaning except before $, a backquote or a backslash."
+  },
+  "POSIX-SH-2.7.4": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.7.4 Here-Document",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "If any part of the delimiter word is quoted the lines are not expanded; otherwise all lines are expanded for parameter expansion, command substitution and arithmetic expansion."
+  },
+  "POSIX-SH-EVAL": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.15 Special Built-In Utilities, eval",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "eval joins its arguments with single spaces into a command string, which the shell reads and executes in the current environment."
+  },
+  "POSIX-TEE": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), tee",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tee.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5a39247e5f23f23669ffcb48ed94485f05349322163cb6b20334e96aa979a1a7",
+   "states": "A file operand \"-\" is a file named \"-\", not standard output."
+  },
+  "POSIX-TEST": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), test",
+   "section": "SYNOPSIS; OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "bc67634d25dde24c8e020a749f24e15d59c4bf6d3669a930b7e3133fce5272d8",
+   "states": "test [expression] and [ [expression] ]; primaries such as -e, -f, -d take a pathname."
+  },
+  "POSIX-TIME": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), time",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/time.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "122563d377c7f0c8bfdb99ac022fbdca81cd514f8b2266867c77c413b0c54ac0",
+   "states": "time [-p] utility [argument...]: invokes the named utility."
+  },
+  "POSIX-TIMEOUT": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), timeout",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/timeout.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "4beb610c27b75e76889068d3c259180e4c13db9bec1ff853c7fa4b0654f13825",
+   "states": "timeout [-fp] [-k time] [-s signal_name] duration utility [argument...]."
+  },
+  "POSIX-UNIQ": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), uniq",
+   "section": "SYNOPSIS; OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "3549e84e15c0274e513bb27d569100905abfffc3a5c2e9c61ff0a287d6e3d1d9",
+   "states": "uniq [options] [input_file [output_file]]: the second operand is the output file."
+  },
+  "POSIX-XARGS": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), xargs",
+   "section": "SYNOPSIS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/xargs.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5f31b40d1ebfc4433a8c025f56467903aac5059c95d755e077f6c00d60d7110e",
+   "states": "xargs [-prtx] [-E eofstr|-0] [-I replstr|-L number|-n number] [-s size] [utility [argument...]]."
+  },
+  "POSIX-XBD-10.1": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Base Definitions",
+   "section": "10.1 Directory Structure and Files",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap10.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "bcbe5cc4a00e2c1ff761443503d938e4f2dd40b832a26496e0635066e1701b92",
+   "states": "/dev/null and /dev/tty are defined device files."
+  },
+  "PWSH-MAN": {
+   "name": "PowerShell documentation, about_Pwsh",
+   "section": "Syntax; Parameters",
+   "url": "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_pwsh",
+   "date_read": "2026-12-03",
+   "copy_sha256": "6237731762df03b74e9768c30a228d9f03ab6ba98c39b03d6635e7e237cc3bb2",
+   "states": "-Command | -c takes a command string, script block or -; -File | -f takes a file path."
+  },
+  "PYPY-MAN": {
+   "name": "PyPy manual page pypy(1) (doc/man/pypy.1.rst)",
+   "section": "OPTIONS",
+   "url": "local copy: B/pages/pypy.1.rst",
+   "date_read": "2026-12-03",
+   "copy_sha256": "aa93e8b03b73b0477ab3360f8b4c5422e63a6b2eb8443ed454e9caf8cad59bf7",
+   "states": "-c CMD passes the program in; -m MOD runs a library module."
+  },
+  "PYTHON-CMDLINE": {
+   "name": "Python documentation, Command line and environment",
+   "section": "1.1 Command line",
+   "url": "https://docs.python.org/3/using/cmdline.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "dc2f53f4a44a8467ecbed92ce5b2acc85f6c1610c747d2c4b4bd4414cc0695c2",
+   "states": "python [-c command | -m module-name | script | - ] [args]; -E ignores PYTHON* variables; -W arg, -X take a value; without a script, commands are read from standard input."
+  },
+  "PYTHON-OPEN": {
+   "name": "Python documentation, Built-in Functions",
+   "section": "open()",
+   "url": "https://docs.python.org/3/library/functions.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0737b28549e7b7c90875f9c0bad11c188edb5cdcc3263fdc883ebb4ccbe4a190",
+   "states": "open(file, mode): modes w, a and x open for writing; + opens for updating."
+  },
+  "RFC5789": {
+   "name": "RFC 5789, PATCH Method for HTTP (March 2010)",
+   "section": "2 The PATCH Method",
+   "url": "https://www.rfc-editor.org/rfc/rfc5789.txt",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9405262c2f3a33848c6cf1694e5e40222eb27a6858a6d93e70328b444d197e8f",
+   "states": "Defines PATCH; it is neither safe nor idempotent."
+  },
+  "RFC9110-9.2.1": {
+   "name": "RFC 9110, HTTP Semantics (June 2022)",
+   "section": "9.2.1 Safe Methods",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+   "date_read": "2026-12-03",
+   "copy_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a",
+   "states": "GET, HEAD, OPTIONS and TRACE are defined to be safe."
+  },
+  "RFC9110-9.3": {
+   "name": "RFC 9110, HTTP Semantics (June 2022)",
+   "section": "9.3 Method Definitions",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+   "date_read": "2026-12-03",
+   "copy_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a",
+   "states": "Defines GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS and TRACE."
+  },
+  "RSCRIPT-MAN": {
+   "name": "R documentation, Rscript",
+   "section": "Usage",
+   "url": "https://stat.ethz.ch/R-manual/R-devel/library/utils/html/Rscript.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "0dfe0aabd5741f26c437feacaccbf2d7d2a2ee9f0f008e7ce0197deb06945af0",
+   "states": "Rscript [options] file [args]; Rscript [options] -e expr [-e expr2 ...] [args]."
+  },
+  "RSYNC-MAN": {
+   "name": "rsync manual page rsync(1) (rsync.1.md of RsyncProject/rsync)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/RsyncProject/rsync/master/rsync.1.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "b1e13a5def24e10aae7403948a977ef1b2c8622b27864932fbb2ff8f45c43afe",
+   "states": "Pull: [USER@]HOST:SRC, [USER@]HOST::SRC or rsync://[USER@]HOST[:PORT]/SRC to a DEST. Push: SRC to the same forms. One SRC and no DEST lists the source files."
+  },
+  "RUBY-MAN": {
+   "name": "Ruby manual page ruby(1) (man/ruby.1)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "local copy: B/pages/ruby.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "c32f96eb083527b64bff1a4b1ec86bfc2c9b427d48eb11a30711772cddd9e86b",
+   "states": "-e command gives the script on the command line; -c checks syntax and exits; -p loops and prints; -C directory, -E encoding, -I directory, -r library take a word."
+  },
+  "RYE-RUN": {
+   "name": "Rye documentation, rye run",
+   "section": "Arguments",
+   "url": "https://rye.astral.sh/guide/commands/run/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "fb2ce7ab4befc19732aa5bae6e181db5f1f1b4b27eaa743adbed048ea21d8042",
+   "states": "rye run [COMMAND]: the name of the command and its arguments."
+  },
+  "SED-MACOS": {
+   "name": "macOS manual page sed(1), macOS 26.6.2 (local man)",
+   "section": "OPTIONS",
+   "url": "local: man sed",
+   "date_read": "2026-12-03",
+   "copy_sha256": "e43ebeafbf6edec8b54cf5967914c26e7732a8d9e0000576054fde4f22b10479",
+   "states": "-l makes output line buffered (a flag)."
+  },
+  "STAT-MACOS": {
+   "name": "macOS manual page stat(1), macOS 26.6.2 (local man)",
+   "section": "SYNOPSIS",
+   "url": "local: man stat",
+   "date_read": "2026-12-03",
+   "copy_sha256": "c547ff67fd41b9139b3c5b09f05536062f97090a86af63018ebe999f1ccba947",
+   "states": "stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]: -f and -t take a value."
+  },
+  "SUDO-MAN": {
+   "name": "sudo manual page sudo(8) (sudo.ws)",
+   "section": "SYNOPSIS",
+   "url": "https://www.sudo.ws/docs/man/sudo.man/",
+   "date_read": "2026-12-03",
+   "copy_sha256": "ad562dfff41a97639b628ce8ebee8ac062f8cb0100deabaaafbab24cad3a4e75",
+   "states": "sudo [-ABbEHnPS] [-a type] [-C num] [-c class] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-r role] [-t type] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]."
+  },
+  "TS-NODE-README": {
+   "name": "ts-node README",
+   "section": "Usage",
+   "url": "https://raw.githubusercontent.com/TypeStrong/ts-node/main/README.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "4d665978e66e2f431ca5a01ed6f09b7788d7ff906cb0af954b79472d3e013511",
+   "states": "ts-node script.ts runs the file; ts-node -e code runs code; -p prints."
+  },
+  "TSX-DOCS": {
+   "name": "tsx documentation (docs/index.md, getting-started.md)",
+   "section": "What is tsx",
+   "url": "https://raw.githubusercontent.com/privatenumber/tsx/master/docs/index.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "2b36586bf5586d067532b24e69fa360ee7aab6d407d860de5d595f2868f03b94",
+   "states": "tsx is a Node.js enhancement used like node; tsx ./script.ts runs the file."
+  },
+  "UNBUFFER-MAN": {
+   "name": "unbuffer manual page unbuffer(1), Expect",
+   "section": "SYNOPSIS",
+   "url": "local copy: B/pages/unbuffer-tcl.man",
+   "date_read": "2026-12-03",
+   "copy_sha256": "8a937d80603c4d5f319f44e4bf18ab327a51718de59c9408d6b3fe0bdf523626",
+   "states": "unbuffer program [args]."
+  },
+  "UV-RUN-DOCS": {
+   "name": "uv documentation, Running commands in projects (docs/concepts/projects/run.md)",
+   "section": "uv run",
+   "url": "https://raw.githubusercontent.com/astral-sh/uv/main/docs/concepts/projects/run.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "e8b7e0b76a4aedeaf5cd0e19d115da7fe3ddf14161e14386a1d8c925fc39bf72",
+   "states": "uv run runs a command in the project environment; --with takes a requirement; -- separates the command."
+  },
+  "UV-SCRIPTS-DOCS": {
+   "name": "uv documentation, Running scripts (docs/guides/scripts.md)",
+   "section": "Running a script",
+   "url": "https://raw.githubusercontent.com/astral-sh/uv/main/docs/guides/scripts.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "36ce4d3f869ed057ae2f69f1476ad8d256392842e61792895b2220a5b5e8443f",
+   "states": "uv run example.py runs a Python script; uv run - reads the script from standard input."
+  },
+  "VIMDIFF-MAN": {
+   "name": "vimdiff manual page vimdiff(1) (runtime/doc/vimdiff.1 of vim/vim)",
+   "section": "NAME",
+   "url": "https://raw.githubusercontent.com/vim/vim/master/runtime/doc/vimdiff.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "5660bdc7cf422f7932b653afad53202b93518727b7f15e25bdba5a2472b3ff88",
+   "states": "vimdiff edits between two and eight versions of a file with Vim."
+  },
+  "XH-MAN": {
+   "name": "xh manual page xh(1), xh 0.26.3 (doc/xh.1 of ducaale/xh)",
+   "section": "SYNOPSIS; OPTIONS",
+   "url": "https://raw.githubusercontent.com/ducaale/xh/master/doc/xh.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "67dc5e63059240aa3bf0f745bd0649af9f802e3e7a352198e44c6e6873b2a104",
+   "states": "xh [OPTIONS] [METHOD] URL [--] [REQUEST_ITEM ...]; the method defaults to GET, or POST if the request has a body; invoked as xhs the scheme defaults to https; -d is download; the options listed with a value."
+  },
+  "XXD-MAN": {
+   "name": "xxd manual page xxd(1) (runtime/doc/xxd.1 of vim/vim)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/vim/vim/master/runtime/doc/xxd.1",
+   "date_read": "2026-12-03",
+   "copy_sha256": "ab329ce79d69f86007ace6040d5915fc3453368ba0568bed8a944f9e5bd02ae5",
+   "states": "xxd [options] [infile [outfile]]."
+  },
+  "YARN-EXEC": {
+   "name": "Yarn documentation, yarn exec",
+   "section": "Usage",
+   "url": "https://yarnpkg.com/cli/exec",
+   "date_read": "2026-12-03",
+   "copy_sha256": "6e1ab88953836fa1d84584be135eed531c979e49599e13b52e78fa804a5ac618",
+   "states": "yarn exec <commandName> ... executes a shell command."
+  },
+  "ZSH-GRAMMAR": {
+   "name": "Zsh manual, Shell Grammar",
+   "section": "Precommand Modifiers",
+   "url": "https://zsh.sourceforge.io/Doc/Release/Shell-Grammar.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "552097750b6fc855bed2340f87dbd36646c0efdd1da63290e3326d97f5c6e973",
+   "states": "noglob is a precommand modifier: the command after it runs without filename generation."
+  },
+  "ZSH-INVOCATION": {
+   "name": "Zsh manual, Invocation",
+   "section": "Invocation Options",
+   "url": "https://zsh.sourceforge.io/Doc/Release/Invocation.html",
+   "date_read": "2026-12-03",
+   "copy_sha256": "9e027565b8b354042c8173e3ee74b7b53a20bad47077742fdcd5d43f395ad3b1",
+   "states": "-c takes the first argument as a command to execute; -s reads commands from standard input."
+  }
+ }
+}

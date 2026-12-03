@@ -43,7 +43,6 @@ from .. import toolshape as _kv_toolshape  # read-only: Kavach's host tool table
 #   staged values      basis "staged": "staged-in" host -> carrier, "uses-staged" host -> using agent
 STAGED_PER_FILE = 16     # staged hosts kept per carrier (the design's own choice; marks A7)
 
-LINE_NO_RE = re.compile(r"^\s*\d+[\t→]", re.M)  # Read output prefix "   12\t" or "12→"
 _PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
 _DIFF_FILE = re.compile(r"^\+\+\+ (?:b/)?(\S+)", re.M)
 # An argument value that is, as a whole, one URL. URL_RE stops at ")" because in running text a URL is
@@ -270,8 +269,8 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
         body = None
         if isinstance(tur.get("file"), dict) and isinstance(tur["file"].get("content"), str):
             body = tur["file"]["content"]
-        elif c["result_text"] and not partial:
-            body = LINE_NO_RE.sub("", c["result_text"])
+        # (The line-number prefix of a Read result is not described in the tool's documentation, so a
+        # result text is no longer turned back into file content; only a recorded file body is hashed.)
         if body is not None and not partial and not fd:
             st.read_hash[sha(body.rstrip("\n"))].append((ts, akey, p))
     elif name in ("Write", "Edit", "Delete") and (isinstance(inp.get("file_path"), str) and inp["file_path"]
@@ -315,6 +314,10 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
                 g.edge(file_node(g, p, raw, LF), an, "searched", LF, ts, detail=fd)
     elif name == "WebFetch":
         urls = inp.get("urls") if isinstance(inp.get("urls"), list) else [inp.get("url")]
+        if not any(isinstance(u, str) and u for u in urls) and isinstance(inp.get("prompt"), str):
+            # [src: GEMINI-WEB-FETCH-DOCS] the URLs to fetch are written inside `prompt`, each starting
+            # with http:// or https://
+            urls = [u for u in URL_RE.findall(inp["prompt"]) if u.lower().startswith(("http://", "https://"))]
         for u in urls:
             if isinstance(u, str) and u:
                 g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd, direction="fetched")
