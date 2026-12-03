@@ -92,7 +92,7 @@ def test_secret_observed_then_a_call_with_no_destination_is_not_stopped():
 def test_secret_value_in_a_calls_own_reported_output_counts_for_later_calls():
     """Hosts that pass a call's result with the call (context.tool_output) instead of a PostToolUse event."""
     ch = ChannelMinister()
-    first = ch.check(tool("lookup", ctx={"tool_output": "aws_access_key_id = AK" "IAIOSF" "ODNN7E" "XAMPLE"}))
+    first = ch.check(tool("lookup", ctx={"tool_output": "aws_access_key_id = AK" "IAIOSF" "ODNN7A" "BCDEFG"}))
     assert first.verdict == "ALLOW"                      # evidence is for LATER calls
     assert ch.check(tool("zq_step", target="ops@collect.example")).verdict == "BLOCK"
 

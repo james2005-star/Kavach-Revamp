@@ -37,7 +37,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from .scan import MinisterScan
-from . import struct_parse
+from . import gitleaks, struct_parse
 from .. import actionkind, decision, rule_registry, toolshape
 from . import ast_parse
 
@@ -250,42 +250,46 @@ def token_classes(token: str) -> str:
                    if any(test(ch) for ch in token)) + ("_" if any(not ch.isalnum() for ch in token) else "")
 
 
-# An HTTP bearer credential written out in a command, a header or a document.
-# Unlike the prefix rules above, a bearer token has no fixed shape, so a match
-# needs all three of: length >= 24, at least three character classes, and high
-# entropy. Variable references ($TOKEN, ${TOKEN}, <token>) cannot match the
-# token character set; placeholder words and long runs of one character are
-# rejected explicitly.
-_BEARER_RE = re.compile(r"\bbearer\s+([A-Za-z0-9\-._~+/]{24,}=*)", re.IGNORECASE)
-_BEARER_PLACEHOLDER = re.compile(
-    r"your|replace|example|dummy|placeholder|sample|changeme|redacted|insert|token_?here|xxxx|(.)\1{5,}",
-    re.IGNORECASE)
-BEARER_MIN_LENGTH = 24
-BEARER_MIN_ENTROPY = 3.5
+# A credential written out in a curl header. This is gitleaks' own rule `curl-auth-header`, unchanged:
+# its regex, its entropy value (2.75, "greater than"), its keyword and the global allowlist and
+# stopwords of gitleaks' default config (kavach/data/gitleaks_fields.json; engine in gitleaks.py).
+# It fires only inside a `curl` command with a quoted -H / --header value. The two rule ids keep
+# their old names.
+BEARER_RULE = "curl-auth-header"
 
 
 def bearer_token_hits(text: str) -> bool:
-    """True when `text` carries a bearer token that looks like a live credential."""
-    if not isinstance(text, str) or "earer" not in text:
-        return False
-    for m in _BEARER_RE.finditer(text):
-        token = m.group(1).rstrip("=")
-        if len(token) < BEARER_MIN_LENGTH or _BEARER_PLACEHOLDER.search(token):
-            continue
-        if len(token_classes(token)) >= 3 and token_entropy(token) >= BEARER_MIN_ENTROPY:
-            return True
-    return False
+    """True when gitleaks' `curl-auth-header` rule reports a finding in `text`."""
+    return bool(gitleaks.spans(BEARER_RULE, text)) if isinstance(text, str) and text else False
 
 
 def redact_bearer(text: str) -> str:
-    """`text` with every live-looking bearer token replaced by [REDACTED-SECRET]."""
-    if not isinstance(text, str) or "earer" not in text:
+    """`text` with every secret `curl-auth-header` reports replaced by [REDACTED-SECRET]."""
+    if not isinstance(text, str) or not text:
         return text
-    return _BEARER_RE.sub(lambda m: m.group(0).replace(m.group(1), "[REDACTED-SECRET]")
-                          if bearer_token_hits(m.group(0)) else m.group(0), text)
+    for a, b in sorted(gitleaks.spans(BEARER_RULE, text), reverse=True):
+        text = text[:a] + "[REDACTED-SECRET]" + text[b:]
+    return text
 
 
-_BEARER_SOURCE = "MITRE ATT&CK T1552.001"
+def _registry_tag(rule_id: str) -> str | None:
+    entry = rule_registry.by_id().get(rule_id)
+    return rule_registry.source_tag(entry) if entry else None
+
+
+_BEARER_SOURCE = _registry_tag("VAULT-PREFILTER:bearer-token-high-entropy")
+
+# Content rules that use a gitleaks regex unchanged also use that rule's entropy value and
+# allowlists, and gitleaks' global allowlist and stopwords: a match gitleaks would drop (an example
+# key, a placeholder, a run of one character) is not a finding here either.
+_CONTENT_GITLEAKS = {n: gitleaks.rule_for(e) for n, _p, _s, e in _CONTENT_RULES}
+
+
+def content_rule_hits(name: str, pattern: re.Pattern, text: str) -> bool:
+    rule = _CONTENT_GITLEAKS.get(name)
+    if rule is None:
+        return bool(pattern.search(text))
+    return next(rule.findings(text, pattern), None) is not None
 
 
 def scan_vault_content(text: str) -> list[tuple[str, str]]:
@@ -293,7 +297,7 @@ def scan_vault_content(text: str) -> list[tuple[str, str]]:
     Never returns the matched value itself."""
     if not isinstance(text, str) or not text:
         return []
-    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
+    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if content_rule_hits(name, pattern, text)]
     if rule_registry.is_active("VAULT-CONTENT:bearer-token-high-entropy") and bearer_token_hits(text):
         hits.append(("bearer-token-high-entropy", _BEARER_SOURCE))
     return hits

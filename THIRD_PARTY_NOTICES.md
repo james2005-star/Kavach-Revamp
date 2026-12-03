@@ -65,6 +65,12 @@ SOFTWARE.
 configuration of gitleaks (`config/gitleaks.toml`, https://github.com/gitleaks/gitleaks), used as
 Kavach's `VAULT-CONTENT:*` rules. Each entry names the gitleaks rule id it comes from.
 
+`kavach/data/gitleaks_fields.json` holds, also unchanged, the fields of the same file that decide
+whether a match is a finding: each rule's `entropy`, `keywords` and `allowlists`, the regex of the rule
+`curl-auth-header`, and the global allowlist (`regexes`, `stopwords`, `paths`). It is written by
+`scripts/build_gitleaks_fields.py`. `kavach/ministers/gitleaks.py` applies them in the order
+gitleaks' own `detect/detect.go` does; that file is new code written from reading the Go source.
+
 gitleaks is distributed under the MIT License. Copyright (c) 2019 Zachary Rice.
 
 ## SigmaHQ rules (cited, not copied)

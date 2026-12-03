@@ -10,7 +10,7 @@ from kavach.api import build_default_coordinator
 from kavach.lineage import live
 from kavach.ministers import channel_reading as cr
 
-SECRET = "token ghp_" + "a" * 36      # built here, as tests/test_observe.py does: no key-shaped literal in the file
+SECRET = "token ghp_" + "aB3dE5gH7jK9" * 3     # built here: no key-shaped literal in the file; mixed, so gitleaks' entropy value keeps it
 
 
 def coordinator(map_on):
