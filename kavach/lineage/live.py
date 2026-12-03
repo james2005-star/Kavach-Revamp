@@ -419,7 +419,12 @@ class LiveMap:
         complete."""
         g, incomplete = self._derive()
         data = agentmap.to_json(self.session, self.view.format, g, {}, [], {})
+        # edges drawn only from calls whose result has not come back (still running, waiting on the
+        # person, or never run): listed so a viewer can show them as "no result seen", not as done
+        pend = sorted({(e["src"], e["dst"], e["kind"]) for _, _, scratch, _ in self.pending.values()
+                       for e in scratch.edges.values()})
         return {"session": self.session, "incomplete": incomplete, "frozen": self.frozen,
+                "pending_edges": [list(p) for p in pend],
                 "limits": {"nodes": self.graph.max_nodes, "edges": self.graph.max_edges},
                 "events": self.events, "ignored_events": self.ignored_events,
                 "pending_calls": len(self.pending), "blocked_calls": self.blocked_calls,

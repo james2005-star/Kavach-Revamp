@@ -69,7 +69,7 @@ text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
   <div id="counts"></div>
   <div id="zoom"><button id="zin" title="zoom in">+</button><button id="zout" title="zoom out">&minus;</button><button id="zfit" title="fit">fit</button></div>
   <svg id="svg"><g id="view"><g id="edges"></g><g id="halos"></g><g id="nodes"></g><g id="labels"></g></g></svg>
-  <div id="legend"><span><i style="background:#1d2b4f;border-radius:3px"></i>agent</span><span><i style="background:var(--file)"></i>file</span><span><i style="background:var(--prog);border-radius:50%"></i>program</span><span><i style="background:var(--host);border-radius:50%"></i>outside host</span><span><i style="border-top:2px dashed var(--block);height:0;width:18px"></i>blocked, did not happen</span></div>
+  <div id="legend"><span><i style="background:#1d2b4f;border-radius:3px"></i>agent</span><span><i style="background:var(--file)"></i>file</span><span><i style="background:var(--prog);border-radius:50%"></i>program</span><span><i style="background:var(--host);border-radius:50%"></i>outside host</span><span><i style="border-top:2px dashed var(--block);height:0;width:18px"></i>blocked, did not happen</span><span><i style="border-top:2px dotted var(--ask);height:0;width:18px"></i>no result seen (asked or running)</span></div>
   <div id="card"></div>
   <div id="wait">Waiting for the first action&hellip;</div>
 </div>
@@ -150,16 +150,16 @@ function involved(){ // marks to light up: a pinned message or finding, else the
 function draw(){
   syncAgents();place();
   const ge=$("edges"),gn=$("nodes"),gl=$("labels"),gh=$("halos");ge.innerHTML=gn.innerHTML=gl.innerHTML=gh.innerHTML="";
-  const hl=involved(),sel=pinned;
+  const hl=involved(),sel=pinned;const PEND=new Set((SNAP.pending_edges||[]).map(p=>p.join("|")));
   const near=new Set();if(sel){near.add(sel);SNAP.edges.forEach(e=>{if(e.src===sel)near.add(e.dst);if(e.dst===sel)near.add(e.src);});}
   const lit=id=>(hl&&hl.ids.has(id))||near.has(id);const dim=(hl&&!hl.soft)||sel;
   SNAP.edges.forEach(e=>{if(!POS[e.src]||!POS[e.dst])return;const a=POS[e.src],b=POS[e.dst];
-    const bad=e.detail==="blocked",agentEdge=e.src.startsWith("agent:")&&e.dst.startsWith("agent:");
+    const bad=e.detail==="blocked",pend=!bad&&PEND.has(e.src+"|"+e.dst+"|"+e.kind),agentEdge=e.src.startsWith("agent:")&&e.dst.startsWith("agent:");
     const on=(hl&&hl.ids.has(e.src)&&hl.ids.has(e.dst))||(sel&&(e.src===sel||e.dst===sel));
-    let col=bad?"#c0362c":agentEdge?agentInfo(e.kind==="reported"?e.src:e.dst).col:"#c3c8cf";
+    let col=bad?"#c0362c":pend?"#b7791f":agentEdge?agentInfo(e.kind==="reported"?e.src:e.dst).col:"#c3c8cf";
     if(on&&!bad&&!agentEdge&&hl)col=hl.col;
     const l=el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,"stroke-width":on?3:(agentEdge?2.2:1.4),"stroke-opacity":dim&&!on?.3:.9});
-    if(bad)l.setAttribute("stroke-dasharray","8 6");else if(e.detail==="failed"||e.kind==="reported")l.setAttribute("stroke-dasharray","3 5");
+    if(bad)l.setAttribute("stroke-dasharray","8 6");else if(pend)l.setAttribute("stroke-dasharray","2 5");else if(e.detail==="failed"||e.kind==="reported")l.setAttribute("stroke-dasharray","3 5");
     ge.appendChild(l);});
   SNAP.nodes.forEach(n=>{const p=POS[n.id];if(!p)return;const [x,y]=p;const g=el("g",{});g.dataset.id=n.id;g.style.cursor="pointer";
     if(!SEEN.has(n.id)){g.setAttribute("class","fresh");SEEN.add(n.id);}
