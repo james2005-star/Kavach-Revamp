@@ -1874,3 +1874,6 @@ Also: DTap (Apache-2.0, has a data-exfiltration category; single agent, fake ser
 - Download MonitoringBench (attacks, about 2.47 GB, and the 550 honest runs; CC-BY-4.0) AND LinuxArena's live tasks. Data helper started (Opus): downloads MonitoringBench and AgentLeak into their own folders under kavach-data/datasets/, never executes anything, splits practice and locked halves BEFORE looking (project's existing method), counts only, reports format and adapter needs. LinuxArena: size and live/delayed counts found first, download only after the user sees the size (as promised in the question).
 - AgentLeak: look at it, no promise (about 98 MB).
 - MiniLab: draft a request email: docs/drafts/minilab-data-request-email.md (NOT sent; the user or the guide sends it; it will not help by Monday).
+
+## 2026-12-03 (late): MiniLab email dropped
+User: no email to the MiniLab authors. The draft stays in docs/drafts/ unused; MiniLab is not pursued.
