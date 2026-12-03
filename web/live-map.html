@@ -175,7 +175,8 @@ function draw(){
     if(show){const big=n.kind==="agent",top=n.id==="agent:main";const t=el("text",{x:top?x:x+(big?22:14),y:top?y-24:y+5,"text-anchor":top?"middle":"start",fill:big?col:"#1d2433","font-size":big?17:15,"font-weight":big||n.kind==="host"?700:500});
       t.dataset.fs=big?17:15;t.dataset.x=x;t.dataset.dx=top?0:(big?22:14);t.dataset.y=y;t.dataset.dy=top?-24:5;t.textContent=label(n);gl.appendChild(t);}});
   const c={};SNAP.nodes.forEach(n=>c[n.kind]=(c[n.kind]||0)+1);
-  $("counts").textContent=SNAP.nodes.length?`${c.agent||0} agents · ${c.file||0} files · ${c.command||0} programs · ${c.host||0} outside hosts · ${SNAP.blocked_calls||0} blocked`:"";
+  const many=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  $("counts").textContent=SNAP.nodes.length?[many(c.agent||0,"agent"),many(c.file||0,"file"),many(c.command||0,"program"),many(c.host||0,"outside host"),`${SNAP.blocked_calls||0} blocked`].join(" · "):"";
   $("wait").style.display=SNAP.nodes.length?"none":"";
   if(auto)fit();else apply(true);
 }
