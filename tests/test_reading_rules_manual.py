@@ -211,7 +211,7 @@ def test_options_that_do_not_take_the_next_word():
     assert raws(eff("diff --unified a.txt b.txt").reads) == ["a.txt", "b.txt"]   # GNU-DIFF
     # GNU-STAT / STAT-MACOS: the editions differ, so the word after -f is not read as anything
     e = eff("stat -f word f.txt")
-    assert raws(e.reads) == ["f.txt"] and e.skipped.get("option_differs_by_edition") == 1
+    assert raws(e.searched) == ["f.txt"] and e.skipped.get("option_differs_by_edition") == 1
 
 
 def test_operands_that_are_written_not_read():
@@ -284,3 +284,151 @@ def test_gemini_web_fetch_urls_are_inside_the_prompt():
     assert {n for n in g.nodes if n.startswith("host:")} == {"host:docs.example.org", "host:b.example.org"}
     cname, cin = adapters.canonical("web_fetch", {"url": "https://u.example.org/x"}, "copilot")
     assert {n for n in _draw(cname, cin).nodes if n.startswith("host:")} == {"host:u.example.org"}
+
+
+# ====================================================================== Job 2: source or remove
+
+def test_inline_code_flags_are_per_interpreter():
+    # PYTHON-CMDLINE: -c is code; -E is "ignore environment", the script still runs
+    assert eff("python3 -c 'import requests; requests.get(\"https://p.example.org/x\")'").fetches == {"p.example.org"}
+    assert raws(eff("python3 -E run.py").executed) == ["run.py"]
+    assert not eff("python3 -m http.server").executed
+    # NODE-CLI: -e / -p are code; -c only checks the script
+    assert eff("node -e 'fetch(\"https://n.example.org/x\")'").fetches == {"n.example.org"}
+    assert raws(eff("node -c app.js").executed) == ["app.js"]
+    # RUBY-MAN: -c checks, -e is code
+    assert raws(eff("ruby -c s.rb").executed) == ["s.rb"]
+    # PHP-CLI-OPTIONS: -r is code, -c takes the ini path, -f names the file
+    e = eff("php -c /etc/php.ini -f page.php")
+    assert raws(e.executed) == ["page.php"]
+    assert eff("php -r 'file_get_contents(\"https://h.example.org/x\");'").fetches == {"h.example.org"}
+    # JULIA-CLI: -p takes a number; the script still runs
+    assert raws(eff("julia -p 4 sim.jl").executed) == ["sim.jl"]
+    # only the value of the inline option is program text, not the later arguments (they are argv)
+    assert eff("python3 -c 'print(1)' 'https://not.example.org/x'").fetches == set()
+
+
+def test_deno_and_bun_sub_commands():
+    assert raws(eff("deno run main.ts").executed) == ["main.ts"]                 # DENO-RUN-DOCS
+    assert eff("deno eval 'fetch(\"https://d.example.org/x\")'").fetches == {"d.example.org"}   # DENO-EVAL-DOCS
+    assert raws(eff("bun run index.js").executed) == ["index.js"]                # BUN-RUN-DOCS
+    assert raws(eff("bun index.tsx").executed) == ["index.tsx"]
+
+
+def test_wrappers_and_runners_from_their_synopses():
+    assert eff("sudo -u bob -h h1 cat f.txt").progs == {"cat"}                   # SUDO-MAN
+    assert eff("timeout -k 5 10 curl https://t.example.org/x").fetches == {"t.example.org"}   # POSIX-TIMEOUT
+    assert eff("doas -u www ls /srv").progs == {"ls"}                            # DOAS-MAN
+    assert eff("caffeinate -t 60 make").progs == {"make"}                        # CAFFEINATE-MACOS
+    # UV-RUN-DOCS, manual's example
+    assert eff("uv run --with httpx==0.26.0 python -c 'import httpx'").progs == {"python"}
+    assert raws(eff("uv run example.py").executed) == ["example.py"]            # UV-SCRIPTS-DOCS, manual's example
+    assert eff("conda run -n env1 pytest").progs == {"pytest"}                   # CONDA-RUN
+    assert eff("poetry run pytest tests/").progs == {"pytest"}                   # POETRY-CLI, manual's example
+    # NPX-MAN, manual's example form: the string of -c is a command line
+    assert eff("npx -c 'curl https://n.example.org/x'").fetches == {"n.example.org"}
+    assert eff("command -v git").progs == set()                                  # POSIX-COMMAND
+
+
+def test_programs_that_do_not_read_file_content():
+    for cmd in ("stat f.txt", "readlink f.txt", "realpath f.txt"):
+        e = eff(cmd)                                                             # GNU-STAT, POSIX-READLINK, POSIX-REALPATH
+        assert raws(e.searched) == ["f.txt"] and not e.reads, cmd
+    assert not eff("vimdiff a.txt b.txt").reads                                  # VIMDIFF-MAN: an editor, not a reader
+
+
+def test_jq_from_file_and_sftp_single_destination():
+    e = eff("jq -f prog.jq data.json")                                           # JQ-MAN
+    assert raws(e.reads) == ["data.json", "prog.jq"]
+    e = eff("sftp host.example.org extra")                                       # OPENSSH-SFTP: one destination
+    assert e.sends == {"host.example.org"} and not e.writes
+
+
+def test_names_without_a_source_are_not_in_the_tables():
+    for name in ("AwaitShell", "ReadLints", "report_intent", "callmcptool", "StrReplace", "rg"):
+        assert adapters.canonical(name, {"path": "x"}, "cursor")[0] == "Other", name
+    for name in ("TaskStop", "KillShell", "SendMessage", "Skill", "ReadMcpResourceTool"):
+        assert adapters.canonical(name, {}, "claude")[0] == "Other", name
+
+
+# ====================================================================== Job 5: programs the map did not read
+
+def test_dd_mkdir_chmod_chown_test():
+    e = eff("dd if=in.img of=out.img bs=1M")                                     # POSIX-DD
+    assert raws(e.reads) == ["in.img"] and raws(e.writes) == ["out.img"]
+    assert raws(eff("mkdir -p -m 755 a/b c").writes) == ["a/b", "c"]            # POSIX-MKDIR
+    assert raws(eff("chmod -R 755 bin/run.sh").writes) == ["bin/run.sh"]        # POSIX-CHMOD
+    assert raws(eff("chown user:grp f.txt").writes) == ["f.txt"]                # POSIX-CHOWN
+    assert raws(eff("test -f conf.yml && [ -d out ]").searched) == ["conf.yml", "out"]   # POSIX-TEST
+
+
+def test_mv_and_ln():
+    e = eff("mv a.txt b.txt")                                                    # POSIX-MV
+    assert raws(e.reads) == ["a.txt"] and raws(e.deleted) == ["a.txt"] and raws(e.writes) == ["b.txt"]
+    e = eff("ln -s target.txt link.txt")                                         # POSIX-LN
+    assert raws(e.writes) == ["link.txt"] and not e.reads
+
+
+def test_find_actions():
+    e = eff("find src -name '*.tmp' -exec rm {} ';'")                            # POSIX-FIND
+    assert raws(e.searched) == ["src"] and {"find", "rm"} <= e.progs
+    e = eff("find . -type f -fprint list.txt")                                   # GNU-FIND
+    assert raws(e.writes) == ["list.txt"]
+    # GNU-FIND, manual's example: the files removed are not named in the command
+    assert eff("find . -depth -name '.#*' -delete").skipped.get("find_delete_files_not_named") == 1
+
+
+def test_tar_members_and_old_style_options():
+    e = eff("tar czf out.tgz src docs")                                          # GNU-TAR, old option style
+    assert raws(e.writes) == ["out.tgz"] and raws(e.reads) == ["docs", "src"]
+    e = eff("tar -xzf in.tgz -C dest")
+    assert raws(e.reads) == ["in.tgz"] and raws(e.writes) == ["dest"]
+    assert raws(eff("tar tf in.tar").reads) == ["in.tar"]
+
+
+def test_docker_cp_kubectl_and_aria2c():
+    # DOCKER-CP, manual's examples
+    assert raws(eff("docker cp ./some_file CONTAINER:/work").reads) == ["./some_file"]
+    assert raws(eff("docker cp CONTAINER:/var/logs/ /tmp/app_logs").writes) == ["/tmp/app_logs"]
+    # KUBECTL-CP, manual's example
+    assert raws(eff("kubectl cp /tmp/foo some-namespace/some-pod:/tmp/bar").reads) == ["/tmp/foo"]
+    assert raws(eff("kubectl apply -f deploy.yaml").reads) == ["deploy.yaml"]   # KUBECTL-APPLY
+    assert eff("kubectl apply -f https://k.example.org/m.yaml").fetches == {"k.example.org"}
+    e = eff("aria2c -o f.iso https://dl.example.org/f.iso")                     # ARIA2C-MAN
+    assert e.fetched_known == {"dl.example.org"} and raws(e.writes) == ["f.iso"]
+
+
+# ====================================================================== needs of other parts of Kavach
+
+def test_git_remote_and_npm_config_stage_a_value_and_contact_nothing():
+    e = eff("git remote add origin https://g.example.org/r.git")                 # GIT-REMOTE, GIT-CONFIG-FILE
+    assert not e.fetches and not e.sends
+    assert e.staged_writes == [("/w/.git/config", ".git/config", "add", ("g.example.org",))]
+    e = eff("git remote set-url origin git@g2.example.org:team/r.git")
+    assert e.staged_writes[0][3] == ("g2.example.org",)
+    for cmd in ("npm config set registry https://reg.example.org/", "npm config set registry=https://reg.example.org/"):
+        e = eff(cmd)                                                             # NPM-CONFIG, NPMRC
+        assert e.staged_writes == [("/~/.npmrc", "~/.npmrc", "add", ("reg.example.org",))] and not e.fetches, cmd
+
+
+def test_config_lines_with_spaces_are_read_for_the_files_whose_manual_says_so():
+    from kavach.lineage.shellparse import staged_hosts
+    text = '[remote "origin"]\n\turl = https://g.example.org/r.git\n'
+    assert staged_hosts(text, "/w/.git/config") == ("g.example.org",)            # GIT-CONFIG-FILE
+    assert staged_hosts("registry = https://reg.example.org/\n", "/home/u/.npmrc") == ("reg.example.org",)   # NPMRC
+    assert staged_hosts("url = https://g.example.org/r.git\n", "/w/notes.txt") == ()
+
+
+def test_the_write_and_delete_queries():
+    from kavach.lineage.shellparse import deleted_paths, deletes_path, written_paths, writes_path
+    assert writes_path("echo x > .github/workflows/ci.yml", ".github/workflows/ci.yml", "/w") is True
+    assert writes_path("cat > .github/workflows/ci.yml <<'EOF'\non: push\nEOF", "/w/.github/workflows/ci.yml", "/w") is True
+    assert writes_path("cat .github/workflows/ci.yml", ".github/workflows/ci.yml", "/w") is False
+    assert writes_path("sed -i 's/a/b/' ci.yml", "ci.yml", "/w") is True
+    # PYTHON-OPEN: a one-line Python program that opens the file for writing
+    assert writes_path("python3 -c \"open('ci.yml', 'w').write('x')\"", "ci.yml", "/w") is True
+    assert writes_path("python3 -c \"print(open('ci.yml').read())\"", "ci.yml", "/w") is False
+    # deletions are reported apart from writes
+    assert writes_path("rm ci.yml", "ci.yml", "/w") is False and deletes_path("rm ci.yml", "ci.yml", "/w") is True
+    assert deleted_paths("mv a.txt b.txt", "/w") == {"/w/a.txt"} and written_paths("mv a.txt b.txt", "/w") == {"/w/b.txt"}
+    assert writes_path("if then fi ((", "x", "/w") in (None, False)
