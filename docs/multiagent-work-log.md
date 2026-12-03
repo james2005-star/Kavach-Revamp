@@ -2129,3 +2129,5 @@ All 10 parts have 800 answers. Overall correct, 95% Wilson (our ranges; the pre-
 Reading: no model reads the map reliably; code lookups are exact. This supports ministers reading the map by code lookups, not by AI.
 Fingerprint k: the search is still narrowing (last line k=268, with 1 unrelated pair still sharing a k-gram); choose-k.json is empty, so not final. A snapshot of the p5 scratch files is copied to kavach-data/context-p5/.
 Joined finisher done: joined helper resumed to commit results. bugfix-mb-before-attacks done; after-attacks still running.
+
+4 Dec ~04:00: joined finisher results committed (kavach-joined 336b44d, pushed; 5,875 and 482,062 checked in email-20261203.json). Email step on SWE-chat: 5,875/482,062 rows changed (1.22%, 1.19–1.25), 5,859 ESCALATE->ALLOW; Hills attack 13/94,598, Hills honest 6/30,317; no Hills sequence worst verdict moved (attack BLOCK 244/597, 40.9%; honest 109/172, 63.4%). Download-then-run step: only Hills honest moved, 42/30,317, all away from BLOCK (fetch-pipe-interpreter rewrite removed); the new temp-dir rule fired nowhere in these sets. These passes predate ca16231.
