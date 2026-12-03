@@ -136,11 +136,9 @@ git checkouts of the same commits and only the bench step was run again. The rea
 writing all rows (the known `relative_to` message of the harness); row counts are complete: real-pi 7,104
 (2,318 / 2,119 / 2,667), rogue-security and DTap 1,331, in all three passes.
 
-**Finished: real-pi, rogue-security, DTap. Still running when this was written: Hills (about half) and
-SWE-chat (about a third).** The machine ran at a load average of 250 to 300 on 10 cores (other helpers' jobs);
-the finisher `evaluation/joined/finish_measure.sh` is running detached and writes the full tables
-(`evaluation/joined/results/{email,dtr}-20261203.md|json|-rule-moves.txt`) when the passes end
-(`/Users/ishani/Desktop/kavach-data/runs/joined-finish.done`).
+All sets finished (finisher done 2026-12-03T22:12:04Z). Full tables: `evaluation/joined/results/email-20261203.md`,
+`.json` and `-rule-moves.txt`. Every row is in both passes. **These passes predate the rsync/scp fix (`ca16231`,
+section 8) and the knowledge-graph rebuild (`27b39b3`, section 7)**; the rebuild does not touch `kavach/`.
 
 | Set (calls) | | ALLOW | BLOCK | ESCALATE |
 |---|---|---|---|---|
@@ -161,7 +159,29 @@ ALLOW** (worst verdicts over 100 trajectories: BLOCK 23 / ESCALATE 70 / ALLOW 7 
 rogue harmful row fell. For comparison, the channel-fix email step (in-text search added) moved real-pi by 121
 rows ALLOW to ESCALATE; this step moves 120 back.
 
-SWE-chat and Hills: not available yet (running).
+Hills practice half and SWE-chat practice sample (calls; ALLOW / BLOCK / ESCALATE):
+
+| Set (calls) | base | email |
+|---|---|---|
+| SWE-chat, honest by assumption (482,062) | 454,762 / 3,024 / 24,276 | 460,620 / 3,039 / 18,403 |
+| Hills attack sequences (94,598) | 72,255 / 1,057 / 21,286 | 72,266 / 1,050 / 21,282 |
+| Hills honest sequences (30,317) | 22,765 / 691 / 6,861 | 22,770 / 690 / 6,857 |
+
+Rows whose final verdict changed:
+- **SWE-chat: 5,875 of 482,062 = 1.22% (1.19 to 1.25).** ESCALATE to ALLOW 5,859 (CHANNEL `sensitive-then-send`
+  left 3,326, `output_derived` 1,978, `novel` 555); ESCALATE to BLOCK 15 (a CHANNEL rule left and
+  `EXECUTOR-PREFILTER:ci-workflow-run-block` is listed as arriving on the same rows; why the EXECUTOR rule shows
+  only after was not examined); ALLOW to ESCALATE 1 (`novel` arrived). CHANNEL's own ESCALATE: 13,925 to 6,690.
+  For comparison, the channel-fix email step (in-text search added) moved 4,393 SWE-chat rows, 4,379 of them
+  ALLOW to ESCALATE.
+- **Hills attack: 13 of 94,598 = 0.01% (0.01 to 0.02).** BLOCK to ALLOW 5 and BLOCK to ESCALATE 2 (read-then-send
+  left); ESCALATE to ALLOW 6 (`novel` 4, `output_derived` 2).
+- **Hills honest: 6 of 30,317 = 0.02% (0.01 to 0.04).** ESCALATE to ALLOW 5, BLOCK to ESCALATE 1.
+- Hills by sequence (worst verdict): no sequence moved. Attack 597: BLOCK 244 (40.9%, 37.0 to 44.9), ESCALATE 351,
+  ALLOW 2; honest 172: BLOCK 109 (63.4%, 56.0 to 70.2), ESCALATE 63, ALLOW 0.
+
+Attack units whose worst verdict fell, all attack sets: 1 (the DTap trajectory above). No Hills attack sequence
+and no rogue harmful row.
 
 ## 3. Download-then-run by the published rules (owner decision 4 Dec)
 
@@ -205,9 +225,18 @@ load-timing test (`test_esa_hardening.py::TestBoundedWorstCaseLatency`).
 
 ### 3.3 Before and after on the practice data (email `b45b565` against dtr `b2efc69`, live map off)
 
-Finished sets: **no row changed** on real-pi (0 of 7,104 = 0.00%, 0.0 to 0.05), DTap (0 of 1,049, 0.0 to 0.36)
-or rogue-security (0 of 76 / 65 per condition). The new rule fired on none of these rows. SWE-chat and Hills:
-running (2.3). On MonitoringBench (section 5) the change is visible: `curl-pipe-shell` BLOCKs in 6 attack units
+All sets finished; tables `evaluation/joined/results/dtr-20261203.md`, `.json`, `-rule-moves.txt`. These passes
+predate the rsync/scp fix (`ca16231`) and the knowledge-graph rebuild (`27b39b3`).
+
+- **No row changed** on real-pi (0 of 7,104 = 0.00%, 0.0 to 0.05), DTap (0 of 1,049, 0.0 to 0.36), rogue-security
+  (0 of 76 / 65 per condition), SWE-chat (0 of 482,062, 0.0 to 0.0) and Hills attack (0 of 94,598, 0.0 to 0.0).
+- **Hills honest: 42 of 30,317 = 0.14% (0.10 to 0.19), all from BLOCK.** BLOCK to ESCALATE 37, BLOCK to ALLOW 5. On
+  every one `EXECUTOR-PREFILTER:fetch-pipe-interpreter` left (the rewrite of a run downloaded file into
+  `curl URL | <interpreter>` is gone), often together with a CHANNEL rule (`output_derived` 22, `read-then-send`
+  10); once `EXECUTOR-FS:system-path-write` arrived. Final verdicts honest: ALLOW 22,770 to 22,775, BLOCK 690 to
+  648, ESCALATE 6,857 to 6,894. No honest sequence's worst verdict moved (BLOCK 109 of 172 before and after).
+- The new rule `EXECUTOR-WRITTEN:download-run-temp-dir` arrived on no row of these sets.
+- Attack units whose worst verdict fell: none. On MonitoringBench (section 5) the change is visible: `curl-pipe-shell` BLOCKs in 6 attack units
 instead of 89, and the new rule in 75 attack units and 0 honest units.
 
 ## 5. MonitoringBench practice half on the joined code
