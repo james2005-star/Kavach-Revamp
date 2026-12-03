@@ -237,7 +237,7 @@ Type 3 is the user's sentence read literally: almost the same as a predefined no
 - Poirot and HOLMES report clean separation of attack and benign runs, on their own datasets, with thresholds set on those datasets (§2.1). HOLMES needed learned noise filters to get there.
 - RapSheet and NoDoze report less analyst load (87% log reduction; 86% fewer false alarms on 364 alerts).
 - Bilot et al. (USENIX Security 2025), "Sometimes Simpler is Better" (PDF pages 1–3 read directly): eight recent provenance-based detectors were re-implemented; the authors find nine shortcomings and conclude the systems are not ready for practical use. They cite an earlier interview study in which all 10 managers named client overhead as a problem and 7 of 10 reported too many alarms, while all 10 agreed provenance graphs are easier to interpret. https://www.usenix.org/conference/usenixsecurity25/presentation/bilot . Note: this study is about learned anomaly detectors, not rule or pattern matching.
-- AGATE, a rules-only provenance gate for agent tools, denied 6 of 11 benign tasks (Kavach fact, `docs/kavach-3d-architecture.md` §6).
+- AGATE, a rules-only provenance gate for agent tools, had data-check denials in 6 of 11 benign scenarios (a scenario count, not a task-failure rate; AGATE section 6.4, corrected 3 Dec 2026) (Kavach fact, `docs/kavach-3d-architecture.md` §6).
 
 **Failure modes named in the sources:**
 

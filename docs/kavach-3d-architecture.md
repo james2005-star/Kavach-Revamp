@@ -75,7 +75,7 @@ Details and sources: `docs/paper/related-work-mas-2026.md`.
 |---|---|---|
 | HOLMES, SLEUTH (OS security) | Live provenance graph, cheap always-on watching, small summary graph | Cannot stop anything; programs, not agents |
 | Linux seccomp-notify, CamQuery | Can stop an action in time | One call at a time; no agents, roles or messages |
-| AGATE (2026) | Rules-only provenance gate on real agent tools | No sub-agents; 6 of 11 benign tasks denied; no data released |
+| AGATE (2026) | Rules-only provenance gate on real agent tools | No sub-agent enforcement design or experiment; 6 of 11 benign scenarios contained at least one data-check denial (a scenario count, not a task-failure rate; AGATE section 6.4); no code released |
 | CASPIAN, Sentinel Agents, G-Safeguard | Whole multi-agent view | Statistical or AI-based; detect only |
 | DEFER | Rules first, AI judges for leftovers | Domain stub tools; AI judge |
 
