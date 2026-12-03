@@ -1869,3 +1869,8 @@ No public data set has everything wanted (several agents, real tools, a secret p
 2. LinuxArena, "live" exfiltration side tasks only (CC-BY-4.0 trajectories, 22,215 trajectories in all); its "delayed" tasks take effect after the episode and would be another Hills.
 3. AgentLeak (multi-agent, MIT per the LICENSE file but GitHub reports NOASSERTION; fake tools; leaks into messages between agents, not a real send; synthetic people). Reports a regex-only result: precision 1.000, recall 0.080.
 Also: DTap (Apache-2.0, has a data-exfiltration category; single agent, fake services); MiniLab fits best on paper but is not public (release on request to "credible safety and security researchers").
+
+## 2026-12-03 (late): user decisions on attack data (question dialog)
+- Download MonitoringBench (attacks, about 2.47 GB, and the 550 honest runs; CC-BY-4.0) AND LinuxArena's live tasks. Data helper started (Opus): downloads MonitoringBench and AgentLeak into their own folders under kavach-data/datasets/, never executes anything, splits practice and locked halves BEFORE looking (project's existing method), counts only, reports format and adapter needs. LinuxArena: size and live/delayed counts found first, download only after the user sees the size (as promised in the question).
+- AgentLeak: look at it, no promise (about 98 MB).
+- MiniLab: draft a request email: docs/drafts/minilab-data-request-email.md (NOT sent; the user or the guide sends it; it will not help by Monday).
