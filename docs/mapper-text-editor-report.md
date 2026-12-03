@@ -191,7 +191,15 @@ What this says, in plain words:
 
 `tests/test_lineage_text_editor.py`: 6 new tests. Lineage and live-map files (`test_lineage_text_editor`,
 `test_reading_rules_manual`, `test_live_map`, `test_agentmap`, `test_channel_live_map`): 158 passed.
-Whole suite: see the handback note; the result is in `kavach-data/runs/mapper-te-suite-after.log`.
+Whole suite on this branch: 1,989 passed, 21 failed, 13 skipped, 10 xfailed. The same 21 tests were run
+again on the base d4697a4:
+- 20 fail there too: the knowledge-graph build checks (`test_knowledge_graph*.py`, 18) and 2 in
+  `test_context_minister.py`. They predate this branch.
+- 1 is timing: `test_navigator2_unit.py::...test_reasoner_timeout_is_handled_not_blocking_forever`
+  (`elapsed < 0.3`, measured 0.46 s). Run alone twice on the base, it passed once and failed once on this
+  loaded machine. Navigator2 does not use the lineage package.
+
+No test that passes on the base fails here. Logs: `kavach-data/runs/mapper-te-suite-{after,base}.log`.
 
 ## 7. Open questions for the owner
 
