@@ -136,6 +136,11 @@ class LabelTracker:
         h = host.lower()
         return h in self.b_names or bool(self.b_benign.match(h))
 
+    def _level_doubt(self, where: str) -> Set[str]:
+        """Causes of doubt about the label's level for this kind of destination. None for the published
+        lattices; the declared list (protected.py) has a label with no published level."""
+        return set()
+
     # ------------------------------------------------------------------ findings
 
     def _emit(self, design: str, rec: dict, causes: Set[str], target: str, level: int, origin: Optional[dict],
@@ -216,7 +221,7 @@ class LabelTracker:
             where = self._local_a(h["label"])
             if level <= self.a_max[where] or direction == "fetched":
                 continue                                # Tether prevent_network_exfil allows it / not a send
-            causes = set(doubt) | ({DIRECTION_UNKNOWN} if direction == "unknown" else set())
+            causes = set(doubt) | ({DIRECTION_UNKNOWN} if direction == "unknown" else set()) | self._level_doubt(where)
             f = self._emit("A", rec, causes, h["id"], level, origin, {"destination": where, "direction": direction})
             out.extend([f] if f else [])
         if level > self.a_max["other"] and executed and not any(d != "fetched" for _, d in hosts):

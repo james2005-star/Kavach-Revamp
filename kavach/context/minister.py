@@ -20,6 +20,7 @@ from itertools import islice
 from typing import Any, Dict, List, Optional
 
 from . import patterns as _patterns
+from . import protected as _protected
 from . import taint as _taint
 from .matcher import SessionMatcher
 
@@ -42,6 +43,13 @@ class _State:
         self.trackers = {v: _taint.LabelTracker(variant=v, max_findings=int(doc["bounds"]["max_findings_per_session"]),
                                                 fills=tuple(st["fills"]), uncertain=tuple(st["uncertain"]))
                          for v in sorted(_taint.load()["variants"])}
+        # the person-declared protected list: read ONCE, here, when the session's state is created, and kept
+        # for the session (AGATE 4.3). Not configured: no third tracker, and nothing differs from step 3.
+        self.protected = _protected.ProtectedList.from_env()
+        if self.protected is not None:
+            self.trackers[_protected.VARIANT] = _protected.DeclaredTracker(
+                self.protected, max_findings=int(doc["bounds"]["max_findings_per_session"]),
+                fills=tuple(st["fills"]), uncertain=tuple(st["uncertain"]))
         self.next_n = 0
         self.closed = False
 

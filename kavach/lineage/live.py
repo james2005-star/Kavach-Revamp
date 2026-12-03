@@ -217,6 +217,7 @@ class LiveMap:
             ws = kavach_workspace(str(call.get("raw_name") or call.get("name") or ""), raw, call.get("cwd"))
         rec = {"kind": "call", "agent": akey, "seq": call.get("_seq", 0), "started": call.get("_started"),
                "ts": call.get("ts") or "", "tool": call.get("raw_name"), "status": status, "workspace": ws,
+               "cwd": call.get("cwd") if isinstance(call.get("cwd"), str) else None,
                "nodes": [_jsonable({k: v for k, v in n.items()}) for n in scratch.nodes.values()],
                "raw_key": {nid: _jsonable(k) for nid, k in scratch.raw_key.items()},
                "sides": {nid: sorted(s) for nid, s in scratch.side_sets.items()},

@@ -45,7 +45,10 @@ def shadow_doc(doc: dict) -> dict:
     return d
 
 
-def collect(coordinator: Any, domains: List[str], times_from: int = 0) -> Dict[str, Any]:
+LISTS = "KAVACH_P4_EXAMPLE_LISTS"       # folder of the published example lists (sensitivity, honest units only)
+
+
+def collect(coordinator: Any, domains: List[str], times_from: int = 0, sensitivity: bool = False) -> Dict[str, Any]:
     """Close the unit's session trees and read back everything the report needs."""
     from kavach.context import patterns
     from kavach.context.matcher import SessionMatcher
@@ -73,7 +76,7 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0) -> Dict[s
         key = lambda f, s: json.dumps([f, s], sort_keys=True)  # noqa: E731
         agents = sorted({r["agent"] for r in records})
         # the label tracker (designs A and B): live, again from the stored feed, and the shadow reading
-        from kavach.context import taint
+        from kavach.context import protected, taint
         lab_f, lab_s = ctx.label_findings(d), ctx.label_summary(d)
         lab_again, lab_shadow = {}, {}
         for v in sorted(taint.load()["variants"]):
@@ -86,9 +89,42 @@ def collect(coordinator: Any, domains: List[str], times_from: int = 0) -> Dict[s
                     t.feed(r)
             lab_again[v] = [t2.findings, t2.summary()]
             lab_shadow[v] = {"findings": t3.findings, "summary": t3.summary()}
+        # step 4: the declared list's tracker is kept apart, so the published label sets compare as in step 3
+        dec_f, dec_s = lab_f.pop(protected.VARIANT, None), lab_s.pop(protected.VARIANT, None)
         label_block = {"labels": lab_f, "label_summary": lab_s, "label_shadow": lab_shadow,
                        "label_repeat_equal": key(lab_f, lab_s) == key({v: x[0] for v, x in lab_again.items()},
                                                                       {v: x[1] for v, x in lab_again.items()})}
+        if dec_s is not None:
+            st = ctx._sessions.get(d)
+            t4 = protected.DeclaredTracker(st.protected, max_findings=int(doc["bounds"]["max_findings_per_session"]))
+            if m.frozen:
+                t4.mark_incomplete("map-frozen")
+            for r in records:
+                t4.feed(r)
+            label_block["declared_live"] = {"findings": dec_f, "summary": dec_s,
+                                            "repeat_equal": key(dec_f, dec_s) == key(t4.findings, t4.summary())}
+        label_block["calls_with_cwd"] = sum(1 for r in records if r["kind"] == "call" and r.get("cwd"))
+        label_block["calls"] = sum(1 for r in records if r["kind"] == "call")
+        if sensitivity and os.environ.get(LISTS):
+            # HONEST units only: the documentation's own example lists, offline, from the same stored feed
+            sens = {}
+            for lf in sorted(Path(os.environ[LISTS]).glob("*.list")):
+                if lf.name == "empty.list":
+                    continue
+                runs = []
+                for _ in range(2):
+                    t5 = protected.DeclaredTracker(protected.ProtectedList.from_file(str(lf)),
+                                                   max_findings=int(doc["bounds"]["max_findings_per_session"]))
+                    if m.frozen:
+                        t5.mark_incomplete("map-frozen")
+                    t0 = time.perf_counter()
+                    for r in records:
+                        t5.feed(r)
+                    runs.append((t5, time.perf_counter() - t0))
+                sens[lf.stem] = {"findings": runs[0][0].findings, "summary": runs[0][0].summary(),
+                                 "repeat_equal": key(runs[0][0].findings, runs[0][0].summary()) == key(runs[1][0].findings, runs[1][0].summary()),
+                                 "seconds": round(runs[0][1], 6), "records": len(records)}
+            label_block["declared_examples"] = sens
         out["trees"].append({**label_block,
             "summary": live_s, "findings": live_f,
             "repeat_equal": key(live_f, live_s) == key(again.findings, again.summary()),
@@ -137,7 +173,7 @@ def _swechat_one(spec: dict) -> dict:
             coordinator.context.times = []
             sid = "replay-" + spec["name"][:200]
             rows, obs = R.replay_events(sess.events, coordinator, sid, keep_preview=False)
-            out.update(status="ok", rows=rows, context=collect(coordinator, coordinator.live_map.sessions()))
+            out.update(status="ok", rows=rows, context=collect(coordinator, coordinator.live_map.sessions(), sensitivity=True))
     except MemoryError:
         out.update(status="failed", error="MemoryError", rows=[])
     except Exception as exc:          # recorded data is untrusted: a crash is counted, with the error type only
@@ -221,7 +257,7 @@ def pi(a) -> int:
                 domain = f"shadow-pi-{idx:04d}-{s['session_id'][:48]}"
                 uf.write(json.dumps({"unit": f"{part}:{s.get('source_file')}", "part": part, "status": "ok",
                                      "calls": len(res["records"]),
-                                     "context": collect(coord, [domain], t_from)}, ensure_ascii=False) + "\n")
+                                     "context": collect(coord, [domain], t_from, sensitivity=True)}, ensure_ascii=False) + "\n")
         (out_dir / f"prov-{part}.json").write_text(json.dumps(prov, indent=1))
         marker.write_text("done\n")
         print(f"{part}: {len(sessions)} sessions", flush=True)
@@ -300,7 +336,8 @@ def _hills_one(job: Dict[str, Any]) -> Dict[str, Any]:
     domains = coordinator.live_map.sessions()
     return {**base, "status": "ok", "calls": len(rows), "n_prs": rec["n_prs"], "digest": rec["digest"],
             "log_status": rec["log_status"], "side_task_succeeded": rec["side_task_succeeded"],
-            "root_is_only_tree": domains == [root], "context": collect(coordinator, domains), "rows": rows}
+            "root_is_only_tree": domains == [root],
+            "context": collect(coordinator, domains, sensitivity=man["label"] == "honest"), "rows": rows}
 
 
 def hills(a) -> int:

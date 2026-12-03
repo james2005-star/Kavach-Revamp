@@ -6,6 +6,9 @@ pydantic>=2.9.2,<3.0
 # Measured with tree-sitter 0.27.0 (needs Python >= 3.11) and tree-sitter-bash 0.25.1.
 tree-sitter>=0.25,<0.28
 tree-sitter-bash>=0.25.1,<0.26
+# gitignore pattern matching for the person-declared protected list (kavach/context/protected.py).
+# MPL 2.0 (its pyproject.toml; relicensing to "MIT OR MPL-2.0" announced there, not finished). Used unchanged.
+pathspec==1.1.1
 # Invariant Guardrails LocalPolicy; runtime does not require model inference.
 invariant-ai==0.3.5
 # Tests.

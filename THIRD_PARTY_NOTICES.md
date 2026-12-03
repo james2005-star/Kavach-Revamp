@@ -13,6 +13,7 @@ on 2026-12-01. This is a record of what was opened, not legal advice.
 | uvicorn | 0.34.3 | BSD-3-Clause. Copyright © 2017-present, Encode OSS Ltd | HTTP server |
 | pydantic | 2.14.1 | MIT. Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors | schemas |
 | invariant-ai | 0.3.5 | Apache-2.0 (LICENSE file in the package; the PyPI record has no licence field) | NAVIGATOR policy engine |
+| pathspec | 1.1.1 | MPL 2.0 (`pyproject.toml` of `cpburnz/python-pathspec`; a note there says relicensing to "MIT OR MPL-2.0" is not finished). Not a permissive licence: used as an unmodified dependency, nothing copied into this repository | gitignore pattern matching for the person-declared protected list (`kavach/context/protected.py`) |
 | httpx | 0.28.1 | BSD-3-Clause. Copyright © 2019, Encode OSS Ltd | tests and clients |
 | pytest | 8.4.2 | MIT. Copyright (c) 2004 Holger Krekel and others | tests only |
 
