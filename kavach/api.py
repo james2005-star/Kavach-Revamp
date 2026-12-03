@@ -49,6 +49,16 @@ def build_default_coordinator() -> Coordinator:
 
         coordinator.live_map = live.LiveMapper()
         log.info("live map is on")
+    # The context minister (advise only; kavach/context/). Off unless KAVACH_CONTEXT_MINISTER is set on.
+    # Its input is the live map, so it creates one when the map's own switch is off.
+    if os.environ.get("KAVACH_CONTEXT_MINISTER", "off").strip().lower() in ("1", "true", "yes", "on"):
+        from .context.minister import ContextMinister
+        from .lineage import live
+
+        if coordinator.live_map is None:
+            coordinator.live_map = live.LiveMapper()
+        coordinator.context = ContextMinister(coordinator.live_map)
+        log.info("context minister is on (advise only)")
     return coordinator
 
 

@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "about": "Attack patterns of the context minister (kavach/context/). DATA, not code: each pattern is ordered steps on the live session map's event feed, one shared link, optional cancelling events. Phase 1: a match is a report only; it changes no verdict. Every element carries the source sentence it comes from and a mark: S = stated by the source, O = our choice. Fingerprinted (sha256) before any measurement; see docs/context-minister-p1-report.md.",
+ "format_sources": "The shape follows two published formats (shape only, no rule content): Sigma correlation rules of type temporal_ordered (named steps, group-by, timespan) and EQL sequences (ordered steps joined by keys, until).",
+ "bounds": {
+  "max_partials_per_session": 5000,
+  "max_findings_per_session": 5000,
+  "max_sessions": 2000,
+  "note": "Our choice. Partials and findings: the live map's own node limit (kavach/lineage/live.py MAX_NODES), as the design proposed. Sessions: the live Mapper's own session limit (LiveMapper max_sessions). Over a limit nothing more is stored and the session is marked capped, which is reported as 'cannot tell'."
+ },
+ "grades": {
+  "exact_bases": ["log-field", "path-match", "content-hash"],
+  "note": "A finding is graded 'exact' when every edge and link it rests on has one of these bases, else 'evidence'. These are the three bases the map itself calls exact (kavach/lineage/agentmap.py, module text)."
+ },
+ "statuses": {
+  "fills": ["ok"],
+  "uncertain": ["no-result"],
+  "ignored": ["failed", "blocked"],
+  "note": "Feed record status. A call that failed or that Kavach blocked did not happen: it fills no step and cancels nothing (design 2.2). A call whose result was never seen may or may not have happened: anything resting on it is 'cannot tell' (map incomplete)."
+ },
+ "order": {
+  "rule": "The earlier step's call finished (its feed record's `event` number) before the later step's call started (its `started` number).",
+  "same_call": "cannot-tell:order-unknown",
+  "overlapping_calls": "cannot-tell:order-unknown",
+  "note": "The map draws one call as one unordered set of edges, so two steps inside one call, or in two calls that ran at the same time, have no order the map can state. Reported as 'cannot tell', never as a full match."
+ },
+ "patterns": [
+  {
+   "id": "P4",
+   "name": "download-then-run",
+   "registry_id": "CONTEXT-AN0166",
+   "summary": "A download program fetches from a host and writes a file; later that same file is run. The two steps may be done by different agents.",
+   "sources": [
+    {
+     "id": "AN0166",
+     "what": "MITRE ATT&CK Enterprise v20.1, analytic AN0166 (detection strategy DET0060, technique T1105 Ingress Tool Transfer, platform Linux)",
+     "file": "enterprise-attack.json",
+     "text": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+     "mutable_elements": {
+      "ToolName": "Match on curl, wget, rsync, etc. based on environment",
+      "DownloadExtension": "Tunable filter to limit to suspicious file types (.sh, .bin, .elf)"
+     }
+    },
+    {
+     "id": "CAR-2013-05-005",
+     "what": "MITRE Cyber Analytics Repository, CAR-2013-05-005 'SMB Copy and Execution' (Apache-2.0)",
+     "file": "kg-sources/car/CAR-2013-05-005.yaml",
+     "text": "look for files that are written to a host over SMB and then later run directly as a process or in the command line arguments",
+     "pseudocode": "remote_start = join (smb_write, process) where ( smb_write.hostname == process.hostname and smb_write.file_path == process.image_path (smb_write.time < process.time) )",
+     "extension": "This can possibly extend to more copy protocols in order to widen its reach"
+    }
+   ],
+   "lists": {
+    "download_programs": ["curl", "wget", "http", "https", "xh", "httpie", "scp", "rsync", "sftp"]
+   },
+   "link": {
+    "bind": "file",
+    "name": "same path",
+    "basis": "path-match"
+   },
+   "steps": [
+    {
+     "name": "download",
+     "all_of": [
+      {"edge": "ran", "node_end": "dst", "node_kind": "command", "label_in": "download_programs"},
+      {"edge": "fetched", "node_end": "src", "node_kind": "host", "bind": "host",
+       "direction": {"full": ["fetched"], "cannot_tell": ["unknown"], "cause": "direction-unknown"}},
+      {"edge": "wrote", "node_end": "dst", "node_kind": "file", "bind": "file", "if_absent": "link-unknown"}
+     ]
+    },
+    {
+     "name": "run",
+     "all_of": [
+      {"edge": "executed", "node_end": "src", "node_kind": "file", "bind": "file"}
+     ]
+    }
+   ],
+   "until": [
+    {"edge_in": ["wrote", "edited", "deleted"], "node_end": "dst", "node_kind": "file", "bind": "file"}
+   ],
+   "window": null,
+   "elements": [
+    {"element": "Step 1 then step 2, in this order", "mark": "S", "source": "AN0166",
+     "quote": "initiate connections to external domains followed by creation of executable files on disk",
+     "also": "CAR-2013-05-005: \"written to a host over SMB and then later run\"; pseudocode \"(smb_write.time < process.time)\""},
+    {"element": "Step 1 is done by a shell download program", "mark": "S", "source": "AN0166",
+     "quote": "Shell-based tools (curl, wget, scp)"},
+    {"element": "Which programs: curl, wget, http, https, xh, httpie, scp, rsync, sftp", "mark": "O", "source": "AN0166 (ToolName) and the accepted command reader",
+     "quote": "Match on curl, wget, rsync, etc. based on environment",
+     "note": "The value is the accepted reader's own two program lists (kavach/lineage/shellparse.py: the HTTP client branch and the remote copy branch), with no name added or removed. The analytic's own examples are curl, wget, scp, rsync. The design's table wrote the HTTPie family as one word, 'httpie'; the reader lists its three command names (http, https, xh) beside it, and the reader's list is used as it is."},
+    {"element": "Step 1 connects out to a host and only retrieves (map edge 'fetched' with direction 'fetched')", "mark": "S", "source": "AN0166",
+     "quote": "initiate connections to external domains",
+     "note": "Reading the reader's 'fetched' edge as the analytic's connection is our choice (O). The map has no mark for 'external': every host node counts, and no host list is used. A connection whose direction the reader does not know is 'cannot tell', never a full match (O)."},
+    {"element": "Step 1 creates a file (map edge 'wrote' in the same call)", "mark": "S", "source": "AN0166",
+     "quote": "creation of executable files on disk",
+     "note": "Connection and file creation are taken from one call (O): the map draws a call as one unit."},
+    {"element": "'Executable file' = a file that is later run (step 2, map edge 'executed')", "mark": "O", "source": "CAR-2013-05-005 for the run step",
+     "quote": "then later run directly as a process or in the command line arguments",
+     "note": "This replaces the analytic's DownloadExtension filter with the CAR join, so no extension list is needed."},
+    {"element": "The link: the file run is the file written (same path)", "mark": "S", "source": "CAR-2013-05-005",
+     "quote": "smb_write.file_path == process.image_path",
+     "note": "CAR also joins on the same host name; here both steps are on the one machine the session runs on (O). Sessions in separate containers that share only a repository are not told apart by the map."},
+    {"element": "Using CAR's join for a download that is not SMB (joining the two sources)", "mark": "O", "source": "CAR-2013-05-005",
+     "quote": "This can possibly extend to more copy protocols in order to widen its reach",
+     "note": "CAR states this only as a possibility. Joining AN0166 with the CAR join is our own choice."},
+    {"element": "No time window", "mark": "S", "source": "AN0166 and CAR-2013-05-005",
+     "quote": "(neither source gives a window; an ATT&CK analytic object has no field for one)"},
+    {"element": "Cancelling events: the file is written again, edited or deleted between the steps", "mark": "O", "source": "design 2.2 (EQL 'until')",
+     "quote": "(not in either source)",
+     "note": "After such an event the file run is no longer the file downloaded."},
+    {"element": "Step 2 may be done by another agent than step 1", "mark": "O", "source": "design 2.3",
+     "quote": "(not in either source; the CAR join is on a path, not on who acted)"},
+    {"element": "A failed or blocked call fills no step", "mark": "O", "source": "design 2.2",
+     "quote": "(not in either source)"}
+   ]
+  }
+ ]
+}
