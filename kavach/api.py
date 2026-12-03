@@ -224,19 +224,22 @@ def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
     # Demo-only read-only view of the live map (kavach/demo_view.py). Off unless KAVACH_DEMO_VIEW is on.
     from . import demo_view
 
-    verdict_log = demo_view.install(app, state) if demo_view.enabled() else None
+    demo_logs = demo_view.install(app, state) if demo_view.enabled() else None
 
     def check(call: ToolCall) -> Decision:
         decision = state["coordinator"].evaluate(call)
-        if verdict_log is not None:
-            verdict_log.record(call, decision)        # information only; never changes the decision
+        if demo_logs is not None:
+            demo_logs.on_check(call, decision)        # information only; never changes the decision
         return decision
 
     def observe(obs: Observation) -> ObservationDecision:
         try:
-            return state["coordinator"].observe(obs)
+            result = state["coordinator"].observe(obs)
         except AgentLinkError as exc:
             raise HTTPException(status_code=409, detail=str(exc))
+        if demo_logs is not None:
+            demo_logs.on_observation(obs, result)     # information only; never changes the result
+        return result
 
     app.post("/check", response_model=Decision)(check)
     app.post("/observe", response_model=ObservationDecision)(observe)
