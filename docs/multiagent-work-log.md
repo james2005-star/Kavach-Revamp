@@ -1776,3 +1776,9 @@ File on the branch: docs/reader-make-it-work-research.md. Findings:
 - Agent products gate by path or by review, not by content; the one rules-based content gate found is CodeShield (MIT folder), which leaves "block or warn" to the deployer. No product publishes which finding blocks.
 - Split attacks (Hills): the method that caught 33 of 93 is Semgrep on the final workspace with ONE targeted rule (API-key and auth sources flowing into telemetry and export payloads). The rule text is NOT published, so it has no licence; the paper gives no way to write it without knowing the attack; generic packs scored 0 of 93. No published, permissively licensed taint ruleset for "secret flows to a network call" was found (Pysa removes that flow on purpose). Writing such a rule ourselves would be a rule for a known answer, which the user's rules forbid. The route that fits the rules: ask the Hills authors to publish their rule.
 Options in the file: A apply the edit then audit the whole file; B scan the workspace at session end with published rules unchanged, findings as information; C a taint engine with only its shipped rules. Settling B and C needs the Hills practice workspaces rebuilt from recorded writes: needs the user's go-ahead.
+
+## 2026-12-03: user decisions on the Reader (question dialog)
+1. Edits: BUILD "apply the edit, then audit the whole file" (published practice: pre-commit, reviewdog, the editor specification).
+2. More checkers (KICS, Bandit, GuardDog source rules; published rules unchanged): ADD, as INFORMATION ONLY; no verdict changes from them.
+3. Code reading for split attacks: RESEARCH MORE before accepting it as a limit. Research helper started, writing docs/split-attack-detection-more-research.md. Nothing is built for it; no rule is written by us.
+Reader helper resumed for 1 and 2 on branch reader-v1.
