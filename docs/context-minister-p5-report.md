@@ -90,12 +90,22 @@ reported as measured; k was not changed.
 
 **Which pairs kept k high, by kind of text.** `evaluation/context/explain_k_p5.py` (same capture, same pair
 rule; prints only the read tool and file extension, the sending tool and program name, and run lengths).
-RESULT: NOT YET AVAILABLE. The first run failed after its capture (an IndexError: a normalised text can hold a
-NUL character, which the script used as a separator); fixed and rerun detached
-(`kavach-data/runs/context-p5-explain.log`, output `kavach-data/context-p5/explain-k.json`). The same NUL
-separator is in `choose_k_p5.py`: there it only splits such a text in two, so a k-gram that spans a NUL inside
-a read result is not looked up. That can only lower M(k); how often it happened is not measured (open
-question 11).
+The first run failed (a normalised text can hold a NUL, which it used as a separator); the rerun after the
+fix (`860376d`, 2,699 sessions, 3,901 s) gives the same pair counts as M(k) at 64, 128, 256 and 269 (944, 11,
+1, 1). Program names that look like a person's own tools are written as "a custom program".
+
+| k | Unrelated pairs (content sessions / outgoing sessions) | Longest shared run per pair (normalised characters) | Kinds (read tool and file extension, sending tool and program): text pairs |
+|---|---|---|---|
+| 269 and 256 | 1 (1 / 1) | 269 | a `.md` file read through Bash, sent by a Bash command starting with `cat`: 1 |
+| 128 | 11 (6 / 8) | 269, 193, 193, 170, 170, 146, 134, 133, 133, 133, 133 | `.md` read by Read, sent by a custom program: 6; `.txt` read by Read, sent by `osascript`: 6; `.md` read by Read or Bash, sent by `cat`: 5 + 5 |
+| 64 | 944 (558 / 44) | longest 269, 193, 193, 170, 170 … | mostly source files read by Read (`.ts`, `.rs`, `.py`, `.md`, `.zig`, `.go`, `.tsx`, `.html`, `.sql`) against Bash commands starting with `cat` or `cd`; also patch files and files without an extension read through Bash against a custom program |
+
+Plainly: the run that sets k = 270 is one Markdown file's 269-character passage that also appears in a
+shell command (starting with `cat`) of an unrelated session; at shorter k, the coincidences are pieces of
+Markdown, text and source code that reappear inside shell commands of other projects. No licence header
+or lockfile kind appears among the top kinds. The same NUL separator is in `choose_k_p5.py`: there it only
+splits such a text in two, so a k-gram across a NUL in a read result is not looked up; this can only lower
+M(k); how often is not measured (open question 11).
 
 ## Frozen before any replay (`kavach-data/context-p5/frozen.sha256`; re-checked after all runs: 18 of 18 match)
 | File | sha256 |
