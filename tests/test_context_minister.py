@@ -231,8 +231,10 @@ def test_the_service_matches_across_two_linked_sessions_and_changes_no_verdict()
 # ------------------------------------------------------------------ cannot tell
 
 def test_a_contact_of_unknown_direction_is_cannot_tell():
-    # a script is handed a URL (contacted, direction unknown) and a download program sends, writing a file
-    cmd = "python3 /w/sync.py https://mirror.example.org/x; curl -s -X POST https://api.example.org/y -o /w/tool.sh"
+    # a program the map has no rule for is given a whole URL (contacted, direction unknown) and a download
+    # program sends, writing a file. (A URL handed to a script is no longer drawn: docs/mapper-rules-fix-plan.md
+    # 3.2 #4.)
+    cmd = "mirrorsync https://mirror.example.org/x; curl -s -X POST https://api.example.org/y -o /w/tool.sh"
     s = Sess().do("main", cmd).do("main", RUN)
     assert s.results() == [("cannot-tell", ["direction-unknown"])]
 

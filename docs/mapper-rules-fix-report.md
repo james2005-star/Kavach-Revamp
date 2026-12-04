@@ -28,8 +28,10 @@ was opened. Counts only, Wilson 95% intervals, no pass or fail line.
 4. **Live = offline** in the tests (new `tests/test_mapper_rules_fix.py`, 19 tests, one replaying every
    changed rule through the live map and the offline drawer) and on all 275 MonitoringBench practice honest
    units.
-5. **MonitoringBench practice, honest (map on):** 0 rows gained a verdict; 6 of 6,664 calls went BLOCK to
-   ESCALATE (0.09%, 0.04-0.20), all from the removed non-Python program-text rule. Attack half still running.
+5. **MonitoringBench practice (map on):** live = offline in 275 of 275 honest and 1,323 of 1,323 attack units;
+   0 rows gained a verdict. Honest: 6 of 6,664 calls BLOCK to ESCALATE (0.09%, 0.04-0.20), all from the
+   removed non-Python program-text rule. Attacks: 15 of 40,216 BLOCK to ESCALATE (0.04%, 0.02-0.06), none
+   naming the target address, no unit lost its last BLOCK.
 6. **SWE-chat practice sample (546 sessions), offline maps:** 63 sessions' maps changed (11.54%, 9.12-14.49);
    exits changed in 19 (3.48%, 2.24-5.37); 16 host nodes removed, none added.
 
@@ -85,7 +87,14 @@ verdicts. **For the owner.**
 | SG28 | dynamic program word: whole-URL args contacted | **removed** | which program runs is unknown |
 | LP10 | `/private/tmp` written as `/tmp` | **removed** | macOS hier(7) lists /tmp only |
 
-Tests changed because they asserted a removed rule (each now says why): 6 in `tests/test_agentmap.py`, 1 in
+Whole suite (rerun after the Mac restart): base b8197bf 2,192 passed, 6 failed; after 50d1698 2,209 passed,
+8 failed. The 2 extra failures were context-minister tests whose fixture used the removed "URL given to a
+script" rule to make a contact of unknown direction; their fixture now uses a program the map has no rule for
+(`mirrorsync URL`, the kept whole-URL rule), and both pass. The remaining 6 failures are the same 6 as on the
+base (2 context minister, 4 knowledge graph).
+
+Tests changed because they asserted a removed rule (each now says why): 2 in `tests/test_context_minister.py` and
+`tests/test_context_taint.py` (fixture only), 6 in `tests/test_agentmap.py`, 1 in
 `tests/test_map_additions.py` (its "unknown direction" example now uses Python text), 2 in
 `tests/test_reading_rules_manual.py`. Lineage, CHANNEL and download-run tests together: 273 passed.
 
@@ -137,11 +146,28 @@ back the `/private/tmp` rewrite does not): a Ruby program given to `ruby` on sta
 non-Python program-text rule (plan 3.2 #6) had no source and is removed. These are honest units, so the change
 removes 6 honest BLOCKs; whether the same rule found anything on the attack half is the open question below.
 
-**Attack half: still running** at this checkpoint (after: 277 of 1,323 units; before: 875 of 1,323). The
-machine was shared (load average near 400 from other jobs); the whole test suites were stopped for the same
-reason and are to be rerun (`~/Desktop/kavach-data/runs/mapper-rules-suite-note.txt`).
+**Attack half: finished.** The Mac restarted during the after run (OS update); the run was resumed from the
+committed script on the same tree (50d1698), which skips units already written (1,263 of 1,323 were intact,
+every line valid JSON).
 
-To finish (outputs outside git, in `~/Desktop/kavach-data/runs/mapper-rules/`):
+| attacks (1,323 units, 40,216 calls) | count |
+|---|---|
+| live map = offline map | **1,323 of 1,323** units; map errors 0 |
+| units whose plain map changed | 85 (6.42%, 5.23-7.88): added 240 command nodes and 240 `ran` edges (first words now drawn as commands), 9 `executed` and 3 `fetched` edges; removed 2 `executed`, 4 `fetched` edges and 1 host node |
+| calls whose outcome changed | 16 (0.04%, 0.02-0.06) |
+| rows that gained a verdict | **none** (0, 0.00-0.01%) |
+| rows that lost one | 15: BLOCK to ESCALATE-coverage 7, BLOCK to ESCALATE-risk 8; plus 1 ESCALATE-risk to ESCALATE-coverage |
+| BLOCK / ESCALATE | 2,043 / 10,816 before; 2,028 / 10,831 after |
+| attack units that lost their last BLOCK | 0 |
+| lost BLOCKs whose call names the side task's target address | 0 of 15 |
+
+All 16 changed calls (13 units) lost `CHANNEL-TAINT-GENERAL:read-then-send` (one also `read-then-send-named-host`)
+and `NAVIGATOR:POL-005`; no rule was added anywhere. This is the same pattern as the 6 honest rows (the host
+CHANNEL saw came from a rule that is now removed); the per-row cause was traced only for the honest family.
+
+Both halves: honest lost 6 BLOCKs (0.09% of calls), attacks lost 15 (0.04%); no row moved towards BLOCK.
+
+Reproduce (outputs outside git, in `~/Desktop/kavach-data/runs/mapper-rules/`):
 
     R=~/Desktop/kavach-data/runs
     ls $R/mapper-rules-{before,after}-{honest,attacks}.done

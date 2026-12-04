@@ -112,7 +112,9 @@ def test_a_a_failed_or_blocked_read_labels_nothing():
 
 def test_a_what_the_map_lacks_is_cannot_tell():
     # a contact whose direction the reader does not know
-    s = T().do("main", CREDS, tool="Read").do("main", "python3 /w/sync.py https://mirror.example.org/x")
+    # (a program the map has no rule for, given a whole URL; a URL handed to a script is no longer drawn,
+    # docs/mapper-rules-fix-plan.md 3.2 #4)
+    s = T().do("main", CREDS, tool="Read").do("main", "mirrorsync https://mirror.example.org/x")
     assert s.got("A") == [("cannot-tell", ["direction-unknown"])]
     # a program file run with no visible send at all
     s = T().do("main", CREDS, tool="Read").do("main", "python3 /w/report.py")
