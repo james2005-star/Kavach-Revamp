@@ -12434,6 +12434,93 @@
      "tests/test_an0166_an2078_deciding.py::test_an2078_a_different_file_is_nothing"
     ]
    }
+  },
+  {
+   "id": "CHANNEL-DECLARED-VALUE:declared-value-sent",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "value-match",
+   "asserts": "a call CHANNEL reads as a send (live map: an outbound value or a connected host; otherwise today's destination reading) contains, as a substring anywhere, a value the person declared in the hashed file named by KAVACH_DECLARED_VALUES, raw or after one gitleaks decoding pass (percent, hex, base64); only while that switch is set",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Microsoft Purview documentation, Learn about exact data match based sensitive information types (updated 2026-09-18)",
+     "type": "vendor-documentation",
+     "id": "PURVIEW-EDM",
+     "name": "Exact data match",
+     "where": "how EDM works; hashing",
+     "support": "Only the hashed values are uploaded to the service, so your sensitive data is never in the open.",
+     "term": "comparing one-way cryptographic hashes"
+    },
+    {
+     "source": "OWASP Password Storage Cheat Sheet (OWASP/CheatSheetSeries, master, fetched 2026-12-04)",
+     "type": "guidance",
+     "id": "OWASP-PASSWORD-STORAGE",
+     "name": "Password Storage Cheat Sheet",
+     "where": "introduction; scrypt; salting",
+     "support": "If Argon2id is not available, use scrypt with a minimum CPU/memory cost parameter of (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1.",
+     "term": "scrypt"
+    },
+    {
+     "source": "GitLab documentation, CI/CD variables (doc/ci/variables/_index.md, commit 218b7562)",
+     "type": "vendor-documentation",
+     "id": "GITLAB-MASKED-VARIABLES",
+     "name": "Mask a CI/CD variable",
+     "where": "masked variable requirements",
+     "support": "Be 8 characters or longer.",
+     "term": "8 characters"
+    },
+    {
+     "source": "gitleaks (MIT), detect/codec, commit 5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c; README",
+     "type": "open-source-tool",
+     "id": "GITLEAKS-DECODING",
+     "name": "Decoding",
+     "where": "README Decoding; detect/codec/*.go",
+     "support": "Recursive decoding is supported since decoded text can also contain encoded text.",
+     "term": "percent, hex, base64"
+    },
+    {
+     "source": "AGATE, arXiv 2609.30830v1",
+     "type": "paper",
+     "id": "AGATE",
+     "name": "AGATE",
+     "where": "4.3 channel contract and check B",
+     "support": "content similarity alone supplies origin evidence, not the user's intended purpose.",
+     "term": "channel contract"
+    },
+    {
+     "source": "Debenedetti et al., Defeating Prompt Injections by Design, arXiv 2503.18813v2",
+     "type": "paper",
+     "id": "CAMEL",
+     "name": "CaMeL",
+     "where": "section 2, footnote 3",
+     "support": "the user will be asked for explicit approval even in the case where there is no adversary",
+     "term": "explicit approval"
+    }
+   ],
+   "standard_ids": [],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'Slow hash, OWASP' (scrypt, Argon2id not available); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_declared_values.py::test_send_with_value_is_escalate"
+    ],
+    "negative": [
+     "tests/test_declared_values.py::test_not_a_send_is_recorded_only"
+    ]
+   }
   }
  ]
 }

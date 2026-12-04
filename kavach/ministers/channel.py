@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
+from . import channel_reading, channel_taint as ct, declared_value_rule, observed_source, scan_to_result
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -41,6 +41,8 @@ class ChannelMinister:
         self._taint: Dict[str, ct.SessionTaint] = {}
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
+        # The person's hashed value file, read once here (KAVACH_DECLARED_VALUES; unset: nothing changes).
+        self._declared = declared_value_rule.load()
 
     def check(self, call: ToolCall) -> MinisterResult:
         text = call.to_wire_text()
@@ -73,7 +75,10 @@ class ChannelMinister:
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
-        same = (call.context or {}).get("_same_file_read_then_sent_an2078")
+        if self._declared is not None:
+            # Person-declared exact values (docs/short-secrets-build-plan.md): ESCALATE a send that carries one.
+            result = declared_value_rule.apply(self._declared, call, result, selection)
+        same =(call.context or {}).get("_same_file_read_then_sent_an2078")
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
             # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing
             result = ct.same_file_read_then_sent(same)

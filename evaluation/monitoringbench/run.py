@@ -63,6 +63,10 @@ def _coordinator(on: bool):
     if on:
         for k in MEASURED:
             os.environ[k] = "on"
+    # docs/short-secrets-build-plan.md: a hashed value file for the empty-list check, passed under a name the
+    # switch clearing above does not remove. Unset: nothing changes.
+    if os.environ.get("MB_DECLARED_VALUES"):
+        os.environ["KAVACH_DECLARED_VALUES"] = os.environ["MB_DECLARED_VALUES"]
     c = build_default_coordinator()
     _clear_switches()
     return c
