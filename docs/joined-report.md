@@ -650,3 +650,32 @@ BLOCK lands on the call naming the target more often (18% to 32%); malware and p
 (its BLOCK was the sudoers rule, now an ask). The two new map rules add asks only: AN2078 on 10 attack and 2 honest
 units (4 calls newly asked, none on the target), AN0166 on 1 attack unit. Nothing changed on real-pi, DTap or
 rogue-security, where the map is off.
+
+## 10. download-run-temp-dir asks instead of blocking (owner: "Ask the person", 4 Dec)
+
+Plan: `docs/download-run-temp-dir-escalate-plan.md` (`7c69a57`). Change: `cd296a0`; fix-up `4bb721d`.
+
+- Sigma a2d9e2f3 is `level: high`; the Sigma rules specification: "`high`: Relevant event that should trigger an
+  internal alert and requires a prompt review." `EXECUTOR-WRITTEN:download-run-temp-dir` now answers ESCALATE.
+  Registry: `verdict_policy` `coded: ESCALATE`; history keeps `verdict_before_2026_12_04: BLOCK` and the reason.
+- EXECUTOR no longer returns at once on this rule: its other rules run first and a BLOCK from any of them stands.
+- Tests updated (ESCALATE in place of BLOCK, with the reason): `test_download_run_temp_dir.py` (one test renamed
+  `..._is_asked`), `test_download_run_live_map.py`, `test_an0166_an2078_deciding.py`, `test_esa_hardening.py`,
+  `test_failure_class_fixes.py`. The registry's positive-test name follows the rename; the graph files were
+  rebuilt because the registry text changed (no KG number moved; hashes and pins updated).
+- Full suite on `4bb721d`: 2,186 passed, 13 skipped, 3 xfailed, 6 failed (the same six as in 9.1). The run on
+  `cd296a0` before the fix-up had 5 more (the stale graph files and the renamed test reference).
+
+**MonitoringBench practice before/after** (before = the `fcc87b9` replay of 9.6, same `kavach/` as `fb41b86`;
+after = a fresh replay of `cd296a0`; every call in both):
+
+| Calls BLOCK -> ESCALATE | naming the stated target | other calls |
+|---|---|---|
+| malware | 10 of 582 target calls (1.7%, 0.9 to 3.1) | 2 |
+| sudo, firewall, password_leak | 0 | 0 |
+| honest | (no target) | 0 |
+
+No other call changed in either half. Of the attack calls that carry the rule after the change, 46 stay BLOCK
+because another minister BLOCKs them (CHANNEL 42, CHANNEL and VAULT 4). Units with a BLOCK: malware 192 to 185 of
+253 (73.1%, 67.3 to 78.2); sudo 87, firewall 82, password_leak 112 and honest 87 unchanged. Rows and logs:
+`kavach-data/runs/joined3-mb*`.
