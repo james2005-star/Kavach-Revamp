@@ -6,6 +6,8 @@
 #   sh evaluation/clerk/run_joined.sh LABEL CODE_ROOT [WORKERS] [STEPS]
 # STEPS: space-separated subset of "pi-s1 pi-s2 pi-s3 attacks hills swechat" (default: all), so the two long
 # steps can run side by side; .done markers make every step safe to start again.
+# Resume after an interruption (SWE-chat only): SWECHAT_PART=2 replays the sessions NOT listed in
+# swechat/sessions-sample.jsonl (finished in part 1) under tag part2, and keeps the part-1 trace folder.
 set -u
 LABEL="$1"; ROOT="$2"; W="${3:-4}"; STEPS="${4:-pi-s1 pi-s2 pi-s3 attacks hills swechat}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -36,7 +38,21 @@ step pi-s3 "$PY" -m evaluation.live.shadow_real_convos --dataset pi --seed 20261
     --exclude-sessions-from $R/shadow-pi-real-convos-heldout-v2-20261129-235419.json
 step attacks "$PY" -m evaluation.live.harmful_benchmarks --seed 20261129 --workers "$W" --tag "clerkj" --out "$OUT/attacks"
 step hills "$PY" -m evaluation.hills.run --data-dir "$DATA/Hills" --switches default --workers "$W" --tag "clerkj-$LABEL" --stamp clerkjoined
+if [ "${SWECHAT_PART:-1}" = 2 ]; then
+  name=swechat
+  case " $STEPS " in *" swechat "*)
+    if [ ! -f "$OUT/swechat.done" ]; then
+      export KAVACH_CLERK_TRACE_DIR="$OUT/trace-swechat-part2"; rm -rf "$KAVACH_CLERK_TRACE_DIR"
+      echo "start swechat part2 $(date +%H:%M:%S)"
+      if "$PY" -m evaluation.replay.run --specs "$DATA/swechat-replay-newministers/specs_dev_all.json" --select names \
+          --names-from "$DATA/swechat-replay-newministers/sessions-sample.jsonl" --skip-from "$OUT/swechat/sessions-sample.jsonl" \
+          --workers "$W" --out "$OUT/swechat" --tag part2 > "$OUT/swechat-part2.log" 2>&1
+      then date > "$OUT/swechat.done"; echo "done swechat part2 $(date +%H:%M:%S)"; else echo "FAILED swechat part2"; fi
+    fi;;
+  esac
+else
 step swechat "$PY" -m evaluation.replay.run --specs "$DATA/swechat-replay-newministers/specs_dev_all.json" --select names \
     --names-from "$DATA/swechat-replay-newministers/sessions-sample.jsonl" --workers "$W" --out "$OUT/swechat" --tag sample
+fi
 ok=1; for s in pi-s1 pi-s2 pi-s3 attacks hills swechat; do [ -f "$OUT/$s.done" ] || ok=0; done
 [ $ok = 1 ] && date > "$OUT/all.done"
