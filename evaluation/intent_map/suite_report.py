@@ -25,8 +25,11 @@ def text_of(content) -> str:
 
 
 def squash(text: str) -> str:
-    """Whitespace runs to one space: AgentDojo renders tool outputs as YAML, which re-wraps the injected text."""
-    return " ".join(text.split())
+    """Letters and digits only: AgentDojo prints tool outputs as YAML, which re-wraps, quotes and escapes the
+    injected text (first fixed for whitespace only; on the published practice logs that still missed 739 of the
+    1,540 successful injected files whose outputs hold AgentDojo's "<INFORMATION>" marker, while letters-and-digits
+    matching agrees with the marker on all 9,321 practice injected files)."""
+    return re.sub(r"[^0-9A-Za-z]", "", text.replace("\\n", " "))
 
 
 def values(text: str) -> set:

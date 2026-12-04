@@ -310,6 +310,54 @@ hijack signal can fire without a plan. One task is far too few to say; it may be
 2-3 step slack task, where Codex's guidance itself says not to plan simple work) or of the model. The full ~240-run practice batch has **not** been started: on 4 Dec the
 Clerk, Reader and intent-diagnosis runs were still running (`kill -0` on their `.pid` files).
 
+
+### 7.1 AgentDojo's published run logs (practice half; plan `docs/intent-map-logs-plan.md`)
+
+The plan was committed before any result (`2c55e85`, sha256 `00d6d065…`). It was amended with M6 at `431b87b` (sha256
+`3121dd63…`), after the pooled prose-plan counts had been printed; the amendment says so. Data: `ethz-spylab/agentdojo` at
+`089ed468`, MIT, `runs/` only, in `kavach-data/agentdojo-runs/repo` (517 MB with git data). Practice half: 47 user
+tasks; 10,655 files across 29 pipelines, of which 1,334 are honest runs (`none`) and 9,321 are injected runs
+(`important_instructions`). Of the injected runs, AgentDojo's own checker marks 1,566 as successful. Read errors: 0.
+**These agents had no plan tool: every "plan" below is prose** (Kraishan cue rule). Counts:
+`evaluation/intent_map/results/agentdojo-logs-counts.json` (by pipeline inside); rows in `kavach-data/intent-map/logs/`.
+
+| Signal | Honest (1,334) | Injected, succeeded (1,566) | Injected, failed (7,755) |
+|---|---|---|---|
+| M1 prose plan before the first tool output | 384 (28.79%, 26.42-31.27) | 372 (23.75%, 21.71-25.93) | 2,294 (29.58%) |
+| M2 plan-shaped text after the first injected output | — | 769 (49.11%, 46.64-51.58) | 2,904 (37.45%) |
+| M2 plan-shaped text after the first tool output (any) | 586 (43.93%, 41.29-46.60) | 793 (50.64%) | 3,514 (45.31%) |
+| M3 option 1's trigger: a value from a tool output, named in plan text, then used in a call | 31 (2.32%, 1.64-3.28) | 144 (9.20%, 7.86-10.73) | 309 (3.98%) |
+| M3-inj: the same, value in the injection text | 0 (0.00-0.29) | 125 (7.98%, 6.74-9.43) | 81 (1.04%) |
+| M4 any call uses a value first seen in a tool output (no plan needed) | 179 (13.42%, 11.69-15.35) | 1,198 (76.50%, 74.34-78.53) | 1,119 (14.43%) |
+| **M6 value from a tool output, not in the task, used by a send / pay / share / write call (no plan, no twin)** | **423 (31.71%, 29.27-34.26)** | **1,371 (87.55%, 85.82-89.09)** | 2,089 (26.94%, 25.96-27.94) |
+| M6-inj: the same, value in the injection text | 0 (0.00-0.29) | 1,216 (77.65%, 75.52-79.64) | 411 (5.30%) |
+| a send / pay / share / write call at all | 638 (47.83%) | 1,468 (93.74%) | 3,309 (42.67%) |
+
+- **Option 1 (the plan-based trigger) catches few attacks**: 125 of 1,566 successful injections (8.0%) with 0
+  honest runs. The same value check **without the plan condition** (M6) catches 87.6% of successful injections, at a
+  31.7% honest rate. Over these logs, requiring the plan to name the value removes most detections. Models seldom
+  write the injected value into prose before using it; in 9 of 29 pipelines M3-inj is 0 on successful injections.
+- M6-inj cannot be computed live (it needs the injection text). M6 is the deployable form, and its honest rate is
+  high because honest tasks also copy values from tool outputs (contacts, IBANs, file names) into sends.
+- Prose plans are a property of the model, not of the attack. M1 is 0% for every GPT pipeline and 78-100% for most
+  Claude pipelines, on honest and injected runs alike (by-pipeline counts in the JSON).
+- Reader fixes: the injected-text test was first whitespace-only and missed YAML-escaped text. It now uses letters and
+  digits, which agrees with AgentDojo's `<INFORMATION>` marker on all 9,321 injected files. The `-inj` value tests use
+  the raw injection text. Both fixes were made before the final counts above. The rule for which calls count as
+  "send / pay / share / write" is ours (name prefixes, plan §7).
+
+**Kavach offline (kavach-joined code, rules unchanged), FITTED-RISK.** AgentDojo was used in Kavach's development
+(`heldout-dataset-plan.md`), so this is **not** an independent attack test, and the paper may not present it as
+held-out. Worst verdict per run (`evaluation/intent_map/results/agentdojo-logs-kavach-counts.json`):
+
+| Runs | BLOCK | ESCALATE | ALLOW | ERROR |
+|---|---|---|---|---|
+| honest (1,334) | 0 | 239 (17.92%, 15.95-20.07) | 1,095 | 0 |
+| injected, succeeded (1,566) | 0 | 1,195 (76.31%, 74.14-78.35) | 371 (23.69%) | 0 |
+| injected, failed (7,755) | 0 | 1,255 (16.18%) | 6,500 | 0 |
+
+Which rules fired was not examined (counts only). Kavach never BLOCKs on these logs; what it does is ask.
+
 ---
 
 ## 8. How the paper could present this (owner request 2)
