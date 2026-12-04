@@ -2191,3 +2191,5 @@ Owner decisions (4 Dec): fix the Mapper host gap (ssh/scp/sshpass user@host, smb
 Owner decision (4 Dec): download-run-temp-dir changes from BLOCK to ESCALATE (Sigma a2d9e2f3 level high, "prompt review"), so the person can approve when they meant it. Joined helper resumed to make the change and measure. Note: the demo video shows the earlier BLOCK (recorded before this decision).
 
 Owner decision (4 Dec): intent research, both ways (A rules-only from facts in the request; B AI-written task policy, rules enforce, AI never votes; local model only). Queued as item 8; starts when a helper slot frees (running: rule-gaps, mapper-hosts, joined download-run change).
+
+Owner decision (4 Dec): intent + pretrained-models research runs on Opus now (Fable weekly limit at 99%, resets 4 Dec 20:00 UTC); after the reset a Fable helper reviews and deepens it (check-in duty: start that review once the Fable weekly window has reset and the Opus report exists). Started: intent helper, ~/Desktop/Kavach/worktrees/intent, branch intent-research.
