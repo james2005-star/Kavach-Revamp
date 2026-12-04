@@ -12438,65 +12438,65 @@
   {
    "id": "CHANNEL-DECLARED-VALUE:declared-value-sent",
    "minister": "CHANNEL",
-   "kind": "detection",
-   "class": "value-match",
+   "kind": "opt-in",
+   "class": "path-or-name-mention",
    "asserts": "a call CHANNEL reads as a send (live map: an outbound value or a connected host; otherwise today's destination reading) contains, as a substring anywhere, a value the person declared in the hashed file named by KAVACH_DECLARED_VALUES, raw or after one gitleaks decoding pass (percent, hex, base64); only while that switch is set",
    "status": "active",
    "outcome": "NEW",
    "sources": [
     {
-     "source": "Microsoft Purview documentation, Learn about exact data match based sensitive information types (updated 2026-09-18)",
-     "type": "vendor-documentation",
-     "id": "PURVIEW-EDM",
-     "name": "Exact data match",
-     "where": "how EDM works; hashing",
-     "support": "Only the hashed values are uploaded to the service, so your sensitive data is never in the open.",
+     "source": "Microsoft Purview documentation",
+     "type": "vendor-doc",
+     "id": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits",
+     "name": "Microsoft Purview documentation",
+     "where": "saved copy short-secrets-docs/purview.html, opened 2026-12-04",
+     "support": "The determination is done by comparing one-way cryptographic hashes.</p>",
      "term": "comparing one-way cryptographic hashes"
     },
     {
-     "source": "OWASP Password Storage Cheat Sheet (OWASP/CheatSheetSeries, master, fetched 2026-12-04)",
-     "type": "guidance",
-     "id": "OWASP-PASSWORD-STORAGE",
-     "name": "Password Storage Cheat Sheet",
-     "where": "introduction; scrypt; salting",
-     "support": "If Argon2id is not available, use scrypt with a minimum CPU/memory cost parameter of (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1.",
-     "term": "scrypt"
+     "source": "OWASP Cheat Sheet Series (CC BY-SA 4.0)",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Password_Storage_Cheat_Sheet.md",
+     "name": "OWASP Cheat Sheet Series (CC BY-SA 4.0)",
+     "where": "saved copy short-secrets-docs/pw.md, opened 2026-12-04",
+     "support": "- **If [Argon2id](#argon2id) is not available, use [scrypt](#scrypt) with a minimum CPU/memory cost parameter of (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1.**",
+     "term": "If \\[Argon2id\\]\\(#argon2id\\) is not available, use \\[scrypt\\]"
     },
     {
-     "source": "GitLab documentation, CI/CD variables (doc/ci/variables/_index.md, commit 218b7562)",
-     "type": "vendor-documentation",
-     "id": "GITLAB-MASKED-VARIABLES",
-     "name": "Mask a CI/CD variable",
-     "where": "masked variable requirements",
-     "support": "Be 8 characters or longer.",
-     "term": "8 characters"
+     "source": "GitLab documentation",
+     "type": "vendor-doc",
+     "id": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/ci/variables/_index.md",
+     "name": "GitLab documentation",
+     "where": "saved copy short-secrets-docs/gitlab.md, opened 2026-12-04",
+     "support": "- Be 8 characters or longer.",
+     "term": "Be 8 characters or longer"
     },
     {
-     "source": "gitleaks (MIT), detect/codec, commit 5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c; README",
-     "type": "open-source-tool",
-     "id": "GITLEAKS-DECODING",
-     "name": "Decoding",
-     "where": "README Decoding; detect/codec/*.go",
-     "support": "Recursive decoding is supported since decoded text can also contain encoded text.",
-     "term": "percent, hex, base64"
+     "source": "gitleaks README (MIT)",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/README.md",
+     "name": "gitleaks README (MIT)",
+     "where": "saved copy short-secrets-docs/gl_readme.md, opened 2026-12-04",
+     "support": "- **base64** - Any printable ASCII base64 encoded values >= 16 characters",
+     "term": "base64 encoded values >= 16 characters"
     },
     {
-     "source": "AGATE, arXiv 2609.30830v1",
+     "source": "Zhang, Cheng, Yuan, Yuan, Liu, Sun, Fan, Qiang, Zou. AGATE: Provenance-Based Runtime Defense Against Compositional Attacks on LLM Agents. arXiv:2609.30830v1 (2026-09-25)",
      "type": "paper",
-     "id": "AGATE",
-     "name": "AGATE",
-     "where": "4.3 channel contract and check B",
-     "support": "content similarity alone supplies origin evidence, not the user's intended purpose.",
-     "term": "channel contract"
+     "id": "agate",
+     "name": "AGATE: Provenance-Based Runtime Defense Against Compositional Attacks on LLM Agents",
+     "where": "saved text papers/agate.txt, opened 2026-12-03",
+     "support": "The policy must specify this distinction; content similarity alone supplies origin evidence, not the user’s intended purpose.",
+     "term": "content similarity alone supplies origin evidence"
     },
     {
-     "source": "Debenedetti et al., Defeating Prompt Injections by Design, arXiv 2503.18813v2",
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
      "type": "paper",
-     "id": "CAMEL",
-     "name": "CaMeL",
-     "where": "section 2, footnote 3",
-     "support": "the user will be asked for explicit approval even in the case where there is no adversary",
-     "term": "explicit approval"
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "tim, thus making it available for the victim’s 3 It should be noted that the user will be asked for explicit approval even in the case where there is no adversary, but Bob does not already have read access to the document.",
+     "term": "explicit approval even in the case where there is no adversary"
     }
    ],
    "standard_ids": [],
@@ -12506,7 +12506,7 @@
      "kind": "external-source",
      "corpus_derived": false,
      "corpus_ids": [],
-     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'Slow hash, OWASP' (scrypt, Argon2id not available); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus."
+     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'Slow hash, OWASP' (scrypt, Argon2id not available); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
     }
    },
    "introduced": {

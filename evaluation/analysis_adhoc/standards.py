@@ -30,7 +30,7 @@ def available() -> dict:
             "paper": (r / "papers" / "SOURCES.json").is_file()}
 
 
-DOC_DIRS = ("agent-config-docs", "package-manager-docs")
+DOC_DIRS = ("agent-config-docs", "package-manager-docs", "short-secrets-docs")
 
 
 @lru_cache(maxsize=1)
