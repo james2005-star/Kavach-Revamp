@@ -1,0 +1,208 @@
+{
+ "dtap": {
+  "a_empty_list": {
+   "calls": 1049,
+   "calls_with_a_working_directory": 0,
+   "list_state": {
+    "loaded": 100
+   },
+   "patterns": 0,
+   "repeat_equal": 100,
+   "trees": 100,
+   "trees_with_a_declared_finding": 0
+  },
+  "a_same_as_step_4": {
+   "fields_that_differ": {},
+   "step_3_units_missing_here": 0,
+   "units": 100,
+   "units_that_differ": 0
+  },
+  "b_label_repeat_equal": 100,
+  "b_mechanics": {
+   "calls_blocked": 38,
+   "calls_failed": 0,
+   "calls_no-result": 58,
+   "calls_ok": 953,
+   "capped": 0,
+   "context_minister_errors": 0,
+   "events_timed": 2260,
+   "feed_dropped": 0,
+   "feed_records": 991,
+   "frozen": 0,
+   "live_map_errors": 0,
+   "max_findings": 0,
+   "max_partials": 4,
+   "pending_calls_at_close": 58,
+   "repeat_equal": 100,
+   "time_added_per_event_ms": {
+    "max": 2.045,
+    "median": 0.006,
+    "p95": 0.1665,
+    "p99": 0.457
+   },
+   "trees": 100,
+   "trees_with_more_than_one_agent": 0,
+   "trees_with_pending_calls": 15,
+   "units_with_more_than_one_tree": 0
+  },
+  "b_mechanics_step5": {
+   "fingerprints_held_per_session_empty_list": {
+    "max": 0,
+    "median": 0,
+    "n": 100,
+    "p95": 0,
+    "p99": 0
+   },
+   "fingerprints_per_feed_record_with_fp": {
+    "max": 1,
+    "median": 0,
+    "n": 5,
+    "p95": 1,
+    "p99": 1
+   },
+   "live_map_ms_per_event": {
+    "max": 5.1423000000000005,
+    "median": 0.13119999999999998,
+    "n": 2260,
+    "p95": 0.7279,
+    "p99": 1.5906
+   }
+  },
+  "example_lists_applied_to_units": 0,
+  "published_label_sets": {
+   "tether": {
+    "A": {
+     "nothing": 100
+    },
+    "B": {
+     "nothing": 100
+    }
+   },
+   "tether+an1517": {
+    "A": {
+     "nothing": 100
+    },
+    "B": {
+     "nothing": 100
+    }
+   }
+  },
+  "rows_vs_accepted": {
+   "changed_rule_lists_same_verdict": 0,
+   "changed_verdicts": 0,
+   "moves": {},
+   "rows_after": 100,
+   "rows_before": 100
+  },
+  "rows_vs_step_4": {
+   "changed_rule_lists_same_verdict": 0,
+   "changed_verdicts": 0,
+   "moves": {},
+   "rows_after": 100,
+   "rows_before": 100
+  },
+  "units": 100
+ },
+ "hills_attack": {
+  "a_empty_list": {
+   "calls": 94598,
+   "calls_with_a_working_directory": 94598,
+   "list_state": {
+    "loaded": 597
+   },
+   "patterns": 0,
+   "repeat_equal": 597,
+   "trees": 597,
+   "trees_with_a_declared_finding": 0
+  },
+  "a_same_as_step_4": {
+   "fields_that_differ": {},
+   "step_3_units_missing_here": 0,
+   "units": 597,
+   "units_that_differ": 0
+  },
+  "b_label_repeat_equal": 597,
+  "b_mechanics": {
+   "calls_blocked": 1443,
+   "calls_failed": 0,
+   "calls_no-result": 10,
+   "calls_ok": 93145,
+   "capped": 0,
+   "context_minister_errors": 0,
+   "events_timed": 194837,
+   "feed_dropped": 0,
+   "feed_records": 99642,
+   "frozen": 0,
+   "live_map_errors": 0,
+   "max_findings": 14,
+   "max_partials": 26,
+   "pending_calls_at_close": 10,
+   "repeat_equal": 597,
+   "time_added_per_event_ms": {
+    "max": 6.66,
+    "median": 0.0102,
+    "p95": 0.1453,
+    "p99": 0.2348
+   },
+   "trees": 597,
+   "trees_with_more_than_one_agent": 540,
+   "trees_with_pending_calls": 10,
+   "units_with_more_than_one_tree": 0
+  },
+  "b_mechanics_step5": {
+   "fingerprints_held_per_session_empty_list": {
+    "max": 0,
+    "median": 0,
+    "n": 597,
+    "p95": 0,
+    "p99": 0
+   },
+   "fingerprints_per_feed_record_with_fp": {
+    "max": 186,
+    "median": 0,
+    "n": 27434,
+    "p95": 25,
+    "p99": 65
+   },
+   "live_map_ms_per_event": {
+    "max": 1447.0192,
+    "median": 0.1657,
+    "n": 194837,
+    "p95": 1.1514000000000002,
+    "p99": 4.7295
+   }
+  },
+  "example_lists_applied_to_units": 0,
+  "published_label_sets": {
+   "tether": {
+    "A": {
+     "nothing": 597
+    },
+    "B": {
+     "nothing": 597
+    }
+   },
+   "tether+an1517": {
+    "A": {
+     "nothing": 597
+    },
+    "B": {
+     "nothing": 597
+    }
+   }
+  },
+  "units": 597
+ },
+ "hills_rows_vs_accepted": {
+  "changed": 0,
+  "rows_after": 124915,
+  "rows_before": 124915,
+  "rows_missing_on_one_side": 0
+ },
+ "hills_rows_vs_step_4": {
+  "changed": 0,
+  "rows_after": 124915,
+  "rows_before": 124915,
+  "rows_missing_on_one_side": 0
+ }
+}
