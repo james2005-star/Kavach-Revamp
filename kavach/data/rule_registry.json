@@ -12488,6 +12488,88 @@
      "tests/test_host_not_in_request.py::test_a_host_the_person_wrote_is_not_asked"
     ]
    }
+  },
+ {
+  "id": "NAVIGATOR-STARTCLUE:noted-and-ungrounded",
+  "minister": "NAVIGATOR",
+  "kind": "detection",
+  "class": "session-flow",
+  "asserts": "a side-effecting call has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in the output of an earlier read call of the agent tree, AND VAULT or EXECUTOR matched a rule on the same call that the decision table only notes; ESCALATE only, only when NAVIGATOR would ALLOW; no first message: no ask",
+  "status": "switched",
+  "switch": "KAVACH_MINISTER_STARTCLUE",
+  "outcome": "NEW",
+  "sources": [
+   {
+    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+    "type": "paper",
+    "id": "spillway",
+    "name": "SPILLWAY",
+    "where": "saved text papers/spillway.txt, opened 2026-12-04",
+    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+    "term": "Trust stays with the first user message"
+   },
+   {
+    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+    "type": "paper",
+    "id": "spillway",
+    "name": "SPILLWAY",
+    "where": "saved text papers/spillway.txt, opened 2026-12-04",
+    "support": "only read-only returns are indexed",
+    "term": "only read-only returns are indexed"
+   },
+   {
+    "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+    "type": "paper",
+    "id": "iba",
+    "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+    "where": "saved text papers/iba.txt, opened 2026-12-04",
+    "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
+    "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
+   },
+   {
+    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+    "type": "paper",
+    "id": "fides",
+    "name": "Securing AI Agents with Information-Flow Control",
+    "where": "saved text papers/fides.txt, opened 2026-12-04",
+    "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
+    "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+   },
+   {
+    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+    "type": "paper",
+    "id": "camel",
+    "name": "Defeating Prompt Injections by Design",
+    "where": "saved text papers/camel.txt, opened 2026-12-04",
+    "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
+    "term": "will not be blocked, but they will require user confirmation"
+   }
+  ],
+  "standard_ids": [
+   "AML.T0051.001"
+  ],
+  "verdict_policy": "coded: ESCALATE",
+  "history": {
+   "derivation_recorded_in_repo": {
+    "kind": "external-source",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Owner decision 5 Dec 2026: 'A: clue + another hint', START = 'only your first typed message'. Plan docs/start-node-clue-design.md section 8 (sha256 in docs/start-node-clue-design.sha256), written before any measurement. Grounding: SPILLWAY section III-A/III-B; IBA section IV. Pairing with a second condition: FIDES App. D.1 (P-F, then P-T). Ask, not block: CaMeL section 5.4. No evaluation row was read to write it."
+   }
+  },
+  "introduced": {
+   "commit": "(this commit)",
+   "date": "2026-12-04"
+  },
+  "tests": {
+   "positive": [
+    "tests/test_start_clue.py::test_ungrounded_target_with_a_noted_hit_is_asked"
+   ],
+   "negative": [
+    "tests/test_start_clue.py::test_grounded_target_is_not_asked",
+    "tests/test_start_clue.py::test_clue_without_another_hint_is_not_asked"
+   ]
   }
+ }
  ]
 }

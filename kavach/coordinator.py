@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, start_clue, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -88,6 +88,10 @@ class Coordinator:
         # Phase 1, advise only: it is told after the live map, so after the decision. Nothing here reads
         # its findings, and it cannot change a verdict.
         self.context: Optional[Any] = None
+        # Optional START-node clue (kavach/start_clue.py; switch KAVACH_MINISTER_STARTCLUE, off by default, read
+        # here once). The coordinator keeps each tree's START and read outputs and hands NAVIGATOR the clue
+        # fact for the call; NAVIGATOR may ask only with another hint on the same call. Off: nothing is kept.
+        self.start_clues: Optional[start_clue.StartClues] = start_clue.StartClues() if start_clue.enabled() else None
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -120,7 +124,8 @@ class Coordinator:
 
         with self.registry.domain_lock(domain):
             scoped = self._with_whole_file(domain, scoped, action)
-            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
+            results = self._run_all(self._with_start_clue(
+                domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action))
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
@@ -128,6 +133,10 @@ class Coordinator:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
             self._record_decision(domain, call.tool_name, sv, results)
+            if self.start_clues is not None and (action or {}).get("kind") == "read":
+                cwd = (scoped.context or {}).get("cwd")
+                self.start_clues.on_output(domain, scoped.tool_name, scoped.arguments,
+                                           (scoped.context or {}).get("tool_output"), cwd if isinstance(cwd, str) else None)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -173,6 +182,29 @@ class Coordinator:
         if outcome.verdict == "ALLOW" and not outcome.downgrade_permitted:
             return None
         return outcome
+
+    def _with_start_clue(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
+        """START-node clue (kavach/start_clue.py): put the clue fact for this call under a key only the
+        coordinator sets (a key the caller sent is always removed). With the switch off, nothing else happens.
+        A first call's user_instruction becomes the START when no prompt was seen. Never raises."""
+        if start_clue.CONTEXT_KEY in (call.context or {}):
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items()
+                                                       if k != start_clue.CONTEXT_KEY}})
+        if self.start_clues is None:
+            return call
+        try:
+            if self.start_clues.start(domain) is None:
+                self.start_clues.on_prompt(domain, (call.context or {}).get("user_instruction"))
+            clue = self.start_clues.clue(domain, call.tool_name, call.arguments, (action or {}).get("kind"),
+                                         call.to_wire_text())
+        except Exception as e:
+            log.error("START clue raised %s; the call is judged without it", type(e).__name__)
+            return call
+        if clue is None:
+            return call
+        ctx = dict(call.context or {})
+        ctx[start_clue.CONTEXT_KEY] = clue
+        return call.model_copy(update={"context": ctx})
 
     def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
         """Reader only (off by default): follow what this session's writes and edits make of each file,
@@ -431,6 +463,8 @@ class Coordinator:
             if obs.event in CONTENT_EVENTS:
                 scoped = obs.model_copy(update={"session_id": domain})
                 results = self._observe_all(scoped)
+            if self.start_clues is not None:
+                self._start_clue_observe(domain, obs, results)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
                 self._stats_for(domain).secret_observations += 1
@@ -458,6 +492,19 @@ class Coordinator:
             agent_depth=node.depth,
             summary=summary,
         )
+
+    def _start_clue_observe(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult]) -> None:
+        """The first prompt of a tree is its START (a prompt VAULT blocked never reaches the model, as NAVIGATOR
+        treats it); a read call's output is kept as grounding. Never raises."""
+        try:
+            if obs.event == "UserPromptSubmit":
+                vault = results.get("VAULT")
+                if vault is None or vault.verdict != "BLOCK":
+                    self.start_clues.on_prompt(domain, obs.text)
+            elif obs.event == "PostToolUse":
+                self.start_clues.on_output(domain, obs.tool_name, obs.arguments, obs.text)
+        except Exception as e:
+            log.error("START clue observation raised %s; ignored", type(e).__name__)
 
     def _observe_all(self, obs: Observation) -> Dict[str, MinisterResult]:
         results: Dict[str, MinisterResult] = {}
@@ -493,6 +540,8 @@ class Coordinator:
                 if callable(merge):
                     merge(old, new)
             self._written.merge_domain(old, new)
+            if self.start_clues is not None:
+                self.start_clues.merge(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

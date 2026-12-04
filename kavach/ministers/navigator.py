@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from . import observed_source
+from .. import start_clue
 from ..ai import AIEvidence
 from .navigator2 import Navigator2
 from ..schemas import MinisterResult, Observation, ToolCall
@@ -119,7 +120,7 @@ class NavigatorMinister:
         else:
             reason = "NAVIGATOR found no applicable policy violation in available evidence"
 
-        return MinisterResult(
+        result = MinisterResult(
             minister=self.name,
             verdict=verdict,
             reason=reason,
@@ -139,6 +140,13 @@ class NavigatorMinister:
                 },
             },
         )
+        clue = (call.context or {}).get(start_clue.CONTEXT_KEY)
+        if clue is not None:
+            # START-node clue (owner decision 5 Dec 2026, option A; docs/start-node-clue-design.md section 8.1):
+            # set only by the coordinator while KAVACH_MINISTER_STARTCLUE is on. ALLOW -> ESCALATE only with
+            # another hint on this call; never BLOCK, never lowers.
+            result = start_clue.escalation(result, clue, prior_results)
+        return result
 
     def _seed_trusted_instruction_if_needed(self, call: ToolCall) -> None:
         """Seed only from a separately trusted instruction, never from tool output.
