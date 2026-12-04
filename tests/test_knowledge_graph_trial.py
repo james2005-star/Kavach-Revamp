@@ -18,11 +18,11 @@ from kavach_kg import trial
 from kavach_kg.graph import KG, RULE_LINK_TYPES
 
 ROOT = Path(__file__).resolve().parents[1]
-# Rebuilt 4 Dec 2026 for CHANNEL-DECLARED-VALUE (short-secrets, owner "Yes, rebuild"; was 2416e83688f9..., 2f30faa7a6f1...).
+# Rebuilt 4 Dec 2026 for CHANNEL-DECLARED-VALUE (short-secrets, owner "Yes, rebuild"; was 2416e83688f9..., 2f30faa7a6f1...; then 6cfba41d60d1..., 66e040c69073... before the no-Keychain note).
 # Before that: rebuilt 4 Dec 2026 from the current rule registry, twice (owner decisions; first rebuild 0e7506d39990..., d48a65d20660...; was b964fd1fba51... and aa0aee546db0...).
 # The trial results file kavach_kg/data/kg_trial_v1_results.json was made on the earlier graph and is not re-run.
-V1_SHA256 = "6cfba41d60d12b85e6fc79b40eaf2f14a2b343a519cbda7928cda128dd0f91d3"
-GAPS_SHA256 = "66e040c6907369d0597a21155e5d7bb0ca12af3878cf8b139647c430f48b791c"
+V1_SHA256 = "b9a86b3e2888d2eae446c94714153c11e20dc936b76efbfb1c8eebedaa26c20f"
+GAPS_SHA256 = "7730a158952bac9173015f23f68f26ddb8fed56446ec730c3e96be1bcff988a0"
 
 
 @pytest.fixture(scope="module")

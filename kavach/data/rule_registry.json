@@ -12533,7 +12533,7 @@
      "kind": "external-source",
      "corpus_derived": false,
      "corpus_ids": [],
-     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'A: fast keyed hash' (HMAC-SHA256, RFC 2104; 32-byte random key per file kept in the macOS Keychain or a 0600 file; round 2, replacing scrypt); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
+     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'A: fast keyed hash' (HMAC-SHA256, RFC 2104; 32-byte random key per file kept only in a 0600 file outside the project (owner 4 Dec: nothing touches the macOS Keychain); round 2, replacing scrypt); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
     }
    },
    "introduced": {

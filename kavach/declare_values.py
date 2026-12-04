@@ -17,9 +17,9 @@ docs/short-secrets-build-plan.md (owner decisions 4 Dec: "Owner decisions", 10, 
                                                                        bits" (met)
   digest           the full HMAC-SHA256 output, 32 bytes (no           RFC 2104 (output L); NIST SP 800-107r1 5.3.3
                    truncation)                                         (truncation is optional)
-  key kept where   macOS Keychain via Apple's `security` tool;         NIST SP 800-107r1 5.3.2: "The HMAC key shall be
-                   if that is not available, a 0600 file beside the    kept secret." Owner: Keychain, else a 0600 file
-                   hashed file (outside the project), recorded          outside the project, recorded
+  key kept where   a 0600 file beside the hashed file, outside the      NIST SP 800-107r1 5.3.2: "The HMAC key shall be
+                   project; the only store (nothing touches the        kept secret." Owner 4 Dec: the locked file is
+                   macOS Keychain)                                     the default and only store; no Keychain
   minimum length   8 characters                                        GitLab: "Be 8 characters or longer." (owner)
   file format      one value per line, `#` comment lines, optional     Docker env-file ("<variable>=value", "Lines
                    `NAME=value`                                        beginning with # are treated as line comments");
@@ -44,8 +44,6 @@ import json
 import os
 import re
 import secrets
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -54,7 +52,6 @@ SWITCH = "KAVACH_DECLARED_VALUES"          # path of the hashed file; no default
 FORMAT = "kavach-declared-values/2"
 MIN_LENGTH = 8                             # GitLab: "Be 8 characters or longer."
 KEY_BYTES = 32                             # RFC 2104: not less than L bytes; L = 32 for SHA-256
-KEYCHAIN_SERVICE = "kavach-declared-values"
 _NAME = re.compile(r"[A-Z_][A-Z0-9_]*")    # POSIX 8.1 portable environment variable name
 
 
@@ -62,41 +59,7 @@ def _mac(key: bytes, text: str) -> bytes:
     return hmac.new(key, text.encode("utf-8"), hashlib.sha256).digest()
 
 
-# ---- the key's store -------------------------------------------------------------------------------------------
-
-def keychain_put(account: str, key: bytes) -> bool:
-    """Store the key, written as hex text, as a generic password in the login Keychain
-    (`security add-generic-password -s SERVICE -a ACCOUNT -w <hex>`). The hex text is on the tool's command line
-    for the moment it runs (visible to processes of the same user): stated in the report."""
-    tool = shutil.which("security")
-    if not tool:
-        return False
-    try:
-        r = subprocess.run([tool, "add-generic-password", "-s", KEYCHAIN_SERVICE, "-a", account, "-w", key.hex()],
-                           capture_output=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return r.returncode == 0
-
-
-def keychain_get(account: str) -> Optional[bytes]:
-    """The key from the Keychain (`security find-generic-password -w`, which prints the stored data)."""
-    tool = shutil.which("security")
-    if not tool:
-        return None
-    try:
-        r = subprocess.run([tool, "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", account, "-w"],
-                           capture_output=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if r.returncode != 0:
-        return None
-    try:
-        key = bytes.fromhex(r.stdout.decode("ascii", "replace").strip())
-    except ValueError:
-        return None
-    return key if len(key) == KEY_BYTES else None
-
+# ---- the key's store: a 0600 file outside the project (owner 4 Dec: no Keychain) ---------------------------------
 
 def _write_key_file(path: Path, key: bytes) -> None:
     fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -150,8 +113,7 @@ def _inside(root: Path, path: Path) -> bool:
         return False
 
 
-def declare(plain_path: str, hashed_path: str, cwd: Optional[str] = None, home: Optional[str] = None,
-            use_keychain: bool = True) -> Dict[str, Any]:
+def declare(plain_path: str, hashed_path: str, cwd: Optional[str] = None, home: Optional[str] = None) -> Dict[str, Any]:
     """The command. Refuses a plain file that is not under the home folder or that is inside the folder it runs
     in, and a hashed file inside that folder (owner: "Home folder", outside the project). Returns counts and the
     key store only."""
@@ -166,14 +128,9 @@ def declare(plain_path: str, hashed_path: str, cwd: Optional[str] = None, home: 
     entries, counts = parse_plain(plain.read_text(encoding="utf-8"))
     key = secrets.token_bytes(KEY_BYTES)
     data = make_hashed(entries, key)
-    account = secrets.token_hex(16)
-    if use_keychain and keychain_put(account, key):
-        data["key_store"] = {"store": "keychain", "service": KEYCHAIN_SERVICE, "account": account}
-    else:
-        key_file = out.with_name(out.name + ".key")
-        _write_key_file(key_file, key)
-        data["key_store"] = {"store": "file", "path": str(key_file),
-                             "why": "the macOS Keychain was not available or refused the item"}
+    key_file = out.with_name(out.name + ".key")
+    _write_key_file(key_file, key)
+    data["key_store"] = {"store": "file", "path": str(key_file)}
     tmp = out.with_name(out.name + ".tmp")
     tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     os.chmod(tmp, 0o600)
@@ -184,17 +141,12 @@ def declare(plain_path: str, hashed_path: str, cwd: Optional[str] = None, home: 
 # ---- the hook side --------------------------------------------------------------------------------------------
 
 def _load_key(store: Dict[str, Any]) -> bytes:
-    if store.get("store") == "keychain":
-        key = keychain_get(str(store.get("account") or ""))
-        if key is None:
-            raise ValueError("the key is not in the Keychain")
-        return key
     if store.get("store") == "file":
         p = Path(str(store.get("path") or ""))
         if p.stat().st_mode & 0o077:
             raise ValueError("the key file is readable by others")
         return bytes.fromhex(p.read_text().strip())
-    raise ValueError("no key store recorded")
+    raise ValueError("no usable key store recorded (only a 0600 key file is supported)")
 
 
 class DeclaredValues:

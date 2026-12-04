@@ -1,5 +1,5 @@
 """Person-declared exact values (docs/short-secrets-build-plan.md). No value is written in this file: every test
-value is generated when the test runs. The real Keychain is never touched: its two calls are replaced."""
+value is generated when the test runs. The key store is a 0600 file only; nothing touches the macOS Keychain."""
 from __future__ import annotations
 
 import base64
@@ -33,13 +33,6 @@ def declared(*values, names=None, key=None) -> dv.DeclaredValues:
     return dv.DeclaredValues(dv.make_hashed(list(zip(names, values)), key), key=key)
 
 
-@pytest.fixture(autouse=True)
-def _no_keychain(monkeypatch):
-    store = {}
-    monkeypatch.setattr(dv, "keychain_put", lambda account, key: store.__setitem__(account, key) or True)
-    monkeypatch.setattr(dv, "keychain_get", lambda account: store.get(account))
-    return store
-
 
 # ---- the plain file -------------------------------------------------------------------------------------------
 
@@ -66,7 +59,7 @@ def test_declare_command_writes_no_plain_value(tmp_path):
     plain.write_text(f"TOKEN={v}\n")
     out = tmp_path / "hashed.json"
     counts = dv.declare(str(plain), str(out), cwd=str(proj), home=str(home))
-    assert counts["values"] == 1 and counts["key_store"] == "keychain"
+    assert counts["values"] == 1 and counts["key_store"] == "file"
     text = out.read_text()
     assert v not in text and json.loads(text)["values"][0]["name"] == "TOKEN"
     assert oct(os.stat(out).st_mode & 0o777) == "0o600"
@@ -78,22 +71,26 @@ def test_declare_command_writes_no_plain_value(tmp_path):
         dv.declare(str(plain), str(out), cwd=str(home), home=str(home))
 
 
-def test_keychain_unavailable_falls_back_to_a_0600_key_file(tmp_path, monkeypatch):
-    monkeypatch.setattr(dv, "keychain_put", lambda account, key: False)
+def test_key_is_a_0600_file_beside_the_hashed_file_and_nothing_else(tmp_path):
+    assert not hasattr(dv, "keychain_put") and not hasattr(dv, "keychain_get")
+    assert "subprocess" not in open(dv.__file__).read()                # no external tool is run
     home, proj = tmp_path / "home", tmp_path / "proj"
     home.mkdir(), proj.mkdir()
     v = gen(8)
     (home / "values.txt").write_text(v + "\n")
     out = tmp_path / "hashed.json"
-    counts = dv.declare(str(home / "values.txt"), str(out), cwd=str(proj), home=str(home))
-    assert counts["key_store"] == "file"
+    dv.declare(str(home / "values.txt"), str(out), cwd=str(proj), home=str(home))
     store = json.loads(out.read_text())["key_store"]
-    assert store["store"] == "file" and store["why"]
+    assert store == {"store": "file", "path": str(out.resolve()) + ".key"}
     assert oct(os.stat(store["path"]).st_mode & 0o777) == "0o600"
     assert dv.DeclaredValues.from_file(str(out)).find([v])["values"] == 1
     os.chmod(store["path"], 0o644)                                    # readable by others: refused
     with pytest.raises(ValueError):
         dv.DeclaredValues.from_file(str(out))
+    data = json.loads(out.read_text())
+    data["key_store"] = {"store": "keychain", "account": "x"}         # any other store is refused
+    with pytest.raises(ValueError):
+        dv.DeclaredValues(data)
 
 
 def test_loader_refuses_short_keys_short_values_and_a_missing_key():
@@ -251,13 +248,14 @@ def test_switch_unset_means_no_file(monkeypatch):
     assert ChannelMinister()._declared is None
 
 
-def test_end_to_end_through_channel_and_no_value_in_diagnostics(tmp_path, monkeypatch, _no_keychain):
+def test_end_to_end_through_channel_and_no_value_in_diagnostics(tmp_path, monkeypatch):
     from kavach.ministers.channel import ChannelMinister
     v = gen(8)
     key = secrets.token_bytes(dv.KEY_BYTES)
     data = dv.make_hashed([("TOKEN", v)], key)
-    data["key_store"] = {"store": "keychain", "account": "acct"}
-    _no_keychain["acct"] = key
+    kf = tmp_path / "hashed.json.key"
+    dv._write_key_file(kf, key)
+    data["key_store"] = {"store": "file", "path": str(kf)}
     f = tmp_path / "hashed.json"
     f.write_text(json.dumps(data))
     monkeypatch.setenv(dv.SWITCH, str(f))

@@ -416,3 +416,9 @@ key's secrecy is what protects the values.
 - the 0-changed-verdicts check is re-run on MonitoringBench practice, switch unset and empty list, and on
   SWE-chat practice if that is cheap;
 - the teammate test sizes stay open.
+
+### 10.2 Owner decision (4 Dec, third round): no Keychain
+"No Keychain test", and nothing may touch the user's macOS Keychain. The locked file (mode 0600, next to the
+hashed file and outside the project) is now the default and the only key store. The Keychain code path is
+removed, and a hashed file that names any other store is refused. The SWE-chat 0-change check is approved: switch
+unset and empty list against the base, run detached with few workers.
