@@ -2148,3 +2148,5 @@ k = 270, w = 100 (guarantee only at 369 or more characters). 0 changed verdicts 
 Context p5: the explain run crashed (NUL separator); fixed in 860376d and rerunning detached. The same separator in choose_k_p5.py may have hidden some k-grams, so the true k could be larger than 270, never smaller (not measured; open question 11, 465f6d1). Check-in duty: when kavach-data/context-p5/explain-k.json exists, resume the fingerprint helper to add the kinds of text to the report.
 
 Context p5 done (77df8d8, pushed). k = 270 is set by one pair (a 269-character .md passage, read through Bash, appears in a cat command in an unrelated session). Pairs at k = 128 and 64 are mostly .md/.txt/source files against cat/cd commands; no licence headers or lockfiles. Private program names are written generically.
+
+Moved idle Kavach-Revamp-context -> ~/Desktop/Kavach/worktrees/context. Desktop now: Kavach, Kavach-Revamp, kavach-data.
