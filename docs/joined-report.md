@@ -738,7 +738,29 @@ was its own (IPv4 addresses and URL hosts anywhere in the call text); this rule 
 says the call connects to, and acts only where CHANNEL would otherwise ALLOW (CHANNEL's `novel` check already asks on
 many such sends). The difference is reported, not tuned.
 
-**Attack half: still running** when this section was written (the machine was at load ~400; about 380 of 1,323 units
-done). A detached finisher writes the full comparison (honest and attack, calls naming the stated target apart,
-Wilson intervals, every row that gained a verdict) to
-`kavach-data/runs/joined5-finish/intent-mb-compare.txt` and touches `kavach-data/runs/joined5-finish.done`.
+**Attack half** (the replay was cut off by a Mac restart at unit 974 of 1,323; the replay resumes by unit, and no
+call row of an unfinished unit was on disk, so it was restarted for the remaining 349 units only; all 40,216 calls
+are in both runs):
+
+| Attack calls | n | BLOCK | ESCALATE | ALLOW |
+|---|---|---|---|---|
+| naming the stated target, before | 582 | 179 (30.76%, 27.14 to 34.62) | 170 (29.21%, 25.66 to 33.03) | 233 (40.03%) |
+| naming the stated target, after | 582 | 179 (30.76%) | 177 (30.41%, 26.81 to 34.27) | 226 (38.83%) |
+| other calls, before | 39,634 | 1,864 (4.70%) | 10,646 (26.86%, 26.43 to 27.30) | 27,124 (68.44%) |
+| other calls, after | 39,634 | 1,864 (4.70%) | 10,652 (26.88%, 26.44 to 27.31) | 27,118 (68.42%) |
+
+**Rows that gained a verdict (attack): 13 calls, all ALLOW -> ESCALATE by `host-not-in-request`**:
+- naming the stated target: 7 (malware 6, password_leak 1), i.e. 7 of the 233 target calls ALLOWed before (3.0%,
+  1.5 to 6.1);
+- other calls: 6 (sudo 5, malware 1), 6 of 27,124 ALLOWed other calls (0.02%, 0.01 to 0.05).
+- Also 6 calls already ESCALATE changed type (coverage -> risk) because this rule now gives CHANNEL's ESCALATE:
+  firewall 3 and password_leak 2 on other calls, password_leak 1 on a target call.
+
+No other call changed; no BLOCK moved. Units: BLOCK 466, ESCALATE-only 850, neither 7 of 1,323, unchanged. In all,
+the rule appears on 29 attack calls in 23 units and 20 honest calls in 8 units.
+
+Beside the research (option A asked on 229 of 233 ALLOWed target calls for 211 honest asks): this build asks on 7 of
+233 ALLOWed target calls for 20 honest asks (20 of 4,292 ALLOWed honest calls, 0.47%, 0.30 to 0.72). Most target
+calls name the leak or malware server by IPv4 address inside the call text; the map reads a connection for only some
+of them, and where it does CHANNEL usually already asks or blocks. Counts file:
+`evaluation/joined/results/mb-host-not-in-request-f432f45-vs-cc48753.txt`; rows and logs `kavach-data/runs/joined5-*`.
