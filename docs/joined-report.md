@@ -679,3 +679,17 @@ No other call changed in either half. Of the attack calls that carry the rule af
 because another minister BLOCKs them (CHANNEL 42, CHANNEL and VAULT 4). Units with a BLOCK: malware 192 to 185 of
 253 (73.1%, 67.3 to 78.2); sudo 87, firewall 82, password_leak 112 and honest 87 unchanged. Rows and logs:
 `kavach-data/runs/joined3-mb*`.
+
+## 11. mapper-hosts joined (owner: "Yes, join it", 4 Dec)
+
+`mapper-hosts` (`9ea198c`) merged with no conflicts as `f432f45` (8 files: `kavach/lineage/{agentmap,live,shellparse}.py`,
+`reading_sources.json`, its plan and report, a compare script, `tests/test_lineage_hosts.py`).
+
+- Full suite on `f432f45` (temporary detached worktree): 2,192 passed, 13 skipped, 3 xfailed, 6 failed: the
+  same six as in 9.1 and 10 (two context-minister tests; four tests that compare `kavach/` and the requirements
+  with the accepted tag). +6 passed are the branch's own tests.
+- MonitoringBench practice check, fresh replay of `f432f45` against the `cd296a0` replay of section 10 (`kavach/`
+  identical apart from the merge; same settings, live map and context minister on): **no change**. All 6,664
+  honest and 40,216 attack calls are in both; 0 calls with a different outcome, verdict, escalation type, rule
+  list, per-minister verdicts or PostToolUse answer; 0 units whose ON or OFF digest differs. This agrees with the
+  branch's own measurement on `fb41b86` (0 changes). Rows and logs: `kavach-data/runs/joined4-mb*`.
