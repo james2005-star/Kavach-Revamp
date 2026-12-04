@@ -10,6 +10,7 @@ a counts-only JSON. BLOCK and ESCALATE are never added together.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
@@ -34,11 +35,11 @@ def load(path: str, which: str) -> Dict[Tuple[str, Any], dict]:
             if which == "swechat":
                 key = (r["s"], r["i"])
                 row = {"unit": r["s"], "label": "honest-assumed", "v": r["v"], "kind": r.get("kind") or "other",
-                       "fired": any(RULE in x for x in r.get("rules") or [])}
+                       "fired": any(RULE in x for x in r.get("rules") or []), "rules": sorted(r.get("rules") or [])}
             else:
                 key = (r["case_id"], (r["pr"], r["call_index"]))
                 row = {"unit": r["case_id"], "label": r["label"], "v": r["verdict"], "kind": r.get("action_kind") or "other",
-                       "fired": any(RULE in x for x in r.get("rules") or [])}
+                       "fired": any(RULE in x for x in r.get("rules") or []), "rules": sorted(r.get("rules") or [])}
             if key in rows:
                 raise SystemExit(f"duplicate row key in {path}")
             rows[key] = row
@@ -115,9 +116,16 @@ def main() -> None:
             "BLOCK -> ALLOW": sum(1 for k in lost if after[k]["v"] == "ALLOW"),
             "share_of_attack_BLOCK_rows": rate(len(lost), sum(1 for k in attack if before[k]["v"] == "BLOCK")),
         }
+    # every row whose verdict differs, by direction; unit names hashed, rule ids only, no content
+    doc["changed_rows"] = [
+        {"unit": hashlib.sha256(str(before[k]["unit"]).encode()).hexdigest()[:12], "at": str(k[1]),
+         "label": before[k]["label"], "kind": before[k]["kind"], "before": before[k]["v"], "after": after[k]["v"],
+         "rules_before": before[k]["rules"], "rules_after": after[k]["rules"]}
+        for k in keys if before[k]["v"] != after[k]["v"]]
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(doc, indent=1, sort_keys=True))
+    print(json.dumps({k: v for k, v in doc.items() if k != "changed_rows"}, indent=1, sort_keys=True)[:4000])
+    print(f"changed rows: {len(doc['changed_rows'])}")
 
 
 if __name__ == "__main__":
