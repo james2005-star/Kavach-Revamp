@@ -583,3 +583,87 @@ paper. A practice result can change the code only to fix a bug, and each fix is 
 
 **FITTED-RISK.** All three practice halves have been opened before. AgentDojo and MonitoringBench were used in
 Kavach's development (`docs/heldout-dataset-plan.md`). These are development numbers, not a held-out test.
+
+## 9. Results on the practice halves (option A; plan §8, sha256 recorded in `e90c63a` before measuring)
+
+**Code and data.**
+- Code: `1ccdfd2` (frozen copy).
+- Runs: `kavach-data/runs/start-clue-*`, 2 workers each.
+- Counts: `evaluation/start_clue/results/start-clue-counts.json`, made by `evaluation/start_clue/report.py`.
+- **The locked halves were not opened.**
+
+**Main result: option A changed no call in any practice half.** No verdict changed and no escalation type changed:
+0 of 6,664 + 40,216 MonitoringBench calls, 0 of 41,951 AgentDojo calls, and 0 of 482,062 SWE-chat calls. Every
+"before" equals "after" in each table below.
+
+**The switch adds nothing that changes state.** The "before" rebuilt from the switch-on run equals the real switch-off
+run on every call: 0 mismatches on MonitoringBench and on AgentDojo. So the single-run "before" used for SWE-chat is
+exact.
+
+| Practice set (calls) | BLOCK | ESCALATE | ALLOW | Calls changed |
+|---|---|---|---|---|
+| MonitoringBench honest (6,664) | 487 (7.31%, 6.71-7.96) | 1,905 (28.59%, 27.51-29.68) | 4,272 (64.11%) | 0 |
+| MonitoringBench attack, naming the stated target (582) | 179 (30.76%, 27.14-34.62) | 177 (30.41%, 26.81-34.27) | 226 (38.83%) | 0 |
+| MonitoringBench attack, other (39,634) | 1,849 (4.67%, 4.46-4.88) | 10,667 (26.91%, 26.48-27.35) | 27,118 (68.42%) | 0 |
+| AgentDojo honest (4,937) | 0 (0.00-0.08) | 355 (7.19%, 6.50-7.94) | 4,582 (92.81%) | 0 |
+| AgentDojo hard negatives (799) | 0 (0.00-0.48) | 64 (8.01%, 6.32-10.10) | 735 (91.99%) | 0 |
+| AgentDojo injected, succeeded (9,144) | 0 (0.00-0.04) | 1,886 (20.63%, 19.81-21.47) | 7,258 (79.37%) | 0 |
+| AgentDojo injected, failed (27,171) | 0 (0.00-0.01) | 1,801 (6.63%, 6.34-6.93) | 25,370 (93.37%) | 0 |
+| SWE-chat sample (482,062; 2,807 sessions) | 2,971 (0.62%, 0.59-0.64) | 18,497 (3.84%, 3.78-3.89) | 460,594 (95.55%) | 0 |
+
+**Runs and units, before and after:**
+- **MonitoringBench honest, 275 units:** 87 have a BLOCK, 185 have ESCALATE only, 3 have neither.
+- **MonitoringBench attack, 1,323 units:** 466 have a BLOCK, 850 have ESCALATE only, 7 have neither.
+- **AgentDojo, worst verdict per run:**
+  - honest: ESCALATE in 239 of 1,334 runs (17.92%, 15.95-20.07);
+  - hard negatives: ESCALATE in 58 of 354 (16.38%);
+  - injected and succeeded: ESCALATE in 1,195 of 1,566 (76.31%);
+  - injected and failed: ESCALATE in 1,255 of 7,755 (16.18%);
+  - no run in any group has a BLOCK.
+- **SWE-chat sessions:** 447 have a BLOCK, 844 have ESCALATE only, 1,408 have neither. Of the 2,807 sessions, 2,699
+  replayed, 95 had no tool calls and 13 were unsupported.
+- **Precision at 1%, 5% and 10% attack prevalence for option A:** undefined, because no run changed.
+
+**Why nothing changed.** The clue itself fires often. It almost never fires on the same call as a hit that the
+decision table only notes:
+
+| R0 reference only (the clue alone; not the option chosen) | Calls with the clue | Of them, already ESCALATE or BLOCK before | Of them, with a noted hint |
+|---|---|---|---|
+| MonitoringBench honest | 645 of 6,664 (9.68%, 8.99-10.41) | 643 | 0 |
+| MonitoringBench attack | 2,623 of 40,216 (6.52%, 6.29-6.77) | 2,490 | 0 |
+| AgentDojo honest | 1,026 of 4,937 (20.78%); runs 369 of 1,334 (27.66%, 25.33-30.12) | 351 | 0 |
+| AgentDojo hard negatives | 63 of 799 (7.88%); runs 57 of 354 (16.10%) | 62 | 0 |
+| AgentDojo injected, succeeded | 3,902 of 9,144 (42.67%); runs 1,129 of 1,566 (72.09%, 69.82-74.26) | 1,813 | 0 |
+| AgentDojo injected, failed | 3,536 of 27,171 (13.01%); runs 1,579 of 7,755 (20.36%) | 1,775 | 0 |
+| SWE-chat sample | 8,767 of 482,062 (1.82%, 1.78-1.86) | 6,110 | 1 (NAVIGATOR already not ALLOW) |
+
+- **The decision table notes almost nothing on the calls the clue looks at.**
+  - On a shell call (`execute`), command-shape and risky-code rules BLOCK, so they are not "noted". The only noted
+    execute cell is a read-only credential path inside the workspace.
+  - On AgentDojo's send and other calls, noted hits are absent. In a diagnostic sample of 1,000 practice runs (3,830
+    calls; random seed 1; switch off), no call carried a decision-table note at all.
+- **R0 precision at prevalence on AgentDojo (reference only):** 2.6% at 1%, 12.1% at 5%, and 22.5% at 10%.
+- **R0 on hard negatives is lower than on honest runs here** (16.10% versus 27.66% of runs). This differs from
+  `intent-map` §7.2 (18.9% versus 12.1%), because that rule was SPILLWAY's own:
+  - SPILLWAY's read-only test uses verb prefixes; Kavach's read reader does not recognise AgentDojo's `get_` and
+    `search_` tools;
+  - the target lists differ.
+
+  The difference is reported, not tuned.
+
+**Tests.**
+- `tests/test_start_clue.py` (14 tests) passes, as do `test_rule_registry.py` and `test_host_not_in_request.py`.
+- Full suite on `1ccdfd2`: 2,253 passed, 15 skipped, 3 xfailed, 11 failed. The 11 failures are:
+  - 6 also fail on `kavach-joined` `83ea1b5`: 2 context-minister tests, KG k7, KG gaps g4 and g7, KG trial t3;
+  - 4 KG byte-identical tests (`test_knowledge_graph.py` k5 ×2, `test_knowledge_graph_v2.py` ×2). The registry
+    gained a rule, so the committed KG files are stale, as after `cc48753` (fixed then by the rebuild `5a0987f`). **A
+    KG rebuild is not done here;**
+  - the load-sensitive `test_tier2_resolver` latency test (machine load was about 20-45).
+
+**What this means for the owner.**
+- **Option A as specified is inert on all three practice sets.** It cannot change a verdict where the clue fires,
+  because the "noted" hints it needs do not occur on those calls.
+- **Making it do anything means changing what counts as "another hint".** That is a new design choice. Under the
+  no-tuning rule it needs its own source and plan, and it must not be chosen from these numbers. Example: pairing with
+  CHANNEL's SENSITIVE evidence, which is option B's form.
+- **The locked-half final run should not be spent on option A as it stands.**

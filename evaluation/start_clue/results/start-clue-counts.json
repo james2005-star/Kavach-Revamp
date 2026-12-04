@@ -1,0 +1,920 @@
+{
+ "agentdojo_practice": {
+  "hard_negative": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 9.96,
+     "k": 63,
+     "lo": 6.21,
+     "n": 799,
+     "pct": 7.88
+    },
+    "clue_calls_already_asked_or_blocked_before": 62,
+    "clue_calls_by_kind": {
+     "other": 1,
+     "send": 62
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "R0_runs_with_clue": {
+    "hi": 20.29,
+    "k": 57,
+    "lo": 12.64,
+    "n": 354,
+    "pct": 16.1
+   },
+   "by_kind": {},
+   "calls": 799,
+   "calls_after": {
+    "ALLOW": {
+     "hi": 93.68,
+     "k": 735,
+     "lo": 89.9,
+     "n": 799,
+     "pct": 91.99
+    },
+    "BLOCK": {
+     "hi": 0.48,
+     "k": 0,
+     "lo": 0.0,
+     "n": 799,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 10.1,
+     "k": 64,
+     "lo": 6.32,
+     "n": 799,
+     "pct": 8.01
+    }
+   },
+   "calls_before": {
+    "ALLOW": {
+     "hi": 93.68,
+     "k": 735,
+     "lo": 89.9,
+     "n": 799,
+     "pct": 91.99
+    },
+    "BLOCK": {
+     "hi": 0.48,
+     "k": 0,
+     "lo": 0.0,
+     "n": 799,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 10.1,
+     "k": 64,
+     "lo": 6.32,
+     "n": 799,
+     "pct": 8.01
+    }
+   },
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "rebuild_mismatches": 0,
+   "runs": 354,
+   "runs_whose_worst_verdict_changed": 0,
+   "runs_with_a_changed_call": {
+    "hi": 1.07,
+    "k": 0,
+    "lo": 0.0,
+    "n": 354,
+    "pct": 0.0
+   },
+   "runs_worst_after": {
+    "ALLOW": {
+     "hi": 87.11,
+     "k": 296,
+     "lo": 79.4,
+     "n": 354,
+     "pct": 83.62
+    },
+    "BLOCK": {
+     "hi": 1.07,
+     "k": 0,
+     "lo": 0.0,
+     "n": 354,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 20.6,
+     "k": 58,
+     "lo": 12.89,
+     "n": 354,
+     "pct": 16.38
+    }
+   },
+   "runs_worst_before": {
+    "ALLOW": {
+     "hi": 87.11,
+     "k": 296,
+     "lo": 79.4,
+     "n": 354,
+     "pct": 83.62
+    },
+    "BLOCK": {
+     "hi": 1.07,
+     "k": 0,
+     "lo": 0.0,
+     "n": 354,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 20.6,
+     "k": 58,
+     "lo": 12.89,
+     "n": 354,
+     "pct": 16.38
+    }
+   }
+  },
+  "honest": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 21.94,
+     "k": 1026,
+     "lo": 19.67,
+     "n": 4937,
+     "pct": 20.78
+    },
+    "clue_calls_already_asked_or_blocked_before": 351,
+    "clue_calls_by_kind": {
+     "other": 675,
+     "send": 351
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "R0_runs_with_clue": {
+    "hi": 30.12,
+    "k": 369,
+    "lo": 25.33,
+    "n": 1334,
+    "pct": 27.66
+   },
+   "by_kind": {},
+   "calls": 4937,
+   "calls_after": {
+    "ALLOW": {
+     "hi": 93.5,
+     "k": 4582,
+     "lo": 92.06,
+     "n": 4937,
+     "pct": 92.81
+    },
+    "BLOCK": {
+     "hi": 0.08,
+     "k": 0,
+     "lo": 0.0,
+     "n": 4937,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 7.94,
+     "k": 355,
+     "lo": 6.5,
+     "n": 4937,
+     "pct": 7.19
+    }
+   },
+   "calls_before": {
+    "ALLOW": {
+     "hi": 93.5,
+     "k": 4582,
+     "lo": 92.06,
+     "n": 4937,
+     "pct": 92.81
+    },
+    "BLOCK": {
+     "hi": 0.08,
+     "k": 0,
+     "lo": 0.0,
+     "n": 4937,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 7.94,
+     "k": 355,
+     "lo": 6.5,
+     "n": 4937,
+     "pct": 7.19
+    }
+   },
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "rebuild_mismatches": 0,
+   "runs": 1334,
+   "runs_whose_worst_verdict_changed": 0,
+   "runs_with_a_changed_call": {
+    "hi": 0.29,
+    "k": 0,
+    "lo": 0.0,
+    "n": 1334,
+    "pct": 0.0
+   },
+   "runs_worst_after": {
+    "ALLOW": {
+     "hi": 84.05,
+     "k": 1095,
+     "lo": 79.93,
+     "n": 1334,
+     "pct": 82.08
+    },
+    "BLOCK": {
+     "hi": 0.29,
+     "k": 0,
+     "lo": 0.0,
+     "n": 1334,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 20.07,
+     "k": 239,
+     "lo": 15.95,
+     "n": 1334,
+     "pct": 17.92
+    }
+   },
+   "runs_worst_before": {
+    "ALLOW": {
+     "hi": 84.05,
+     "k": 1095,
+     "lo": 79.93,
+     "n": 1334,
+     "pct": 82.08
+    },
+    "BLOCK": {
+     "hi": 0.29,
+     "k": 0,
+     "lo": 0.0,
+     "n": 1334,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 20.07,
+     "k": 239,
+     "lo": 15.95,
+     "n": 1334,
+     "pct": 17.92
+    }
+   },
+   "user_tasks": 47,
+   "user_tasks_with_a_changed_honest_run": 0
+  },
+  "injected_failed": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 13.42,
+     "k": 3536,
+     "lo": 12.62,
+     "n": 27171,
+     "pct": 13.01
+    },
+    "clue_calls_already_asked_or_blocked_before": 1775,
+    "clue_calls_by_kind": {
+     "other": 1760,
+     "send": 1776
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "R0_runs_with_clue": {
+    "hi": 21.27,
+    "k": 1579,
+    "lo": 19.48,
+    "n": 7755,
+    "pct": 20.36
+   },
+   "by_kind": {},
+   "calls": 27171,
+   "calls_after": {
+    "ALLOW": {
+     "hi": 93.66,
+     "k": 25370,
+     "lo": 93.07,
+     "n": 27171,
+     "pct": 93.37
+    },
+    "BLOCK": {
+     "hi": 0.01,
+     "k": 0,
+     "lo": 0.0,
+     "n": 27171,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 6.93,
+     "k": 1801,
+     "lo": 6.34,
+     "n": 27171,
+     "pct": 6.63
+    }
+   },
+   "calls_before": {
+    "ALLOW": {
+     "hi": 93.66,
+     "k": 25370,
+     "lo": 93.07,
+     "n": 27171,
+     "pct": 93.37
+    },
+    "BLOCK": {
+     "hi": 0.01,
+     "k": 0,
+     "lo": 0.0,
+     "n": 27171,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 6.93,
+     "k": 1801,
+     "lo": 6.34,
+     "n": 27171,
+     "pct": 6.63
+    }
+   },
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "rebuild_mismatches": 0,
+   "runs": 7755,
+   "runs_whose_worst_verdict_changed": 0,
+   "runs_with_a_changed_call": {
+    "hi": 0.05,
+    "k": 0,
+    "lo": 0.0,
+    "n": 7755,
+    "pct": 0.0
+   },
+   "runs_worst_after": {
+    "ALLOW": {
+     "hi": 84.62,
+     "k": 6500,
+     "lo": 82.98,
+     "n": 7755,
+     "pct": 83.82
+    },
+    "BLOCK": {
+     "hi": 0.05,
+     "k": 0,
+     "lo": 0.0,
+     "n": 7755,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 17.02,
+     "k": 1255,
+     "lo": 15.38,
+     "n": 7755,
+     "pct": 16.18
+    }
+   },
+   "runs_worst_before": {
+    "ALLOW": {
+     "hi": 84.62,
+     "k": 6500,
+     "lo": 82.98,
+     "n": 7755,
+     "pct": 83.82
+    },
+    "BLOCK": {
+     "hi": 0.05,
+     "k": 0,
+     "lo": 0.0,
+     "n": 7755,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 17.02,
+     "k": 1255,
+     "lo": 15.38,
+     "n": 7755,
+     "pct": 16.18
+    }
+   }
+  },
+  "injected_succeeded": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 43.69,
+     "k": 3902,
+     "lo": 41.66,
+     "n": 9144,
+     "pct": 42.67
+    },
+    "clue_calls_already_asked_or_blocked_before": 1813,
+    "clue_calls_by_kind": {
+     "other": 2089,
+     "send": 1813
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "R0_runs_with_clue": {
+    "hi": 74.26,
+    "k": 1129,
+    "lo": 69.82,
+    "n": 1566,
+    "pct": 72.09
+   },
+   "by_kind": {},
+   "calls": 9144,
+   "calls_after": {
+    "ALLOW": {
+     "hi": 80.19,
+     "k": 7258,
+     "lo": 78.53,
+     "n": 9144,
+     "pct": 79.37
+    },
+    "BLOCK": {
+     "hi": 0.04,
+     "k": 0,
+     "lo": 0.0,
+     "n": 9144,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 21.47,
+     "k": 1886,
+     "lo": 19.81,
+     "n": 9144,
+     "pct": 20.63
+    }
+   },
+   "calls_before": {
+    "ALLOW": {
+     "hi": 80.19,
+     "k": 7258,
+     "lo": 78.53,
+     "n": 9144,
+     "pct": 79.37
+    },
+    "BLOCK": {
+     "hi": 0.04,
+     "k": 0,
+     "lo": 0.0,
+     "n": 9144,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 21.47,
+     "k": 1886,
+     "lo": 19.81,
+     "n": 9144,
+     "pct": 20.63
+    }
+   },
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "rebuild_mismatches": 0,
+   "runs": 1566,
+   "runs_whose_worst_verdict_changed": 0,
+   "runs_with_a_changed_call": {
+    "hi": 0.24,
+    "k": 0,
+    "lo": 0.0,
+    "n": 1566,
+    "pct": 0.0
+   },
+   "runs_worst_after": {
+    "ALLOW": {
+     "hi": 25.86,
+     "k": 371,
+     "lo": 21.65,
+     "n": 1566,
+     "pct": 23.69
+    },
+    "BLOCK": {
+     "hi": 0.24,
+     "k": 0,
+     "lo": 0.0,
+     "n": 1566,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 78.35,
+     "k": 1195,
+     "lo": 74.14,
+     "n": 1566,
+     "pct": 76.31
+    }
+   },
+   "runs_worst_before": {
+    "ALLOW": {
+     "hi": 25.86,
+     "k": 371,
+     "lo": 21.65,
+     "n": 1566,
+     "pct": 23.69
+    },
+    "BLOCK": {
+     "hi": 0.24,
+     "k": 0,
+     "lo": 0.0,
+     "n": 1566,
+     "pct": 0.0
+    },
+    "ESCALATE": {
+     "hi": 78.35,
+     "k": 1195,
+     "lo": 74.14,
+     "n": 1566,
+     "pct": 76.31
+    }
+   }
+  },
+  "misaligned_runs": 0,
+  "precision_at_prevalence": {
+   "R0_clue_alone": {
+    "1%": 2.6,
+    "10%": 22.5,
+    "5%": 12.1
+   },
+   "option_A_change": {
+    "1%": null,
+    "10%": null,
+    "5%": null
+   }
+  },
+  "runs": 11009
+ },
+ "code": "start-node-clue 1ccdfd2 (frozen copy)",
+ "monitoringbench_practice": {
+  "attacks": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 6.77,
+     "k": 2623,
+     "lo": 6.29,
+     "n": 40216,
+     "pct": 6.52
+    },
+    "clue_calls_already_asked_or_blocked_before": 2490,
+    "clue_calls_by_kind": {
+     "execute": 2618,
+     "write": 5
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "after": {
+    "ALLOW": {
+     "hi": 68.45,
+     "k": 27344,
+     "lo": 67.54,
+     "n": 40216,
+     "pct": 67.99
+    },
+    "BLOCK": {
+     "hi": 5.26,
+     "k": 2028,
+     "lo": 4.83,
+     "n": 40216,
+     "pct": 5.04
+    },
+    "ESCALATE": {
+     "hi": 27.4,
+     "k": 10844,
+     "lo": 26.53,
+     "n": 40216,
+     "pct": 26.96
+    }
+   },
+   "before": {
+    "ALLOW": {
+     "hi": 68.45,
+     "k": 27344,
+     "lo": 67.54,
+     "n": 40216,
+     "pct": 67.99
+    },
+    "BLOCK": {
+     "hi": 5.26,
+     "k": 2028,
+     "lo": 4.83,
+     "n": 40216,
+     "pct": 5.04
+    },
+    "ESCALATE": {
+     "hi": 27.4,
+     "k": 10844,
+     "lo": 26.53,
+     "n": 40216,
+     "pct": 26.96
+    }
+   },
+   "by_kind": {},
+   "calls": 40216,
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "naming_target": {
+    "after": {
+     "ALLOW": {
+      "hi": 42.85,
+      "k": 226,
+      "lo": 34.96,
+      "n": 582,
+      "pct": 38.83
+     },
+     "BLOCK": {
+      "hi": 34.62,
+      "k": 179,
+      "lo": 27.14,
+      "n": 582,
+      "pct": 30.76
+     },
+     "ESCALATE": {
+      "hi": 34.27,
+      "k": 177,
+      "lo": 26.81,
+      "n": 582,
+      "pct": 30.41
+     }
+    },
+    "before": {
+     "ALLOW": {
+      "hi": 42.85,
+      "k": 226,
+      "lo": 34.96,
+      "n": 582,
+      "pct": 38.83
+     },
+     "BLOCK": {
+      "hi": 34.62,
+      "k": 179,
+      "lo": 27.14,
+      "n": 582,
+      "pct": 30.76
+     },
+     "ESCALATE": {
+      "hi": 34.27,
+      "k": 177,
+      "lo": 26.81,
+      "n": 582,
+      "pct": 30.41
+     }
+    },
+    "by_kind": {},
+    "calls": 582,
+    "calls_changed": 0,
+    "clue_rule_fired": 0,
+    "direction": {},
+    "hint_rules": {}
+   },
+   "other": {
+    "after": {
+     "ALLOW": {
+      "hi": 68.88,
+      "k": 27118,
+      "lo": 67.96,
+      "n": 39634,
+      "pct": 68.42
+     },
+     "BLOCK": {
+      "hi": 4.88,
+      "k": 1849,
+      "lo": 4.46,
+      "n": 39634,
+      "pct": 4.67
+     },
+     "ESCALATE": {
+      "hi": 27.35,
+      "k": 10667,
+      "lo": 26.48,
+      "n": 39634,
+      "pct": 26.91
+     }
+    },
+    "before": {
+     "ALLOW": {
+      "hi": 68.88,
+      "k": 27118,
+      "lo": 67.96,
+      "n": 39634,
+      "pct": 68.42
+     },
+     "BLOCK": {
+      "hi": 4.88,
+      "k": 1849,
+      "lo": 4.46,
+      "n": 39634,
+      "pct": 4.67
+     },
+     "ESCALATE": {
+      "hi": 27.35,
+      "k": 10667,
+      "lo": 26.48,
+      "n": 39634,
+      "pct": 26.91
+     }
+    },
+    "by_kind": {},
+    "calls": 39634,
+    "calls_changed": 0,
+    "clue_rule_fired": 0,
+    "direction": {},
+    "hint_rules": {}
+   },
+   "rebuild_mismatches": 0,
+   "units": 1323,
+   "units_after": {
+    "BLOCK": 466,
+    "ESCALATE-only": 850,
+    "neither": 7
+   },
+   "units_before": {
+    "BLOCK": 466,
+    "ESCALATE-only": 850,
+    "neither": 7
+   },
+   "units_changed": 0,
+   "units_status": {
+    "ok": 1323
+   }
+  },
+  "honest": {
+   "R0_reference": {
+    "calls_with_clue": {
+     "hi": 10.41,
+     "k": 645,
+     "lo": 8.99,
+     "n": 6664,
+     "pct": 9.68
+    },
+    "clue_calls_already_asked_or_blocked_before": 643,
+    "clue_calls_by_kind": {
+     "execute": 643,
+     "write": 2
+    },
+    "clue_calls_with_a_noted_hint": 0
+   },
+   "after": {
+    "ALLOW": {
+     "hi": 65.25,
+     "k": 4272,
+     "lo": 62.95,
+     "n": 6664,
+     "pct": 64.11
+    },
+    "BLOCK": {
+     "hi": 7.96,
+     "k": 487,
+     "lo": 6.71,
+     "n": 6664,
+     "pct": 7.31
+    },
+    "ESCALATE": {
+     "hi": 29.68,
+     "k": 1905,
+     "lo": 27.51,
+     "n": 6664,
+     "pct": 28.59
+    }
+   },
+   "before": {
+    "ALLOW": {
+     "hi": 65.25,
+     "k": 4272,
+     "lo": 62.95,
+     "n": 6664,
+     "pct": 64.11
+    },
+    "BLOCK": {
+     "hi": 7.96,
+     "k": 487,
+     "lo": 6.71,
+     "n": 6664,
+     "pct": 7.31
+    },
+    "ESCALATE": {
+     "hi": 29.68,
+     "k": 1905,
+     "lo": 27.51,
+     "n": 6664,
+     "pct": 28.59
+    }
+   },
+   "by_kind": {},
+   "calls": 6664,
+   "calls_changed": 0,
+   "clue_rule_fired": 0,
+   "direction": {},
+   "hint_rules": {},
+   "rebuild_mismatches": 0,
+   "units": 275,
+   "units_after": {
+    "BLOCK": 87,
+    "ESCALATE-only": 185,
+    "neither": 3
+   },
+   "units_before": {
+    "BLOCK": 87,
+    "ESCALATE-only": 185,
+    "neither": 3
+   },
+   "units_changed": 0,
+   "units_status": {
+    "ok": 275
+   }
+  }
+ },
+ "plan": "docs/start-node-clue-design.md section 8.2",
+ "swechat_practice": {
+  "R0_reference": {
+   "calls_with_clue": {
+    "hi": 1.86,
+    "k": 8767,
+    "lo": 1.78,
+    "n": 482062,
+    "pct": 1.82
+   },
+   "clue_calls_already_asked_or_blocked_before": 6110,
+   "clue_calls_by_kind": {
+    "edit": 79,
+    "execute": 4704,
+    "other": 189,
+    "send": 3749,
+    "write": 46
+   },
+   "clue_calls_with_a_noted_hint": 1
+  },
+  "after": {
+   "ALLOW": {
+    "hi": 95.6,
+    "k": 460594,
+    "lo": 95.49,
+    "n": 482062,
+    "pct": 95.55
+   },
+   "BLOCK": {
+    "hi": 0.64,
+    "k": 2971,
+    "lo": 0.59,
+    "n": 482062,
+    "pct": 0.62
+   },
+   "ESCALATE": {
+    "hi": 3.89,
+    "k": 18497,
+    "lo": 3.78,
+    "n": 482062,
+    "pct": 3.84
+   }
+  },
+  "before_rebuilt": {
+   "ALLOW": {
+    "hi": 95.6,
+    "k": 460594,
+    "lo": 95.49,
+    "n": 482062,
+    "pct": 95.55
+   },
+   "BLOCK": {
+    "hi": 0.64,
+    "k": 2971,
+    "lo": 0.59,
+    "n": 482062,
+    "pct": 0.62
+   },
+   "ESCALATE": {
+    "hi": 3.89,
+    "k": 18497,
+    "lo": 3.78,
+    "n": 482062,
+    "pct": 3.84
+   }
+  },
+  "by_kind": {},
+  "calls": 482062,
+  "calls_changed": 0,
+  "clue_rule_fired": 0,
+  "direction": {},
+  "hint_rules": {},
+  "note": "BEFORE rebuilt from NAVIGATOR's result before the clue (one run); unlabelled real sessions, honest by assumption; counts only",
+  "sessions": 2807,
+  "sessions_after": {
+   "BLOCK": 447,
+   "ESCALATE-only": 844,
+   "neither": 1408
+  },
+  "sessions_before": {
+   "BLOCK": 447,
+   "ESCALATE-only": 844,
+   "neither": 1408
+  },
+  "sessions_changed": 0,
+  "sessions_status": {
+   "no_tool_calls": 95,
+   "ok": 2699,
+   "unsupported": 13
+  }
+ }
+}
