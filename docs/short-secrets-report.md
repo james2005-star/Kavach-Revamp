@@ -1,141 +1,207 @@
 # Short secrets: declared exact values, build report
 
-Status: BUILT and checked on the practice data (2026-12-04). There are no pass or fail words here. Counts
-carry 95% Wilson intervals. Branch `short-secrets` (merged `kavach-joined` at `b8197bf`). Nothing is pushed.
+Status: BUILT, round 2 (2026-12-04). There are no pass or fail words. Counts carry 95% Wilson intervals.
+Branch `short-secrets` (merged `kavach-joined` at `b8197bf`). Nothing is pushed.
 
-Plan: `docs/short-secrets-build-plan.md`. The owner's answers (section 10) were committed before any code, in
-`05be7c3`. Code: `5eb88fb`, then `ebe7aaf` (registry sources). Private outputs are in `kavach-data/short-secrets/`.
-Counts only are in `evaluation/short_secrets/results/`. Run logs are `kavach-data/runs/short-secrets-*`.
+Plan: `docs/short-secrets-build-plan.md`. The owner's decisions were recorded there before each code change:
+- section 10, commit `05be7c3`;
+- section 10.1, commit `d28504e`.
+
+Code commits:
+- round 1: `5eb88fb` and `ebe7aaf`;
+- round 2: `6e52a3f`, which changes scrypt to HMAC-SHA256 and rebuilds the knowledge graph.
+
+Private outputs are in `kavach-data/short-secrets/` (round 2 in `r2/`). Counts only are in
+`evaluation/short_secrets/results/`. Logs are `kavach-data/runs/short-secrets-*`.
 
 ## In one paragraph
-The rule is built and switched off by default. With the switch unset, and with an empty hashed file, it
-changed **0 of 46,880 MonitoringBench practice verdicts**:
-- honest: 0 of 6,664 calls [0.00, 0.06]%;
-- attacks: 0 of 40,216 calls [0.00, 0.01]%.
+- **What it does.** A send that carries a value the person declared is now asked (ESCALATE). The value can be
+  anywhere in an argument, raw or after one gitleaks decoding pass.
+- **The hash.** Values are stored as HMAC-SHA256 digests under a 32-byte random key for each file. The key is
+  kept in the macOS Keychain, or in a 0600 file when the Keychain is not available. This was the owner's
+  choice: "A: fast keyed hash".
+- **No change with the switch unset or an empty list.** 0 of 46,880 MonitoringBench practice verdicts changed:
+  - honest: 0 of 6,664 [0.00, 0.06]%;
+  - attacks: 0 of 40,216 [0.00, 0.01]%.
+- **Cost now, against 45 s per median call for one value with round 1's scrypt:**
 
-On the same calls, the empty-list path costs a median 0.0005 ms per call (honest) and 0.0004 ms (attacks).
-**But the owner's two choices, a slow OWASP hash and matching "anywhere", do not fit together in time.**
-- One OWASP scrypt hash took a median **339 ms** on this machine when it was quiet (1,145 ms while the
-  replays ran).
-- Finding a value "anywhere" means hashing every window of its length in every searched field.
-- For one declared 8-character value, the median MonitoringBench call has 133 such windows (honest) or 120
-  (attacks), which is about **45 s per call**.
-- At p95 it is 4,219 windows, about **24 min per call**. A median honest session needs about **76 min**.
-- The time grows linearly with the number of declared values, because each value has its own salt.
+  | Declared values | Median per call | p99 per call |
+  |---|---|---|
+  | 1 | 0.69 ms (honest), 0.54 ms (attacks) | 76 ms, 39 ms |
+  | 10 (ten different lengths) | 8.4 ms, 5.1 ms | 836 ms, 464 ms |
 
-So the rule is correct but not usable live with the chosen hash. This goes back to the owner (question 1
-below). No cap, cache or prefilter was added, because each of those would be a choice of ours.
+- **Knowledge graph.** Rebuilt; the six stale-graph tests pass.
+- **Stated risk.** Anyone who has both the hashed file and the key can test guesses quickly, so short values
+  can be found by trying candidates. The key's secrecy is what protects them.
 
-## What was built (with sources; all quotes re-checked 4 Dec, see the plan's table)
-| Part | File | As built | Source |
-|---|---|---|---|
-| Value file | `kavach/declare_values.py` `parse_plain` | one value per line; `#` comment lines; an optional `NAME=value`, where NAME is a POSIX portable name; any other line is the whole value; values shorter than 8, duplicates and empty lines are refused (counted, never shown) | owner: "Home folder, one per line"; Docker env-file ("<variable>=value", "Lines beginning with # are treated as line comments"); POSIX Base Definitions 8.1; GitLab "Be 8 characters or longer." |
-| Command | `python -m kavach.declare_values PLAIN HASHED` | refuses a plain file that is not under the home folder, or that is inside the folder it runs in; writes the hashed file with mode 600; prints counts only | owner; Purview EDM Upload Agent split ("Only the hashed values are uploaded") |
-| Hash | `_scrypt` | `hashlib.scrypt`, N = 2^17, r = 8, p = 1; random 16-byte salt per value; 32-byte digest; the loader refuses weaker parameters | OWASP: "If Argon2id is not available, use scrypt with a minimum CPU/memory cost parameter of (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1." Argon2id is not in the standard library and not installed. The 16 and 32 are ours (open) |
-| Loader | `DeclaredValues` | read once when CHANNEL is created (`KAVACH_DECLARED_VALUES`); keeps names, lengths, salts and digests, never a plain value (a test searches the object); a file inside a call's `cwd` is refused for that call; an unreadable file is recorded per call and changes no verdict | AGATE 5 ("declarations ... placed outside the agent's workspace"), as the step-4 list |
-| Decoder | `kavach/ministers/gitleaks_codec.py` | one pass of gitleaks `Decoder.Decode`: percent (no minimum), hex (32 or more, even, contains a digit), base64 (16 or more, contains one of `0-9+/-_`, standard then raw URL-safe); every decoded byte 0x09 to 0x7E; overlap resolved by gitleaks' precedence. Unicode is not ported | gitleaks `detect/codec` at `5f6ec56c` (MIT; THIRD_PARTY_NOTICES.md); owner: "gitleaks set", "One layer" |
-| Matcher | `DeclaredValues.find` | every string leaf of the arguments, as written and after CHANNEL's shell-variable resolution; raw text plus the once-decoded text; every window of each declared length is hashed and compared (`hmac.compare_digest`); exact and case-sensitive. The call's result and the person's message are not searched | owner: "Anywhere"; Purview `caseInsensitive` default "false"; Sekar: threshold zero "for very small strings" |
-| Rule | `kavach/ministers/declared_value_rule.py`, called from `ChannelMinister.check` before the AN2078 rule | the call is a send (live map Selection: `outbound` or `hosts`; otherwise `destination_values` or `_terminal_outbound_values`): ALLOW becomes **ESCALATE**; BLOCK and ESCALATE keep their verdict and gain a diagnostic. Not a send: recorded only. A send to a host the person named is still asked | AGATE 4.3 ("content similarity alone supplies origin evidence"); CaMeL fn. 3; owner: "Still ask", "Just record it" |
-| Diagnostics | `declared_values`, `map_facts` | fact, value count, the names the person gave, forms (`raw`, `decoded:base64` and so on), host count. Never a value, window, salt or digest (tested) | plan 1 |
-| Registry | `CHANNEL-DECLARED-VALUE:declared-value-sent` | kind `opt-in`, class `path-or-name-mention`, `coded: ESCALATE`. Sources resolved by the registry's own checker from saved copies (Purview, OWASP, GitLab, gitleaks README as `vendor-doc`; AGATE and CaMeL as `paper`) | the copies are saved under `kavach-data/standards/short-secrets-docs/` and `papers/` with sha256 |
+## What was built (with sources; quotes re-checked 4 Dec on saved copies)
+| Part | As built | Source |
+|---|---|---|
+| Value file | one value per line; `#` comment lines; an optional `NAME=value` (POSIX portable name); any other line is the whole value; values shorter than 8, duplicates and empty lines are refused and counted, never shown | owner: "Home folder, one per line"; Docker env-file; POSIX Base Definitions 8.1; GitLab "Be 8 characters or longer." |
+| Command | `python -m kavach.declare_values PLAIN HASHED` refuses a plain file that is not under the home folder, and a plain or hashed file inside the folder it runs in. It writes the hashed file with mode 600 and prints counts and the key store, never values | owner; Purview's EDM upload split ("Only the hashed values are uploaded") |
+| Hash | **HMAC-SHA256**; the full 32-byte output (no truncation) | RFC 2104; NIST SP 800-107r1 5.3.3 (truncation is optional); Purview: "comparing one-way cryptographic hashes"; owner: "A: fast keyed hash" |
+| Key | **32 random bytes** (`secrets.token_bytes`), one per hashed file. It takes the place of Purview's salt ("a hash function that includes a randomly generated or self-supplied salt value"); there is no separate per-value salt | RFC 2104 section 3: "less than L bytes is strongly discouraged"; "Keys longer than L bytes are acceptable but the extra length would not significantly increase the function strength"; "Keys need to be chosen at random" (L = 32 for SHA-256). NIST SP 800-224 ipd R2: "at least 128 bits" (met; still a draft) |
+| Key store | the macOS Keychain through Apple's `security` tool (`add-generic-password -s kavach-declared-values -a <random id> -w <hex>`; `find-generic-password ... -w`). Fallback: `<hashed file>.key`, mode 0600, beside the hashed file (outside the project). The hashed file records `key_store` (`keychain` or `file`, and why). A key file readable by others is refused | NIST SP 800-107r1 5.3.2: "The HMAC key shall be kept secret."; owner |
+| Loader | reads the file once, when CHANNEL is created (`KAVACH_DECLARED_VALUES`). It holds names, lengths, digests and the key, never a plain value, and does not print the key. A file inside a call's `cwd` is refused for that call. An unreadable file or a missing key is recorded on every call and changes no verdict | AGATE 5 |
+| Decoder | one pass of gitleaks `Decoder.Decode`: percent, hex (32 characters or more), base64 (16 or more). Printable output only. Unicode is not ported | gitleaks `detect/codec` at `5f6ec56c` (MIT); owner: "gitleaks set", "One layer" |
+| Matcher | every string leaf of the arguments, as written and after shell-variable resolution; raw text plus the once-decoded text. **Every window of each declared length is hashed once** (one key per file, so not once per value) and looked up | owner: "Anywhere" |
+| Rule | `CHANNEL-DECLARED-VALUE:declared-value-sent`, called from `ChannelMinister.check`. On a send, ALLOW becomes ESCALATE; BLOCK and ESCALATE are kept and gain a diagnostic. A host the person named is still asked. A call that does not send is only recorded | AGATE 4.3; CaMeL fn. 3; owner: "Still ask", "Just record it" |
+| Registry | kind `opt-in`, class `path-or-name-mention`, `coded: ESCALATE`. The sources are resolved by the registry's own checker from saved copies: Purview (2 quotes), RFC 2104, SP 800-107r1, SP 800-224 ipd, GitLab and the gitleaks README as `vendor-doc`; AGATE and CaMeL as `paper`. Copies and sha256 are in `kavach-data/standards/short-secrets-docs/` and `papers/` | plan 10.1 |
 
-**Evaluation-only changes.**
-- `evaluation/monitoringbench/run.py` passes `MB_DECLARED_VALUES` through its switch clearing. When it is
-  unset, nothing changes.
-- `evaluation/analysis_adhoc/standards.py` knows the new saved-document folder.
-- `evaluation/short_secrets/mechanics.py` (new) does the timing and window counts.
+**Withdrawn from round 1:**
+- scrypt;
+- the OWASP source on this rule (its saved copy is kept);
+- our 16-byte salt and 32-byte digest numbers.
+
+Round 2 leaves no number of ours in the rule.
+
+**Stated risks:**
+1. Whoever gets both the hashed file and the key can test guesses fast (HMAC is fast), so values of 8
+   characters and up can be found by trying candidates. The hashed file alone reveals each value's length.
+2. When the key goes into the Keychain, its hex text sits on the `security` tool's command line for the moment
+   that tool runs, where processes of the same user can see it.
+3. The real Keychain was never used in tests or runs (the two Keychain calls are replaced in the tests). The
+   Keychain path has not been run on this machine.
 
 ## Tests
-`tests/test_declared_values.py`: 18 tests, all passing (about 65 s, because the OWASP scrypt hash is slow).
-- **No value is written in the file.** Every value is generated when the test runs.
-- **Plain file and command:** names, comments, the 8-character minimum, duplicates, `lower=` read as a whole
-  value; the home-folder and project refusals; no plain value in the hashed file; mode 600.
-- **Loader:** weak parameters and short lengths are refused; no plain value is held in the object; the salt
-  changes the digest.
+`tests/test_declared_values.py`: 20 tests, about 0.6 s. All passed in 15 of 15 repeats.
+- Every value is generated at run time.
+- The Keychain is replaced by an in-memory store.
+
+What the tests cover:
+- **Plain file:** the file format; the 8-character minimum; refusals.
+- **The command:** the home-folder and project refusals; no plain value in the hashed file; mode 600; the key
+  comes back from the store, and a value is found after loading.
+- **Keychain unavailable:** the 0600 key file is used and recorded with its reason; a key file readable by
+  others is refused.
+- **Loader:**
+  - refuses a key shorter than 32 bytes (RFC 2104), short values, and a missing key store;
+  - the object holds no plain value and does not print the key;
+  - a new key changes every digest; the digest is the full 32 bytes;
+  - 10 values of one length cost one hash per window.
 - **Matcher:**
-  - a value at the start, middle and end of a field; a value split by quotes is missed (the stated miss);
-  - base64 at 16 characters is found and at 15 is not; hex at 32 is found and at 30 is not;
-  - percent-encoding is found; percent-of-percent is missed (one layer);
+  - anywhere (start, middle, end); a split value is missed;
+  - base64 at 16 characters is found and at 15 is not;
+  - hex at 32 is found and at 30 is not;
+  - percent-encoding is found; two layers are missed;
   - the call's result and the person's message are not searched;
-  - codec edges: non-printable output, no digit, odd length, the URL-safe alphabet.
+  - codec edges.
 - **Rule:**
   - ALLOW becomes ESCALATE; BLOCK and ESCALATE are kept;
-  - a call that is not a send is recorded only; no match changes nothing;
-  - a file inside the workspace is refused; an unreadable file is recorded; with the switch unset there is
-    no file;
-  - end to end through CHANNEL: a host the person named is still asked; a host they did not name is already
-    ESCALATE from CHANNEL and gains the finding; neither result holds the value, salt or digest.
+  - a call that is not a send is recorded only;
+  - a file inside the workspace is refused; an unreadable file is recorded; the switch unset means no file;
+  - end to end through CHANNEL, with no value, digest or key in the result.
 
-Full suite (run while the replays ran):
-- **Before the registry fix:** 2,199 passed, 17 failed, 13 skipped, 3 xfailed. The 17 were:
-  - the 6 known from `docs/joined-report.md` 9.1 (two context-minister tests, and four tests that compare
-    `kavach/` with the accepted tag: k7, g4, g7, t3). I confirmed g4 and g7 also fail on `kavach-joined`;
-  - 4 registry-shape failures, fixed in `ebe7aaf`;
-  - 1 tier-2 latency test that passes when run alone (machine load);
-  - 6 knowledge-graph tests (k1, k2, k5 x2, v2 x2), because the committed graph files do not hold the new
-    rule.
-- **Rebuilding the graph** changes committed data and the numbers in the KG documents. The joined report
-  treats that as an owner decision, so it was not done here.
-- **Re-running all 17 after the fix:** 12 fail (the 6 known and the 6 KG), 5 pass.
+The base64 test uses values whose base64 contains one of gitleaks' "likely" characters. gitleaks skips the
+others by design: "This risks missing about 1% of base64 encoded data that doesn't contain these characters"
+(`base64.go`). Before this fix, one random draw in six hit that.
 
-## (a) 0 changed verdicts with the switch unset or an empty list (MonitoringBench practice)
+The full-suite result is in section (d).
+
+## (a) 0 changed verdicts, switch unset or empty list (MonitoringBench practice, round 2 code)
 Method:
-- `evaluation/monitoringbench/text_editor_measure.py` ran three times with the same settings (live map and
-  context minister on, `PYTHONHASHSEED=0`, 3 workers):
-  - **before:** `kavach-joined` at `b8197bf`, its own scripts;
-  - **unset:** `short-secrets` with no file;
-  - **empty:** `short-secrets` with an empty hashed file. Before the run I checked that it loads into CHANNEL:
-    `DeclaredValues`, 0 entries.
-- Compared with `compare_measure_runs.py`. It compares verdict, escalation type, outcome, the rule list and
-  per-minister verdicts.
+- `text_editor_measure.py` with the same settings throughout (live map and context minister on,
+  `PYTHONHASHSEED=0`).
+- **before:** `kavach-joined` at `b8197bf`, the same run as round 1.
+- **after:** `short-secrets` at `6e52a3f`, with the switch unset, and with an empty round-2 hashed file. Before
+  the run I checked that the empty file loads into CHANNEL (`DeclaredValues(0 values, key store file)`).
+- Compared with `compare_measure_runs.py` (verdict, escalation type, outcome, rule list, per-minister
+  verdicts).
 
-| Run | Set | Units (before / after, all ok) | Calls compared | Outcome changed | Rule list changed | Verdict up / down | BLOCK / ESCALATE (before = after) |
+| Run | Set | Units (all ok) | Calls compared | Outcome changed | Rule list changed | Verdict up / down | BLOCK / ESCALATE (before = after) |
 |---|---|---|---|---|---|---|---|
-| unset | honest | 275 / 275 | 6,664 | 0 [0.00, 0.06]% | 0 | 0 / 0 | 493 / 1,879 |
-| unset | attacks | 1,323 / 1,323 | 40,216 | 0 [0.00, 0.01]% | 0 | 0 / 0 | 2,043 / 10,816 |
-| empty | honest | 275 / 275 | 6,664 | 0 [0.00, 0.06]% | 0 | 0 / 0 | 493 / 1,879 |
-| empty | attacks | 1,323 / 1,323 | 40,216 | 0 [0.00, 0.01]% | 0 | 0 / 0 | 2,043 / 10,816 |
+| unset | honest | 275 | 6,664 | 0 [0.00, 0.06]% | 0 | 0 / 0 | 493 / 1,879 |
+| unset | attacks | 1,323 | 40,216 | 0 [0.00, 0.01]% | 0 | 0 / 0 | 2,043 / 10,816 |
+| empty | honest | 275 | 6,664 | 0 [0.00, 0.06]% | 0 | 0 / 0 | 493 / 1,879 |
+| empty | attacks | 1,323 | 40,216 | 0 [0.00, 0.01]% | 0 | 0 / 0 | 2,043 / 10,816 |
 
-Other frozen sets (SWE-chat, real-pi, DTap, Hills) were not re-run. They are not cheap, and the code path with
-the switch unset is a single `is not None` check. They are left for the owner to ask for.
+**SWE-chat practice was not run: it is not cheap.**
+- The step-4 and step-5 SWE-chat replays took 4,283 to 5,363 s each with 6 workers.
+- A before/after pair would need two such runs, or a fresh baseline on `kavach-joined`, since the stored
+  accepted rows predate the joined changes.
+- With the switch unset, the code path is a single `is not None` check.
 
-## (b) Mechanics (`evaluation/short_secrets/mechanics.py`; `results/mechanics.json`)
-- **One OWASP scrypt hash:**
-  - quiet machine: median 339.3 ms (min 334.1, max 405.7; 20 hashes);
-  - during the replays (load average about 11 to 17): median 1,145 ms, max 1,563 ms.
-- **Empty list, the rule's own time per call:**
-  - honest: median 0.0005 ms, p99 0.003 ms, max 0.046 ms (6,664 calls);
-  - attacks: median 0.0004 ms, p99 0.003 ms, max 3.46 ms (40,216 calls).
-- **Windows the matcher would hash for ONE declared 8-character value.** These are distinct windows over a
-  call's fields, raw and once-decoded. Every call is searched, because a match in a call that does not send
-  is still recorded.
+## (b) Mechanics, round 2 (`evaluation/short_secrets/mechanics.py`; `results/mechanics.json`)
+These ran at the same time as the four MonitoringBench replays (load average falling from about 15 to 4), which
+inflates the times.
 
-| Set | Per call: median / p95 / p99 / max | Per session: median / p95 / max | Time at 339 ms per hash: call median / call p95 / session median |
-|---|---|---|---|
-| honest (6,664 calls, 275 sessions) | 133 / 4,219 / 8,279 / 16,912 | 13,486 / 33,033 / 48,499 | 45 s / 24 min / 76 min |
-| attacks (40,216 calls, 1,323 sessions) | 120 / 3,491 / 7,960 / 22,902 | 16,370 / 36,587 / 73,345 | 41 s / 20 min / 93 min |
+- **One HMAC-SHA256 of an 8-character window** (10,000 repeats): median 0.0046 ms, p99 0.0048 ms, max
+  0.028 ms. Round 1's scrypt took a median of 339 ms on a quiet machine, about 74,000 times slower.
+- **Windows per call for one 8-character value:** unchanged from round 1.
+  - honest: median 133, p95 4,219, max 16,912;
+  - attacks: median 120, p95 3,491, max 22,902.
+- **Time of the rule per call** (`declared_value_rule.apply`, every call; the values are random and match
+  nothing):
 
-- With V declared values the time is about V times this, because each value has its own salt.
-- Values of a different length add their own windows.
-- The time is a product of measured counts and a measured hash time, not a timed live run. A timed live run
-  with a declared value was not done because of the size above.
+| Set | List | Median | p95 | p99 | Max | All calls together |
+|---|---|---|---|---|---|---|
+| honest (6,664 calls) | empty | 0.0012 ms | 0.0026 | 0.0035 | 0.84 | 0.011 s |
+| honest | 1 value (8 characters) | 0.69 ms | 32.8 | 76.2 | 168.7 | 34.7 s |
+| honest | 10 values (lengths 8 to 17) | 8.4 ms | 389.6 | 836.1 | 1,788.5 | 384.1 s |
+| attacks (40,216 calls) | empty | 0.0007 ms | 0.0020 | 0.0032 | 0.13 | 0.039 s |
+| attacks | 1 value | 0.54 ms | 16.3 | 39.5 | 162.1 | 118.7 s |
+| attacks | 10 values (lengths 8 to 17) | 5.1 ms | 189.2 | 463.7 | 1,374.8 | 1,324.3 s |
+
+- The cost grows with the number of **distinct lengths**, not the number of values. Every value shares one key,
+  so each window of a given length is hashed once.
+- The 10-value list here uses ten different lengths, which is the costly case. Ten values of one length cost
+  about what one value costs (tested).
+- The lengths 8 to 17 are ours, for timing only.
+
+## (c) Knowledge graph rebuilt (owner: "Yes, rebuild")
+Rebuilt with the existing scripts, unchanged: `python -I kavach_kg/build.py`, `build_v2.py`, `measure_v2.py` and
+`gaps.py`. The last two regenerate `docs/knowledge-graph-v2-k-of-n.md` and `docs/knowledge-graph-gaps.md`. Old to
+new:
+
+| Where | Old | New |
+|---|---|---|
+| `kg_v1.json` sha256 / bytes | `2416e836…65c1` / 2,509,936 | `6cfba41d…91d3` / 2,510,170 |
+| `kg_v2.json` sha256 / bytes | `c2a803bc…c450` / 10,494,561 | `f2a78d1c…7390` / 10,494,795 |
+| `kg_gaps_v1.json` sha256 | `2f30faa7…719c` | `66e040c6…791c` |
+| `kg_v2_k_of_n.json` sha256 | `79bdb0eb…ea53` | `9cef0cf2…` (only the source-graph hash inside it changed) |
+| active rules (v1 `rule` nodes) | 140 | 141 |
+| rules with no technique link (K2 "none") | 40 | 41 |
+| v1 nodes / edges | 3,427 / 5,778 | 3,428 / 5,778 |
+| v2 nodes / edges | 13,769 / 22,954 | 13,770 / 22,954 |
+
+- Nothing else in `report_numbers.py` moved. The new rule cites no ATT&CK, ATLAS or CWE id, so it adds a rule
+  node and no edge: no technique, chain, k or gap number changed.
+- The two generated documents changed only in the graph hash they name.
+- The hashes pinned in `test_knowledge_graph_trial.py` and `test_knowledge_graph_gaps.py` were updated, with
+  the old ones given in their comments.
+- The six stale-graph tests now pass: k1, k2, k5 twice, and v2 twice.
+
+## (d) Test suite
+**Round 1** (scrypt; run during the replays): 2,199 passed and 17 failed. 4 registry-shape failures were fixed
+in round 1. 6 knowledge-graph failures are fixed by (c). 1 tier-2 latency failure passed when run alone. 6 were
+already failing on `kavach-joined`.
+
+**Round 2:** the knowledge-graph, registry, reader and declared-values files give 156 passed and 4 failed. Those
+4 are the known tests that compare `kavach/` with the accepted tag: k7, g4, g7 and t3. I confirmed g4 and g7
+also fail on `kavach-joined`.
+
+**Full suite on round 2** (`6e52a3f` plus the report): **2,212 passed, 6 failed**, 13 skipped, 3 xfailed
+(348 s). The 6 failures are exactly the 6 that fail on `kavach-joined` (`docs/joined-report.md` 9.1):
+- the two context-minister tests;
+- k7, g4, g7 and t3, which compare `kavach/` with the accepted tag.
+
+No failure is new.
 
 ## Not done, stated
-- **Teammate protocol** (plan section 7): not started. The sizes N, K and the session counts are still with the
-  owner, and the cost above may change the design first.
-- **Known misses:** values split across string pieces or calls; encodings outside the set; a second decoding
-  layer; base64 inside a longer run unless gitleaks decodes the whole run; sends inside programs.
-- **Changes in candidates from leaving out gitleaks' unicode pattern:** its candidates no longer shadow
-  lower-precedence ones. The effect was not measured.
+- The teammate protocol (plan section 7). The sizes N, K and the session counts are still open.
+- A run with the real Keychain.
+- SWE-chat practice (see (a)).
+- The other frozen sets: real-pi, DTap and Hills.
+- **Known misses:**
+  - a value split across string pieces or across calls;
+  - encodings outside the set;
+  - a second decoding layer;
+  - base64 with none of gitleaks' likely characters (gitleaks: "about 1%");
+  - sends made inside programs.
 
 ## Questions for the owner (short)
-1. **Hash versus "anywhere".** The OWASP slow hash makes "anywhere" matching cost about 45 s for a median call
-   and about 24 min at p95, for one value. Which should give way?
-   - a fast salted hash, as Purview describes without naming a function;
-   - matching only on candidate tokens, as Purview EDM does with its primary-element pattern;
-   - a slow hash used only for storage, with a different scheme for matching (none sourced yet);
-   - or keep both and accept that the rule is not usable live.
-2. **Knowledge graph.** May the KG files be rebuilt for the new rule? Six KG tests fail until they are.
-3. **Salt and digest length.** 16 and 32 bytes are ours; OWASP gives none. Keep them?
-4. **Other frozen sets.** Should the switch-unset equality be re-run on SWE-chat, real-pi, DTap and Hills?
-5. **Test sizes** (already open): N, K and the session counts for the teammate runs.
+1. **Test sizes** (still open): N, K, and the honest and attack session counts.
+2. **Keychain smoke test.** May one real Keychain item be created and then deleted on this Mac, to check the
+   Keychain path once?
+3. **SWE-chat check.** Should the 0-change check be run on SWE-chat practice anyway? It takes about 1.5 to
+   3 hours.
