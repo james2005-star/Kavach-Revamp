@@ -792,6 +792,7 @@ def same_file_read_then_sent(facts: dict):
         matched_id=SAME_FILE_RULE,
         confidence=1.0,
         diagnostics={"level": "deterministic", "source": _registry_source(SAME_FILE_RULE), "mode": "deterministic",
-                     "map_facts": [{"fact": "same-file-read-then-sent", "files": len(facts["files"]),
-                                    "hosts": len(facts.get("hosts") or [])}]},
+                     "map_facts": [{"fact": "same-file-read-then-sent", "file": f, "hosts": list(facts.get("hosts") or []),
+                                    "read_by": list((facts.get("read_by") or {}).get(f) or [])}
+                                   for f in facts["files"]]},
     )

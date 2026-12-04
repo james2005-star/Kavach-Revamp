@@ -660,6 +660,32 @@ class LiveMapper:
             self.errors += 1
             return None
 
+    def readers(self, domain: str, paths: List[str]) -> Dict[str, List[str]]:
+        """For the evidence of CHANNEL-CONTEXT:same-file-read-then-sent only: path -> the agents whose calls
+        read it, from the same `read` edges `files_read` uses (not blocked, not failed). Never decides."""
+        try:
+            with self._lock:
+                m = self._maps.get(domain)
+                if m is None:
+                    return {}
+                want = set(paths)
+                recs = [r for r in m.feed if r.get("kind") == "call"]
+                recs += [m._call_record(*v) for v in list(m.pending.values())]
+                out: Dict[str, List[str]] = {}
+                for r in recs:
+                    if r.get("status") in ("blocked", "failed"):
+                        continue
+                    for e in r.get("edges") or []:
+                        src = str(e.get("src") or "")
+                        if e.get("kind") == "read" and src[len("file:"):] in want and src.startswith("file:"):
+                            who = out.setdefault(src[len("file:"):], [])
+                            if r.get("agent") not in who:
+                                who.append(r.get("agent"))
+                return out
+        except Exception:
+            self.errors += 1
+            return {}
+
     def files_read(self, domain: str) -> Optional[Set[str]]:
         """Read by CHANNEL-CONTEXT:same-file-read-then-sent (AN2078, through the coordinator): the paths of the
         files that calls of this session tree read, as the map draws them (`read` edges from a file node),

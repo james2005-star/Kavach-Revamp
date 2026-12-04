@@ -175,6 +175,8 @@ class VerdictLog:
                 if verdict not in (None, "ALLOW") and isinstance(diag.get("map_facts"), list):
                     # the live map's facts this vote used, exactly as the minister put them in its evidence
                     vote["map_facts"] = [dict(f) for f in diag["map_facts"][:MAX_ACTION_MARKS] if isinstance(f, dict)]
+                    if isinstance(diag.get("facts_from"), str):
+                        vote["facts_from"] = diag["facts_from"]      # "live map" or "session record"
                 if verdict not in (None, "ALLOW") and isinstance(diag.get("session_evidence"), dict):
                     vote["session_evidence"] = {k: diag["session_evidence"].get(k) for k in ("evidence", "seen_in")}
                 if name == "CHANNEL":

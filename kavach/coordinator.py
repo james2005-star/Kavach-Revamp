@@ -304,7 +304,10 @@ class Coordinator:
         if not earlier:
             return None
         common = sorted(reads & earlier)
-        return {"files": common, "hosts": list(got["sends"])} if common else None
+        if not common:
+            return None
+        # who read each file earlier, for the verdict's evidence only (the map's same `read` edges)
+        return {"files": common, "hosts": list(got["sends"]), "read_by": self.live_map.readers(domain, common)}
 
     def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
         """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):

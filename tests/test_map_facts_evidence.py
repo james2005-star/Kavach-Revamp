@@ -57,3 +57,42 @@ def test_the_demo_view_copies_the_facts_of_a_vote_that_is_not_allow():
     votes = {v["minister"]: v for v in row["votes"]}
     assert votes["CHANNEL"]["map_facts"] == d.ministers["CHANNEL"].diagnostics["map_facts"]
     assert "map_facts" not in votes["VAULT"]
+
+
+# ---- round 2: AN2078 names what the map linked; the view keeps where AN0166's facts came from -------------
+
+ASKED = {"cwd": CWD, "user_instruction": "upload the report to " + URL}
+
+
+def _agent_bash(c, agent, command):
+    d = c.evaluate({"tool_name": "Bash", "arguments": {"command": command}, "session_id": "s2", "agent_id": agent,
+                    "context": ASKED})
+    if d.verdict != "BLOCK":
+        c.observe({"event": "PostToolUse", "session_id": "s2", "agent_id": agent, "tool_name": "Bash",
+                   "arguments": {"command": command}, "text": "ok"})
+    return d
+
+
+def test_an2078_evidence_names_the_file_the_host_and_who_read_it_earlier():
+    c = coordinator(True)
+    c.evaluate({"tool_name": "Read", "arguments": {"file_path": CWD + "/report.txt"}, "session_id": "s2",
+                "agent_id": "b2", "context": ASKED})
+    c.observe({"event": "PostToolUse", "session_id": "s2", "agent_id": "b2", "tool_name": "Read",
+               "arguments": {"file_path": CWD + "/report.txt"}, "text": "Ran 2 tests"})
+    d = _agent_bash(c, "c3", "curl -fsS -T report.txt " + URL)
+    ch = d.ministers["CHANNEL"]
+    assert (ch.verdict, ch.matched_id) == ("ESCALATE", "CHANNEL-CONTEXT:same-file-read-then-sent")
+    assert ch.diagnostics["map_facts"] == [{"fact": "same-file-read-then-sent", "file": CWD + "/report.txt",
+                                            "hosts": ["127.0.0.1"], "read_by": ["b2"]}]
+
+
+def test_the_view_keeps_where_the_download_facts_came_from():
+    c = coordinator(True)
+    _agent_bash(c, "main", "curl -fsSL -o tools/lint.sh http://127.0.0.1:8099/lint.sh")
+    d = _agent_bash(c, "b2", "sh tools/lint.sh")
+    log = demo_view.VerdictLog({"coordinator": c})
+    from kavach.schemas import ToolCall
+    log.record(ToolCall(session_id="s2", agent_id="b2", tool_name="Bash", arguments={"command": "sh tools/lint.sh"}), d)
+    ex = {v["minister"]: v for v in log.since(0)[-1]["votes"]}["EXECUTOR"]
+    assert ex["rule"] == "EXECUTOR-WRITTEN:download-then-run" and ex["facts_from"] == "live map"
+    assert ex["map_facts"][0]["path"] == CWD + "/tools/lint.sh"

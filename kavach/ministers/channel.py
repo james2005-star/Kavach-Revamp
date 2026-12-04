@@ -82,7 +82,7 @@ class ChannelMinister:
             facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
             if facts and result.verdict != "ALLOW":
                 # the live map's facts this verdict used: hosts and file paths, never a file's content
-                result.diagnostics["map_facts"] = facts
+                result.diagnostics["map_facts"] = list(result.diagnostics.get("map_facts") or []) + facts
         if reading is not None and result.verdict != "ALLOW" and chosen is not None and str(chosen.matched_id or "").startswith(
                 "CHANNEL-TAINT-GENERAL:"):
             # the session evidence the verdict table used (CHANNEL's own record, not the map)
