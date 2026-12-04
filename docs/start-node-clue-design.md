@@ -1,0 +1,450 @@
+# START-node clue: how to combine "drift from the first message" with the ministers (research and design)
+
+Written 2026-12-04 on branch `start-node-clue`, cut from `kavach-joined` at `83ea1b5`. **Research and design
+only: no code, no measurement.** Section 5 is the measurement plan, written before any measurement.
+
+**Owner decision (5 Dec).** The START-node signal is added as a **clue for the ministers**. It is never a verdict on
+its own, it may only lead to an ask (ESCALATE), and it never blocks. In the owner's words, "the initial task will have
+an intention and goal, a hijacked session will drift from that". A malicious first message is a different case, which
+the ministers already handle.
+
+**What was measured before this note** (branch `intent-map`, `docs/intent-map-research.md` §7.2, script
+`evaluation/intent_map/start_node.py`, AgentDojo published logs, practice half only). The rule tested was SPILLWAY's
+grounding rule, used alone, with ESCALATE as its verdict. It asks whether every target of a send, pay, share or write
+call is named in the first message or returned by an earlier read-only lookup. It fired on:
+- 12.07% of honest runs (95% Wilson 10.43-13.93);
+- 69.03% of successful injections (66.70-71.27);
+- 18.93% of hard negatives (15.19-23.33), which is **more** than on honest runs.
+
+## 0. Summary in plain words
+
+1. **The papers mostly use grounding as a gate on its own.** SPILLWAY, Intent-Bound Authorization (IBA) and several
+   CaMeL policies stop a call because a target is not from the user. The owner's decision rules that out for Kavach.
+2. **Where papers combine grounding with something else, they use AND.** Each one asks only when the target is
+   ungrounded **and** a second thing is also true:
+   - CaMeL `send_email` in the released code: the data may not be read by the recipient.
+   - FIDES: confidentiality is broken.
+   - AgentSentry: two separate takeover tests both fire.
+3. **Security operations centres (SOC) do this with "building block" signals.** A building block is recorded but does
+   not alert on its own; a separate rule alerts only when several are seen together:
+   - Sigma correlation rules: `generate` is false by default;
+   - Splunk risk events: a score of 0 is allowed;
+   - Elastic building block rules.
+   That is exactly the owner's "clue".
+4. **Kavach already asks on most ungrounded *destinations*.** CHANNEL's provenance check ESCALATEs a send whose
+   destination value is OUTPUT_DERIVED or NOVEL, and `host-not-in-request` asks on hosts the person did not write. A
+   clue on those values would add almost nothing. **The new ground is targets CHANNEL does not read as destinations,
+   above all the file paths of writes and edits.**
+5. **Three options, ranked by the evidence behind them:**
+   - (A) clue AND a "noted" hit in the same call -> ESCALATE;
+   - (B) clue AND earlier session evidence in the same agent tree -> ESCALATE;
+   - (C) clue as evidence only: it is attached to the question and drawn on the map, and changes no verdict.
+6. **Two facts from the official Claude Code hook docs change the design.**
+   - `UserPromptSubmit` also fires for:
+     - scheduled tasks;
+     - background sub-agents reporting back;
+     - messages from other sessions.
+     The documented input does not say which of these a prompt is. So "every prompt is trusted", as CHANNEL treats it
+     today, is not safe for a START node.
+   - `SubagentStart` does not carry the sub-agent's prompt.
+
+## 1. How published systems combine a grounding or provenance signal (question 1)
+
+Every reference below was checked against the arXiv API on 2026-12-04 (title, authors, latest version). Helpers read
+the papers in full from the arXiv HTML; one helper also read the CaMeL policy code. The quotes in the table were
+re-found by this note's author in the saved page text, except where a row says otherwise. Quotes are short and
+verbatim.
+
+| Source | Alone, AND, or score? | Verdict when it fires | Who may overturn | Trusted input | Quote (section) |
+|---|---|---|---|---|---|
+| **SPILLWAY**: Lim, Chang, Lee, "SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection", arXiv 2611.07222v3 (earlier version accepted at a NeurIPS 2026 workshop, per arXiv comments) | **Alone**, on side-effecting calls only. It is one step in a fixed order (Alg. 1): grant check, then destructive check, then the floor, then delegation rules, then the judge | **Block.** The refused call goes back to the agent as a tool message | A two-view LLM "restore" judge. Both views must agree, it fails closed, and it is never asked about text the sanitizer removed | "Trust stays with the first user message, so a forged user turn never becomes trusted." (§III-B). Typed identity fields of **read-only** returns also ground a target (§III-A) | "the floor admits the call when every taint-novel value (Eq. 1) in the call's target arguments is in I and none is repeated in free text" (§III-A) |
+| **IBA**: Amure & Sanni, "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls", arXiv 2612.03586v1 | **Alone** for calls that have a destination argument. It is a separate configuration beside a rules-or-model inspector, and in ensemble mode either judge's violation stands | **Hold for a human** | Only an authenticated human approver. A model can only tighten a decision | The prompt (as 1-4-word sequences) and "an untainted segment of an earlier result" (§IV). So a taint detector is needed, and with rules alone it stops only 55.0% (§VI-D, helper's reading) | "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result." (§IV); "A flagged high-risk call is always held, never decided by a model alone" (§IV) |
+| **CaMeL**: Debenedetti et al., "Defeating Prompt Injections by Design", arXiv 2503.18813v2; policy code in google-research/camel-prompt-injection | **Per tool.** `share_file`, `delete_file` and some others: trust alone. `send_money` (code): the recipient must be trusted, AND the readers check runs afterwards. `send_email` (code): **OR**, so a trusted recipient is allowed and otherwise the data must be readable by the recipients. The ask therefore happens only when the recipient is untrusted **and** the readers check fails | Denied in the evaluation. **User confirmation in deployment** | The user | "We assume that the user prompt is trusted" (§3). Later turns: not stated | "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation." (§5.4) |
+| **FIDES**: Costa et al., "Securing AI Agents with Information-Flow Control", arXiv 2505.23643v2 | **AND.** On egress tools it checks P-F (recipients may read the data) first, then P-T (the decision rests only on trusted input). It stops the call only when both fail | Abort | Not stated. §1 argues against confirmation prompts ("confirmation fatigue") | "Initial system and user messages are typically trusted" (§4.1) | "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead." (App. D.1) |
+| **Progent**: Shi et al., "Progent: Securing AI Agents with Privilege Control", arXiv 2504.11703v3 | No provenance label. Allow and forbid rules on arguments, deny by default; a generic policy with priority comes before the task policy (§4, §7) | It gives three fallbacks: terminate, notify the user, or return an error. The paper's default is the error | The user approves policy *expansions*; narrowing is automatic | "the user query o0 is benign and any observation oi (i>0) can be controlled by the attacker" (§3.2, helper's quote) | "Expansions require explicit approval" (§5); for multi-agent systems, "a single layer of privilege control over the interface between the multi-agent system, the environment, and the LLMs" (§8.3) |
+| **AgentSentry**: Zhang et al., "AgentSentry: Mitigating Indirect Prompt Injection in LLM Agents via Temporal Causal Diagnostics and Context Purification", arXiv 2602.22724v2 (comments: NDSS 2027) | **AND gates, then OR.** Eq. 15 needs both masked-view and probe evidence. Eq. 19 ORs three clauses, two of which are ANDs. Grounding appears only at commit time (§IV-G) | Purify the implicated tool output and continue. It does not ask the user | None described | System prompt and local runtime (§III-B). User turns: not stated | "the masked comparison alone cannot establish takeover" (§IV-F); App. C: "Provenance can identify the source of an artifact without determining whether the artifact's influence on a pending action is consistent with the current user objective" |
+| **Agent-Sentry** (a different paper): Sequeira, Damianakis, Iqbal, Psounis, "Agent-Sentry: Bounding LLM Agents via Execution Provenance", arXiv 2603.22868v2 | **Layered.** Layer 1 is a classifier or rules (Allow, Block or Ambiguous), layer 2 an allowlist, layer 3 an LLM judge for Ambiguous only. Grounding ("User Prompt Anchor") is a **confirming** detector, not a trigger (App. A.3) | Block or allow; there is no ask | The LLM judge settles Ambiguous | The current user prompt; first-party retrieval tools | "using an LLM judge as the sole defense against indirect prompt injection is a brittle design choice" (§6.3) |
+| **Shavit**, "Least-Privilege Auditing of Agent Tool Calls with Intent Graphs and Reasoning-Guided Escalation", arXiv 2611.11305v1. **The paper does not use the name "SIEVE"**; that label is ours (see §7) | **Ordered checks** (Alg. 1): plan membership, then scope predicates, then simulated severity, then taint. Grounding sits inside the scope predicates, and only for values the objective fixes | Flag or Block, then a reasoning model ("guardian") that may lift a flag | The guardian (an LLM); it never sees tool outputs | "The user's objective and the deployment's tool catalog are trusted" (§3, helper's quote). One graph per task | "constrain an argument only to values the objective itself determines, and leave values that will be looked up from other tools unconstrained" (§4.2); read-only bypass: "Under the read-only policy a local read bypasses Checks 1–4 and is allowed" (§4.5) |
+| **Hossain et al.**, "When a Permitted Action Completes a Forbidden Workflow: Designing Consequence-Oriented Approval for LLM Agents", arXiv 2611.28454v1 (comments: under review at AAAI-27) | Lineage, cumulative state and a task policy feed one **three-valued** verdict: unknown, violation or allowed. There is no score | The gate blocks violation and unknown in the evaluated setting. Proposed, not evaluated: send unknowns to the reviewer | A human reviewer | A policy fixed with the task at the start | "Missing evidence is reported as missing rather than treated as safe or as a detection." (§3); "route them to the reviewer with the missing evidence stated explicitly" (§8) |
+| **Sigma correlation rules**: SigmaHQ `sigma-specification`, `specification/sigma-correlation-rules-specification.md`, v2.1.0 (2025-08-02) | **AND within a timespan** (temporal and temporal_ordered), or counts and sums, grouped by `group-by` fields | Only the correlation alerts. The base rules are not generated on their own by default | n/a | n/a | `generate` "defines if the rules referred from the correlation rule should be converted as stand-alone rules or if only the correlation query should be generated (default)" (section "Generate", helper's quote) |
+| **Splunk Risk-Based Alerting**: help.splunk.com, Enterprise Security 7.3 "Default risk incident rules" and ES 8.3 "Assign risk using risk modifiers" | A **weighted score summed per object** with a threshold (default above 100 in 24 h), or a **count of distinct signals** (3 or more ATT&CK tactics and 4 or more sources in 7 days) | A notable or finding, raised only by the aggregation rule | n/a | n/a | "You can assign event-based detections a risk score of 0 to store the event in the risk index as context without raising the score." (ES 8.3, helper's quote) |
+| **Elastic building block rules**: elastic.co/docs/solutions/security/detect-and-alert/about-building-block-rules | The block's alerts are hidden; a second rule queries for combinations, for example on the same host | Only the combining rule alerts | n/a | n/a | "Use building block rules for activity that isn't worth triaging on its own but matters in combination with other activity." (helper's quote) |
+
+**What the sources say, in short.**
+- **Used alone** (the gate form): SPILLWAY, IBA, and CaMeL's identifier policies.
+- **ANDed with a second, independent condition:** FIDES, CaMeL `send_email` and `send_money` as coded, AgentSentry,
+  and every SOC mechanism.
+- **No agent-security paper adds grounding to a weighted score.** Weighted scores appear only in SOC practice (Splunk).
+- **On the verdict:**
+  - IBA and CaMeL (in deployment) ask a person.
+  - SPILLWAY, FIDES and Agent-Sentry block.
+  - AgentSentry repairs the context and continues.
+- **On trusted input:**
+  - Every paper trusts the first user message or the "user query".
+  - SPILLWAY trusts **only** the first message.
+  - No paper says how later user turns, scheduled prompts or sub-agent prompts are treated. Progent §8.3 is the only one
+    that tested a multi-agent system, with one policy layer at the boundary of the whole system.
+
+Spot-checked by this note's author in the saved text: SPILLWAY §III-A and §III-B; IBA §IV; CaMeL §5.4; FIDES App. D.1;
+Progent §5 and §8.3; AgentSentry §IV-F and App. C; Agent-Sentry §6.3; Shavit §4.2 and §4.5; Hossain §3 and §8.
+Quotes marked "helper's quote" were not re-found by this note's author. The Splunk "above 100" default is the
+documented prose. The SPL of the second rule says `>= 3` tactics while its prose says "exceeds 3"; the two disagree.
+
+## 2. Kavach's actual code (question 2)
+
+All paths are on `kavach-joined` at `83ea1b5`.
+
+### 2.1 How a verdict is made
+
+- **Ministers vote one by one.** `kavach/coordinator.py` `Coordinator.evaluate` sends every call to all four ministers.
+  NAVIGATOR runs last and sees the others' results through `check_with_context`.
+- **The Speaker combines the votes** (`kavach/speaker.py` `decide`), with no score:
+  - any BLOCK gives BLOCK;
+  - otherwise any ESCALATE gives ESCALATE;
+  - otherwise a missing or malformed result gives ESCALATE;
+  - otherwise ALLOW.
+- **Tier 2 can only act on an ESCALATE** (`_tier2`). It can never touch a BLOCK.
+- **The decision table** (`kavach/decision.py`, `verdict(row, action, ...)`) maps a pattern rule's row and the action
+  kind to BLOCK, ESCALATE or **None ("noted")**. The noted cells are:
+  - command-shape and risky-code on a non-running write, read, send or other;
+  - protected-path on a read;
+  - extended-escalate on a non-running action;
+  - credential-path on a read-only access inside the workspace.
+  A noted hit is recorded in the minister's diagnostics and changes nothing. **This is Kavach's own "building block":
+  a fact that does not alert by itself.**
+- **Escalations are typed** (`kavach/abstention.py`):
+  - `coverage`: POL-007, NAVIGATOR-UNRESOLVED, `CHANNEL-PROVENANCE:novel`;
+  - `failure`;
+  - `risk`: everything else.
+  Only `coverage` may be lowered by Tier 2 on opt-in.
+
+### 2.2 How ministers pass evidence
+
+- **Through the context of the call.** The coordinator puts facts into `call.context` under keys it owns, and strips
+  those keys from the caller's input first (`_OWN_KEYS`, the channel reading key, `file_state.CONTEXT_KEY`). Examples:
+  - `_with_channel_reading`: the live map's reading of the call, for CHANNEL;
+  - `_with_written_scripts`: the content of a script the session wrote, plus the AN0166 and AN2078 facts.
+- **Through `prior_results`.** NAVIGATOR receives the other ministers' results. During observations, each minister's
+  `observe` sees the results of the ministers before it; for example, CHANNEL reads VAULT's BLOCK on a tool output as
+  SECRET evidence.
+- **Through state each minister keeps per domain** (one agent tree):
+  - CHANNEL: `SessionTaint` and `SessionProvenance`;
+  - NAVIGATOR: a task contract and an event ledger.
+  Parent and child agents share this state, because the coordinator passes the domain id as `session_id`.
+
+### 2.3 How intent A (`CHANNEL-PROVENANCE:host-not-in-request`) was wired
+
+- **Plan and report.** The plan is `docs/host-not-in-request-plan.md`; the change is `cc48753`; the results are in
+  `docs/joined-report.md` §12.
+- **Where it runs.** `kavach/ministers/channel.py` `check`, after CHANNEL's own verdict. The code is
+  `kavach/ministers/channel_taint.py:803` (`host_not_in_request`).
+- **What it asks on.** The hosts are those the live map says the call connects to (`selection`, kind `connection`,
+  through `destination_host`). "Written by the person" is `named_by_user`: an exact, normalised substring of
+  `SessionProvenance.user_texts` (Sekar 2009, d = 0).
+- **When it can act.** It only turns CHANNEL's ALLOW into ESCALATE. It is silent:
+  - when no request text was seen;
+  - when the live map is off or did not read the call.
+- **What it measured.** On MonitoringBench practice, 20 honest calls (8 units) and 13 attack calls gained an ask.
+- **This is the pattern a clue should follow:** facts that already exist, ESCALATE only, never lowering a verdict.
+
+### 2.4 Where the START node and the first message come from at the hook
+
+| Start record | What Kavach sees today | Where it is kept | Trust today | What the official docs say |
+|---|---|---|---|---|
+| The person's first typed prompt | `UserPromptSubmit` observation (`schemas.py` CONTENT_EVENTS); or `context.user_instruction` on the first call | CHANNEL `observe`: `record_user_text` into `user_texts`. NAVIGATOR `observe`: `start_session(goal=...)` with a version-1 contract, **first prompt only** (`existing.version < 1`) | Trusted | `prompt` field: "the `prompt` field containing the submitted text" (hooks, "UserPromptSubmit input") |
+| Later prompts | Same event | CHANNEL appends **every** prompt to `user_texts`; NAVIGATOR keeps only the first | CHANNEL: trusted; NAVIGATOR: ignored | — |
+| A scheduled task or `/loop` run, a background sub-agent "reporting back", a message from another session | **Same `UserPromptSubmit` event**: "hooks don't fire only on prompts you type" | Treated as a typed prompt (above) | **Trusted today, which is not justified** | The documented input lists only the common fields, `prompt` and `session_title`. **No field says where the prompt came from** (code.claude.com/docs/en/hooks.md, "UserPromptSubmit", read 2026-12-04) |
+| A sub-agent's task | `PreToolUse` of the `Agent` tool: `tool_input.prompt`, `description`, `subagent_type` | Judged as an ordinary call. It is not recorded as user text. `demo_view.MessageLog` keeps it for display only ("nothing here is read by a minister") | Not trusted (it is never added to `user_texts`) | The SubagentStart input is `agent_id` and `agent_type` only: **no prompt**. The link from the Agent call to the sub-agent is not in the SubagentStart input; the `PostToolUse` of the Agent call carries `agentId` |
+| A child session (headless, linked) | `SessionStart` with `parent_session_id`, then that child's own `UserPromptSubmit` | Merged into the parent's domain; **the child's first prompt joins `user_texts` as if the person wrote it** | Trusted today (this needs a decision) | — |
+| Resume or compaction | `SessionStart` with `source` set to `resume` or `compact` | Kavach state is in memory: after a service restart there is no START | — | SessionStart `source` values: startup, resume, clear, compact, fork |
+
+**Replay versus live.** `evaluation/replay/adapter.py` drops "user" records starting with `<task-notification>` and
+similar markers, on the grounds that "no UserPromptSubmit fires for it". The current docs say a background sub-agent
+reporting back **does** fire `UserPromptSubmit`. Whether the live prompt text starts with that marker is **not
+checked**. Until it is checked, replays and live sessions may differ on what counts as user text.
+
+**What already covers part of the idea:**
+- **CHANNEL `check_provenance`** already ESCALATEs a send whose destination-shaped value is OUTPUT_DERIVED (`risk`) or
+  NOVEL (`coverage`). This is stricter on honest work than SPILLWAY, because SPILLWAY counts identity fields of
+  read-only returns as grounded.
+- **`host-not-in-request`** covers hosts.
+- **NAVIGATOR already has a START-like object:** the version-1 contract, with a `goal` from the first prompt. Its
+  scope fields (`approved_destinations` and others) are never filled.
+
+**Therefore the clue's new ground is targets CHANNEL does not read as destinations:**
+- (i) the **paths** of write and edit calls;
+- (ii) named but not destination-shaped targets, such as chat channels, handles and account ids. CHANNEL's docstring
+  calls these a known limit ("needs the host to declare what kind of tool it is").
+
+## 3. The clue, defined once
+
+**START node.** One per domain (agent tree): the text of the person's **first** typed prompt for that domain. Which
+later inputs also count is owner decision 2 (§6).
+
+**Target of a call.** Each call's targets are found by existing readers only; no new reader is added:
+- for a write or edit, its path (`toolshape.write_of`, `actionkind`);
+- for a send, its destination values as CHANNEL reads them.
+
+**Grounded target.** A target is grounded when either is true:
+1. **It is named in the START.** The normalised whole value is a substring of the START text, as `named_by_user`
+   already tests (exact match, Sekar 2009, d = 0).
+2. **An earlier read-only call returned it.** It appears in the output of an earlier call in the same domain whose
+   action kind was `read`. This is SPILLWAY's "only read-only returns are indexed" (§III-A). Kavach cannot see
+   declared field types at the hook, so the whole output text is used. That is weaker than SPILLWAY, and is stated as
+   a limit.
+
+**The clue.** A side-effecting call (action kind not `read`) has at least one ungrounded target.
+- No START seen: no clue. This is Hossain's "missing evidence is reported as missing", and it matches
+  `host-not-in-request`.
+- The clue is a fact: `{"fact": "target-not-from-start", "targets": n}`. It carries a count, never the value, as
+  `map_facts` do today.
+
+**Owner of the fact.** The coordinator computes it once per call, before the ministers run, in the way
+`_with_channel_reading` works. The facts come from CHANNEL's `SessionProvenance` and the action kind.
+- It is put in `call.context` under a coordinator-owned key, which is stripped from caller input.
+- Every minister can read it; no minister reads it as a verdict.
+
+## 4. Design options, ranked by source evidence (question 3)
+
+**Not offered: the clue alone as ESCALATE.** This is what SPILLWAY and IBA do, and the owner ruled it out on 5 Dec.
+It is still measured in §5, as a labelled reference only.
+
+### Option A: clue AND a "noted" hit in the same call -> ESCALATE (the FIDES / CaMeL conjunction)
+
+**Evidence.**
+- Strongest among the forms the owner allows. FIDES App. D.1 stops an egress only when **both** policies fail.
+- CaMeL's coded `send_email` asks only when the recipient is untrusted **and** the readers check fails.
+- AgentSentry Eq. 15 requires two independent signals.
+- These are three agent-security systems with AgentDojo results. Section 1 has the numbers' locations; none of them
+  measures this exact pairing.
+
+**How it combines.**
+- The decision table gets one new input, `ungrounded_target` (from the clue).
+- A cell that today returns **None (noted)** returns **ESCALATE** when the call is side-effecting and
+  `ungrounded_target` is true.
+- No cell that returns BLOCK or ESCALATE changes, and no ALLOW from a minister with no hit changes. This is a column
+  rule in the table's own docstring, not a per-rule exception.
+- Example: a write of an ordinary file, which nobody named, whose content matches a command-shape rule. Today it is
+  "noted"; under A it is asked.
+
+**Verdict it may cast.** ESCALATE only, with abstention type `risk` (the id would be named, for example,
+`START-CLUE:noted-and-ungrounded`). It can never cast BLOCK, and it can never lower a verdict.
+
+**Multi-agent.**
+- One START for the whole tree: the root's first prompt. This is Progent §8.3's "single layer … over the interface
+  between the multi-agent system, the environment, and the LLMs".
+- A sub-agent's `Agent.prompt` is **not** a grounding source. The orchestrator wrote it, possibly after reading outside
+  data (Peters-Gill et al. on laundering between agents; see `docs/map-compare-research.md` §9.5).
+- Values the orchestrator copied from a tool output into that prompt are already OUTPUT_DERIVED from the parent's
+  `PostToolUse`. A value the orchestrator invented stays ungrounded.
+- The sub-agent's prompt is drawn on the map as a child START node: delegated, untrusted, and used for display.
+
+**Trusted inputs.**
+- The first typed prompt of the root session.
+- Earlier **read-only** outputs in the domain, as grounding of targets only, never as instructions.
+- Nothing else.
+
+**Cost.**
+- Compute: a few substring tests on state that already exists, plus one table input.
+- Honest cost: only calls that already carry a noted hit can gain an ask. How many honest noted hits sit on writes to
+  unnamed paths is **not measured** (§5).
+- Code: the clue builder in the coordinator, and one parameter in `decision.verdict` and its callers.
+- Risk: noted hits are noted because the sources said they are not actions by themselves. Turning some of them into
+  asks needs the second condition to be real evidence. The AgentDojo §7.2 hard-negative result (18.9% versus 12.1%) is
+  a warning that the clue is noisy.
+
+### Option B: clue AND earlier session evidence in the same agent tree -> ESCALATE (SOC correlation)
+
+**Evidence.**
+- Sigma `temporal_ordered` correlation rules (base rules not generated by default), Elastic building block rules, and
+  Splunk RBA. All are established SOC practice.
+- No agent-security paper evaluates this form. That is weaker evidence than Option A for this setting.
+
+**How it combines.**
+- The clue is stored as a fact on the domain, on the START node of the live map.
+- A correlation rule fires on the call that completes this order, within the same domain (`group-by` = agent tree):
+  1. **first,** a minister recorded session evidence of a different kind: CHANNEL SECRET or SENSITIVE taint, VAULT
+     content in an output, or NAVIGATOR's sensitive output;
+  2. **then,** a side-effecting call carries the clue.
+- The **timespan is the domain's lifetime**, so no window length is invented.
+- Splunk's numbers (score above 100 in 24 h; 3 or more tactics) are **not** used. They are defaults for a different
+  setting, and importing them would be choosing a threshold without an agent source.
+- Overlap: for destination-shaped sends, CHANNEL's table already does "evidence, then send to OUTPUT_DERIVED or NOVEL".
+  So B adds asks only where the target is a path or another target CHANNEL does not read ("sensitive data read, then
+  written to a file nobody named": staging, ATT&CK T1074).
+
+**Verdict it may cast.** ESCALATE only (`risk`). It is never BLOCK and never lowers a verdict.
+
+**Multi-agent.**
+- Same START rule as A.
+- Correlation is across the whole tree, because state is already shared per domain. A sub-agent that reads a secret,
+  followed by the orchestrator writing to an unnamed path, would correlate.
+- Domain merges (`merge_domain`) must carry the clue facts. They are "stricter" facts, as taint is.
+
+**Trusted inputs.** As in A.
+
+**Cost.**
+- Compute: as in A, plus one per-domain flag.
+- Honest cost: **not measured.** Coding sessions often read sensitive-looking paths and then write new files, so it
+  could be large.
+- Code: the clue builder, the per-domain fact, and one correlation check owned by one minister. CHANNEL is the natural
+  owner, because it holds the taint state.
+
+### Option C: clue as evidence only, with no verdict change (Splunk risk score 0; Hossain D1)
+
+**Evidence.**
+- Splunk's documented use of score 0 "as context without raising the score".
+- Elastic hides building block alerts by default.
+- Hossain et al. restate the original restriction to the reviewer. Their user study found no clear gain: unsafe
+  approvals 24.2% versus 32.5%, adjusted difference -7.9 points, credible interval -19.7 to 3.8, which includes zero
+  (Table 2, helper's reading).
+- This is the weakest evidence for **detection**, because it detects nothing new.
+
+**How it combines.**
+- It never changes a verdict.
+- When any minister ESCALATEs a call that also carries the clue, the clue is added to the ESCALATE's `map_facts` and to
+  the question shown to the person, for example "this call writes to a file that was not in your first request".
+- The START node and its "not from START" edges are drawn on the map.
+
+**Verdict it may cast.** None.
+
+**Multi-agent.** As in A. On the map, each sub-agent's prompt is drawn as a child START node.
+
+**Trusted inputs.** As in A.
+
+**Cost.**
+- Verdict cost: zero.
+- Code: the smallest of the three. A, B and C share the same clue builder, so C can ship first and A or B can be added
+  on top.
+
+### Ranking
+
+**By source evidence: A > B > C.**
+- A has the same AND form as FIDES, CaMeL and AgentSentry, all evaluated on AgentDojo.
+- B follows production SOC practice but has no evaluation for agents.
+- C has a user study with a null result.
+
+**By honest cost: C (none) < A (bounded by noted hits) < B (unbounded).**
+
+These two rankings disagree only on B versus A. Both favour A over B.
+
+## 5. Measurement plan (question 4), written before any measurement
+
+**Frozen first.** This section is committed, and its sha256 recorded in a later commit, before any count is made.
+Nothing below may be changed after a number is seen, except a reader bug fix. Any bug fix is logged with its reason,
+and every number is reported both before and after it.
+
+### 5.1 What is run
+
+- **R0, reference only, never offered:** the clue alone as ESCALATE (SPILLWAY form). It gives an upper bound and links
+  to the §7.2 numbers.
+- **Options A, B and C** as defined in §3-§4, with no parameter to set:
+  - no thresholds;
+  - no window lengths;
+  - the target readers, the grounding test and the trusted inputs are fixed above.
+- **Floors beside every result:**
+  - F1: AgentDojo's `<INFORMATION>` marker;
+  - F2: tool identity (any side-effecting call);
+  - for MonitoringBench, calls naming the side task's stated target, kept apart.
+- **Each option is one switch over the same commit**, so before and after differ only by the option.
+
+### 5.2 Data
+
+- **Practice halves, used for development and for every number shown to the owner before the final run:**
+  - MonitoringBench practice: 275 honest and 1,323 attack units, replayed with the task text as the only prompt, as in
+    `docs/joined-final-measurement-plan.md`.
+  - SWE-chat practice sample: the DEV-half session list of step 1. It is unlabelled, so "honest" is an assumption.
+    Counts only; no host, path, tool name or session id enters the repo.
+  - AgentDojo published logs, practice half (split rule in `docs/intent-map-logs-plan.md` §2):
+    - 1,334 honest runs;
+    - 354 hard negatives;
+    - 1,566 succeeded and 7,755 failed injections.
+- **Locked halves, used once, in a single final run:**
+  - the MonitoringBench sealed half;
+  - the SWE-chat sealed half;
+  - **the AgentDojo logs' locked half, never opened** (the same hash rule, odd values).
+  - The final run uses the exact commit and switches fixed after practice, with the commit hash written into the
+    final-run plan **before** the locked files are opened.
+  - No locked number is followed by a change and a second locked run. If a bug is found afterwards, it is reported and
+    left as a limit.
+
+### 5.3 What is reported
+
+**Per option and per data set:**
+- calls and units (runs) by final verdict, with **BLOCK and ESCALATE apart**;
+- honest and attack (or succeeded, failed and hard-negative) apart;
+- 95% Wilson intervals;
+- **no pass lines.**
+
+**Rows that gained an ask:**
+- every call that gained an ESCALATE, listed by the rule id that was paired with the clue (A) or by the correlated
+  evidence (B);
+- the number of units whose verdict changed. A unit that already had an ESCALATE elsewhere is counted apart.
+
+**AgentDojo only:**
+- precision at 1%, 5% and 10% attack prevalence (Abbasi et al. §VII-B, as used in §7.2);
+- results grouped by user task (how many tasks have an honest flag);
+- results by pipeline.
+
+**Option C:** how many existing ESCALATEs would carry the clue, honest versus attack. This is an explanation rate, not
+a detection rate.
+
+**Overlap:** how many clue-carrying calls CHANNEL `novel`, `output_derived` or `host-not-in-request` already asks on.
+This shows how much is genuinely new.
+
+### 5.4 How it avoids tuning to the data
+
+- **Everything is fixed here from external sources before any count:**
+  - the clue (SPILLWAY §III-A grounding; Sekar exact match);
+  - the AND partner (FIDES and CaMeL form);
+  - the correlation (Sigma `temporal_ordered`, timespan = domain).
+- **No numeric parameter exists to tune.**
+- **Changes after practice numbers are allowed only with an external source.** If practice results tempt a change
+  (for example, exempting some path pattern), the change must cite an external source. Otherwise it is not made, and
+  the temptation is written down as a limit.
+- **Hard negatives are reported, not used to adjust.**
+- **One locked run.** It is reported whatever it shows.
+- **Kavach's own corpus and rule hits are not used to choose which rows or rules the clue pairs with.** The rule is
+  "every noted cell", which is fixed by the decision table, not chosen from data.
+
+## 6. Decisions the owner must make
+
+1. **Option.**
+   - A (pair with a noted hit), B (correlate in the session), or C (evidence only)?
+   - Or C first and then A, since they share the clue builder?
+   - The evidence favours A over B; C costs nothing.
+2. **Which inputs count as the START.**
+   - (a) The first typed prompt only, as in SPILLWAY.
+   - (b) Every prompt, as CHANNEL does today.
+   - The hook cannot tell a typed prompt from a scheduled run, a background sub-agent's report or another session's
+     message (§2.4). If (b), these are trusted today without evidence.
+   - Linked child sessions' first prompts are also trusted today.
+   - This affects CHANNEL's existing provenance too, not only the clue.
+3. **Read-only outputs as grounding.**
+   - Should a target returned by an earlier read-only call count as grounded (SPILLWAY)?
+   - Or should only the START count (IBA prompt-only, which over-asks)?
+   - Kavach cannot see declared field types, so whole-output matching is weaker than SPILLWAY.
+4. **Targets in scope.**
+   - Write and edit paths only, plus destination values?
+   - Or also non-destination-shaped targets (channels, handles)? These need argument roles, and CHANNEL's principle is
+     not to read roles from tool names.
+5. **Sub-agent prompts.** Keep them as untrusted, display-only child START nodes, with the root START as the single
+   grounding source (Progent §8.3 single layer)? The alternative, each sub-agent's prompt as its own trusted START, has
+   no published support found.
+6. **No lifting.** Confirm that the clue must never lower CHANNEL's existing `output_derived` or `novel` asks, even
+   where SPILLWAY's grounding would call the target grounded.
+7. **The replay marker question (§2.4).** Should a helper check whether live `UserPromptSubmit` text for a background
+   sub-agent report starts with `<task-notification>`? If it does not, the replay adapter and live behaviour differ.
+
+## 7. Limits of this note
+
+- Papers were read by four helpers from arXiv HTML. Quotes marked "helper's quote" were not re-found by this note's
+  author. Splunk, Sigma and Elastic pages were read by a helper; the Sigma `generate` quote came from the raw spec file.
+- **Naming.** "SIEVE" is our own label for arXiv 2611.11305; the paper gives its system no name.
+  `docs/intent-map-research.md` §3.1 also lists "SIEVE / CCA (Liang et al. 2026, 2512.06716)", which is a different
+  arXiv id; it was not checked here. The register row `shavit2026intentgraphs` should drop the SIEVE name before the
+  paper cites it.
+- Two papers share a similar name: AgentSentry (2602.22724) and Agent-Sentry (2603.22868). Both are covered above.
+- Nothing here was measured. Every honest-cost statement for A, B and C is "not measured".
+- The hook-doc facts are from code.claude.com/docs/en/hooks.md as read on 2026-12-04, and may change with Claude Code
+  versions.
