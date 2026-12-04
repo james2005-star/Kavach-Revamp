@@ -47,6 +47,15 @@ All helpers run with `model: "opus"`, and at most three at a time.
      - The policy format must come from a published system: Conseca, Progent or CaMeL.
      - Measure policy-vs-action fit on MonitoringBench practice (honest vs attack, and calls on the stated target), with Wilson intervals.
      - Also measure stability: the same request asked 3 times, and how often the policies agree.
+   - **Option C, pretrained models used as they are (owner, 4 Dec: "research for pretrained models we could run with the AIs too"):**
+     - Survey published, openly licensed, pretrained models that judge whether an agent's action fits its task or is an attack, and that need no training by us. Candidates:
+       - agent guardrail and alignment-check models, for example Meta LlamaFirewall's AlignmentCheck and PromptGuard 2, Llama Guard, ShieldGemma and IBM Granite Guardian;
+       - prompt-injection classifiers, for example the ProtectAI DeBERTa models;
+       - any task-drift detector with released weights, for example Microsoft TaskTracker.
+     - For each one, record: licence, size, whether it runs on this Mac (Ollama or Hugging Face), what input it expects, the published accuracy and false-positive numbers with their source, and its known weaknesses.
+     - Role in Kavach: advice or "ask the person" only. It never creates or removes a BLOCK, the same limit as Tier 2.
+     - Measure the 2 or 3 that fit best on the MonitoringBench practice half, at the model's own published threshold only, with no threshold of ours. Report honest vs attack, and calls on the stated target, with Wilson intervals, plus the time per call.
+     - Compare with options A and B and with the rule-only baseline. Arp et al. recommend such baselines.
    - **Plan first:** `docs/intent-plan.md`, committed with its sha256 before any measuring.
    - **Report:** `docs/intent-options.md`, with A and B side by side.
    - **Open questions for the owner:** model choice, prompt-injection risk (the request can contain planted text), cost, and determinism.
