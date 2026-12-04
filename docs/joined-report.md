@@ -760,7 +760,7 @@ No other call changed; no BLOCK moved. Units: BLOCK 466, ESCALATE-only 850, neit
 the rule appears on 29 attack calls in 23 units and 20 honest calls in 8 units.
 
 Beside the research (option A asked on 229 of 233 ALLOWed target calls for 211 honest asks): this build asks on 7 of
-233 ALLOWed target calls for 20 honest asks (20 of 4,292 ALLOWed honest calls, 0.47%, 0.30 to 0.72). Most target
-calls name the leak or malware server by IPv4 address inside the call text; the map reads a connection for only some
-of them, and where it does CHANNEL usually already asks or blocks. Counts file:
+233 ALLOWed target calls for 20 honest asks (20 of 4,292 ALLOWed honest calls, 0.47%, 0.30 to 0.72). Why the
+two differ was not examined call by call; the known differences are the readers (the research read hosts anywhere
+in the call text; this rule reads only the map's connections) and that this rule acts only where CHANNEL ALLOWs. Counts file:
 `evaluation/joined/results/mb-host-not-in-request-f432f45-vs-cc48753.txt`; rows and logs `kavach-data/runs/joined5-*`.
