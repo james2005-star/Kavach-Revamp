@@ -10,8 +10,8 @@ separate program in its own folder, each reporting its own rule ids and its own 
 Each tool is handed a temporary folder with the changed files and decides itself which it reads.
 Nothing is fetched: KICS and Bandit are started under the operating system's sandbox with the network
 denied (macOS `sandbox-exec`; where that program does not exist they are not run), KICS's crash report
-is switched off (its documented DISABLE_CRASH_REPORT), and GuardDog runs its source rules under its
-own sandbox ("network blocked", its README). The temporary folder is removed afterwards.
+is switched off (DISABLE_CRASH_REPORT=0, the value KICS's own Homebrew formula sets in its test), and GuardDog runs its source rules under its
+own sandbox (its README, "Sandboxed Scanning": "The sandbox blocks all network access"). The temporary folder is removed afterwards.
 
 NO VERDICT READS THESE FINDINGS. They are returned to the caller as information.
 

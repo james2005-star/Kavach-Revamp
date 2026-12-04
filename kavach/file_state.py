@@ -20,6 +20,9 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 from . import disk_scripts, edit_apply, toolshape
 
 NO_FILE = "no current file (not on disk, not written whole earlier in this session)"
+# Context key under which the coordinator hands EXECUTOR (path, whole file after the edit). Set only by
+# the coordinator; a value the caller sent is removed first (kavach/coordinator.py, _with_whole_file).
+CONTEXT_KEY = "_reader_whole_file"
 
 
 def _key(path: str, cwd: Optional[str]) -> str:

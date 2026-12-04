@@ -178,7 +178,12 @@ class Coordinator:
         """Reader only (off by default): follow what this session's writes and edits make of each file,
         and for an edit that a published specification can apply hand the ministers the whole file
         the edit will produce. With the Reader alone, only files a rule with a reader names are
-        followed; with the information-only scan on, every changed file. Never raises."""
+        followed; with the information-only scan on, every changed file. Never raises.
+
+        The whole file is never taken from the caller (as the map's keys, `_OWN_KEYS`): a key the
+        caller sent is removed first, whatever the switches."""
+        if file_state.CONTEXT_KEY in (call.context or {}):
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k != file_state.CONTEXT_KEY}})
         scanning = reader_scan.enabled()
         if not (reader.enabled() or scanning):
             return call
@@ -198,7 +203,7 @@ class Coordinator:
             if content is None:
                 return call
             ctx = dict(call.context or {})
-            ctx["_reader_whole_file"] = [path, content]
+            ctx[file_state.CONTEXT_KEY] = [path, content]
             return call.model_copy(update={"context": ctx})
         except Exception as e:
             log.error("file state raised %s; the call is judged without it", type(e).__name__)

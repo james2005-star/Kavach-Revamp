@@ -120,7 +120,7 @@ class ExecutorMinister:
 
     def _check(self, call: ToolCall) -> MinisterResult:
         cwd = (call.context or {}).get("cwd")
-        whole = (call.context or {}).get("_reader_whole_file")
+        whole = (call.context or {}).get("_reader_whole_file")      # file_state.CONTEXT_KEY, set by the coordinator only
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
                                        cwd=cwd if isinstance(cwd, str) else None,
                                        whole_file=tuple(whole) if isinstance(whole, (list, tuple)) and len(whole) == 2 else None)

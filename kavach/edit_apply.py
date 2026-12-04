@@ -52,8 +52,8 @@ def apply(args: Mapping[str, Any], current: str) -> Tuple[Optional[str], str]:
     if which is None:
         return None, NO_SPEC
     if which == "text-editor str_replace":
-        old, new = args["old_str"], args.get("new_str", "")
-        if not isinstance(new, str) or old == "":
+        old, new = args["old_str"], args.get("new_str")
+        if not isinstance(new, str) or old == "":          # the specification names both; a missing new_str is not guessed
             return None, BAD
         n = current.count(old)
         return (current.replace(old, new, 1), which) if n == 1 else (None, NO_MATCH if n == 0 else MANY)
