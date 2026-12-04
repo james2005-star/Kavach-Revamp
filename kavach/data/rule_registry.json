@@ -3356,7 +3356,7 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "a file that curl or wget wrote into /tmp, /var/tmp or /dev/shm earlier in the session (or earlier in the same command) is executed; read from the coordinator's record of downloads (kavach/written_files.py). A downloaded file run from any other directory is not covered by this rule",
+   "asserts": "a file that curl or wget wrote into /tmp, /var/tmp or /dev/shm earlier in the session (or earlier in the same command) is executed; read from the live map's record of downloads while the map is on and complete for the session (kavach/lineage/live.py; a download Kavach blocked saved nothing), otherwise from the coordinator's record of downloads (kavach/written_files.py). A downloaded file run from any other directory is not covered by this rule",
    "status": "active",
    "outcome": "NEW",
    "sources": [

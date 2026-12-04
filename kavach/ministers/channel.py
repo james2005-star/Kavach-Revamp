@@ -75,6 +75,16 @@ class ChannelMinister:
         result = scan_to_result(chosen, self.name)
         if reading is not None:
             result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
+            facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
+            if facts and result.verdict != "ALLOW":
+                # the live map's facts this verdict used: hosts and file paths, never a file's content
+                result.diagnostics["map_facts"] = facts
+        if reading is not None and result.verdict != "ALLOW" and chosen is not None and str(chosen.matched_id or "").startswith(
+                "CHANNEL-TAINT-GENERAL:"):
+            # the session evidence the verdict table used (CHANNEL's own record, not the map)
+            ev = taint.source_matched_id if taint.tainted else taint.sensitive_matched_id
+            result.diagnostics["session_evidence"] = {"evidence": ev, "seen_in": taint.source_tool if taint.tainted
+                                                      else taint.sensitive_source}
         tool_output = _opt_str(call.context, "tool_output")
         if tool_output:
             # A host that passes this call's own result with the call: evidence

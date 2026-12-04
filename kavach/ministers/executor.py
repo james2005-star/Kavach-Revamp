@@ -50,20 +50,27 @@ def _rule_hit(text: str, cwd: Optional[str] = None) -> Optional[str]:
 DOWNLOAD_RUN_TEMP_DIR = "EXECUTOR-WRITTEN:download-run-temp-dir"
 
 
-def _download_run_temp_dir(paths: List[str]) -> MinisterResult:
+def _download_run_temp_dir(paths: List[str], map_facts: Optional[list] = None) -> MinisterResult:
     """A file that curl or wget wrote into /tmp, /var/tmp or /dev/shm is executed (the coordinator's
     record of this session's downloads, kavach/written_files.py). ATT&CK AN0993: "Detect curl/wget
     commands saving executable/script payloads to /tmp or /var/tmp followed by execution." Sigma
-    a2d9e2f3, level high. The verdict is the registry's coded BLOCK for this rule."""
+    a2d9e2f3, level high. The verdict is the registry's coded BLOCK for this rule.
+
+    `map_facts` is given only while the live map is on and complete: the downloads were then read from
+    the map (coordinator._temp_runs), and the facts used (who fetched which file from which host) are
+    kept in the diagnostics. Without them the result is today's, unchanged."""
     entry = rule_registry.by_id().get(DOWNLOAD_RUN_TEMP_DIR) or {}
+    diagnostics = {"level": "deterministic", "source": rule_registry.source_tag(entry) if entry else None,
+                   "mode": "deterministic"}
+    if map_facts is not None:
+        diagnostics["map_facts"] = [dict(f, fact="download-then-run") for f in map_facts if isinstance(f, dict)]
     return MinisterResult(
         minister="EXECUTOR",
         verdict="BLOCK",
         reason=f"runs {len(paths)} file(s) that curl or wget saved into a temporary directory earlier in this session",
         matched_id=DOWNLOAD_RUN_TEMP_DIR,
         confidence=1.0,
-        diagnostics={"level": "deterministic", "source": rule_registry.source_tag(entry) if entry else None,
-                     "mode": "deterministic"},
+        diagnostics=diagnostics,
     )
 
 
@@ -76,7 +83,8 @@ class ExecutorMinister:
     def check(self, call: ToolCall) -> MinisterResult:
         temp_runs = (call.context or {}).get("_downloaded_temp_runs")
         if temp_runs:
-            return _download_run_temp_dir(temp_runs)
+            facts = (call.context or {}).get("_downloaded_temp_runs_map")
+            return _download_run_temp_dir(temp_runs, facts if isinstance(facts, list) else None)
         cwd = (call.context or {}).get("cwd")
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
                                        cwd=cwd if isinstance(cwd, str) else None)

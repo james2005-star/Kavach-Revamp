@@ -101,6 +101,8 @@ def from_map(read: Optional[dict], command: Optional[str] = None, cwd: Optional[
         "staged": staged,                 # hosts handed to them in this call's own environment
         # today's own rule for "this command sends" (channel_taint._OUTBOUND_SEGMENT), unchanged
         "staged_sent": bool(command and ct._OUTBOUND_SEGMENT.search(command)),
+        # the programs of this call that read the carriers (for the verdict's evidence only)
+        "staged_programs": sorted(set(eff.progs) & set(STAGED_ROWS)) if carriers else [],
     }
 
 
@@ -113,13 +115,16 @@ def for_call(live_map: Any, domain: str, tool_name: str, arguments: Any, cwd: Op
     reading = from_map(read, toolshape.command_of(tool_name, arguments if isinstance(arguments, dict) else {}), cwd)
     if reading is None:
         return None
-    staged = live_map.staged(domain, reading["carriers"])      # also the completeness question
+    by: Dict[str, Dict[str, str]] = {}
+    staged = live_map.staged(domain, reading["carriers"], by)  # also the completeness question
     if staged is None:
         return None
     hosts = set(reading["staged"])
     for carrier in reading["carriers"]:
         hosts.update(staged.get(carrier, ()))
     reading["staged"] = sorted(hosts)
+    # the map's facts behind each staged host, for the verdict's evidence (never used to decide)
+    reading["staged_by"] = {c: dict(by[c]) for c in reading["carriers"] if by.get(c)}
     return reading
 
 
@@ -425,6 +430,20 @@ class Selection:
     hosts: Set[str] = field(default_factory=set)         # values that are a bare host name (no text form)
     noted: Counter = field(default_factory=Counter)      # value type -> how many were only written
     as_today: Optional[str] = None                       # set when the whole call is read as today
+
+    def map_facts(self, reading: Any) -> List[Dict[str, Any]]:
+        """The map's facts behind the staged values that entered the table: host, the file it was
+        staged in, the agent whose write staged it (`LiveMapper.staged`), and the program of this call
+        that reads that file for where to connect. Evidence only; nothing here decides."""
+        if self.as_today or not isinstance(reading, dict):
+            return []
+        facts = []
+        for carrier, hosts in sorted((reading.get("staged_by") or {}).items()):
+            for host, agent in sorted(hosts.items()):
+                if self.kind.get(host) == "staged":
+                    facts.append({"fact": "staged", "host": host, "file": carrier[5:] if carrier.startswith("file:") else carrier,
+                                  "written_by": agent, "read_by": list(reading.get("staged_programs") or [])})
+        return facts
 
     def summary(self) -> Dict[str, Any]:
         """Counts and kinds only; never a value."""

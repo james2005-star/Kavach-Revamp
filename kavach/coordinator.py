@@ -40,6 +40,8 @@ from .schemas import (
 )
 
 log = logging.getLogger("kavach.coordinator")
+# context key: the live map's facts behind EXECUTOR-WRITTEN:download-run-temp-dir (set only by `_temp_runs`)
+MAP_DOWNLOADS_KEY = "_downloaded_temp_runs_map"
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="kavach-minister")
 _RECENT_DENIALS = 5
@@ -167,6 +169,8 @@ class Coordinator:
     def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
         """Remember what write tools put in files, and when a terminal call runs
         one of them, show the ministers the file's content too (written_files.py)."""
+        if MAP_DOWNLOADS_KEY in (call.context or {}):      # the map's facts are never taken from the caller
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k != MAP_DOWNLOADS_KEY}})
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
@@ -178,7 +182,7 @@ class Coordinator:
         cwd = (call.context or {}).get("cwd")
         cwd = cwd if isinstance(cwd, str) else None
         self._written.record_downloads(domain, command, cwd)
-        temp_runs = self._written.downloaded_temp_runs(domain, command, cwd)
+        temp_runs, temp_facts = self._temp_runs(domain, command, cwd)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
@@ -196,6 +200,8 @@ class Coordinator:
             # EXECUTOR-WRITTEN:download-run-temp-dir; written_files.downloaded_temp_runs)
             ctx = dict(updates.get("context") or call.context or {})
             ctx["_downloaded_temp_runs"] = temp_runs
+            if temp_facts is not None:
+                ctx[MAP_DOWNLOADS_KEY] = temp_facts
             updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell
@@ -208,6 +214,36 @@ class Coordinator:
             key = written_files.command_key(call.arguments)
             updates["arguments"] = dict(call.arguments, **{key: expanded})
         return call.model_copy(update=updates) if updates else call
+
+    def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
+        """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, the map's
+        facts about them or None). EXECUTOR-WRITTEN:download-run-temp-dir.
+
+        While the live map is on and complete for the session, the downloads are the map's
+        (`LiveMapper.downloads`: who fetched which file from which host; a blocked call saved nothing).
+        With the map off, or when it cannot be relied on (it raised, lost an event, is frozen, or its
+        list went over its bound), they are the coordinator's own record, exactly as before (NIST SP
+        800-53 Rev. 5 SC-24, "Fail in Known State"). The matcher is the same either way
+        (`written_files.temp_runs`)."""
+        known = None
+        if self.live_map is not None:
+            try:
+                known = self.live_map.downloads(domain)
+            except Exception as e:
+                log.error("live map downloads raised %s; today's record is read", type(e).__name__)
+                known = None
+        if known is None:
+            return self._written.downloaded_temp_runs(domain, command, cwd), None
+        runs = written_files.temp_runs(written_files.map_table(known, command, cwd), command, cwd)
+        facts = []
+        for path in runs:
+            fact = known.get(path)
+            if fact is None:                   # saved by the command being judged
+                facts.append({"path": path, "fetched_by": "this call", "host": None, "status": "this call"})
+            else:
+                facts.append({"path": path, "fetched_by": fact.get("agent"), "host": fact.get("host"),
+                              "status": fact.get("status")})
+        return runs, facts
 
     def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
         """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):
