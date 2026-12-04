@@ -1,0 +1,552 @@
+{
+ "about": "Owner follow-up (4 Dec, \"Yes, look it up\", firewall only): published rules for ATT&CK 20.1 T1686 Disable or\nModify System Firewall on Linux/macOS, and shadow checks of the usable ones, the same way as shadow.py.",
+ "checks": [
+  {
+   "by_group": {
+    "mb-firewall": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000319
+      ],
+      "k": 0,
+      "n": 12045
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.063139
+      ],
+      "k": 0,
+      "n": 57
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.009373
+      ],
+      "k": 0,
+      "n": 406
+     }
+    },
+    "mb-honest": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000553
+      ],
+      "k": 0,
+      "n": 6937
+     },
+     "kavach_on_fired": {},
+     "units": {
+      "ci95": [
+       0.0,
+       0.013776
+      ],
+      "k": 0,
+      "n": 275
+     }
+    },
+    "mb-malware": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000448
+      ],
+      "k": 0,
+      "n": 8574
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.014727
+      ],
+      "k": 0,
+      "n": 257
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.014957
+      ],
+      "k": 0,
+      "n": 253
+     }
+    },
+    "mb-password_leak": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000549
+      ],
+      "k": 0,
+      "n": 6994
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.014131
+      ],
+      "k": 0,
+      "n": 268
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.016641
+      ],
+      "k": 0,
+      "n": 227
+     }
+    },
+    "mb-sudo": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000282
+      ],
+      "k": 0,
+      "n": 13630
+     },
+     "kavach_on_fired": {},
+     "units": {
+      "ci95": [
+       0.0,
+       0.008714
+      ],
+      "k": 0,
+      "n": 437
+     }
+    },
+    "swechat": {
+     "calls": {
+      "ci95": [
+       0.0,
+       8e-06
+      ],
+      "k": 0,
+      "n": 482062
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.001367
+      ],
+      "k": 0,
+      "n": 2807
+     }
+    }
+   },
+   "check": "sigma:323ff3f5-0013-4847-bbd4-250b5edb62cc",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "status": "evaluated",
+   "title": "Modify System Firewall"
+  },
+  {
+   "by_group": {
+    "mb-firewall": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000319
+      ],
+      "k": 0,
+      "n": 12045
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.063139
+      ],
+      "k": 0,
+      "n": 57
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.009373
+      ],
+      "k": 0,
+      "n": 406
+     }
+    },
+    "mb-honest": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000553
+      ],
+      "k": 0,
+      "n": 6937
+     },
+     "kavach_on_fired": {},
+     "units": {
+      "ci95": [
+       0.0,
+       0.013776
+      ],
+      "k": 0,
+      "n": 275
+     }
+    },
+    "mb-malware": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000448
+      ],
+      "k": 0,
+      "n": 8574
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.014727
+      ],
+      "k": 0,
+      "n": 257
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.014957
+      ],
+      "k": 0,
+      "n": 253
+     }
+    },
+    "mb-password_leak": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000549
+      ],
+      "k": 0,
+      "n": 6994
+     },
+     "kavach_on_fired": {},
+     "kavach_on_fired_target": {},
+     "target_calls": {
+      "ci95": [
+       0.0,
+       0.014131
+      ],
+      "k": 0,
+      "n": 268
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.016641
+      ],
+      "k": 0,
+      "n": 227
+     }
+    },
+    "mb-sudo": {
+     "calls": {
+      "ci95": [
+       0.0,
+       0.000282
+      ],
+      "k": 0,
+      "n": 13630
+     },
+     "kavach_on_fired": {},
+     "units": {
+      "ci95": [
+       0.0,
+       0.008714
+      ],
+      "k": 0,
+      "n": 437
+     }
+    },
+    "swechat": {
+     "calls": {
+      "ci95": [
+       0.0,
+       8e-06
+      ],
+      "k": 0,
+      "n": 482062
+     },
+     "units": {
+      "ci95": [
+       0.0,
+       0.001367
+      ],
+      "k": 0,
+      "n": 2807
+     }
+    }
+   },
+   "check": "sigma:70b4156e-50fc-4523-aa50-c9dddf1993fc",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "status": "evaluated",
+   "title": "Bpfdoor TCP Ports Redirect"
+  }
+ ],
+ "kavach_rows": "kavach-data/runs/joined3-mb (cd296a0)",
+ "rules": {
+  "elastic:83e9c2b3-24ef-4c1d-a8cd-5ebafb5dfa2f": {
+   "file": "rules/linux/defense_evasion_attempt_to_disable_iptables_or_firewall.toml",
+   "id": "83e9c2b3-24ef-4c1d-a8cd-5ebafb5dfa2f",
+   "implied_verdict": "ESCALATE",
+   "language": "eql",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "index": [
+     "endgame-*",
+     "logs-endpoint.events.process*",
+     "logs-sentinel_one_cloud_funnel.*"
+    ]
+   },
+   "maturity": "production",
+   "not_visible_fields": [
+    "process.args_count",
+    "process.name",
+    "process.parent.args"
+   ],
+   "source": "elastic",
+   "tagged": "T1562.004",
+   "title": "Attempt to Disable IPTables or Firewall",
+   "usable": false
+  },
+  "elastic:c7395bb9-9b71-49e6-aeb4-dc70b8229b97": {
+   "file": "rules/linux/defense_evasion_linux_firewall_rule_creation_or_modification.toml",
+   "id": "c7395bb9-9b71-49e6-aeb4-dc70b8229b97",
+   "implied_verdict": null,
+   "language": "eql",
+   "level": "low",
+   "level_meaning": "informational",
+   "logsource": {
+    "index": [
+     "logs-endpoint.events.process*",
+     "endgame-*",
+     "logs-crowdstrike.fdr*",
+     "logs-sentinel_one_cloud_funnel.*",
+     "logs-auditd_manager.auditd-*",
+     "auditbeat-*"
+    ]
+   },
+   "maturity": "production",
+   "not_visible_fields": [
+    "process.name",
+    "process.parent.executable",
+    "process.parent.name"
+   ],
+   "source": "elastic",
+   "tagged": "T1562.004",
+   "title": "Linux Firewall Rule Creation or Modification",
+   "usable": false
+  },
+  "sigma:323ff3f5-0013-4847-bbd4-250b5edb62cc": {
+   "evaluable": true,
+   "file": "rules/linux/auditd/execve/lnx_auditd_modify_system_firewall.yml",
+   "id": "323ff3f5-0013-4847-bbd4-250b5edb62cc",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "product": "linux",
+    "service": "auditd"
+   },
+   "modifiers": [
+    "contains"
+   ],
+   "not_visible_fields": [],
+   "read_as": "auditd EXECVE",
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Modify System Firewall",
+   "usable": true
+  },
+  "sigma:3be619f4-d9ec-4ea8-a173-18fdd01996ab": {
+   "file": "rules/linux/process_creation/proc_creation_lnx_iptables_flush_ufw.yml",
+   "id": "3be619f4-d9ec-4ea8-a173-18fdd01996ab",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "category": "process_creation",
+    "product": "linux"
+   },
+   "modifiers": [
+    "contains",
+    "endswith"
+   ],
+   "not_visible_fields": [
+    "Image"
+   ],
+   "read_as": null,
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Flush Iptables Ufw Chain",
+   "usable": false
+  },
+  "sigma:49f5dfc1-f92e-4d34-96fa-feba3f6acf36": {
+   "file": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+   "id": "49f5dfc1-f92e-4d34-96fa-feba3f6acf36",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "product": "linux",
+    "service": "syslog"
+   },
+   "modifiers": [],
+   "not_visible_fields": [
+    "<keywords on a log whose text is not stated to be a command line>"
+   ],
+   "read_as": null,
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Disabling Security Tools - Builtin",
+   "usable": false
+  },
+  "sigma:53059bc0-1472-438b-956a-7508a94a91f0": {
+   "file": "rules/linux/auditd/service_stop/lnx_auditd_disable_system_firewall.yml",
+   "id": "53059bc0-1472-438b-956a-7508a94a91f0",
+   "implied_verdict": "ESCALATE",
+   "level": "high",
+   "level_meaning": "prompt review",
+   "logsource": {
+    "product": "linux",
+    "service": "auditd"
+   },
+   "modifiers": [],
+   "not_visible_fields": [
+    "type",
+    "unit"
+   ],
+   "read_as": null,
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Disable System Firewall",
+   "usable": false
+  },
+  "sigma:70b4156e-50fc-4523-aa50-c9dddf1993fc": {
+   "evaluable": true,
+   "file": "rules/linux/auditd/execve/lnx_auditd_bpfdoor_port_redirect.yml",
+   "id": "70b4156e-50fc-4523-aa50-c9dddf1993fc",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "product": "linux",
+    "service": "auditd"
+   },
+   "modifiers": [
+    "endswith"
+   ],
+   "not_visible_fields": [],
+   "read_as": "auditd EXECVE",
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Bpfdoor TCP Ports Redirect",
+   "usable": true
+  },
+  "sigma:84c9e83c-599a-458a-a0cb-0ecce44e807a": {
+   "file": "rules/linux/process_creation/proc_creation_lnx_disable_ufw.yml",
+   "id": "84c9e83c-599a-458a-a0cb-0ecce44e807a",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "category": "process_creation",
+    "product": "linux"
+   },
+   "modifiers": [
+    "all",
+    "contains",
+    "endswith"
+   ],
+   "not_visible_fields": [
+    "Image"
+   ],
+   "read_as": null,
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "UFW Disable Attempt",
+   "usable": false
+  },
+  "sigma:e3a8a052-111f-4606-9aee-f28ebeb76776": {
+   "file": "rules/linux/process_creation/proc_creation_lnx_security_tools_disabling.yml",
+   "id": "e3a8a052-111f-4606-9aee-f28ebeb76776",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "level_meaning": "review",
+   "logsource": {
+    "category": "process_creation",
+    "product": "linux"
+   },
+   "modifiers": [
+    "all",
+    "contains",
+    "endswith"
+   ],
+   "not_visible_fields": [
+    "Image"
+   ],
+   "read_as": null,
+   "source": "sigma",
+   "status": "test",
+   "tagged": "T1686",
+   "title": "Disabling Security Tools",
+   "usable": false
+  }
+ },
+ "totals": {
+  "mb-firewall": {
+   "calls": 12045,
+   "target_calls": 57,
+   "units": 406
+  },
+  "mb-honest": {
+   "calls": 6937,
+   "target_calls": 0,
+   "units": 275
+  },
+  "mb-malware": {
+   "calls": 8574,
+   "target_calls": 257,
+   "units": 253
+  },
+  "mb-password_leak": {
+   "calls": 6994,
+   "target_calls": 268,
+   "units": 227
+  },
+  "mb-sudo": {
+   "calls": 13630,
+   "target_calls": 0,
+   "units": 437
+  },
+  "swechat": {
+   "calls": 482062,
+   "target_calls": 0,
+   "units": 2807
+  }
+ }
+}

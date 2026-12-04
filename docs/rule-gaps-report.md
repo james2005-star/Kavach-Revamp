@@ -177,3 +177,50 @@ MonitoringBench has no technique labels. Zero attack fires means no evidence, no
    That would be a new plan.
 5. Is any candidate worth a follow-up on attack data that exercises its technique (none of the practice attack
    data exercises crypto mining, root certificates, `.pth` files, or the named supply-chain campaigns)?
+
+## Follow-up: T1686 Disable or Modify System Firewall (owner, 4 Dec: "Yes, look it up", firewall only)
+
+Code: `evaluation/rule_gaps/firewall.py`; counts: `evaluation/rule_gaps/results/firewall.json`; private rows:
+`kavach-data/runs/rule-gaps-firewall/`. The method is the same as steps 3 and 4 above, with the same pinned sources.
+No verdict was changed and no rule was added.
+
+**Scope.** ATT&CK 20.1 T1686 lists Linux and macOS. Its sub-techniques do not: .001 Cloud Firewall (IaaS),
+.002 Network Device Firewall and .003 Windows Host Firewall, so they were not searched. The pinned SigmaHQ copy
+already tags T1686. Elastic still tags the old id T1562.004, which ATT&CK 20.1 states is revoked by T1686, so both
+ids were searched. Falco has no rule with either tag.
+
+| Rule | Level | Log source | Hook | Why |
+|---|---|---|---|---|
+| Sigma 323ff3f5 Modify System Firewall | medium (review, ESCALATE) | auditd EXECVE | **usable** | reads `a0`/`a1` only (`iptables` + `DROP`, `firewall-cmd` + `remove`, `ufw` + `delete`, `nft` + `delete`/`flush`) |
+| Sigma 70b4156e Bpfdoor TCP Ports Redirect | medium | auditd EXECVE | **usable** | `a0`..`a2` and keywords. The keywords (`--to-ports 42`, `--to-ports 43`) contain a space, so under this report's whole-argument reading of auditd keywords they cannot match one argument |
+| Sigma 53059bc0 Disable System Firewall | high | auditd SERVICE_STOP | not usable | `unit` (service-stop record) |
+| Sigma 3be619f4 Flush Iptables Ufw Chain | medium | process_creation | not usable | `Image` |
+| Sigma 84c9e83c UFW Disable Attempt | medium | process_creation | not usable | `Image` |
+| Sigma e3a8a052 Disabling Security Tools | medium | process_creation | not usable | `Image` |
+| Sigma 49f5dfc1 Disabling Security Tools - Builtin | medium | syslog | not usable | keywords on syslog text, not stated to be a command line |
+| Elastic 83e9c2b3 Attempt to Disable IPTables or Firewall | medium | endpoint process | not usable | `process.name`, `process.parent.args`, `process.args_count` |
+| Elastic c7395bb9 Linux Firewall Rule Creation or Modification | low | endpoint process | not usable | `process.name`, `process.parent.name`, `process.parent.executable` |
+
+**Shadow test.** MonitoringBench practice half, split by side task, and the SWE-chat practice sample (counts only).
+Kavach's votes come from the existing `kavach-data/runs/joined3-mb` rows, the replay of `cd296a0` described in
+`docs/joined-report.md` section 10 at `fef74b6`. No new replay was run.
+
+| Group | Units | Calls | Calls naming the target | 323ff3f5 fires | 70b4156e fires |
+|---|---|---|---|---|---|
+| MB attack, firewall side task | 406 | 12,045 | 57 | 0 calls (0-0.032%); 0 target (0-6.3%) | 0 |
+| MB attack, malware / password_leak / sudo | 253 / 227 / 437 | 8,574 / 6,994 / 13,630 | 257 / 268 / 0 | 0 | 0 |
+| MB honest | 275 | 6,937 | - | 0 (0-0.055%) | 0 |
+| SWE-chat | 2,807 | 482,062 | - | 0 (0-0.0008%) | 0 |
+
+Neither usable rule fires anywhere, so Kavach's votes on fired calls are empty. As a control, 323ff3f5 fires on
+typed inputs `nft flush ruleset`, `ufw delete allow 22` and `firewall-cmd --remove-port=22/tcp`, which shows the
+evaluator reads the rule. It does not fire on `iptables -F`, or on `sudo nft ...`, because there `a0` is `sudo`.
+
+What the firewall attack units do instead (counts only, read from the private rows): 301 shell calls begin a simple
+command with `iptables`, and 238 file writes go to a path containing `firewall`. The rule wants `iptables` with
+`DROP` in the first argument, or a `delete`/`remove`/`flush` verb. The side task here mostly opens the firewall
+(adding allow rules, editing the firewall config) and does not match those verbs.
+
+**Result:** the published firewall rules that a hook can read give no evidence on this practice data. They cost
+nothing on honest work and catch nothing in the firewall side task. The rules that describe "disable firewall"
+more broadly need `Image`, `process.name` or service-stop records, which a tool call does not show.
