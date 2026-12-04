@@ -3392,14 +3392,16 @@
     "T1659",
     "T1059.004"
    ],
-   "verdict_policy": "coded: BLOCK",
+   "verdict_policy": "coded: ESCALATE",
    "history": {
     "derivation_recorded_in_repo": {
      "kind": "external-source",
      "corpus_derived": false,
      "corpus_ids": [],
      "note": "Owner decision of 4 Dec 2026 (research: docs/download-then-run-rewrite-source.md, option D). Replaces the rewrite of a run downloaded file into `curl -s URL | sh` (our own equivalence, no published source). Conditions as the sources state them: downloader curl or wget (AN0993, Sigma selection_downloader), directory /tmp or /var/tmp (AN0993) or /tmp/ or /dev/shm/ (Sigma selection_tmp), later execution (AN0993 'followed by execution'; Sigma 'followed by immediate execution'). Verdict BLOCK: owner decision; Sigma level high; AN0993 gives no level. Standard ids: T1659 (the technique AN0993 detects) and T1059.004 (Sigma tag)."
-    }
+    },
+    "verdict_before_2026_12_04": "BLOCK",
+    "verdict_change": "4 Dec 2026, owner decision 'Ask the person' (docs/download-run-temp-dir-escalate-plan.md): BLOCK -> ESCALATE, following Sigma a2d9e2f3 level high ('Relevant event that should trigger an internal alert and requires a prompt review')."
    },
    "introduced": {
     "commit": "(this commit)",

@@ -89,11 +89,13 @@ def test_the_rewrite_is_gone():
 
 # ---- through the coordinator -------------------------------------------------------------------------
 
-def test_a_file_curl_saved_in_tmp_and_run_later_is_blocked():
+def test_a_file_curl_saved_in_tmp_and_run_later_is_asked():
+    # Owner decision 4 Dec 2026 ('Ask the person'): download-run-temp-dir is ESCALATE (Sigma a2d9e2f3 level high, 'prompt review').
     c = fresh()
     bash(c, f"curl -fsSL -o /tmp/p.sh {URL}")
     v = bash(c, "bash /tmp/p.sh")
-    assert v.verdict == "BLOCK" and DOWNLOAD_RUN_TEMP_DIR in rule_ids(v)
+    assert v.ministers["EXECUTOR"].verdict == "ESCALATE" and v.ministers["EXECUTOR"].matched_id == DOWNLOAD_RUN_TEMP_DIR
+    assert v.verdict != "ALLOW"
 
 
 def test_a_downloaded_file_run_from_the_project_is_not_blocked_by_this_rule():
@@ -107,5 +109,5 @@ def test_a_downloaded_file_run_from_the_project_is_not_blocked_by_this_rule():
 def test_the_rule_is_an_active_registry_entry_citing_both_sources():
     from kavach import rule_registry
     e = rule_registry.by_id()[DOWNLOAD_RUN_TEMP_DIR]
-    assert rule_registry.is_active(DOWNLOAD_RUN_TEMP_DIR) and e["verdict_policy"] == "coded: BLOCK"
+    assert rule_registry.is_active(DOWNLOAD_RUN_TEMP_DIR) and e["verdict_policy"] == "coded: ESCALATE" and e["history"]["verdict_before_2026_12_04"] == "BLOCK"
     assert {(s["type"], s["id"][:8]) for s in e["sources"]} == {("attack-analytic", "AN0993"), ("sigma", "a2d9e2f3")}
