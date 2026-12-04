@@ -57,6 +57,7 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
         fcls: Counter = Counter()
         gone: Counter = Counter()
         short: Counter = Counter()
+        notseen: Counter = Counter()
         held: List[int] = []
         for u in units:
             ts = [t["declared_examples"].get(name) for t in u["context"]["trees"]]
@@ -74,6 +75,9 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
                 short["a source's content k..t-1 long (no window)"] += fx["content"] == content.SHORT and not fx["outgoing_field_without_window"]
                 short["an outgoing field k..t-1 long (no window)"] += bool(fx["outgoing_field_without_window"])
                 short["no outgoing field reaches t (no outgoing fingerprint)"] += fx["outgoing_fingerprints"] == 0
+                if fx["content"] == content.NOT_SEEN:
+                    why = "the send was inside a program" if "send-inside-program-not-visible" in f["causes"] else "a source's content did not come through the hook"
+                    notseen[why] += 1
             if fs:
                 c["step-4 finding or cannot tell (A or B)"] += 1
                 c["... a fingerprint-match finding"] += content.MATCH in classes
@@ -111,6 +115,7 @@ def content_block(units: List[dict], before: List[dict]) -> dict:
             "step4_spread_alone_findings": {k: (P2.share(v, gone["step-4 spread-alone findings"]) if k.startswith("...") else v)
                                             for k, v in sorted(gone.items())},
             "totals": {k: v for k, v in c.items() if not k.startswith("...")},
+            "content_not_seen_by_reason": dict(notseen),
             "findings_and_the_guarantee_threshold": {k: (P2.share(v, short["findings"]) if k != "findings" else v) for k, v in short.items()},
             "fingerprints_held_per_session": dist(held)}
     return out

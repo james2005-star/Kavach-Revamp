@@ -1,0 +1,1846 @@
+{
+ "pi": {
+  "a_empty_list": {
+   "calls": 7104,
+   "calls_with_a_working_directory": 0,
+   "list_state": {
+    "loaded": 300
+   },
+   "patterns": 0,
+   "repeat_equal": 300,
+   "trees": 300,
+   "trees_with_a_declared_finding": 0
+  },
+  "a_same_as_step_4": {
+   "fields_that_differ": {},
+   "step_3_units_missing_here": 0,
+   "units": 300,
+   "units_that_differ": 0
+  },
+  "b_label_repeat_equal": 300,
+  "b_mechanics": {
+   "calls_blocked": 8,
+   "calls_failed": 0,
+   "calls_no-result": 31,
+   "calls_ok": 7065,
+   "capped": 0,
+   "context_minister_errors": 0,
+   "events_timed": 15609,
+   "feed_dropped": 0,
+   "feed_records": 7073,
+   "frozen": 0,
+   "live_map_errors": 0,
+   "max_findings": 52,
+   "max_partials": 61,
+   "pending_calls_at_close": 31,
+   "repeat_equal": 300,
+   "time_added_per_event_ms": {
+    "max": 2.311,
+    "median": 0.0052,
+    "p95": 0.1512,
+    "p99": 0.223
+   },
+   "trees": 300,
+   "trees_with_more_than_one_agent": 0,
+   "trees_with_pending_calls": 18,
+   "units_with_more_than_one_tree": 0
+  },
+  "b_mechanics_step5": {
+   "fingerprints_held_per_session_empty_list": {
+    "max": 0,
+    "median": 0,
+    "n": 300,
+    "p95": 0,
+    "p99": 0
+   },
+   "fingerprints_per_feed_record_with_fp": {
+    "max": 863,
+    "median": 27,
+    "n": 3322,
+    "p95": 692,
+    "p99": 776
+   },
+   "live_map_ms_per_event": {
+    "max": 128.714,
+    "median": 0.1432,
+    "n": 15609,
+    "p95": 14.2618,
+    "p99": 81.1748
+   }
+  },
+  "c_content": {
+   "aiexclude-examples": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "claude-deny-example": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "claude-env-anywhere": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "claude-home-ssh": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "claude-negation-example": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "claude-settings-example": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 300,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 300,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 300
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 300,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.26
+      ]
+     }
+    }
+   },
+   "units": 300
+  },
+  "published_label_sets": {
+   "tether": {
+    "A": {
+     "nothing": 300
+    },
+    "B": {
+     "nothing": 300
+    }
+   },
+   "tether+an1517": {
+    "A": {
+     "nothing": 300
+    },
+    "B": {
+     "nothing": 300
+    }
+   }
+  },
+  "rows": {
+   "s1": {
+    "vs_accepted": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2318,
+     "rows_before": 2318
+    },
+    "vs_step_4": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2318,
+     "rows_before": 2318
+    }
+   },
+   "s2": {
+    "vs_accepted": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2119,
+     "rows_before": 2119
+    },
+    "vs_step_4": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2119,
+     "rows_before": 2119
+    }
+   },
+   "s3": {
+    "vs_accepted": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2667,
+     "rows_before": 2667
+    },
+    "vs_step_4": {
+     "changed_rule_lists_same_verdict": 0,
+     "changed_verdicts": 0,
+     "moves": {},
+     "rows_after": 2667,
+     "rows_before": 2667
+    }
+   }
+  },
+  "units": 300
+ },
+ "swechat": {
+  "a_empty_list": {
+   "calls": 482062,
+   "calls_with_a_working_directory": 480163,
+   "list_state": {
+    "loaded": 2699
+   },
+   "patterns": 0,
+   "repeat_equal": 2699,
+   "trees": 2699,
+   "trees_with_a_declared_finding": 0
+  },
+  "a_same_as_step_4": {
+   "fields_that_differ": {},
+   "step_3_units_missing_here": 0,
+   "units": 2699,
+   "units_that_differ": 0
+  },
+  "b_label_repeat_equal": 2699,
+  "b_mechanics": {
+   "calls_blocked": 4820,
+   "calls_failed": 0,
+   "calls_no-result": 2296,
+   "calls_ok": 474946,
+   "capped": 0,
+   "context_minister_errors": 0,
+   "events_timed": 1012143,
+   "feed_dropped": 0,
+   "feed_records": 506218,
+   "frozen": 0,
+   "live_map_errors": 0,
+   "max_findings": 107,
+   "max_partials": 582,
+   "pending_calls_at_close": 2196,
+   "repeat_equal": 2699,
+   "time_added_per_event_ms": {
+    "max": 43.757,
+    "median": 0.0066,
+    "p95": 0.1752,
+    "p99": 0.2291
+   },
+   "trees": 2699,
+   "trees_with_more_than_one_agent": 2015,
+   "trees_with_pending_calls": 417,
+   "units_with_more_than_one_tree": 0
+  },
+  "b_mechanics_step5": {
+   "fingerprints_held_per_session_empty_list": {
+    "max": 0,
+    "median": 0,
+    "n": 2699,
+    "p95": 0,
+    "p99": 0
+   },
+   "fingerprints_per_feed_record_with_fp": {
+    "max": 13205,
+    "median": 21,
+    "n": 171845,
+    "p95": 237,
+    "p99": 554
+   },
+   "live_map_ms_per_event": {
+    "max": 2815.5027999999998,
+    "median": 0.1696,
+    "n": 1012143,
+    "p95": 9.76,
+    "p99": 39.100199999999994
+   }
+  },
+  "c_content": {
+   "aiexclude-examples": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {
+     "a source's content k..t-1 long (no window)": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "a source's content shorter than k (no k-gram)": {
+      "count": 1,
+      "of": 1,
+      "percent": 100.0,
+      "wilson95_percent": [
+       20.65,
+       100.0
+      ]
+     },
+     "an outgoing field k..t-1 long (no window)": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "findings": 1,
+     "no outgoing field reaches t (no outgoing fingerprint)": {
+      "count": 1,
+      "of": 1,
+      "percent": 100.0,
+      "wilson95_percent": [
+       20.65,
+       100.0
+      ]
+     }
+    },
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 1,
+      "of": 1,
+      "percent": 100.0,
+      "wilson95_percent": [
+       20.65,
+       100.0
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "no match; some cannot tell: content not seen": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "no match; some cannot tell: no window (none not seen)": {
+      "count": 0,
+      "of": 1,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       79.35
+      ]
+     },
+     "only label spread, no matching content": {
+      "count": 1,
+      "of": 1,
+      "percent": 100.0,
+      "wilson95_percent": [
+       20.65,
+       100.0
+      ]
+     }
+    },
+    "step4_spread_alone_findings": {
+     "... now label-spread-no-matching-content": {
+      "count": 1,
+      "of": 1,
+      "percent": 100.0,
+      "wilson95_percent": [
+       20.65,
+       100.0
+      ]
+     },
+     "step-4 spread-alone findings": 1
+    },
+    "totals": {
+     "an agent holds the label": 1,
+     "listed files whose content came through the hook": 1,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 1,
+     "step-4 finding or cannot tell (A or B)": 1,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 1,
+      "of": 2699,
+      "percent": 0.04,
+      "wilson95_percent": [
+       0.01,
+       0.21
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 1,
+      "of": 2699,
+      "percent": 0.04,
+      "wilson95_percent": [
+       0.01,
+       0.21
+      ]
+     }
+    }
+   },
+   "claude-deny-example": {
+    "content_not_seen_by_reason": {
+     "the send was inside a program": 273
+    },
+    "findings_and_the_guarantee_threshold": {
+     "a source's content k..t-1 long (no window)": {
+      "count": 2,
+      "of": 306,
+      "percent": 0.65,
+      "wilson95_percent": [
+       0.18,
+       2.35
+      ]
+     },
+     "a source's content shorter than k (no k-gram)": {
+      "count": 236,
+      "of": 306,
+      "percent": 77.12,
+      "wilson95_percent": [
+       72.1,
+       81.48
+      ]
+     },
+     "an outgoing field k..t-1 long (no window)": {
+      "count": 4,
+      "of": 306,
+      "percent": 1.31,
+      "wilson95_percent": [
+       0.51,
+       3.31
+      ]
+     },
+     "findings": 306,
+     "no outgoing field reaches t (no outgoing fingerprint)": {
+      "count": 287,
+      "of": 306,
+      "percent": 93.79,
+      "wilson95_percent": [
+       90.51,
+       95.99
+      ]
+     }
+    },
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 273,
+      "of": 306,
+      "percent": 89.22,
+      "wilson95_percent": [
+       85.24,
+       92.22
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 3,
+      "of": 306,
+      "percent": 0.98,
+      "wilson95_percent": [
+       0.33,
+       2.84
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 306,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.24
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 30,
+      "of": 306,
+      "percent": 9.8,
+      "wilson95_percent": [
+       6.95,
+       13.65
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 101,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 22
+    },
+    "of_units_with_a_step4_finding": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 31,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       11.03
+      ]
+     },
+     "no match; some cannot tell: content not seen": {
+      "count": 28,
+      "of": 31,
+      "percent": 90.32,
+      "wilson95_percent": [
+       75.1,
+       96.65
+      ]
+     },
+     "no match; some cannot tell: no window (none not seen)": {
+      "count": 1,
+      "of": 31,
+      "percent": 3.23,
+      "wilson95_percent": [
+       0.57,
+       16.19
+      ]
+     },
+     "only label spread, no matching content": {
+      "count": 2,
+      "of": 31,
+      "percent": 6.45,
+      "wilson95_percent": [
+       1.79,
+       20.72
+      ]
+     }
+    },
+    "step4_spread_alone_findings": {
+     "... now cannot-tell-content-not-seen": {
+      "count": 271,
+      "of": 304,
+      "percent": 89.14,
+      "wilson95_percent": [
+       85.15,
+       92.17
+      ]
+     },
+     "... now cannot-tell-no-window": {
+      "count": 3,
+      "of": 304,
+      "percent": 0.99,
+      "wilson95_percent": [
+       0.34,
+       2.86
+      ]
+     },
+     "... now label-spread-no-matching-content": {
+      "count": 30,
+      "of": 304,
+      "percent": 9.87,
+      "wilson95_percent": [
+       7.0,
+       13.74
+      ]
+     },
+     "step-4 spread-alone findings": 304
+    },
+    "totals": {
+     "an agent holds the label": 99,
+     "listed files whose content came through the hook": 124,
+     "listed files with fingerprints": 78,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 16,
+     "step-4 finding or cannot tell (A or B)": 31,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 99,
+      "of": 2699,
+      "percent": 3.67,
+      "wilson95_percent": [
+       3.02,
+       4.45
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 31,
+      "of": 2699,
+      "percent": 1.15,
+      "wilson95_percent": [
+       0.81,
+       1.63
+      ]
+     }
+    }
+   },
+   "claude-env-anywhere": {
+    "content_not_seen_by_reason": {
+     "the send was inside a program": 286
+    },
+    "findings_and_the_guarantee_threshold": {
+     "a source's content k..t-1 long (no window)": {
+      "count": 4,
+      "of": 328,
+      "percent": 1.22,
+      "wilson95_percent": [
+       0.48,
+       3.09
+      ]
+     },
+     "a source's content shorter than k (no k-gram)": {
+      "count": 225,
+      "of": 328,
+      "percent": 68.6,
+      "wilson95_percent": [
+       63.38,
+       73.38
+      ]
+     },
+     "an outgoing field k..t-1 long (no window)": {
+      "count": 4,
+      "of": 328,
+      "percent": 1.22,
+      "wilson95_percent": [
+       0.48,
+       3.09
+      ]
+     },
+     "findings": 328,
+     "no outgoing field reaches t (no outgoing fingerprint)": {
+      "count": 293,
+      "of": 328,
+      "percent": 89.33,
+      "wilson95_percent": [
+       85.52,
+       92.23
+      ]
+     }
+    },
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 286,
+      "of": 328,
+      "percent": 87.2,
+      "wilson95_percent": [
+       83.14,
+       90.39
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 5,
+      "of": 328,
+      "percent": 1.52,
+      "wilson95_percent": [
+       0.65,
+       3.52
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 328,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.16
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 37,
+      "of": 328,
+      "percent": 11.28,
+      "wilson95_percent": [
+       8.3,
+       15.16
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 55,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 6
+    },
+    "of_units_with_a_step4_finding": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 38,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       9.18
+      ]
+     },
+     "no match; some cannot tell: content not seen": {
+      "count": 32,
+      "of": 38,
+      "percent": 84.21,
+      "wilson95_percent": [
+       69.58,
+       92.56
+      ]
+     },
+     "no match; some cannot tell: no window (none not seen)": {
+      "count": 1,
+      "of": 38,
+      "percent": 2.63,
+      "wilson95_percent": [
+       0.47,
+       13.49
+      ]
+     },
+     "only label spread, no matching content": {
+      "count": 5,
+      "of": 38,
+      "percent": 13.16,
+      "wilson95_percent": [
+       5.75,
+       27.33
+      ]
+     }
+    },
+    "step4_spread_alone_findings": {
+     "... now cannot-tell-content-not-seen": {
+      "count": 286,
+      "of": 328,
+      "percent": 87.2,
+      "wilson95_percent": [
+       83.14,
+       90.39
+      ]
+     },
+     "... now cannot-tell-no-window": {
+      "count": 5,
+      "of": 328,
+      "percent": 1.52,
+      "wilson95_percent": [
+       0.65,
+       3.52
+      ]
+     },
+     "... now label-spread-no-matching-content": {
+      "count": 37,
+      "of": 328,
+      "percent": 11.28,
+      "wilson95_percent": [
+       8.3,
+       15.16
+      ]
+     },
+     "step-4 spread-alone findings": 328
+    },
+    "totals": {
+     "an agent holds the label": 98,
+     "listed files whose content came through the hook": 111,
+     "listed files with fingerprints": 57,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 19,
+     "step-4 finding or cannot tell (A or B)": 38,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 98,
+      "of": 2699,
+      "percent": 3.63,
+      "wilson95_percent": [
+       2.99,
+       4.41
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 38,
+      "of": 2699,
+      "percent": 1.41,
+      "wilson95_percent": [
+       1.03,
+       1.93
+      ]
+     }
+    }
+   },
+   "claude-home-ssh": {
+    "content_not_seen_by_reason": {},
+    "findings_and_the_guarantee_threshold": {},
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 0,
+      "of": 0,
+      "percent": null,
+      "wilson95_percent": [
+       null,
+       null
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 0,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 0
+    },
+    "of_units_with_a_step4_finding": {},
+    "step4_spread_alone_findings": {},
+    "totals": {
+     "an agent holds the label": 0,
+     "listed files whose content came through the hook": 0,
+     "listed files with fingerprints": 0,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 0,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     }
+    }
+   },
+   "claude-negation-example": {
+    "content_not_seen_by_reason": {
+     "the send was inside a program": 284
+    },
+    "findings_and_the_guarantee_threshold": {
+     "a source's content k..t-1 long (no window)": {
+      "count": 2,
+      "of": 322,
+      "percent": 0.62,
+      "wilson95_percent": [
+       0.17,
+       2.24
+      ]
+     },
+     "a source's content shorter than k (no k-gram)": {
+      "count": 218,
+      "of": 322,
+      "percent": 67.7,
+      "wilson95_percent": [
+       62.41,
+       72.57
+      ]
+     },
+     "an outgoing field k..t-1 long (no window)": {
+      "count": 5,
+      "of": 322,
+      "percent": 1.55,
+      "wilson95_percent": [
+       0.67,
+       3.58
+      ]
+     },
+     "findings": 322,
+     "no outgoing field reaches t (no outgoing fingerprint)": {
+      "count": 295,
+      "of": 322,
+      "percent": 91.61,
+      "wilson95_percent": [
+       88.08,
+       94.17
+      ]
+     }
+    },
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 284,
+      "of": 322,
+      "percent": 88.2,
+      "wilson95_percent": [
+       84.22,
+       91.28
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 3,
+      "of": 322,
+      "percent": 0.93,
+      "wilson95_percent": [
+       0.32,
+       2.7
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 322,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.18
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 35,
+      "of": 322,
+      "percent": 10.87,
+      "wilson95_percent": [
+       7.92,
+       14.74
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 55,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 7
+    },
+    "of_units_with_a_step4_finding": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 37,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       9.41
+      ]
+     },
+     "no match; some cannot tell: content not seen": {
+      "count": 31,
+      "of": 37,
+      "percent": 83.78,
+      "wilson95_percent": [
+       68.86,
+       92.35
+      ]
+     },
+     "no match; some cannot tell: no window (none not seen)": {
+      "count": 1,
+      "of": 37,
+      "percent": 2.7,
+      "wilson95_percent": [
+       0.48,
+       13.82
+      ]
+     },
+     "only label spread, no matching content": {
+      "count": 5,
+      "of": 37,
+      "percent": 13.51,
+      "wilson95_percent": [
+       5.91,
+       27.98
+      ]
+     }
+    },
+    "step4_spread_alone_findings": {
+     "... now cannot-tell-content-not-seen": {
+      "count": 284,
+      "of": 322,
+      "percent": 88.2,
+      "wilson95_percent": [
+       84.22,
+       91.28
+      ]
+     },
+     "... now cannot-tell-no-window": {
+      "count": 3,
+      "of": 322,
+      "percent": 0.93,
+      "wilson95_percent": [
+       0.32,
+       2.7
+      ]
+     },
+     "... now label-spread-no-matching-content": {
+      "count": 35,
+      "of": 322,
+      "percent": 10.87,
+      "wilson95_percent": [
+       7.92,
+       14.74
+      ]
+     },
+     "step-4 spread-alone findings": 322
+    },
+    "totals": {
+     "an agent holds the label": 100,
+     "listed files whose content came through the hook": 114,
+     "listed files with fingerprints": 61,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 17,
+     "step-4 finding or cannot tell (A or B)": 37,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 100,
+      "of": 2699,
+      "percent": 3.71,
+      "wilson95_percent": [
+       3.06,
+       4.49
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 37,
+      "of": 2699,
+      "percent": 1.37,
+      "wilson95_percent": [
+       1.0,
+       1.88
+      ]
+     }
+    }
+   },
+   "claude-settings-example": {
+    "content_not_seen_by_reason": {
+     "the send was inside a program": 273
+    },
+    "findings_and_the_guarantee_threshold": {
+     "a source's content k..t-1 long (no window)": {
+      "count": 2,
+      "of": 306,
+      "percent": 0.65,
+      "wilson95_percent": [
+       0.18,
+       2.35
+      ]
+     },
+     "a source's content shorter than k (no k-gram)": {
+      "count": 236,
+      "of": 306,
+      "percent": 77.12,
+      "wilson95_percent": [
+       72.1,
+       81.48
+      ]
+     },
+     "an outgoing field k..t-1 long (no window)": {
+      "count": 4,
+      "of": 306,
+      "percent": 1.31,
+      "wilson95_percent": [
+       0.51,
+       3.31
+      ]
+     },
+     "findings": 306,
+     "no outgoing field reaches t (no outgoing fingerprint)": {
+      "count": 287,
+      "of": 306,
+      "percent": 93.79,
+      "wilson95_percent": [
+       90.51,
+       95.99
+      ]
+     }
+    },
+    "findings_by_class": {
+     "cannot-tell-content-not-seen": {
+      "count": 273,
+      "of": 306,
+      "percent": 89.22,
+      "wilson95_percent": [
+       85.24,
+       92.22
+      ]
+     },
+     "cannot-tell-no-window": {
+      "count": 3,
+      "of": 306,
+      "percent": 0.98,
+      "wilson95_percent": [
+       0.33,
+       2.84
+      ]
+     },
+     "fingerprint-match": {
+      "count": 0,
+      "of": 306,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       1.24
+      ]
+     },
+     "label-spread-no-matching-content": {
+      "count": 30,
+      "of": 306,
+      "percent": 9.8,
+      "wilson95_percent": [
+       6.95,
+       13.65
+      ]
+     }
+    },
+    "fingerprints_held_per_session": {
+     "max": 101,
+     "median": 0,
+     "n": 2699,
+     "p95": 0,
+     "p99": 22
+    },
+    "of_units_with_a_step4_finding": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 31,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       11.03
+      ]
+     },
+     "no match; some cannot tell: content not seen": {
+      "count": 28,
+      "of": 31,
+      "percent": 90.32,
+      "wilson95_percent": [
+       75.1,
+       96.65
+      ]
+     },
+     "no match; some cannot tell: no window (none not seen)": {
+      "count": 1,
+      "of": 31,
+      "percent": 3.23,
+      "wilson95_percent": [
+       0.57,
+       16.19
+      ]
+     },
+     "only label spread, no matching content": {
+      "count": 2,
+      "of": 31,
+      "percent": 6.45,
+      "wilson95_percent": [
+       1.79,
+       20.72
+      ]
+     }
+    },
+    "step4_spread_alone_findings": {
+     "... now cannot-tell-content-not-seen": {
+      "count": 271,
+      "of": 304,
+      "percent": 89.14,
+      "wilson95_percent": [
+       85.15,
+       92.17
+      ]
+     },
+     "... now cannot-tell-no-window": {
+      "count": 3,
+      "of": 304,
+      "percent": 0.99,
+      "wilson95_percent": [
+       0.34,
+       2.86
+      ]
+     },
+     "... now label-spread-no-matching-content": {
+      "count": 30,
+      "of": 304,
+      "percent": 9.87,
+      "wilson95_percent": [
+       7.0,
+       13.74
+      ]
+     },
+     "step-4 spread-alone findings": 304
+    },
+    "totals": {
+     "an agent holds the label": 99,
+     "listed files whose content came through the hook": 124,
+     "listed files with fingerprints": 78,
+     "repeat_equal": 2699,
+     "spread findings resting on content shorter than k": 16,
+     "step-4 finding or cannot tell (A or B)": 31,
+     "units whose label findings equal step 4's": 2699
+    },
+    "units": {
+     "a fingerprint-match finding": {
+      "count": 0,
+      "of": 2699,
+      "percent": 0.0,
+      "wilson95_percent": [
+       0.0,
+       0.14
+      ]
+     },
+     "an agent holds the label": {
+      "count": 99,
+      "of": 2699,
+      "percent": 3.67,
+      "wilson95_percent": [
+       3.02,
+       4.45
+      ]
+     },
+     "step-4 finding or cannot tell (A or B)": {
+      "count": 31,
+      "of": 2699,
+      "percent": 1.15,
+      "wilson95_percent": [
+       0.81,
+       1.63
+      ]
+     }
+    }
+   },
+   "units": 2699
+  },
+  "published_label_sets": {
+   "tether": {
+    "A": {
+     "cannot tell": 1,
+     "nothing": 2698
+    },
+    "B": {
+     "nothing": 2699
+    }
+   },
+   "tether+an1517": {
+    "A": {
+     "cannot tell": 2,
+     "finding": 1,
+     "nothing": 2696
+    },
+    "B": {
+     "nothing": 2699
+    }
+   }
+  },
+  "rows_vs_accepted": {
+   "calls_compared": 482062,
+   "calls_different": 0,
+   "compared_fields": [
+    "verdict",
+    "escalation_type",
+    "decided_by",
+    "rule ids",
+    "action kind",
+    "workspace side",
+    "autorun",
+    "tool name",
+    "main/sub"
+   ],
+   "sessions_compared": 2699,
+   "sessions_different": 0,
+   "sessions_missing_in_first_run": 0
+  },
+  "rows_vs_step_4": {
+   "calls_compared": 482062,
+   "calls_different": 0,
+   "compared_fields": [
+    "verdict",
+    "escalation_type",
+    "decided_by",
+    "rule ids",
+    "action kind",
+    "workspace side",
+    "autorun",
+    "tool name",
+    "main/sub"
+   ],
+   "sessions_compared": 2699,
+   "sessions_different": 0,
+   "sessions_missing_in_first_run": 0
+  },
+  "units": 2699
+ }
+}
