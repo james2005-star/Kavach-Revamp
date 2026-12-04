@@ -11,7 +11,7 @@ the build and after it. The marks file was not edited.
 
 ## In simple words
 
-- There is now one data file that joins our 140 active rules to MITRE's techniques and stages, and
+- There is now one data file that joins our 141 active rules to MITRE's techniques and stages, and
   holds MITRE's own "this step leads to that step" links from 126 written-up attacks.
 - Every item in it says which official file and which id it came from. Nothing was written by us.
 - A small read-only module answers three questions: which techniques a rule maps to; which attacks
@@ -23,11 +23,11 @@ the build and after it. The marks file was not edited.
 
 | Mark | Result | Exact numbers |
 |---|---|---|
-| **K1** every node and edge has a real source | **PASS** | 0 unsourced items among 3,427 nodes and 5,778 edges. Every technique (1,102), tactic (31), case-study (85) and flow (41) id is in the official files, and the sets are equal in both directions. The checker rejects made-up ids (5 of 5) and items with no source (2 of 2). |
-| **K2** rule links typed and backed | **PASS** | 168 rule -> technique edges (direct 84, via-sigma-tag 73, via-atomic-test 11); 0 untyped; the set equals a separate re-derivation from the registry, the Sigma files and the Atomic files, and each edge's own reference was opened and says what the edge says. Active rules: direct 67, only weaker 29, none 40. |
+| **K1** every node and edge has a real source | **PASS** | 0 unsourced items among 3,428 nodes and 5,780 edges. Every technique (1,102), tactic (31), case-study (85) and flow (41) id is in the official files, and the sets are equal in both directions. The checker rejects made-up ids (5 of 5) and items with no source (2 of 2). |
+| **K2** rule links typed and backed | **PASS** | 170 rule -> technique edges (direct 86, via-sigma-tag 73, via-atomic-test 11); 0 untyped; the set equals a separate re-derivation from the registry, the Sigma files and the Atomic files, and each edge's own reference was opened and says what the edge says. Active rules: direct 67, only weaker 29, none 40. |
 | **K3** step order copied, never inferred | **PASS** | 2,038 `leads-to` edges (ATLAS 742, Attack Flow 1,296) equal a separate parse of the two sources: 0 added, 0 dropped. 1,638 step technique labels equal the separate parse. No technique -> technique edge other than the stated sub-technique link; no tactic -> tactic edge; the builder names no test dataset. |
 | **K4** nothing in Kavach's decisions changes | **PASS** | No file under `kavach/` or `scripts/` names the graph; a call is judged with `kavach_kg` and `networkx` made un-importable. Full suite: 1,502 passed, 3 skipped, 0 failed (accepted baseline 1,472 passed, 1 skipped; +30 passed and +2 skipped are the new file). real-pi s1 / s2 / s3 against the accepted `step1-L` rows: 2,318 / 2,119 / 2,667 rows (7,104), **0 changed verdicts, 0 changed rule lists**. `git diff step1-L-accepted -- kavach scripts vscode-extension web` is empty. |
-| **K5** same graph every time, offline | **PASS** | Two builds in one process with network sockets blocked: byte-identical, and identical to the committed file. Three separate builds with hash seeds 0, 1 and 12345: one sha256, `2416e83688f99b5d779b7241f51bda88856ff750210f2c977ec53b4f42fd65c1` (2,509,936 bytes). No timestamp and no machine path in the file. |
+| **K5** same graph every time, offline | **PASS** | Two builds in one process with network sockets blocked: byte-identical, and identical to the committed file. Three separate builds with hash seeds 0, 1 and 12345: one sha256, `145d38ad5e480d3673dcc22fb86e806d276e909770fef23bf68330562c905d87` (2,510,638 bytes). No timestamp and no machine path in the file. |
 | **K6** the covered family can be found | **PASS** | 10 chains in the sources have a stated path from prompt injection to exfiltration or destruction through an agent tool; the query returns those 10 and no other. `k` and `n`, the covered steps and their order equal the separate parse for all 126 chains. Chains with at least two covered steps: 39 with direct links only, 45 with weaker links included (27 and 32 if a sub-technique is not counted through its parent). |
 | **K7** information only | **PASS** | No verdict word, no environment read, no switch in `kavach_kg/`; nothing under `kavach/`, `scripts/`, `vscode-extension/` or `web/` changed. |
 | **K8** licences and tests | **PASS, with one point for the user** | Kavach gains no dependency (`requirements.txt` unchanged). Optional: NetworkX 3.7 (3-clause BSD) and PyYAML 6.0.4 (MIT), listed in `THIRD_PARTY_NOTICES.md` and `requirements-kg.txt`, together with the data sources (ATT&CK terms, ATLAS Apache-2.0, Attack Flow Apache-2.0, Sigma DRL 1.1, Atomic Red Team MIT). New tests: 30 passed, 2 skipped in the project environment; the 2 skipped need NetworkX or PyYAML and pass in a scratch environment. No token-shaped string in the two stored data files (10 fixed shapes plus the registry's own gitleaks-sourced formats). Point for the user: see choice 7 below. |
@@ -54,12 +54,12 @@ in the project environment too.
 | Tests (32) | `tests/test_knowledge_graph.py` |
 | Notices and optional requirements | `THIRD_PARTY_NOTICES.md`, `requirements-kg.txt` |
 
-**Nodes (3,427).** rule 140; technique 1,102 (ATT&CK 867, all entries of the file with their revoked /
+**Nodes (3,428).** rule 141; technique 1,102 (ATT&CK 867, all entries of the file with their revoked /
 deprecated flags, + ATLAS 235); tactic 31 (15 + 16); chain 126 (85 ATLAS case studies + 41 Attack Flow
 flows); step 2,028 (811 ATLAS + 1,217 Attack Flow: 952 actions and 265 conditions and AND / OR
 operators).
 
-**Edges (5,778).** rule -> technique: `direct` 84, `via-sigma-tag` 73, `via-atomic-test` 11.
+**Edges (5,780).** rule -> technique: `direct` 86, `via-sigma-tag` 73, `via-atomic-test` 11.
 technique -> tactic 1,363. sub-technique -> technique 579. step -> technique 1,630.
 step `leads-to` step 2,038 (ATLAS 742, Attack Flow 1,296).
 
@@ -106,7 +106,7 @@ registry, and of each Sigma and Atomic file that an edge points into.
 
 ## Numbers behind K2 and K6
 
-**K2: active rules by link (140).** Direct link: **71**. Only a weaker link: **29** (through a Sigma
+**K2: active rules by link (141).** Direct link: **72**. Only a weaker link: **29** (through a Sigma
 tag or an Atomic test). None: **40**. Distinct techniques reached: 47 by direct links, 70 with the weaker
 links added. (The research note split the 29 as 25 Sigma + 4 Atomic-only; same rules.)
 
@@ -132,7 +132,7 @@ destruction, 1 does both. No Attack Flow flow is in the family.
 | AML.CS0066 | ZombieAgent: Data Exfiltration Attack on ChatGPT | 2 of 12 |
 | AML.CS0067 | Claude Code GitHub Action Secret Exposure | 2 of 11 |
 
-**K6: chains with at least two covered steps, all 140 active rules** (of 126 chains):
+**K6: chains with at least two covered steps, all 141 active rules** (of 126 chains):
 
 | Links used | Sub-technique counted through its official parent | Exact technique id only |
 |---|---|---|

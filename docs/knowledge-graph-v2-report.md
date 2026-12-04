@@ -10,7 +10,7 @@ lines; counts only.
 Measurement plan: `docs/knowledge-graph-v2-measurement-plan.md`, committed in `3dffa3c` before any v2
 count, sha256 `e5cbd39a46f64f49cd09fb7351dbc833f07d651c2b99e5952526df934344eafa`.
 
-Graph: `kavach_kg/data/kg_v2.json`, sha256 `c2a803bc500b3a5297da5d5566238743ef50894e9b10d28e1541bcdea924c450`,
+Graph: `kavach_kg/data/kg_v2.json`, sha256 `034b2420decc8fdcb07ce2ab67be1925310c52f0b99bbd532cc763f9eefcafec`,
 10.5 MB (after the owner's answers of 3 Dec, section 7). Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
 
 ## 1. What was added
@@ -27,11 +27,11 @@ Graph: `kavach_kg/data/kg_v2.json`, sha256 `c2a803bc500b3a5297da5d5566238743ef50
 | Atomic Red Team | clone @ a0e3f9bc, 353 technique files | MIT | 1,950 tests | 1,950 `atomic-technique` |
 | Rule citations | `kavach/data/rule_registry.json` (active rules) | ours (the registry) | 0 | 17 `cites-cwe`, 61 `cites-sigma-rule`, 11 `cites-atomic-test` |
 
-Totals: v1 3,427 nodes and 5,778 edges; v2 **13,769 nodes and 22,954 edges**.
+Totals: v1 3,428 nodes and 5,780 edges; v2 **13,770 nodes and 22,956 edges**.
 
-Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 140; capec 615; cwe 984;
+Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 141; capec 615; cwe 984;
 car 102; sigma 4,057; atomic 1,950.
-Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 182; capec 1,482; cwe 1,212;
+Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 184; capec 1,482; cwe 1,212;
 car 291; sigma 4,962; atomic 1,961.
 
 Notes on the counts:

@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "2416e83688f99b5d779b7241f51bda88856ff750210f2c977ec53b4f42fd65c1"
+   "sha256": "145d38ad5e480d3673dcc22fb86e806d276e909770fef23bf68330562c905d87"
   }
  },
  "techniques": [
@@ -45436,6 +45436,7 @@
    "revoked": false,
    "rule_links": {
     "direct": [
+     "CHANNEL-PROVENANCE:host-not-in-request",
      "CHANNEL-TAINT-GENERAL:read-then-send",
      "CHANNEL-TAINT-GENERAL:read-then-send-named-host",
      "CHANNEL-TAINT-GENERAL:sensitive-then-send"

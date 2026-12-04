@@ -111919,6 +111919,24 @@
    "type": "direct"
   },
   {
+   "source": "rule:CHANNEL-PROVENANCE:host-not-in-request",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-PROVENANCE:host-not-in-request#standard_ids/AML.T0086"
+   },
+   "target": "technique:AML.T0086",
+   "type": "direct"
+  },
+  {
+   "source": "rule:CHANNEL-PROVENANCE:host-not-in-request",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-PROVENANCE:host-not-in-request#standard_ids/T1700"
+   },
+   "target": "technique:T1700",
+   "type": "direct"
+  },
+  {
    "source": "rule:CHANNEL-PROVENANCE:novel",
    "src": {
     "file": "registry",
@@ -209329,7 +209347,7 @@
     "cites-cwe": 17,
     "cites-sigma-rule": 65,
     "detects": 706,
-    "direct": 84,
+    "direct": 86,
     "has-analytic": 1771,
     "in-tactic": 1363,
     "leads-to": 2038,
@@ -209351,7 +209369,7 @@
     "capec": 1482,
     "car": 291,
     "cwe": 1212,
-    "registry": 177,
+    "registry": 179,
     "sigma": 4967
    },
    "nodes": {
@@ -209363,7 +209381,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 140,
+    "rule": 141,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209378,7 +209396,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 140,
+    "registry": 141,
     "sigma": 4057
    }
   },
@@ -209601,7 +209619,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "f924a8bde43ee329f6ea0d5c6c7f670ad6a750ee6ef81c29c81ca371a371bffc"
+    "sha256": "928f5b069a5ac90d148c50435fcb06cc083b5d3b09411af76f30c3a6af0de109"
    },
    "sigma": {
     "files": {
@@ -295505,6 +295523,16 @@
    "src": {
     "file": "registry",
     "ref": "CHANNEL-PROVENANCE-AI:<class>"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:CHANNEL-PROVENANCE:host-not-in-request",
+   "kind": "rule",
+   "minister": "CHANNEL",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-PROVENANCE:host-not-in-request"
    },
    "status": "active"
   },

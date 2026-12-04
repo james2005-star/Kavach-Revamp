@@ -5040,7 +5040,7 @@
    "cites-cwe": 17,
    "cites-sigma-rule": 65,
    "detects": 706,
-   "direct": 84,
+   "direct": 86,
    "has-analytic": 1771,
    "in-tactic": 1363,
    "leads-to": 2038,
@@ -5062,7 +5062,7 @@
    "capec": 1482,
    "car": 291,
    "cwe": 1212,
-   "registry": 177,
+   "registry": 179,
    "sigma": 4967
   },
   "nodes": {
@@ -5074,7 +5074,7 @@
    "data-component": 109,
    "detection-strategy": 708,
    "mitigation": 44,
-   "rule": 140,
+   "rule": 141,
    "sigma-rule": 4057,
    "step": 2028,
    "tactic": 31,
@@ -5089,11 +5089,11 @@
    "capec": 615,
    "car": 102,
    "cwe": 984,
-   "registry": 140,
+   "registry": 141,
    "sigma": 4057
   }
  },
- "graph_sha256": "c2a803bc500b3a5297da5d5566238743ef50894e9b10d28e1541bcdea924c450",
+ "graph_sha256": "034b2420decc8fdcb07ce2ab67be1925310c52f0b99bbd532cc763f9eefcafec",
  "totals": {
   "chains": 126,
   "distinct_chain_techniques_cited_exactly_by_a_rule": 20,
