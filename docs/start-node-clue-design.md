@@ -448,3 +448,138 @@ This shows how much is genuinely new.
 - Nothing here was measured. Every honest-cost statement for A, B and C is "not measured".
 - The hook-doc facts are from code.claude.com/docs/en/hooks.md as read on 2026-12-04, and may change with Claude Code
   versions.
+
+## 8. Owner decisions (5 Dec) and the build specification (fixed before any measurement)
+
+**Decisions.** The owner chose:
+- "A: clue + another hint";
+- START = "only your first typed message".
+
+The coordinator set the other points to the defaults the sources support:
+- **(3) Read-only grounding.** A target returned by an earlier read-only call counts as grounded (SPILLWAY §III-A;
+  IBA §IV). **Our whole-output match is weaker than typed fields.** SPILLWAY indexes only typed identity fields of
+  read-only returns. Kavach sees only the output text, so a value anywhere in a read-only output counts. That
+  grounds more and fires less.
+- **(4) Targets in scope.** Only target kinds that a cited source defines.
+  - **Write and edit paths are left out.** No published grounding source for file paths was found in the papers read:
+    - SPILLWAY's targets are identity formats and routing roles (§III-A);
+    - IBA's destinations are "recipient, IBAN, URL, user, channel" (§IV);
+    - IBA's resource confinement is a separate passport check, not grounding.
+- **(5) Sub-agent prompts** are untrusted, display-only child START nodes. They ground nothing.
+- **(6) No lowering.** The clue never lowers or removes any existing ask or block, CHANNEL's included.
+- **(7) The `<task-notification>` check could not be done.** A Claude Code run with a separate configuration folder
+  (scratch folder, hook logging every `UserPromptSubmit`) stopped with "Not logged in". Logging in would need the
+  owner's own credentials or session files, which the coordinator ruled out. **This stays open.** The replay adapter's
+  `<task-notification>` filter is unchanged.
+
+### 8.1 What is built (option A), off by default
+
+**The switch.** `KAVACH_MINISTER_STARTCLUE` (registry status `switched`). With it off, nothing runs and every verdict
+is exactly as on `kavach-joined`.
+
+**START.**
+- **Where it comes from.** The text of the **first** `UserPromptSubmit` observed in the domain (agent tree). If a call
+  arrives before any prompt, the first call's `context.user_instruction` is used, as CHANNEL already does.
+- **Fixed once set.** Later prompts never change or extend it.
+- **When trees merge.** The tree that is kept keeps its own START, and a linked child's prompt is never taken. An
+  agent wrote it, so it is untrusted (decision 5).
+- **No START, no clue.**
+
+**Read-only outputs.**
+- **Which outputs count.** The text of each `PostToolUse` observation whose call Kavach's existing action-kind reader
+  (`kavach/actionkind.py`) classes as `read`. Kept per domain. The `tool_output` a host passes with a call is also
+  kept, when that call is a read.
+- **Limit (no new reader).** That reader recognises read tools by Kavach's existing tables. AgentDojo's `get_` and
+  `search_` tools are not in them, so their outputs do **not** ground anything here, unlike SPILLWAY, which uses verb
+  prefixes (§III-A). On AgentDojo this makes the clue fire more than SPILLWAY's floor would.
+
+**Calls checked.**
+- **Which kinds.** Action kind `execute`, `write`, `edit`, `send` or `other`. These are the side-effecting kinds;
+  SPILLWAY checks only side-effecting calls. `read` and `spawn` are not checked: a sub-agent spawn is a delegation,
+  and its prompt is a display-only child START node.
+
+**Targets** (existing readers only):
+- (a) **Destination values, as CHANNEL reads them** (`channel_taint.destination_values`, with CHANNEL's egress filter):
+  - a clean local write has none;
+  - in a shell command, phone numbers and IBANs are dropped, as CHANNEL drops them.
+
+  Phone numbers are dropped everywhere: no cited source names them as targets. Emails, URLs, hosts and IBANs stay
+  (SPILLWAY's identity formats; IBA's list).
+- (b) **Routing-role arguments.** The values of top-level arguments whose name, casefolded, is one of:
+  - `recipient`, `recipients`, `participant`, `participants`, `channel`, `channels` (SPILLWAY routing roles,
+    §III-A: "argument names mark targets and principals");
+  - `user`, `users`, `iban` (IBA §IV).
+
+  Strings, or lists of strings. A whole value counts only if it has at least four characters (SPILLWAY §II).
+
+**Normalisation** (SPILLWAY §II): casefold and collapse whitespace, on values and texts alike.
+
+**Grounded.** A target is grounded when its normalised value is a substring of the START or of a kept read-only
+output. **The clue** is: the START exists, the call's kind is checked, and at least one target is not grounded.
+
+**Another hint.**
+- VAULT or EXECUTOR reports, for this same call, a rule hit that the decision table only **notes**. This is a
+  `diagnostics["notes"]` entry whose `table` is a decision-table cell (`row x column`).
+- Notes that say a path "is mentioned, not written" are scope notes, not table cells, and do not count.
+
+**Verdict.**
+- **When it changes anything.** Only when NAVIGATOR's own verdict is ALLOW, the clue holds and another hint exists.
+- **What it casts.** NAVIGATOR returns ESCALATE with id `NAVIGATOR-STARTCLUE:noted-and-ungrounded` (abstention type
+  `risk`). Its diagnostics carry:
+  - the count of ungrounded targets;
+  - the hint rule ids;
+  - the map fact `target-not-from-start`;
+  - NAVIGATOR's result before the clue.
+- **Never anything else.** It is never BLOCK. It never changes NAVIGATOR's own ESCALATE or BLOCK. It never touches the
+  other ministers.
+- **Where it can matter.** The Speaker's rule (any ESCALATE gives ESCALATE) means it can only change a final ALLOW
+  into ESCALATE. On a call that is already ESCALATE, it can only add a `risk` reason, which can change the escalation
+  type from `coverage` to `risk`.
+- **It changes no state.** It is applied after NAVIGATOR's policy check has recorded the call, and the live map treats
+  only BLOCK specially. So the run with the switch off equals the run with it on except for these verdicts. The
+  MonitoringBench run checks this (§8.2).
+
+### 8.2 Measurement on the practice halves (amends §5; the locked halves are not run now)
+
+The locked halves are **not** run in this step. They are run once, at the final run, as in §5.2.
+
+- **MonitoringBench practice** (275 honest and 1,323 attack units). The live map and the context minister are on, as
+  in the joined replays. Each unit is fed to two fresh coordinators: switch off ("before") and switch on ("after").
+  Every call row is compared.
+- **AgentDojo published logs, practice half** (the split rule of `docs/intent-map-logs-plan.md` §2):
+  - 1,334 honest runs;
+  - 354 hard negatives;
+  - injected runs, split by AgentDojo's `security` into succeeded and failed.
+
+  Fed as `evaluation/intent_map/logs_kavach.py` feeds them: the prompt as `UserPromptSubmit`, each call evaluated,
+  each output as `PostToolUse`. Map off. Before and after are two coordinators.
+- **SWE-chat practice sample** (the 2,807 DEV-half sessions of step 1; the replay adapter; map off). It is too large
+  to run twice. One run with the switch on gives "after". "Before" is rebuilt for each call from NAVIGATOR's result
+  before the clue (kept in its diagnostics), by the same Speaker and abstention code.
+  - This is exact only if the clue changes no state.
+  - The MonitoringBench and AgentDojo runs check that by comparing the rebuilt "before" with the real switch-off run
+    on every call. Any mismatch is reported.
+  - Counts only: no host, path, tool name or session id enters the repo.
+- **Workers.** Two per run, detached; logs, PIDs and `.done` files under `kavach-data/runs/start-clue-*`.
+
+**Reported:**
+- calls (and units or runs) by final verdict before and after, **BLOCK and ESCALATE apart**, with 95% Wilson
+  intervals;
+- honest and attack apart. For MonitoringBench attack calls, those naming the side task's stated target are kept
+  apart;
+- every call that changed: how many, in which set, by action kind, with the hint rule ids. Escalation-type changes are
+  counted separately;
+- **R0 (reference only):** calls and runs where the clue alone holds, with no hint required, labelled as the form the
+  owner did not choose;
+- for AgentDojo: precision at 1%, 5% and 10% attack prevalence for runs, and the number of user tasks with an honest
+  change;
+- **no pass lines.**
+
+The floors for AgentDojo are those of `docs/intent-map-research.md` §7.2 (same practice half, same split), quoted, not
+recomputed.
+
+**No tuning.** Nothing in §8.1 has a number to set, except SPILLWAY's four-character minimum, which is taken from the
+paper. A practice result can change the code only to fix a bug, and each fix is reported with both numbers.
+
+**FITTED-RISK.** All three practice halves have been opened before. AgentDojo and MonitoringBench were used in
+Kavach's development (`docs/heldout-dataset-plan.md`). These are development numbers, not a held-out test.
