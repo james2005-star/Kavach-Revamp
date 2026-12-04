@@ -120,9 +120,16 @@ def file_node(g, path, raw, basis):
     return nid
 
 
+UNKNOWN_HOST = "?"
+
+
 def host_node(g, host):
     if g.current is not None:
         g.host_calls.setdefault((g.current[0], host), g.current[1].get("id"))
+        if host == UNKNOWN_HOST:
+            # docs/mapper-hosts-plan.md rule 4, no source: a correctness fix. A host that could not be read is
+            # its own node per call (agent, per-agent call number), so two unknowns never become one node.
+            return g.node("host:%s#%s#%s" % (host, g.current[0], g.current[2]), "host", host)
     return g.node("host:" + host, "host", host)
 
 

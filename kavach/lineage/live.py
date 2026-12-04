@@ -608,8 +608,10 @@ class LiveMapper:
             call["_live"] = True       # keeps the shell reader's Effects on the call (`_eff`)
             g, st = Graph(), MapState()
             draw_call(g, st, "main", call, 0)
-            sends = {e["dst"][5:] for e in g.edges.values() if e["kind"] == "sent" and e["dst"].startswith("host:")}
-            fetches = {e["src"][5:] for e in g.edges.values()
+            # a host is reported by its label: an unknown host is its own node per call but still reads "?"
+            sends = {g.nodes[e["dst"]]["label"] for e in g.edges.values()
+                     if e["kind"] == "sent" and e["dst"].startswith("host:")}
+            fetches = {g.nodes[e["src"]]["label"] for e in g.edges.values()
                        if e["kind"] == "fetched" and e["src"].startswith("host:")}
             eff = call.get("_eff")
             parsers = [k[len("shell_parser_"):] for k, v in st.stats.items() if k.startswith("shell_parser_") and v]
