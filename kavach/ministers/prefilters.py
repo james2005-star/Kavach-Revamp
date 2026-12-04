@@ -38,7 +38,7 @@ from dataclasses import dataclass
 
 from .scan import MinisterScan
 from . import struct_parse
-from .. import actionkind, decision, reader, rule_registry, toolshape
+from .. import actionkind, decision, edit_apply, reader, rule_registry, toolshape
 from . import ast_parse
 
 # Dialects where ast_parse's real grammar parser is both correct AND fast
@@ -69,6 +69,9 @@ class ParsedCall:
     args: dict
     raw_text: str
     cwd: str | None = None      # the working directory the host reported, when it did
+    # (path, content) of the whole file an edit will produce, when the coordinator could apply the
+    # edit by a published specification (kavach/edit_apply.py, kavach/file_state.py); else None
+    whole_file: tuple | None = None
 
 
 def parse_call(text: str) -> ParsedCall | None:
@@ -395,7 +398,7 @@ def _shell_words(call: ParsedCall) -> list[str]:
 def _whole_file_write(call: ParsedCall, action: dict) -> tuple[str, str] | None:
     """(path, content) when the call writes one whole file: Kavach's action kind is `write` (an `edit`
     carries only the changed piece) and exactly one argument holds the content."""
-    if action["kind"] != "write":
+    if action["kind"] != "write" or edit_apply.has_spec(call.args):     # an insert carries a piece, not the file
         return None
     path = next((v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()), None)
     contents = [v for k in toolshape._CONTENT_KEYS
@@ -412,7 +415,9 @@ def reader_facts(entry: dict, pattern: re.Pattern, call: ParsedCall, action: dic
     the status "unavailable" both mean: decide exactly as before the Reader existed."""
     if (entry.get("reader") or {}).get("kind") != "github-workflow" or not reader.enabled():
         return None
-    written = _whole_file_write(call, action)
+    # The whole file: a whole-file write carries it; for an edit it is the file after the edit, applied
+    # by the edit tool's published specification (pre-commit and reviewdog audit whole files too).
+    written = _whole_file_write(call, action) or call.whole_file
     if written is None or not pattern.search(written[0]):
         return None
     return reader.workflow_facts(written[1])

@@ -40,8 +40,10 @@ class ExecutorMinister:
 
     def check(self, call: ToolCall) -> MinisterResult:
         cwd = (call.context or {}).get("cwd")
+        whole = (call.context or {}).get("_reader_whole_file")
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
-                                       cwd=cwd if isinstance(cwd, str) else None)
+                                       cwd=cwd if isinstance(cwd, str) else None,
+                                       whole_file=tuple(whole) if isinstance(whole, (list, tuple)) and len(whole) == 2 else None)
         rule_notes: list = []
         scan = prefilters.check_executor(parsed, rule_notes)
         path_scan = fs_rules.check(call.tool_name, call.arguments)
