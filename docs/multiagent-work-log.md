@@ -2231,3 +2231,5 @@ Guide (Prof. Rajesh, WhatsApp 10:47, relayed by the owner): add at least 2 more 
 Owner: Clerk, Reader edits plus checkers, and Mapper reading rules start now (they had stalled since 3 Dec; my miss).
 Started: Clerk (worktrees/clerk, clerk-acp); Reader (worktrees/reader, reader-v1; WIP from 3 Dec to be committed first); Mapper reading-rule fixes (worktrees/mapper-rules, mapper-rules-fix); map-demo helper resumed for video v2 (re-record example 2 on the ESCALATE code; 2 new map-based examples; $10 cap). Main session composes video v2: no intro cards, a "live demo possible; uses credits" note, fuller narration of the main example.
 Still queued: value-origin extras plus the default protected list; bugs A2–A4 and A7; full practice test of all ministers on the final version; speed numbers; adaptive attacker; baseline; LinuxArena run; references DONE; final locked run.
+
+4 Dec evening: intent-c done. Resumed the other project's tau-bench run (kill -CONT 55020 55030). Intent helper resumed for analysis and report. The short-secrets SWE-chat check stays queued until a helper slot frees (4 running: Clerk, Reader, Mapper rules, video v2).
