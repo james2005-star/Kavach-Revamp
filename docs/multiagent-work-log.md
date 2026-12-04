@@ -2206,3 +2206,5 @@ Scope note (owner, 4 Dec): OS-level sensing (Falco/eBPF, auditd, Endpoint Securi
 Owner decisions (4 Dec): join mapper-hosts into kavach-joined; plan short secrets now; look up the published rule for T1686 firewall.
 
 4 Dec: team review merged into ONE page: ~/Desktop/Kavach/team-review/kavach-team-review-PRIVATE.html (builder build_onepage.py). A detailed intro (privacy, what, why, who, where, time, saving, finishing, the three parts with sources and reasons), Part 1 exits 400, Part 2 look-alikes 37, Part 3 quotes 57, and one download button giving kavach-review-answers-<initials>.json. The two earlier pages were removed. Blind to AI labels; secret-shaped strings masked.
+
+4 Dec: short-secrets build plan (short-secrets fcb029d, pushed; nothing built). New CHANNEL rule CHANNEL-DECLARED-VALUE:declared-value-sent: it turns ALLOW into ESCALATE on sends carrying a declared value (raw or gitleaks-decoded) and never BLOCKs or ALLOWs on its own. Values stored as length plus salted hash; 8+ characters (GitLab). Quotes re-checked against the original sources; four corrections made to the options document. 8 owner questions (section 9).
