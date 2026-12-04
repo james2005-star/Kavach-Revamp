@@ -2150,3 +2150,10 @@ Context p5: the explain run crashed (NUL separator); fixed in 860376d and rerunn
 Context p5 done (77df8d8, pushed). k = 270 is set by one pair (a 269-character .md passage, read through Bash, appears in a cat command in an unrelated session). Pairs at k = 128 and 64 are mostly .md/.txt/source files against cat/cd commands; no licence headers or lockfiles. Private program names are written generically.
 
 Moved idle Kavach-Revamp-context -> ~/Desktop/Kavach/worktrees/context. Desktop now: Kavach, Kavach-Revamp, kavach-data.
+
+## 4 Dec, morning: owner decisions
+- Context minister: the owning minister votes at the final action, reading the map (as download-then-run in EXECUTOR); the context minister supplies map facts and advises.
+- auth-or-autorun-write: research its sources for the sudoers/systemd/ld.so paths first; no change until the owner sees it.
+- LinuxArena: plan v2 using run labels (runs not labelled "monitor on" count as agent runs), written and committed before any re-split.
+- Short secrets: research published methods (for example exact values the person declares).
+Started: LinuxArena helper resumed for plan v2; path-rule research helper; short-secrets research helper.
