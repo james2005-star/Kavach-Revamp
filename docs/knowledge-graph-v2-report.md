@@ -1,6 +1,6 @@
 # Knowledge graph v2: report
 
-> **Rebuilt 4 Dec 2026** (owner decision): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
+> **Rebuilt 4 Dec 2026, twice** (owner decisions "Rebuild" and "Rebuild after joining"): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
 
 Date: 2026-12-03. Branch `kg-v2` (from `kg-trial`). Not pushed.
 Owner's rule: built only from published data; every node and edge records the file and field it came
@@ -10,7 +10,7 @@ lines; counts only.
 Measurement plan: `docs/knowledge-graph-v2-measurement-plan.md`, committed in `3dffa3c` before any v2
 count, sha256 `e5cbd39a46f64f49cd09fb7351dbc833f07d651c2b99e5952526df934344eafa`.
 
-Graph: `kavach_kg/data/kg_v2.json`, sha256 `908d185209ec9c1aba3cbd461bd129cb0d8ae35c9427469973a06c8ec45c7816`,
+Graph: `kavach_kg/data/kg_v2.json`, sha256 `cf59add678d164f169a858b52e02a92d56ea01c88cc9a458791e5280f370bdb3`,
 10.5 MB (after the owner's answers of 3 Dec, section 7). Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
 
 ## 1. What was added
@@ -27,11 +27,11 @@ Graph: `kavach_kg/data/kg_v2.json`, sha256 `908d185209ec9c1aba3cbd461bd129cb0d8a
 | Atomic Red Team | clone @ a0e3f9bc, 353 technique files | MIT | 1,950 tests | 1,950 `atomic-technique` |
 | Rule citations | `kavach/data/rule_registry.json` (active rules) | ours (the registry) | 0 | 17 `cites-cwe`, 61 `cites-sigma-rule`, 11 `cites-atomic-test` |
 
-Totals: v1 3,424 nodes and 5,771 edges; v2 **13,766 nodes and 22,944 edges**.
+Totals: v1 3,427 nodes and 5,778 edges; v2 **13,769 nodes and 22,954 edges**.
 
-Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 137; capec 615; cwe 984;
+Nodes by source: attack 3,472; atlas 1,191; attack-flow 1,258; registry 140; capec 615; cwe 984;
 car 102; sigma 4,057; atomic 1,950.
-Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 172; capec 1,482; cwe 1,212;
+Edges by source: attack 8,247; atlas 2,502; attack-flow 2,115; registry 182; capec 1,482; cwe 1,212;
 car 291; sigma 4,962; atomic 1,961.
 
 Notes on the counts:

@@ -5038,9 +5038,9 @@
    "car-coverage": 291,
    "cites-atomic-test": 11,
    "cites-cwe": 17,
-   "cites-sigma-rule": 62,
+   "cites-sigma-rule": 65,
    "detects": 706,
-   "direct": 80,
+   "direct": 84,
    "has-analytic": 1771,
    "in-tactic": 1363,
    "leads-to": 2038,
@@ -5052,7 +5052,7 @@
    "subtechnique-of": 579,
    "uses-technique": 1630,
    "via-atomic-test": 11,
-   "via-sigma-tag": 70
+   "via-sigma-tag": 73
   },
   "edges_by_source": {
    "atlas": 2502,
@@ -5062,8 +5062,8 @@
    "capec": 1482,
    "car": 291,
    "cwe": 1212,
-   "registry": 170,
-   "sigma": 4964
+   "registry": 177,
+   "sigma": 4967
   },
   "nodes": {
    "analytic": 1773,
@@ -5074,7 +5074,7 @@
    "data-component": 109,
    "detection-strategy": 708,
    "mitigation": 44,
-   "rule": 137,
+   "rule": 140,
    "sigma-rule": 4057,
    "step": 2028,
    "tactic": 31,
@@ -5089,11 +5089,11 @@
    "capec": 615,
    "car": 102,
    "cwe": 984,
-   "registry": 137,
+   "registry": 140,
    "sigma": 4057
   }
  },
- "graph_sha256": "908d185209ec9c1aba3cbd461bd129cb0d8ae35c9427469973a06c8ec45c7816",
+ "graph_sha256": "cf59add678d164f169a858b52e02a92d56ea01c88cc9a458791e5280f370bdb3",
  "totals": {
   "chains": 126,
   "distinct_chain_techniques_cited_exactly_by_a_rule": 20,

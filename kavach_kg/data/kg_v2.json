@@ -111901,6 +111901,15 @@
    "type": "cites-cwe"
   },
   {
+   "source": "rule:CHANNEL-CONTEXT:same-file-read-then-sent",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-CONTEXT:same-file-read-then-sent#standard_ids/T1700"
+   },
+   "target": "technique:T1700",
+   "type": "direct"
+  },
+  {
    "source": "rule:CHANNEL-PROVENANCE-AI:<class>",
    "src": {
     "file": "registry",
@@ -111964,6 +111973,24 @@
    "type": "direct"
   },
   {
+   "source": "rule:CHANNEL-TAINT-GENERAL:read-then-send-named-host",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-TAINT-GENERAL:read-then-send-named-host#standard_ids/AML.T0086"
+   },
+   "target": "technique:AML.T0086",
+   "type": "direct"
+  },
+  {
+   "source": "rule:CHANNEL-TAINT-GENERAL:read-then-send-named-host",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-TAINT-GENERAL:read-then-send-named-host#standard_ids/T1700"
+   },
+   "target": "technique:T1700",
+   "type": "direct"
+  },
+  {
    "source": "rule:CHANNEL-TAINT-GENERAL:sensitive-then-send",
    "src": {
     "file": "registry",
@@ -112021,9 +112048,36 @@
    "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
    "src": {
     "file": "registry",
+    "ref": "EXECUTOR-FS:auth-or-autorun-write#sources/sigma/1bac86ba-41aa-4f62-9d6b-405eac99b485"
+   },
+   "target": "sigma:1bac86ba-41aa-4f62-9d6b-405eac99b485",
+   "type": "cites-sigma-rule"
+  },
+  {
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-FS:auth-or-autorun-write#sources/sigma/4b3cb710-5e83-4715-8c45-8b2b5b3e5751"
+   },
+   "target": "sigma:4b3cb710-5e83-4715-8c45-8b2b5b3e5751",
+   "type": "cites-sigma-rule"
+  },
+  {
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "registry",
     "ref": "EXECUTOR-FS:auth-or-autorun-write#sources/sigma/86157017-c2b1-4d4a-8c33-93b8e67e4af4"
    },
    "target": "sigma:86157017-c2b1-4d4a-8c33-93b8e67e4af4",
+   "type": "cites-sigma-rule"
+  },
+  {
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-FS:auth-or-autorun-write#sources/sigma/ddb26b76-4447-4807-871f-1b035b2bfa5d"
+   },
+   "target": "sigma:ddb26b76-4447-4807-871f-1b035b2bfa5d",
    "type": "cites-sigma-rule"
   },
   {
@@ -112063,6 +112117,16 @@
    "type": "direct"
   },
   {
+   "sigma_id": "1bac86ba-41aa-4f62-9d6b-405eac99b485",
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "sigma",
+    "ref": "rules/linux/auditd/path/lnx_auditd_systemd_service_creation.yml#tags/attack.t1543.002"
+   },
+   "target": "technique:T1543.002",
+   "type": "via-sigma-tag"
+  },
+  {
    "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
    "src": {
     "file": "registry",
@@ -112072,6 +112136,16 @@
    "type": "direct"
   },
   {
+   "sigma_id": "ddb26b76-4447-4807-871f-1b035b2bfa5d",
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "sigma",
+    "ref": "rules/linux/file_event/file_event_lnx_persistence_sudoers_files.yml#tags/attack.t1548.003"
+   },
+   "target": "technique:T1548.003",
+   "type": "via-sigma-tag"
+  },
+  {
    "sigma_id": "86157017-c2b1-4d4a-8c33-93b8e67e4af4",
    "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
    "src": {
@@ -112079,6 +112153,16 @@
     "ref": "rules/linux/process_creation/proc_creation_lnx_susp_sensitive_file_access.yml#tags/attack.t1565.001"
    },
    "target": "technique:T1565.001",
+   "type": "via-sigma-tag"
+  },
+  {
+   "sigma_id": "4b3cb710-5e83-4715-8c45-8b2b5b3e5751",
+   "source": "rule:EXECUTOR-FS:auth-or-autorun-write",
+   "src": {
+    "file": "sigma",
+    "ref": "rules/linux/auditd/path/lnx_auditd_ld_so_preload_mod.yml#tags/attack.t1574.006"
+   },
+   "target": "technique:T1574.006",
    "type": "via-sigma-tag"
   },
   {
@@ -113427,6 +113511,15 @@
     "ref": "EXECUTOR-WRITTEN:download-run-temp-dir#standard_ids/T1659"
    },
    "target": "technique:T1659",
+   "type": "direct"
+  },
+  {
+   "source": "rule:EXECUTOR-WRITTEN:download-then-run",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-then-run#standard_ids/T1105"
+   },
+   "target": "technique:T1105",
    "type": "direct"
   },
   {
@@ -209234,9 +209327,9 @@
     "car-coverage": 291,
     "cites-atomic-test": 11,
     "cites-cwe": 17,
-    "cites-sigma-rule": 62,
+    "cites-sigma-rule": 65,
     "detects": 706,
-    "direct": 80,
+    "direct": 84,
     "has-analytic": 1771,
     "in-tactic": 1363,
     "leads-to": 2038,
@@ -209248,7 +209341,7 @@
     "subtechnique-of": 579,
     "uses-technique": 1630,
     "via-atomic-test": 11,
-    "via-sigma-tag": 70
+    "via-sigma-tag": 73
    },
    "edges_by_source": {
     "atlas": 2502,
@@ -209258,8 +209351,8 @@
     "capec": 1482,
     "car": 291,
     "cwe": 1212,
-    "registry": 170,
-    "sigma": 4964
+    "registry": 177,
+    "sigma": 4967
    },
    "nodes": {
     "analytic": 1773,
@@ -209270,7 +209363,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 137,
+    "rule": 140,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209285,7 +209378,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 137,
+    "registry": 140,
     "sigma": 4057
    }
   },
@@ -209508,7 +209601,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "53a5c96fc7b91df8201924a7b3c654e4745a658f1bc4a6301af097a09a6fab73"
+    "sha256": "4c3ea3d16f1c6013610a34b07914ce906643a8fa8738fdacd289aaeecc485dfe"
    },
    "sigma": {
     "files": {
@@ -209634,7 +209727,7 @@
     },
     "rule-citations": {
      "added": {
-      "edges": 90,
+      "edges": 93,
       "nodes": 0
      }
     }
@@ -295396,6 +295489,16 @@
    "status": "active"
   },
   {
+   "id": "rule:CHANNEL-CONTEXT:same-file-read-then-sent",
+   "kind": "rule",
+   "minister": "CHANNEL",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-CONTEXT:same-file-read-then-sent"
+   },
+   "status": "active"
+  },
+  {
    "id": "rule:CHANNEL-PROVENANCE-AI:<class>",
    "kind": "rule",
    "minister": "CHANNEL",
@@ -295442,6 +295545,16 @@
    "src": {
     "file": "registry",
     "ref": "CHANNEL-TAINT-GENERAL:read-then-send"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:CHANNEL-TAINT-GENERAL:read-then-send-named-host",
+   "kind": "rule",
+   "minister": "CHANNEL",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-TAINT-GENERAL:read-then-send-named-host"
    },
    "status": "active"
   },
@@ -296092,6 +296205,16 @@
    "src": {
     "file": "registry",
     "ref": "EXECUTOR-WRITTEN:download-run-temp-dir"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:EXECUTOR-WRITTEN:download-then-run",
+   "kind": "rule",
+   "minister": "EXECUTOR",
+   "src": {
+    "file": "registry",
+    "ref": "EXECUTOR-WRITTEN:download-then-run"
    },
    "status": "active"
   },

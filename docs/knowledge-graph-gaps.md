@@ -456,10 +456,10 @@ sub-techniques, so it can be larger.
 
 | Technique | Name | Steps | Chains | How | Rules |
 |---|---|---|---|---|---|
-| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `EXECUTOR-PREFILTER:certutil-download`, `EXECUTOR-PREFILTER:fetch-to-temp-dir`, `EXECUTOR-PREFILTER:remote-payload-download-tool` |
+| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `EXECUTOR-PREFILTER:certutil-download`, `EXECUTOR-PREFILTER:fetch-to-temp-dir`, `EXECUTOR-PREFILTER:remote-payload-download-tool`, `EXECUTOR-WRITTEN:download-then-run` |
 | AML.T0051.001 | Indirect | 21 | 21 | direct link on parent AML.T0051 | `POL-003` |
 | AML.T0051.000 | Direct | 13 | 13 | direct link on parent AML.T0051 | `POL-003` |
-| AML.T0086 | Exfiltration via AI Agent Tool Invocation | 10 | 10 | direct | `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:sensitive-then-send` |
+| AML.T0086 | Exfiltration via AI Agent Tool Invocation | 10 | 10 | direct | `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:read-then-send-named-host`, `CHANNEL-TAINT-GENERAL:sensitive-then-send` |
 | T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `POL-004` |
 | T1083 | File and Directory Discovery | 9 | 8 | direct | `VAULT-PREFILTER:npm-token-rc`, `VAULT-PREFILTER:proc-environ-multi-pid` |
 | T1003.001 | LSASS Memory | 8 | 7 | direct | `VAULT-PREFILTER:lsass-memory-dump` |
@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `f6417b764e91d214d22d3d2984be2eff7916441fd74e1e7f7ee49ad001a9ae9e`

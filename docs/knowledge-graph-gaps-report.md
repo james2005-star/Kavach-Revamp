@@ -1,6 +1,6 @@
 # Knowledge graph gap view: build report
 
-> **Rebuilt 4 Dec 2026** (owner decision): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
+> **Rebuilt 4 Dec 2026, twice** (owner decisions "Rebuild" and "Rebuild after joining"; the second rebuild changed no number quoted here): the graph files were rebuilt with the unchanged build scripts from the current rule registry (branch `kavach-joined`, which adds the rule `EXECUTOR-WRITTEN:download-run-temp-dir`, cited to T1059.004 among others). Every number below that the rebuild changed is updated in place; the old values are listed in `docs/joined-report.md` section 7. PASS/FAIL words are the original measurement's.
 
 Date: 2026-12-02. Branch `kg-gaps` from `kg-v1` (a199ef7), worktree
 `/Users/ishani/Desktop/Kavach-Revamp-kg`. Nothing pushed.

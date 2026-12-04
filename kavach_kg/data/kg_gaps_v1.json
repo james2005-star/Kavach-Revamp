@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "0e7506d39990fbc6a3b86c93a4cac5be4cfd0340ff757010c90cb88a2661faa8"
+   "sha256": "f6417b764e91d214d22d3d2984be2eff7916441fd74e1e7f7ee49ad001a9ae9e"
   }
  },
  "techniques": [
@@ -45437,6 +45437,7 @@
    "rule_links": {
     "direct": [
      "CHANNEL-TAINT-GENERAL:read-then-send",
+     "CHANNEL-TAINT-GENERAL:read-then-send-named-host",
      "CHANNEL-TAINT-GENERAL:sensitive-then-send"
     ],
     "via-atomic-test": [],
@@ -54709,7 +54710,8 @@
     "direct": [
      "EXECUTOR-PREFILTER:certutil-download",
      "EXECUTOR-PREFILTER:fetch-to-temp-dir",
-     "EXECUTOR-PREFILTER:remote-payload-download-tool"
+     "EXECUTOR-PREFILTER:remote-payload-download-tool",
+     "EXECUTOR-WRITTEN:download-then-run"
     ],
     "via-atomic-test": [
      "EXECUTOR-PREFILTER:certutil-download"
@@ -57858,6 +57860,7 @@
     ],
     "via-atomic-test": [],
     "via-sigma-tag": [
+     "EXECUTOR-FS:auth-or-autorun-write",
      "EXECUTOR-PREFILTER:systemd-unit-install"
     ]
    },
