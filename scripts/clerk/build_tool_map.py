@@ -74,6 +74,14 @@ SOURCES = {
              "licence": "MIT (LICENSE.txt: Copyright (c) 2015 - present Microsoft Corporation)",
              "url": "https://github.com/microsoft/vscode/blob/2ea39bfa1b4e9289afdc41979197057aaa246568/src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts",
              "read": READ2},
+ "CX-EXEC": {"name": "Codex codex-rs/code-mode-protocol/src/lib.rs (PUBLIC_TOOL_NAME = \"exec\") and description.rs (EXEC_DESCRIPTION_INTRO)",
+             "licence": "Apache-2.0",
+             "url": "https://github.com/openai/codex/blob/902eb4c08d10aea938a829d06a0ceeb065aea952/codex-rs/code-mode-protocol/src/description.rs", "read": READ2},
+ "GROK-ACP": {"name": "xAI grok-build: xai-grok-shell src/session/acp_session_impl/tool_calls.rs (send_tool_call_start: ToolInput::Bash -> acp::ToolKind::Execute); "
+                      "xai-grok-tools src/types/claude_alias.rs (Bash <-> run_terminal_command, kind Execute) and src/tool_taxonomy.rs",
+              "licence": "Apache-2.0 (LICENSE: Copyright 2023-2026 SpaceXAI)",
+              "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs",
+              "read": READ2},
  "SWE": {"name": "SWE-agent tools/edit_anthropic/config.yaml", "licence": "MIT",
          "url": "https://github.com/SWE-agent/SWE-agent/blob/main/tools/edit_anthropic/config.yaml", "read": READ},
 }
@@ -319,6 +327,15 @@ row("codex.exec_command", "Codex CLI", "exec_command", "execute", "declared", "C
     "commandToolName: unifiedExecStartup -> \"exec_command\"; CommandReporter: a pending command -> kind: \"execute\"", "CXS", "Runs a command in a PTY, returning output or a session ID",
    schema=obj(["cmd"], ["workdir", "tty", "yield_time_ms", "max_output_tokens", "shell", "login"], cmd=NE), shell=True, ocsf=BASH,
    view={"tool": "Bash", "args": {"command": "cmd"}}, example={"cmd": "cargo build", "workdir": "/w"})
+df("codex.exec", "Codex CLI (code mode)", "exec", "execute", "CX-EXEC",
+   "Run JavaScript code to orchestrate/compose tool calls",
+   note="Runs JavaScript in a V8 isolate, not a shell (its description: no file system, no network); not read with the bash grammar. "
+        "codex-acp names no kind for it. No OCSF tag (interpreter code: Q3).")
+row("grok.run_terminal_command", "Grok Build (xAI)", "run_terminal_command", "execute", "declared", "GROK-ACP",
+    'claude_alias.rs: k("Bash", Execute, &["run_terminal_command"]); tool_calls.rs: ToolInput::Bash(..) => execute_tool_call_parts -> acp::ToolKind::Execute',
+    "GROK-ACP", 'tool_taxonomy.rs WRITING_TOOL_WIRE_NAMES: ("run_terminal_command", ToolKind::Execute)', shell=True, ocsf=BASH,
+    note="Name-only row: the argument shape was not built (the Bash input has several contract versions). The SWE-chat group is "
+         "labelled 'Grok CLI'; that it is this xAI agent is not verified, the Clerk matches by name.")
 df("codex.shell_command", "Codex CLI v0.77", "shell_command", "execute", "CX77", "The working directory to execute the command in", shell=True, ocsf=BASH)
 df("codex.apply_patch", "Codex CLI", "apply_patch", "edit", "CXA", "The `apply_patch` tool can be used to edit files.",
    note="codex-acp reports a file-change item as kind \"edit\" (FileChangeReporter) but never names the tool apply_patch, so the "
@@ -364,11 +381,14 @@ SPECIAL = {
 }
 REMOVED = {
  "no official documentation found (audit D); the name is now an unknown tool": {
-   "terminal names": ["sh", "zsh", "runterminal", "runterminalcmd", "runterminalcommand", "runcommand", "exec", "runbash", "localshell", "shellcommand->kept"],
+   "terminal names": ["sh", "zsh", "runterminal", "runterminalcmd", "runcommand", "exec", "runbash", "localshell", "shellcommand->kept"],
    "write names": ["createorupdatefile", "appendfile", "savefile", "editfile"],
    "read names": ["viewfile", "getfile", "catfile", "openfile", "readnotebook", "search", "findfiles"],
    "editor names": ["texteditor (kept as Inspect AI text_editor, which documents it)"],
    "editor sub-commands": ["delete"]},
+ "found later (4 Dec 2026) and given rows": {
+   "run_terminal_command": "Grok Build (xAI) declares it Execute in its ACP code: row grok.run_terminal_command (a shell command again)",
+   "exec": "Codex code mode documents it as running JavaScript: row codex.exec (kind execute by definition; NOT a shell command, so it stays out of the terminal names)"},
  "argument keys no longer accepted by a row (not in the documentation)": {
    "gemini.run_shell_command": ["directory"], "gemini.replace": ["expected_replacements"], "read_file": ["absolute_path"]},
  "readings removed from the Clerk (no documented shape uses them)": {

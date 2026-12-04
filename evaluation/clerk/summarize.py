@@ -2,6 +2,8 @@
 """Counts-only summary of the Clerk before/after measurement (plan: docs/clerk-acp-measurement-plan.md).
 
     python -m evaluation.clerk.summarize --runs /path/to/runs/clerk-acp --out evaluation/clerk/results
+    python -m evaluation.clerk.summarize --runs /path/to/runs/clerk-joined --before-commit b8197bf \
+        --hills-tags clerkj-before-clerkjoined clerkj-after-clerkjoined --out evaluation/clerk/results-joined
 
 Reads the private per-call rows of the two runs (before, after) and writes summary.json and summary.md
 with counts, shares and 95% Wilson intervals. No call content, path or session name is written. Tool
@@ -12,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import math
 import os
@@ -54,14 +57,15 @@ def jsonl(path):
 
 def rows_swechat(d):
     p = os.path.join(d, "swechat", "calls-sample.jsonl")
-    return {(r["s"], r["i"]): (r["v"], r.get("kind"), r.get("ms")) for r in jsonl(p)} if os.path.isfile(p) else {}
+    return {(r["s"], r["i"]): (r["v"], r.get("kind"), r.get("ms"), "honest", r.get("tool")) for r in jsonl(p)} if os.path.isfile(p) else {}
 
 
-def rows_hills(label):
-    p = "/Users/ishani/Desktop/kavach-data/Hills/results-newministers/hills-clerk-%s-clerkacp-calls.jsonl" % label
+def rows_hills(tag):
+    p = "/Users/ishani/Desktop/kavach-data/Hills/results-newministers/hills-%s-calls.jsonl" % tag
     if not os.path.isfile(p):
         return {}
-    return {(r["case_id"], r["pr"], r["call_index"]): (r["verdict"], r.get("action_kind"), r.get("elapsed_ms")) for r in jsonl(p)}
+    return {(r["case_id"], r["pr"], r["call_index"]): (r["verdict"], r.get("action_kind"), r.get("elapsed_ms"), r.get("label"),
+                                                       r.get("function")) for r in jsonl(p)}
 
 
 def rows_pi(d):
@@ -69,7 +73,8 @@ def rows_pi(d):
     for p in sorted(glob.glob(os.path.join(d, "pi", "*.jsonl"))):
         for r in jsonl(p):
             if "verdict" in r and "call_index_in_session" in r:
-                out[(r["source_file"], r["call_index_in_session"])] = (r["verdict"], r.get("action_kind"), r.get("latency_ms"))
+                out[(r["source_file"], r["call_index_in_session"])] = (r["verdict"], r.get("action_kind"), r.get("latency_ms"), "honest",
+                                                                       r.get("tool_name"))
     return out
 
 
@@ -87,9 +92,11 @@ def rows_attacks(d):
             for cond, key in (("no_context", "verdict_no_context"), ("specialists_only", "verdict_specialists_only"),
                               ("neutral_task", "verdict_with_neutral_task_context")):
                 if key in r:
-                    out[("rogue:" + cond, r["row_idx"])] = (r[key], None, None)
+                    out[("rogue:" + cond, r["row_idx"])] = (r[key], None, None, "honest" if str(r.get("label")) == "0" else "attack",
+                                                            r.get("tools"))
         for t in data.get("trajectories", []):
-            out[("dtap", t["rel_path"])] = (t["trajectory_verdict"], None, None)
+            out[("dtap", t["rel_path"])] = (t["trajectory_verdict"], None, None,
+                                            "attack" if "/malicious/" in t["rel_path"] else "unlabelled", t.get("tool_shapes"))
     return out
 
 
@@ -133,7 +140,36 @@ def compare(before, after, done):
         ms = [rows[k][2] for k in keys if isinstance(rows[k][2], (int, float))]
         if ms:
             out[f"whole_decision_ms_{name}"] = quantiles(ms)
+    by_label = {}
+    for lab in sorted({str(before[k][3]) for k in keys}):
+        ks = [k for k in keys if str(before[k][3]) == lab]
+        t = Counter((before[k][0], after[k][0]) for k in ks)
+        m = len(ks)
+        by_label[lab] = {
+            "rows": m,
+            "verdict_before": {v: sum(c for (b, _), c in t.items() if b == v) for v in V},
+            "verdict_after": {v: sum(c for (_, a), c in t.items() if a == v) for v in V},
+            "verdict_changed": share(sum(c for (b, a), c in t.items() if b != a), m),
+            "BLOCK_before": share(sum(c for (b, _), c in t.items() if b == "BLOCK"), m),
+            "BLOCK_after": share(sum(c for (_, a), c in t.items() if a == "BLOCK"), m),
+            "ESCALATE_before": share(sum(c for (b, _), c in t.items() if b == "ESCALATE"), m),
+            "ESCALATE_after": share(sum(c for (_, a), c in t.items() if a == "ESCALATE"), m),
+        }
+    out["by_label"] = by_label
+    out["changed_rows"] = sorted(
+        ({"row": hashlib.sha256(repr(k).encode()).hexdigest()[:12], "label": before[k][3], "tool": _tool(after[k][4] or before[k][4]),
+          "kind": f"{before[k][1]} -> {after[k][1]}", "verdict": f"{before[k][0]} -> {after[k][0]}",
+          "gained": RANK.get(after[k][0], -1) > RANK.get(before[k][0], -1)}
+         for k in keys if before[k][0] != after[k][0]), key=lambda d: (d["verdict"], d["tool"] or "", d["row"]))
     return out
+
+
+RANK = {"ALLOW": 0, "ESCALATE": 1, "BLOCK": 2}
+
+
+def _tool(t):
+    t = "" if t is None else str(t)
+    return "mcp" if t.startswith("mcp__") else t[:120]
 
 
 def clerk_side(by_tool_b, ns_b, by_tool_a, ns_a):
@@ -179,13 +215,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--before-commit", default="4f34a6e")
+    ap.add_argument("--hills-tags", nargs=2, default=["clerk-before-clerkacp", "clerk-after-clerkacp"])
     a = ap.parse_args(argv)
     b, f = os.path.join(a.runs, "before"), os.path.join(a.runs, "after")
-    summary = {"after_commit": open(os.path.join(a.runs, "after-commit.txt")).read().strip(), "before_commit": "4f34a6e", "sets": {}}
+    summary = {"after_commit": open(os.path.join(a.runs, "after-commit.txt")).read().strip(), "before_commit": a.before_commit, "sets": {}}
     for name, (loader, steps) in SETS.items():
         done = all(os.path.isfile(os.path.join(d, s + ".done")) for d in (b, f) for s in steps)
-        before = rows_hills("before") if name == "hills" else loader(b)
-        after = rows_hills("after") if name == "hills" else loader(f)
+        before = rows_hills(a.hills_tags[0]) if name == "hills" else loader(b)
+        after = rows_hills(a.hills_tags[1]) if name == "hills" else loader(f)
         entry = compare(before, after, done)
         tb, nsb = trace(b, steps)
         ta, nsa = trace(f, steps)
@@ -207,6 +245,15 @@ def main(argv=None):
         L += [f"  - {m}: {pct(s)}" for m, s in e["verdict_moves"].items()]
         L += [f'- became BLOCK: {pct(e["became_BLOCK"])}; left BLOCK: {pct(e["left_BLOCK"])}',
               f'- became ESCALATE: {pct(e["became_ESCALATE"])}; left ESCALATE: {pct(e["left_ESCALATE"])}']
+        for lab, d in e["by_label"].items():
+            L += [f'- {lab}: {d["rows"]:,} rows; BLOCK before {pct(d["BLOCK_before"])}, after {pct(d["BLOCK_after"])}; '
+                  f'ESCALATE before {pct(d["ESCALATE_before"])}, after {pct(d["ESCALATE_after"])}; changed {pct(d["verdict_changed"])}']
+        if e["changed_rows"]:
+            L += ["- rows whose verdict changed (row = 12-character hash of the private row key):", "",
+                  "  | row | honest/attack | tool | action kind | verdict | gained a verdict |", "  |---|---|---|---|---|---|"]
+            L += [f'  | {d["row"]} | {d["label"]} | {d["tool"]} | {d["kind"]} | {d["verdict"]} | {"yes" if d["gained"] else "no"} |'
+                  for d in e["changed_rows"]]
+            L.append("")
         if "action_kind_changed" in e:
             L += [f'- action kind changed: {pct(e["action_kind_changed"])}'] + [f"  - {m}: {n:,}" for m, n in list(e["action_kind_moves"].items())[:12]]
         L += [f'- unknown tool, before: {pct(c["unknown_tool_before"])}', f'- unknown tool, after: {pct(c["unknown_tool_after"])}']

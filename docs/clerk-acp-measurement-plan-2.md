@@ -54,3 +54,15 @@ Calls of one session are not independent; real uncertainty is wider than the int
   calls are no longer "read" names (`grep` becomes an unknown tool, because OpenCode's `grep` row says
   `search` and the Clerk does not pick); a few of those calls may change action kind and, rarely, verdict.
   Everything else should match plan 1 in direction.
+
+## Amendment (4 Dec, 17:2x, before any "after" result was read)
+
+The first "after" start (commit `e89a072`) was stopped after its real-pi s1 and s2 steps had finished; those
+rows were not opened. Reason: reading the finished plan-1 SWE-chat result showed two names that plan 1 had
+removed for lack of documentation are documented after all: Codex's `exec` (code mode, runs JavaScript) and
+`run_terminal_command` (xAI Grok Build, declared Execute in its ACP code). Both now have rows (commit below).
+The "after" run starts again from scratch on the new commit; its earlier folder is moved aside unread
+(`after-e89a072-stopped`). The "before" run is unchanged and keeps running.
+Expected direction from this amendment, stated before the run: `run_terminal_command` calls are read as shell
+commands again, as on kavach-joined; `exec` calls get a record kind `execute` but are still not read as shell
+commands (kavach-joined reads them as shell commands, so they keep differing from kavach-joined).

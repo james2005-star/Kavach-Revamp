@@ -213,6 +213,18 @@
    "url": "https://github.com/microsoft/vscode/blob/2ea39bfa1b4e9289afdc41979197057aaa246568/src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts",
    "read": "2026-12-04"
   },
+  "CX-EXEC": {
+   "name": "Codex codex-rs/code-mode-protocol/src/lib.rs (PUBLIC_TOOL_NAME = \"exec\") and description.rs (EXEC_DESCRIPTION_INTRO)",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/openai/codex/blob/902eb4c08d10aea938a829d06a0ceeb065aea952/codex-rs/code-mode-protocol/src/description.rs",
+   "read": "2026-12-04"
+  },
+  "GROK-ACP": {
+   "name": "xAI grok-build: xai-grok-shell src/session/acp_session_impl/tool_calls.rs (send_tool_call_start: ToolInput::Bash -> acp::ToolKind::Execute); xai-grok-tools src/types/claude_alias.rs (Bash <-> run_terminal_command, kind Execute) and src/tool_taxonomy.rs",
+   "licence": "Apache-2.0 (LICENSE: Copyright 2023-2026 SpaceXAI)",
+   "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs",
+   "read": "2026-12-04"
+  },
   "SWE": {
    "name": "SWE-agent tools/edit_anthropic/config.yaml",
    "licence": "MIT",
@@ -3303,6 +3315,44 @@
    }
   },
   {
+   "id": "codex.exec",
+   "agent": "Codex CLI (code mode)",
+   "tool": "exec",
+   "acp_kind": "execute",
+   "kind_basis": "definition",
+   "kind_source": {
+    "ref": "ACP",
+    "evidence": "Running commands or code."
+   },
+   "source": {
+    "ref": "CX-EXEC",
+    "quote": "Run JavaScript code to orchestrate/compose tool calls"
+   },
+   "acp_definition": "Running commands or code.",
+   "note": "Runs JavaScript in a V8 isolate, not a shell (its description: no file system, no network); not read with the bash grammar. codex-acp names no kind for it. No OCSF tag (interpreter code: Q3)."
+  },
+  {
+   "id": "grok.run_terminal_command",
+   "agent": "Grok Build (xAI)",
+   "tool": "run_terminal_command",
+   "acp_kind": "execute",
+   "kind_basis": "declared",
+   "kind_source": {
+    "ref": "GROK-ACP",
+    "evidence": "claude_alias.rs: k(\"Bash\", Execute, &[\"run_terminal_command\"]); tool_calls.rs: ToolInput::Bash(..) => execute_tool_call_parts -> acp::ToolKind::Execute"
+   },
+   "source": {
+    "ref": "GROK-ACP",
+    "quote": "tool_taxonomy.rs WRITING_TOOL_WIRE_NAMES: (\"run_terminal_command\", ToolKind::Execute)"
+   },
+   "shell_command": true,
+   "ocsf": {
+    "class_uid": 1007,
+    "activity_id": 1
+   },
+   "note": "Name-only row: the argument shape was not built (the Bash input has several contract versions). The SWE-chat group is labelled 'Grok CLI'; that it is this xAI agent is not verified, the Clerk matches by name."
+  },
+  {
    "id": "codex.shell_command",
    "agent": "Codex CLI v0.77",
    "tool": "shell_command",
@@ -3797,7 +3847,6 @@
     "zsh",
     "runterminal",
     "runterminalcmd",
-    "runterminalcommand",
     "runcommand",
     "exec",
     "runbash",
@@ -3824,6 +3873,10 @@
    "editor sub-commands": [
     "delete"
    ]
+  },
+  "found later (4 Dec 2026) and given rows": {
+   "run_terminal_command": "Grok Build (xAI) declares it Execute in its ACP code: row grok.run_terminal_command (a shell command again)",
+   "exec": "Codex code mode documents it as running JavaScript: row codex.exec (kind execute by definition; NOT a shell command, so it stays out of the terminal names)"
   },
   "argument keys no longer accepted by a row (not in the documentation)": {
    "gemini.run_shell_command": [
