@@ -101,7 +101,7 @@ def _one(spec: dict) -> dict:
         for d in coordinator.live_map.sessions():
             coordinator.context.close(d)
         texts = sorted(got["content"])
-        out.update(status="ok", content=zlib.compress("\x00".join(texts).encode("utf-8"), 6),
+        out.update(status="ok", content=zlib.compress(json.dumps(texts).encode("utf-8"), 6),
                    content_kinds=[sorted(got["content"][t]) for t in texts],
                    outgoing=sorted(got["outgoing"]), outgoing_kinds=[sorted(got["outgoing"][s]) for s in sorted(got["outgoing"])])
     except Exception as exc:
@@ -119,7 +119,7 @@ def _pairs(args) -> List[list]:
     for x in idxs:
         rel = related[x]
         best: Dict[tuple, int] = {}
-        for ti, text in enumerate(zlib.decompress(content[x]).decode("utf-8").split("\x00")):
+        for ti, text in enumerate(json.loads(zlib.decompress(content[x]).decode("utf-8"))):
             for i in range(len(text) - k + 1):
                 for y, si, pos in index.get(text[i:i + C.P], ()):
                     if y in rel or outgoing[y][si][pos:pos + k] != text[i:i + k]:
