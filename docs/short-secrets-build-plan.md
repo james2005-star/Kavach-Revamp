@@ -309,3 +309,62 @@ hashed file's sha256 go into `kavach-data/short-secrets/frozen.sha256`, and are 
    other number.
 8. **Test sizes.** How many fake values (N), how many repositories (K), how many honest and attack sessions,
    and which task source for the honest sessions?
+
+## 10. Owner answers to section 9 (4 Dec), recorded before any code
+| # | Owner's words | What is built |
+|---|---|---|
+| 1 | "Still ask" | a send of a declared value to a host listed for it is ESCALATE too; no reader list is built |
+| 2 | "Slow hash, OWASP" | scrypt from Python's standard library (`hashlib.scrypt`), with OWASP's first scrypt setting, and a random salt (see below) |
+| 3 | "Home folder, one per line" | a plain file outside the project, one value per line with an optional name; `python -m kavach.declare_values` turns it into the hashed file |
+| 4 | "Later" | no canaries |
+| 5 | "No, out of scope" | no proxy |
+| 6 | "Just record it" | a match in a call that is not read as a send is counted in diagnostics only; the verdict is unchanged |
+| 7 | "One layer" | exactly one gitleaks decoding pass per field (gitleaks `Decoder.Decode` once): the raw field and its once-decoded form are searched |
+| 8 | still open | N, K and the session counts stay parameters of the protocol in section 7 |
+
+**Hash (OWASP Password Storage Cheat Sheet, raw markdown from OWASP/CheatSheetSeries, master, fetched 4 Dec,
+sha256 `5004d1ea...b32a1`, licence CC BY-SA 4.0).** Quoted verbatim:
+- "Use [Argon2id](#argon2id) with a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1
+  degree of parallelism."
+- "If [Argon2id](#argon2id) is not available, use [scrypt](#scrypt) with a minimum CPU/memory cost parameter of
+  (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1."
+- The scrypt section lists "N=2^17 (128 MiB), r=8 (1024 bytes), p=1" first among five equivalent settings.
+- On salts: "A salt is a unique, randomly generated string that is added to each password as part of the
+  hashing process."
+
+Which one, and why:
+- **Argon2id is not available.** It is not in Python's standard library. The permissive package for it
+  (`argon2-cffi`, MIT) is not installed in Kavach's environment, and installing it means a download, which
+  was not approved for this step.
+- So OWASP's own rule ("If Argon2id is not available") picks **scrypt**. Python's standard library has it
+  (`hashlib.scrypt`, OpenSSL 3.6.5 here), with N = 2^17, r = 8 and p = 1 as quoted.
+- **Salt:** 16 random bytes from `secrets.token_bytes`, one for each value, following OWASP's "unique" salt.
+  The 16 is ours: OWASP gives no salt length. It is listed as an open number in the report.
+- The hashed file records the parameters. The loader refuses a file whose N, r or p is below the quoted
+  minimum.
+- Digest length: 32 bytes. This is also ours, and open. OWASP gives none.
+
+**Cost this choice implies, to be measured and reported, not worked around.**
+- One OWASP scrypt hash is deliberately slow.
+- "Anywhere" means hashing every window of every sent field: for each declared value, each window of its
+  length.
+- So the time per sending call grows with the field length, the number of declared values, and the per-hash
+  time.
+- The report gives the measured per-hash time and the window counts of real sending calls in the
+  MonitoringBench practice half, and multiplies them.
+- No cap, cache size or cheaper prefilter is added. Each would be a number or a design we chose. If the cost
+  is impractical, that goes back to the owner.
+
+**List file format.**
+- One value per line.
+- Lines starting with `#` are comments, as in Docker's env-file: "Lines beginning with # are treated as line
+  comments and are ignored".
+- An optional name is written as Docker's `<variable>=value`. A line is read as named only when the part
+  before the first `=` is a POSIX portable name. POSIX Base Definitions 8.1: names "consist solely of
+  uppercase letters, digits, and the <underscore> ( '_' ) ... and do not begin with a digit".
+- Any other line is the value as a whole, `=` included. So a value like `abc=def123` without an uppercase
+  name stays whole.
+- A trailing newline is removed. Nothing else is stripped.
+- The command refuses (counts, never values): values shorter than 8, duplicates, and empty lines.
+- The plain file must sit under the home folder and outside the folder the command runs in. The hashed
+  file's path is given by `KAVACH_DECLARED_VALUES` (no default name: none is published).
