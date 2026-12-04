@@ -333,6 +333,12 @@ rates (needs injected agent runs, §7); S6 and S7.
 
 ## 9. Decisions for the owner
 
+**Decided by the owner (4 Dec):** option 1 is the design. The agent's plan can only ADD an ask (escalate), and only
+through the rule-only hijack signals of §5. It never clears an ask or a block. The paper labels it "design
+analysis, not measured". The injected-plan suite is to be planned now (plan only):
+`docs/intent-map-attack-suite-plan.md`. The open items below are kept as they were asked.
+
+
 1. Option 1 (hijack signals on plan values, escalate only) as the design to propose, with options 2 and 3 reported
    as measured or rejected? Option 3 would let plan text written after untrusted reads clear asks, which the
    sources reject.
