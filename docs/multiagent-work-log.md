@@ -2241,3 +2241,15 @@ Still queued: value-origin extras plus the default protected list; bugs A2–A4 
 4 Dec night: video v2 built per guide feedback: ~/Desktop/Kavach/deliverables/kavach-demo-v2.mp4 (4:01). No intro cards; team scene and comparison kept; three real map-decided examples (Ex2 re-recorded, now ASK; Ex3 AN0166; Ex4 AN2078) with a fuller step-by-step narration of the main one; end card says live is possible and uses Claude credits. Voice: the same ElevenLabs Karan (the owner refilled credits; it is now a new workspace).
 
 4 Dec night: mapper-rules-fix checkpoint (47d1c39, pushed). Audit numbers: 34 contradicted / 91 no-source (the earlier "24/80" was a running total). 32 contradicted rules already followed their manuals; 2 are in the ministers' normaliser (owner question). 44 no-source Mapper rules: 16 sourced, 26 rows + 2 items removed (recorded). Register 145 -> 182 entries. SWE-chat practice sample: maps changed in 63/546 sessions; MonitoringBench honest: 6/6,664 BLOCK -> ESCALATE (a removed non-Python program-text host rule), 0 gained. Attack half still running detached; check-in duty: when the 4 mapper-rules .done files exist, resume the mapper-rules helper (a2758adf37b55e97b). Machine load was about 400.
+
+## 4 Dec ~18:00: OWNER RESTARTING THE MAC (OS update). RESUME LIST
+Scratchpad backed up to ~/Desktop/kavach-data/scratch-backup-2026-12-04/ (2.1 GB; video audio, compose scripts, p5, sw, mstest). All code is committed and pushed on its branch.
+Detached runs that the restart kills (each must be re-run from its own script; check the logs in kavach-data/runs/ for the command):
+- clerk-joined-{before,after}-{main,swechat}: Clerk helper (a8b1aaec4adb7df03), worktrees/clerk
+- reader-v1-edits-{collect,replay}: Reader helper (a80682eb072623706), worktrees/reader
+- mapper-rules-{before,after}-attacks: Mapper-rules helper (a2758adf37b55e97b), worktrees/mapper-rules (before was at 875/1,323, after at 277/1,323)
+- intent-diag: intent helper (ad8393a8a992bb3a1), worktrees/intent
+- intent option A build/measure: joined helper (a2860dcbad714e504), worktrees/joined
+- the owner's own ai-insurance tau-bench run (~/Desktop/ai insurance), not ours; the owner restarts it if wanted
+AFTER THE RESTART: (1) recreate the 30-minute check-in cron (it is session-only); (2) start caffeinate again; (3) SendMessage each helper above: "the Mac restarted; your detached runs were killed; check kavach-data/runs, restart your runs detached from where your committed scripts allow, be economical, hand back at the next checkpoint". If a helper cannot be resumed, start a fresh Opus helper from its branch and report file. (4) Keep at most three heavy runs at once: the load reached about 400.
+Pending owner questions: the two minister-table contradictions (normalize.py); session-file readers; partly sourced Mapper rows.
