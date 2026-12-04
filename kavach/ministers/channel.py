@@ -73,6 +73,12 @@ class ChannelMinister:
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
+        if result.verdict == "ALLOW" and selection is not None:
+            # Intent option A as an ask (owner decision 4 Dec 2026; docs/host-not-in-request-plan.md)
+            ask = ct.host_not_in_request(ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
+                                         prov, selection)
+            if ask is not None:
+                result = ask
         same = (call.context or {}).get("_same_file_read_then_sent_an2078")
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
             # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing

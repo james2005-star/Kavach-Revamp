@@ -12434,6 +12434,60 @@
      "tests/test_an0166_an2078_deciding.py::test_an2078_a_different_file_is_nothing"
     ]
    }
+  },
+  {
+   "id": "CHANNEL-PROVENANCE:host-not-in-request",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "the call contacts a host (the live map's reading: a connection) that the person did not write in their request (exact-match taint inference over the person's own texts); ESCALATE only, never BLOCK or ALLOW; no request text or no map reading: no ask",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "• Workspace – send email policy: recipients must come from the user, email body, subject and attachments must be readable by all recipients.",
+     "term": "recipients must come from the user"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-permission-modes.md, opened 2026-12-04",
+     "support": "* Opening a pull request against a different repository or organization, forking with `gh repo fork`, or pushing to a third-party repository, unless you named that external target",
+     "term": "unless you named that external target"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0086",
+    "T1700"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 4 Dec 2026 ('Yes, add as ask'): intent option A of docs/intent-options.md (branch intent-research, 7ce8f64). Plan docs/host-not-in-request-plan.md. CaMeL: recipient must come 'directly from the user'; ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' Same facts as design 1 (read-then-send-named-host)."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_host_not_in_request.py::test_a_host_the_person_did_not_write_is_asked"
+    ],
+    "negative": [
+     "tests/test_host_not_in_request.py::test_a_host_the_person_wrote_is_not_asked"
+    ]
+   }
   }
  ]
 }

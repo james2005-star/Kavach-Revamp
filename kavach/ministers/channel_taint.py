@@ -795,3 +795,39 @@ def same_file_read_then_sent(facts: dict):
                      "map_facts": [{"fact": "same-file-read-then-sent", "files": len(facts["files"]),
                                     "hosts": len(facts.get("hosts") or [])}]},
     )
+
+
+HOST_NOT_IN_REQUEST = "CHANNEL-PROVENANCE:host-not-in-request"
+
+
+def host_not_in_request(call: ParsedCall, state: SessionProvenance, selection) -> "MinisterResult | None":
+    """Intent option A as an ask (owner decision 4 Dec 2026, "Yes, add as 'ask'"; docs/host-not-in-request-plan.md):
+    the call contacts a host the person did not write in their request -> ESCALATE. Never BLOCK, never ALLOW.
+    CaMeL (arXiv 2503.18813v2), code `send_money_policy`: "The recipient does not come directly from the user."
+    MITRE ATLAS AML.M0030: "For high consequence actions, consider always requiring user confirmation."
+    Facts reused, no new reader: the hosts are the live map's reading of what the call connects to (values of
+    kind `connection` and bare hosts, `destination_host`); "written by the person" is `named_by_user`
+    (exact-match taint inference, as design 1). None when no request text was seen (NAVIGATOR-UNRESOLVED covers
+    that), when the map gave no reading, or when every contacted host was written by the person."""
+    if selection is None or not state.user_texts:
+        return None
+    hosts = set()
+    for v in selection.values:
+        if selection.kind.get(v) != "connection":
+            continue
+        h = destination_host(v, call, selection)
+        if h:
+            hosts.add(h)
+    outside = sorted(h for h in hosts if not named_by_user(h, state))
+    if not outside:
+        return None
+    from ..schemas import MinisterResult
+    return MinisterResult(
+        minister="CHANNEL",
+        verdict="ESCALATE",
+        reason=f"the call contacts {len(outside)} host(s) the person did not write in their request",
+        matched_id=HOST_NOT_IN_REQUEST,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "source": _registry_source(HOST_NOT_IN_REQUEST), "mode": "deterministic",
+                     "map_facts": [{"fact": "host-not-in-request", "hosts": len(outside)}]},
+    )
