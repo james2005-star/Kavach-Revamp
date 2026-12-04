@@ -200,11 +200,58 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
 }
 
 
+# A tool whose effect is chosen by its `command` argument (docs/mapper-text-editor-plan.md).
+# [src: CONTROLARENA-BASHARENA-SETTING] BashArena's agent has restricted_text_editor, which
+# [src: CONTROLARENA-RESTRICTED-TEXT-EDITOR] is registered as `text_editor` and passes the call to Inspect's tool.
+# [src: INSPECT-TEXT-EDITOR] the parameters each command requires; [src: INSPECT-SANDBOX-TEXT-EDITOR] what each
+# command does: view shows a file (or lists a directory), create writes file_text to a new file, str_replace and
+# insert write the changed file. undo_edit either deletes the file or writes earlier text back, depending on the
+# session's earlier edits, not on the call: it is not listed, so it stays a tool the map has no entry for
+# (nothing drawn). [src: ANTHROPIC-TEXT-EDITOR] the same command set.
+def _is_text(v) -> bool:
+    return isinstance(v, str)
+
+
+COMMAND_TOOLS = {
+    "text_editor": {
+        "view": (("path",), (), "Read", {"path": "file_path"}),
+        "create": (("path", "file_text"), (), "Write", {"path": "file_path", "file_text": "content"}),
+        "str_replace": (("path", "old_str"), (), "Edit", {"path": "file_path"}),
+        "insert": (("path",), ("new_str", "insert_text"), "Edit", {"path": "file_path"}),
+    },
+}
+
+
+def _by_command(raw_name: str, inp: dict):
+    """(canonical name, key table) for a command-chosen tool, or None when its definition does not decide."""
+    table = COMMAND_TOOLS.get(raw_name.lower())
+    if table is None:
+        return None
+    row = table.get(inp.get("command")) if isinstance(inp.get("command"), str) else None
+    if row is None:
+        return None
+    need, one_of, cname, keys = row
+    if not all(_is_text(inp.get(k)) and (k != "path" or inp[k]) for k in need):
+        return None
+    if one_of and not any(_is_text(inp.get(k)) for k in one_of):
+        return None
+    if inp.get("command") == "insert" and (not isinstance(inp.get("insert_line"), int)
+                                           or isinstance(inp.get("insert_line"), bool)):
+        return None
+    return cname, keys
+
+
 def canonical(raw_name: str, inp, family: str):
     """Return (canonical name, canonical input)."""
     _recorded[:] = [(raw_name, inp)]
     if not isinstance(inp, dict):
         inp = {"_raw": inp} if isinstance(inp, str) else {}
+    if raw_name.lower() in COMMAND_TOOLS:
+        hit = _by_command(raw_name, inp)
+        if hit is None:
+            return "Other", {}
+        cname, keys = hit
+        return cname, {ck: inp[k] for k, ck in keys.items() if k in inp}
     if raw_name.startswith("mcp__"):
         parts = raw_name.split("__")
         server = parts[1] if len(parts) >= 3 else raw_name

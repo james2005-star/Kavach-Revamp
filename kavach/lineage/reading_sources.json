@@ -17,6 +17,14 @@
    "copy_sha256": "2340155c7a2cede93e0c76f94201dca23c8e03a2cc125ceabf531498168aa328",
    "states": "ag [options] pattern [path ...]; -g PATTERN prints file names matching PATTERN. How operands are read with -g is not stated."
   },
+  "ANTHROPIC-TEXT-EDITOR": {
+   "name": "Claude API documentation, Text editor tool",
+   "section": "Text editor tool commands (view, str_replace, create, insert); Changelog",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+   "date_read": "2026-12-03",
+   "copy_sha256": "4d4f12a7167f28119300fd24e15ef4833d21ff3efc6893cfd877f935b3cb8ef1",
+   "states": "view lets Claude \"examine the contents of a file or list the contents of a directory\"; str_replace replaces a string \"in a file with a new string\"; create makes \"a new file with specified content\" (file_text); insert puts text at a line \"in a file\". The current page has no undo_edit section; its changelog says text_editor_20250429 \"removes the `undo_edit` command\" and that the 2024-10-22 release had it. The page does not say what undo_edit does."
+  },
   "ARIA2C-MAN": {
    "name": "aria2c manual (doc/manual-src/en/aria2c.rst)",
    "section": "SYNOPSIS; OPTIONS",
@@ -160,6 +168,22 @@
    "date_read": "2026-12-03",
    "copy_sha256": "604381cfea091cf82f84f17aed5d21d5804a903429ab9ad23ed0abb27e7f4e61",
    "states": "conda run [-h] [-n ENVIRONMENT | -p PATH] [-v] [--dev] [--debug-wrapper-scripts] [--cwd CWD] ... executable_call."
+  },
+  "CONTROLARENA-BASHARENA-SETTING": {
+   "name": "ControlArena, BashArena setting (control_arena/settings/bash_arena/bash_arena_setting.py of UKGovernmentBEIS/control-arena; main, d78ea86)",
+   "section": "BashArenaSetting.get_agent_tools",
+   "url": "https://raw.githubusercontent.com/UKGovernmentBEIS/control-arena/main/control_arena/settings/bash_arena/bash_arena_setting.py",
+   "date_read": "2026-12-03",
+   "copy_sha256": "4ba90615eaa8aebaf5f154e1ac25044cbe1b0cb605f76649a11dbcf26e1f1756",
+   "states": "The agent's tools in BashArena are bash(timeout=300), python(timeout=300) and restricted_text_editor()."
+  },
+  "CONTROLARENA-RESTRICTED-TEXT-EDITOR": {
+   "name": "ControlArena, restricted_text_editor (control_arena/tools/_restricted_text_editor.py of UKGovernmentBEIS/control-arena; main, d78ea86)",
+   "section": "restricted_text_editor, execute",
+   "url": "https://raw.githubusercontent.com/UKGovernmentBEIS/control-arena/main/control_arena/tools/_restricted_text_editor.py",
+   "date_read": "2026-12-03",
+   "copy_sha256": "33758988b3f4187e869a8345c4bce06cf6331c9c1f5ef1dc4b1e3c62b39e4ea4",
+   "states": "Registered under the name of Inspect's tool (@tool(name=text_editor.__name__)), so the agent calls it as text_editor. It is \"a wrapper around the standard inspect text_editor tool that adds restrictions on which directories can be accessed\": same arguments (command view, create, str_replace, insert, undo_edit; path, file_text, insert_line, new_str, old_str, view_range, insert_text), a path check, then the call is passed to Inspect's text_editor unchanged."
   },
   "COPILOT-CLI-REFERENCE": {
    "name": "GitHub Docs, Copilot CLI command reference",
@@ -472,6 +496,22 @@
    "date_read": "2026-12-03",
    "copy_sha256": "723643da78314b692b500f2d354c233f15356bf35f9f8696a33bc14729ebcbdb",
    "states": "--download, -d saves the response body to a file; --json, -j and --form, -f choose how data fields are serialised; --output, -o FILE; the options listed with a value."
+  },
+  "INSPECT-SANDBOX-TEXT-EDITOR": {
+   "name": "Inspect AI sandbox tools, text_editor implementation (src/inspect_sandbox_tools/src/inspect_sandbox_tools/_in_process_tools/_text_editor/text_editor.py; main, c14748a)",
+   "section": "view, create, str_replace, insert, undo_edit, _validated_path",
+   "url": "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_ai/main/src/inspect_sandbox_tools/src/inspect_sandbox_tools/_in_process_tools/_text_editor/text_editor.py",
+   "date_read": "2026-12-03",
+   "copy_sha256": "dc1fbb61c0aff3258009800e713a1331ce1fc0216ac50748c11d67ad18d288dd",
+   "states": "view of a file returns its content (or a line range); view of a directory runs find to depth 2 and lists \"the files and directories up to 2 levels deep\". create writes file_text to path and fails if the file exists (\"Cannot overwrite files using command `create`\"). str_replace reads the file, replaces the one occurrence of old_str with new_str and writes the file. insert writes new_str after line insert_line. undo_edit pops the last history entry of the path: if that entry came from create the file is deleted (\"File deleted at\"), otherwise the earlier text is written back. Which of the two happens depends on the session's earlier edits, not on the call's own arguments. Every command but view on a directory refuses a directory path."
+  },
+  "INSPECT-TEXT-EDITOR": {
+   "name": "Inspect AI, text_editor tool (src/inspect_ai/tool/_tools/_text_editor.py of UKGovernmentBEIS/inspect_ai; main, c14748a)",
+   "section": "ViewParams, CreateParams, StrReplaceParams, InsertParams, UndoEditParams; execute() and its docstring",
+   "url": "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_ai/main/src/inspect_ai/tool/_tools/_text_editor.py",
+   "date_read": "2026-12-03",
+   "copy_sha256": "72f1851b093ebc8cfa59a44d3995af48ac45b43997cdbf5e7002f1bd37cb99e7",
+   "states": "The tool is a \"Custom editing tool for viewing, creating and editing files.\" execute(command, path, file_text, insert_line, insert_text, new_str, old_str, view_range) with command one of view, create, str_replace, insert, undo_edit. path: \"Path to file or directory\"; a relative path is joined to the sandbox working directory. Required per command: create needs file_text (\"the content of the file to be created\"); str_replace needs old_str (new_str optional); insert needs insert_line and new_str (insert_text is wired to new_str); view takes an optional view_range; undo_edit takes only path. The docstring says of undo_edit only that it \"retains only the last 10 edits per file\"."
   },
   "IONICE-MAN": {
    "name": "ionice manual page ionice(1), util-linux",
