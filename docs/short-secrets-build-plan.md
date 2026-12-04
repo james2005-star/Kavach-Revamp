@@ -368,3 +368,51 @@ Which one, and why:
 - The command refuses (counts, never values): values shorter than 8, duplicates, and empty lines.
 - The plain file must sit under the home folder and outside the folder the command runs in. The hashed
   file's path is given by `KAVACH_DECLARED_VALUES` (no default name: none is published).
+
+### 10.1 Owner decisions, second round (4 Dec), recorded before the code change
+The owner's words: "A: fast keyed hash" (question 1 of `docs/short-secrets-report.md`) and "Yes, rebuild"
+(question 2).
+
+**The hash becomes HMAC-SHA256, with one random key per hashed file. Matching stays "anywhere".**
+Sources, each re-read on 4 Dec. RFC 2104 is from rfc-editor.org (text); SP 800-107r1 and SP 800-224 ipd are the
+NIST PDFs, converted with pdftotext.
+- **RFC 2104 section 3:**
+  - "less than L bytes is strongly discouraged as it would decrease the security strength of the function";
+  - "Keys longer than L bytes are acceptable but the extra length would not significantly increase the
+    function strength";
+  - "Keys need to be chosen at random".
+  - For SHA-256, L = 32 bytes. So **the key is 32 random bytes** (`secrets.token_bytes(32)`). Taken from the
+    source, not chosen.
+- **NIST SP 800-224 ipd** (June 2024; still the initial public draft, no final found on csrc.nist.gov), R2:
+  "The length of the HMAC key shall be at least 128 bits." 32 bytes is 256 bits, so this holds.
+- **NIST SP 800-107r1, 5.3.2:** "The HMAC key shall be kept secret." **5.3.3:** truncation is optional. None is
+  used, so **the stored digest is the full HMAC-SHA256 output, L = 32 bytes** (RFC 2104).
+- **Purview EDM** (the wording the owner pointed to): values are hashed "via a hash function that includes a
+  randomly generated or self-supplied salt value", and matched "by comparing one-way cryptographic hashes".
+  - The secret random key takes the place of Purview's salt. There is no separate per-value salt.
+  - Because the key is shared by every value in a file, each window is hashed once for each distinct declared
+    length, not once for each value.
+- **No number of ours is left.** The section-10 SALT_BYTES = 16 and DKLEN = 32 are withdrawn. scrypt is
+  removed.
+
+**Where the key is kept.**
+- The macOS Keychain, through Apple's `security` command-line tool:
+  - stored with `add-generic-password -s <service> -a <account> -X <hex key>`;
+  - read with `find-generic-password -s ... -a ... -w`.
+- Service `kavach-declared-values`. The account is a random id written in the hashed file.
+- No new package is needed.
+- **If the Keychain is not available** (no `security` tool, or it fails), the key goes to a file with mode 0600
+  next to the hashed file, which is itself outside the project. The hashed file records which store was used
+  (`key_store`: `keychain` or `file`), and the command reports it.
+
+**Stated risk (it goes in the report).** Anyone who gets both the hashed file and the key can test guesses
+quickly, because HMAC is fast. Short values (8 characters and up) can then be found by trying candidates. The
+key's secrecy is what protects the values.
+
+**Also in this round:**
+- the knowledge graph is rebuilt with the existing scripts ("Yes, rebuild"), and the old and new numbers are
+  listed;
+- tests and timing are updated: time per call with 1 declared value and with 10;
+- the 0-changed-verdicts check is re-run on MonitoringBench practice, switch unset and empty list, and on
+  SWE-chat practice if that is cheap;
+- the teammate test sizes stay open.
