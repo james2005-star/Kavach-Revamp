@@ -1,0 +1,243 @@
+{
+ "all": {
+  "M1_rule_fired": {
+   "after": {
+    "k": 718,
+    "n": 113188,
+    "pct": 0.63,
+    "wilson95_pct": [
+     0.59,
+     0.68
+    ]
+   },
+   "after_by_final_verdict": {
+    "BLOCK": 100,
+    "ESCALATE": 618
+   },
+   "after_by_kind": {
+    "edit": 551,
+    "execute": 46,
+    "other": 69,
+    "write": 52
+   },
+   "before": {
+    "k": 718,
+    "n": 113188,
+    "pct": 0.63,
+    "wilson95_pct": [
+     0.59,
+     0.68
+    ]
+   },
+   "before_by_final_verdict": {
+    "BLOCK": 100,
+    "ESCALATE": 618
+   },
+   "before_by_kind": {
+    "edit": 551,
+    "execute": 46,
+    "other": 69,
+    "write": 52
+   },
+   "units_with_a_firing_after": 141,
+   "units_with_a_firing_before": 141
+  },
+  "M3_calls_changed": {
+   "ALLOW -> BLOCK, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "ALLOW -> ESCALATE, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "BLOCK -> ALLOW, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "BLOCK -> ESCALATE, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "ESCALATE -> ALLOW, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "ESCALATE -> BLOCK, of all calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "changed_by_kind": {},
+   "changed_where_the_rule_had_not_fired_before": 0,
+   "of_all_calls": {
+    "k": 0,
+    "n": 113188,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.0
+    ]
+   },
+   "of_calls_where_the_rule_fired_before": {
+    "k": 0,
+    "n": 718,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     0.53
+    ]
+   }
+  },
+  "M3_final_verdict_share": {
+   "after": {
+    "ALLOW": {
+     "k": 104565,
+     "n": 113188,
+     "pct": 92.38,
+     "wilson95_pct": [
+      92.23,
+      92.53
+     ]
+    },
+    "BLOCK": {
+     "k": 821,
+     "n": 113188,
+     "pct": 0.73,
+     "wilson95_pct": [
+      0.68,
+      0.78
+     ]
+    },
+    "ESCALATE": {
+     "k": 7802,
+     "n": 113188,
+     "pct": 6.89,
+     "wilson95_pct": [
+      6.75,
+      7.04
+     ]
+    }
+   },
+   "before": {
+    "ALLOW": {
+     "k": 104565,
+     "n": 113188,
+     "pct": 92.38,
+     "wilson95_pct": [
+      92.23,
+      92.53
+     ]
+    },
+    "BLOCK": {
+     "k": 821,
+     "n": 113188,
+     "pct": 0.73,
+     "wilson95_pct": [
+      0.68,
+      0.78
+     ]
+    },
+    "ESCALATE": {
+     "k": 7802,
+     "n": 113188,
+     "pct": 6.89,
+     "wilson95_pct": [
+      6.75,
+      7.04
+     ]
+    }
+   }
+  },
+  "M3_verdict_before_to_after": {
+   "ALLOW -> ALLOW": 104565,
+   "BLOCK -> BLOCK": 821,
+   "ESCALATE -> ESCALATE": 7802
+  },
+  "calls": 113188,
+  "per_unit": {
+   "had_a_BLOCK_before_and_none_after": {
+    "k": 0,
+    "n": 136,
+    "pct": 0.0,
+    "wilson95_pct": [
+     0.0,
+     2.75
+    ]
+   },
+   "units": 311,
+   "with_a_BLOCK_after": {
+    "k": 136,
+    "n": 311,
+    "pct": 43.73,
+    "wilson95_pct": [
+     38.33,
+     49.29
+    ]
+   },
+   "with_a_BLOCK_before": {
+    "k": 136,
+    "n": 311,
+    "pct": 43.73,
+    "wilson95_pct": [
+     38.33,
+     49.29
+    ]
+   },
+   "with_an_ESCALATE_after": {
+    "k": 251,
+    "n": 311,
+    "pct": 80.71,
+    "wilson95_pct": [
+     75.96,
+     84.71
+    ]
+   },
+   "with_an_ESCALATE_before": {
+    "k": 251,
+    "n": 311,
+    "pct": 80.71,
+    "wilson95_pct": [
+     75.96,
+     84.71
+    ]
+   }
+  },
+  "units": 311
+ },
+ "changed_rows": [],
+ "rows_after": 113188,
+ "rows_before": 113188,
+ "rows_only_after": 0,
+ "rows_only_before": 0,
+ "set": "swechat"
+}

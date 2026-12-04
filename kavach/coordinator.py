@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, normalize, speaker, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -71,6 +71,9 @@ class Coordinator:
         self.registry = registry or AgentRegistry()
         self._stats: Dict[str, _DomainStats] = {}
         self._written = written_files.WrittenFiles()
+        # What the files a session changed look like now (kavach/file_state.py). Used only when the
+        # Reader or its information-only scan is switched on.
+        self._files = file_state.FileStates()
         self._stats_lock = threading.Lock()
         # Optional Tier-2 escalation resolver (kavach/tier2.py); consulted only
         # after the deterministic Speaker verdict is ESCALATE.
@@ -116,6 +119,7 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
+            scoped = self._with_whole_file(domain, scoped, action)
             results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
@@ -169,6 +173,46 @@ class Coordinator:
         if outcome.verdict == "ALLOW" and not outcome.downgrade_permitted:
             return None
         return outcome
+
+    def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
+        """Reader only (off by default): follow what this session's writes and edits make of each file,
+        and for an edit that a published specification can apply hand the ministers the whole file
+        the edit will produce. With the Reader alone, only files a rule with a reader names are
+        followed; with the information-only scan on, every changed file. Never raises.
+
+        The whole file is never taken from the caller (as the map's keys, `_OWN_KEYS`): a key the
+        caller sent is removed first, whatever the switches."""
+        if file_state.CONTEXT_KEY in (call.context or {}):
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k != file_state.CONTEXT_KEY}})
+        scanning = reader_scan.enabled()
+        if not (reader.enabled() or scanning):
+            return call
+        try:
+            cwd = (call.context or {}).get("cwd")
+            cwd = cwd if isinstance(cwd, str) else None
+            command = toolshape.command_of(call.tool_name, call.arguments)
+            kind = action.get("kind")
+            if kind not in ("write", "edit"):
+                if command is not None:
+                    self._files.shell_ran(domain, command, cwd)
+                return call
+            path = next((v for k in toolshape._PATH_KEYS if isinstance(v := call.arguments.get(k), str) and v.strip()), None)
+            if path is None or not (scanning or file_state.named_by_a_reader_rule(path)):
+                return call
+            _path, content, _how = self._files.whole_after(domain, call.tool_name, call.arguments, kind, cwd)
+            if content is None:
+                return call
+            ctx = dict(call.context or {})
+            ctx[file_state.CONTEXT_KEY] = [path, content]
+            return call.model_copy(update={"context": ctx})
+        except Exception as e:
+            log.error("file state raised %s; the call is judged without it", type(e).__name__)
+            return call
+
+    def reader_scan(self, session_id: str) -> Dict[str, Any]:
+        """Information only: what KICS, Bandit and GuardDog report on the files this session changed
+        (kavach/reader_scan.py). Reads no verdict and changes none."""
+        return reader_scan.scan(self._files.files(session_id))
 
     def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
         """Remember what write tools put in files, and when a terminal call runs
