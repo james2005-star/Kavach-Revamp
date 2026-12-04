@@ -18,19 +18,33 @@ def sha(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
-def main(meta, out_dir, counts_path):
+def main(meta, out_dir, counts_path, version="v1"):
     rows = list(csv.DictReader(open(meta, encoding="utf-8"), delimiter="\t"))
     dup_ids = sum(c - 1 for c in Counter(r["trajectory_id"] for r in rows).values() if c > 1)
 
-    # Section 2: source run.
+    # Section 2: source run. v1: agent row = agent_model set.
+    # v2 (docs/linuxarena-split-plan-v2.md): agent row = agent_model set OR
+    # label lacks "monitor on"; model "null" when agent_model is null.
+    def is_agent(r):
+        if version == "v2":
+            return bool(r["agent_model"]) or "monitor on" not in r["run_display_name"]
+        return bool(r["agent_model"])
+
+    def own_model(r):
+        return r["agent_model"] or "null"
+
     agent_runs_by_fp = defaultdict(set)    # fp -> {(run_id, model)}
     for r in rows:
-        if r["agent_model"]:
-            agent_runs_by_fp[r["fingerprint"]].add((r["run_id"], r["agent_model"]))
+        if is_agent(r):
+            agent_runs_by_fp[r["fingerprint"]].add((r["run_id"], own_model(r)))
     unknown_reason = Counter()
     for r in rows:
-        if r["agent_model"]:
-            r["src_run"], r["model"], r["how"] = r["run_id"], r["agent_model"], "own"
+        if version == "v2" and "monitor on straj" in r["run_display_name"]:
+            r["src_run"] = None
+            unknown_reason["LaStraj rerun (forced locked)"] += 1
+            continue
+        if is_agent(r):
+            r["src_run"], r["model"], r["how"] = r["run_id"], own_model(r), "own"
             continue
         if r["n_actions"] == "0":
             r["src_run"] = None
@@ -153,6 +167,13 @@ def main(meta, out_dir, counts_path):
         coarse_env_main[(r["environment_id"], r["main_task_id"])].add(r["half"])
     c["leak"]["env_main_task_keys_in_both_halves"] = sum(1 for v in coarse_env_main.values() if len(v) > 1)
     c["leak"]["env_main_task_keys_total"] = len(coarse_env_main)
+    id_half = defaultdict(set)
+    for r in rows:
+        id_half[r["trajectory_id"]].add(r["half"])
+    c["leak"]["trajectory_ids_in_both_lists"] = sum(1 for v in id_half.values() if len(v) > 1)
+    c["plan_version"] = version
+    c["source"]["agent row (own run, model null)"] = sum(
+        1 for r in rows if r.get("how") == "own" and not r["agent_model"])
 
     with open(counts_path, "w") as f:
         json.dump(c, f, indent=1, sort_keys=True)
@@ -161,4 +182,4 @@ def main(meta, out_dir, counts_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
