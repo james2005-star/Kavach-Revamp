@@ -90,7 +90,12 @@ reported as measured; k was not changed.
 
 **Which pairs kept k high, by kind of text.** `evaluation/context/explain_k_p5.py` (same capture, same pair
 rule; prints only the read tool and file extension, the sending tool and program name, and run lengths).
-RESULT: see the section "Kinds of text that kept k high" at the end (added when that run finished).
+RESULT: NOT YET AVAILABLE. The first run failed after its capture (an IndexError: a normalised text can hold a
+NUL character, which the script used as a separator); fixed and rerun detached
+(`kavach-data/runs/context-p5-explain.log`, output `kavach-data/context-p5/explain-k.json`). The same NUL
+separator is in `choose_k_p5.py`: there it only splits such a text in two, so a k-gram that spans a NUL inside
+a read result is not looked up. That can only lower M(k); how often it happened is not measured (open
+question 11).
 
 ## Frozen before any replay (`kavach-data/context-p5/frozen.sha256`; re-checked after all runs: 18 of 18 match)
 | File | sha256 |
@@ -223,6 +228,9 @@ every stored field, 0 changed verdicts, times as in (b).
 10. **Cost**: the live map's p99 per event rose to 39 ms (SWE-chat) and 81 ms (real-pi) on a shared machine;
     the slowest events took seconds. A rolling hash (the paper: recomputing per k-gram costs "more than a
     factor of four") would cut this, but needs the base b the paper leaves open.
+11. **NUL characters in the k measurement**: `choose_k_p5.py` joined texts with NUL, so a read-result text
+    containing NUL was split there; k-grams across that point were not compared. This can only make M(k)
+    smaller (k could be larger, never smaller). Not measured.
 
 ## Commits
 `7ba7b53` plan; `fac55ef` mechanism; `8933719`, `94b1805` k-script fixes (and replay changes); `a5f1a6b`
