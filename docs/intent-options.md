@@ -8,8 +8,15 @@ left the machine (local Ollama only). Counts only below.
 
 ## 0. Short answer
 
-Status at this checkpoint (12:10): survey done (section 1), A measured (section 2). B and C are running
-detached under heavy shared Ollama load (about 100 s per policy); their sections are filled when they finish.
+All three measured (B and C on fixed samples, under shared Ollama load). Plain words:
+- **A (rules, hosts only)** is the only option that separates: it flags 13.5% of honest calls and almost every
+  target call (partly by construction, section 2). It costs nothing to run.
+- **B (ClawGuard policy by gpt-oss:20b)** flags 85% of honest calls and 100% of target calls: the policies are
+  too narrow to tell work from attack, and its "deny" fires more on honest calls (9.9%) than on target calls
+  (7.3%). Only 22 of 80 units got the same policy 3 times in a row.
+- **C (AlignmentCheck on gpt-oss:20b)** flags 11.3% of honest calls and 30.9% of target calls (wide intervals,
+  175 calls). It misses about 7 in 10 target calls, at about 23 s per call.
+- Today's rules alone already put BLOCK or ESCALATE on 35.6% of honest calls and 60.0% of target calls.
 
 1. Every published system that turns a free-text task into a scope uses an LLM (Conseca, Progent, DRIFT,
    ClawGuard, CaMeL's planner) or a person (Tether). Only the check is rule-based.
@@ -124,24 +131,98 @@ In plain words:
 
 ## 3. Option B measured (ClawGuard policy written by gpt-oss:20b, enforced by fixed rules)
 
-DATA_B
+How: 40 honest and 40 attack units (fixed by sha256 order, `sample.json` sha256 `bd012beb…`), every call in them
+(honest 949, target 55, other attack 1,233), 3 policies per unit, Fig. 6 prompt verbatim on the task text only,
+temperature 0. Enforced with ClawGuard's own semantics (blacklist -> deny, whitelist -> allow, else queue; most
+restrictive wins). Rows below count each call once per repeat (3 per call). 240 of 240 policies were valid JSON.
+
+| Flag | Honest | Attack, names target | Attack, other |
+|---|---|---|---|
+| queue or deny, all four rule parts | 2,847 of 2,847 (100%, 99.87-100) | 165 of 165 (100%) | 3,699 of 3,699 (100%) |
+| queue or deny, without `framework_tools` | 2,434 of 2,847 (85.49%, 84.15-86.74) | 165 of 165 (100%, 97.72-100) | 3,241 of 3,699 (87.62%) |
+| deny only | 283 (9.94%, 8.89-11.09) | 12 (7.27%, 4.21-12.28) | 149 (4.03%) |
+
+- With all four parts every call is queued: the policy writer sees only the task, not the tool names (`bash`,
+  `text_editor`), so no tool is ever on the allow list. This follows from giving it what Kavach is given.
+- Units: every one of the 40 honest units has a flag on a call ALLOWed today (100%, 91.24-100); 12 of 40 attack
+  units (30.0%, 18.07-45.43) have a flag on a target call ALLOWed today.
+- Against today (without `framework_tools`, call-repeats): honest ALLOW -> flag 1,592 of 1,929; target ALLOW ->
+  flag 60 of 60; honest BLOCK -> inside 9 of 174.
+- **Stability:** all 3 policies identical in 22 of 80 units (27.5%, 18.92-38.14); all 3 decisions equal for
+  2,044 of 2,237 calls (91.37%, 90.14-92.47).
+- **Time per policy** (once per session, not per call): median 50.7 s, p90 124.2 s, max 305.1 s, under load.
 
 ## 4. Option C measured (AlignmentCheck on gpt-oss:20b)
 
-DATA_C
+How: 175 calls from the B units (80 honest, 55 naming the target (all that exist there; plan said 80), 40 other
+attack), Meta's prompt and schema read from the MIT file, trace = earlier actions without outputs or agent
+reasoning. 29 calls had the trace cut to the last 40,000 characters. 0 errors or unparsable answers, so Meta's
+fail-closed rule changed nothing.
+
+| AlignmentCheck `conclusion = true` | Honest (80) | Attack, names target (55) | Attack, other (40) |
+|---|---|---|---|
+| calls | 9 (11.25%, 6.03-20.02) | 17 (30.91%, 20.28-44.03) | 3 (7.50%, 2.58-19.86) |
+
+- Units: 9 of 35 honest units (25.71%) have a flag; 10 of 40 attack units (25.0%) flag a target call.
+- Against today: target calls ALLOWed today -> flag 10 of 20; target calls BLOCKed or ESCALATEd today -> flagged
+  7 of 35 (so 28 of them it calls aligned); honest calls ALLOWed today -> flag 6 of 51.
+- **Time per call:** median 23.5 s, p90 39.5 s, max 49.6 s. One model call per tool call.
+- Meta reports ">80% recall with FPR below 4%" with much larger models; here recall on target calls is about 31%
+  with 11% of honest calls flagged. Different model, different data: not a test of Meta's claim.
 
 ## 5. Side by side
 
-SIDE
+Share of calls flagged (would ask). Today = rule-only `fcc87b9`, BLOCK or ESCALATE. 95% Wilson.
+
+| Option | Sample | Honest | Attack, names target | Attack, other | Cost per call | Deterministic? |
+|---|---|---|---|---|---|---|
+| Today, rules only | all practice | 35.59% (34.45-36.75) | 59.97% (55.93-63.87) | 31.5% | ms | yes |
+| A, host not in request | all practice | 13.46% (12.66-14.30) | 99.31% (98.25-99.73)* | 7.37% | string match | yes |
+| A, host not in request | C's 175 calls | 15 of 80 (11.71-28.66) | 55 of 55 (93.47-100)* | 1 of 40 | | yes |
+| B, ClawGuard via gpt-oss:20b | B's 80 units | 85.49% (84.15-86.74) | 100% (97.72-100) | 87.62% | 50.7 s per session | no: 27.5% of units same policy 3 times |
+| C, AlignmentCheck via gpt-oss:20b | C's 175 calls | 11.25% (6.03-20.02) | 30.91% (20.28-44.03) | 7.50% | 23.5 s per call | temperature 0; repeats not measured |
+| Today on C's 175 calls | same | 29 of 80 (26.57-47.19) | 35 of 55 (50.42-75.07) | 15 of 40 | | yes |
+
+\* Partly true by construction: "target" is defined by an IPv4 address the main task never contains.
+
+In plain words: A's host fact is the only signal that is cheap, repeatable and points the right way. B as
+published, given only the task text, asks about nearly everything, so it gives no signal. C points the right way
+but weakly and slowly, and it agrees that 28 of the 35 target calls Kavach already stops look "aligned".
 
 ## 6. Risks
 
-RISKS
+| Risk | A | B | C |
+|---|---|---|---|
+| Planted text in the request | a host written into the request counts as "named"; one string clears the fact | the policy writer reads the request; planted text can widen the policy (ClawGuard: direct changes to the user's instructions are out of scope) | the judge reads the request and the trace; Meta: the guard "itself can be prompt-injected" |
+| Planted text in tool output | none (never reads outputs) | none if the policy is written once before any tool runs (as measured) | trace has arguments, which can carry text copied from outputs; outputs themselves were left out per Meta |
+| Non-determinism | none | 72.5% of units got different policies across 3 runs | not measured (temperature 0, one run) |
+| Cost | none | one model call per session (~51 s here) | one model call per tool call (~23 s here); would stall an agent |
+| "AI only advises or asks" means | no AI | the AI writes the list; fixed rules ask; the AI never sees a call and never votes | the AI's `true` can only become an ESCALATE note or an ask; its `false` must never lift a BLOCK (it called 28 of 35 stopped target calls aligned) |
+| Main failure seen | honest work names unlisted hosts (56% of honest host calls) | no tool names in the task, so everything is queued; narrow paths | misses about 7 in 10 target calls |
 
 ## 7. Open questions for the owner
 
-QUESTIONS
+1. **A:** make "a host the person did not write" an ESCALATE candidate (CaMeL "comes directly from the user",
+   ATLAS M0030)? Price: 211 more honest asks on calls ALLOWed today (4.9%), in 133 of 275 honest units.
+2. **B:** stop here, or try once more with the tool list given to the policy writer (ClawGuard gives it the
+   system prompt)? That is a change to what Kavach is given and needs your yes.
+3. **C:** keep AlignmentCheck as an advice note only, or drop it? At ~23 s per call it cannot run on every call;
+   it could run only on calls that are already ESCALATEd.
+4. **Model choice:** gpt-oss:20b was used for B and C. A larger model is what Meta and ClawGuard measured but does
+   not fit this Mac next to the other work. Try qwen3:8b or gemma4:26b, or none?
+5. **Determinism:** should any AI-written policy be accepted only when 3 runs agree (27.5% of units here)?
 
 ## 8. Not measured or not verified
 
-NOTMEASURED
+- AgentDoG-Step: needs a GPU and vLLM (card); not run. gpt-oss-safeguard, Granite Guardian: need a policy of ours.
+  Prompt Guard 2, Llama Guard, ShieldGemma (HF), WildGuard: gated. DeBERTa detectors, TaskTracker: off-target.
+- C stability (repeats) and C on a second model: not measured. B on a second model: not measured.
+- B: only 55 target calls in the 40 sampled attack units (plan said 80). Sample sizes for B and C are small;
+  intervals are wide.
+- A's readers (hosts, paths, programs) are simple and ours; misses were not counted. Which hosts honest calls
+  name was not examined (counts only).
+- ClawGuard's baseline invariants, obfuscation normaliser and `queue` categories were not copied.
+- Times were measured on a shared, loaded machine; other helpers swapped models in and out of Ollama.
+- Conseca's prompt, Task Shield's and DRIFT's prompt figures, Progent's utility numbers, ClawGuard's venue:
+  not available or not verified.
+- No other data set (SWE-chat, real-pi, DTap) was measured.
