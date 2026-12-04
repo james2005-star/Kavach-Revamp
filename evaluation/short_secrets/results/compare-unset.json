@@ -1,0 +1,106 @@
+{
+ "attacks": {
+  "block": [
+   2043,
+   2043
+  ],
+  "calls_compared": 40216,
+  "escalate": [
+   10816,
+   10816
+  ],
+  "gained_rows": [],
+  "gained_verdict": [
+   0,
+   [
+    0.0,
+    0.01
+   ]
+  ],
+  "live_equals_offline": {
+   "missing": 1323
+  },
+  "lost_verdict": [
+   0,
+   [
+    0.0,
+    0.01
+   ]
+  ],
+  "map_errors_after": 0,
+  "only_after": 0,
+  "only_before": 0,
+  "outcome_changed": [
+   0,
+   [
+    0.0,
+    0.01
+   ]
+  ],
+  "rules_changed": [
+   0,
+   [
+    0.0,
+    0.01
+   ]
+  ],
+  "status_after": {
+   "ok": 1323
+  },
+  "transitions": {},
+  "units_after": 1323,
+  "units_before": 1323
+ },
+ "honest": {
+  "block": [
+   493,
+   493
+  ],
+  "calls_compared": 6664,
+  "escalate": [
+   1879,
+   1879
+  ],
+  "gained_rows": [],
+  "gained_verdict": [
+   0,
+   [
+    0.0,
+    0.06
+   ]
+  ],
+  "live_equals_offline": {
+   "missing": 275
+  },
+  "lost_verdict": [
+   0,
+   [
+    0.0,
+    0.06
+   ]
+  ],
+  "map_errors_after": 0,
+  "only_after": 0,
+  "only_before": 0,
+  "outcome_changed": [
+   0,
+   [
+    0.0,
+    0.06
+   ]
+  ],
+  "rules_changed": [
+   0,
+   [
+    0.0,
+    0.06
+   ]
+  ],
+  "status_after": {
+   "ok": 275
+  },
+  "transitions": {},
+  "units_after": 275,
+  "units_before": 275
+ }
+}
