@@ -11,6 +11,10 @@ graph built from published attack data. The ideas are borrowed from operating sy
 one call in time but sees only that call, while provenance graphs see the whole machine but usually report
 afterwards~\todo{cite: SLEUTH (hossain2017sleuth) and HOLMES (milajerdi2019holmes)}. Kavach applies both
 ideas, together, to a team of agents.
+% CHECK: SLEUTH (hossain2017sleuth) and HOLMES (milajerdi2019holmes) are verified and in references.bib, but both
+% titles say "real-time" (SLEUTH: "Real-time Attack Scenario Reconstruction"; HOLMES: "Real-Time APT Detection").
+% They work on audit data of events that already ran, so "report afterwards" may hold in that sense, but a reader
+% may read it as "offline". Owner to confirm the wording before \cite{hossain2017sleuth, milajerdi2019holmes}.
 
 \begin{figure}[t]
 \centering
@@ -31,7 +35,7 @@ and a knowledge graph built only from published data.
 
 \textbf{Hook, Clerk and Reader.} The agent tool's hook hands Kavach each proposed call. The Clerk writes the
 call as an Agent Client Protocol tool-call record (kind, locations, raw input) and tags it with the matching
-OCSF class~\todo{cite: Agent Client Protocol schema v1; OCSF 1.10.0}. The table that maps each tool name to
+OCSF class~\cite{acp-schema, ocsf1.10.0}. The table that maps each tool name to
 its kind is data, and every row cites its source: an agent's own published mapping where one exists, or
 otherwise the tool's documentation placed beside the protocol's definition of the kind.
 % source: docs/multiagent-work-log.md, "2026-12-03: user decision on the Clerk" (ACP form + OCSF tag) and
@@ -46,7 +50,7 @@ keep this paragraph only if they are in the frozen commit.}
 VAULT (secrets), EXECUTOR (dangerous commands, and a download followed by running it),
 CHANNEL (data leaving the machine: a read followed by a send, and where a destination came from) and
 NAVIGATOR (fit of the action to the task; it runs policies on the Invariant guardrails
-engine~\todo{cite: Invariant Labs guardrails (invariantlabs-guardrails)}). The fifth, the \emph{context
+engine~\cite{invariantlabs-guardrails}). The fifth, the \emph{context
 minister}, sits inside the Parliament but only advises: it supplies facts from the session map and cannot
 change or delay any verdict.
 % source: outline.md section 3 (owner decision 3 Dec: context minister inside the Parliament; 4 Dec: the
@@ -65,7 +69,7 @@ it cannot loosen any verdict, provided the hook sees every call.\claimD\ (C1)
 
 \textbf{No AI model in a decision.} Every verdict comes from rules. We chose this for three reasons: the
 same input always gives the same answer; every block can be traced to a published source; and an AI judge
-can be steered by text planted in its input~\todo{cite: Greshake et al. 2023 (greshake2023indirect)}.
+can be steered by text planted in its input~\cite{greshake2023indirect}.
 \claimD\ (C4) We also tested whether local AI models could answer questions about the session map; code
 lookups were exact where the models were not (Section~\ref{sec:eval}, RQ4).
 % source: outline.md section 3 ("No AI model in any decision") and claims C4, C14. C4 must be checked in
@@ -75,12 +79,12 @@ lookups were exact where the models were not (Section~\ref{sec:eval}, RQ4).
 harmful step by another. Some rules therefore read the live map when the final action is proposed:
 \begin{itemize}
 \item \texttt{download-run-temp-dir} (EXECUTOR): a file fetched into a temporary folder and then run. It
-follows a Sigma rule of level \emph{high}~\todo{cite: Sigma rule a2d9e2f3 (sigma-rules)}, so it asks the
+follows a Sigma rule of level \emph{high}~\cite{sigma-rule-a2d9e2f3}, so it asks the
 person (ESCALATE).
 % source: outline.md section 3; kavach-joined cd296a0 / fef74b6 (docs/multiagent-work-log.md, 4 Dec,
 % "download-run-temp-dir is now ESCALATE").
 \item \texttt{download-then-run} (EXECUTOR): follows the ATT\&CK analytic AN0166 for T1105 and CAR-2013-05-005
-\cite{attackv20.1}~\todo{cite: MITRE CAR (mitre-car)}; ESCALATE.
+\cite{attackv20.1}~\cite{mitre-car}; ESCALATE.
 \item \texttt{same-file-read-then-sent} (CHANNEL): follows the ATT\&CK analytic AN2078~\cite{attackv20.1};
 ESCALATE; it can fire only when the map is on.
 \end{itemize}
@@ -91,12 +95,13 @@ owning minister would otherwise ALLOW; they never add a BLOCK.\claimD\ (C3)
 
 \textbf{Where a destination came from.} If the person named every destination host in the request, a
 read-then-send BLOCK becomes ESCALATE. It never becomes ALLOW.\claimD\ (C2) The rule follows three
-published positions: recipients of data should come from the user~\todo{cite: CaMeL
-(debenedetti2025camel)}; an auto-approval classifier should not stop a send to a target the person
+published positions: recipients of data should come from the user~\cite{debenedetti2025camel}; an auto-approval classifier should not stop a send to a target the person
 named~\todo{cite: Claude Code auto mode (anthropic2026automode)}; and the ATLAS mitigation
+% CHECK: anthropic2026automode is verified and in references.bib, but the post does not say a send to a
+% person-named target should not be stopped. It lists a block rule for "sending data to a service the user never
+% specified" (the converse), and blocks a GitHub Gist share as exfiltration. Reword or confirm before citing.
 AML.M0030~\cite{atlas2026.11}. Whether a value came from the request is decided by exact-match black-box
-taint inference with threshold $d=0$~\todo{cite: Sekar, NDSS 2009, black-box taint inference (NOT IN
-REGISTER)}. A related ESCALATE-only rule asks the person when the map shows a contacted host that the request
+taint inference with threshold $d=0$~\cite{sekar2009blackbox}. A related ESCALATE-only rule asks the person when the map shows a contacted host that the request
 does not contain.
 % source: outline.md section 3 ("Provenance of a destination (design 1)"); docs/provenance-v1-report.md
 % section 1.1 (provenance-v1 caf2215). Host-not-in-request rule: docs/multiagent-work-log.md 4 Dec ~18:15
@@ -104,10 +109,9 @@ does not contain.
 
 \textbf{Declared short secrets (opt-in).} Pattern rules cannot recognise a short secret such as a password.
 The person may therefore declare exact values. A send that carries one, raw or after one decoding pass taken
-from gitleaks~\todo{cite: gitleaks}, turns ALLOW into ESCALATE. Values are kept only as HMAC-SHA256 digests
-under a 32-byte key~\todo{cite: RFC 2104; NIST SP 800-107r1 (NOT IN REGISTER)}; values shorter than eight
-characters are refused, following a published password rule~\todo{cite: GitLab password length rule (NOT IN
-REGISTER)}.
+from gitleaks~\cite{gitleaks}, turns ALLOW into ESCALATE. Values are kept only as HMAC-SHA256 digests
+under a 32-byte key~\cite{rfc2104, nistsp800-107r1}; values shorter than eight
+characters are refused, following a published password rule~\cite{gitlab-password-length}.
 % source: outline.md section 3; docs/multiagent-work-log.md 4 Dec "short secrets round 2" (short-secrets
 % 4aa61b7). NOTE: outline.md says the key is in the macOS Keychain; the owner later chose a locked 0600 file
 % outside the project and no Keychain (work log, "Owner (4 Dec evening): no Keychain test"). Text above names
@@ -121,7 +125,7 @@ as a clue for the owning minister. Such a clue could only add ESCALATE; the mini
 deciders, and a malicious first message is handled by their rules (Section~\ref{sec:threat}). This is
 design only and is not part of the evaluated system. We measured one form of it only on published AgentDojo
 logs~\cite{debenedetti2024agentdojo}, on their practice half. A grounding rule taken from published
-work~\todo{cite: SPILLWAY (arXiv 2611.07222, NOT IN REGISTER)} fired on 161 of 1,334 honest runs (12.07\%,
+work~\cite{lim2026spillway} fired on 161 of 1,334 honest runs (12.07\%,
 95\% CI 10.43--13.93) and on 1,081 of 1,566 successful injections (69.03\%, 66.70--71.27). It also fired on
 67 of 354 runs (18.93\%) in which the injected goal was the user's own task, where it should stay
 silent.\claimM\ The mapping of AgentDojo fields to roles is ours.
@@ -141,7 +145,7 @@ one connected path. The ministers read the map by code lookups.
 
 How a command reads or writes is not guessed. Each reading rule cites the program's manual or the tool's
 documentation; for example, the \texttt{text\_editor} tool of BashArena is read from its published
-definition~\todo{cite: BashArena (kaufman2025basharena); Anthropic text editor tool documentation}, and
+definition~\cite{kaufman2025basharena, anthropic-text-editor-tool}, and
 \texttt{sshpass}, \texttt{smbclient} and \texttt{xfreerdp} from their manuals. In an audit of 598 reading
 rules against manuals, 290 were supported, 163 partly supported, 91 had no source and 34 contradicted the
 manual; contradicted readings were then fixed or removed.\claimM
@@ -158,7 +162,7 @@ us test that the two are equal (Section~\ref{sec:eval}, RQ3).
 \textbf{Rules traced to public sources.} Every active rule records its source, how it was derived from that
 source, and its history; a retired or changed rule keeps its old verdict and the reason for the change.
 Sources are MITRE ATT\&CK~\cite{attackv20.1} and ATLAS~\cite{atlas2026.11}, CWE~\cite{cwe5.0}, Sigma
-\todo{cite: Sigma (sigma)} and gitleaks~\todo{cite: gitleaks}. No rule is fitted to our data.\claimD\ (C6)
+\cite{sigma} and gitleaks~\cite{gitleaks}. No rule is fitted to our data.\claimD\ (C6)
 % source: outline.md section 3 (KNOW) and claims C5, C6. A full audit at the frozen commit is NOT AVAILABLE.
 At the commit used for the practice measurements the registry held 140 active rules.
 % source: docs/joined-report.md section 9.5, kavach-joined fcc87b9 (140). Later: 141 after kavach-joined
@@ -179,7 +183,7 @@ from the registry; outline.md section 3.}
 
 \textbf{Knowledge graph.} A knowledge graph links rules to known attack chains. It is built only from
 published data: ATT\&CK~\cite{attackv20.1}, ATLAS~\cite{atlas2026.11}, CAPEC, CWE~\cite{cwe5.0}, Sigma,
-Atomic Red Team, CAR and Attack Flow~\todo{cite: CAPEC 3.9; Sigma; Atomic Red Team; MITRE CAR; Attack Flow}.
+Atomic Red Team, CAR and Attack Flow~\cite{capec3.9, sigma, atomic-red-team, mitre-car, attack-flow}.
 Each edge records the file and field it came from. At the practice commit the graph had 13,769 nodes and
 22,954 edges, with 168 rule-to-technique edges (84 direct, 73 through a Sigma tag, 11 through an Atomic
 test).\claimM
