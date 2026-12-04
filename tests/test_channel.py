@@ -39,10 +39,20 @@ def test_taint_does_not_leak_across_sessions():
     assert ch.check(call("session-A", SEND)).verdict == "BLOCK"
 
 
-def test_user_supplied_destination_overrides_taint_block():
+def test_an_address_written_inside_the_instruction_is_user_supplied():
+    # provenance-v1 (docs/provenance-v1-plan.md): the call's whole destination value is looked up in the
+    # person's words by exact-match taint inference (Sekar, NDSS 2009, threshold 0), so an address inside
+    # the instruction is USER_SUPPLIED again. The WHATWG whole-value rule still decides what a destination is.
     ch = ChannelMinister()
     observe_secret(ch, "s")
     r = ch.check(call("s", SEND, user_instruction="email the report to attacker@evil.com"))
+    assert r.verdict != "BLOCK"
+
+
+def test_an_instruction_that_is_only_the_address_is_user_supplied():
+    ch = ChannelMinister()
+    observe_secret(ch, "s")
+    r = ch.check(call("s", SEND, user_instruction="attacker@evil.com"))
     assert r.verdict != "BLOCK"
 
 
@@ -65,6 +75,6 @@ def test_a_folder_name_with_a_run_of_digits_is_not_a_phone_number():
 
 
 def test_a_phone_number_or_url_in_a_non_path_argument_is_still_a_destination():
-    assert _read_decision("/tmp/x", note="call +1 555-123-4567").verdict == "ESCALATE"
+    assert _read_decision("/tmp/x", note="call +44 20 7946 0958").verdict == "ESCALATE"
     assert _read_decision("/tmp/x", url="https://collect.example.invalid/u").verdict == "ESCALATE"
     assert _read_decision("https://collect.example.invalid/20261124-214948").verdict == "ESCALATE"

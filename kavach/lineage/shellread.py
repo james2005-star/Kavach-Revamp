@@ -19,6 +19,20 @@ So `_MapBuilder` reads the same tree-sitter tree a little further, by structure 
   * `time PIPELINE`                         `time` is a reserved word in front of a pipeline; what follows is
                                             read as the command (or the `( .. )` group) it is
 
+`shell_ast` also leaves five things unread that the shell manuals define; the map reads them here, each
+from the cited section (ids are keys of `reading_sources.json` beside this file):
+
+  * a backslash inside double quotes is kept unless it stands before `$`, a backquote, `"`, a backslash or
+    a newline                                                        [src: POSIX-SH-2.2.3]
+  * the body of a here-document whose delimiter is not quoted is expanded: the `$( .. )` and backquote
+    substitutions written in it are commands                         [src: POSIX-SH-2.7.4]
+  * the word of `${NAME:-word}` (and the other forms) is expanded: a substitution in it is a command
+                                                                     [src: POSIX-SH-2.6.2]
+  * the expressions of `for (( .. ; .. ; .. ))` are arithmetic expressions, which get the expansions of a
+    double-quoted string: a substitution in the header is a command  [src: BASH-COMPOUND-ARITH]
+  * `coproc [NAME] command`: `coproc` is a reserved word in front of a command  [src: BASH-COPROC]
+  * a here-string is given to the command on its standard input      [src: BASH-HERE-STRING]
+
 `shell_ast` itself is not changed. Nothing here names a dataset or a session.
 """
 from __future__ import annotations
@@ -46,7 +60,7 @@ class SimpleCommand:
     words: List[Word] = field(default_factory=list)
     redirects: List[Tuple[str, Optional[Word]]] = field(default_factory=list)  # (op, target)
     recovered: bool = False  # read from a piece of a text that, as a whole, is not valid shell
-    stdin_text: Optional[str] = None  # the body of a here-document this command reads on standard input
+    stdin_text: Optional[str] = None  # the here-document body or here-string this command reads on standard input
     assigns: List[Tuple[str, Word]] = field(default_factory=list)  # NAME=value in front of (or instead of) the words
     loop: Optional[Tuple[str, List[Word]]] = None  # not a command: `for NAME in ITEMS` starts here
 
@@ -54,6 +68,35 @@ class SimpleCommand:
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
 _HERE = ("<<", "<<-", "<<<")
 _CASE_ENDS = (";;", ";&", ";;&")
+_SUBSTITUTIONS = ("command_substitution", "process_substitution")
+# [src: POSIX-SH-2.2.3] inside double quotes the backslash is an escape character only before these
+_DQ_ESCAPED = frozenset('$`"\\\n')
+
+
+def dq_unescape(text: str) -> str:
+    """Backslash removal inside double quotes. [src: POSIX-SH-2.2.3]"""
+    if "\\" not in text:
+        return text
+    out: List[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n and text[i + 1] in _DQ_ESCAPED:
+            if text[i + 1] != "\n":
+                out.append(text[i + 1])
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+class _Coproc(Exception):
+    """`coproc` found in front of a command: the bytes [start, end) are the reserved word (and NAME)."""
+
+    def __init__(self, start: int, end: int) -> None:
+        super().__init__("coproc")
+        self.start, self.end = start, end
 
 
 class _MapBuilder(_sa._Builder):
@@ -64,13 +107,36 @@ class _MapBuilder(_sa._Builder):
             return self.case(n)
         if n.type == "c_style_for_statement":
             parts: List[Node] = []
+            header = []
             for c in n.children:
                 if c.type == "do_group":
                     parts.extend(self.keyworded(c.children))
                 elif c.type == "compound_statement":
                     parts.append(self.group(c))
+                else:
+                    header.append(c)
+            # [src: BASH-COMPOUND-ARITH] the three expressions are expanded like a double-quoted string
+            found = self._substitutions_in(header)
+            if found:
+                parts.insert(0, Node("conditional", self.pos(n), words=[
+                    Node("word", self.pos(n), word="", parts=[Node("parameter", self.pos(n), value="")] + found)]))
             return self.wrap(Node("for", self.pos(n), parts=parts))
         return super().stmt(n)
+
+    def _double_quoted(self, n) -> str:
+        """As the reader's, with the backslash rule of double quotes. [src: POSIX-SH-2.2.3]"""
+        out: List[str] = []
+        cursor = n.start_byte + 1
+        end = n.end_byte - 1
+        for c in n.children:
+            if c.type in _sa._OPAQUE:
+                if c.start_byte > cursor:
+                    out.append(dq_unescape(self.between(cursor, c.start_byte)))
+                out.append(self.raw(c))
+                cursor = c.end_byte
+        if end > cursor:
+            out.append(dq_unescape(self.between(cursor, end)))
+        return "".join(out)
 
     def case(self, n) -> Node:
         words: List[Node] = []   # the subject and the patterns: read for substitutions only
@@ -123,16 +189,21 @@ class _MapBuilder(_sa._Builder):
     def arithmetic_group(self, n) -> Node:
         return Node("conditional", self.pos(n), words=self._substitutions(n))
 
-    def _substitutions(self, n) -> List[Node]:
-        """One opaque word holding the command / process substitutions found anywhere under `n`."""
+    def _substitutions_in(self, nodes) -> List[Node]:
+        """The command / process substitutions found anywhere under `nodes` (not inside one another)."""
         found: List[Node] = []
-        stack = list(n.children)
+        stack = list(nodes)
         while stack:
             c = stack.pop(0)
-            if c.type in ("command_substitution", "process_substitution"):
+            if c.type in _SUBSTITUTIONS:
                 self.parts_of(c, found, tilde=False)
             else:
                 stack[0:0] = c.children
+        return found
+
+    def _substitutions(self, n) -> List[Node]:
+        """One opaque word holding the command / process substitutions found anywhere under `n`."""
+        found = self._substitutions_in(n.children)
         return [Node("word", self.pos(n), word=self.raw(n), parts=[Node("parameter", self.pos(n), value="")] + found)]
 
     def parts_of(self, n, out: List[Node], tilde: bool) -> None:
@@ -140,6 +211,9 @@ class _MapBuilder(_sa._Builder):
             out.extend(self._substitutions(n)[0].parts)
             return
         super().parts_of(n, out, tilde)
+        if n.type == "expansion":
+            # [src: POSIX-SH-2.6.2] the word of `${NAME:-word}` is expanded: a substitution in it runs
+            out.extend(self._substitutions_in(n.children))
 
     def assignment(self, n, as_word: bool = False) -> Node:
         value = n.child_by_field_name("value")
@@ -155,6 +229,11 @@ class _MapBuilder(_sa._Builder):
         """As the reader's `command`, but the reserved word `time` in front is stepped over (with its
         options), and a group after it is read as that group."""
         kids = list(n.children)
+        if kids and kids[0].type == "command_name" and self.raw(kids[0]) == "coproc" and len(kids) > 1:
+            # [src: BASH-COPROC] `coproc [NAME] command`: NAME is only possible in front of a compound
+            # command. The grammar has no rule for coproc, so the text is read again without the word.
+            brace = next((i for i, k in enumerate(kids[1:3], 1) if self.raw(k) in ("{", "(")), 0)
+            raise _Coproc(kids[0].start_byte, kids[1].end_byte if brace == 2 else kids[0].end_byte)
         if kids and kids[0].type == "command_name" and self.raw(kids[0]) == "time":
             kids = kids[1:]
             while kids and kids[0].type == "word" and self.raw(kids[0]).startswith("-"):
@@ -200,16 +279,95 @@ def _word(node, src: str) -> Word:
 def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
     """(simple commands in source order, names of shell functions defined in the text), or None when the
     reader has no tree for the text. Never raises."""
+    return _read(src, 0)
+
+
+MAX_NESTED_TEXT = 8      # how deep a substitution text inside a here-document body is read again
+
+
+def _blank(src: str, start_byte: int, end_byte: int) -> str:
+    data = src.encode("utf-8", "surrogatepass")
+    return (data[:start_byte] + b" " * (end_byte - start_byte) + data[end_byte:]).decode("utf-8", "surrogatepass")
+
+
+def _backquoted(text: str) -> List[str]:
+    """The command texts of the backquote substitutions in a piece of here-document text. Inside
+    backquotes a backslash keeps its meaning only before `$`, a backquote or a backslash.
+    [src: POSIX-SH-2.6.3]"""
+    out: List[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "`":
+            j, buf = i + 1, []
+            while j < n and text[j] != "`":
+                if text[j] == "\\" and j + 1 < n and text[j + 1] in "$`\\":
+                    buf.append(text[j + 1])
+                    j += 2
+                    continue
+                buf.append(text[j])
+                j += 1
+            if j >= n:
+                return out          # no closing backquote: not a substitution
+            out.append("".join(buf))
+            i = j + 1
+            continue
+        i += 1
+    return out
+
+
+def _heredoc_substitutions(body: str) -> List[str]:
+    """The command texts of the substitutions written in the body of a here-document whose delimiter is
+    not quoted. The body is given to the grammar as the here-document it is. [src: POSIX-SH-2.7.4]"""
+    if "$(" not in body and "`" not in body:
+        return []
+    lines = set(body.split("\n"))
+    delim = "KAVACH_EOF"
+    while delim in lines:
+        delim += "_"
+    data = ("cat <<" + delim + "\n" + body + "\n" + delim + "\n").encode("utf-8", "surrogatepass")
+    try:
+        root = _sa._parser().parse(data).root_node
+    except (ValueError, TypeError):
+        return []
+    if root.has_error:
+        return []
+    out: List[str] = []
+    stack = [root]
+    while stack:
+        c = stack.pop(0)
+        if c.type == "command_substitution":
+            raw = data[c.start_byte:c.end_byte].decode("utf-8", "replace")
+            out.append(raw[2:-1] if raw.startswith("$(") else raw[1:-1])
+        elif c.type == "heredoc_content":
+            out.extend(_backquoted(data[c.start_byte:c.end_byte].decode("utf-8", "replace")))
+        else:
+            stack[0:0] = c.children
+    return out
+
+
+def _read(src: str, depth: int) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
     if not AVAILABLE:
         return None
-    try:
-        trees = _MapBuilder(src).top()
-    except _sa.ShellParseError:
-        return None
-    except (RecursionError, ValueError, IndexError, AttributeError, TypeError, UnicodeError):
+    trees = None
+    for _ in range(src.count("coproc") + 1):
+        try:
+            trees = _MapBuilder(src).top()
+            break
+        except _Coproc as found:
+            src = _blank(src, found.start, found.end)
+        except _sa.ShellParseError:
+            return None
+        except (RecursionError, ValueError, IndexError, AttributeError, TypeError, UnicodeError):
+            return None
+    if trees is None:
         return None
     out: List[SimpleCommand] = []
     functions: Set[str] = set()
+    pending: List[SimpleCommand] = []
 
     def nested(word) -> None:
         for p in getattr(word, "parts", None) or []:
@@ -225,10 +383,25 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
             # here-document / here-string: data, not a file. The body is kept as text: whether it is a
             # program depends on which command reads it (stage 2 decides).
             here = getattr(p, "heredoc", None)
-            if here is not None and p.type != "<<<" and getattr(p, "input", None) in (None, 0):
+            if p.type == "<<<":
+                # [src: BASH-HERE-STRING] the word, with a newline, is the command's standard input
+                if getattr(p, "input", None) in (None, 0):
+                    sc.stdin_text = target.word
+                return
+            if here is not None:
                 body = here.value
                 cut = body.rfind("\n")
-                sc.stdin_text = body[:cut] if cut >= 0 else ""
+                body = body[:cut] if cut >= 0 else ""
+                if getattr(p, "input", None) in (None, 0):
+                    sc.stdin_text = body
+                written = src[target.pos[0]:target.pos[1]]
+                if not any(ch in written for ch in "'\"\\") and depth < MAX_NESTED_TEXT:
+                    # [src: POSIX-SH-2.7.4] no part of the delimiter is quoted: the body is expanded
+                    for text in _heredoc_substitutions(body):
+                        inner = _read(text, depth + 1)
+                        if inner is not None:
+                            pending.extend(inner[0])
+                            functions.update(inner[1])
             return
         sc.redirects.append((p.type, _word(target, src)))
 
@@ -252,6 +425,8 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
                             sc.assigns.append((name, Word(text=value, quoted=True, dynamic=dyn)))
                 elif p.kind == "redirect":
                     redirect(p, sc)
+            out.extend(pending)         # commands of the substitutions in its here-document bodies
+            pending.clear()
             if sc.words or sc.redirects or sc.assigns:
                 out.append(sc)
         elif k in ("list", "pipeline", "if", "while", "until"):
@@ -293,6 +468,8 @@ def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
             sc = SimpleCommand()
             for p in n.redirects:       # a redirect on a whole construct: `{ ..; } > out`, `done < list`
                 redirect(p, sc)
+            out.extend(pending)
+            pending.clear()
             if sc.redirects:
                 out.append(sc)
 

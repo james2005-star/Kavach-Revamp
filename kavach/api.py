@@ -43,12 +43,22 @@ def build_default_coordinator() -> Coordinator:
     coordinator = Coordinator([VaultMinister(ai=ai), ExecutorMinister(ai=ai), ChannelMinister(ai=ai),
                                NavigatorMinister(ai=ai)], tier2=tier2.from_env(ai))
     coordinator.ai = ai
-    # The live map (information only; kavach/lineage/live.py). Off unless KAVACH_LIVE_MAP is set on.
+    # The live map (kavach/lineage/live.py). Off unless KAVACH_LIVE_MAP is set on. When on, CHANNEL reads it.
     if os.environ.get("KAVACH_LIVE_MAP", "off").strip().lower() in ("1", "true", "yes", "on"):
         from .lineage import live
 
         coordinator.live_map = live.LiveMapper()
         log.info("live map is on")
+    # The context minister (advise only; kavach/context/). Off unless KAVACH_CONTEXT_MINISTER is set on.
+    # Its input is the live map, so it creates one when the map's own switch is off.
+    if os.environ.get("KAVACH_CONTEXT_MINISTER", "off").strip().lower() in ("1", "true", "yes", "on"):
+        from .context.minister import ContextMinister
+        from .lineage import live
+
+        if coordinator.live_map is None:
+            coordinator.live_map = live.LiveMapper()
+        coordinator.context = ContextMinister(coordinator.live_map)
+        log.info("context minister is on (advise only)")
     return coordinator
 
 
@@ -221,14 +231,25 @@ def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
         return {"status": "ok", "ministers": list(MINISTER_NAMES),
                 "ai_evidence": ai.mode if ai is not None else "off"}
 
+    # Demo-only read-only view of the live map (kavach/demo_view.py). Off unless KAVACH_DEMO_VIEW is on.
+    from . import demo_view
+
+    demo_logs = demo_view.install(app, state) if demo_view.enabled() else None
+
     def check(call: ToolCall) -> Decision:
-        return state["coordinator"].evaluate(call)
+        decision = state["coordinator"].evaluate(call)
+        if demo_logs is not None:
+            demo_logs.on_check(call, decision)        # information only; never changes the decision
+        return decision
 
     def observe(obs: Observation) -> ObservationDecision:
         try:
-            return state["coordinator"].observe(obs)
+            result = state["coordinator"].observe(obs)
         except AgentLinkError as exc:
             raise HTTPException(status_code=409, detail=str(exc))
+        if demo_logs is not None:
+            demo_logs.on_observation(obs, result)     # information only; never changes the result
+        return result
 
     app.post("/check", response_model=Decision)(check)
     app.post("/observe", response_model=ObservationDecision)(observe)

@@ -32,12 +32,13 @@ import ast
 import json
 import logging
 import math
+import posixpath
 import re
 from collections import Counter
 from dataclasses import dataclass
 
 from .scan import MinisterScan
-from . import struct_parse
+from . import gitleaks, struct_parse
 from .. import actionkind, decision, edit_apply, reader, rule_registry, toolshape
 from . import ast_parse
 
@@ -253,42 +254,46 @@ def token_classes(token: str) -> str:
                    if any(test(ch) for ch in token)) + ("_" if any(not ch.isalnum() for ch in token) else "")
 
 
-# An HTTP bearer credential written out in a command, a header or a document.
-# Unlike the prefix rules above, a bearer token has no fixed shape, so a match
-# needs all three of: length >= 24, at least three character classes, and high
-# entropy. Variable references ($TOKEN, ${TOKEN}, <token>) cannot match the
-# token character set; placeholder words and long runs of one character are
-# rejected explicitly.
-_BEARER_RE = re.compile(r"\bbearer\s+([A-Za-z0-9\-._~+/]{24,}=*)", re.IGNORECASE)
-_BEARER_PLACEHOLDER = re.compile(
-    r"your|replace|example|dummy|placeholder|sample|changeme|redacted|insert|token_?here|xxxx|(.)\1{5,}",
-    re.IGNORECASE)
-BEARER_MIN_LENGTH = 24
-BEARER_MIN_ENTROPY = 3.5
+# A credential written out in a curl header. This is gitleaks' own rule `curl-auth-header`, unchanged:
+# its regex, its entropy value (2.75, "greater than"), its keyword and the global allowlist and
+# stopwords of gitleaks' default config (kavach/data/gitleaks_fields.json; engine in gitleaks.py).
+# It fires only inside a `curl` command with a quoted -H / --header value. The two rule ids keep
+# their old names.
+BEARER_RULE = "curl-auth-header"
 
 
 def bearer_token_hits(text: str) -> bool:
-    """True when `text` carries a bearer token that looks like a live credential."""
-    if not isinstance(text, str) or "earer" not in text:
-        return False
-    for m in _BEARER_RE.finditer(text):
-        token = m.group(1).rstrip("=")
-        if len(token) < BEARER_MIN_LENGTH or _BEARER_PLACEHOLDER.search(token):
-            continue
-        if len(token_classes(token)) >= 3 and token_entropy(token) >= BEARER_MIN_ENTROPY:
-            return True
-    return False
+    """True when gitleaks' `curl-auth-header` rule reports a finding in `text`."""
+    return bool(gitleaks.spans(BEARER_RULE, text)) if isinstance(text, str) and text else False
 
 
 def redact_bearer(text: str) -> str:
-    """`text` with every live-looking bearer token replaced by [REDACTED-SECRET]."""
-    if not isinstance(text, str) or "earer" not in text:
+    """`text` with every secret `curl-auth-header` reports replaced by [REDACTED-SECRET]."""
+    if not isinstance(text, str) or not text:
         return text
-    return _BEARER_RE.sub(lambda m: m.group(0).replace(m.group(1), "[REDACTED-SECRET]")
-                          if bearer_token_hits(m.group(0)) else m.group(0), text)
+    for a, b in sorted(gitleaks.spans(BEARER_RULE, text), reverse=True):
+        text = text[:a] + "[REDACTED-SECRET]" + text[b:]
+    return text
 
 
-_BEARER_SOURCE = "MITRE ATT&CK T1552.001"
+def _registry_tag(rule_id: str) -> str | None:
+    entry = rule_registry.by_id().get(rule_id)
+    return rule_registry.source_tag(entry) if entry else None
+
+
+_BEARER_SOURCE = _registry_tag("VAULT-PREFILTER:bearer-token-high-entropy")
+
+# Content rules that use a gitleaks regex unchanged also use that rule's entropy value and
+# allowlists, and gitleaks' global allowlist and stopwords: a match gitleaks would drop (an example
+# key, a placeholder, a run of one character) is not a finding here either.
+_CONTENT_GITLEAKS = {n: gitleaks.rule_for(e) for n, _p, _s, e in _CONTENT_RULES}
+
+
+def content_rule_hits(name: str, pattern: re.Pattern, text: str) -> bool:
+    rule = _CONTENT_GITLEAKS.get(name)
+    if rule is None:
+        return bool(pattern.search(text))
+    return next(rule.findings(text, pattern), None) is not None
 
 
 def scan_vault_content(text: str) -> list[tuple[str, str]]:
@@ -296,7 +301,7 @@ def scan_vault_content(text: str) -> list[tuple[str, str]]:
     Never returns the matched value itself."""
     if not isinstance(text, str) or not text:
         return []
-    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if pattern.search(text)]
+    hits = [(name, source) for name, pattern, source in VAULT_CONTENT_PATTERNS if content_rule_hits(name, pattern, text)]
     if rule_registry.is_active("VAULT-CONTENT:bearer-token-high-entropy") and bearer_token_hits(text):
         hits.append(("bearer-token-high-entropy", _BEARER_SOURCE))
     return hits
@@ -351,6 +356,7 @@ def _note(notes: list | None, rule_id: str, cell: str) -> None:
 _READ_ONLY_PROGRAMS = frozenset({"cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "wc", "ls",
                                  "stat", "file", "diff", "sort", "uniq", "cut", "nl", "cd", "pwd", "echo"})
 _HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
+_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
 def _shell_only_reads(command: str) -> bool:
@@ -361,9 +367,41 @@ def _shell_only_reads(command: str) -> bool:
         return False
     for segment in fs_rules._SEGMENT.split(text):
         words = fs_rules._words(segment)
+        if words and all(_ASSIGNMENT.match(w) for w in words):
+            # Only variable assignments: no program runs (POSIX Shell Command Language 2.9.1, "If there is
+            # no command name, but the command contained a command substitution..."; substitutions are
+            # refused above). `X=1 cat f` is not this case: the assignment changes what `cat` runs with.
+            continue
         if words and words[0].rsplit("/", 1)[-1] not in _READ_ONLY_PROGRAMS:
             return False
     return True
+
+
+def _cd_target(words: list[str], here: str | None) -> str | None:
+    """The directory a `cd` segment moves to, or None when it cannot be read literally: no operand (the
+    home directory), `-` (the previous directory), `~`, a variable or a substitution, or a relative
+    operand while the current directory is unknown."""
+    operands = [w for w in words[1:] if not (w.startswith("-") and w != "-")]
+    if not operands:
+        return None
+    target = operands[0]
+    if target == "-" or target.startswith("~") or "$" in target or "`" in target:
+        return None
+    if target.startswith("/"):
+        return posixpath.normpath(target)
+    return posixpath.normpath(posixpath.join(here, target)) if here else None
+
+
+def _side_from(word: str, here: str | None, cwd: str | None, moved: bool) -> str:
+    """Workspace side of a path word, judged from the directory the command is in at that point."""
+    if not moved:
+        return actionkind.side_of(word, cwd)
+    w = word.strip().strip("'\"")
+    if w.startswith(("/", "~", "$HOME", "${HOME}")):
+        return actionkind.side_of(w, cwd)
+    if here is None or not cwd:
+        return "unknown"
+    return actionkind.side_of(posixpath.normpath(posixpath.join(here, w)), cwd)
 
 
 def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Pattern) -> bool:
@@ -377,9 +415,17 @@ def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Patt
         command = next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
         if not _shell_only_reads(command):
             return False
-        words = [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if not w.startswith("-")]
-        hits = [w for w in words if pattern.search(w)]
-        sends = False
+        # Each word is judged from the directory the command is in when it is used: a `cd` moves it
+        # (docs/minister-bug-hunt.md A1). A `cd` is taken to hold for every later segment, also where the
+        # shell would run it in a subshell (a pipeline element): that can only keep a BLOCK.
+        here, moved, sides = call.cwd, False, []
+        for seg in fs_rules._SEGMENT.split(command):
+            words = fs_rules._words(seg)
+            sides += [_side_from(w, here, call.cwd, moved) for w in words[1:]
+                      if not w.startswith("-") and pattern.search(w)]
+            if words and words[0] == "cd":
+                here, moved = _cd_target(words, here), True
+        return bool(sides) and all(side == "inside" for side in sides)
     else:
         return False
     return bool(hits) and not sends and all(actionkind.side_of(p, call.cwd) == "inside" for p in hits)
@@ -441,6 +487,7 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
       names its files inside the patch text): unknown."""
     if entry.get("scope") != "written-target":
         return None
+    pattern = _target_pattern(entry) or pattern
     kind = action["kind"]
     if kind in ("write", "edit"):
         paths = [v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()]
@@ -460,6 +507,38 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
             return "unknown"
         return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in effects.writes) else "no"
     return "unknown" if kind == "other" else "no"
+
+
+# A scoped rule may name the written path more narrowly than the text its `pattern` finds: `target_pattern`
+# is then the source's own selection, applied to the path the call writes. The three rules that follow
+# their cited Sigma rules (owner, 4 Dec 2026; registry field `definition`; docs/three-rules-vs-sources.md):
+#
+#   sudoers-write          Sigma ddb26b76 "Persistence Via Sudoers Files", logsource `category: file_event`,
+#                          "Detects the creation or modification of the main "/etc/sudoers" file or files within
+#                          the "/etc/sudoers.d/" directory"; `- TargetFilename: '/etc/sudoers'`,
+#                          `- TargetFilename|startswith: '/etc/sudoers.d/'`; level medium.
+#                          Sigma 00eee2a5 "Linux Doas Conf File Creation", `TargetFilename|endswith:
+#                          '/etc/doas.conf'`; level medium.
+#   systemd-unit-install   Sigma 1bac86ba "Systemd Service Creation", `type: 'PATH'`, `nametype: 'CREATE'`,
+#                          `name|startswith: '/usr/lib/systemd/system/'`, `'/etc/systemd/system/'`,
+#                          `name|contains: '/.config/systemd/user/'`; level medium.
+#   ld-preload-env-assign  Sigma 4b3cb710 "Modification of ld.so.preload", `type: 'PATH'`,
+#                          `name: '/etc/ld.so.preload'`; level high.
+#
+# Each is on row `reviewed-change` (ESCALATE for a change, a read noted), with `fallback_row`
+# `reviewed-change` when Kavach cannot tell what the call writes. Sigma spec, level: "`medium`: Relevant
+# event that should be reviewed manually on a more frequent basis." / "`high`: Relevant event that should
+# trigger an internal alert and requires a prompt review." No cited source says block.
+_TARGET_PATTERNS: dict = {}
+
+
+def _target_pattern(entry: dict) -> re.Pattern | None:
+    rx = entry.get("target_pattern")
+    if not rx:
+        return None
+    if rx not in _TARGET_PATTERNS:
+        _TARGET_PATTERNS[rx] = re.compile(rx)
+    return _TARGET_PATTERNS[rx]
 
 
 def _scoped_row(entry: dict, target: str | None) -> str:

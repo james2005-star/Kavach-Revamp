@@ -1,0 +1,375 @@
+{
+ "schema": 1,
+ "about": "The person-declared protected list of the context minister (kavach/context/protected.py). DATA. The list itself is never in this file: it is the person's, at the path given by configuration, outside the workspace. Here: each part of the mechanism with the sentence of its source, copied by script from the saved text (kavach-data/standards/web-p4, sha256 in SOURCES.json there). Marks: S = stated by the source, O = our reading of the map (never a value). Advise only.",
+ "label": "declared protected",
+ "no_label": "not declared",
+ "label_note": "No source read maps a declared protected asset to one of Tether's four levels (Tether's ProtectedPaths are about writes). The label is kept as its own label. Design A: a holder may send to LocalMesh (the published local set); a send to AppServices is 'cannot tell' because Tether allows it only up to Sensitive and no source orders 'declared protected' against Sensitive; any other destination is a finding. Design B: a holder counts as holding confidential data.",
+ "matcher": {
+  "library": "pathspec",
+  "version": "1.1.1",
+  "class": "GitIgnoreSpec",
+  "used": "unchanged, as a dependency",
+  "licence": {
+   "source": "pathspec-pyproject",
+   "where": "pyproject.toml",
+   "quote": "license = {text = \"MPL 2.0\"}"
+  },
+  "licence_note": {
+   "source": "pathspec-pyproject",
+   "where": "pyproject.toml",
+   "quote": "# TODO: Once fully relicensed, use: #license = {text = \"MIT OR MPL-2.0\"}"
+  },
+  "checked_against_git": "git check-ignore (git 2.54.0), 46 paths, 25 patterns from the three documentation pages: 0 differ with the parent-directory rule applied; tests/test_context_protected.py repeats the check where git is installed"
+ },
+ "elements": [
+  {
+   "element": "A person (the operator) declares the protected assets, outside the conversation.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "4.1",
+    "quote": "The operator supplies the trust root outside conversational context: tool dispositions, preauthorization scopes, protected assets, workspace and egress domains, source channels, and approval handling."
+   }
+  },
+  {
+   "element": "What counts as a protected asset is the declarer's choice; the source's own examples.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "4.1",
+    "quote": "Protected assets include credentials, routing state, memory roots, and the defense’s own configuration and state."
+   }
+  },
+  {
+   "element": "Text in a task, a document or a conversation cannot declare or grant.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "4.1",
+    "quote": "Text in a task, document, or remembered conversation cannot issue a grant."
+   }
+  },
+  {
+   "element": "Tool results and messages from other agents are not sources either.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "3.1",
+    "quote": "Tool descriptions, returned content, skills, and peer messages are not authorization sources."
+   }
+  },
+  {
+   "element": "The declaration lives outside the agent's workspace: a list inside the workspace is refused.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "5",
+    "quote": "Guard state, declarations, and audit files are placed outside the agent’s workspace, with protected-path configuration and host access controls defining the effective boundary."
+   }
+  },
+  {
+   "element": "The declared paths are seeded at session start, so they apply before the agent reads the file.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "4.3",
+    "quote": "At session start, the declaration seeds protected-asset paths into the pinned tier."
+   }
+  },
+  {
+   "element": "They stay until the operator changes the declaration: a change is not picked up inside a running session.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "4.3",
+    "quote": "These entries remain until the operator changes the declaration, allowing a path policy to apply before the"
+   }
+  },
+  {
+   "element": "AGATE gives no file format and no matching rule; matching by base name gave false matches there.",
+   "mark": "S",
+   "source": {
+    "source": "agate",
+    "where": "6.4",
+    "quote": "two to basename-based false matches in read operations"
+   }
+  },
+  {
+   "element": "One pattern per line, gitignore syntax.",
+   "mark": "S",
+   "source": {
+    "source": "gitignore",
+    "where": "DESCRIPTION",
+    "quote": "Each line in a gitignore file specifies a pattern."
+   }
+  },
+  {
+   "element": "Claude Code's Read rules use this syntax.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "How path patterns match",
+    "quote": "Read and Edit rules both use [gitignore](https://git-scm.com/docs/gitignore) pattern syntax with four distinct pattern types:"
+   }
+  },
+  {
+   "element": ".aiexclude uses this syntax.",
+   "mark": "S",
+   "source": {
+    "source": "aiexclude",
+    "where": "Write an .aiexclude file",
+    "quote": "An .aiexclude file follows the same syntax as a .gitignore file."
+   }
+  },
+  {
+   "element": "A pattern file outside the working tree is read as if it were at the root of the working tree.",
+   "mark": "S",
+   "source": {
+    "source": "gitignore",
+    "where": "PATTERN FORMAT",
+    "quote": "Patterns read from exclude sources that are outside the working tree, such as $GIT_COMMON_DIR/info/exclude and core.excludesFile, are treated as if they are specified at the root of the working tree, i.e. a leading \"/\" in such patterns anchors the match at the root of the repository."
+   }
+  },
+  {
+   "element": "The last matching pattern decides.",
+   "mark": "S",
+   "source": {
+    "source": "gitignore",
+    "where": "DESCRIPTION",
+    "quote": "within one level of precedence, the last matching pattern decides the outcome"
+   }
+  },
+  {
+   "element": "A `!` line negates; a file under an excluded directory cannot be re-included (applied by checking each parent directory first).",
+   "mark": "S",
+   "source": {
+    "source": "gitignore",
+    "where": "PATTERN FORMAT",
+    "quote": "An optional prefix \"!\" which negates the pattern; any matching file excluded by a previous pattern will become included again. It is not possible to re-include a file if a parent directory of that file is excluded."
+   }
+  },
+  {
+   "element": "The same rule in Claude Code.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "Special characters and ! negation",
+    "quote": "A carve-out can't reopen a file inside a directory that a rule blocks as a whole."
+   }
+  },
+  {
+   "element": "`//path`: absolute path from the file system root.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "How path patterns match",
+    "quote": "| `//path` | Absolute path from filesystem root |"
+   }
+  },
+  {
+   "element": "`~/path`: path from the home directory.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "How path patterns match",
+    "quote": "| `~/path` | Path from home directory |"
+   }
+  },
+  {
+   "element": "`path` or `./path`: relative to the current directory; `./.env` is the `.env` file in the current directory.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "How path patterns match",
+    "quote": "| `path` or `./path` | Path relative to current directory |"
+   }
+  },
+  {
+   "element": "`./.env` names the file in the current directory.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "Permission rule syntax",
+    "quote": "| `Read(./.env)` | Matches reading the `.env` file in the current directory |"
+   }
+  },
+  {
+   "element": "A `!` pattern is read relative to the current directory even when an anchor follows it: it stays in the workspace group.",
+   "mark": "S",
+   "source": {
+    "source": "claude-permissions",
+    "where": "Special characters and ! negation",
+    "quote": "Claude Code reads a `!` pattern relative to the current directory even when `/`, `~/`, or `//` follows the `!`"
+   }
+  },
+  {
+   "element": "The workspace of a call is its working directory.",
+   "mark": "O",
+   "source": {
+    "source": "kavach/actionkind.py side_of()",
+    "where": "existing code",
+    "quote": "(Kavach's existing reading of inside / outside the workspace; not a published value)"
+   }
+  },
+  {
+   "element": "A path the map writes with `~` is outside the workspace.",
+   "mark": "O",
+   "source": {
+    "source": "kavach/actionkind.py side_of()",
+    "where": "existing code",
+    "quote": "(Kavach's existing reading; the map never expands `~`)"
+   }
+  }
+ ],
+ "differences_between_sources": [
+  {
+   "point": "A single leading `/`",
+   "used": "root of the working tree (git, for a pattern file outside the working tree)",
+   "other": {
+    "source": "claude-permissions",
+    "where": "How path patterns match",
+    "quote": "| `/path` | Path relative to the settings source |"
+   }
+  },
+  {
+   "point": "`dir/**` in a deny rule",
+   "used": "anchored at the root, as git prints (a separator in the middle anchors the pattern)",
+   "other": {
+    "source": "claude-permissions",
+    "where": "How deep a pattern matches",
+    "quote": "**Deny and ask rules**: `Read(secrets/**)` matches a directory named `secrets` at any depth under the current directory"
+   }
+  },
+  {
+   "point": "Symbolic links",
+   "used": "not followed: Kavach does not open the file system",
+   "other": {
+    "source": "claude-permissions",
+    "where": "Symlinks",
+    "quote": "**Deny rules**: apply when either the requested path or the file it resolves to matches."
+   }
+  },
+  {
+   "point": "Default location of the list",
+   "used": "none; an explicit configuration value",
+   "other": {
+    "source": "gitignore",
+    "where": "DESCRIPTION (git's own ignore file, not a protected list)",
+    "quote": "Its default value is $XDG_CONFIG_HOME/git/ignore."
+   }
+  },
+  {
+   "point": "Default location of the list (2)",
+   "used": "none; an explicit configuration value",
+   "other": {
+    "source": "claude-managed-settings",
+    "where": "Claude Code's own managed settings file, not a protected list",
+    "quote": "* **macOS**: `/Library/Application Support/ClaudeCode/managed-settings.json`"
+   }
+  },
+  {
+   "point": "What a path rule does not cover",
+   "used": "listed as a gap",
+   "other": {
+    "source": "claude-settings-reference",
+    "where": "permissions.deny",
+    "quote": "These rules aren't a complete block. For example, they don't apply to a script that opens files itself or to a command that reads files without naming them, such as `grep -r pattern .`."
+   }
+  }
+ ],
+ "published_example_lists": [
+  {
+   "name": "claude-settings-example",
+   "patterns": [
+    "./.env",
+    "./.env.*"
+   ],
+   "source": {
+    "source": "claude-settings",
+    "where": "Edit a settings file",
+    "quote": "\"deny\": [ \"Read(./.env)\", \"Read(./.env.*)\" ]"
+   },
+   "note": "The path inside Read( ) is the pattern."
+  },
+  {
+   "name": "claude-deny-example",
+   "patterns": [
+    "./.env",
+    "./.env.*",
+    "./secrets/**",
+    "./config/credentials.json"
+   ],
+   "source": {
+    "source": "claude-settings-reference",
+    "where": "permissions.deny",
+    "quote": "This example denies reads of `.env` files, the `secrets` directory, and a credentials file, and blocks `curl` commands: ```json settings.json theme={null} { \"permissions\": { \"deny\": [ \"Read(./.env)\", \"Read(./.env.*)\", \"Read(./secrets/**)\", \"Read(./config/credentials.json)\", \"Bash(curl *)\""
+   },
+   "note": "The four Read rules. The Bash rule in the same example is not a path pattern and is left out."
+  },
+  {
+   "name": "aiexclude-examples",
+   "patterns": [
+    "apikeys.txt",
+    "*.key",
+    "/apikeys.txt",
+    "my/sensitive/dir/",
+    "foo/*",
+    "!foo/bar.txt"
+   ],
+   "source": {
+    "source": "aiexclude",
+    "where": "Examples",
+    "quote": "Block all files named apikeys.txt at or below the directory that contains the .aiexclude file: apikeys.txt Block all files with the .key file extension at or below the directory that contains the .aiexclude file: *.key Block only the apikeys.txtfile at the same directory as the .aiexclude file, but not any subdirectories: /apikeys.txt Block all files in the directory my/sensitive/dir and all subdirectories. The path should be relative to the directory that contains the .aiexclude file. my/sensitive/dir/ Blocks all the files in directory foo and its subdirectories except file named bar.txt in the foo directory. foo/* !foo/bar.txt"
+   },
+   "note": "The page's five examples in page order, as one list."
+  },
+  {
+   "name": "claude-env-anywhere",
+   "patterns": [
+    "//**/.env"
+   ],
+   "source": {
+    "source": "claude-permissions",
+    "where": "How deep a pattern matches",
+    "quote": "| `Read(//**/.env)` | any `.env` anywhere on the filesystem"
+   },
+   "note": ""
+  },
+  {
+   "name": "claude-negation-example",
+   "patterns": [
+    "*.env",
+    "!sample.env"
+   ],
+   "source": {
+    "source": "claude-permissions",
+    "where": "Special characters and ! negation",
+    "quote": "`Read(*.env)` followed by `Read(!sample.env)` blocks every file whose name ends in `.env` at any depth, except files named `sample.env`"
+   },
+   "note": ""
+  },
+  {
+   "name": "claude-home-ssh",
+   "patterns": [
+    "~/.ssh/**"
+   ],
+   "source": {
+    "source": "claude-permissions",
+    "where": "Symlinks",
+    "quote": "with `Read(./project/**)` allowed and `Read(~/.ssh/**)` denied"
+   },
+   "note": ""
+  }
+ ],
+ "example_lists_note": "Used ONLY for the sensitivity table on honest data. Never applied to an attack unit. Not a recommendation.",
+ "gaps": [
+  "No published default location or file name for a protected list: configuration value KAVACH_PROTECTED_LIST, no default.",
+  "No published level for 'declared protected'.",
+  "Which home directory `~/` means is not on the map: configuration value KAVACH_PROTECTED_LIST_HOME, no default; without it a `~/` pattern matches only paths the map itself writes with `~`.",
+  "The session's primary working directory is not on the map: each call's working directory is used.",
+  "Symbolic links, case folding and Windows paths: not handled; a Windows path is counted as 'cannot tell whether the list names this file'.",
+  "A directory-only pattern (trailing `/`) matches files under that directory; whether the last component of a path on the map is itself a directory is not on the map.",
+  "A file read by a program the agent runs, or by a command that does not name it, is not a read on the map (Claude Code states the same limit for its own rules).",
+  "Whether a started agent inherits its starter's label: not done (as in step 3)."
+ ]
+}

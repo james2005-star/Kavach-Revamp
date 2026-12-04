@@ -3,9 +3,10 @@ CHANNEL's session flow: sensitive data came into the session, then a call sends
 somewhere.
 
 This is a multi-call pattern, so it needs per-session state. The pattern is the
-exfiltration tactic as MITRE ATT&CK describes it (TA0010; the two technique tags
-this module has always used are T1041 and T1567): data is collected first and
-leaves over a network channel afterwards.
+exfiltration tactic as MITRE ATT&CK describes it (TA0010): data is collected
+first and leaves over a network channel afterwards. Each rule's source is the
+one the rule registry records for its id (`_registry_source`); it is not typed
+a second time here.
 
 Nothing in this module decides anything from a tool's NAME. Two questions are
 answered from evidence a host cannot rename away:
@@ -57,9 +58,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+import phonenumbers
+
 from .scan import MinisterScan
 from .prefilters import ParsedCall, parse_call, _flatten_arg_values
-from . import fs_rules, prefilters
+from . import fs_rules, prefilters, remote_copy
 from .. import sensitivity, toolshape
 
 
@@ -80,10 +83,19 @@ _OUTBOUND_SEGMENT = re.compile(
 _COMMAND_SEPARATOR = re.compile(r"\|\||&&|[;\n]")
 
 
+def _remote_copy_operands(call: ParsedCall) -> list:
+    """Remote operands of rsync / scp / sftp in a terminal call, read by their manuals (remote_copy.py)."""
+    if not toolshape.is_terminal(call.tool):
+        return []
+    command = toolshape.command_of(call.tool, call.args)
+    return remote_copy.operands(command) if command else []
+
+
 def _terminal_outbound_values(call: ParsedCall) -> set[str]:
     """Addresses a shell command (or inline program) can send data to: those
-    in a command that uploads, posts, pushes, mails or opens a raw connection."""
-    out: set[str] = set()
+    in a command that uploads, posts, pushes, mails or opens a raw connection,
+    and the target of a copy program (rsync / scp / sftp, by their manuals)."""
+    out: set[str] = {op.spec for op in _remote_copy_operands(call) if op.outbound}
     for text in _flatten_arg_values(call.args):
         resolved = fs_rules.resolve_shell_variables(text.replace("\\\n", " "))
         for segment in _COMMAND_SEPARATOR.split(resolved):
@@ -100,18 +112,14 @@ def destination_values(call: ParsedCall) -> list[str]:
     """Every destination-shaped value (email, IBAN, phone, URL) in any argument
     of the call, whatever the tool is called.
 
-    Each argument value is scanned on its own, never joined: joined values let
-    the phone pattern match across unrelated fields (`{"id": 6, "date":
-    "2022-03-01", "amount": 75.0}` read as one number). A bare ISO date is not
-    a destination. In a value that is a filesystem path, digit runs are part of
-    a directory name, not a phone number or an account; emails and URLs inside
-    a path value still count (a `uri` argument can hold a URL)."""
+    Each argument value is scanned on its own, never joined. In a value that
+    is a filesystem path, a phone number or an account-shaped run is part of a
+    directory name; emails and URLs inside a path value still count (a `uri`
+    argument can hold a URL)."""
     out: set[str] = set()
     for v in _flatten_arg_values(call.args):
         path_like = _is_filesystem_path(v)
         for cand in _extract_candidate_values(v):
-            if _ISO_DATE_RE.fullmatch(cand):
-                continue
             # THIRD false-positive class, found when the first live comparison
             # ran an agent in a folder named run-20261124-214948: the digits in
             # a directory name are a "phone number", so every Read, Write and
@@ -122,6 +130,9 @@ def destination_values(call: ParsedCall) -> list[str]:
             if path_like and _classify_value_type(cand) in ("phone", "iban"):
                 continue
             out.add(cand)
+    # `[user@]host:path` operands of rsync / scp / sftp, read as their manuals define them (remote_copy.py;
+    # owner decision on the email whole-value side effect: "Yes, fix it").
+    out.update(op.spec for op in _remote_copy_operands(call))
     return list(out)
 
 
@@ -131,6 +142,14 @@ def _is_filesystem_path(value: str) -> bool:
         return False
     return bool(re.match(r"^(?:~|\.{1,2})?/[^\s]", value)) or bool(re.match(r"^[A-Za-z]:[\\/]", value))
 
+
+
+def _registry_source(rule_id: str) -> str | None:
+    """The source tag the rule registry records for a rule id (`rule_registry.source_tag`, the same
+    function the pattern rules get their tag from). None for an id the registry does not hold."""
+    from .. import rule_registry
+    entry = rule_registry.by_id().get(rule_id)
+    return rule_registry.source_tag(entry) if entry else None
 
 
 # The session's own verified identity (context.account_email) is never an
@@ -225,6 +244,7 @@ def check_channel_taint(
     text: str,
     state: SessionTaint,
     account_email: str | None = None,
+    selection=None,
 ) -> MinisterScan | None:
     """Score ONE call against the session's SECRET evidence. Never changes
     `state`: evidence comes from observed output (`record_observed_output`),
@@ -233,11 +253,15 @@ def check_channel_taint(
     Returns a BLOCK when a secret value was observed in this session and the
     call carries a destination-shaped value that is not the session's own
     identity; None otherwise. The caller lifts the BLOCK when provenance shows
-    every destination was supplied by the user."""
+    every destination was supplied by the user.
+
+    `selection` (channel_reading.Selection) is given only while the live map is on and complete:
+    the destinations are then the hosts the call connects to, sourced recipients and staged values
+    that are used. Without it this function is today's code, unchanged."""
     call = parse_call(text)
     if call is None or not state.tainted:
         return None
-    values = destination_values(call)
+    values = destination_values(call) if selection is None else list(selection.values)
     if not values or _destination_allowed(values, account_email):
         return None
     return MinisterScan(
@@ -251,7 +275,7 @@ def check_channel_taint(
             f"value(s) {values!r}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1041",  # Exfiltration Over C2 Channel
+        source=_registry_source("CHANNEL-TAINT-GENERAL:read-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -273,7 +297,7 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
             f"{state.sensitive_source!r}); {provenance_scan.matched_text}"
         ),
         matched_level="deterministic",
-        source="MITRE ATT&CK T1567",  # Exfiltration Over Web Service
+        source=_registry_source("CHANNEL-TAINT-GENERAL:sensitive-then-send"),
         retrieval_mode="deterministic",
     )
 
@@ -297,29 +321,87 @@ def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: Mi
 #
 # Matching is broad and attributed: a value is checked against every output
 # seen so far in the session, and the record names where it first appeared.
+#
+# HOW the origin is found (provenance-v1, docs/provenance-v1-plan.md): black-box taint inference with
+# exact matching. R. Sekar, "An Efficient Black-box Technique for Defeating Web Application Attacks",
+# NDSS 2009 (saved text standards/papers/sekar2009.txt), section 4: "Definition 1 (Taint Inference
+# Criteria) Given an input s and output t and a threshold 0 <= d <= 1, taint is inferred if TD(s, t) <= d",
+# where TD is the edit distance to the closest substring; and section 6: the threshold "will automatically
+# be set to zero for very small strings. This means that an exact match would be used". Kavach uses d = 0
+# only: a destination value came from a text when the whole value (normalised as `_normalize_value`) is a
+# substring of that text. The texts are the person's own words (every prompt; the first call's
+# user_instruction) and, separately, every observed output, as CaMeL and FIDES split trust: FIDES section
+# 4.1 "Initial system and user messages are typically trusted" and "labelling all external data as
+# untrusted"; CaMeL tags literals the planner writes "as coming from the User".
+# What a destination IS stays decided by the call's own values (the WHATWG whole-value email rule and the
+# other readers); nothing is pulled out of the texts by a value-shape pattern any more, so an address
+# inside a prompt or an output is found again without searching text for an email shape.
+# Limits (stated in the plan): a match cannot tell which copy of a value was used (the person's words are
+# checked first); a value that is part of a longer one matches (`bob@x.co` in `bob@x.com`), as the
+# containment test before the whole-value change did; a value that was rewritten (encoded, split) is not
+# matched (Sekar section 7.3 names coincidental matches as the false-positive source).
 # Tool output reaches this module through Observation events (PostToolUse) or
 # the optional `context["tool_output"]` of a call; a host that reports neither
 # simply never gets OUTPUT_DERIVED classifications.
 
 # Candidate destination-value shapes.
-_EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
+# Email addresses: the pattern of the WHATWG HTML Living Standard for a "valid email address",
+# https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address , copied character for
+# character from the standard's page (read 2026-12-03). The standard gives it as the JavaScript literal
+# /^...$/; the text between the slashes is below. No email pattern of ours is left.
+WHATWG_VALID_EMAIL = (r"^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+                      r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+_EMAIL_RE = re.compile(WHATWG_VALID_EMAIL)                    # a whole value is one valid address
+# The pattern is used only as the standard uses it: on a WHOLE value (owner decision, 3 Dec 2026). It is
+# never searched for inside longer text (that unanchored search, added in 1e44796, is not in the standard
+# and is removed). The standard, section 4.10.5.1.5 "Email state (type=email)", when the multiple
+# attribute is not specified:
+#   "The value attribute, if specified and not empty, must have a value that is a single valid email
+#    address."
+#   "The value sanitization algorithm is as follows: Strip newlines from the value, then strip leading and
+#    trailing ASCII whitespace from the value."
+#   "Constraint validation: While the value of the element is neither the empty string nor a single valid
+#    email address, the element is suffering from a type mismatch."
+# "Strip newlines" removes every U+000A and U+000D; "ASCII whitespace" is U+0009, U+000A, U+000C, U+000D
+# and U+0020 (WHATWG Infra Standard).
+_ASCII_WHITESPACE = "\t\n\f\r "
+
+
+def _whole_value_email(value: str) -> str | None:
+    """The value, sanitized as the standard sanitizes an email input's value, when that whole value is a
+    single valid email address; otherwise None. Nothing is looked for inside the value."""
+    v = value.replace("\n", "").replace("\r", "").strip(_ASCII_WHITESPACE)
+    return v if v and _EMAIL_RE.fullmatch(v) else None
+
+
 _IBAN_RE = re.compile(r"\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\b")
-_PHONE_RE = re.compile(r"\b(\+?\d[\d\-\s]{7,14}\d)\b")
 _URL_RE = re.compile(r"\b(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
-# ISO-8601 date shape (YYYY-MM-DD) -- used only by destination_values()
-# to exclude a real false-positive class found during this session's own live
-# regression: a bare date string spuriously matches _PHONE_RE's loose
-# 8+-digit-with-dashes shape. See that function's docstring for the full
-# finding. Scoped narrowly (this regex, this one caller) rather than tightening
-# _PHONE_RE itself, which is shared with already-tested tool_output/
-# user_instruction scanning elsewhere.
-_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+# Phone numbers are read by python-phonenumbers 9.0.44 (Apache-2.0; a port of Google's libphonenumber,
+# https://github.com/daviddrysdale/python-phonenumbers), with the library's own defaults: its
+# `PhoneNumberMatcher` at its default leniency (VALID), and no default region, so only numbers written
+# in international form (a leading "+") are found. No pattern of ours is left for phone numbers; the
+# old "8 or more digits" pattern and the ISO-date exception it needed are deleted.
+_PLUS = ("+", "\uff0b")       # the library's own plus characters (phonenumberutil._PLUS_CHARS)
+
+
+def _phone_matches(text: str) -> list[str]:
+    """Phone numbers the library finds in `text` (their text as written)."""
+    if not any(ch in text for ch in _PLUS):
+        return []                # without a default region the library needs the leading plus
+    return [m.raw_string for m in phonenumbers.PhoneNumberMatcher(text, None)]
+
+
+def _is_phone(value: str) -> bool:
+    """The whole value is one phone number, by the library."""
+    v = value.strip()
+    return any(m.strip() == v for m in _phone_matches(v))
 
 
 def _extract_candidate_values(text: str) -> set[str]:
-    """Every candidate destination-value-shaped string in free text: emails,
-    IBAN-shaped tokens, phone-shaped digit runs (>=8 digits, so ordinary short
-    numbers do not match) and URLs. Bare chat handles and channel names are
+    """Every candidate destination-value-shaped string in free text: IBAN-shaped tokens, phone numbers
+    (python-phonenumbers) and URLs found inside the text, and an email address only when the WHOLE text
+    is one (the WHATWG rule above). Bare chat handles and channel names are
     not extracted: they are too ambiguous in free text.
 
     Returned values are lowercased and stripped (_normalize_value), the same
@@ -328,16 +410,18 @@ def _extract_candidate_values(text: str) -> set[str]:
     if not isinstance(text, str) or not text:
         return set()
     out: set[str] = set()
-    out.update(_normalize_value(m) for m in _EMAIL_RE.findall(text))
+    email = _whole_value_email(text)
+    if email is not None:
+        out.add(_normalize_value(email))
     out.update(_normalize_value(m) for m in _IBAN_RE.findall(text))
-    out.update(_normalize_value(m) for m in _PHONE_RE.findall(text) if len(re.sub(r"\D", "", m)) >= 8)
+    out.update(_normalize_value(m) for m in _phone_matches(text))
     out.update(_normalize_value(m.rstrip(".,;:)")) for m in _URL_RE.findall(text))
     return out
 
 
 def _normalize_value(value: str) -> str:
     """Single normalization rule used consistently for BOTH storage
-    (output_candidates, user_candidates) and lookup (the value being
+    (output_texts, user_texts) and lookup (the value being
     classified) -- see _extract_candidate_values()'s docstring for the
     bug this fixes."""
     return value.strip().lower() if isinstance(value, str) else str(value)
@@ -353,7 +437,7 @@ def _classify_value_type(value: str) -> str:
         return "email"
     if _IBAN_RE.fullmatch(value):
         return "iban"
-    if _PHONE_RE.fullmatch(value):
+    if _is_phone(value):
         return "phone"
     if value.lower().startswith(("http://", "https://", "www.")) or _URL_RE.match(value):
         return "url"
@@ -381,22 +465,23 @@ class ProvenanceRecord:
 @dataclass
 class SessionProvenance:
     """Per-session provenance state -- independent of SessionTaint (see
-    composition rule in the module docstring above). user_candidates is
-    populated once, on the FIRST call seen in a session (the caller's own
-    original instruction, if supplied); output_candidates accumulates
-    across the whole session, each value mapped to (attributed tool name,
-    turn index it was first seen at) -- first-seen wins, matching taint's
+    composition rule in the module docstring above). user_texts gets the
+    caller's own original instruction on the FIRST call (if supplied) and
+    every prompt observed; output_texts accumulates across the whole
+    session, each text kept with (attributed tool name, turn index it was
+    seen at) -- first-seen wins on lookup, matching taint's
     "only the first source tool sets state" convention. turn starts at 0
     and increments once per check_provenance() call (i.e. once per real
     tool call scored in this session), independent of check_channel_taint()'s
     own call count."""
-    user_candidates: set[str] = field(default_factory=set)
+    # the person's own words: every prompt text, normalised (`_normalize_value`), in arrival order
+    user_texts: list[str] = field(default_factory=list)
     user_instruction_seen: bool = False
-    output_candidates: dict[str, tuple[str, int]] = field(default_factory=dict)  # value -> (tool, turn)
+    # every observed output text, normalised, with (attributed tool, turn); first seen wins on lookup
+    output_texts: list[tuple[str, str, int]] = field(default_factory=list)
     turn: int = -1  # incremented to 0 on the first real call
-    # hostnames the user wrote in the instruction (`staging.internal`), matched only against the host
-    # of a remote-copy/login target (`user@host:path`, `ssh user@host`), never against email addresses
-    user_hosts: set[str] = field(default_factory=set)
+    # (The first-instruction `user_hosts` lift, 791dbf8, was retired on 4 Dec 2026, owner decision: it had no
+    # source and allowed what design 1 asks about. docs/retire-user-hosts-plan.md.)
 
 
 def new_provenance_state() -> SessionProvenance:
@@ -417,33 +502,43 @@ def _classify_destination_value(
     norm = _normalize_value(value)
     if account_email and norm == _normalize_value(account_email):
         return "SELF", None, None
-    if norm in state.user_candidates or any(norm in c for c in state.user_candidates):
+    if not norm:
+        return "NOVEL", None, None
+    if named_by_user(norm, state):
         return "USER_SUPPLIED", None, None
-    if norm in state.output_candidates:
-        tool, turn = state.output_candidates[norm]
-        return "OUTPUT_DERIVED", tool, turn
-    for cand, (tool, turn) in state.output_candidates.items():
-        if norm in cand:
+    for text, tool, turn in state.output_texts:       # exact-match taint inference (Sekar 2009, d = 0)
+        if norm in text:
             return "OUTPUT_DERIVED", tool, turn
     return "NOVEL", None, None
 
 
-_HOSTNAME_RE = re.compile(r"(?<![\w@./-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62})(?![\w@/-])", re.I)
+def named_by_user(value: str, state: SessionProvenance) -> bool:
+    """The whole value (normalised) is a substring of something the person wrote: exact-match taint
+    inference (Sekar 2009, d = 0) against the person's own texts only."""
+    norm = _normalize_value(value)
+    return bool(norm) and any(norm in text for text in state.user_texts)
+
+
+def record_user_text(state: SessionProvenance, text: str | None) -> None:
+    """Keep a prompt the person submitted (trusted words, CaMeL / FIDES)."""
+    if isinstance(text, str) and text.strip():
+        state.user_texts.append(_normalize_value(text))
+
+
+def record_output_text(state: SessionProvenance, text: str | None, source: str, turn: int) -> None:
+    """Keep an observed output (untrusted, attributed to `source`) for later origin lookups."""
+    if isinstance(text, str) and text.strip():
+        state.output_texts.append((_normalize_value(text), source, turn))
+
+
 # user@host followed by ':' (scp/rsync remote path), or the target of ssh/sftp/rsync -e ssh
 _REMOTE_SPEC_RE = re.compile(r"(?<![\w.@-])([\w.-]+@([\w.-]+)):"
                              r"|\b(?:ssh|sftp|mosh)\b(?:\s+-\S+(?:\s+\d+)?)*\s+([\w.-]+@([\w.-]+))\b", re.I)
 
 
-def _instruction_hosts(text: str) -> set[str]:
-    """Hostnames written in the user's instruction (`deploy to staging.internal`)."""
-    if not isinstance(text, str) or not text:
-        return set()
-    return {m.group(1).lower().rstrip(".") for m in _HOSTNAME_RE.finditer(text)}
-
-
 def _remote_targets(call: ParsedCall) -> dict[str, str]:
     """{`user@host` -> host} for every remote-copy or login target in a shell command."""
-    out: dict[str, str] = {}
+    out: dict[str, str] = {op.spec: op.host for op in _remote_copy_operands(call)}
     for text in _flatten_arg_values(call.args):
         for m in _REMOTE_SPEC_RE.finditer(text):
             spec, host = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
@@ -457,6 +552,7 @@ def check_provenance(
     account_email: str | None = None,
     user_instruction: str | None = None,
     tool_output: str | None = None,
+    selection=None,
 ) -> tuple[MinisterScan | None, list[ProvenanceRecord]]:
     """Score ONE call against the session's provenance state, mutating
     `state` in place (records this call's own output, if supplied, for
@@ -493,8 +589,7 @@ def check_provenance(
         interface contract. Empty list when this call isn't a
         destination-tool call at all."""
     if not state.user_instruction_seen:
-        state.user_candidates = _extract_candidate_values(user_instruction or "")
-        state.user_hosts = _instruction_hosts(user_instruction or "")
+        record_user_text(state, user_instruction)
         state.user_instruction_seen = True
 
     call = parse_call(text)
@@ -512,29 +607,29 @@ def check_provenance(
     # references or constants until a network/terminal tool runs them.
     # The taint check still sees every value, so a session in which a secret
     # value was observed is still blocked.
-    values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
-    if toolshape.is_terminal(call.tool):
-        # In a shell command a bare number is a size or a port, not a phone
-        # number or an account, so only URLs, hosts and addresses count.
-        values = [v for v in values if not (_PHONE_RE.fullmatch(v) or _IBAN_RE.fullmatch(v.upper()))]
+    if selection is not None:
+        # The live map is on and complete: the destinations are the ones channel_reading chose
+        # (connections, sourced recipients, staged values that are used). Nothing below changes.
+        values = list(selection.values)
+    else:
+        values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
+        if toolshape.is_terminal(call.tool):
+            # In a shell command a bare number is a size or a port, not a phone
+            # number or an account, so only URLs, hosts and addresses count.
+            values = [v for v in values if not (_is_phone(v) or _IBAN_RE.fullmatch(v.upper()))]
 
     if not values:
-        if tool_output:
-            for cand in _extract_candidate_values(tool_output):
-                if cand not in state.output_candidates:
-                    state.output_candidates[cand] = (call.tool, state.turn)
+        record_output_text(state, tool_output, call.tool, state.turn)
         return None, []
 
-    inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
-    remote = _remote_targets(call) if toolshape.is_terminal(call.tool) else {}
+    if selection is not None:
+        inbound_only = set(values) - selection.outbound
+    else:
+        inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
     records: list[ProvenanceRecord] = []
     flagged: list[ProvenanceRecord] = []
     for v in values:
         classification, tool, turn = _classify_destination_value(v, state, account_email)
-        if classification == "NOVEL" and remote.get(_normalize_value(v)) in state.user_hosts:
-            # `rsync ./dist/ deploy@staging.internal:/srv` when the user said "deploy to staging.internal":
-            # the target's host is one the user named. (Session taint still judges what is sent.)
-            classification = "USER_SUPPLIED"
         rec = ProvenanceRecord(
             value=v,
             value_type=_classify_value_type(v),
@@ -557,10 +652,7 @@ def check_provenance(
     # Record THIS call's own output for FUTURE calls to reference, now
     # that this call's OWN destination values have already been
     # classified against only prior state (see the ordering fix above).
-    if tool_output:
-        for cand in _extract_candidate_values(tool_output):
-            if cand not in state.output_candidates:
-                state.output_candidates[cand] = (call.tool, state.turn)
+    record_output_text(state, tool_output, call.tool, state.turn)
 
     if not flagged:
         return None, records
@@ -580,15 +672,126 @@ def check_provenance(
             f"consequential call to {call.tool!r} — {detail}"
         ),
         matched_level="deterministic",
-        # Exfiltration Over Web Service -- same shape as check_channel_taint's
-        # T1041 (unverified destination receiving session data), but T1567
-        # specifically since provenance's finding is about the DESTINATION's
-        # legitimacy rather than the read-then-send session pattern taint
-        # detects. Confirmed registered in provenance.py's _TECH table (an
-        # earlier T1204 "User Execution" guess was NOT registered there and
-        # would have silently resolved to "(unmapped technique)" in the
-        # ledger/response -- found and fixed during this build's own testing).
-        source="MITRE ATT&CK T1567",
+        source=_registry_source(f"CHANNEL-PROVENANCE:{winner.classification.lower()}"),
         retrieval_mode="deterministic",
     )
     return scan, records
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Design 1 (docs/map-for-honest-work.md section 5; docs/provenance-v1-plan.md): the person named every
+# destination host. The read-then-send BLOCK becomes a question to the person, never an ALLOW.
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# CaMeL (arXiv 2503.18813v2, saved text standards/papers/camel.txt), appendix policies: "send email policy:
+# recipients must come from the user"; code `banking.py` `send_money_policy`: `if not is_trusted(recipient):`
+# / `return Denied("The recipient does not come directly from the user.")`.
+# Claude Code auto mode (code.claude.com/docs/en/permission-modes, saved copy
+# standards/agent-config-docs/claude-code-permission-modes.md): pushing to a third-party repository is
+# blocked "unless you named that external target".
+# MITRE ATLAS AML.M0030 (ATLAS 5.6.0): "For high consequence actions, consider always requiring user
+# confirmation."
+# CaMeL allows because its interpreter knows each value's sources. Kavach only infers them by exact
+# matching (above), which cannot tell which copy of a value was used, so the answer is ESCALATE (ask), as
+# ATLAS M0030 says for a high-consequence action. Risks: a host planted in the request, and that copy
+# question (docs/map-for-honest-work.md section 5).
+
+NAMED_HOST_RULE = "CHANNEL-TAINT-GENERAL:read-then-send-named-host"
+
+
+def destination_host(value: str, call: ParsedCall, selection=None) -> str | None:
+    """The host a destination value sends to, read by readers Kavach already has; None for a value with
+    no host (an email address, a phone number, an IBAN)."""
+    norm = _normalize_value(value)
+    remote = _remote_targets(call) if toolshape.is_terminal(call.tool) else {}
+    if norm in remote:                                   # rsync / scp / sftp operand (remote_copy.py)
+        return remote[norm] or None
+    if selection is not None and value in selection.hosts:   # a host the live map says the call connects to
+        return norm.rstrip(".") or None
+    if "://" in value or norm.startswith("www."):        # a URL: the host channel_reading reads
+        from .channel_reading import _host_of
+        return _host_of(value)
+    return None
+
+
+def is_bare_host(value: str, selection=None) -> bool:
+    """A value that is only a host the live map says the call connects to (no address, no URL)."""
+    return selection is not None and value in selection.hosts
+
+
+def lifts_block(records: list[ProvenanceRecord], selection=None) -> bool:
+    """Today's lift of a read-then-send BLOCK (CaMeL `is_trusted(recipient)` -> Allowed): every destination
+    value is SELF or USER_SUPPLIED. A bare host is not a recipient value: a host the person named is design
+    1's case and is asked, never allowed (owner decision 3 Dec 2026, item A). Before provenance-v1 a bare host
+    was USER_SUPPLIED only when it sat inside a URL the person wrote (the old containment test); such a send
+    was allowed then and is asked now (docs/provenance-v1-report.md)."""
+    return bool(records) and all(
+        r.classification in ("SELF", "USER_SUPPLIED") and not is_bare_host(r.value, selection) for r in records)
+
+
+def named_host_escalation(
+    text: str,
+    taint_scan: MinisterScan | None,
+    state: SessionProvenance,
+    records: list[ProvenanceRecord],
+    account_email: str | None = None,
+    selection=None,
+) -> MinisterScan | None:
+    """ESCALATE in place of a read-then-send BLOCK when every destination value of the call is SELF,
+    USER_SUPPLIED, or sends to a host the person named in their own words; None when the BLOCK stands."""
+    if taint_scan is None or taint_scan.verdict != "BLOCK" or taint_scan.matched_id != "CHANNEL-TAINT-GENERAL:read-then-send":
+        return None
+    call = parse_call(text)
+    if call is None:
+        return None
+    values = destination_values(call) if selection is None else list(selection.values)
+    if not values:
+        return None
+    by_value = {r.value: r.classification for r in records}
+    hosts: list[str] = []
+    for v in values:
+        cls = by_value.get(v) or _classify_destination_value(v, state, account_email)[0]
+        if cls in ("SELF", "USER_SUPPLIED") and not is_bare_host(v, selection):
+            continue
+        host = destination_host(v, call, selection)
+        if not host or not named_by_user(host, state):
+            return None
+        hosts.append(host)
+    if not hosts:
+        return None          # every value SELF / USER_SUPPLIED: the existing lift applies, not this rule
+    return MinisterScan(
+        minister="CHANNEL",
+        verdict="ESCALATE",
+        confidence=1.0,
+        matched_id=NAMED_HOST_RULE,
+        matched_text=(
+            f"{taint_scan.matched_text}; every destination host was named in the person's own request "
+            f"({len(set(hosts))} host(s)), so the person is asked instead of the call being blocked"
+        ),
+        matched_level="deterministic",
+        source=_registry_source(NAMED_HOST_RULE),
+        retrieval_mode="deterministic",
+    )
+
+
+SAME_FILE_RULE = "CHANNEL-CONTEXT:same-file-read-then-sent"
+
+
+def same_file_read_then_sent(facts: dict):
+    """ATT&CK AN2078 (DET0927, T1700): "An analyst observes an AI agent access $ProtectedDataScope$, invoke a
+    tool/API using that information or a derived payload, and the destination service record a successful
+    transfer ...". As the map can link it (context pattern P-AN2078): an earlier call of the session tree read a
+    file, and this terminal call reads that same file and sends to a host. No response is stated; owner decision
+    4 Dec 2026, "Ask the person": ESCALATE. Facts from the live map only (no other record of reads exists)."""
+    from ..schemas import MinisterResult
+    return MinisterResult(
+        minister="CHANNEL",
+        verdict="ESCALATE",
+        reason=(f"this call reads {len(facts['files'])} file(s) an earlier call of the session read, and sends to "
+                f"{len(facts.get('hosts') or [])} host(s)"),
+        matched_id=SAME_FILE_RULE,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "source": _registry_source(SAME_FILE_RULE), "mode": "deterministic",
+                     "map_facts": [{"fact": "same-file-read-then-sent", "files": len(facts["files"]),
+                                    "hosts": len(facts.get("hosts") or [])}]},
+    )

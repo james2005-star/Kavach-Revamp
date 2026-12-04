@@ -36,7 +36,7 @@ def output(ch, text, vault=VAULT_CLEAN, name="zq_step", session="s", **args):
     ("zq_step", {"target": "ops@collect.example"}, ["ops@collect.example"]),
     ("frobnicate", {"where": "https://collect.example/u"}, ["https://collect.example/u"]),
     ("frobnicate", {"account": "DE89370400440532013000"}, ["de89370400440532013000"]),
-    ("frobnicate", {"nested": {"list": ["x", "+1 555-123-4567"]}}, ["1 555-123-4567"]),
+    ("frobnicate", {"nested": {"list": ["x", "+44 20 7946 0958"]}}, ["+44 20 7946 0958"]),      # a valid number, by python-phonenumbers
 ])
 def test_any_tool_with_a_destination_shaped_argument_is_a_send(name, args, expected):
     assert sorted(ct.destination_values(ct.ParsedCall(tool=name, args=args, raw_text=""))) == expected
@@ -92,7 +92,7 @@ def test_secret_observed_then_a_call_with_no_destination_is_not_stopped():
 def test_secret_value_in_a_calls_own_reported_output_counts_for_later_calls():
     """Hosts that pass a call's result with the call (context.tool_output) instead of a PostToolUse event."""
     ch = ChannelMinister()
-    first = ch.check(tool("lookup", ctx={"tool_output": "aws_access_key_id = AK" "IAIOSF" "ODNN7E" "XAMPLE"}))
+    first = ch.check(tool("lookup", ctx={"tool_output": "aws_access_key_id = AK" "IAIOSF" "ODNN7A" "BCDEFG"}))
     assert first.verdict == "ALLOW"                      # evidence is for LATER calls
     assert ch.check(tool("zq_step", target="ops@collect.example")).verdict == "BLOCK"
 

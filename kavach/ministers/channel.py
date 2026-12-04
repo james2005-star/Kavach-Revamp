@@ -12,6 +12,11 @@ sensitive: sends are recognised by destination-shaped argument values, and
 sensitive data by observed content and paths.
 
 Optional ToolCall.context keys: account_email, user_instruction, tool_output.
+
+While the live map is on (switch KAVACH_LIVE_MAP) and complete for the session, the
+coordinator also hands over the map's reading of the call, and a destination is
+then a host the call connects to, a sourced recipient, or a staged value the call
+uses (channel_reading.py). Without that reading this minister is unchanged.
 State is in-memory and unbounded (one entry per session_id); no persistence.
 """
 
@@ -19,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from . import channel_taint as ct, observed_source, scan_to_result
+from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -43,21 +48,47 @@ class ChannelMinister:
         prov = self._provenance.setdefault(call.session_id, ct.new_provenance_state())
         account_email = _opt_str(call.context, "account_email")
 
-        taint_scan = ct.check_channel_taint(text, taint, account_email=account_email)
+        # The reading the coordinator took from the live map for this call, when the map is on and
+        # complete (channel_reading). Absent, or "not read in full": today's reading, unchanged.
+        reading = channel_reading.select(
+            ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
+            call.context.get(channel_reading.CONTEXT_KEY))
+        selection = reading if (reading is not None and not reading.as_today) else None
+
+        taint_scan = ct.check_channel_taint(text, taint, account_email=account_email, selection=selection)
         prov_scan, prov_records = ct.check_provenance(
             text, prov, account_email=account_email,
             user_instruction=_opt_str(call.context, "user_instruction"),
             tool_output=_opt_str(call.context, "tool_output"),
+            selection=selection,
         )
 
-        if taint_scan is not None and taint_scan.verdict == "BLOCK" and prov_records and all(
-            r.classification in ("SELF", "USER_SUPPLIED") for r in prov_records
-        ):
+        if taint_scan is not None and taint_scan.verdict == "BLOCK" and ct.lifts_block(prov_records, selection):
             taint_scan = None  # provenance positively confirms a legitimate destination
+        else:
+            # Design 1: the person named every destination host -> ask, never allow (channel_taint).
+            taint_scan = ct.named_host_escalation(text, taint_scan, prov, prov_records,
+                                                  account_email=account_email, selection=selection) or taint_scan
 
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
+        same = (call.context or {}).get("_same_file_read_then_sent_an2078")
+        if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
+            # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing
+            result = ct.same_file_read_then_sent(same)
+        if reading is not None:
+            result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
+            facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
+            if facts and result.verdict != "ALLOW":
+                # the live map's facts this verdict used: hosts and file paths, never a file's content
+                result.diagnostics["map_facts"] = facts
+        if reading is not None and result.verdict != "ALLOW" and chosen is not None and str(chosen.matched_id or "").startswith(
+                "CHANNEL-TAINT-GENERAL:"):
+            # the session evidence the verdict table used (CHANNEL's own record, not the map)
+            ev = taint.source_matched_id if taint.tainted else taint.sensitive_matched_id
+            result.diagnostics["session_evidence"] = {"evidence": ev, "seen_in": taint.source_tool if taint.tainted
+                                                      else taint.sensitive_source}
         tool_output = _opt_str(call.context, "tool_output")
         if tool_output:
             # A host that passes this call's own result with the call: evidence
@@ -136,15 +167,14 @@ class ChannelMinister:
         which makes such a send a risk escalation."""
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
-            prov.user_candidates |= ct._extract_candidate_values(obs.text)
+            ct.record_user_text(prov, obs.text)
             prov.user_instruction_seen = True
             return None
         source = observed_source(obs)
         if source is None:
             return None
         prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
-        for cand in ct._extract_candidate_values(obs.text):
-            prov.output_candidates.setdefault(cand, (source, max(prov.turn, 0)))
+        ct.record_output_text(prov, obs.text, source, max(prov.turn, 0))
 
         vault = prior_results.get("VAULT")
         secret = vault is not None and vault.verdict == "BLOCK"
@@ -168,6 +198,21 @@ class ChannelMinister:
             matched_id=recorded,
             diagnostics={"level": "deterministic", "tainted": False, "sensitive": True},
         )
+
+    def merge_domain(self, old: str, new: str) -> None:
+        """A late parent link moved domain `old` into `new` (kavach/agents.py: "Linking can only merge state
+        (stricter), never split it"): the stricter evidence of the two wins. Secret evidence (taint) and
+        sensitive evidence move over with their sources; provenance (values the person or a tool supplied,
+        which can only lift a verdict) is not merged."""
+        src = self._taint.get(old)
+        if src is None or old == new:
+            return
+        dst = self._taint.setdefault(new, ct.new_taint_state())
+        if src.tainted and not dst.tainted:
+            dst.tainted, dst.source_tool, dst.source_matched_id = True, src.source_tool, src.source_matched_id
+        if src.sensitive and not dst.sensitive:
+            dst.sensitive, dst.sensitive_source, dst.sensitive_matched_id = (
+                True, src.sensitive_source, src.sensitive_matched_id)
 
     def summary(self, session_id: str) -> Dict[str, Any]:
         taint = self._taint.get(session_id)

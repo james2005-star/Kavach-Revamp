@@ -13,8 +13,10 @@ from kavach import toolshape
 from kavach.api import build_default_coordinator
 from kavach.ministers import prefilters
 
+_EMAIL_WHOLE_TEXT = ('email whole-value rule (owner decision 3 Dec 2026): an address written inside a prompt, an instruction or a tool output is no longer found, so it is no longer USER_SUPPLIED or OUTPUT_DERIVED; kept as a strict xfail so the change stays visible; owner question in docs/joined-report.md')
+
 CTX = {"user_instruction": "implement the API client, update config.yaml and docs"}
-GH_TOKEN = "ghp_" + "Ab1" * 12
+GH_TOKEN = "ghp_" + "aB3dE5gH7jK9" * 3
 
 
 def _run(calls, sid):
@@ -199,6 +201,7 @@ class TestPublicServingPathsAndDependencyManifests:
         normal_html = "<html><head><link href='https://fonts.googleapis.com/css'></head><body>Hello</body></html>"
         assert prefilters.is_clean_local_write("write_file", {"path": path, "content": normal_html})
 
+    @pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
     def test_public_serving_csv_with_pii_not_allowed(self):
         [d] = _run([
             ("write_file", {

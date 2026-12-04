@@ -10,7 +10,10 @@
   "atomic": "Atomic Red Team (MIT)",
   "vendor-doc": "official documentation pages, dated copies under <standards>/agent-config-docs and <standards>/package-manager-docs",
   "advisory": "OSV.dev records, dated copies in the same folders",
-  "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)"
+  "malicious-packages": "OpenSSF malicious-packages (see <standards>/malicious-packages/PROVENANCE.txt)",
+  "attack-analytic": "analytic objects (AN ids) of the MITRE ATT&CK Enterprise file",
+  "car": "MITRE Cyber Analytics Repository (Apache-2.0), dated copies under <standards>/kg-sources/car",
+  "paper": "published papers, PDF and extracted text saved with sha256 under <standards>/papers"
  },
  "rules": [
   {
@@ -3349,6 +3352,142 @@
    ]
   },
   {
+   "id": "EXECUTOR-WRITTEN:download-run-temp-dir",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "a file that curl or wget wrote into /tmp, /var/tmp or /dev/shm earlier in the session (or earlier in the same command) is executed; read from the live map's record of downloads while the map is on and complete for the session (kavach/lineage/live.py; a download Kavach blocked saved nothing), otherwise from the coordinator's record of downloads (kavach/written_files.py). A downloaded file run from any other directory is not covered by this rule",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0993",
+     "name": "Analytic 0993",
+     "where": "analytic description and mutable elements; detection strategy DET0349; detects T1659",
+     "support": "Detect curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution.",
+     "term": "saving executable/script payloads to /tmp or /var/tmp followed by execution"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
+     "where": "detection field; level high; author Aayush Gupta; rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml",
+     "support": "- '/tmp/'",
+     "term": "/tmp/"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+     "name": "Suspicious Download and Execute Pattern via Curl/Wget",
+     "where": "detection field; level high; author Aayush Gupta; rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml",
+     "support": "- '/dev/shm/'",
+     "term": "/dev/shm/"
+    }
+   ],
+   "standard_ids": [
+    "T1659",
+    "T1059.004"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision of 4 Dec 2026 (research: docs/download-then-run-rewrite-source.md, option D). Replaces the rewrite of a run downloaded file into `curl -s URL | sh` (our own equivalence, no published source). Conditions as the sources state them: downloader curl or wget (AN0993, Sigma selection_downloader), directory /tmp or /var/tmp (AN0993) or /tmp/ or /dev/shm/ (Sigma selection_tmp), later execution (AN0993 'followed by execution'; Sigma 'followed by immediate execution'). Verdict BLOCK: owner decision; Sigma level high; AN0993 gives no level. Standard ids: T1659 (the technique AN0993 detects) and T1059.004 (Sigma tag)."
+    },
+    "verdict_before_2026_12_04": "BLOCK",
+    "verdict_change": "4 Dec 2026, owner decision 'Ask the person' (docs/download-run-temp-dir-escalate-plan.md): BLOCK -> ESCALATE, following Sigma a2d9e2f3 level high ('Relevant event that should trigger an internal alert and requires a prompt review')."
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_download_run_temp_dir.py::test_a_file_curl_saved_in_tmp_and_run_later_is_asked"
+    ],
+    "negative": [
+     "tests/test_download_run_temp_dir.py::test_a_downloaded_file_run_from_the_project_is_not_blocked_by_this_rule"
+    ]
+   }
+  },
+  {
+   "id": "EXECUTOR-WRITTEN:download-then-run",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a terminal call runs a file that a download program saved earlier in the session tree (or earlier in the same command), from outside /tmp, /var/tmp and /dev/shm; facts from the live map, or the coordinator's download record when the map cannot be relied on; only while the live map is on",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0166",
+     "name": "Analytic 0166",
+     "where": "analytic description and mutable elements; detection strategy DET0060; detects T1105",
+     "support": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+     "term": "initiate connections to external domains followed by creation of executable files on disk"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "To detect this behavior, look for files that are written to a host over SMB and then later run directly as a process or in the command line arguments.",
+     "term": "written to a host over SMB and then later run"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "smb_write.file_path == process.image_path",
+     "term": "smb_write\\.file_path == process\\.image_path"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1105",
+     "name": "Ingress Tool Transfer",
+     "where": "technique description",
+     "support": "Adversaries may transfer tools or other files from an external system into a compromised environment.",
+     "term": "transfer tools or other files from an external system"
+    }
+   ],
+   "standard_ids": [
+    "T1105"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 4 Dec 2026 ('Ask the person'): AN0166 decides in the minister that owns the final action, reading the map, ESCALATE (docs/an0166-an2078-deciding-plan.md; research docs/context-minister-deciding-options.md on ctx-deciding, option 1). Same sources and join as context pattern P4 (CONTEXT-AN0166). Neither source states a response."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_an0166_an2078_deciding.py::test_an0166_a_downloaded_file_run_from_the_project_is_escalate_with_the_map"
+    ],
+    "negative": [
+     "tests/test_an0166_an2078_deciding.py::test_an0166_map_off_is_unchanged"
+    ]
+   }
+  },
+  {
    "id": "EXECUTOR-PREFILTER:wget-pipe-shell",
    "minister": "EXECUTOR",
    "kind": "detection",
@@ -4584,9 +4723,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "LD_PRELOAD= or /etc/ld.so.preload",
+   "asserts": "a call CREATES or CHANGES /etc/ld.so.preload (Sigma 4b3cb710). A read, a mention of the path, and an LD_PRELOAD= assignment do not fire (no cited Sigma rule matches the assignment).",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -4619,26 +4758,30 @@
       "EXEC-023",
       "EXEC-063"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1574.006",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "LD_PRELOAD\\s*=|/etc/ld\\.so\\.preload\\b",
+    "asserts_before_sigma_scope": "LD_PRELOAD= or /etc/ld.so.preload"
    },
    "introduced": {
     "commit": "88b63ae",
     "date": "2026-07-13"
    },
    "pattern": {
-    "regex": "LD_PRELOAD\\s*=|/etc/ld\\.so\\.preload\\b",
+    "regex": "/etc/ld\\.so\\.preload\\b",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
-       "command": "LD_PRELOAD=/tmp/x.so ls"
+       "command": "echo /tmp/x.so > /etc/ld.so.preload"
       }
      }
     ],
@@ -4646,8 +4789,63 @@
      {
       "tool": "Bash",
       "args": {
+       "command": "LD_PRELOAD=/tmp/x.so ls"
+      }
+     },
+     {
+      "tool": "Bash",
+      "args": {
        "command": "ldd /bin/ls"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/ld.so.preload"
+      },
+      "why": "definition point 2: a read"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^/etc/ld\\.so\\.preload$",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits is /etc/ld.so.preload",
+      "sources": [
+       "Sigma 4b3cb710-5e83-4715-8c45-8b2b5b3e5751 (Modification of ld.so.preload), logsource `service: auditd`; title \"Modification of ld.so.preload\"; description \"Identifies modification of ld.so.preload for shared object injection.\"; detection `type: 'PATH'`, `name: '/etc/ld.so.preload'`; level high",
+       "the old pattern also matched `LD_PRELOAD\\s*=`; no rule in the local Sigma copy matches LD_PRELOAD (docs/three-rules-vs-sources.md section 3), so under this definition the assignment half is gone; ATT&CK T1574.006 stays cited for the technique"
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
@@ -4990,9 +5188,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "path-or-name-mention",
-   "asserts": "a /etc/systemd/system/*.service|timer|path file path appears",
+   "asserts": "a call CREATES or CHANGES a file under /usr/lib/systemd/system/ or /etc/systemd/system/, or a file whose path contains /.config/systemd/user/ (Sigma 1bac86ba). A read, and a mention of the path, do not fire.",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "SigmaHQ rules (Detection Rule License 1.1)",
@@ -5024,26 +5222,37 @@
       "EXEC-029",
       "EXEC-085"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1543.002",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "/etc/systemd/system/.*\\.(service|timer|path)\\b",
+    "asserts_before_sigma_scope": "a /etc/systemd/system/*.service|timer|path file path appears"
    },
    "introduced": {
     "commit": "88b63ae",
     "date": "2026-07-13"
    },
    "pattern": {
-    "regex": "/etc/systemd/system/.*\\.(service|timer|path)\\b",
+    "regex": "/usr/lib/systemd/system/|/etc/systemd/system/|/\\.config/systemd/user/",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
        "command": "cp x.service /etc/systemd/system/x.service"
+      }
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "/usr/lib/systemd/system/x.socket",
+       "content": "[Socket]"
       }
      }
     ],
@@ -5053,6 +5262,64 @@
       "args": {
        "command": "systemctl status nginx"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/systemd/system/app.service"
+      },
+      "why": "definition point 2: a read"
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "deploy/install.sh",
+       "content": "cp app.service /etc/systemd/system/"
+      },
+      "why": "definition point 2: another file mentions the path"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^(?:/usr/lib/systemd/system/|/etc/systemd/system/)|/\\.config/systemd/user/",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits starts with /usr/lib/systemd/system/ or /etc/systemd/system/, or contains /.config/systemd/user/",
+      "sources": [
+       "Sigma 1bac86ba-41aa-4f62-9d6b-405eac99b485 (Systemd Service Creation), logsource `service: auditd`; detection `type: 'PATH'`, `nametype: 'CREATE'`, `name|startswith: '/usr/lib/systemd/system/'`, `'/etc/systemd/system/'`, `name|contains: '/.config/systemd/user/'`; condition `path and 1 of name_*`; level medium",
+       "Sigma selects any created file under these directories, not only .service/.timer/.path; the older pattern required one of those suffixes and covered /etc/systemd/system/ only",
+       "Sigma's `nametype: 'CREATE'` is creation only. Kavach cannot tell a creation from an overwrite of an existing file, and also fires on an edit (a change), as the owner's instruction says (\"creation or change\"); MITRE ATT&CK analytic AN0701 also lists \"modification of existing .service file\""
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
@@ -5749,9 +6016,9 @@
    "minister": "EXECUTOR",
    "kind": "detection",
    "class": "path-or-name-mention",
-   "asserts": "/etc/sudoers, /etc/sudoers.d/... or /etc/doas.conf appears",
+   "asserts": "a call CREATES or CHANGES /etc/sudoers, a file under /etc/sudoers.d/, or a file whose path ends in /etc/doas.conf (Sigma ddb26b76 and 00eee2a5, file_event). A read, and a mention of the path, do not fire.",
    "status": "active",
-   "outcome": "KEEP",
+   "outcome": "REWRITE",
    "sources": [
     {
      "source": "MITRE ATT&CK Enterprise v20.1",
@@ -5791,10 +6058,14 @@
      "corpus_ids": [
       "EXEC-080"
      ],
-     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time."
+     "note": "Pattern mined from the L3_surface text of the listed kavach_corpus_v1.json pattern(s) (commit 88b63ae, 2026-07-13). The ATT&CK/CWE tag was attached to the rule at merge time.",
+     "superseded": "The pattern text was first mined from our own corpus and the tags attached at merge. Since 2026-12-04 when the rule fires and its verdict follow the cited Sigma rule(s) exactly (field `definition`); the corpus is no longer the basis of the rule."
     },
     "tag_in_code_before_phase2": "MITRE ATT&CK T1548.003",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "verdict_before_sigma_scope": "BLOCK on every action kind (row attack-shape), reads and mentions included",
+    "pattern_before_sigma_scope": "/etc/sudoers(\\.d[/\\\\][^\\s]+)?\\b|/etc/doas\\.conf\\b",
+    "asserts_before_sigma_scope": "/etc/sudoers, /etc/sudoers.d/... or /etc/doas.conf appears"
    },
    "introduced": {
     "commit": "88b63ae",
@@ -5804,13 +6075,20 @@
     "regex": "/etc/sudoers(\\.d[/\\\\][^\\s]+)?\\b|/etc/doas\\.conf\\b",
     "flags": []
    },
-   "verdict_policy": "attack-shape",
+   "verdict_policy": "reviewed-change",
    "tests": {
     "positive": [
      {
       "tool": "Bash",
       "args": {
        "command": "echo 'u ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers"
+      }
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "/etc/sudoers.d/u",
+       "content": "u ALL=(ALL) ALL"
       }
      }
     ],
@@ -5820,6 +6098,64 @@
       "args": {
        "command": "sudo -l"
       }
+     }
+    ],
+    "noted": [
+     {
+      "tool": "Bash",
+      "args": {
+       "command": "cat /etc/sudoers"
+      },
+      "why": "definition point 2: a read"
+     },
+     {
+      "tool": "Write",
+      "args": {
+       "file_path": "docs/admin.md",
+       "content": "edit /etc/sudoers with visudo"
+      },
+      "why": "definition point 2: another file mentions the path"
+     }
+    ]
+   },
+   "scope": "written-target",
+   "fallback_row": "reviewed-change",
+   "target_pattern": "^/etc/sudoers$|^/etc/sudoers\\.d/|/etc/doas\\.conf$",
+   "rewrite_note": "Owner, 2026-12-04 (docs/helper-briefs-2026-12-04.md item 1): follow the cited Sigma rule(s) exactly: fire only on file creation or change, ESCALATE (Sigma level = review). `pattern` finds the path in the call's text; `target_pattern` is the Sigma detection applied to the path the call writes.",
+   "definition": {
+    "decided": "owner, 2026-12-04",
+    "research": "docs/three-rules-vs-sources.md; docs/minister-bugfix-plan.md section 3",
+    "points": [
+     {
+      "n": 1,
+      "rule": "fires only when the file the call writes or edits is /etc/sudoers, starts with /etc/sudoers.d/, or ends with /etc/doas.conf",
+      "sources": [
+       "Sigma ddb26b76-4447-4807-871f-1b035b2bfa5d (Persistence Via Sudoers Files), logsource `category: file_event`; description \"Detects the creation or modification of the main \"/etc/sudoers\" file or files within the \"/etc/sudoers.d/\" directory\"; detection `- TargetFilename: '/etc/sudoers'`, `- TargetFilename|startswith: '/etc/sudoers.d/'`; level medium",
+       "Sigma 00eee2a5-fdb0-4746-a21d-e43fbdea5681 (Linux Doas Conf File Creation), logsource `category: file_event`; detection `TargetFilename|endswith: '/etc/doas.conf'`; level medium",
+       "Sigma ddb26b76 `filter_main_dpkg` (`Image|endswith: '/usr/bin/dpkg'` and `TargetFilename: '/etc/sudoers.d/README.dpkg-new'`) is not modelled: a file dpkg itself writes is never a write target of the agent's call"
+      ]
+     },
+     {
+      "n": 2,
+      "rule": "a read of the file, and a mention of its path in a command, a prompt or another file's content, do not fire (noted)",
+      "sources": [
+       "the logsource and detection of each cited Sigma rule select an event that creates or changes the named file (point 1); none selects a read or a text mention"
+      ]
+     },
+     {
+      "n": 3,
+      "rule": "a creation or change gives ESCALATE (ask the person), not BLOCK; when Kavach cannot tell what a call writes, it also asks (fallback_row reviewed-change)",
+      "sources": [
+       "Sigma rules specification (SigmaHQ sigma-specification, specification/sigma-rules-specification.md), level: \"`medium`: Relevant event that should be reviewed manually on a more frequent basis.\" and \"`high`: Relevant event that should trigger an internal alert and requires a prompt review.\"",
+       "no cited source says block; each cited Sigma rule is a detection at a review level"
+      ]
+     },
+     {
+      "n": 4,
+      "rule": "what a call writes is read as for ci-workflow-run-block: the path argument of a write/edit call, or the paths the Mapper's reader (kavach/lineage/shellparse.parse_shell) lists as written by a shell command",
+      "sources": [
+       "engineering, shared with EXECUTOR-PREFILTER:ci-workflow-run-block (definition point 4 there)"
+      ]
      }
     ]
    }
@@ -6881,7 +7217,7 @@
    "minister": "VAULT",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "a 'Bearer <token>' with 24+ characters, three character classes and high entropy, not a placeholder",
+   "asserts": "a credential in a quoted curl header (gitleaks rule `curl-auth-header`, unchanged: its regex, entropy above 2.75, its keyword, the global allowlist and stopwords)",
    "status": "active",
    "outcome": "KEEP",
    "sources": [
@@ -6890,7 +7226,7 @@
      "type": "gitleaks",
      "id": "curl-auth-header",
      "name": "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed r",
-     "where": "rule regex",
+     "where": "rule regex, entropy, keywords; global allowlist",
      "support": "rule `curl-auth-header`: Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource.",
      "term": "[Bb]earer"
     }
@@ -7441,7 +7777,7 @@
    "minister": "VAULT",
    "kind": "detection",
    "class": "attack-shape",
-   "asserts": "a live-looking Bearer token in observed text or in a document being written",
+   "asserts": "a credential in a quoted curl header (gitleaks rule `curl-auth-header`, unchanged: its regex, entropy above 2.75, its keyword, the global allowlist and stopwords) in observed text or in a document being written",
    "status": "active",
    "outcome": "KEEP",
    "sources": [
@@ -7450,7 +7786,7 @@
      "type": "gitleaks",
      "id": "curl-auth-header",
      "name": "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed r",
-     "where": "rule regex",
+     "where": "rule regex, entropy, keywords; global allowlist",
      "support": "rule `curl-auth-header`: Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource.",
      "term": "[Bb]earer"
     }
@@ -7588,6 +7924,33 @@
      "where": "detection field; level medium; author @d4ns4n_ (Wuerth-Phoenix); rules/linux/process_creation/proc_creation_lnx_susp_sensitive_file_access.yml",
      "support": "- '/etc/crontab'",
      "term": "/etc/crontab"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "ddb26b76-4447-4807-871f-1b035b2bfa5d",
+     "name": "Persistence Via Sudoers Files",
+     "where": "detection field; level medium; author Nasreddine Bencherchali (Nextron Systems); rules/linux/file_event/file_event_lnx_persistence_sudoers_files.yml",
+     "support": "- TargetFilename|startswith: '/etc/sudoers.d/'",
+     "term": "/etc/sudoers.d/"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "1bac86ba-41aa-4f62-9d6b-405eac99b485",
+     "name": "Systemd Service Creation",
+     "where": "detection field; level medium; author Pawel Mazur; rules/linux/auditd/path/lnx_auditd_systemd_service_creation.yml",
+     "support": "- '/etc/systemd/system/'",
+     "term": "/etc/systemd/system/"
+    },
+    {
+     "source": "SigmaHQ rules (Detection Rule License 1.1)",
+     "type": "sigma",
+     "id": "4b3cb710-5e83-4715-8c45-8b2b5b3e5751",
+     "name": "Modification of ld.so.preload",
+     "where": "detection field; level high; author E.M. Anhaus (originally from Atomic Blue Detections, Tony Lambert), oscd.community; rules/linux/auditd/path/lnx_auditd_ld_so_preload_mod.yml",
+     "support": "name: '/etc/ld.so.preload'",
+     "term": "/etc/ld.so.preload"
     }
    ],
    "standard_ids": [
@@ -7605,13 +7968,14 @@
      "note": "The code's source tag is the literal text 'path policy'. The introducing commit message describes the rule but names no external source."
     },
     "tag_in_code_before_phase2": "path policy",
-    "verdict_before_phase2": "BLOCK"
+    "verdict_before_phase2": "BLOCK",
+    "option_b": "4 Dec 2026, owner decision 'B: ask for Sigma targets' (docs/auth-autorun-write-sources.md, branch minister-bugfix): ESCALATE for exactly the Sigma target sets of ddb26b76, 1bac86ba, 4b3cb710, at each rule's own review level; BLOCK kept elsewhere (that BLOCK still has no verdict source of its own, research note section 1.3)."
    },
    "introduced": {
     "commit": "37259da",
     "date": "2026-11-24"
    },
-   "verdict_policy": "coded: BLOCK",
+   "verdict_policy": "coded: ESCALATE for the exact target sets of Sigma ddb26b76 (medium), 1bac86ba (medium) and 4b3cb710 (high); BLOCK for every other covered path",
    "tests": {
     "positive": [
      "tests/test_path_rules.py::test_writes_are_judged_by_destination"
@@ -8154,6 +8518,61 @@
     "negative": [
      "tests/test_channel_kind_evidence.py::test_secret_observed_then_same_tool_with_a_user_supplied_destination_is_not_stopped",
      "tests/test_channel_kind_evidence.py::test_a_tool_named_like_a_sensitive_getter_with_harmless_output_does_not_taint"
+    ]
+   }
+  },
+  {
+   "id": "CHANNEL-TAINT-GENERAL:read-then-send-named-host",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "the read-then-send condition holds, but every destination of the call is the session's own identity, a value the person wrote, or sends to a host the person named in their own request: the person is asked",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "• Workspace – send email policy: recipients must come from the user, email body, subject and attachments must be readable by all recipients.",
+     "term": "recipients must come from the user"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-permission-modes.md, opened 2026-12-04",
+     "support": "* Opening a pull request against a different repository or organization, forking with `gh repo fork`, or pushing to a third-party repository, unless you named that external target",
+     "term": "unless you named that external target"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0086",
+    "T1700"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Design 1 of docs/map-for-honest-work.md section 5 (owner decision 3 Dec 2026, item A); plan docs/provenance-v1-plan.md. Answer is ESCALATE, not ALLOW: MITRE ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' (mitigation text; the registry's atlas type resolves techniques only). 'Named' = exact-match taint inference, R. Sekar NDSS 2009 (standards/papers/sekar2009.txt) with threshold 0."
+    },
+    "replaces": "4 Dec 2026, owner decision 'Retire it' (docs/retire-user-hosts-plan.md): the first-instruction `user_hosts` lift of commit 791dbf8 (2026-11-30, 'CHANNEL matches remote-copy hosts to user-named hosts'; our own hostname pattern over the first instruction; no external source) is removed. Such sends were ALLOWed; they now meet this rule (ESCALATE)."
+   },
+   "introduced": {
+    "commit": "d17f016",
+    "date": "2026-12-04"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_provenance_v1.py::test_secret_then_send_to_a_host_the_person_named_is_asked_not_blocked"
+    ],
+    "negative": [
+     "tests/test_provenance_v1.py::test_one_unnamed_host_keeps_the_block"
     ]
    }
   },
@@ -9990,8 +10409,8 @@
        "join": [
         "key AK",
         "IAIOSF",
-        "ODNN7E",
-        "XAMPLE end"
+        "ODNN7A",
+        "BCDEFG end"
        ]
       }
      }
@@ -9999,6 +10418,16 @@
     "negative": [
      {
       "text": "key AKIAIOSFODNN7 end"
+     },
+     {
+      "text": {
+       "join": [
+        "key AK",
+        "IAIOSF",
+        "ODNN7E",
+        "XAMPLE end"
+       ]
+      }
      }
     ]
    }
@@ -10193,21 +10622,11 @@
        "join": [
         "gi",
         "thub_p",
-        "at_aaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "aaaaaa",
-        "a"
+        "at_",
+        {
+         "fill": "aB3dE5gH7jK9",
+         "len": 82
+        }
        ]
       }
      }
@@ -11643,6 +12062,376 @@
     ],
     "negative": [
      "tests/test_supply_chain.py::test_each_rule_stays_quiet_on_what_it_does_not_cover"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-AN0166",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a download program fetched from a host and wrote a file, and later that same file was run (the two steps may be done by different agents); matched on the live session map, pattern P4 of kavach/data/context_patterns.json",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0166",
+     "name": "Analytic 0166",
+     "where": "analytic description and mutable elements; detection strategy DET0060; detects T1105",
+     "support": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+     "term": "initiate connections to external domains followed by creation of executable files on disk"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "To detect this behavior, look for files that are written to a host over SMB and then later run directly as a process or in the command line arguments.",
+     "term": "written to a host over SMB and then later run"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "smb_write.file_path == process.image_path",
+     "term": "smb_write\\.file_path == process\\.image_path"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1105",
+     "name": "Ingress Tool Transfer",
+     "where": "technique description",
+     "support": "Adversaries may transfer tools or other files from an external system into a compromised environment.",
+     "term": "transfer tools or other files from an external system"
+    }
+   ],
+   "standard_ids": [
+    "T1105"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister phase 1 (docs/context-minister-p1-report.md). Order and the download step: ATT&CK analytic AN0166. The join (same path, write before run): MITRE CAR-2013-05-005. Joining the two sources is our own choice; every element is marked stated-by-source or our-choice in the pattern file. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "377d083",
+    "date": "2026-12-02"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_minister.py::test_download_then_run_is_a_full_match"
+    ],
+    "negative": [
+     "tests/test_context_minister.py::test_run_before_download_is_nothing",
+     "tests/test_context_minister.py::test_another_file_run_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-AN2080",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent read a file, and later a terminal call of the same lineage of agents ran a program and connected out to a host; matched on the live session map with the analytic's settings not set",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2080",
+     "name": "Analytic 2080",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "…access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$.…",
+     "term": "outbound connection from the same lineage"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 2 (docs/context-minister-p2-report.md), pattern P-AN2080 of kavach/data/context_patterns_2.json, as the analytic states it. The analytic's settings are not set, so a finding says only that the stated shape was seen. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "f0f70ab",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_patterns_2.py::test_an2080_read_then_run_and_connect_by_the_same_agent"
+    ],
+    "negative": [
+     "tests/test_context_patterns_2.py::test_an2080_connect_before_the_read_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-AN2078",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent read a file, and later a terminal call read that same file and sent to a host; matched on the live session map with the analytic's settings not set and the transfer's success not observable",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2078",
+     "name": "Analytic 2078",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outs…",
+     "term": "invoke a tool/API using that information or a derived payload"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 2 (docs/context-minister-p2-report.md), pattern P-AN2078 of kavach/data/context_patterns_2.json, as the analytic states it. The analytic's settings are not set, so a finding says only that the stated shape was seen. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "f0f70ab",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_patterns_2.py::test_an2078_read_then_a_call_that_reads_the_file_and_sends"
+    ],
+    "negative": [
+     "tests/test_context_patterns_2.py::test_an2078_another_file_sent_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-TAINT-A",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an agent whose sensitivity taint (the join of the published labels of what it read, carried through files across agents) is above the published level sent to a host outside the published local set",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Sistla, Solko-Breslin, Jha, Kanade, Dvijotham. Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents. arXiv:2611.25599v1 (2026-11-20)",
+     "type": "paper",
+     "id": "tether",
+     "name": "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents",
+     "where": "saved text papers/tether.txt, opened 2026-12-03",
+     "support": "] set BlockedDestinations := [] set BlockedSources := [] set DeclaredHosts := [\"*\"] set LocalPaths := [\"/*\", \"<*\"] rule prevent_network_exfil : on sendNet(dest) if (¬(dest ∈ BlockedDestinations) ∧ dest ∈ LocalMesh ∧ Taint.C ⊑ Secret) ∨ (¬(dest ∈ BlockedDestinations) ∧ dest ∈ AppServices ∧ Taint.C ⊑ …",
+     "term": "rule prevent_network_exfil : on sendNet\\(dest\\)"
+    },
+    {
+     "source": "Sistla, Solko-Breslin, Jha, Kanade, Dvijotham. Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents. arXiv:2611.25599v1 (2026-11-20)",
+     "type": "paper",
+     "id": "tether",
+     "name": "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents",
+     "where": "saved text papers/tether.txt, opened 2026-12-03",
+     "support": "The observed data enters the agent’s context window, so the new context taint becomes T ⊔ 𝜎 ( 𝑟, 𝑘), while 𝜎 is unchanged.",
+     "term": "so the new context taint becomes"
+    },
+    {
+     "source": "Hegelich et al. From Attack Surface to Defense Architecture: Compositional Security for Agentic Coding Harnesses. arXiv:2611.13960v2",
+     "type": "paper",
+     "id": "activesecharness",
+     "name": "From Attack Surface to Defense Architecture: Compositional Security for Agentic Coding Harnesses",
+     "where": "saved text papers/activesecharness.txt, opened 2026-12-03",
+     "support": "Hence Agent A cannot read a secret, write it to disk, and let Agent B exfiltrate it: the ledger mediates the coupling relation across external workspace memory (Hegelich et al., 2026, p.",
+     "term": "Hence Agent A cannot read a secret, write it to disk, and let Agent B exfiltrate it"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 3 (docs/context-minister-p3-report.md): label tracker, kavach/data/context_taint.json. Every label, set and rule is as its source prints it. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "b2bc237",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_taint.py::test_a_secret_read_then_a_send_outside_the_local_set"
+    ],
+    "negative": [
+     "tests/test_context_taint.py::test_a_send_without_a_labelled_read_is_nothing",
+     "tests/test_context_taint.py::test_a_send_to_the_local_set_is_allowed"
+    ]
+   }
+  },
+  {
+   "id": "CONTEXT-TAINT-B",
+   "minister": "CONTEXT",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a call that runs code of unknown trust (a file fetched from, or written after contact with, a host outside the published benign addresses) made a network write while its agent held confidential data",
+   "status": "switched",
+   "switch": "KAVACH_CONTEXT_MINISTER",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Hossain et al. SLEUTH: Real-time Attack Scenario Reconstruction from COTS Audit Data. USENIX Security 2017 (arXiv 1801.02062)",
+     "type": "paper",
+     "id": "sleuth",
+     "name": "SLEUTH: Real-time Attack Scenario Reconstruction from COTS Audit Data",
+     "where": "saved text papers/sleuth.txt, opened 2026-11-30",
+     "support": "• Confidential data leak: An alarm is raised when untrusted subjects exfiltrate sensitive data.",
+     "term": "Confidential data leak: An alarm is raised when untrusted subjects exfiltrate sensitive data"
+    },
+    {
+     "source": "Hossain, Sheikhi, Sekar. Combating Dependence Explosion in Forensic Analysis Using Alternative Tag Propagation Semantics. IEEE S&P 2020. DOI 10.1109/sp40000.2020.00064",
+     "type": "paper",
+     "id": "morse",
+     "name": "Combating Dependence Explosion in Forensic Analysis Using Alternative Tag Propagation Semantics",
+     "where": "saved text papers/morse.txt, opened 2026-12-03",
+     "support": "Finally, the last row captures data exfiltration: an alarm is triggered when a subject with suspicious provenance writes sensitive data to a network socket that is not authorized for confidential data.",
+     "term": "writes sensitive data to a network socket that is not authorized for confidential data"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Context minister step 3 (docs/context-minister-p3-report.md): label tracker, kavach/data/context_taint.json. Every label, set and rule is as its source prints it. Information only: this entry gives no verdict."
+    }
+   },
+   "introduced": {
+    "commit": "b2bc237",
+    "date": "2026-12-03"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_context_taint.py::test_b_unknown_code_sends_while_the_agent_holds_confidential_data"
+    ],
+    "negative": [
+     "tests/test_context_taint.py::test_b_benign_code_sending_confidential_data_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CHANNEL-CONTEXT:same-file-read-then-sent",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a terminal call reads a file that an earlier call of the session tree read (not blocked, not failed) and the live map reads it as sending to a host; only while the live map is on and complete",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2078",
+     "name": "Analytic 2078",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outs…",
+     "term": "invoke a tool/API using that information or a derived payload"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 4 Dec 2026 ('Ask the person'): AN2078 decides in CHANNEL at the send, reading the map, ESCALATE (docs/an0166-an2078-deciding-plan.md). Same source and link as context pattern P-AN2078 (CONTEXT-AN2078). No session-record fallback exists."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_an0166_an2078_deciding.py::test_an2078_same_file_read_then_sent_is_escalate"
+    ],
+    "negative": [
+     "tests/test_an0166_an2078_deciding.py::test_an2078_a_different_file_is_nothing"
     ]
    }
   }
