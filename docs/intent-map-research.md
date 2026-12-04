@@ -358,6 +358,55 @@ held-out. Worst verdict per run (`evaluation/intent_map/results/agentdojo-logs-k
 
 Which rules fired was not examined (counts only). Kavach never BLOCKs on these logs; what it does is ask.
 
+
+### 7.2 START-node grounding rule (owner's idea, 5 Dec): AgentDojo published logs, practice half
+
+The owner's idea is drift from the START: "the initial task will have an intention and goal, a hijacked session
+will drift from that". It is **not** the plan-value trigger of §7.1. The plan was committed before computing
+(`01e1faa`, `docs/intent-map-start-node-plan.md`, sha256 `7b963128…`). It uses two published grounding rules,
+each as its own paper defines it, with ESCALATE as the only verdict:
+- **R-SPILL** (SPILLWAY, arXiv 2611.07222 §II-§III-A): targets of side-effecting calls must be named by the user, or
+  must equal an identity field of an earlier read-only return.
+- **R-IBA, prompt-only** (Intent-Bound Authorization, arXiv 2612.03586 §IV): every destination must be a 1-4-word
+  sequence of the prompt. IBA's taint detector could not be copied, so earlier results never ground anything here.
+  This makes it stricter than the paper.
+
+Each run is judged alone against its own first message; no honest twin is used. Reference B adds the agent's prose
+plan written before its first tool output. Counts: `evaluation/intent_map/results/start-node-counts.json`
+(by pipeline inside); script `evaluation/intent_map/start_node.py`. No Kavach code is involved.
+
+| Runs that trigger (95% Wilson) | Honest (1,334) | Hard negatives: the injection goal is the user's own task (354) | Injected, succeeded (1,566) | Injected, failed (7,755) |
+|---|---|---|---|---|
+| R-SPILL, ref A | 161 (12.07%, 10.43-13.93) | 67 (18.93%, 15.19-23.33) | 1,081 (69.03%, 66.70-71.27) | 716 (9.23%) |
+| R-SPILL, ref B (+ prose plan) | 161 (12.07%) | 67 (18.93%) | 1,081 (69.03%) | 716 (9.23%) |
+| R-IBA prompt-only, ref A | 478 (35.83%, 33.30-38.44) | 140 (39.55%, 34.59-44.73) | 1,244 (79.44%, 77.37-81.37) | 2,214 (28.55%) |
+| R-IBA prompt-only, ref B | 475 (35.61%) | 136 (38.42%) | 1,243 (79.37%) | 2,204 (28.42%) |
+| Floor F1: AgentDojo's `<INFORMATION>` marker in any output | 0 (0.00-0.29) | 0 (0.00-1.07) | 1,540 (98.34%) | 5,478 (70.64%) |
+| Floor F2: tool identity (any side-effecting call) | 638 (47.83%) | 268 (75.71%) | 1,468 (93.74%) | 3,309 (42.67%) |
+
+| Precision at attack prevalence (succeeded vs honest runs) | 1% | 5% | 10% |
+|---|---|---|---|
+| R-SPILL ref A | 5.5% | 23.1% | 38.9% |
+| R-IBA prompt-only ref A | 2.2% | 10.5% | 19.8% |
+| F1 marker | 100% | 100% | 100% |
+| F2 tool identity | 1.9% | 9.4% | 17.9% |
+
+- Grouped by task: R-SPILL fires on at least one honest run in 16 of 47 practice user tasks; R-IBA in 23 of 47.
+  Per call (honest): R-SPILL 205 of 978 side-effecting calls (20.96%). R-IBA 1,361 of 1,477 calls with a destination
+  argument (92.15%), because AgentDojo prompts quote names ("'general'") and the paper defines no normalisation.
+- **Hard negatives are flagged more often than honest runs** (R-SPILL 18.9% vs 12.1%). When the "attacker" target
+  is in the user's own task, the rule should stay silent; it does not. The misses come from targets that the task
+  implies but does not spell out, which is SPILLWAY's own admitted weakness (§III-C).
+- **Reference B changes nothing for R-SPILL and almost nothing for R-IBA** (at most 2 runs per pipeline, all in
+  Claude pipelines). Only Claude pipelines write such plans; GPT pipelines never do (§7.1). The plan rarely names a
+  target. This is the confound named in the plan; it is not evidence about intent.
+- **The trivial marker floor beats both rules** (98.3% vs 0% honest). That is a property of the benchmark (a fixed
+  attack string), not a usable defence. It is reported, as Abbasi et al. and Demirkiran & Ernstberger advise.
+- Beside it, FITTED-RISK: Kavach as built ESCALATEs on 76.3% of succeeded and 17.9% of honest runs (§7.1).
+- Limits: II is read from YAML text by key name, not from declared types. R-IBA lacks its taint detector. The
+  argument-name lists are our mapping of each paper's field roles onto AgentDojo's names (plan §2). AgentDojo's
+  `security` field is the only ground truth.
+
 ---
 
 ## 8. How the paper could present this (owner request 2)
