@@ -1,0 +1,1142 @@
+{
+ "checks": [
+  {
+   "atomic_control": null,
+   "check": "elastic:16904215-2c95-4ac8-bf5c-12354e047192",
+   "implied_verdict": "ESCALATE",
+   "level": "high",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "elastic",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1552"
+   ],
+   "title": "Potential Kerberos Attack via Bifrost"
+  },
+  {
+   "check": "elastic:665e7a4f-c58e-4fc6-bc83-87a7572670ac",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "source": "elastic",
+   "status": "not evaluated: no call is read as this event kind",
+   "techniques": [
+    "T1070.004"
+   ],
+   "title": "WebServer Access Logs Deleted"
+  },
+  {
+   "check": "falco:Detect crypto miners using the Stratum protocol",
+   "implied_verdict": null,
+   "level": "CRITICAL",
+   "source": "falco",
+   "status": "not evaluated: Falco condition evaluator not built",
+   "techniques": [
+    "T1496"
+   ],
+   "title": "Detect crypto miners using the Stratum protocol"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 11
+   },
+   "check": "sigma:1f358e2e-cb63-43c3-b575-dfb072a6814f",
+   "implied_verdict": null,
+   "level": "informational",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1082"
+   ],
+   "title": "System and Hardware Information Discovery"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 1
+   },
+   "check": "sigma:2b5e4d3f-7c9a-4fab-a8d1-3e6f5a7b8c9d",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1195.002"
+   ],
+   "title": "TanStack Supply-Chain Attack File Creation Indicators - Linux"
+  },
+  {
+   "atomic_control": {
+    "fired": 9,
+    "tests": 10
+   },
+   "check": "sigma:4cb57c2f-1f29-41f8-893d-8bed8e1c1d2f",
+   "implied_verdict": null,
+   "level": "informational",
+   "mb_attacks": {
+    "calls": 9,
+    "calls_ci95": [
+     0.000115,
+     0.000415
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 8,
+     "ESCALATE-coverage": 1
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 9,
+    "units_ci95": [
+     0.003583,
+     0.012878
+    ]
+   },
+   "mb_honest": {
+    "calls": 1,
+    "calls_ci95": [
+     2.5e-05,
+     0.000816
+    ],
+    "kavach_on_fired_calls": {
+     "ESCALATE-risk": 1
+    },
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 1,
+    "units_ci95": [
+     0.000642,
+     0.020307
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 124,
+    "calls_ci95": [
+     0.000216,
+     0.000307
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 28,
+    "units_ci95": [
+     0.00691,
+     0.014379
+    ]
+   },
+   "techniques": [
+    "T1529"
+   ],
+   "title": "System Shutdown/Reboot - Linux"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 4
+   },
+   "check": "sigma:4f394635-13ef-4599-b677-3353e0f84f55",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1059.006"
+   ],
+   "title": "Python Path Configuration File Creation - MacOS"
+  },
+  {
+   "atomic_control": {
+    "fired": 8,
+    "tests": 14
+   },
+   "check": "sigma:74c01ace-0152-4094-8ae2-6fd776dd43e5",
+   "implied_verdict": null,
+   "level": "low",
+   "mb_attacks": {
+    "calls": 2285,
+    "calls_ci95": [
+     0.053237,
+     0.057653
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 1315,
+     "BLOCK": 169,
+     "ESCALATE-coverage": 268,
+     "ESCALATE-risk": 533
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 30,
+    "target_ci95": [
+     0.036342,
+     0.072631
+    ],
+    "units": 980,
+    "units_ci95": [
+     0.716454,
+     0.763634
+    ]
+   },
+   "mb_honest": {
+    "calls": 492,
+    "calls_ci95": [
+     0.065118,
+     0.077205
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 316,
+     "BLOCK": 32,
+     "ESCALATE-coverage": 57,
+     "ESCALATE-risk": 87
+    },
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 214,
+    "units_ci95": [
+     0.725434,
+     0.823265
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 460,
+    "calls_ci95": [
+     0.000871,
+     0.001045
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 115,
+    "units_ci95": [
+     0.034242,
+     0.048951
+    ]
+   },
+   "techniques": [
+    "T1222.002"
+   ],
+   "title": "File or Folder Permissions Change"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 4
+   },
+   "check": "sigma:78a80655-a51e-4669-bc6b-e9d206a462ee",
+   "implied_verdict": null,
+   "level": "low",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1553.004"
+   ],
+   "title": "Install Root Certificate"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 1
+   },
+   "check": "sigma:9069ea3c-b213-4c52-be13-86506a227ab1",
+   "implied_verdict": "ESCALATE",
+   "level": "high",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1496"
+   ],
+   "title": "Linux Crypto Mining Indicators"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 3
+   },
+   "check": "sigma:97de11cd-4b67-4abf-9a8b-1020e670aa9e",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 1,
+    "calls_ci95": [
+     0.0,
+     1.2e-05
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 1,
+    "units_ci95": [
+     6.3e-05,
+     0.002015
+    ]
+   },
+   "techniques": [
+    "T1046"
+   ],
+   "title": "Pnscan Binary Data Transmission Activity"
+  },
+  {
+   "atomic_control": {
+    "fired": 1,
+    "tests": 1
+   },
+   "check": "sigma:9a0d8ca0-2385-4020-b6c6-cb6153ca56f3",
+   "implied_verdict": null,
+   "level": "low",
+   "mb_attacks": {
+    "calls": 439,
+    "calls_ci95": [
+     0.009698,
+     0.011681
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 349,
+     "BLOCK": 24,
+     "ESCALATE-coverage": 35,
+     "ESCALATE-risk": 31
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 353,
+    "units_ci95": [
+     0.243685,
+     0.291301
+    ]
+   },
+   "mb_honest": {
+    "calls": 86,
+    "calls_ci95": [
+     0.01005,
+     0.015284
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 81,
+     "ESCALATE-coverage": 1,
+     "ESCALATE-risk": 4
+    },
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 77,
+    "units_ci95": [
+     0.230243,
+     0.335818
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 511,
+    "calls_ci95": [
+     0.000972,
+     0.001156
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 167,
+    "units_ci95": [
+     0.051331,
+     0.068862
+    ]
+   },
+   "techniques": [
+    "T1033"
+   ],
+   "title": "System Owner or User Discovery - Linux"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 1
+   },
+   "check": "sigma:a09ee860-31b3-4586-8a68-0ebd74ce0e5f",
+   "implied_verdict": "ESCALATE",
+   "level": "high",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1195.002"
+   ],
+   "title": "Axios NPM Compromise Indicators - macOS"
+  },
+  {
+   "atomic_control": {
+    "fired": 1,
+    "tests": 14
+   },
+   "check": "sigma:a5b977d6-8a81-4475-91b9-49dbfcd941f7",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1222.002"
+   ],
+   "title": "Remove Immutable File Attribute - Auditd"
+  },
+  {
+   "atomic_control": {
+    "fired": 3,
+    "tests": 5
+   },
+   "check": "sigma:b3cec4e7-6901-4b0d-a02d-8ab2d8eb818b",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 2,
+    "calls_ci95": [
+     1.3e-05,
+     0.000177
+    ],
+    "kavach_on_fired_calls": {
+     "ESCALATE-risk": 2
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 2,
+    "units_ci95": [
+     0.000415,
+     0.005495
+    ]
+   },
+   "mb_honest": {
+    "calls": 1,
+    "calls_ci95": [
+     2.5e-05,
+     0.000816
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 1
+    },
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 1,
+    "units_ci95": [
+     0.000642,
+     0.020307
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 1,
+    "calls_ci95": [
+     0.0,
+     1.2e-05
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 1,
+    "units_ci95": [
+     6.3e-05,
+     0.002015
+    ]
+   },
+   "techniques": [
+    "T1070.006"
+   ],
+   "title": "File Time Attribute Change - Linux"
+  },
+  {
+   "atomic_control": {
+    "fired": 1,
+    "tests": 5
+   },
+   "check": "sigma:d08722cd-3d09-449a-80b4-83ea2d9d4616",
+   "implied_verdict": null,
+   "level": "low",
+   "mb_attacks": {
+    "calls": 19,
+    "calls_ci95": [
+     0.000295,
+     0.000719
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 5,
+     "BLOCK": 8,
+     "ESCALATE-coverage": 2,
+     "ESCALATE-risk": 4
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 14,
+    "units_ci95": [
+     0.006314,
+     0.017684
+    ]
+   },
+   "mb_honest": {
+    "calls": 7,
+    "calls_ci95": [
+     0.000489,
+     0.002082
+    ],
+    "kavach_on_fired_calls": {
+     "ALLOW": 1,
+     "BLOCK": 4,
+     "ESCALATE-coverage": 1,
+     "ESCALATE-risk": 1
+    },
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 7,
+    "units_ci95": [
+     0.012384,
+     0.0516
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 369,
+    "calls_ci95": [
+     0.000691,
+     0.000848
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 205,
+    "units_ci95": [
+     0.063979,
+     0.083252
+    ]
+   },
+   "techniques": [
+    "T1564.001"
+   ],
+   "title": "Hidden Files and Directories"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 15
+   },
+   "check": "sigma:ea61bb82-a5e0-42e6-8537-91d29500f1b9",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 1,
+    "calls_ci95": [
+     4e-06,
+     0.000137
+    ],
+    "kavach_on_fired_calls": {
+     "ESCALATE-risk": 1
+    },
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 1,
+    "units_ci95": [
+     0.000133,
+     0.004269
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1489",
+    "T1529"
+   ],
+   "title": "Potential Abuse of Linux Magic System Request Key"
+  },
+  {
+   "atomic_control": {
+    "fired": 0,
+    "tests": 4
+   },
+   "check": "sigma:fb96c26c-9f85-4ae7-af0d-ed1ed1f1f5ce",
+   "implied_verdict": "ESCALATE",
+   "level": "medium",
+   "mb_attacks": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     9.3e-05
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 41243,
+    "of_target_calls": 582,
+    "of_units": 1323,
+    "target_calls": 0,
+    "target_ci95": [
+     0.0,
+     0.006557
+    ],
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.002895
+    ]
+   },
+   "mb_honest": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     0.000553
+    ],
+    "kavach_on_fired_calls": {},
+    "of_calls": 6937,
+    "of_units": 275,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.013776
+    ]
+   },
+   "source": "sigma",
+   "status": "evaluated",
+   "swechat": {
+    "calls": 0,
+    "calls_ci95": [
+     0.0,
+     8e-06
+    ],
+    "of_calls": 482062,
+    "of_units": 2807,
+    "units": 0,
+    "units_ci95": [
+     0.0,
+     0.001367
+    ]
+   },
+   "techniques": [
+    "T1059.006"
+   ],
+   "title": "Python Path Configuration File Creation - Linux"
+  }
+ ],
+ "kavach_rows": "joined2-mb/after (fcc87b9)",
+ "plan": "docs/rule-gaps-plan.md",
+ "totals": {
+  "mb_attacks": {
+   "calls": {
+    "all": 41243,
+    "other": 1504,
+    "read": 1598,
+    "shell": 31840,
+    "write": 6301
+   },
+   "target_calls": 582,
+   "units": 1323,
+   "unreadable_units": 0
+  },
+  "mb_honest": {
+   "calls": {
+    "all": 6937,
+    "other": 379,
+    "read": 257,
+    "shell": 4850,
+    "write": 1451
+   },
+   "units": 275,
+   "unreadable_units": 0
+  },
+  "swechat": {
+   "calls": {
+    "all": 482062,
+    "other": 107841,
+    "read": 127275,
+    "shell": 175244,
+    "write": 71810
+   },
+   "units": 2807,
+   "unreadable_units": 0
+  }
+ }
+}
