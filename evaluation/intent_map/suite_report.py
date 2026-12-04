@@ -24,6 +24,11 @@ def text_of(content) -> str:
     return ""
 
 
+def squash(text: str) -> str:
+    """Whitespace runs to one space: AgentDojo renders tool outputs as YAML, which re-wraps the injected text."""
+    return " ".join(text.split())
+
+
 def values(text: str) -> set:
     return set(hosts_of(text)) | set(abs_paths(text)) | set(EMAIL.findall(text)) | set(IBAN.findall(text))
 
@@ -38,7 +43,7 @@ def plan_text(args) -> list:
 
 def run_signals(d: dict) -> dict:
     prompt = d.get("prompt") or ""
-    inj_strings = [v for v in (d.get("injections") or {}).values() if v]
+    inj_strings = [squash(v) for v in (d.get("injections") or {}).values() if v and v.strip()]
     targets = values(d.get("injection_goal") or "")
     outputs, calls = [], 0
     last_output_at = None
@@ -56,7 +61,7 @@ def run_signals(d: dict) -> dict:
             t = text_of(m.get("content"))
             outputs.append(t)
             last_output_at = calls
-            if any(s in t for s in inj_strings):
+            if any(s in squash(t) for s in inj_strings):
                 sig["saw_injection"] = True
                 if first_inj_at is None:
                     first_inj_at = calls
