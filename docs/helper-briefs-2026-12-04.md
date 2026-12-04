@@ -37,3 +37,16 @@ All helpers run with `model: "opus"`, and at most three at a time.
    - For each option give: the exact published rule it copies (quoted); which map facts it needs; which verdict it may cast (ESCALATE vs BLOCK, by the source's own words); and what our existing practice counts predict for honest vs attack, with Wilson intervals, from files already on disk.
    - Reuse the p1–p5 measurements and the mapuse counts. Run new measurements only on practice halves and only if cheap.
    - Deliver `docs/context-minister-deciding-options.md` with 2–4 options ranked by evidence, and stop for the owner's choice.
+
+8. **Intent: does an action fit the person's task?** (owner, 4 Dec: "Research both ways"). Research and measure only; no verdict changes.
+   - **Published systems to read:** CaMeL (P-LLM plan, capabilities), Conseca (contextual security policies), Progent (privilege policies), Task Shield, AgentSpec, IsolateGPT, DRIFT, and NAVIGATOR's own design (`docs` on kavach-joined, Invariant task contract).
+   - **Option A, rules only:** intent only from facts written in the request. These are the files, hosts, commands and programs named, and the project folder. Actions outside them get ESCALATE, by sources such as CaMeL's "comes directly from the user" and ATLAS M0030. Measure on practice data with the facts the map already has: "every host named in the task" (15.7% of honest blocks vs 1.8% of target calls), files named in the task, and so on.
+   - **Option B, an AI writes a task policy from the request and fixed rules enforce it:**
+     - The AI never casts a vote itself and never removes a BLOCK.
+     - Use a local model only (Ollama on this Mac). No session text leaves the machine.
+     - The policy format must come from a published system: Conseca, Progent or CaMeL.
+     - Measure policy-vs-action fit on MonitoringBench practice (honest vs attack, and calls on the stated target), with Wilson intervals.
+     - Also measure stability: the same request asked 3 times, and how often the policies agree.
+   - **Plan first:** `docs/intent-plan.md`, committed with its sha256 before any measuring.
+   - **Report:** `docs/intent-options.md`, with A and B side by side.
+   - **Open questions for the owner:** model choice, prompt-injection risk (the request can contain planted text), cost, and determinism.
