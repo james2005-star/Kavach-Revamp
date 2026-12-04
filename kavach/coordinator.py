@@ -40,6 +40,12 @@ from .schemas import (
 )
 
 log = logging.getLogger("kavach.coordinator")
+# context key: the live map's facts behind EXECUTOR-WRITTEN:download-run-temp-dir (set only by `_temp_runs`)
+MAP_DOWNLOADS_KEY = "_downloaded_temp_runs_map"
+# context keys for the two map-reading ESCALATE rules (docs/an0166-an2078-deciding-plan.md); set only here
+DOWNLOAD_RUNS_KEY = "_download_then_run_an0166"
+SAME_FILE_KEY = "_same_file_read_then_sent_an2078"
+_OWN_KEYS = (MAP_DOWNLOADS_KEY, DOWNLOAD_RUNS_KEY, SAME_FILE_KEY)
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="kavach-minister")
 _RECENT_DENIALS = 5
@@ -70,9 +76,15 @@ class Coordinator:
         # after the deterministic Speaker verdict is ESCALATE.
         self.tier2 = tier2
         # Optional live map of each session (kavach/lineage/live.py; switch KAVACH_LIVE_MAP, off by
-        # default). Information only: it is told about a call after the decision is made and about an
-        # observation after it is answered. Nothing here reads it, and it cannot change a verdict.
+        # default). It is told about a call after the decision is made and about an observation after
+        # it is answered. One minister reads it: CHANNEL is handed the map's reading of the call it is
+        # about to judge (`_with_channel_reading`). With the map off, or when the map cannot be relied
+        # on for a session, CHANNEL is handed nothing and behaves exactly as it does without the map.
         self.live_map: Optional[Any] = None
+        # Optional context minister (kavach/context/; switch KAVACH_CONTEXT_MINISTER, off by default).
+        # Phase 1, advise only: it is told after the live map, so after the decision. Nothing here reads
+        # its findings, and it cannot change a verdict.
+        self.context: Optional[Any] = None
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -106,7 +118,7 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
-            results = self._run_all(self._with_written_scripts(domain, scoped))
+            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
@@ -136,6 +148,8 @@ class Coordinator:
             self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
                                   proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None,
                                   verdict=decision.verdict, workspace=(action or {}).get("workspace"))
+            if self.context is not None:
+                self.context.after_event(domain)
         return decision
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
@@ -162,6 +176,8 @@ class Coordinator:
     def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
         """Remember what write tools put in files, and when a terminal call runs
         one of them, show the ministers the file's content too (written_files.py)."""
+        if any(k in (call.context or {}) for k in _OWN_KEYS):   # the map's facts are never taken from the caller
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k not in _OWN_KEYS}})
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
@@ -170,7 +186,11 @@ class Coordinator:
         if command is None:
             return call
         # a file a network client saved is recorded first, so `curl -o f URL && ./f` in one call is seen too
-        self._written.record_downloads(domain, command)
+        cwd = (call.context or {}).get("cwd")
+        cwd = cwd if isinstance(cwd, str) else None
+        self._written.record_downloads(domain, command, cwd)
+        temp_runs, temp_facts = self._temp_runs(domain, command, cwd)
+        other_runs = self._download_runs(domain, command, cwd)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
@@ -183,6 +203,20 @@ class Coordinator:
             ctx = dict(call.context or {})
             ctx["_write_history_incomplete"] = True
             updates["context"] = ctx
+        if temp_runs:
+            # a file curl or wget wrote into /tmp, /var/tmp or /dev/shm is run (EXECUTOR rule
+            # EXECUTOR-WRITTEN:download-run-temp-dir; written_files.downloaded_temp_runs)
+            ctx = dict(updates.get("context") or call.context or {})
+            ctx["_downloaded_temp_runs"] = temp_runs
+            if temp_facts is not None:
+                ctx[MAP_DOWNLOADS_KEY] = temp_facts
+            updates["context"] = ctx
+        if other_runs:
+            # a downloaded file run from outside the temporary directories (EXECUTOR-WRITTEN:download-then-run,
+            # AN0166, ESCALATE); only while the live map is on
+            ctx = dict(updates.get("context") or call.context or {})
+            ctx[DOWNLOAD_RUNS_KEY] = other_runs
+            updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell
         # lines the other rules already understand (py_effects.py).
@@ -194,6 +228,115 @@ class Coordinator:
             key = written_files.command_key(call.arguments)
             updates["arguments"] = dict(call.arguments, **{key: expanded})
         return call.model_copy(update=updates) if updates else call
+
+    def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
+        """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, the map's
+        facts about them or None). EXECUTOR-WRITTEN:download-run-temp-dir.
+
+        While the live map is on and complete for the session, the downloads are the map's
+        (`LiveMapper.downloads`: who fetched which file from which host; a blocked call saved nothing).
+        With the map off, or when it cannot be relied on (it raised, lost an event, is frozen, or its
+        list went over its bound), they are the coordinator's own record, exactly as before (NIST SP
+        800-53 Rev. 5 SC-24, "Fail in Known State"). The matcher is the same either way
+        (`written_files.temp_runs`)."""
+        known = None
+        if self.live_map is not None:
+            try:
+                known = self.live_map.downloads(domain)
+            except Exception as e:
+                log.error("live map downloads raised %s; today's record is read", type(e).__name__)
+                known = None
+        if known is None:
+            return self._written.downloaded_temp_runs(domain, command, cwd), None
+        runs = written_files.temp_runs(written_files.map_table(known, command, cwd), command, cwd)
+        facts = []
+        for path in runs:
+            fact = known.get(path)
+            if fact is None:                   # saved by the command being judged
+                facts.append({"path": path, "fetched_by": "this call", "host": None, "status": "this call"})
+            else:
+                facts.append({"path": path, "fetched_by": fact.get("agent"), "host": fact.get("host"),
+                              "status": fact.get("status")})
+        return runs, facts
+
+    def _download_runs(self, domain: str, command: str, cwd: Optional[str]) -> Optional[dict]:
+        """AN0166 (docs/an0166-an2078-deciding-plan.md): {"paths", "facts", "from"} for files a download program
+        saved earlier in this session tree (or earlier in this command) that `command` runs from OUTSIDE the
+        temporary directories; None when there are none. Only while the live map is on: its download facts
+        first (`LiveMapper.downloads`, as for AN0993); when the map cannot be relied on, the coordinator's own
+        download record (`written_files`), as for AN0993. Map off: None (no new verdict)."""
+        if self.live_map is None:
+            return None
+        try:
+            known = self.live_map.downloads(domain)
+        except Exception as e:
+            log.error("live map downloads raised %s; today's record is read", type(e).__name__)
+            known = None
+        if known is None:
+            table, source = self._written._remote.get(domain), "session record"
+        else:
+            table, source = written_files.map_table(known, command, cwd), "live map"
+        paths = written_files.runs_of(table, command, cwd, outside_temp=True)
+        if not paths:
+            return None
+        facts = []
+        for path in paths:
+            fact = (known or {}).get(path)
+            facts.append({"path": path, "fetched_by": (fact or {}).get("agent") or ("this call" if known is not None
+                          and fact is None else None), "host": (fact or {}).get("host")})
+        return {"paths": paths, "facts": facts, "from": source}
+
+    def _same_file(self, domain: str, call: ToolCall, cwd: Optional[str]) -> Optional[dict]:
+        """AN2078 (docs/an0166-an2078-deciding-plan.md): {"files", "hosts"} when this terminal call reads a file
+        that an earlier call of the session tree read (map `read` edges, not blocked, not failed) and the map
+        reads the call as sending to a host. None otherwise, and None whenever the map is off or not complete
+        (no other record of reads exists)."""
+        if self.live_map is None or not toolshape.is_terminal(call.tool_name):
+            return None
+        try:
+            got = self.live_map.read_call(call.tool_name, call.arguments, cwd)
+            if not got or not got.get("sends") or got.get("effects") is None:
+                return None
+            reads = {p for p, _raw in got["effects"].reads}
+            if not reads:
+                return None
+            earlier = self.live_map.files_read(domain)
+        except Exception as e:
+            log.error("live map read raised %s; AN2078 not read for this call", type(e).__name__)
+            return None
+        if not earlier:
+            return None
+        common = sorted(reads & earlier)
+        return {"files": common, "hosts": list(got["sends"])} if common else None
+
+    def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
+        """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):
+        the hosts it connects to, sourced recipients, staged values it uses. The call read is the
+        one the ministers see (after the normaliser, with the content of a run file put in).
+
+        Fail in a known state (NIST SP 800-53 Rev. 5, SC-24): with the map off, or when the reading
+        raises or the session's map is not complete, nothing is handed over and CHANNEL's verdicts
+        are the ones it gives without the map. The key is never taken from the caller."""
+        from .ministers import channel_reading      # imported late, as navigator2 is above
+        key = channel_reading.CONTEXT_KEY
+        ctx = dict(call.context or {})
+        had = ctx.pop(key, None) is not None
+        reading = None
+        if self.live_map is not None:
+            try:
+                cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+                reading = channel_reading.for_call(self.live_map, domain, call.tool_name, call.arguments, cwd)
+            except Exception as e:
+                log.error("channel reading raised %s; CHANNEL reads this call as without the map", type(e).__name__)
+                reading = None
+        if reading is not None:
+            ctx[key] = reading
+        same = self._same_file(domain, call, ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None)
+        if same is not None:
+            ctx[SAME_FILE_KEY] = same
+        elif reading is None and not had:
+            return call
+        return call.model_copy(update={"context": ctx})
 
     def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]
@@ -232,7 +375,11 @@ class Coordinator:
             obs = Observation.model_validate(obs)
 
         if obs.event == "SessionStart" and obs.parent_session_id:
+            before = self.registry.domain(self.registry.resolve(obs.session_id))
             self.registry.link_session(obs.session_id, obs.parent_session_id, obs.parent_agent_id)
+            after = self.registry.domain(self.registry.resolve(obs.session_id))
+            if after != before:
+                self._merge_domain(before, after)
         node = self.registry.resolve(obs.session_id, obs.agent_id, obs.agent_type)
         if obs.event == "SubagentStop":
             self.registry.stop(obs.session_id, obs.agent_id)
@@ -256,6 +403,8 @@ class Coordinator:
             self.live_map.on_observation(obs.event, domain, obs.session_id, obs.agent_id, obs.agent_type,
                                          obs.tool_name, obs.arguments, obs.text, obs.parent_session_id,
                                          obs.parent_agent_id)
+            if self.context is not None:
+                self.context.after_event(domain)
         return ObservationDecision(
             event=obs.event,
             verdict=sv.verdict,
@@ -290,6 +439,19 @@ class Coordinator:
         return results
 
     # ---- session summary --------------------------------------------------
+
+    def _merge_domain(self, old: str, new: str) -> None:
+        """A late link moved the tree rooted at `old` under `new`. State the ministers and the coordinator
+        keep under `old` would otherwise be left behind (kavach/agents.py: "Linking can only merge state
+        (stricter), never split it"; docs/minister-bug-hunt.md A9). Each keeper of per-domain risk state
+        merges it into `new`; a minister without `merge_domain` keeps nothing per domain."""
+        first, second = sorted((old, new))
+        with self.registry.domain_lock(first), self.registry.domain_lock(second):
+            for m in self._ministers:
+                merge = getattr(m, "merge_domain", None)
+                if callable(merge):
+                    merge(old, new)
+            self._written.merge_domain(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

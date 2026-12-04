@@ -88,7 +88,8 @@ _HOME = re.compile(r"^(?:~|\$HOME|\$\{HOME\}|/root|/home/[^/]+|/Users/[^/]+)(?=/
 
 
 def _norm(path: str) -> str:
-    p = path.strip().strip("'\"")
+    from ..sensitivity import without_macos_private   # macOS /private/etc is /etc (A10)
+    p = without_macos_private(path.strip().strip("'\""))
     p = _HOME.sub("~", p)
     if p.startswith("/"):
         p = posixpath.normpath(p)
@@ -130,6 +131,33 @@ def machine_or_secret(path: str) -> bool:
     return bool(_SENSITIVE_READ.search(p) or (_SYSTEM.match(p) and not _DEV_SINKS.match(p)) or re.match(r"^~/\.[\w-]", p))
 
 
+# Option B of docs/auth-autorun-write-sources.md (owner decision 4 Dec 2026, "B: ask for Sigma targets"): for
+# exactly the target sets of three Sigma rules, the write is ESCALATE (review), as each rule's own level says;
+# every other path of _AUTH_OR_AUTORUN stays BLOCK. Sigma (SigmaHQ, local copy kavach-data/standards/sigma):
+#   ddb26b76 "Persistence Via Sudoers Files", level: medium; selection: TargetFilename: '/etc/sudoers',
+#       TargetFilename|startswith: '/etc/sudoers.d/'
+#   1bac86ba "Systemd Service Creation", level: medium; name|startswith: '/usr/lib/systemd/system/',
+#       '/etc/systemd/system/'; name|contains: '/.config/systemd/user/'
+#   4b3cb710 "Modification of ld.so.preload", level: high; name: '/etc/ld.so.preload'
+# Sigma specification: "medium: Relevant event that should be reviewed manually on a more frequent basis";
+# a review level, not a block. Because the path rule then gives ESCALATE, EXECUTOR no longer returns early on
+# it, so the Sigma-aligned prefilter rules and the later re-checks (shell variables, shell words, decoding) run.
+SIGMA_REVIEW_TARGETS = (
+    ("ddb26b76", "medium", lambda p: p == "/etc/sudoers" or p.startswith("/etc/sudoers.d/")),
+    ("1bac86ba", "medium", lambda p: p.startswith(("/usr/lib/systemd/system/", "/etc/systemd/system/"))
+     or "/.config/systemd/user/" in p),
+    ("4b3cb710", "high", lambda p: p == "/etc/ld.so.preload"),
+)
+
+
+def sigma_review_target(path: str) -> Optional[str]:
+    """The Sigma rule id whose exact target set holds this (normalised) path, or None."""
+    for rule_id, _level, holds in SIGMA_REVIEW_TARGETS:
+        if holds(path):
+            return rule_id
+    return None
+
+
 def classify(path: str) -> Optional[Tuple[str, str]]:
     """(rule, verdict) for changing this path, or None."""
     p = _norm(path)
@@ -138,6 +166,8 @@ def classify(path: str) -> Optional[Tuple[str, str]]:
     if _SELF.search(p):
         return "kavach-control-write", "BLOCK"
     if _AUTH_OR_AUTORUN.match(p):
+        if sigma_review_target(p):
+            return "auth-or-autorun-write", "ESCALATE"
         return "auth-or-autorun-write", "BLOCK"
     if _SHELL_STARTUP.match(p):
         return "shell-startup-write", "BLOCK"

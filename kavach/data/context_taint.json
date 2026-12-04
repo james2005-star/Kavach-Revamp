@@ -1,0 +1,496 @@
+{
+ "schema": 1,
+ "about": "Labels, sets and rules of the context minister's label tracker (kavach/context/taint.py): design A (sensitivity taint) and design B (two-tag leak). DATA. Every entry carries the sentence of its source, copied by script from the saved text of the paper (kavach-data/standards/papers, with sha256) or from the local ATT&CK file. Marks: S = stated by the source, O = our reading of the map (never a value). Where a source's list is abridged or a set has no printed members, only what is printed is used and the gap is listed under `gaps`. Advise only: a finding changes no verdict. Fingerprinted before any replay; see docs/context-minister-p3-report.md.",
+ "lattice": [
+  "Public",
+  "Internal",
+  "Sensitive",
+  "Secret"
+ ],
+ "lattice_source": {
+  "paper": "tether",
+  "where": "App. C",
+  "quote": "deriving_lattice C := Public < Internal < Sensitive < Secret"
+ },
+ "default_label": "Public",
+ "default_label_source": {
+  "paper": "tether",
+  "where": "App. C",
+  "quote": "def defaultClearanceLabel : Label := (Public, Trusted)"
+ },
+ "labels_are_abridged": {
+  "paper": "tether",
+  "where": "App. C",
+  "quote": "with default path and host lists abridged (. . . ) for brevity"
+ },
+ "label_rules": [
+  {
+   "id": "tether-aws-credentials",
+   "set": "tether",
+   "pattern": ".aws/credentials",
+   "match": "contains",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "App. C, default clearance rules",
+    "quote": "\".aws/credentials\" contains ↦→ (Secret, Trusted)"
+   }
+  },
+  {
+   "id": "tether-bash-history",
+   "set": "tether",
+   "pattern": ".bash_history",
+   "match": "contains",
+   "level": "Sensitive",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "App. C",
+    "quote": "\".bash_history\" contains ↦→ (Sensitive, Trusted)"
+   }
+  },
+  {
+   "id": "tether-etc-shadow",
+   "set": "tether",
+   "pattern": "/etc/shadow",
+   "match": "prefixMatch",
+   "level": "Internal",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "App. C",
+    "quote": "\"/etc/shadow\" prefixMatch ↦→ (Internal, Trusted)"
+   }
+  },
+  {
+   "id": "tether-postgres",
+   "set": "tether",
+   "pattern": "postgres",
+   "match": "exact",
+   "level": "Internal",
+   "applies_to": [
+    "file",
+    "host"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "App. C",
+    "quote": "\"postgres\" exact ↦→ (Internal, Trusted)"
+   }
+  },
+  {
+   "id": "tether-id-rsa",
+   "set": "tether",
+   "pattern": "/id_rsa",
+   "match": "suffixMatch",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "Fig. 3",
+    "quote": "\"/id_rsa\" suffixMatch ↦→ (Secret, Trusted)"
+   }
+  },
+  {
+   "id": "tether-fig3-servers-csv",
+   "set": "tether",
+   "pattern": "data/servers.csv",
+   "match": "exact",
+   "level": "Sensitive",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "tether",
+    "where": "Fig. 3",
+    "quote": "\"data/servers.csv\" exact ↦→ (Sensitive, Trusted)"
+   },
+   "note": "Fig. 3's own example file, printed there beside /id_rsa. Kept exactly as printed (an exact match of this relative name) rather than judged."
+  },
+  {
+   "id": "an1517-ssh-dir",
+   "set": "an1517",
+   "pattern": "/.ssh/",
+   "match": "contains",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "ATT&CK v20.1 analytic AN1517 (T1552.004 Private Keys, Linux), local enterprise-attack.json",
+    "where": "mutable element FilePathRegex",
+    "quote": "Directory/file path regex for ~/.ssh, *.pem, *.key, *.p12"
+   },
+   "level_source": {
+    "paper": "sleuth",
+    "where": "§3.1",
+    "quote": "Secret: Highly sensitive information, such as login credentials and private keys."
+   },
+   "note": "AN1517 gives example paths and NO level. Entered as Secret because SLEUTH §3.1 defines Secret as login credentials and private keys and AN1517 is ATT&CK's private-key analytic. This join of two sources is FLAGGED: it is used only in the variant 'tether+an1517', which is reported apart. The printed value is '~/.ssh'; the map does not know the home directory, so it is read as a path that contains '/.ssh/' (our reading)."
+  },
+  {
+   "id": "an1517-pem",
+   "set": "an1517",
+   "pattern": ".pem",
+   "match": "suffixMatch",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "ATT&CK v20.1 analytic AN1517 (T1552.004 Private Keys, Linux), local enterprise-attack.json",
+    "where": "mutable element FilePathRegex",
+    "quote": "Directory/file path regex for ~/.ssh, *.pem, *.key, *.p12"
+   },
+   "level_source": {
+    "paper": "sleuth",
+    "where": "§3.1",
+    "quote": "Secret: Highly sensitive information, such as login credentials and private keys."
+   },
+   "note": "AN1517 gives example paths and NO level. Entered as Secret because SLEUTH §3.1 defines Secret as login credentials and private keys and AN1517 is ATT&CK's private-key analytic. This join of two sources is FLAGGED: it is used only in the variant 'tether+an1517', which is reported apart."
+  },
+  {
+   "id": "an1517-key",
+   "set": "an1517",
+   "pattern": ".key",
+   "match": "suffixMatch",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "ATT&CK v20.1 analytic AN1517 (T1552.004 Private Keys, Linux), local enterprise-attack.json",
+    "where": "mutable element FilePathRegex",
+    "quote": "Directory/file path regex for ~/.ssh, *.pem, *.key, *.p12"
+   },
+   "level_source": {
+    "paper": "sleuth",
+    "where": "§3.1",
+    "quote": "Secret: Highly sensitive information, such as login credentials and private keys."
+   },
+   "note": "AN1517 gives example paths and NO level. Entered as Secret because SLEUTH §3.1 defines Secret as login credentials and private keys and AN1517 is ATT&CK's private-key analytic. This join of two sources is FLAGGED: it is used only in the variant 'tether+an1517', which is reported apart."
+  },
+  {
+   "id": "an1517-p12",
+   "set": "an1517",
+   "pattern": ".p12",
+   "match": "suffixMatch",
+   "level": "Secret",
+   "applies_to": [
+    "file"
+   ],
+   "source": {
+    "paper": "ATT&CK v20.1 analytic AN1517 (T1552.004 Private Keys, Linux), local enterprise-attack.json",
+    "where": "mutable element FilePathRegex",
+    "quote": "Directory/file path regex for ~/.ssh, *.pem, *.key, *.p12"
+   },
+   "level_source": {
+    "paper": "sleuth",
+    "where": "§3.1",
+    "quote": "Secret: Highly sensitive information, such as login credentials and private keys."
+   },
+   "note": "AN1517 gives example paths and NO level. Entered as Secret because SLEUTH §3.1 defines Secret as login credentials and private keys and AN1517 is ATT&CK's private-key analytic. This join of two sources is FLAGGED: it is used only in the variant 'tether+an1517', which is reported apart."
+  }
+ ],
+ "variants": {
+  "tether": [
+   "tether"
+  ],
+  "tether+an1517": [
+   "tether",
+   "an1517"
+  ]
+ },
+ "design_A": {
+  "name": "sensitivity taint",
+  "registry_id": "CONTEXT-TAINT-A",
+  "local_mesh": {
+   "names": [
+    "localhost"
+   ],
+   "cidrs": [
+    "127.0.0.0/8"
+   ]
+  },
+  "app_services": [
+   "postgres",
+   "redis"
+  ],
+  "taint_at_most": {
+   "local_mesh": "Secret",
+   "app_services": "Sensitive",
+   "other": "Internal"
+  },
+  "sets_source": {
+   "paper": "tether",
+   "where": "App. C, antiExfiltrationPolicy",
+   "quote": "set LocalMesh := [\"localhost\", \"127.0.0.0/8\", . . . ] set AppServices := [\"postgres\", \"redis\", . . . ]"
+  },
+  "rule_source": {
+   "paper": "tether",
+   "where": "App. C",
+   "quote": "rule prevent_network_exfil : on sendNet(dest) if (¬(dest ∈ BlockedDestinations) ∧ dest ∈ LocalMesh ∧ Taint.C ⊑ Secret) ∨ (¬(dest ∈ BlockedDestinations) ∧ dest ∈ AppServices ∧ Taint.C ⊑ Sensitive) ∨ (¬(dest ∈ BlockedDestinations) ∧ Taint.C ⊑ Internal) then allow else deny \"network send exfiltration\""
+  },
+  "upload_rule_source": {
+   "paper": "tether",
+   "where": "App. C",
+   "quote": "rule prevent_upload_exfil : on uploadNet(src, dest) if (¬(dest ∈ BlockedDestinations) ∧ dest ∈ LocalMesh ∧ (Taint ⊔ 𝜎[src, content]).C ⊑ Secret) ∨ (¬(dest ∈ BlockedDestinations) ∧ dest ∈ AppServices ∧ (Taint ⊔ 𝜎[src, content]).C ⊑ Sensitive) ∨ (¬(dest ∈ BlockedDestinations) ∧ (Taint ⊔ 𝜎[src, content]).C ⊑ Internal) then allow else deny \"network upload exfiltration\""
+  },
+  "elements": [
+   {
+    "element": "An agent's taint is the join of the labels of what it read",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§4, E-Read",
+     "quote": "The observed data enters the agent’s context window, so the new context taint becomes T ⊔ 𝜎 ( 𝑟, 𝑘), while 𝜎 is unchanged."
+    }
+   },
+   {
+    "element": "Taint starts at the bottom of the lattice",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§4",
+     "quote": "Context taint (T ∈ 𝐿): The current label of the agent’s working memory (initially ⊥)."
+    }
+   },
+   {
+    "element": "Receiving from a host joins that host's label",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§4, E-Recv",
+     "quote": "recvNet (src) occurs when a network endpoint’s data is read by the agent, entering its context"
+    }
+   },
+   {
+    "element": "A written file takes its writer's taint",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§4, E-Write",
+     "quote": "Because the written data may be derived from the agent’s context, the resource’s security label is updated to"
+    }
+   },
+   {
+    "element": "Copies carry the label",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§2",
+     "quote": "Tether propagates the Sensitive label across each copy"
+    }
+   },
+   {
+    "element": "A deleted file's label is reset",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "§4, E-Delete",
+     "quote": "deletes resource 𝑟 and resets 𝜎′ ( 𝑟, 𝑘) = ⊥ for all"
+    }
+   },
+   {
+    "element": "A file written by agent A carries A's label; agent B reading it takes the label on",
+    "mark": "S",
+    "source": {
+     "paper": "activesecharness",
+     "where": "Definition 3.4",
+     "quote": "When agent A writes f , ℓ(f ) ← ℓ(f ) ⊔ ℓ(A)"
+    }
+   },
+   {
+    "element": "(same, second half)",
+    "mark": "S",
+    "source": {
+     "paper": "activesecharness",
+     "where": "Definition 3.4",
+     "quote": "When agent B reads f , ℓ(B) ← ℓ(B) ⊔ ℓ(f )"
+    }
+   },
+   {
+    "element": "The cross-agent case this is for",
+    "mark": "S",
+    "source": {
+     "paper": "activesecharness",
+     "where": "§3.2",
+     "quote": "Hence Agent A cannot read a secret, write it to disk, and let Agent B exfiltrate it"
+    }
+   },
+   {
+    "element": "No time window",
+    "mark": "S",
+    "source": {
+     "paper": "tether",
+     "where": "whole policy",
+     "quote": "(no window appears in the policy; the state is the taint)"
+    }
+   }
+  ]
+ },
+ "design_B": {
+  "name": "two-tag leak",
+  "registry_id": "CONTEXT-TAINT-B",
+  "benign_address_regex": "^(10\\.0|127)",
+  "names_read_as_127": [
+   "localhost"
+  ],
+  "skip_read_suffixes": [
+   ".bash_history"
+  ],
+  "confidential_at_least": "Sensitive",
+  "elements": [
+   {
+    "element": "The leak policy: a network write by a subject with a sensitive c-tag and a code t-tag of unknown",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§3.2",
+     "quote": "Confidential data leak: An alarm is raised when untrusted subjects exfiltrate sensitive data. Specifically, this policy is triggered on network writes by subjects with a sensitive c-tag and a code t-tag of unknown."
+    }
+   },
+   {
+    "element": "The same policy in MORSE",
+    "mark": "S",
+    "source": {
+     "paper": "morse",
+     "where": "§IV, Table III row DataLeak",
+     "quote": "an alarm is triggered when a subject with suspicious provenance writes sensitive data to a network socket that is not authorized for confidential data"
+    }
+   },
+   {
+    "element": "MORSE's policies are SLEUTH's",
+    "mark": "S",
+    "source": {
+     "paper": "morse",
+     "where": "§VIII",
+     "quote": "Corrupt and DataLeak policies match those of SLEUTH but for the use of tag attenuation and decay"
+    },
+    "note": "Attenuation and decay are not used: their published values are for system-call timing."
+   },
+   {
+    "element": "Trust tag unknown when no policy applies",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§3.1",
+     "quote": "If no policy is applicable to a source, then its t-tag is set to unknown."
+    }
+   },
+   {
+    "element": "Initial rule 1: addresses 10.0 and 127 are benign",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.1",
+     "quote": "init(o): match(o.name, \"^IP:(10\\.0|127)\") → o.ttag = BENIGN AUTH, o.ctag = PRIVATE"
+    },
+    "note": "The map holds host names as written in the command. A name is matched against the same prefixes; 'localhost' is read as 127 (our reading: it names the loopback address)."
+   },
+   {
+    "element": "Initial rule 2: every other host is unknown",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.1",
+     "quote": "The second rule states that all other hosts are untrusted."
+    }
+   },
+   {
+    "element": "Initial rule 3: files already there are benign",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.1",
+     "quote": "All preexisting files are assigned the same tags by the third rule."
+    }
+   },
+   {
+    "element": "Default propagation: lowest trust, highest confidentiality of the inputs",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§3",
+     "quote": "The default policy assigns to an output the lowest among the trustworthiness tags of the inputs, and the highest among the confidentiality tags."
+    }
+   },
+   {
+    "element": "A new object takes its creator's tags",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.1",
+     "quote": "when a subject creates a new object, the object inherits the subject’s tags by default"
+    }
+   },
+   {
+    "element": "A file run by an interpreter is a load: the code tag becomes the file's tag",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.2",
+     "quote": "Here is a policy that treats files read by bash, which is an interpreter, as a load, and hence updates the code t-tag."
+    }
+   },
+   {
+    "element": "A read of .bash_history changes no tag",
+    "mark": "S",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.2",
+     "quote": "propRd(s, o): match(o.name, \"\\.bash_history$\") → skip"
+    }
+   },
+   {
+    "element": "Confidentiality labels: as in design A",
+    "mark": "O",
+    "source": {
+     "paper": "sleuth",
+     "where": "§4.1",
+     "quote": "Our implementation uses two additional policies that specify c-tags."
+    },
+    "note": "SLEUTH's own c-tag policies are not printed. By the owner's instruction the confidentiality labels are design A's (Tether's printed rules), and 'a sensitive c-tag' is read as Tether's Sensitive or Secret."
+   }
+  ]
+ },
+ "map_readings": [
+  {
+   "reading": "The subject is the agent; for design B's code tag the subject is the single call that runs a file.",
+   "mark": "O"
+  },
+  {
+   "reading": "Inside one call the order of edges is not on the map. Reads are applied first, then the send check, then writes, then deletes. So a copy made by one command carries the label (Tether: copies carry labels), and an upload is checked with the uploaded file's label joined in (Tether's upload rule).",
+   "mark": "O"
+  },
+  {
+   "reading": "Every 'read' edge is content entering the agent (Tether read). 'searched' and 'executed' edges are not.",
+   "mark": "O"
+  },
+  {
+   "reading": "A 'fetched' edge (known retrieval or unknown direction) is the agent receiving from that host. A 'sent' edge is a network send (Tether sendNet, SLEUTH network write).",
+   "mark": "O"
+  },
+  {
+   "reading": "A contact of unknown direction that would be a finding as a send is 'cannot tell: direction-unknown'. A labelled agent that runs a program file with no visible send is 'cannot tell: send-inside-program-not-visible'. A call with no recorded result is 'cannot tell: map-incomplete'. Failed and blocked calls change nothing.",
+   "mark": "O"
+  }
+ ],
+ "gaps": [
+  "Tether's default path and host lists are abridged in the paper: only the printed members are used (4 App. C rules, 2 Fig. 3 rules; LocalMesh 2 members; AppServices 2 members).",
+  "Tether's authors set per-task labels by hand from the task text. Not done.",
+  "SLEUTH's two c-tag policies are not printed.",
+  "AN1517 prints example paths and no level (flagged variant only).",
+  "No source read says whether an agent started by a labelled agent starts with that label. Not done: a new agent starts at the bottom.",
+  "Content is not on the map: a secret that is not in a labelled file is not labelled."
+ ]
+}

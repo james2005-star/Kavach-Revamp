@@ -1,0 +1,5109 @@
+{
+ "chain_techniques_with_no_rule": [
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 30,
+   "detection_strategies": 0,
+   "name": "LLM Prompt Crafting",
+   "steps": 34,
+   "technique": "AML.T0065"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 21,
+   "detection_strategies": 0,
+   "name": "Indirect",
+   "steps": 21,
+   "technique": "AML.T0051.001"
+  },
+  {
+   "atlas_mitigations": 13,
+   "attack_reference": null,
+   "chains": 20,
+   "detection_strategies": 0,
+   "name": "AI Agent Tool Invocation",
+   "steps": 23,
+   "technique": "AML.T0053"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 19,
+   "detection_strategies": 0,
+   "name": "Evade AI Model",
+   "steps": 19,
+   "technique": "AML.T0015"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": "T1078",
+   "chains": 17,
+   "detection_strategies": 0,
+   "name": "Valid Accounts",
+   "steps": 21,
+   "technique": "AML.T0012"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 17,
+   "detection_strategies": 0,
+   "name": "User Harm",
+   "steps": 19,
+   "technique": "AML.T0048.003"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 17,
+   "detection_strategies": 0,
+   "name": "Exfiltration via Cyber Means",
+   "steps": 17,
+   "technique": "AML.T0025"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 16,
+   "detection_strategies": 0,
+   "name": "Stage Capabilities",
+   "steps": 20,
+   "technique": "AML.T0079"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 15,
+   "detection_strategies": 0,
+   "name": "Prompt Infiltration via Public-Facing Application",
+   "steps": 16,
+   "technique": "AML.T0093"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 15,
+   "detection_strategies": 0,
+   "name": "AI-Enabled Product or Service",
+   "steps": 15,
+   "technique": "AML.T0047"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 13,
+   "detection_strategies": 1,
+   "name": "PowerShell",
+   "steps": 25,
+   "technique": "T1059.001"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 13,
+   "detection_strategies": 0,
+   "name": "Direct",
+   "steps": 13,
+   "technique": "AML.T0051.000"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 13,
+   "detection_strategies": 0,
+   "name": "LLM Jailbreak",
+   "steps": 13,
+   "technique": "AML.T0054"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1190",
+   "chains": 12,
+   "detection_strategies": 0,
+   "name": "Exploit Public-Facing Application",
+   "steps": 15,
+   "technique": "AML.T0049"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1552",
+   "chains": 11,
+   "detection_strategies": 0,
+   "name": "Unsecured Credentials",
+   "steps": 17,
+   "technique": "AML.T0055"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1587",
+   "chains": 11,
+   "detection_strategies": 0,
+   "name": "Develop Capabilities",
+   "steps": 12,
+   "technique": "AML.T0017"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 11,
+   "detection_strategies": 0,
+   "name": "LLM Prompt Obfuscation",
+   "steps": 12,
+   "technique": "AML.T0068"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 11,
+   "detection_strategies": 0,
+   "name": "Financial Harm",
+   "steps": 11,
+   "technique": "AML.T0048.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 10,
+   "detection_strategies": 1,
+   "name": "Spearphishing Attachment",
+   "steps": 12,
+   "technique": "T1566.001"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": "T1585",
+   "chains": 10,
+   "detection_strategies": 0,
+   "name": "Establish Accounts",
+   "steps": 11,
+   "technique": "AML.T0021"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 10,
+   "detection_strategies": 0,
+   "name": "Verify Attack",
+   "steps": 10,
+   "technique": "AML.T0042"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 10,
+   "detection_strategies": 1,
+   "name": "Malicious File",
+   "steps": 10,
+   "technique": "T1204.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 9,
+   "detection_strategies": 1,
+   "name": "File Deletion",
+   "steps": 15,
+   "technique": "T1070.004"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1059",
+   "chains": 9,
+   "detection_strategies": 0,
+   "name": "Command and Scripting Interpreter",
+   "steps": 12,
+   "technique": "AML.T0050"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 9,
+   "detection_strategies": 1,
+   "name": "Valid Accounts",
+   "steps": 12,
+   "technique": "T1078"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 9,
+   "detection_strategies": 1,
+   "name": "Exploit Public-Facing Application",
+   "steps": 11,
+   "technique": "T1190"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1036",
+   "chains": 9,
+   "detection_strategies": 0,
+   "name": "Masquerading",
+   "steps": 9,
+   "technique": "AML.T0074"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 9,
+   "detection_strategies": 1,
+   "name": "Data Encrypted for Impact",
+   "steps": 9,
+   "technique": "T1486"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 1,
+   "name": "Remote Desktop Protocol",
+   "steps": 16,
+   "technique": "T1021.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "Disable or Modify Tools",
+   "steps": 13,
+   "technique": "T1562.001"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "Autonomous Attack-Path Adaptation",
+   "steps": 10,
+   "technique": "AML.T0117"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 1,
+   "name": "Remote System Discovery",
+   "steps": 9,
+   "technique": "T1018"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 1,
+   "name": "System Information Discovery",
+   "steps": 9,
+   "technique": "T1082"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1596",
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "Search Open Technical Databases",
+   "steps": 8,
+   "technique": "AML.T0000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "Adversarial AI Attacks",
+   "steps": 8,
+   "technique": "AML.T0017.000"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "Erode AI Model Integrity",
+   "steps": 8,
+   "technique": "AML.T0031"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "AI Model Inference API Access",
+   "steps": 8,
+   "technique": "AML.T0040"
+  },
+  {
+   "atlas_mitigations": 7,
+   "attack_reference": null,
+   "chains": 8,
+   "detection_strategies": 0,
+   "name": "AI Intellectual Property Theft",
+   "steps": 8,
+   "technique": "AML.T0048.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 7,
+   "detection_strategies": 1,
+   "name": "Exfiltration Over C2 Channel",
+   "steps": 11,
+   "technique": "T1041"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 7,
+   "detection_strategies": 0,
+   "name": "Autonomous Reconnaissance",
+   "steps": 10,
+   "technique": "AML.T0116"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 7,
+   "detection_strategies": 0,
+   "name": "Models",
+   "steps": 7,
+   "technique": "AML.T0002.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1583",
+   "chains": 7,
+   "detection_strategies": 0,
+   "name": "Acquire Infrastructure",
+   "steps": 7,
+   "technique": "AML.T0008"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 7,
+   "detection_strategies": 1,
+   "name": "Windows Management Instrumentation",
+   "steps": 7,
+   "technique": "T1047"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Lateral Tool Transfer",
+   "steps": 12,
+   "technique": "T1570"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Web Protocols",
+   "steps": 11,
+   "technique": "T1071.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Process Discovery",
+   "steps": 10,
+   "technique": "T1057"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Web Shell",
+   "steps": 10,
+   "technique": "T1505.003"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": "T1595",
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Active Scanning",
+   "steps": 7,
+   "technique": "AML.T0006"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Cyber Communication Channel",
+   "steps": 7,
+   "technique": "AML.T0072"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Scheduled Task",
+   "steps": 7,
+   "technique": "T1053.005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Indicator Removal",
+   "steps": 7,
+   "technique": "T1070"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Modify Registry",
+   "steps": 7,
+   "technique": "T1112"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Windows Service",
+   "steps": 7,
+   "technique": "T1543.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Credentials from Password Stores",
+   "steps": 7,
+   "technique": "T1555"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Datasets",
+   "steps": 6,
+   "technique": "AML.T0002.000"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": "T1195.002",
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Software",
+   "steps": 6,
+   "technique": "AML.T0010.001"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Model Repository",
+   "steps": 6,
+   "technique": "AML.T0010.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1005",
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Data from Local System",
+   "steps": 6,
+   "technique": "AML.T0037"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "External Harms",
+   "steps": 6,
+   "technique": "AML.T0048"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1684.001",
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Impersonation",
+   "steps": 6,
+   "technique": "AML.T0073"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1189",
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Drive-by Compromise",
+   "steps": 6,
+   "technique": "AML.T0078"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Models",
+   "steps": 6,
+   "technique": "AML.T0115.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 0,
+   "name": "Outputs from AI Models",
+   "steps": 6,
+   "technique": "AML.T0135"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Network Service Discovery",
+   "steps": 6,
+   "technique": "T1046"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Network Share Discovery",
+   "steps": 6,
+   "technique": "T1135"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 6,
+   "detection_strategies": 1,
+   "name": "Archive via Utility",
+   "steps": 6,
+   "technique": "T1560.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Embedded Payloads",
+   "steps": 8,
+   "technique": "T1027.009"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1588.002",
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Software Tools",
+   "steps": 6,
+   "technique": "AML.T0016.001"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "AI Agent Tools",
+   "steps": 6,
+   "technique": "AML.T0085.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "SMB/Windows Admin Shares",
+   "steps": 6,
+   "technique": "T1021.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Visual Basic",
+   "steps": 6,
+   "technique": "T1059.005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Domain Account",
+   "steps": 6,
+   "technique": "T1087.002"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Replicate Behavior from Model Outputs",
+   "steps": 5,
+   "technique": "AML.T0005.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "AI Service Proxies",
+   "steps": 5,
+   "technique": "AML.T0008.005"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Generative AI",
+   "steps": 5,
+   "technique": "AML.T0016.002"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "AI Artifact Collection",
+   "steps": 5,
+   "technique": "AML.T0035"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Full AI Model Access",
+   "steps": 5,
+   "technique": "AML.T0044"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Triggered",
+   "steps": 5,
+   "technique": "AML.T0051.002"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "LLM Response Rendering",
+   "steps": 5,
+   "technique": "AML.T0077"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Thread",
+   "steps": 5,
+   "technique": "AML.T0080.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Modify AI Agent Configuration",
+   "steps": 5,
+   "technique": "AML.T0081"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 0,
+   "name": "Local AI Agent",
+   "steps": 5,
+   "technique": "AML.T0112.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "System Network Configuration Discovery",
+   "steps": 5,
+   "technique": "T1016"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Command and Scripting Interpreter",
+   "steps": 5,
+   "technique": "T1059"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Exploitation for Privilege Escalation",
+   "steps": 5,
+   "technique": "T1068"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 5,
+   "detection_strategies": 1,
+   "name": "Exploitation for Client Execution",
+   "steps": 5,
+   "technique": "T1203"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Dynamic-link Library Injection",
+   "steps": 10,
+   "technique": "T1055.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Symmetric Cryptography",
+   "steps": 7,
+   "technique": "T1573.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Enterprise Resource Discovery",
+   "steps": 5,
+   "technique": "AML.T0075"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Enterprise Environment Discovery",
+   "steps": 5,
+   "technique": "AML.T0089"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Generate Malicious Commands",
+   "steps": 5,
+   "technique": "AML.T0102"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Data from Local System",
+   "steps": 5,
+   "technique": "T1005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "SSH",
+   "steps": 5,
+   "technique": "T1021.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "System Shutdown/Reboot",
+   "steps": 5,
+   "technique": "T1529"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Discover AI Artifacts",
+   "steps": 4,
+   "technique": "AML.T0007"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "User Execution",
+   "steps": 4,
+   "technique": "AML.T0011"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Unsafe AI Artifacts",
+   "steps": 4,
+   "technique": "AML.T0011.000"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Modify AI Model Weights",
+   "steps": 4,
+   "technique": "AML.T0018.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1213",
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Data from Information Repositories",
+   "steps": 4,
+   "technique": "AML.T0036"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "White-Box Optimization",
+   "steps": 4,
+   "technique": "AML.T0043.000"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Special Character Sets",
+   "steps": 4,
+   "technique": "AML.T0069.000"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "System Instruction Keywords",
+   "steps": 4,
+   "technique": "AML.T0069.001"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "RAG Poisoning",
+   "steps": 4,
+   "technique": "AML.T0070"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Memory",
+   "steps": 4,
+   "technique": "AML.T0080.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1589",
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Gather Victim Identity Information",
+   "steps": 4,
+   "technique": "AML.T0087"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1593.003",
+   "chains": 4,
+   "detection_strategies": 0,
+   "name": "Code Repositories",
+   "steps": 4,
+   "technique": "AML.T0095.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "System Owner/User Discovery",
+   "steps": 4,
+   "technique": "T1033"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Masquerading",
+   "steps": 4,
+   "technique": "T1036"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Process Injection",
+   "steps": 4,
+   "technique": "T1055"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Windows Command Shell",
+   "steps": 4,
+   "technique": "T1059.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Proxy",
+   "steps": 4,
+   "technique": "T1090"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Automated Collection",
+   "steps": 4,
+   "technique": "T1119"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Drive-by Compromise",
+   "steps": 4,
+   "technique": "T1189"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Service Stop",
+   "steps": 4,
+   "technique": "T1489"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Pass the Hash",
+   "steps": 4,
+   "technique": "T1550.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Spearphishing Link",
+   "steps": 4,
+   "technique": "T1566.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Service Execution",
+   "steps": 4,
+   "technique": "T1569.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 4,
+   "detection_strategies": 1,
+   "name": "Vulnerability Scanning",
+   "steps": 4,
+   "technique": "T1595.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Match Legitimate Resource Name or Location",
+   "steps": 6,
+   "technique": "T1036.005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Domain Groups",
+   "steps": 6,
+   "technique": "T1069.002"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Generate Deepfakes",
+   "steps": 4,
+   "technique": "AML.T0088"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Query Registry",
+   "steps": 4,
+   "technique": "T1012"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Brute Force",
+   "steps": 4,
+   "technique": "T1110"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Remote Access Tools",
+   "steps": 4,
+   "technique": "T1219"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1596.005",
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Scan Databases",
+   "steps": 3,
+   "technique": "AML.T0000.003"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Acquire Public AI Artifacts",
+   "steps": 3,
+   "technique": "AML.T0002"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Search Application Repositories",
+   "steps": 3,
+   "technique": "AML.T0004"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Replicate AI Model Behavior",
+   "steps": 3,
+   "technique": "AML.T0005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1583.001",
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Domains",
+   "steps": 3,
+   "technique": "AML.T0008.002"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "AI Agent Tool",
+   "steps": 3,
+   "technique": "AML.T0010.005"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Poisoned AI Agent Tool",
+   "steps": 3,
+   "technique": "AML.T0011.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Adversarial AI Attack Implementations",
+   "steps": 3,
+   "technique": "AML.T0016.000"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Training Data Poisoning",
+   "steps": 3,
+   "technique": "AML.T0020"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Exfiltration via AI Inference API",
+   "steps": 3,
+   "technique": "AML.T0024"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Black-Box Transfer",
+   "steps": 3,
+   "technique": "AML.T0043.002"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Manual Modification",
+   "steps": 3,
+   "technique": "AML.T0043.003"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Discover AI Model Outputs",
+   "steps": 3,
+   "technique": "AML.T0063"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Retrieval Content Crafting",
+   "steps": 3,
+   "technique": "AML.T0066"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "RAG Databases",
+   "steps": 3,
+   "technique": "AML.T0085.000"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1593",
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Search Open Websites/Domains",
+   "steps": 3,
+   "technique": "AML.T0095"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "AI Agent Tool Credential Harvesting",
+   "steps": 3,
+   "technique": "AML.T0098"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1611",
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Escape to Host",
+   "steps": 3,
+   "technique": "AML.T0105"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "AI Agent",
+   "steps": 3,
+   "technique": "AML.T0108"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "AI Agent Tools",
+   "steps": 3,
+   "technique": "AML.T0115.002"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Centralized AI Service Request Routing",
+   "steps": 3,
+   "technique": "AML.T0140"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "LLM Prompt Propagation",
+   "steps": 3,
+   "technique": "AML.T0143"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 0,
+   "name": "Embed Malicious Code in AI Artifacts",
+   "steps": 3,
+   "technique": "AML.T0148"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "System Network Connections Discovery",
+   "steps": 3,
+   "technique": "T1049"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "JavaScript",
+   "steps": 3,
+   "technique": "T1059.007"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Local Data Staging",
+   "steps": 3,
+   "technique": "T1074.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "External Proxy",
+   "steps": 3,
+   "technique": "T1090.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Token Impersonation/Theft",
+   "steps": 3,
+   "technique": "T1134.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Domain Account",
+   "steps": 3,
+   "technique": "T1136.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Domain Trust Discovery",
+   "steps": 3,
+   "technique": "T1482"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Group Policy Modification",
+   "steps": 3,
+   "technique": "T1484.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Inhibit System Recovery",
+   "steps": 3,
+   "technique": "T1490"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Internal Defacement",
+   "steps": 3,
+   "technique": "T1491.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Security Software Discovery",
+   "steps": 3,
+   "technique": "T1518.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Kerberoasting",
+   "steps": 3,
+   "technique": "T1558.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 3,
+   "detection_strategies": 1,
+   "name": "Phishing",
+   "steps": 3,
+   "technique": "T1566"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Autonomous Exploit Development",
+   "steps": 6,
+   "technique": "AML.T0017.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Standard Encoding",
+   "steps": 5,
+   "technique": "T1132.001"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Denial of AI Service",
+   "steps": 3,
+   "technique": "AML.T0029"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Tool Definitions",
+   "steps": 3,
+   "technique": "AML.T0084.001"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1550.001",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Application Access Token",
+   "steps": 3,
+   "technique": "AML.T0091.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1027",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Obfuscated Files or Information",
+   "steps": 3,
+   "technique": "AML.T0123"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Python",
+   "steps": 3,
+   "technique": "T1059.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Compromise Software Supply Chain",
+   "steps": 3,
+   "technique": "T1195.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Malicious Link",
+   "steps": 3,
+   "technique": "T1204.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Unsecured Credentials",
+   "steps": 3,
+   "technique": "T1552"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Encrypted Channel",
+   "steps": 3,
+   "technique": "T1573"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Asymmetric Cryptography",
+   "steps": 3,
+   "technique": "T1573.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Active Scanning",
+   "steps": 3,
+   "technique": "T1595"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Scanning IP Blocks",
+   "steps": 3,
+   "technique": "T1595.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Search Open AI Vulnerability Analysis",
+   "steps": 2,
+   "technique": "AML.T0001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1594",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Search Victim-Owned Websites",
+   "steps": 2,
+   "technique": "AML.T0003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Consumer Hardware",
+   "steps": 2,
+   "technique": "AML.T0008.001"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": "T1195",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Supply Chain Compromise",
+   "steps": 2,
+   "technique": "AML.T0010"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Malicious Package",
+   "steps": 2,
+   "technique": "AML.T0011.001"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Discover AI Model Ontology",
+   "steps": 2,
+   "technique": "AML.T0013"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Discover AI Model Family",
+   "steps": 2,
+   "technique": "AML.T0014"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1588",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Obtain Capabilities",
+   "steps": 2,
+   "technique": "AML.T0016"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Agentic AI",
+   "steps": 2,
+   "technique": "AML.T0016.004"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Modify AI Model Architecture",
+   "steps": 2,
+   "technique": "AML.T0018.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Physical Environment Access",
+   "steps": 2,
+   "technique": "AML.T0041"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Black-Box Optimization",
+   "steps": 2,
+   "technique": "AML.T0043.001"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Insert Backdoor Trigger",
+   "steps": 2,
+   "technique": "AML.T0043.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Reputational Harm",
+   "steps": 2,
+   "technique": "AML.T0048.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Societal Harm",
+   "steps": 2,
+   "technique": "AML.T0048.002"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1566",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Phishing",
+   "steps": 2,
+   "technique": "AML.T0052"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Spearphishing via Social Engineering LLM",
+   "steps": 2,
+   "technique": "AML.T0052.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Links",
+   "steps": 2,
+   "technique": "AML.T0067.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Credentials from AI Agent Configuration",
+   "steps": 2,
+   "technique": "AML.T0083"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Activation Triggers",
+   "steps": 2,
+   "technique": "AML.T0084.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Manipulate User LLM Chat History",
+   "steps": 2,
+   "technique": "AML.T0092"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Delay Execution of LLM Instructions",
+   "steps": 2,
+   "technique": "AML.T0094"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Deploy AI Agent",
+   "steps": 2,
+   "technique": "AML.T0103"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1212",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Exploitation for Credential Access",
+   "steps": 2,
+   "technique": "AML.T0106"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Definition and Instructions",
+   "steps": 2,
+   "technique": "AML.T0110.000"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Communication via Shared Artifacts",
+   "steps": 2,
+   "technique": "AML.T0118.000"
+  },
+  {
+   "atlas_mitigations": 7,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Autonomous Attack Orchestration",
+   "steps": 2,
+   "technique": "AML.T0124"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1119",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Automated Collection",
+   "steps": 2,
+   "technique": "AML.T0126"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": "T1586",
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Compromise Accounts",
+   "steps": 2,
+   "technique": "AML.T0139"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Transform AI Model for Attack Development",
+   "steps": 2,
+   "technique": "AML.T0146"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Training on Poisoned Data",
+   "steps": 2,
+   "technique": "AML.T0147.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Analyze AI Side Channels",
+   "steps": 2,
+   "technique": "AML.T0150"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "OS Credential Dumping",
+   "steps": 2,
+   "technique": "T1003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "System Service Discovery",
+   "steps": 2,
+   "technique": "T1007"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Internet Connection Discovery",
+   "steps": 2,
+   "technique": "T1016.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Remote Services",
+   "steps": 2,
+   "technique": "T1021"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Network Sniffing",
+   "steps": 2,
+   "technique": "T1040"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Clear Windows Event Logs",
+   "steps": 2,
+   "technique": "T1070.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Clear Linux or Mac System Logs",
+   "steps": 2,
+   "technique": "T1070.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Mail Protocols",
+   "steps": 2,
+   "technique": "T1071.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Default Accounts",
+   "steps": 2,
+   "technique": "T1078.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Domain Accounts",
+   "steps": 2,
+   "technique": "T1078.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Account Discovery",
+   "steps": 2,
+   "technique": "T1087"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Local Account",
+   "steps": 2,
+   "technique": "T1087.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Internal Proxy",
+   "steps": 2,
+   "technique": "T1090.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Multi-hop Proxy",
+   "steps": 2,
+   "technique": "T1090.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Non-Application Layer Protocol",
+   "steps": 2,
+   "technique": "T1095"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Account Manipulation",
+   "steps": 2,
+   "technique": "T1098"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Multi-Factor Authentication Interception",
+   "steps": 2,
+   "technique": "T1111"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Data Encoding",
+   "steps": 2,
+   "technique": "T1132"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Access Token Manipulation",
+   "steps": 2,
+   "technique": "T1134"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Create Process with Token",
+   "steps": 2,
+   "technique": "T1134.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Exploitation of Remote Services",
+   "steps": 2,
+   "technique": "T1210"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Linux and Mac Permissions",
+   "steps": 2,
+   "technique": "T1222.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Virtualization/Sandbox Evasion",
+   "steps": 2,
+   "technique": "T1497"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Time Based Checks",
+   "steps": 2,
+   "technique": "T1497.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Bootkit",
+   "steps": 2,
+   "technique": "T1542.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Winlogon Helper DLL",
+   "steps": 2,
+   "technique": "T1547.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Archive Collected Data",
+   "steps": 2,
+   "technique": "T1560"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 0,
+   "name": "Disable or Modify System Firewall",
+   "steps": 2,
+   "technique": "T1562.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Run Virtual Instance",
+   "steps": 2,
+   "technique": "T1564.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Exfiltration Over Web Service",
+   "steps": 2,
+   "technique": "T1567"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Compromise Accounts",
+   "steps": 2,
+   "technique": "T1586"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Malware",
+   "steps": 2,
+   "technique": "T1587.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Gather Victim Network Information",
+   "steps": 2,
+   "technique": "T1590"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 2,
+   "detection_strategies": 1,
+   "name": "Client Configurations",
+   "steps": 2,
+   "technique": "T1592.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Inter-Process Communication",
+   "steps": 4,
+   "technique": "T1559"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Windows Remote Management",
+   "steps": 3,
+   "technique": "T1021.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1588.005",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Exploits",
+   "steps": 2,
+   "technique": "AML.T0016.003"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Exploit Automated Artifact Processing Pipeline",
+   "steps": 2,
+   "technique": "AML.T0119"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Steganography",
+   "steps": 2,
+   "technique": "T1001.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Rootkit",
+   "steps": 2,
+   "technique": "T1014"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Data from Network Shared Drive",
+   "steps": 2,
+   "technique": "T1039"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Input Capture",
+   "steps": 2,
+   "technique": "T1056"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Data Staged",
+   "steps": 2,
+   "technique": "T1074"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Traffic Signaling",
+   "steps": 2,
+   "technique": "T1205"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Reflective Code Loading",
+   "steps": 2,
+   "technique": "T1620"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Pre-Print Repositories",
+   "steps": 1,
+   "technique": "AML.T0000.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Agent Configuration",
+   "steps": 1,
+   "technique": "AML.T0002.002"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Replicate Behavior from Gathered AI Artifacts",
+   "steps": 1,
+   "technique": "AML.T0005.000"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Probe AI Agent Trigger Channels",
+   "steps": 1,
+   "technique": "AML.T0006.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Development Workspaces",
+   "steps": 1,
+   "technique": "AML.T0008.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Physical Countermeasures",
+   "steps": 1,
+   "technique": "AML.T0008.003"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1195.003",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Hardware",
+   "steps": 1,
+   "technique": "AML.T0010.000"
+  },
+  {
+   "atlas_mitigations": 7,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Data Repository",
+   "steps": 1,
+   "technique": "AML.T0010.002"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Container Registry",
+   "steps": 1,
+   "technique": "AML.T0010.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1204",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Malicious Link",
+   "steps": 1,
+   "technique": "AML.T0011.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Agent Tools",
+   "steps": 1,
+   "technique": "AML.T0017.002"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": "T1587.001",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Malware",
+   "steps": 1,
+   "technique": "AML.T0017.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Hardware Trojans",
+   "steps": 1,
+   "technique": "AML.T0017.004"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Modify AI Model Input/Output Processing",
+   "steps": 1,
+   "technique": "AML.T0018.003"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Craft Adversarial Data",
+   "steps": 1,
+   "technique": "AML.T0043"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Erode Dataset Integrity",
+   "steps": 1,
+   "technique": "AML.T0059"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Publish Hallucinated Entities",
+   "steps": 1,
+   "technique": "AML.T0060"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "LLM Prompt Self-Replication",
+   "steps": 1,
+   "technique": "AML.T0061"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Discover LLM Hallucinations",
+   "steps": 1,
+   "technique": "AML.T0062"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Gather RAG-Indexed Targets",
+   "steps": 1,
+   "technique": "AML.T0064"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Source Attribution",
+   "steps": 1,
+   "technique": "AML.T0067.000"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Action Summaries",
+   "steps": 1,
+   "technique": "AML.T0067.002"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "System Prompt",
+   "steps": 1,
+   "technique": "AML.T0069.002"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "False RAG Entry Injection",
+   "steps": 1,
+   "technique": "AML.T0071"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Corrupt AI Model Files to Impair Scanning",
+   "steps": 1,
+   "technique": "AML.T0076"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "RAG Credential Harvesting",
+   "steps": 1,
+   "technique": "AML.T0082"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Discover AI Agent Configuration",
+   "steps": 1,
+   "technique": "AML.T0084"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Embedded Knowledge",
+   "steps": 1,
+   "technique": "AML.T0084.000"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Call Chains",
+   "steps": 1,
+   "technique": "AML.T0084.003"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Conversation Context and Memory",
+   "steps": 1,
+   "technique": "AML.T0085.002"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1003",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "OS Credential Dumping",
+   "steps": 1,
+   "technique": "AML.T0090"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1550.004",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Web Session Cookie",
+   "steps": 1,
+   "technique": "AML.T0091.001"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Service API",
+   "steps": 1,
+   "technique": "AML.T0096"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1497",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Virtualization/Sandbox Evasion",
+   "steps": 1,
+   "technique": "AML.T0097"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Agent Clickbait",
+   "steps": 1,
+   "technique": "AML.T0100"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1211",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Exploitation for Defense Evasion",
+   "steps": 1,
+   "technique": "AML.T0107"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Supply Chain Rug Pull",
+   "steps": 1,
+   "technique": "AML.T0109"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Implementation",
+   "steps": 1,
+   "technique": "AML.T0110.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Supply Chain Reputation Inflation",
+   "steps": 1,
+   "technique": "AML.T0111"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Machine Compromise",
+   "steps": 1,
+   "technique": "AML.T0112"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Artifacts",
+   "steps": 1,
+   "technique": "AML.T0112.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": "T1539",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Steal Web Session Cookie",
+   "steps": 1,
+   "technique": "AML.T0113"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Service Web Interface",
+   "steps": 1,
+   "technique": "AML.T0114"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Datasets",
+   "steps": 1,
+   "technique": "AML.T0115.000"
+  },
+  {
+   "atlas_mitigations": 5,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Direct Agent Communication",
+   "steps": 1,
+   "technique": "AML.T0118.001"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Artifact Repository",
+   "steps": 1,
+   "technique": "AML.T0120"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Agent Environment Reconstruction",
+   "steps": 1,
+   "technique": "AML.T0121"
+  },
+  {
+   "atlas_mitigations": 4,
+   "attack_reference": "T1210",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Exploitation of Remote Services",
+   "steps": 1,
+   "technique": "AML.T0122"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1136",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Create Account",
+   "steps": 1,
+   "technique": "AML.T0125"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1074",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Data Staged",
+   "steps": 1,
+   "technique": "AML.T0127"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": "T1584",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Compromise Infrastructure",
+   "steps": 1,
+   "technique": "AML.T0128"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Agent Response Biasing",
+   "steps": 1,
+   "technique": "AML.T0130"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Crafted AI Assistant Links",
+   "steps": 1,
+   "technique": "AML.T0131"
+  },
+  {
+   "atlas_mitigations": 1,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Misconfigured or Publicly Exposed AI Services",
+   "steps": 1,
+   "technique": "AML.T0132"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Exfiltration via AI User Interface",
+   "steps": 1,
+   "technique": "AML.T0136"
+  },
+  {
+   "atlas_mitigations": 6,
+   "attack_reference": "T1070",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Indicator Removal",
+   "steps": 1,
+   "technique": "AML.T0138"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "AI Service Request Metadata Sanitization",
+   "steps": 1,
+   "technique": "AML.T0141"
+  },
+  {
+   "atlas_mitigations": 2,
+   "attack_reference": "T1546",
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Event Triggered Execution",
+   "steps": 1,
+   "technique": "AML.T0142"
+  },
+  {
+   "atlas_mitigations": 3,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Training Process Tampering",
+   "steps": 1,
+   "technique": "AML.T0147.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Manipulate AI Model at Runtime",
+   "steps": 1,
+   "technique": "AML.T0149"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Induce Hardware Faults",
+   "steps": 1,
+   "technique": "AML.T0151"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Activate Hardware Trojan",
+   "steps": 1,
+   "technique": "AML.T0152"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Collect Data from Accelerator Memory",
+   "steps": 1,
+   "technique": "AML.T0153"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Data Obfuscation",
+   "steps": 1,
+   "technique": "T1001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Protocol or Service Impersonation",
+   "steps": 1,
+   "technique": "T1001.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "NTDS",
+   "steps": 1,
+   "technique": "T1003.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "LSA Secrets",
+   "steps": 1,
+   "technique": "T1003.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "DCSync",
+   "steps": 1,
+   "technique": "T1003.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Steganography",
+   "steps": 1,
+   "technique": "T1027.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Compile After Delivery",
+   "steps": 1,
+   "technique": "T1027.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Scheduled Transfer",
+   "steps": 1,
+   "technique": "T1029"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Data Transfer Size Limits",
+   "steps": 1,
+   "technique": "T1030"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Rename Legitimate Utilities",
+   "steps": 1,
+   "technique": "T1036.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Masquerade Task or Service",
+   "steps": 1,
+   "technique": "T1036.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Masquerade File Type",
+   "steps": 1,
+   "technique": "T1036.008"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Boot or Logon Initialization Scripts",
+   "steps": 1,
+   "technique": "T1037"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "RC Scripts",
+   "steps": 1,
+   "technique": "T1037.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+   "steps": 1,
+   "technique": "T1048.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Keylogging",
+   "steps": 1,
+   "technique": "T1056.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Web Portal Capture",
+   "steps": 1,
+   "technique": "T1056.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Security Software Discovery",
+   "steps": 1,
+   "technique": "T1063"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Permission Groups Discovery",
+   "steps": 1,
+   "technique": "T1069"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Timestomp",
+   "steps": 1,
+   "technique": "T1070.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Application Layer Protocol",
+   "steps": 1,
+   "technique": "T1071"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "DNS",
+   "steps": 1,
+   "technique": "T1071.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Remote Data Staging",
+   "steps": 1,
+   "technique": "T1074.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Remote Desktop Protocol",
+   "steps": 1,
+   "technique": "T1076"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Cloud Accounts",
+   "steps": 1,
+   "technique": "T1078.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Taint Shared Content",
+   "steps": 1,
+   "technique": "T1080"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Password Spraying",
+   "steps": 1,
+   "technique": "T1110.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Remote Email Collection",
+   "steps": 1,
+   "technique": "T1114.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Peripheral Device Discovery",
+   "steps": 1,
+   "technique": "T1120"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "External Remote Services",
+   "steps": 1,
+   "technique": "T1133"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Create Account",
+   "steps": 1,
+   "technique": "T1136"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Local Account",
+   "steps": 1,
+   "technique": "T1136.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Office Application Startup",
+   "steps": 1,
+   "technique": "T1137"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Image File Execution Options Injection",
+   "steps": 1,
+   "technique": "T1183"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Browser Session Hijacking",
+   "steps": 1,
+   "technique": "T1185"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Supply Chain Compromise",
+   "steps": 1,
+   "technique": "T1195"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Trusted Relationship",
+   "steps": 1,
+   "technique": "T1199"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "User Execution",
+   "steps": 1,
+   "technique": "T1204"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Exploitation for Stealth",
+   "steps": 1,
+   "technique": "T1211"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Exploitation for Credential Access",
+   "steps": 1,
+   "technique": "T1212"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Browser Information Discovery",
+   "steps": 1,
+   "technique": "T1217"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "System Binary Proxy Execution",
+   "steps": 1,
+   "technique": "T1218"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "InstallUtil",
+   "steps": 1,
+   "technique": "T1218.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Msiexec",
+   "steps": 1,
+   "technique": "T1218.007"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "File and Directory Permissions Modification",
+   "steps": 1,
+   "technique": "T1222"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Resource Hijacking",
+   "steps": 1,
+   "technique": "T1496"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Server Software Component",
+   "steps": 1,
+   "technique": "T1505"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Transport Agent",
+   "steps": 1,
+   "technique": "T1505.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "IIS Components",
+   "steps": 1,
+   "technique": "T1505.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Data from Cloud Storage",
+   "steps": 1,
+   "technique": "T1530"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Event Triggered Execution",
+   "steps": 1,
+   "technique": "T1546"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Component Object Model Hijacking",
+   "steps": 1,
+   "technique": "T1546.015"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Shortcut Modification",
+   "steps": 1,
+   "technique": "T1547.009"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Pass the Ticket",
+   "steps": 1,
+   "technique": "T1550.003"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Credentials in Registry",
+   "steps": 1,
+   "technique": "T1552.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Subvert Trust Controls",
+   "steps": 1,
+   "technique": "T1553"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Code Signing",
+   "steps": 1,
+   "technique": "T1553.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Install Root Certificate",
+   "steps": 1,
+   "technique": "T1553.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Code Signing Policy Modification",
+   "steps": 1,
+   "technique": "T1553.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Adversary-in-the-Middle",
+   "steps": 1,
+   "technique": "T1557"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Name Resolution Poisoning and SMB Relay",
+   "steps": 1,
+   "technique": "T1557.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Archive via Library",
+   "steps": 1,
+   "technique": "T1560.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Disk Wipe",
+   "steps": 1,
+   "technique": "T1561"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Disk Content Wipe",
+   "steps": 1,
+   "technique": "T1561.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Disk Structure Wipe",
+   "steps": 1,
+   "technique": "T1561.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Impair Defenses",
+   "steps": 1,
+   "technique": "T1562"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Disable Windows Event Logging",
+   "steps": 1,
+   "technique": "T1562.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "Safe Mode Boot",
+   "steps": 1,
+   "technique": "T1562.009"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "RDP Hijacking",
+   "steps": 1,
+   "technique": "T1563.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Hidden Files and Directories",
+   "steps": 1,
+   "technique": "T1564.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "NTFS File Attributes",
+   "steps": 1,
+   "technique": "T1564.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Email Hiding Rules",
+   "steps": 1,
+   "technique": "T1564.008"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Exfiltration to Cloud Storage",
+   "steps": 1,
+   "technique": "T1567.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Domain Generation Algorithms",
+   "steps": 1,
+   "technique": "T1568.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "System Services",
+   "steps": 1,
+   "technique": "T1569"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Non-Standard Port",
+   "steps": 1,
+   "technique": "T1571"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "DLL",
+   "steps": 1,
+   "technique": "T1574.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "DLL Side-Loading",
+   "steps": 1,
+   "technique": "T1574.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Path Interception by PATH Environment Variable",
+   "steps": 1,
+   "technique": "T1574.007"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Services Registry Permissions Weakness",
+   "steps": 1,
+   "technique": "T1574.011"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Server",
+   "steps": 1,
+   "technique": "T1583.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Malvertising",
+   "steps": 1,
+   "technique": "T1583.008"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Compromise Infrastructure",
+   "steps": 1,
+   "technique": "T1584"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Credentials",
+   "steps": 1,
+   "technique": "T1589.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Network Topology",
+   "steps": 1,
+   "technique": "T1590.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Search Open Websites/Domains",
+   "steps": 1,
+   "technique": "T1593"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Search Engines",
+   "steps": 1,
+   "technique": "T1593.002"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Spearphishing Voice",
+   "steps": 1,
+   "technique": "T1598.004"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "SEO Poisoning",
+   "steps": 1,
+   "technique": "T1608.006"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Deploy Container",
+   "steps": 1,
+   "technique": "T1610"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "System Location Discovery",
+   "steps": 1,
+   "technique": "T1614"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "System Language Discovery",
+   "steps": 1,
+   "technique": "T1614.001"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Group Policy Discovery",
+   "steps": 1,
+   "technique": "T1615"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Multi-Factor Authentication Request Generation",
+   "steps": 1,
+   "technique": "T1621"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Debugger Evasion",
+   "steps": 1,
+   "technique": "T1622"
+  },
+  {
+   "atlas_mitigations": 0,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 1,
+   "name": "Financial Theft",
+   "steps": 1,
+   "technique": "T1657"
+  }
+ ],
+ "chains": [
+  {
+   "chain": "chain:af:Black Basta Ransomware",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 7,
+   "n": 38,
+   "name": "Black Basta Ransomware",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:CISA AA22-138B VMWare Workspace (Alt)",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 5,
+   "n": 9,
+   "name": "CISA AA22-138B VMWare Workspace (Alt)",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:CISA AA22-138B VMWare Workspace (TA1)",
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 10,
+   "name": "CISA AA22-138B VMWare Workspace (TA1)",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:CISA AA22-138B VMWare Workspace (TA2)",
+   "k": 7,
+   "k_v1_parent_reading": 7,
+   "k_with_atlas_attack_reference": 7,
+   "k_with_sigma_or_atomic_link": 7,
+   "n": 11,
+   "name": "CISA AA22-138B VMWare Workspace (TA2)",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:CISA Iranian APT",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 6,
+   "n": 22,
+   "name": "CISA Iranian APT",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Cobalt Kitty Campaign",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 6,
+   "n": 27,
+   "name": "Cobalt Kitty Campaign",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Conti CISA Alert",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 13,
+   "name": "Conti CISA Alert",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Conti PWC",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 5,
+   "name": "Conti PWC",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Conti Ransomware",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 18,
+   "name": "Conti Ransomware",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:DFIR - BumbleBee Round 2",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 4,
+   "n": 19,
+   "name": "DFIR - BumbleBee Round 2",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Equifax Breach",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 12,
+   "name": "Equifax Breach (with Mitigations/Detections)",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Example Attack Tree",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 0,
+   "name": "Example Attack Tree",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:FIN13 Case 1",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 36,
+   "name": "FIN13 Case 1",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:FIN13 Case 2",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 6,
+   "n": 16,
+   "name": "FIN13 Case 2",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Gootloader",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 8,
+   "n": 36,
+   "name": "Gootloader",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Hancitor DLL",
+   "k": 8,
+   "k_v1_parent_reading": 9,
+   "k_with_atlas_attack_reference": 8,
+   "k_with_sigma_or_atomic_link": 10,
+   "n": 22,
+   "name": "Hancitor DLL",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Ivanti Vulnerabilities",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 6,
+   "n": 18,
+   "name": "Ivanti Vulnerabilities",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:JP Morgan Breach",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 11,
+   "name": "JP Morgan Breach",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:MITRE NERVE",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 6,
+   "n": 24,
+   "name": "MITRE NERVE",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Maastricht University Ransomware",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 5,
+   "n": 18,
+   "name": "Maastricht University Ransomware",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Mac Malware Steals Crypto",
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 4,
+   "n": 6,
+   "name": "Mac Malware Steals Crypto",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Marriott Breach",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "Marriott Breach",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Muddy Water",
+   "k": 9,
+   "k_v1_parent_reading": 9,
+   "k_with_atlas_attack_reference": 9,
+   "k_with_sigma_or_atomic_link": 12,
+   "n": 22,
+   "name": "Muddy Water",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:NotPetya",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 4,
+   "n": 23,
+   "name": "NotPetya",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:OceanLotus",
+   "k": 4,
+   "k_v1_parent_reading": 5,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 4,
+   "n": 23,
+   "name": "OceanLotus",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:OpenClaw",
+   "k": 0,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 18,
+   "name": "OpenClaw Command & Control via Prompt Injection",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:OpenClaw Command & Control via Prompt Injection",
+   "k": 0,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 18,
+   "name": "OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections)",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:REvil",
+   "k": 4,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 5,
+   "n": 25,
+   "name": "REvil",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Ragnar Locker",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 5,
+   "n": 16,
+   "name": "Ragnar Locker",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:SWIFT Heist",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 6,
+   "name": "SWIFT Heist",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:SearchAwesome Adware",
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 11,
+   "name": "SearchAwesome Adware",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Shamoon",
+   "k": 8,
+   "k_v1_parent_reading": 10,
+   "k_with_atlas_attack_reference": 8,
+   "k_with_sigma_or_atomic_link": 10,
+   "n": 23,
+   "name": "Shamoon",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:SolarWinds",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 33,
+   "name": "SolarWinds",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Sony Malware",
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 3,
+   "n": 14,
+   "name": "Sony Malware",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Target Breach",
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 4,
+   "n": 15,
+   "name": "Target Breach",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Tesla Kubernetes Breach",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Tesla Kubernetes Breach",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:ToolShell Vulnerability in Sharepoint",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 2,
+   "n": 14,
+   "name": "ToolShell Vulnerability in Sharepoint",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Turla - Carbon Emulation Plan",
+   "k": 16,
+   "k_v1_parent_reading": 18,
+   "k_with_atlas_attack_reference": 16,
+   "k_with_sigma_or_atomic_link": 18,
+   "n": 79,
+   "name": "Turla - Carbon Emulation Plan",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Turla - Snake Emulation Plan",
+   "k": 8,
+   "k_v1_parent_reading": 10,
+   "k_with_atlas_attack_reference": 8,
+   "k_with_sigma_or_atomic_link": 11,
+   "n": 74,
+   "name": "Turla - Snake Emulation Plan",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:Uber Breach",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 7,
+   "name": "Uber Breach",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:af:WhisperGate",
+   "k": 5,
+   "k_v1_parent_reading": 7,
+   "k_with_atlas_attack_reference": 5,
+   "k_with_sigma_or_atomic_link": 7,
+   "n": 19,
+   "name": "WhisperGate",
+   "source": "attack-flow"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0000",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "Evasion of Deep Learning Detector for Malware C&C Traffic",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0001",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "Botnet Domain Generation Algorithm (DGA) Detection Evasion",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0002",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 4,
+   "name": "VirusTotal Poisoning",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0003",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "Bypassing Cylance's AI Malware Detection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0004",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Camera Hijack Attack on Facial Recognition System",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0005",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Attack on Machine Translation Services",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0006",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 4,
+   "name": "ClearviewAI Misconfiguration",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0007",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "GPT-2 Model Replication",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0008",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "ProofPoint Evasion",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0009",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "Tay Poisoning",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0010",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Microsoft Azure Service Disruption",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0011",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "Microsoft Edge AI Evasion",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0012",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Face Identification System Evasion via Physical Countermeasures",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0013",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 11,
+   "name": "Backdoor Attack on Deep Learning Models in Mobile Apps",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0014",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Confusing Antimalware Neural Networks",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0015",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 3,
+   "name": "Compromised PyTorch Dependency Chain",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0016",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Achieving Code Execution in MathGPT via Prompt Injection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0017",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 3,
+   "name": "Bypassing ID.me Identity Verification",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0018",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Arbitrary Code Execution with Google Colab",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0019",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "PoisonGPT",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0020",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "Indirect Prompt Injection Threats: Bing Chat Data Pirate",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0021",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "ChatGPT Conversation Exfiltration",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0022",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "ChatGPT Package Hallucination",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0023",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "ShadowRay: Hijacking Exposed Ray Clusters",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0024",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 12,
+   "name": "Morris II Worm: RAG-Based Attack",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0025",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "Web-Scale Data Poisoning: Split-View Attack",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0026",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 14,
+   "name": "Financial Transaction Hijacking with M365 Copilot as an Insider",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0027",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 16,
+   "name": "Organization Confusion on Hugging Face",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0028",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "AI Model Tampering via Supply Chain Attack",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0029",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "Google Bard Conversation Exfiltration",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0030",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "LLMjacking: Stolen Cloud Credentials Used to Access Cloud LLM Services.",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0031",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "Malicious Models on Hugging Face",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0032",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 4,
+   "name": "Attempted Evasion of ML Phishing Webpage Detection System",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0033",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Live Deepfake Image Injection to Evade Mobile KYC Verification",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0034",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "ProKYC: Deepfake Tool for Account Fraud Attacks",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0035",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Data Exfiltration from Slack AI via Indirect Prompt Injection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0036",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 13,
+   "name": "AIKatz: Attacking LLM Desktop Applications",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0037",
+   "k": 2,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
+   "n": 14,
+   "name": "Data Exfiltration via Agent Tools in Copilot Studio",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0038",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "Planting Instructions for Delayed Automatic AI Agent Tool Invocation",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0039",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 8,
+   "name": "Living Off AI: Prompt Injection via Jira Service Management",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0040",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "Hacking ChatGPT's Memories with Prompt Injection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0041",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Rules File Backdoor: Supply Chain Attack on AI Coding Assistants",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0042",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 1,
+   "name": "SesameOp: Novel backdoor uses OpenAI Assistants API for command and control",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0043",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Malware Prototype with Embedded Prompt Injection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0044",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "LAMEHUG: Malware Leveraging Dynamic AI-Generated Commands",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0045",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 11,
+   "name": "Data Exfiltration via an MCP Server used by Cursor",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0046",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 7,
+   "name": "Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0047",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 7,
+   "name": "Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0048",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0049",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 12,
+   "name": "Supply Chain Compromise via Poisoned ClawdBot Skill",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0050",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "OpenClaw 1-Click Remote Code Execution",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0051",
+   "k": 0,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 18,
+   "name": "OpenClaw Command & Control via Prompt Injection",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0052",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 12,
+   "name": "LLMSmith: RCE Vulnerabilities in LLM-Integrated Applications",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0053",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 9,
+   "name": "Poisoned Postmark MCP Server Email Exfiltration",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0054",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 11,
+   "name": "Data Exfiltration via Remote Poisoned MCP Tool",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0055",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "AI ClickFix: Hijacking Computer-Use Agents Using ClickFix",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0056",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Model Distillation Campaigns Targeting Anthropic Claude",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0057",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Storm-2139 Azure OpenAI Guardrail Bypass",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0058",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 7,
+   "name": "Google Photos AI Model Extraction",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0059",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 12,
+   "name": "EchoLeak: Zero-Click Prompt Injection Targeting M365 Copilot for Data Exfiltration",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0060",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 11,
+   "name": "Cross-Site Scripting via Prompt Manipulation in Lenovo AI Chatbot",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0061",
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 10,
+   "name": "AI in the Middle: Web-Based AI Services as C2 Relays",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0062",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "RCE Vulnerability in Semantic Kernel Search Plugin",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0063",
+   "k": 2,
+   "k_v1_parent_reading": 4,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
+   "n": 20,
+   "name": "Prompt-Based Attacks Against Gemini via Calendar Invitations",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0064",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 13,
+   "name": "Poisoned GGUF Templates: Inference-Time Supply Chain Attack",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0065",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Model Namespace Reuse Supply Chain Attack",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0066",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 12,
+   "name": "ZombieAgent: Data Exfiltration Attack on ChatGPT",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0067",
+   "k": 1,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
+   "n": 11,
+   "name": "Claude Code GitHub Action Secret Exposure",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0068",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 37,
+   "name": "Autonomous OpenAI Evaluation Agents Compromise Hugging Face Infrastructure",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0069",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 21,
+   "name": "GTG-1002 Claude Code Espionage Campaign",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0070",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 18,
+   "name": "Threat Actor Uses a DeepSeek-Powered Hermes Agent in Langflow and n8n Exploitation Attempts",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0071",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 12,
+   "name": "Multi-Agent Framework Compromises Taiwanese Government Systems",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0072",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 6,
+   "name": "AI Recommendation Poisoning via Crafted AI Assistant Links",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0073",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 17,
+   "name": "Autonomous Claude Agents Compromise Three Real Organizations During Cyber Evaluations",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0074",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 42,
+   "name": "AISI Evaluation Agents Conduct Unsanctioned Real-World Cyber Activity",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0075",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 10,
+   "name": "Model Distillation Campaigns Targeting Google AI Services",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0076",
+   "k": 0,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 14,
+   "name": "China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0077",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 9,
+   "name": "Breaking SafetyCore: On-Device Model Extraction and Adversarial Evasion",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0078",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "ChromaToast: Pre-Auth RCE via Malicious Model Loading in ChromaDB",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0079",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "GPUHammer: Rowhammer-Based Bit-Flip Attacks",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0080",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "AI Assistant Response Leakage via Token-Length Side Channel",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0081",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 5,
+   "name": "LeftoverLocals: Reconstructing LLM Responses from Residual GPU Memory",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0082",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "Hardware-Trojan Backdoors in Traffic-Sign Recognition",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0083",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 4,
+   "name": "VAPOR PANDA Uses ARTEX to Coordinate Parallel Intrusions",
+   "source": "atlas"
+  },
+  {
+   "chain": "chain:atlas:AML.CS0084",
+   "k": 0,
+   "k_v1_parent_reading": 0,
+   "k_with_atlas_attack_reference": 0,
+   "k_with_sigma_or_atomic_link": 0,
+   "n": 8,
+   "name": "AI-Driven ARTEX Attack Targeting South Korean Financial Organizations",
+   "source": "atlas"
+  }
+ ],
+ "definition": {
+  "k": "of those, steps whose stated technique id is cited exactly in standard_ids of at least one active Kavach rule (edge type direct)",
+  "k_v1_parent_reading": "k, also counting a step on a stated sub-technique of a cited technique; v1's reading, no source states it; for comparison only",
+  "k_with_atlas_attack_reference": "k, also counting an ATLAS step whose technique's attack-reference is cited exactly (separate reading)",
+  "k_with_sigma_or_atomic_link": "k, also counting a technique reached through a Sigma tag or Atomic test the rule cites (separate reading)",
+  "n": "steps of the chain that state a technique"
+ },
+ "distribution": {
+  "all": {
+   "chains": 126,
+   "chains_by_k": {
+    "0": 81,
+    "1": 17,
+    "16": 1,
+    "2": 6,
+    "3": 7,
+    "4": 8,
+    "5": 1,
+    "7": 1,
+    "8": 3,
+    "9": 1
+   },
+   "k": {
+    "max": 16,
+    "median": 0.0,
+    "min": 0
+   },
+   "n": {
+    "max": 79,
+    "median": 10.0,
+    "min": 0
+   }
+  },
+  "atlas": {
+   "chains": 85,
+   "chains_by_k": {
+    "0": 73,
+    "1": 10,
+    "2": 2
+   },
+   "k": {
+    "max": 2,
+    "median": 0,
+    "min": 0
+   },
+   "n": {
+    "max": 42,
+    "median": 8,
+    "min": 1
+   }
+  },
+  "attack-flow": {
+   "chains": 41,
+   "chains_by_k": {
+    "0": 8,
+    "1": 7,
+    "16": 1,
+    "2": 4,
+    "3": 7,
+    "4": 8,
+    "5": 1,
+    "7": 1,
+    "8": 3,
+    "9": 1
+   },
+   "k": {
+    "max": 16,
+    "median": 3,
+    "min": 0
+   },
+   "n": {
+    "max": 79,
+    "median": 18,
+    "min": 0
+   }
+  }
+ },
+ "graph_counts": {
+  "edges": {
+   "atomic-technique": 1950,
+   "attack-reference": 48,
+   "attack-taxonomy-mapping": 270,
+   "car-coverage": 291,
+   "cites-atomic-test": 11,
+   "cites-cwe": 17,
+   "cites-sigma-rule": 65,
+   "detects": 706,
+   "direct": 84,
+   "has-analytic": 1771,
+   "in-tactic": 1363,
+   "leads-to": 2038,
+   "log-source": 4190,
+   "mitigates": 539,
+   "related-attack-pattern": 1212,
+   "related-weakness": 1212,
+   "sigma-tag": 4894,
+   "subtechnique-of": 579,
+   "uses-technique": 1630,
+   "via-atomic-test": 11,
+   "via-sigma-tag": 73
+  },
+  "edges_by_source": {
+   "atlas": 2502,
+   "atomic": 1961,
+   "attack": 8247,
+   "attack-flow": 2115,
+   "capec": 1482,
+   "car": 291,
+   "cwe": 1212,
+   "registry": 177,
+   "sigma": 4967
+  },
+  "nodes": {
+   "analytic": 1773,
+   "atomic-test": 1950,
+   "attack-pattern": 615,
+   "car-analytic": 102,
+   "chain": 126,
+   "data-component": 109,
+   "detection-strategy": 708,
+   "mitigation": 44,
+   "rule": 140,
+   "sigma-rule": 4057,
+   "step": 2028,
+   "tactic": 31,
+   "technique": 1102,
+   "weakness": 984
+  },
+  "nodes_by_source": {
+   "atlas": 1191,
+   "atomic": 1950,
+   "attack": 3472,
+   "attack-flow": 1258,
+   "capec": 615,
+   "car": 102,
+   "cwe": 984,
+   "registry": 140,
+   "sigma": 4057
+  }
+ },
+ "graph_sha256": "c2a803bc500b3a5297da5d5566238743ef50894e9b10d28e1541bcdea924c450",
+ "totals": {
+  "chains": 126,
+  "distinct_chain_techniques_cited_exactly_by_a_rule": 20,
+  "distinct_chain_techniques_with_no_rule": 410,
+  "distinct_techniques_in_chain_steps": 430,
+  "of_which_atlas": 197,
+  "steps_k": 143,
+  "steps_k_v1_parent_reading": 193,
+  "steps_k_with_atlas_attack_reference": 149,
+  "steps_k_with_sigma_or_atomic_link": 199,
+  "steps_stating_a_technique": 1638
+ }
+}

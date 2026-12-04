@@ -33,14 +33,27 @@ def prompt(text, session_id="s"):
     # Content rules are the gitleaks rules of the same name, regex unchanged (registry: VAULT-CONTENT:*).
     (f"key={AWS_KEY}", "aws-access-token"),
     ("-----BEG" "IN OPENSSH PRIVATE KEY-----\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n-----END OPENSSH PRIVATE KEY-----", "private-key"),
-    ("token ghp_" + "a" * 36, "github-pat"),
+    ("token ghp_" + "aB3dE5gH7jK9" * 3, "github-pat"),
     ("xo" "xb-123" "456789" "0-1234" "567890" "123-ab" "cdef", "slack-bot-token"),
-    ("sk_live_" + "a" * 24 + " ", "stripe-access-token"),
+    ("sk_live_" + "aB3dE5gH7jK9" * 2 + " ", "stripe-access-token"),
     ("ANTHROPIC_API_KEY=sk-ant-api03-" + "a" * 93 + "AA ", "anthropic-api-key"),
-    ("AIza" + "b" * 35 + " ", "gcp-api-key"),
+    ("AIza" + "9876543210ZYXWVUTSRQPONMLKJIHGFEDCB" + " ", "gcp-api-key"),
 ])
 def test_content_rules_find_secret_values(text, rule):
     assert rule in [name for name, _ in prefilters.scan_vault_content(text)]
+
+
+@pytest.mark.parametrize("text, rule, why", [
+    # Fake and example keys are dropped the way gitleaks drops them (kavach/ministers/gitleaks.py).
+    ("token ghp_" + "a" * 36, "github-pat", "entropy not above the rule's value (3)"),
+    ("sk_live_" + "a" * 24 + " ", "stripe-access-token", "entropy not above the rule's value (2)"),
+    ("AIza" + "b" * 35 + " ", "gcp-api-key", "entropy not above the rule's value (4)"),
+    ("key=AK" "IAIOSF" "ODNN7E" "XAMPLE", "aws-access-token", "the rule's own allowlist: ends in EXAMPLE"),
+    ("AIza" + "SyABCDEFGHIJKLMNOPQRSTUVWXYZ012345678"[:9] + "abcdefghijklmnopqrstuvwxyz", "gcp-api-key",
+     "global stopword: the lower-case alphabet"),
+])
+def test_content_rules_drop_what_gitleaks_drops(text, rule, why):
+    assert rule not in [name for name, _ in prefilters.scan_vault_content(text)], why
 
 
 @pytest.mark.parametrize("text", [

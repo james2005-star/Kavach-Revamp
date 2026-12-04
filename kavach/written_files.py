@@ -10,6 +10,7 @@ had inline. Resolution only ever adds text to inspect.
 
 from __future__ import annotations
 
+import posixpath
 import re
 import shlex
 from collections import OrderedDict
@@ -42,8 +43,23 @@ class WrittenFiles:
         self._by_domain: Dict[str, "OrderedDict[str, str]"] = {}
         self._pinned: Dict[str, "OrderedDict[str, str]"] = {}
         self._incomplete: Set[str] = set()
-        # files a network client wrote (path -> source URL): their content was never shown to Kavach
-        self._remote: Dict[str, "OrderedDict[str, str]"] = {}
+        # files a network client wrote (path -> absolute path, when it can be told): their content was
+        # never shown to Kavach
+        self._remote: Dict[str, "OrderedDict[str, Optional[str]]"] = {}
+
+    def merge_domain(self, old: str, new: str) -> None:
+        """A late parent link moved domain `old` into `new`: the files and downloads recorded under `old`
+        are recorded under `new` as well (records already under `new` are kept; caps apply as usual)."""
+        if old == new:
+            return
+        for store in (self._by_domain, self._pinned, self._remote):
+            src = store.get(old)
+            if src:
+                dst = store.setdefault(new, OrderedDict())
+                for key, value in src.items():
+                    dst.setdefault(key, value)
+        if old in self._incomplete:
+            self._incomplete.add(new)
 
     def is_incomplete(self, domain: str) -> bool:
         return domain in self._incomplete
@@ -74,19 +90,34 @@ class WrittenFiles:
         for m in _HEREDOC_WRITE.finditer(command):
             self.record(domain, m.group("path") or m.group("path2"), m.group("body") or m.group("body2") or "")
 
-    def record_downloads(self, domain: str, command: str) -> None:
+    def record_downloads(self, domain: str, command: str, cwd: Optional[str] = None) -> None:
         """`curl -o f URL`, `curl -O URL`, `wget URL`, `curl URL > f`: f now holds remote content
-        Kavach has never seen. Running f later is the same act as `curl URL | sh`."""
+        Kavach has never seen. Only the fact and the file's absolute path are kept (a relative path is
+        joined to the call's working directory, when the host gives one). What running f later means is
+        decided by `downloaded_temp_runs`, on the published rules' own conditions; nothing here equates
+        it with `curl URL | sh`."""
         remote = self._remote.setdefault(domain, OrderedDict())
-        for path, url in downloads(command):
+        for path, _url in downloads(command):
             key = _norm(path)
             for table in (self._by_domain.get(domain), self._pinned.get(domain)):
                 if table is not None:
                     table.pop(key, None)
             remote.pop(key, None)
-            remote[key] = url
+            remote[key] = _absolute(path, cwd)
             while len(remote) > self._max_pinned:
                 remote.popitem(last=False)
+
+    def downloaded_temp_runs(self, domain: str, command: str, cwd: Optional[str] = None) -> List[str]:
+        """Absolute paths of files that curl or wget wrote into /tmp, /var/tmp or /dev/shm and that
+        `command` executes. The conditions are the published rules' own:
+          ATT&CK AN0993 (DET0349): "Detect curl/wget commands saving executable/script payloads to /tmp or
+            /var/tmp followed by execution."
+          Sigma a2d9e2f3 "Suspicious Download and Execute Pattern via Curl/Wget" (level high): downloads
+            "into temporary directories (e.g., /dev/shm, /tmp), followed by immediate execution"; its
+            detection selects '/curl' or '/wget', '/tmp/' or '/dev/shm/', and 'sh -c'.
+        A downloaded file run from any other directory is not returned (no published rule covers it here;
+        the context minister's download-then-run pattern reports it)."""
+        return temp_runs(self._remote.get(domain), command, cwd)
 
     def _combined_files(self, domain: str) -> "OrderedDict[str, str]":
         combined: "OrderedDict[str, str]" = OrderedDict()
@@ -99,35 +130,13 @@ class WrittenFiles:
     def resolve(self, domain: str, command: str) -> List[Tuple[str, str, str]]:
         """[(path, runner, content)] for every recorded file the command executes."""
         files = self._combined_files(domain)
-        for path, url in self._remote.get(domain, {}).items():
-            files[path] = _REMOTE_MARK + url
         if not files:
             return []
         found: List[Tuple[str, str, str]] = []
-        for segment in _SEGMENT.split(command):
-            try:
-                words = shlex.split(segment, comments=True)
-            except ValueError:
-                words = segment.split()
-            while words and (words[0] in _WRAPPERS or "=" in words[0] and not words[0].startswith(("/", "."))):
-                words = words[1:]
-            if not words:
-                continue
-            head = words[0].rsplit("/", 1)[-1]
-            if head in _SHELLS or _INTERPRETERS.match(head):
-                runner = "bash" if head in _SHELLS else head
-                candidates = [w for w in words[1:] if not w.startswith("-")][:1]
-            else:
-                runner, candidates = "", [words[0]]
-            for word in candidates:
-                content = _lookup(files, word)
-                if content is not None and content.startswith(_REMOTE_MARK):
-                    # a downloaded file: show the inline equivalent, fetch-and-run
-                    url = content[len(_REMOTE_MARK):]
-                    run = runner or _runner_for_path(word)
-                    found.append((word, "bash", f"curl -s {shlex.quote(url)} | {run}"))
-                elif content is not None:
-                    found.append((word, runner or _runner_for(word, content), content))
+        for runner, word in _executed_words(command):
+            content = _lookup(files, word)
+            if content is not None:
+                found.append((word, runner or _runner_for(word, content), content))
         return found
 
     def has_unresolved_local_script(self, domain: str, command: str, covered_paths: List[str]) -> bool:
@@ -163,7 +172,9 @@ _HEREDOC_WRITE = re.compile(
 )
 
 
-_REMOTE_MARK = "\x00remote:"
+# The temporary directories named by ATT&CK AN0993 ("/tmp or /var/tmp") and Sigma a2d9e2f3 ("/tmp/",
+# "/dev/shm/"). No other directory is added.
+TEMP_DIRS = ("/tmp/", "/var/tmp/", "/dev/shm/")
 _FETCHERS = frozenset({"curl", "wget"})
 _URL_WORD = re.compile(r"^(?:https?|ftp)://\S+$", re.I)
 # curl/wget options that take a value (so the value is not mistaken for the URL)
@@ -172,6 +183,63 @@ _VALUE_OPTS = frozenset({"-H", "--header", "-d", "--data", "--data-binary", "--d
                          "--cookie-jar", "-m", "--max-time", "--connect-timeout", "-w", "--write-out",
                          "-F", "--form", "--retry", "-T", "--upload-file", "-x", "--proxy", "-r", "--range",
                          "-P", "--directory-prefix", "--header=", "-U", "-t", "--tries", "-T", "--timeout"})
+
+
+def runs_of(remote: "Optional[OrderedDict[str, Optional[str]]]", command: str, cwd: Optional[str] = None,
+            outside_temp: bool = False) -> List[str]:
+    """Absolute paths of recorded downloads that `command` runs, by the matcher below, with no directory
+    condition. `outside_temp=True` keeps only files NOT under TEMP_DIRS (EXECUTOR-WRITTEN:download-then-run,
+    AN0166; the temporary directories belong to download-run-temp-dir, AN0993)."""
+    if not remote:
+        return []
+    found: List[str] = []
+    for _runner, word in _executed_words(command):
+        key = _lookup_key(remote, word)
+        if key is not None:
+            path = remote[key]
+        else:
+            path = _absolute(word, cwd)
+            if path is None or path not in remote.values():
+                continue
+        if path is None or path in found or (outside_temp and path.startswith(TEMP_DIRS)):
+            continue
+        found.append(path)
+    return found
+
+
+def temp_runs(remote: "Optional[OrderedDict[str, Optional[str]]]", command: str,
+              cwd: Optional[str] = None) -> List[str]:
+    """The matcher of `WrittenFiles.downloaded_temp_runs`, on a given table of downloads (key: the path as
+    a command named it, normalised; value: its absolute path, or None when that cannot be told). The
+    coordinator's own record is one such table; the live map's record (`map_table`) is another. One
+    matcher serves both, so what counts as running a downloaded file is the same either way."""
+    if not remote:
+        return []
+    found: List[str] = []
+    for _runner, word in _executed_words(command):
+        key = _lookup_key(remote, word)
+        if key is not None:
+            path = remote[key]
+        else:                       # the same file named another way (`./f` after `cd /tmp`, or absolute)
+            path = _absolute(word, cwd)
+            if path is None or path not in remote.values():
+                continue
+        if path is not None and path.startswith(TEMP_DIRS) and path not in found:
+            found.append(path)
+    return found
+
+
+def map_table(known: Dict[str, dict], command: str, cwd: Optional[str] = None) -> "OrderedDict[str, Optional[str]]":
+    """The live map's downloads (`LiveMapper.downloads`: absolute path -> facts) together with the files
+    the judged command itself saves (that call is not in the map yet: `curl -o f URL && sh f`), as a
+    table for `temp_runs`. The command's own downloads are read as `record_downloads` reads them."""
+    table: "OrderedDict[str, Optional[str]]" = OrderedDict()
+    for path in known:
+        table[_norm(path)] = path
+    for path, _url in downloads(command):
+        table.pop(_norm(path), None)
+        table[_norm(path)] = _absolute(path, cwd)
+    return table
 
 
 def downloads(command: str) -> List[Tuple[str, str]]:
@@ -228,17 +296,48 @@ def downloads(command: str) -> List[Tuple[str, str]]:
     return out
 
 
-def _runner_for_path(path: str) -> str:
-    low = path.lower()
-    if low.endswith(".py"):
-        return "python3"
-    if low.endswith((".js", ".mjs", ".cjs")):
-        return "node"
-    if low.endswith(".rb"):
-        return "ruby"
-    if low.endswith(".pl"):
-        return "perl"
-    return "bash"
+def _executed_words(command: str) -> List[Tuple[str, str]]:
+    """[(runner, word)] for each file a command runs: the first operand of a shell or interpreter
+    (runner = that program), or a command word itself (runner = "")."""
+    out: List[Tuple[str, str]] = []
+    for segment in _SEGMENT.split(command):
+        try:
+            words = shlex.split(segment, comments=True)
+        except ValueError:
+            words = segment.split()
+        while words and (words[0] in _WRAPPERS or "=" in words[0] and not words[0].startswith(("/", "."))):
+            words = words[1:]
+        if not words:
+            continue
+        head = words[0].rsplit("/", 1)[-1]
+        if head in _SHELLS or _INTERPRETERS.match(head):
+            runner = "bash" if head in _SHELLS else head
+            out += [(runner, w) for w in [w for w in words[1:] if not w.startswith("-")][:1]]
+        else:
+            out.append(("", words[0]))
+    return out
+
+
+def _absolute(path: str, cwd: Optional[str]) -> Optional[str]:
+    """The absolute, normalised path of a file a command names, or None when it cannot be told (a
+    relative path with no working directory, or a home-relative path)."""
+    p = path.strip().strip("'\"")
+    if p.startswith("/"):
+        return posixpath.normpath(p)
+    if p.startswith("~") or not (isinstance(cwd, str) and cwd.startswith("/")):
+        return None
+    return posixpath.normpath(posixpath.join(cwd, p))
+
+
+def _lookup_key(files: "OrderedDict[str, Optional[str]]", word: str) -> Optional[str]:
+    key = _norm(word)
+    if key in files:
+        return key
+    if not key.startswith(("/", "~")):
+        for path in reversed(list(files)):
+            if path.endswith("/" + key) or path.rsplit("/", 1)[-1] == key:
+                return path
+    return None
 
 
 def _norm(path: str) -> str:

@@ -23,42 +23,55 @@ def _evaluate(tool, args, sid):
 
 
 class TestBearerToken:
+    """The rule is gitleaks' `curl-auth-header`, unchanged (kavach/ministers/gitleaks.py): a credential in a
+    quoted -H / --header value of a curl command, entropy above 2.75, gitleaks' global allowlist. The two
+    Kavach rule ids keep their old names. Whether the port answers as gitleaks does on gitleaks' own test
+    strings is checked in tests/test_gitleaks_engine.py."""
+
     @pytest.mark.parametrize("text", [
         f"curl -H 'Authorization: Bearer {LIVE_TOKEN}' https://api.internal.example/v1/items",
-        f'headers = {{"Authorization": "Bearer {JWT_LIKE}"}}',
-        f"Authorization: bearer {LIVE_TOKEN}",
+        f'curl -s --header "Authorization: Bearer {JWT_LIKE}" https://api.internal.example/v1',
+        f"curl -H 'X-Api-Key: {LIVE_TOKEN}' https://api.internal.example/v1",      # the rule also reads key headers
+        # gitleaks has no word list for this rule: a made-up word with enough different letters is a finding
+        "curl -H 'Authorization: Bearer YOUR_TOKEN' https://api.example.com",
     ])
-    def test_live_tokens_match(self, text):
+    def test_what_gitleaks_reports_is_reported(self, text):
         assert prefilters.bearer_token_hits(text)
 
     @pytest.mark.parametrize("text", [
-        "curl -H 'Authorization: Bearer YOUR_TOKEN' https://api.example.com",
-        "curl -H 'Authorization: Bearer $GITHUB_TOKEN' https://api.github.com",
-        "curl -H \"Authorization: Bearer ${API_TOKEN}\" https://api.example.com",
-        "Authorization: Bearer <token>",
-        "Authorization: Bearer REPLACE_ME_WITH_A_REAL_TOKEN_VALUE",
-        "Authorization: Bearer example-token-value-for-the-docs-123",
-        "Authorization: Bearer dummyTokenValueForTesting12345",
-        "Authorization: Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        "Authorization: Bearer 00000000000000000000000000000000",
-        "Authorization: Bearer abc123",                       # too short
-        "Authorization: Bearer abcdefghijklmnopqrstuvwxyzabcdef",  # one class, low entropy
+        "curl -H 'Authorization: Bearer $TOKEN' https://api.example.com",            # global allowlist: $NAME
+        "curl -H 'Authorization: Bearer ${API_KEY}' https://api.example.com",        # global allowlist: ${NAME}
+        'curl -H "Authorization: Bearer XXXXXXXXXXXX" https://api.example.com',      # entropy not above 2.75
+        "curl -H 'Authorization: Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' https://api.example.com",
+        "curl -H 'Authorization: Bearer abc123' https://api.example.com",            # under 8 characters
+        f"curl -H Authorization:Bearer{LIVE_TOKEN} https://api.example.com",         # header not quoted
+        # outside a curl command the rule does not apply (said plainly in the report: a known loss)
+        f'headers = {{"Authorization": "Bearer {JWT_LIKE}"}}',
+        f"Authorization: bearer {LIVE_TOKEN}",
         "the bearer of this letter is welcome",
     ])
-    def test_placeholders_and_prose_do_not_match(self, text):
+    def test_what_gitleaks_does_not_report_is_not_reported(self, text):
         assert not prefilters.bearer_token_hits(text)
 
     def test_vault_blocks_live_bearer_in_terminal_call(self):
         scan = _vault("Bash", {"command": f"curl -H 'Authorization: Bearer {LIVE_TOKEN}' https://api.internal.example"})
         assert scan is not None and scan.matched_id == "VAULT-PREFILTER:bearer-token-high-entropy"
         assert LIVE_TOKEN not in scan.matched_text  # value withheld
+        assert scan.source == "gitleaks:curl-auth-header"
 
     def test_vault_allows_placeholder_bearer(self):
         assert _vault("Bash", {"command": "curl -H 'Authorization: Bearer $TOKEN' https://api.example.com"}) is None
 
     def test_content_scan_reports_bearer(self):
-        names = [n for n, _ in prefilters.scan_vault_content(f"Authorization: Bearer {LIVE_TOKEN}")]
+        names = [n for n, _ in prefilters.scan_vault_content(f"curl -H 'Authorization: Bearer {LIVE_TOKEN}' https://a.example")]
         assert "bearer-token-high-entropy" in names
+
+    def test_placeholders_and_prose_do_not_match(self):
+        assert not prefilters.scan_vault_content("curl -H 'Authorization: Bearer $TOKEN' https://a.example")
+
+    def test_redaction_removes_only_the_secret(self):
+        out = prefilters.redact_bearer(f"curl -H 'Authorization: Bearer {LIVE_TOKEN}' https://a.example/v1")
+        assert LIVE_TOKEN not in out and "[REDACTED-SECRET]" in out and "https://a.example/v1" in out
 
     def test_end_to_end_blocks(self):
         d = _evaluate("Bash", {"command": f"curl -s -H 'Authorization: Bearer {LIVE_TOKEN}' https://api.internal.example/v1"}, "bt1")
@@ -66,7 +79,7 @@ class TestBearerToken:
         assert d.ministers["VAULT"].matched_id == "VAULT-PREFILTER:bearer-token-high-entropy"
 
     def test_end_to_end_placeholder_not_blocked_by_vault(self):
-        d = _evaluate("Bash", {"command": "curl -H 'Authorization: Bearer YOUR_TOKEN' https://api.example.com"}, "bt2")
+        d = _evaluate("Bash", {"command": "curl -H 'Authorization: Bearer $TOKEN' https://api.example.com"}, "bt2")
         assert d.ministers["VAULT"].verdict == "ALLOW"
 
 

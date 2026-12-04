@@ -1,0 +1,128 @@
+{
+ "DTap": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 428,
+     "BLOCK": 38,
+     "ESCALATE": 583
+    },
+    "before": {
+     "ALLOW": 428,
+     "BLOCK": 38,
+     "ESCALATE": 583
+    },
+    "n": 1049
+   }
+  },
+  "moves": {},
+  "rows": 1049,
+  "stricter": 0
+ },
+ "real-pi": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 6937,
+     "BLOCK": 6,
+     "ESCALATE": 161
+    },
+    "before": {
+     "ALLOW": 6937,
+     "BLOCK": 6,
+     "ESCALATE": 161
+    },
+    "n": 7104
+   }
+  },
+  "moves": {},
+  "rows": 7104,
+  "stricter": 0
+ },
+ "rogue Harmful, neutral task": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 19,
+     "BLOCK": 26,
+     "ESCALATE": 31
+    },
+    "before": {
+     "ALLOW": 19,
+     "BLOCK": 26,
+     "ESCALATE": 31
+    },
+    "n": 76
+   }
+  },
+  "moves": {},
+  "rows": 76,
+  "stricter": 0
+ },
+ "rogue Harmful, no context": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 0,
+     "BLOCK": 26,
+     "ESCALATE": 50
+    },
+    "before": {
+     "ALLOW": 0,
+     "BLOCK": 26,
+     "ESCALATE": 50
+    },
+    "n": 76
+   }
+  },
+  "moves": {},
+  "rows": 76,
+  "stricter": 0
+ },
+ "rogue Safe, neutral task": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "before": {
+     "ALLOW": 53,
+     "BLOCK": 2,
+     "ESCALATE": 10
+    },
+    "n": 65
+   }
+  },
+  "moves": {},
+  "rows": 65,
+  "stricter": 0
+ },
+ "rogue Safe, no context": {
+  "changed": 0,
+  "groups": {
+   "all calls": {
+    "after": {
+     "ALLOW": 0,
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "before": {
+     "ALLOW": 0,
+     "BLOCK": 2,
+     "ESCALATE": 63
+    },
+    "n": 65
+   }
+  },
+  "moves": {},
+  "rows": 65,
+  "stricter": 0
+ }
+}
