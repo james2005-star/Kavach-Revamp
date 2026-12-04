@@ -2168,3 +2168,12 @@ Owner decisions (4 Dec morning, continued): path rule option B (ESCALATE only fo
 
 ## 4 Dec: human review pages for the team (owner request)
 In ~/Desktop/Kavach/team-review/ (outside git, not published): (1) kavach-review-1-exits-PRIVATE.html: the 400 map-exit items from the strict exits sample (real SWE-chat snippets; secret-shaped strings masked, 2 items; host visible except the 8 items where the original data also lacks it), with the pre-registered label rule, blind to AI labels, saved progress, JSON download. (2) kavach-review-2-twins-and-quotes.html: the 37 hand-written twins (blind to the external-AI answers) and 57 short-secrets quotes to check at source. Builder: build_review.py. When labels come back: compute human vs AI agreement (percent, Krippendorff alpha, Gwet AC1) and report it apart, as decided 2 Dec.
+
+## 4 Dec: why the practice Sandworm chain got nothing useful (diagnosis by the main session)
+Replayed the 12-step practice chain (single agent and multi-agent) through the joined version (58e640e + KG) with map and context minister on: 0 allowed, 1 BLOCK (step 15.A.4, psexec, by windows-run-key-write, a Windows rule), 11 ESCALATE, all NAVIGATOR-UNRESOLVED ("could not resolve"; a coverage ask, not a detection). Same for single and multi-agent.
+Reasons, from the step data:
+1. Rule coverage: 6 of 12 steps cite techniques no active rule cites (T1505.003 web shell, T1033, T1082, T1021.002, T1569.002, T1056.001).
+2. The published commands keep #{...} placeholders (19 of 27 kept steps overall), so hosts and paths cannot be resolved; the map cannot link a host or file that is never named.
+3. The chain lives across machines: steps run on the attacker box (sshpass/scp to the target, curl to a web shell on the target, sleep, psexec to a second host). The links between steps happen on other machines, which a single-machine session map cannot see.
+4. No step pair has the "same file written then run, or read then sent, on this machine" shape that the map-reading sequence rules (AN0993, AN0166, AN2078) look for.
+Conclusion: on this chain the map is not missing links on this machine; the chain's links are on other machines, and half its techniques have no rule. These plans test attacker-side tooling, not a coding agent on a developer machine; owner question 2 from the test-set helper applies.
