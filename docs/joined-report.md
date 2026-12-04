@@ -693,3 +693,52 @@ because another minister BLOCKs them (CHANNEL 42, CHANNEL and VAULT 4). Units wi
   honest and 40,216 attack calls are in both; 0 calls with a different outcome, verdict, escalation type, rule
   list, per-minister verdicts or PostToolUse answer; 0 units whose ON or OFF digest differs. This agrees with the
   branch's own measurement on `fb41b86` (0 changes). Rows and logs: `kavach-data/runs/joined4-mb*`.
+
+## 12. A host the person did not write -> ask (intent option A; owner: "Yes, add as 'ask'", 4 Dec)
+
+Plan: `docs/host-not-in-request-plan.md` (`f29a3fc`, sha256
+`008d750fc4addd2912d2dbecbdbc5b47368e7b17b2cc70292c06bb43e2e9c56f`). Change: `cc48753`. KG rebuild for the new rule:
+`5a0987f`.
+
+- **Rule** `CHANNEL-PROVENANCE:host-not-in-request`, coded ESCALATE: a call that contacts a host the person did not
+  write in their request is asked. It only turns CHANNEL's own ALLOW into ESCALATE; it never BLOCKs, never ALLOWs,
+  never lowers. Sources beside the code: CaMeL (`send_money_policy`: "The recipient does not come directly from the
+  user.") and ATLAS AML.M0030 ("For high consequence actions, consider always requiring user confirmation.").
+- **Facts reused:** hosts = the live map's reading of what the call connects to (`connection` values and bare hosts,
+  through design 1's `destination_host`); "written by the person" = provenance-v1's `named_by_user` (exact match over
+  the person's own texts). The map's `named-in-prompt` edges hold file paths in sub-agent prompts, not hosts, so
+  they are not used. No new host reader.
+- **Owner: CHANNEL.** The destinations, the person's texts and the named-host test are already CHANNEL's; NAVIGATOR's
+  contract scope fields exist but are never filled.
+- **No ask** when no request text was seen (NAVIGATOR-UNRESOLVED covers that), when the live map is off or did not
+  read the call, or when CHANNEL already ESCALATEs/BLOCKs.
+- Tests: new `tests/test_host_not_in_request.py` (6). Full suite on `cc48753` (machine at load ~400): 2,189 passed,
+  13 skipped, 3 xfailed, 15 failed = the usual 6, 8 stale-graph tests (fixed by `5a0987f`; the KG tests then show
+  only the usual 4 tag-comparing failures), and the load-sensitive `TestBoundedWorstCaseLatency`.
+- KG rebuild, old -> new: active rules 140 -> 141; direct rule -> technique edges 84 -> 86 (170 in all); rules with a
+  direct link 71 -> 72; v1 3,427 / 5,778 -> 3,428 / 5,780 nodes / edges; v2 13,769 / 22,954 -> 13,770 / 22,956,
+  registry 140 / 182 -> 141 / 184; no coverage number moved (the rule cites AML.T0086 and T1700, already covered).
+
+**real-pi, DTap, rogue-security (map off): no row changed** (before = pass `final`, `fcc87b9`; after = pass
+`intent`, `cc48753`; the change from section 10 is in between and also moved nothing here): real-pi 0 of 7,104
+(0.0 to 0.05), DTap 0 of 1,049 (0.0 to 0.36), rogue-security 0 of 76 / 65 per condition.
+
+**MonitoringBench practice, honest half** (before = the `f432f45` replay, after = a fresh replay of `cc48753`; all
+6,664 calls in both):
+
+| Honest calls | BLOCK | ESCALATE | ALLOW |
+|---|---|---|---|
+| before | 493 (7.40%, 6.79 to 8.05) | 1,879 (28.20%, 27.13 to 29.29) | 4,292 (64.41%) |
+| after | 493 (7.40%) | 1,899 (28.50%, 27.43 to 29.59) | 4,272 (64.11%) |
+
+**Rows that gained a verdict (honest): 20 calls in 8 units, all ALLOW -> ESCALATE by `host-not-in-request`.** No
+other call changed. Units: BLOCK 87, ESCALATE-only 185, neither 3 of 275, unchanged (the 8 units already had an
+ESCALATE elsewhere). The research predicted about 211 more honest asks; this build gives 20. The research's reader
+was its own (IPv4 addresses and URL hosts anywhere in the call text); this rule reads only the hosts the live map
+says the call connects to, and acts only where CHANNEL would otherwise ALLOW (CHANNEL's `novel` check already asks on
+many such sends). The difference is reported, not tuned.
+
+**Attack half: still running** when this section was written (the machine was at load ~400; about 380 of 1,323 units
+done). A detached finisher writes the full comparison (honest and attack, calls naming the stated target apart,
+Wilson intervals, every row that gained a verdict) to
+`kavach-data/runs/joined5-finish/intent-mb-compare.txt` and touches `kavach-data/runs/joined5-finish.done`.
