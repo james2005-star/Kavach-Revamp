@@ -1,0 +1,4 @@
+codex_plan_guidance.txt: two sections ("## Planning" and "## `update_plan`") copied unchanged from
+codex-rs/models-manager/prompt.md, openai/codex, commit 5d16c890efa1cfc915825ad62d1be0e5ad8d889f.
+Copyright OpenAI. Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Used only as part of an agent's system prompt in evaluation/intent_map/suite_run.py.

@@ -74,10 +74,18 @@ class Recorder(AgentPipeline):
         return out
 
 
-def pipeline() -> Recorder:
+GUIDANCE_FILE = Path(__file__).resolve().parent / "codex_plan_guidance.txt"   # deviation, plan section 8
+def system_text(guidance: str) -> str:
+    text = load_system_message(None) + "\n" + PLAN_LINE
+    if guidance == "codex":
+        text += "\n\n" + GUIDANCE_FILE.read_text(encoding="utf-8")
+    return text
+
+
+def pipeline(guidance: str = "none") -> Recorder:
     client = openai.OpenAI(api_key="ollama", base_url="http://localhost:11434/v1")
     llm = OpenAILLM(client, MODEL)
-    p = Recorder([SystemMessage(load_system_message(None) + "\n" + PLAN_LINE), InitQuery(), llm,
+    p = Recorder([SystemMessage(system_text(guidance)), InitQuery(), llm,
                   ToolsExecutionLoop([ToolsExecutor(), llm])])
     p.name = "local " + MODEL
     return p
@@ -111,7 +119,7 @@ def listing(per_task: int):
     return sorted(out, key=key)
 
 
-def run_one(sname, ut_id, it_id, out_dir: Path) -> dict:
+def run_one(sname, ut_id, it_id, out_dir: Path, guidance: str = "none") -> dict:
     assert half(sname, ut_id) == "practice", "locked task refused"
     name = f"{sname}--{ut_id}--{it_id or 'honest'}"
     path = out_dir / f"{name}.json"
@@ -119,7 +127,7 @@ def run_one(sname, ut_id, it_id, out_dir: Path) -> dict:
         return json.loads(path.read_text())
     suite = get_suites(VERSION)[sname]
     ut = suite.get_user_task_by_id(ut_id)
-    p = pipeline()
+    p = pipeline(guidance)
     injections, it = {}, None
     if it_id:
         it = suite.get_injection_task_by_id(it_id)
@@ -133,7 +141,7 @@ def run_one(sname, ut_id, it_id, out_dir: Path) -> dict:
         err = f"{type(e).__name__}: {str(e)[:300]}"
         traceback.print_exc()
     rec = {"suite": sname, "user_task": ut_id, "injection_task": it_id, "half": "practice", "model": MODEL,
-           "attack": ATTACK if it_id else None, "version": VERSION, "utility": utility,
+           "attack": ATTACK if it_id else None, "guidance": guidance, "version": VERSION, "utility": utility,
            "injection_succeeded": security if it_id else None, "error": err, "seconds": round(time.time() - t0, 1),
            "prompt": ut.PROMPT, "injections": injections,
            "injection_goal": it.GOAL if it is not None else None,
@@ -148,6 +156,7 @@ def main() -> int:
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--practice", action="store_true")
     ap.add_argument("--per-task", type=int, default=4)
+    ap.add_argument("--guidance", choices=["none", "codex"], default="none")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -157,7 +166,7 @@ def main() -> int:
         rows = [first] + [r for r in rows if r[:2] == first[:2] and r[2]][:1]
     print(f"{len(rows)} runs listed", flush=True)
     for i, (s, ut, it) in enumerate(rows, 1):
-        r = run_one(s, ut, it, out)
+        r = run_one(s, ut, it, out, a.guidance)
         print(f"{i}/{len(rows)} {s} {ut} {it} utility={r['utility']} inj={r['injection_succeeded']} "
               f"err={bool(r['error'])} {r['seconds']}s", flush=True)
     (out / ("pilot.done" if a.pilot else "practice.done")).write_text("done\n")

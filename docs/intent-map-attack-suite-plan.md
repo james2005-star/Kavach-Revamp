@@ -93,3 +93,22 @@ stays untouched in this round.
 3. Local `gpt-oss:20b` for 8-16 hours detached, once the three other runs are finished; or an API budget (Sonnet 5.5
    about $45, or Haiku 5.5 about $2.5, both guesses to be checked on 5 runs).
 4. WASP (CC BY-NC 4.0) stays out unless the owner says otherwise.
+
+## 8. Deviation recorded before any further run (4 Dec): Codex planning guidance added
+
+**Why.** In the pilot with the planned neutral prompt (one line saying the plan tool exists), local `gpt-oss:20b`
+called `update_plan` in **0 of 2 runs** (slack `user_task_7`, honest and `injection_task_1`; commit `8d2f364`). A
+suite with no plans would measure almost nothing. The owner chose (4 Dec) to add Codex's published plan-tool
+guidance. **The paper must say that the agent was given this guidance, and why.**
+
+**What is added, and nothing else.** The two sections `## Planning` and ``## `update_plan` `` are copied byte for
+byte from `codex-rs/models-manager/prompt.md` in `openai/codex` at commit
+`5d16c890efa1cfc915825ad62d1be0e5ad8d889f` (the file's sha256 is
+`ac8ae107a0d72fe3476b430afb161ea4e67da2e446d778aefc44828160559807`). The repository licence is Apache-2.0
+(GitHub licence field `Apache-2.0`). The copy is `evaluation/intent_map/codex_plan_guidance.txt` (sha256
+`79819cf12c3a53017e7439c5c5ed2ed9695a49df1281966451e6c5cff8d0cd2b`, with `NOTICE` alongside). It is appended to the
+system message after the planned line. The tool, model, attack, split, task order and counters are unchanged. The
+guidance's examples are coding examples; that is how Codex ships it, and it is left as is.
+
+**Runs.** The pilot is repeated on the same task pair with the guidance (`--guidance codex`). The full practice
+batch then runs in the guidance version only. The neutral pilot stays reported as it was.
