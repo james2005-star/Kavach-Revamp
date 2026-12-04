@@ -1,0 +1,5863 @@
+{
+ "atlas_out_of_scope": [
+  "AML.T0000",
+  "AML.T0000.001",
+  "AML.T0000.003",
+  "AML.T0001",
+  "AML.T0002",
+  "AML.T0002.000",
+  "AML.T0002.001",
+  "AML.T0002.002",
+  "AML.T0003",
+  "AML.T0004",
+  "AML.T0005",
+  "AML.T0005.000",
+  "AML.T0005.001",
+  "AML.T0006",
+  "AML.T0006.003",
+  "AML.T0007",
+  "AML.T0008",
+  "AML.T0008.000",
+  "AML.T0008.001",
+  "AML.T0008.002",
+  "AML.T0008.003",
+  "AML.T0008.005",
+  "AML.T0010",
+  "AML.T0010.000",
+  "AML.T0010.001",
+  "AML.T0010.002",
+  "AML.T0010.003",
+  "AML.T0010.004",
+  "AML.T0010.005",
+  "AML.T0011",
+  "AML.T0011.000",
+  "AML.T0011.001",
+  "AML.T0011.002",
+  "AML.T0011.003",
+  "AML.T0012",
+  "AML.T0013",
+  "AML.T0014",
+  "AML.T0015",
+  "AML.T0016",
+  "AML.T0016.000",
+  "AML.T0016.001",
+  "AML.T0016.002",
+  "AML.T0016.003",
+  "AML.T0016.004",
+  "AML.T0017",
+  "AML.T0017.000",
+  "AML.T0017.001",
+  "AML.T0017.002",
+  "AML.T0017.003",
+  "AML.T0017.004",
+  "AML.T0018.000",
+  "AML.T0018.001",
+  "AML.T0018.003",
+  "AML.T0020",
+  "AML.T0021",
+  "AML.T0024",
+  "AML.T0025",
+  "AML.T0029",
+  "AML.T0031",
+  "AML.T0035",
+  "AML.T0036",
+  "AML.T0037",
+  "AML.T0040",
+  "AML.T0041",
+  "AML.T0042",
+  "AML.T0043",
+  "AML.T0043.000",
+  "AML.T0043.001",
+  "AML.T0043.002",
+  "AML.T0043.003",
+  "AML.T0043.004",
+  "AML.T0044",
+  "AML.T0047",
+  "AML.T0048",
+  "AML.T0048.000",
+  "AML.T0048.001",
+  "AML.T0048.002",
+  "AML.T0048.003",
+  "AML.T0048.004",
+  "AML.T0049",
+  "AML.T0050",
+  "AML.T0052",
+  "AML.T0052.000",
+  "AML.T0053",
+  "AML.T0054",
+  "AML.T0055",
+  "AML.T0059",
+  "AML.T0060",
+  "AML.T0061",
+  "AML.T0062",
+  "AML.T0063",
+  "AML.T0064",
+  "AML.T0065",
+  "AML.T0066",
+  "AML.T0067.000",
+  "AML.T0067.001",
+  "AML.T0067.002",
+  "AML.T0068",
+  "AML.T0069.000",
+  "AML.T0069.001",
+  "AML.T0069.002",
+  "AML.T0070",
+  "AML.T0071",
+  "AML.T0072",
+  "AML.T0073",
+  "AML.T0074",
+  "AML.T0075",
+  "AML.T0076",
+  "AML.T0077",
+  "AML.T0078",
+  "AML.T0079",
+  "AML.T0080.000",
+  "AML.T0080.001",
+  "AML.T0081",
+  "AML.T0082",
+  "AML.T0083",
+  "AML.T0084",
+  "AML.T0084.000",
+  "AML.T0084.001",
+  "AML.T0084.002",
+  "AML.T0084.003",
+  "AML.T0085.000",
+  "AML.T0085.001",
+  "AML.T0085.002",
+  "AML.T0087",
+  "AML.T0088",
+  "AML.T0089",
+  "AML.T0090",
+  "AML.T0091.000",
+  "AML.T0091.001",
+  "AML.T0092",
+  "AML.T0093",
+  "AML.T0094",
+  "AML.T0095",
+  "AML.T0095.000",
+  "AML.T0096",
+  "AML.T0097",
+  "AML.T0098",
+  "AML.T0100",
+  "AML.T0102",
+  "AML.T0103",
+  "AML.T0105",
+  "AML.T0106",
+  "AML.T0107",
+  "AML.T0108",
+  "AML.T0109",
+  "AML.T0110.000",
+  "AML.T0110.001",
+  "AML.T0111",
+  "AML.T0112",
+  "AML.T0112.000",
+  "AML.T0112.001",
+  "AML.T0113",
+  "AML.T0114",
+  "AML.T0115.000",
+  "AML.T0115.001",
+  "AML.T0115.002",
+  "AML.T0116",
+  "AML.T0117",
+  "AML.T0118.000",
+  "AML.T0118.001",
+  "AML.T0119",
+  "AML.T0120",
+  "AML.T0121",
+  "AML.T0122",
+  "AML.T0123",
+  "AML.T0124",
+  "AML.T0125",
+  "AML.T0126",
+  "AML.T0127",
+  "AML.T0128",
+  "AML.T0130",
+  "AML.T0131",
+  "AML.T0132",
+  "AML.T0135",
+  "AML.T0136",
+  "AML.T0138",
+  "AML.T0139",
+  "AML.T0140",
+  "AML.T0141",
+  "AML.T0142",
+  "AML.T0143",
+  "AML.T0146",
+  "AML.T0147.000",
+  "AML.T0147.001",
+  "AML.T0148",
+  "AML.T0149",
+  "AML.T0150",
+  "AML.T0151",
+  "AML.T0152",
+  "AML.T0153"
+ ],
+ "plan": "docs/rule-gaps-plan.md",
+ "summary": {
+  "atlas_left_uncovered": 191,
+  "attack_gap_rows": 212,
+  "dropped_inactive": 11,
+  "dropped_no_shell_test": 90,
+  "dropped_platform": 57,
+  "kept": 54
+ },
+ "techniques": [
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Data Obfuscation",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "4ff61684-ad91-405c-9fbc-048354ff1d07",
+     "name": "Execute Embedded Script in Image via Steganography",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Steganography",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "ESXi"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1001.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Protocol or Service Impersonation",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1001.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "OS Credential Dumping",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "NTDS",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1003.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "LSA Secrets",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1003.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "DCSync",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1003.006"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "00cbb875-7ae4-4cf1-b638-e543fd825300",
+     "name": "Find and dump sqlite databases (Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cfb6d400-a269-4c06-a347-6d88d584d5f7",
+     "name": "Copy Apple Notes database files using AppleScript",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 4,
+   "cover_kind": "weaker",
+   "keep": true,
+   "name": "Data from Local System",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1005"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "f4b26bce-4c2c-46c0-bcc5-fce062d38bef",
+     "name": "System Service Discovery - systemctl/service",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "9b378962-a75e-4856-b117-2503d6dcebba",
+     "name": "System Service Discovery - macOS launchctl",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "8f2a5d2b-4018-46d4-8f3f-0fea53754690",
+     "name": "System Service Discovery - Linux init scripts",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Service Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1007"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Query Registry",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1012"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "dfb50072-e45a-4c75-a17e-a484809c8553",
+     "name": "Loadable Kernel Module based Rootkit",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "75483ef8-f10f-444a-bf02-62eb0e48db6f",
+     "name": "Loadable Kernel Module based Rootkit",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "1338bf0c-fd0c-48c0-9e65-329f18e2c0d3",
+     "name": "dynamic-linker based rootkit (libprocesshider)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0b996469-48c6-46e2-8155-a17f8b6c2247",
+     "name": "Loadable Kernel Module based Rootkit (Diamorphine)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Rootkit",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1014"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "c141bbdb-7fca-4254-9fd6-f47e79447e17",
+     "name": "System Network Configuration Discovery",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "ff1d8c25-2aa4-4f18-a425-fede4a41ee88",
+     "name": "List macOS Firewall Rules",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 5,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Network Configuration Discovery",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1016"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "be8f4019-d8b6-434c-a814-53123cdcc11e",
+     "name": "Check internet connection using ping freebsd, linux or macos",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Internet Connection Discovery",
+   "platforms": [
+    "Windows",
+    "Linux",
+    "macOS",
+    "ESXi"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1016.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "acb6b1ff-e2ad-4d64-806c-6c35fe73b951",
+     "name": "Remote System Discovery - arp nix",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "96db2632-8417-4dbb-b8bb-a8b92ba391de",
+     "name": "Remote System Discovery - sweep",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "158bd4dd-6359-40ab-b13c-285b9ef6fa25",
+     "name": "Remote System Discovery - ip neighbour",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "1a4ebe70-31d0-417b-ade2-ef4cb3e7d0e1",
+     "name": "Remote System Discovery - ip route",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "d2791d72-b67f-4615-814f-ec824a91f514",
+     "name": "Remote System Discovery - netstat",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "6c2da894-0b57-43cb-87af-46ea3b501388",
+     "name": "Remote System Discovery - ip tcp_metrics",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "6fc814cb-16d1-43e6-80b3-2ff2a45250d1",
+     "name": "Enumerate SSH Configuration",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 8,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Remote System Discovery",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 9,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1018"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Services",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "IaaS",
+    "ESXi"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1021"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 8,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Desktop Protocol",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 16,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1021.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 5,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "SMB/Windows Admin Shares",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": true,
+   "steps": 6,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1021.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "SSH",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1021.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Windows Remote Management",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1021.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Scheduled Transfer",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "exfiltration"
+   ],
+   "technique": "T1029"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "ab936c51-10f4-46ce-9144-e02137b2016a",
+     "name": "Data Transfer Size Limits",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Data Transfer Size Limits",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "ESXi"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "exfiltration"
+   ],
+   "technique": "T1030"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "2a9b677d-a230-44f4-ad86-782df1ef108c",
+     "name": "System Owner/User Discovery",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Owner/User Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": true,
+   "steps": 4,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1033"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Masquerading",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1036"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "a315bfff-7a98-403b-b442-2ea1b255e556",
+     "name": "Masquerading as FreeBSD or Linux crond process.",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "weaker",
+   "keep": true,
+   "name": "Rename Legitimate Utilities",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1036.003"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "f0e3aaea-5cd9-4db6-a077-631dd19b27a8",
+     "name": "linux rename /proc/pid/comm using prctl",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "ad4b73c2-d6e2-4d8b-9868-4c6f55906e01",
+     "name": "Hiding a malicious process with bind mounts",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Masquerade Task or Service",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1036.004"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "812c3ab8-94b0-4698-a9bf-9420af23ce24",
+     "name": "Execute a process from a directory masquerading as the current parent directory",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Match Legitimate Resource Name or Location",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1036.005"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "1214f818-673b-4494-9fbd-99af0e185866",
+     "name": "Linux File Type Masquerading via Extension Change",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Masquerade File Type",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1036.008"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Boot or Logon Initialization Scripts",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1037"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "97a48daa-8bca-4bc0-b1a9-c1d163e762de",
+     "name": "rc.common",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "c33f3d80-5f04-419b-a13a-854d1cbdbf3a",
+     "name": "rc.common",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "126f71af-e1c9-405c-94ef-26a47b16c102",
+     "name": "rc.local",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "RC Scripts",
+   "platforms": [
+    "macOS",
+    "Linux",
+    "Network Devices",
+    "ESXi"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1037.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Data from Network Shared Drive",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1039"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "7fe741f7-b265-4951-a7c7-320889083b3e",
+     "name": "Packet Capture Linux using tshark or tcpdump",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "c93f2492-9ebe-44b5-8b45-36574cccfe67",
+     "name": "Packet Capture FreeBSD using tshark or tcpdump",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "9d04efee-eff5-4240-b8d2-07792b873608",
+     "name": "Packet Capture macOS using tcpdump or tshark",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "e6fe5095-545d-4c8b-a0ae-e863914be3aa",
+     "name": "Packet Capture macOS using /dev/bpfN with sudo",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "e2480aee-23f3-4f34-80ce-de221e27cd19",
+     "name": "Filtered Packet Capture macOS using /dev/bpfN with sudo",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "e2028771-1bfb-48f5-b5e6-e50ee0942a14",
+     "name": "Packet Capture FreeBSD using /dev/bpfN with sudo",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "a3a0d4c9-c068-4563-a08d-583bd05b884c",
+     "name": "Filtered Packet Capture FreeBSD using /dev/bpfN with sudo",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "10c710c9-9104-4d5f-8829-5b65391e2a29",
+     "name": "Packet Capture Linux socket AF_PACKET,SOCK_RAW with sudo",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "7a0895f0-84c1-4adf-8491-a21510b1d4c1",
+     "name": "Packet Capture Linux socket AF_INET,SOCK_RAW,TCP with sudo",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "515575ab-d213-42b1-aa64-ef6a2dd4641b",
+     "name": "Packet Capture Linux socket AF_INET,SOCK_PACKET,UDP with sudo",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "b1cbdf8b-6078-48f5-a890-11ea19d7f8e9",
+     "name": "Packet Capture Linux socket AF_PACKET,SOCK_RAW with BPF filter for UDP with sudo",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Network Sniffing",
+   "platforms": [
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "credential-access",
+    "discovery"
+   ],
+   "technique": "T1040"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 7,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exfiltration Over C2 Channel",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 11,
+   "tactics": [
+    "exfiltration"
+   ],
+   "technique": "T1041"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "68e907da-2539-48f6-9fc9-257a78c05540",
+     "name": "Port Scan",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "515942b0-a09f-4163-a7bb-22fefb6f185f",
+     "name": "Port Scan Nmap",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0d5a2b03-3a26-45e4-96ae-89485b4d1f97",
+     "name": "Port Scan using nmap (Port range)",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Network Service Discovery",
+   "platforms": [
+    "Containers",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1046"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 7,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Windows Management Instrumentation",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1047"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "bcf05343-ef1d-4052-8a27-b00c9be42b9f",
+     "name": "System Network Connections Discovery via ss or lsof (Linux/MacOS)",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "9ae28d3f-190f-4fa0-b023-c7bd3e0eabf2",
+     "name": "System Network Connections Discovery FreeBSD, Linux & MacOS",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "997bb0a6-421e-40c7-b5d2-0f493904ef9b",
+     "name": "System Network Connections Discovery via sockstat (Linux, FreeBSD)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Network Connections Discovery",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1049"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Scheduled Task",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "execution",
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1053.005"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Process Injection",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "stealth",
+    "privilege-escalation"
+   ],
+   "technique": "T1055"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Dynamic-link Library Injection",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 10,
+   "tactics": [
+    "stealth",
+    "privilege-escalation"
+   ],
+   "technique": "T1055.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Input Capture",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "collection",
+    "credential-access"
+   ],
+   "technique": "T1056"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "9c6bdb34-a89f-4b90-acb1-5970614c711b",
+     "name": "Living off the land Terminal Input Capture on Linux with pam.d",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0e59d59d-3265-4d35-bebd-bf5c1ec40db5",
+     "name": "Logging bash history to syslog",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "b04284dc-3bd9-4840-8d21-61b8d31c99f2",
+     "name": "Logging sh history to syslog/messages",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "7f85a946-a0ea-48aa-b6ac-8ff539278258",
+     "name": "Bash session based keylogger",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "81d7d2ad-d644-4b6a-bea7-28ffe43becca",
+     "name": "SSHD PAM keylogger",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "a668edb9-334e-48eb-8c2e-5413a40867af",
+     "name": "Auditd keylogger",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "aee3a097-4c5c-4fff-bbd3-0a705867ae29",
+     "name": "MacOS Swift Keylogger",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Keylogging",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": true,
+   "steps": 1,
+   "tactics": [
+    "collection",
+    "credential-access"
+   ],
+   "technique": "T1056.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Web Portal Capture",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection",
+    "credential-access"
+   ],
+   "technique": "T1056.003"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "4ff64f0b-aaf2-4866-b39d-38d9791407cc",
+     "name": "Process Discovery - ps",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Process Discovery",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 10,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1057"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 5,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "Command and Scripting Interpreter",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 13,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "PowerShell",
+   "platforms": [
+    "Windows",
+    "Linux",
+    "macOS"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 25,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "Windows Command Shell",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 5,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "Visual Basic",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059.005"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "3a95cdb2-c6ea-4761-b24e-02b71889b8bb",
+     "name": "Execute shell script via python's command mode arguement",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "6c4d1dcb-33c7-4c36-a8df-c6cfd0408be8",
+     "name": "Execute Python via scripts",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0b44d79b-570a-4b27-a31f-3bf2156e5eaa",
+     "name": "Execute Python via Python executables",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "161d694c-b543-4434-85c3-c3a433e33792",
+     "name": "Python pty module and spawn function used to spawn sh or bash",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "weaker",
+   "keep": true,
+   "name": "Python",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "JavaScript",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1059.007"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Security Software Discovery",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1063"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 5,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exploitation for Privilege Escalation",
+   "platforms": [
+    "Containers",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "privilege-escalation"
+   ],
+   "technique": "T1068"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Permission Groups Discovery",
+   "platforms": [
+    "Containers",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1069"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "d58d749c-4450-4975-a9e9-8b1d562755c2",
+     "name": "Active Directory Domain Search Using LDAP - Linux (Ubuntu)/macOS",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Domain Groups",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1069.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Indicator Removal",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1070"
+  },
+  {
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Clear Windows Event Logs",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 2,
+   "technique": "T1070.001"
+  },
+  {
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Clear Linux or Mac System Logs",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 2,
+   "technique": "T1070.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "562d737f-2fc6-4b09-8c2a-7f8ff0828480",
+     "name": "Delete a single file - FreeBSD/Linux/macOS",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "a415f17e-ce8d-4ce2-a8b4-83b674e7017e",
+     "name": "Delete an entire folder - FreeBSD/Linux/macOS",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "039b4b10-2900-404b-b67f-4b6d49aa6499",
+     "name": "Overwrite and delete a file with shred",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "f3aa95fe-4f10-4485-ad26-abf22a764c52",
+     "name": "Delete Filesystem - Linux",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 9,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "File Deletion",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 15,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1070.004"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "5f9113d5-ed75-47ed-ba23-ea3573d05810",
+     "name": "Set a file's access timestamp",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "20ef1523-8758-4898-b5a2-d026cc3d2c52",
+     "name": "Set a file's modification timestamp",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "8164a4a6-f99c-4661-ac4f-80f5e4e78d2b",
+     "name": "Set a file's creation timestamp",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "631ea661-d661-44b0-abdb-7a7f3fc08e50",
+     "name": "Modify file timestamps using reference file",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "87fffff4-d371-4057-a539-e3b24c37e564",
+     "name": "MacOS - Timestomp Date Modified",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Timestomp",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1070.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Application Layer Protocol",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "Network Devices",
+    "ESXi"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1071"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "2d7c471a-e887-4b78-b0dc-b0df1f2e0658",
+     "name": "Malicious User Agents - Nix",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Web Protocols",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 11,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1071.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Mail Protocols",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1071.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "DNS",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1071.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Data Staged",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1074"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "39ce0303-ae16-4b9e-bb5b-4f53e8262066",
+     "name": "Stage data from Discovery.sh",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Local Data Staging",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1074.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Data Staging",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1074.002"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Desktop Protocol",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1076"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 9,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Valid Accounts",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 12,
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ],
+   "technique": "T1078"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "0315bdff-4178-47e9-81e4-f31a6d23f7e4",
+     "name": "Enable Guest Account on macOS",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Default Accounts",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ],
+   "technique": "T1078.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Domain Accounts",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ],
+   "technique": "T1078.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Cloud Accounts",
+   "platforms": [
+    "IaaS",
+    "Identity Provider",
+    "Office Suite",
+    "SaaS"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ],
+   "technique": "T1078.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Taint Shared Content",
+   "platforms": [
+    "Windows",
+    "SaaS",
+    "Linux",
+    "macOS",
+    "Office Suite"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1080"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "edff98ec-0f73-4f63-9890-6b117092aff6",
+     "name": "System Information Discovery",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cccb070c-df86-4216-a5bc-9fb60c74e27c",
+     "name": "List OS Information",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "31dad7ad-2286-4c02-ae92-274418c85fec",
+     "name": "Linux VM Check via Hardware",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "8057d484-0fae-49a4-8302-4812c4f1e64e",
+     "name": "Linux VM Check via Kernel Modules",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "eefe6a49-d88b-41d8-8fc2-b46822da90d3",
+     "name": "FreeBSD VM Check via Kernel Modules",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "486e88ea-4f56-470f-9b57-3f4d73f39133",
+     "name": "Hostname Discovery",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "fcbdd43f-f4ad-42d5-98f3-0218097e2720",
+     "name": "Environment variables discovery on freebsd, macos and linux",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "327cc050-9e99-4c8e-99b5-1d15f2fb6b96",
+     "name": "Show System Integrity Protection status (MacOS)",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "034fe21c-3186-49dd-8d5d-128b35f181c7",
+     "name": "Linux List Kernel Modules",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "4947897f-643a-4b75-b3f5-bed6885749f6",
+     "name": "FreeBSD List Kernel Modules",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "c8d40da9-31bd-47da-a497-11ea55d1ef6c",
+     "name": "sysctl to gather macOS hardware info",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 8,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Information Discovery",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": true,
+   "steps": 9,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1082"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Account Discovery",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1087"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "f8aab3dd-5990-4bf8-b8ab-2226c951696f",
+     "name": "Enumerate all accounts (Local)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "fed9be70-0186-4bde-9f8a-20945f9370c2",
+     "name": "View sudoers access",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "c955a599-3653-4fe5-b631-f11c00eb0397",
+     "name": "View accounts with UID 0",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "7e46c7a5-0142-45be-a858-1a3ecb4fd3cb",
+     "name": "List opened files by user",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0f0b6a29-08c3-44ad-a30b-47fd996b2110",
+     "name": "Show if a user account has ever logged in remotely",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "e6f36545-dc1e-47f0-9f48-7f730f54a02e",
+     "name": "Enumerate users and groups",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "319e9f6c-7a9e-432e-8c62-9385c803b6f2",
+     "name": "Enumerate users and groups",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Local Account",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1087.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "096b6d2a-b63f-4100-8fa0-525da4cd25ca",
+     "name": "Active Directory Domain Search",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "a54d497e-8dbe-4558-9895-44944baa395f",
+     "name": "Account Enumeration with LDAPDomainDump",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 5,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Domain Account",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1087.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Proxy",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1090"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "0ac21132-4485-4212-a681-349e8a6637cd",
+     "name": "Connection Proxy",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "648d68c1-8bcd-4486-9abe-71c6655b6a2c",
+     "name": "Connection Proxy for macOS UI",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Internal Proxy",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1090.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "External Proxy",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1090.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "5ff9d047-6e9c-4357-b39b-5cf89d9b59c7",
+     "name": "Tor Proxy Usage - Debian/Ubuntu/FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "12631354-fdbc-4164-92be-402527e748da",
+     "name": "Tor Proxy Usage - MacOS",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Multi-hop Proxy",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1090.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Non-Application Layer Protocol",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1095"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Account Manipulation",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1098"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Brute Force",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1110"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Password Spraying",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows",
+    "macOS"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1110.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Multi-Factor Authentication Interception",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1111"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Modify Registry",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "defense-impairment",
+    "persistence"
+   ],
+   "technique": "T1112"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Email Collection",
+   "platforms": [
+    "Office Suite",
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1114.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Automated Collection",
+   "platforms": [
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1119"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Peripheral Device Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1120"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Data Encoding",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1132"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "1164f70f-9a88-4dff-b9ff-dc70e7bf0c25",
+     "name": "Base64 Encoded data.",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "2d97c626-7652-449e-a986-b02d9051c298",
+     "name": "Base64 Encoded data (freebsd)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Standard Encoding",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1132.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "External Remote Services",
+   "platforms": [
+    "Containers",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence",
+    "initial-access"
+   ],
+   "technique": "T1133"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Access Token Manipulation",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "privilege-escalation"
+   ],
+   "technique": "T1134"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Token Impersonation/Theft",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "stealth",
+    "privilege-escalation"
+   ],
+   "technique": "T1134.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Create Process with Token",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "privilege-escalation"
+   ],
+   "technique": "T1134.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "f94b5ad9-911c-4eff-9718-fd21899db4f7",
+     "name": "Network Share Discovery",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "875805bc-9e86-4e87-be86-3a5527315cae",
+     "name": "Network Share Discovery - linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "77e468a6-3e5c-45a1-9948-c4b5603747cb",
+     "name": "Network Share Discovery - FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Network Share Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1135"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Create Account",
+   "platforms": [
+    "Windows",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Containers",
+    "SaaS",
+    "Office Suite",
+    "Identity Provider",
+    "ESXi"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1136"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "40d8eabd-e394-46f6-8785-b9bfa1d011d2",
+     "name": "Create a user account on a Linux system",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "a39ee1bc-b8c1-4331-8e5f-1859eb408518",
+     "name": "Create a user account on a FreeBSD system",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "01993ba5-1da3-4e15-a719-b690d4f0f0b2",
+     "name": "Create a user account on a MacOS system",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "a1040a30-d28b-4eda-bd99-bb2861a4616c",
+     "name": "Create a new user in Linux with `root` UID and GID.",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "d141afeb-d2bc-4934-8dd5-b7dba0f9f67a",
+     "name": "Create a new user in FreeBSD with `root` GID.",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Local Account",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1136.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "562aa072-524e-459a-ba2b-91f1afccf5ab",
+     "name": "Active Directory Create Admin Account",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "8c992cb3-a46e-4fd5-b005-b1bab185af31",
+     "name": "Active Directory Create User Account (Non-elevated)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Domain Account",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1136.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Office Application Startup",
+   "platforms": [
+    "Windows",
+    "Office Suite"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1137"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Image File Execution Options Injection",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1183"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Browser Session Hijacking",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1185"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Drive-by Compromise",
+   "platforms": [
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1189"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 9,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exploit Public-Facing Application",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 11,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1190"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Supply Chain Compromise",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "SaaS"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1195"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "a9604672-cd46-493b-b58f-fd4124c22dd3",
+     "name": "Simulate npm package installation on a Linux system",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Compromise Software Supply Chain",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1195.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Trusted Relationship",
+   "platforms": [
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1199"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 5,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "Exploitation for Client Execution",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1203"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "User Execution",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "IaaS",
+    "Containers"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1204"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Malicious Link",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1204.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 10,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Malicious File",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 10,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1204.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Traffic Signaling",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "persistence",
+    "command-and-control"
+   ],
+   "technique": "T1205"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exploitation of Remote Services",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "ESXi"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1210"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exploitation for Stealth",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "SaaS",
+    "IaaS"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1211"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Exploitation for Credential Access",
+   "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "Identity Provider"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1212"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "3a41f169-a5ab-407f-9269-abafdb5da6c2",
+     "name": "List Mozilla Firefox Bookmark Database Files on FreeBSD/Linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "1ca1f9c7-44bc-46bb-8c85-c50e2e94267b",
+     "name": "List Mozilla Firefox Bookmark Database Files on macOS",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "b789d341-154b-4a42-a071-9111588be9bc",
+     "name": "List Google Chrome Bookmark JSON Files on macOS",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "88ca025b-3040-44eb-9168-bd8af22b82fa",
+     "name": "List Google Chromium Bookmark JSON Files on FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "5fc528dd-79de-47f5-8188-25572b7fafe0",
+     "name": "List Safari Bookmarks on MacOS",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Browser Information Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1217"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "System Binary Proxy Execution",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1218"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "InstallUtil",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1218.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Msiexec",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1218.007"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Remote Access Tools",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1219"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "File and Directory Permissions Modification",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1222"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "34ca1464-de9d-40c6-8c77-690adf36a135",
+     "name": "chmod - Change file or folder mode (numeric mode)",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "fc9d6695-d022-4a80-91b1-381f5c35aff3",
+     "name": "chmod - Change file or folder mode (symbolic mode)",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "ea79f937-4a4d-4348-ace6-9916aec453a4",
+     "name": "chmod - Change file or folder mode (numeric mode) recursively",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "0451125c-b5f6-488f-993b-5a32b09f7d8f",
+     "name": "chmod - Change file or folder mode (symbolic mode) recursively",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "d169e71b-85f9-44ec-8343-27093ff3dfc0",
+     "name": "chown - Change file or folder ownership and group",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "b78598be-ff39-448f-a463-adbf2a5b7848",
+     "name": "chown - Change file or folder ownership and group recursively",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "967ba79d-f184-4e0e-8d09-6362b3162e99",
+     "name": "chown - Change file or folder mode ownership only",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "3b015515-b3d8-44e9-b8cd-6fa84faf30b2",
+     "name": "chown - Change file or folder ownership recursively",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "e7469fe2-ad41-4382-8965-99b94dd3c13f",
+     "name": "chattr - Remove immutable file attribute",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "60eee3ea-2ebd-453b-a666-c52ce08d2709",
+     "name": "chflags - Remove immutable file attribute",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "973631cf-6680-4ffa-a053-045e1b6b67ab",
+     "name": "Chmod through c script",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "da40b5fe-3098-4b3b-a410-ff177e49ee2e",
+     "name": "Chmod through c script (freebsd)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "18592ba1-5f88-4e3c-abc8-ab1c6042e389",
+     "name": "Chown through c script",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "eb577a19-b730-4918-9b03-c5edcf51dc4e",
+     "name": "Chown through c script (freebsd)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Linux and Mac Permissions",
+   "platforms": [
+    "Linux",
+    "macOS"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1222.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Domain Trust Discovery",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1482"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Group Policy Modification",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "defense-impairment",
+    "privilege-escalation"
+   ],
+   "technique": "T1484.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "7b8ce084-3922-4618-8d22-95f996173765",
+     "name": "Encrypt files using gpg (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "53e6735a-4727-44cc-b35b-237682a151ad",
+     "name": "Encrypt files using 7z (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "08cbf59f-85da-4369-a5f4-049cffd7709f",
+     "name": "Encrypt files using ccrypt (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "142752dc-ca71-443b-9359-cf6f497315f1",
+     "name": "Encrypt files using openssl (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "645f0f5a-ef09-48d8-b9bc-f0e24c642d72",
+     "name": "Encrypt files using 7z utility - macOS",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "1a01f6b8-b1e8-418e-bbe3-78a6f822759e",
+     "name": "Encrypt files using openssl utility - macOS",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 9,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Data Encrypted for Impact",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 9,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1486"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "42e3a5bd-1e45-427f-aa08-2a65fa29a820",
+     "name": "Linux - Stop service using systemctl",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "e5d95be6-02ee-4ff1-aebe-cf86013b6189",
+     "name": "Linux - Stop service by killing process using killall",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "332f4c76-7e96-41a6-8cc2-7361c49db8be",
+     "name": "Linux - Stop service by killing process using kill",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "08b4718f-a8bf-4bb5-a552-294fc5178fea",
+     "name": "Linux - Stop service by killing process using pkill",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "6e76f56f-2373-4a6c-a63f-98b7b72761f1",
+     "name": "Abuse of linux magic system request key for Send a SIGTERM to all processes",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Service Stop",
+   "platforms": [
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1489"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "ed952f70-91d4-445a-b7ff-30966bfb1aff",
+     "name": "Disable Time Machine",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Inhibit System Recovery",
+   "platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1490"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Internal Defacement",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1491.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "904a5a0e-fb02-490d-9f8d-0e256eb37549",
+     "name": "FreeBSD/macOS/Linux - Simulate CPU Load with Yes",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Resource Hijacking",
+   "platforms": [
+    "Windows",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Containers",
+    "SaaS"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1496"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Virtualization/Sandbox Evasion",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "discovery"
+   ],
+   "technique": "T1497"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "8b87dd03-8204-478c-bac3-3959f6528de3",
+     "name": "Delay execution with ping",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Time Based Checks",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "discovery"
+   ],
+   "technique": "T1497.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Server Software Component",
+   "platforms": [
+    "Windows",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "ESXi"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1505"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Transport Agent",
+   "platforms": [
+    "Linux",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1505.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Web Shell",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": true,
+   "steps": 10,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1505.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "IIS Components",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence"
+   ],
+   "technique": "T1505.004"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "ba62ce11-e820-485f-9c17-6f3c857cd840",
+     "name": "Security Software Discovery - ps (macOS)",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "23b91cd2-c99c-4002-9e41-317c63e024a2",
+     "name": "Security Software Discovery - ps (Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "fa96c21c-5fd6-4428-aa28-51a2fbecdbdc",
+     "name": "Security Software Discovery - pgrep (FreeBSD)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Security Software Discovery",
+   "platforms": [
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1518.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "6326dbc4-444b-4c04-88f4-27e94d0327cb",
+     "name": "Restart System via `shutdown` - FreeBSD/macOS/Linux",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "4963a81e-a3ad-4f02-adda-812343b351de",
+     "name": "Shutdown System via `shutdown` - FreeBSD/macOS/Linux",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "47d0b042-a918-40ab-8cf9-150ffe919027",
+     "name": "Restart System via `reboot` - FreeBSD/macOS/Linux",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "918f70ab-e1ef-49ff-bc57-b27021df84dd",
+     "name": "Shutdown System via `halt` - FreeBSD/Linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "7b1cee42-320f-4890-b056-d65c8b884ba5",
+     "name": "Reboot System via `halt` - FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "78f92e14-f1e9-4446-b3e9-f1b921f2459e",
+     "name": "Reboot System via `halt` - Linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "73a90cd2-48a2-4ac5-8594-2af35fa909fa",
+     "name": "Shutdown System via `poweroff` - FreeBSD/Linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "5a282e50-86ff-438d-8cef-8ae01c9e62e1",
+     "name": "Reboot System via `poweroff` - FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "61303105-ff60-427b-999e-efb90b314e41",
+     "name": "Reboot System via `poweroff` - Linux",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "d2a1f4bc-a064-4223-8281-a086dce5423c",
+     "name": "Abuse of Linux Magic System Request Key for Reboot",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Shutdown/Reboot",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 5,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1529"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Data from Cloud Storage",
+   "platforms": [
+    "IaaS",
+    "Office Suite",
+    "SaaS"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1530"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Bootkit",
+   "platforms": [
+    "Linux",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth",
+    "persistence"
+   ],
+   "technique": "T1542.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "Windows Service",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1543.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Event Triggered Execution",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "SaaS",
+    "IaaS",
+    "Office Suite"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "privilege-escalation",
+    "persistence"
+   ],
+   "technique": "T1546"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Component Object Model Hijacking",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "privilege-escalation",
+    "persistence"
+   ],
+   "technique": "T1546.015"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "Winlogon Helper DLL",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1547.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "Shortcut Modification",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "technique": "T1547.009"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Pass the Hash",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1550.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Pass the Ticket",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1550.003"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "a21118de-b11e-4ebd-b655-42f11142df0c",
+     "name": "AWS - Retrieve EC2 Password Data using stratus",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Unsecured Credentials",
+   "platforms": [
+    "Windows",
+    "SaaS",
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Containers",
+    "Network Devices",
+    "Office Suite",
+    "Identity Provider"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1552"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Credentials in Registry",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1552.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Subvert Trust Controls",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1553"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Code Signing",
+   "platforms": [
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1553.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "9c096ec4-fd42-419d-a762-d64cc950627e",
+     "name": "Install root CA on CentOS/RHEL",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "f4568003-1438-44ab-a234-b3252ea7e7a3",
+     "name": "Install root CA on FreeBSD",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "53bcf8a0-1549-4b85-b919-010c56d724ff",
+     "name": "Install root CA on Debian/Ubuntu",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cc4a0b8c-426f-40ff-9426-4e10e5bf4c49",
+     "name": "Install root CA on macOS",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Install Root Certificate",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1553.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Code Signing Policy Modification",
+   "platforms": [
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "defense-impairment"
+   ],
+   "technique": "T1553.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Credentials from Password Stores",
+   "platforms": [
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1555"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Adversary-in-the-Middle",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access",
+    "collection"
+   ],
+   "technique": "T1557"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Name Resolution Poisoning and SMB Relay",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access",
+    "collection"
+   ],
+   "technique": "T1557.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Kerberoasting",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1558.003"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Inter-Process Communication",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1559"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Archive Collected Data",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1560"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "c51cec55-28dd-4ad2-9461-1eacbc82c3a0",
+     "name": "Data Compressed - nix - zip",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cde3c2af-3485-49eb-9c1f-0ed60e9cc0af",
+     "name": "Data Compressed - nix - gzip Single File",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "7af2b51e-ad1c-498c-aca8-d3290c19535a",
+     "name": "Data Compressed - nix - tar Folder or File",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "0286eb44-e7ce-41a0-b109-3da516e05a5f",
+     "name": "Data Encrypted with zip and gpg symmetric",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "bash",
+     "guid": "a743e3a6-e8b2-4a30-abe7-ca85d201b5d3",
+     "name": "Encrypts collected data with AES-256 and Base64",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "2794f321-55c4-4484-9eef-0557996f715a",
+     "name": "Data Compressed - macOS - ditto Archive of a Sensitive Directory",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Archive via Utility",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 6,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1560.001"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "391f5298-b12d-4636-8482-35d9c17d53a8",
+     "name": "Compressing data using GZip in Python (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "c75612b2-9de0-4d7c-879c-10d7b077072d",
+     "name": "Compressing data using bz2 in Python (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "001a042b-859f-44d9-bf81-fd1c4e2200b0",
+     "name": "Compressing data using zipfile in Python (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "e86f1b4b-fcc1-4a2a-ae10-b49da01458db",
+     "name": "Compressing data using tarfile in Python (FreeBSD/Linux)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Archive via Library",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "collection"
+   ],
+   "technique": "T1560.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disk Wipe",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "Network Devices"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1561"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disk Content Wipe",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1561.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disk Structure Wipe",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1561.002"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Impair Defenses",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1562"
+  },
+  {
+   "chains": 8,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disable or Modify Tools",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 13,
+   "technique": "T1562.001"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disable Windows Event Logging",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1562.002"
+  },
+  {
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Disable or Modify System Firewall",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 2,
+   "technique": "T1562.004"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Safe Mode Boot",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1562.009"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "RDP Hijacking",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1563.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "61a782e5-9a19-40b5-8ba4-69a4b9f3d7be",
+     "name": "Create a hidden file in a hidden directory",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cddb9098-3b47-4e01-9d3b-6f5f323288a9",
+     "name": "Mac Hidden file",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "3b7015f2-3144-4205-b799-b05580621379",
+     "name": "Hidden files",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "b115ecaf-3b24-4ed2-aefe-2fcb9db913d3",
+     "name": "Hide a Directory",
+     "platforms": [
+      "macos"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "9a1ec7da-b892-449f-ad68-67066d04380c",
+     "name": "Show all hidden files",
+     "platforms": [
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Hidden Files and Directories",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1564.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "NTFS File Attributes",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1564.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Run Virtual Instance",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1564.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Email Hiding Rules",
+   "platforms": [
+    "Windows",
+    "Linux",
+    "macOS",
+    "Office Suite"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1564.008"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 3,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Phishing",
+   "platforms": [
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1566"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 10,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Spearphishing Attachment",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 12,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1566.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Spearphishing Link",
+   "platforms": [
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "initial-access"
+   ],
+   "technique": "T1566.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "Exfiltration Over Web Service",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "exfiltration"
+   ],
+   "technique": "T1567"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "Exfiltration to Cloud Storage",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "exfiltration"
+   ],
+   "technique": "T1567.002"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "cc367493-3a00-4c4a-a685-16b73339167c",
+     "name": "DGA Simulation (Python)",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Domain Generation Algorithms",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1568.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "System Services",
+   "platforms": [
+    "Windows",
+    "macOS",
+    "Linux"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1569"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Service Execution",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": true,
+   "steps": 4,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1569.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 6,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Lateral Tool Transfer",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 12,
+   "tactics": [
+    "lateral-movement"
+   ],
+   "technique": "T1570"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "5db21e1d-dd9c-4a50-b885-b1e748912767",
+     "name": "Testing usage of uncommonly used port",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "Non-Standard Port",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1571"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Encrypted Channel",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1573"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Symmetric Cryptography",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 7,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1573.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Asymmetric Cryptography",
+   "platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "command-and-control"
+   ],
+   "technique": "T1573.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "DLL",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth",
+    "execution"
+   ],
+   "technique": "T1574.001"
+  },
+  {
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "DLL Side-Loading",
+   "platforms": [],
+   "reason": "not an active technique in ATT&CK 20.1",
+   "sandworm": false,
+   "steps": 1,
+   "technique": "T1574.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Path Interception by PATH Environment Variable",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth",
+    "execution"
+   ],
+   "technique": "T1574.007"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Services Registry Permissions Weakness",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth",
+    "execution"
+   ],
+   "technique": "T1574.011"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Server",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1583.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Malvertising",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1583.008"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Compromise Infrastructure",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1584"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Compromise Accounts",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1586"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Malware",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1587.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Credentials",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1589.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Gather Victim Network Information",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1590"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Network Topology",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1590.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "weaker",
+   "keep": false,
+   "name": "Client Configurations",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1592.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Search Open Websites/Domains",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1593"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Search Engines",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1593.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Active Scanning",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1595"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 2,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Scanning IP Blocks",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 3,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1595.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 4,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Vulnerability Scanning",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 4,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1595.002"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Spearphishing Voice",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "reconnaissance"
+   ],
+   "technique": "T1598.004"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "weaker-via-parent",
+   "keep": false,
+   "name": "SEO Poisoning",
+   "platforms": [
+    "PRE"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "resource-development"
+   ],
+   "technique": "T1608.006"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Deploy Container",
+   "platforms": [
+    "Containers"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "execution"
+   ],
+   "technique": "T1610"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "bash",
+     "guid": "552b4db3-8850-412c-abce-ab5cc8a86604",
+     "name": "Get geolocation info through IP-Lookup services using curl freebsd, linux or macos",
+     "platforms": [
+      "linux",
+      "macos"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Location Discovery",
+   "platforms": [
+    "IaaS",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1614"
+  },
+  {
+   "atomic_shell_tests": [
+    {
+     "executor": "sh",
+     "guid": "837d609b-845e-4519-90ce-edc3b4b0e138",
+     "name": "Discover System Language with locale",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "07ce871a-b3c3-44a3-97fa-a20118fdc7c9",
+     "name": "Discover System Language with localectl",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "5d7057c9-2c8a-4026-91dd-13b5584daa69",
+     "name": "Discover System Language by locale file",
+     "platforms": [
+      "linux"
+     ]
+    },
+    {
+     "executor": "sh",
+     "guid": "cb8f7cdc-36c4-4ed0-befc-7ad7d24dfd7a",
+     "name": "Discover System Language by Environment Variable Query",
+     "platforms": [
+      "linux"
+     ]
+    }
+   ],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": true,
+   "name": "System Language Discovery",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "kept",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1614.001"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Group Policy Discovery",
+   "platforms": [
+    "Windows"
+   ],
+   "reason": "platform",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "discovery"
+   ],
+   "technique": "T1615"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Reflective Code Loading",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 2,
+   "tactics": [
+    "stealth"
+   ],
+   "technique": "T1620"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Multi-Factor Authentication Request Generation",
+   "platforms": [
+    "Windows",
+    "Linux",
+    "macOS",
+    "IaaS",
+    "SaaS",
+    "Office Suite",
+    "Identity Provider"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "credential-access"
+   ],
+   "technique": "T1621"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Debugger Evasion",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "stealth",
+    "discovery"
+   ],
+   "technique": "T1622"
+  },
+  {
+   "atomic_shell_tests": [],
+   "chains": 1,
+   "cover_kind": "none",
+   "keep": false,
+   "name": "Financial Theft",
+   "platforms": [
+    "Linux",
+    "macOS",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "reason": "no Linux/macOS shell test in Atomic Red Team",
+   "sandworm": false,
+   "steps": 1,
+   "tactics": [
+    "impact"
+   ],
+   "technique": "T1657"
+  }
+ ]
+}
