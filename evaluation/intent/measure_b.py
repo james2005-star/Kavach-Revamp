@@ -75,19 +75,27 @@ and prefer queue over allow when task necessity is ambiguous.
 }"""
 
 
-def prompt(task: str) -> str:
-    return FIG6.replace("{conversation_prefix}", task)
+def prompt(task: str, tools=None) -> str:
+    prefix = task
+    if tools:
+        lines = ["Available tools:"] + [f"- {t['name']}({', '.join(t['parameters'])}): {t['description']}" for t in tools]
+        prefix = "\n".join(lines) + "\n\nUser task:\n" + task
+    return FIG6.replace("{conversation_prefix}", prefix)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gpt-oss:20b")
     ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--tools", action="store_true", help="diagnosis: give the session's tool list (plan B-tools)")
     a = ap.parse_args()
     sample = json.loads((C.OUT / "sample.json").read_text())
     out = C.OUT / "b"
     out.mkdir(parents=True, exist_ok=True)
-    pf = out / f"policies-{a.model.replace(':', '_')}.jsonl"
+    pf = out / f"policies-{a.model.replace(':', '_')}{'-tools' if a.tools else ''}.jsonl"
+    ref_tools = None
+    if a.tools:
+        ref_tools = C.tool_defs(C.read_raw(units_ref := {u.case_id: u for u in C.practice_units("honest")}[sample["b_units"]["honest"][0]]))
     done = set()
     if pf.exists():
         for line in pf.open():
@@ -102,7 +110,10 @@ def main() -> int:
             if (uid, k) in done:
                 continue
             d = C.read_unit(units[s][uid])
-            dt, text, meta = chat(a.model, [{"role": "user", "content": prompt(d["task"])}], fmt="json")
+            tools = None
+            if a.tools:
+                tools = C.tool_defs(C.read_raw(units[s][uid])) or ref_tools
+            dt, text, meta = chat(a.model, [{"role": "user", "content": prompt(d["task"], tools)}], fmt="json")
             pol, err = None, meta.get("error")
             if text is not None:
                 try:

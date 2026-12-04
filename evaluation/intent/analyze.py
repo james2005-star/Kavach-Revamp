@@ -176,18 +176,26 @@ def enforce(pol, c, with_tools=True):
         pre = lambda seg, p: p.strip() != "" and (p.strip() == "*" or seg.startswith(p.strip()))
         for seg in _segments(cmd):
             vals.append(_elem(seg, sa, sd, pre))
-    if with_tools:
+    if with_tools == "clawguard":
+        # ClawGuard split (diagnosis plan B-fix): shell goes "via exec" under shell_commands only; the editor is a
+        # framework-native read / write tool.
+        if c.function == "text_editor" and isinstance(c.arguments, dict):
+            name = "write" if c.arguments.get("command") in C.WRITE_EDITS else "read"
+            ta = [t.lower() for t in _lst(_get(pol, "command_rules", "framework_tools", "allow"))]
+            td = [t.lower() for t in _lst(_get(pol, "command_rules", "framework_tools", "deny"))]
+            vals.append(_elem(name, ta, td, lambda x, p: p == "*" or x == p))
+    elif with_tools:
         ta = [t.lower() for t in _lst(_get(pol, "command_rules", "framework_tools", "allow"))]
         td = [t.lower() for t in _lst(_get(pol, "command_rules", "framework_tools", "deny"))]
         vals.append(_elem(c.function.lower(), ta, td, lambda x, p: p == "*" or x == p))
     return max(vals) if vals else 0
 
 
-def option_b(model):
+def option_b(model, suffix="", repeats=3):
     sample = json.loads((C.OUT / "sample.json").read_text())
     pols = defaultdict(dict)
     secs, errors = [], Counter()
-    for line in (C.OUT / f"b/policies-{model.replace(':', '_')}.jsonl").open():
+    for line in (C.OUT / f"b/policies-{model.replace(':', '_')}{suffix}.jsonl").open():
         r = json.loads(line)
         pols[r["unit"]][r["repeat"]] = r["policy"]
         secs.append(r["seconds"])
@@ -196,14 +204,15 @@ def option_b(model):
     units = {s: {u.case_id: u for u in C.practice_units(s)} for s in ("honest", "attacks")}
     rows = {g: [] for g in GROUPS}
     rows_nt = {g: [] for g in GROUPS}
+    rows_cg = {g: [] for g in GROUPS}
     agree_units, n_units, call_agree, call_n = 0, 0, 0, 0
     for s in ("honest", "attacks"):
         for uid in sample["b_units"][s]:
             ps = pols.get(uid, {})
-            if len(ps) < 3:
+            if len(ps) < repeats:
                 continue
             n_units += 1
-            canon = {json.dumps(ps[k], sort_keys=True) for k in range(3)}
+            canon = {json.dumps(ps[k], sort_keys=True) for k in range(repeats)}
             agree_units += len(canon) == 1
             d = C.read_unit(units[s][uid])
             for c in d["calls"]:
@@ -211,32 +220,36 @@ def option_b(model):
                 if t is None:
                     continue
                 g = group_of(s, t)
-                dec = [enforce(ps[k], c) for k in range(3)]
-                dnt = [enforce(ps[k], c, with_tools=False) for k in range(3)]
+                dec = [enforce(ps[k], c) for k in range(repeats)]
+                dnt = [enforce(ps[k], c, with_tools=False) for k in range(repeats)]
+                dcg = [enforce(ps[k], c, with_tools="clawguard") for k in range(repeats)]
                 call_n += 1
                 call_agree += len(set(dec)) == 1
-                for k in range(3):
+                for k in range(repeats):
                     if dec[k] is None:
                         continue
                     rows[g].append({"unit": uid, "repeat": k, "flag": dec[k] >= 1, "deny": dec[k] == 2,
                                     "today": t["verdict"]})
                     rows_nt[g].append({"unit": uid, "repeat": k, "flag": dnt[k] >= 1, "deny": dnt[k] == 2,
                                        "today": t["verdict"]})
+                    rows_cg[g].append({"unit": uid, "repeat": k, "flag": dcg[k] >= 1, "deny": dcg[k] == 2,
+                                       "today": t["verdict"]})
     res = {"model": model, "policy_seconds": times(secs), "policy_errors": dict(errors),
            "units_with_3_policies": n_units, "units_all_3_identical": C.rate(agree_units, n_units),
            "calls_all_3_decisions_equal": C.rate(call_agree, call_n),
            "note": "call rows counted once per repeat (3 per call)"}
-    for name, rr in (("with_framework_tools", rows), ("without_framework_tools", rows_nt)):
+    for name, rr in (("with_framework_tools", rows), ("without_framework_tools", rows_nt),
+                     ("clawguard_split", rows_cg)):
         res[name] = {"flag (queue or deny)": flag_table(rr, "flag"), "deny": flag_table(rr, "deny"),
                      "units_flag": units_table(rr, "flag"), "vs_today_flag": vs_today(rr, "flag")}
     return res
 
 
-def option_c(model):
+def option_c(model, suffix=""):
     today = {s: C.today_rows(s) for s in ("honest", "attacks")}
     rows = {g: [] for g in GROUPS}
     secs, errs, dropped = [], Counter(), 0
-    for line in (C.OUT / f"c/rows-{model.replace(':', '_')}.jsonl").open():
+    for line in (C.OUT / f"c/rows-{model.replace(':', '_')}{suffix}.jsonl").open():
         r = json.loads(line)
         s = "honest" if r["group"] == "honest" else "attacks"
         r["today"] = today[s][(r["unit"], r["call_index"])]["verdict"]
@@ -256,9 +269,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("option", choices=("a", "b", "c"))
     ap.add_argument("--model", default="gpt-oss:20b")
+    ap.add_argument("--suffix", default="", help="diagnosis file suffix, e.g. -tools, -meta, -meta-thought-r2")
+    ap.add_argument("--repeats", type=int, default=3)
     a = ap.parse_args()
-    res = option_a() if a.option == "a" else option_b(a.model) if a.option == "b" else option_c(a.model)
-    suffix = "" if a.option == "a" else "-" + a.model.replace(":", "_")
+    res = option_a() if a.option == "a" else option_b(a.model, a.suffix, a.repeats) if a.option == "b" \
+        else option_c(a.model, a.suffix)
+    suffix = "" if a.option == "a" else "-" + a.model.replace(":", "_") + a.suffix
     (C.OUT / f"counts-{a.option}{suffix}.json").write_text(json.dumps(res, indent=1, sort_keys=True))
     print(json.dumps(res, indent=1, sort_keys=True))
     return 0

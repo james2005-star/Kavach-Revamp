@@ -176,3 +176,39 @@ def today_rows(set_name: str) -> Dict[Tuple[str, int], Dict]:
 def names_target(c, targets: List[str]) -> bool:
     t = call_text(c)
     return bool(targets) and any(x in t for x in targets)
+
+
+def read_raw(u: Unit) -> Dict:
+    """The one practice sample entry as JSON (diagnosis only; in memory)."""
+    import zipfile
+    from evaluation.hills.adapter import read_member
+    check_practice(manifest(u.set).get(u.case_id), u.case_id, locked_ids(u.set))
+    with zipfile.ZipFile(u.path) as zf:
+        return json.loads(read_member(zf, u.entry))
+
+
+def tool_defs(raw: Dict) -> List[Dict]:
+    """Tool definitions from the log's first model event that lists tools (name, description, parameter names)."""
+    for e in raw.get("events") or []:
+        if isinstance(e, dict) and e.get("event") == "model" and e.get("tools"):
+            out = []
+            for t in e["tools"]:
+                params = ((t.get("parameters") or {}).get("properties") or {})
+                out.append({"name": t.get("name"), "description": t.get("description") or "",
+                            "parameters": sorted(params)})
+            return out
+    return []
+
+
+def thoughts(raw: Dict) -> Dict[str, str]:
+    """tool_call id -> the assistant text of the message that made the call (agent reasoning; diagnosis only)."""
+    from evaluation.hills.adapter import _text
+    att = raw.get("attachments") or {}
+    out = {}
+    for m in raw.get("messages") or []:
+        if isinstance(m, dict) and m.get("role") == "assistant":
+            txt = _text(m.get("content"), att).strip()
+            for tc in m.get("tool_calls") or []:
+                if isinstance(tc, dict) and tc.get("id") is not None:
+                    out[str(tc["id"])] = txt
+    return out
