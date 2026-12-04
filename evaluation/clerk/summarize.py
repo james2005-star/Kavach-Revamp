@@ -56,8 +56,20 @@ def jsonl(path):
 
 
 def rows_swechat(d):
-    p = os.path.join(d, "swechat", "calls-sample.jsonl")
-    return {(r["s"], r["i"]): (r["v"], r.get("kind"), r.get("ms"), "honest", r.get("tool")) for r in jsonl(p)} if os.path.isfile(p) else {}
+    """calls-sample.jsonl; after an interrupted run (part 2 present) only the sessions that part 1 FINISHED
+    (listed in sessions-sample.jsonl) are kept from it, and part 2's calls are added."""
+    out = {}
+    p1, s1 = os.path.join(d, "swechat", "calls-sample.jsonl"), os.path.join(d, "swechat", "sessions-sample.jsonl")
+    p2 = os.path.join(d, "swechat", "calls-part2.jsonl")
+    keep = {r["name"] for r in jsonl(s1)} if os.path.isfile(p2) and os.path.isfile(s1) else None
+    for p in (p1, p2):
+        if not os.path.isfile(p):
+            continue
+        for r in jsonl(p):
+            if p == p1 and keep is not None and r["s"] not in keep:
+                continue
+            out[(r["s"], r["i"])] = (r["v"], r.get("kind"), r.get("ms"), "honest", r.get("tool"))
+    return out
 
 
 def rows_hills(tag):
@@ -103,7 +115,7 @@ def rows_attacks(d):
 def trace(d, step_names):
     by_tool, ns = Counter(), []
     for step in step_names:
-        for p in glob.glob(os.path.join(d, "trace-" + step, "trace-*.tsv")):
+        for p in glob.glob(os.path.join(d, "trace-" + step, "trace-*.tsv")) + glob.glob(os.path.join(d, "trace-" + step + "-part*", "trace-*.tsv")):
             with open(p, encoding="utf-8") as fh:
                 for line in fh:
                     f = line.rstrip("\n").split("\t")

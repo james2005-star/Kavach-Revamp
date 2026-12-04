@@ -387,21 +387,31 @@ Every file was fetched on 2026-12-03; copies are kept outside the repository.
 | OpenHands (CLI / SDK tool names) | OpenHands/OpenHands-CLI `openhands_cli/acp_impl/events/utils.py` and `tool_state.py` | 283c6ac | MIT | `terminal` execute; `file_editor`: command `view` read, otherwise edit; `think` think; `delegate` other; names starting `browser` fetch; anything else `other` |
 | OpenCode | anomalyco/opencode (was sst/opencode) `packages/cli-rs/crates/acp/src/tools.rs` (`fn kind`) and `crates/api-types/src/tool.rs` | b6eedbd | MIT | `shell` (and old name `bash`) execute; `read` read; `write`, `edit`, `patch` (and `apply_patch`) edit; `glob`, `grep`, context7 tools search; `webfetch` fetch; `subagent` (and `task`) think; everything else `other`. It states: "What a tool is: ACP reads its name in any case." |
 
-Rows built from these are `declared` (74 rows). Not used from them: Cline's rows for Claude-style names
+| Codex (added 4 Dec) | agentclientprotocol/codex-acp `src/ToolCallName.ts` (`commandToolName`) and `src/tool-calls/reporters/` | 15bfd62 | Apache-2.0 (Copyright 2025 JetBrains s.r.o.) | `exec_command`, `write_stdin` (unified-exec sources) are commands, a pending command is `execute`; `view_image` read; file-change items edit (tool name not given) |
+| pi (added 4 Dec) | svkozak/pi-acp `src/acp/session.ts` (`toToolKind`); the pi entry of Zed's ACP registry (zed.dev/acp/agent/pi, `npx pi-acp`) | 41fb17a | MIT (Copyright (c) 2025 Sergii Kozak) | `read` read; `write`, `edit` edit; `bash` execute; anything else `other` |
+| Grok Build, xAI (added 4 Dec) | xai-org/grok-build `xai-grok-shell/src/session/acp_session_impl/tool_calls.rs` and `xai-grok-tools/src/types/claude_alias.rs` | 2bdd1d6 | Apache-2.0 (Copyright 2023-2026 SpaceXAI) | `run_terminal_command` = Claude's `Bash`, Grok kind Execute; its ACP code sends the Bash input as `execute` |
+
+Rows built from these are `declared` (85 rows after 4 Dec; 74 on 3 Dec). Not used from them: Cline's rows for Claude-style names
 (`Read`, `Bash`, ...: Claude Code's own adapter already covers those names; Cline's `WebSearch` = search
 disagrees with the Claude adapter's `WebSearch` = fetch, and the Claude adapter is the one for Claude
 Code); Cline's `Delete` and `Move` (not added: their argument names were not opened); OpenHands' rule for
 names starting with `browser` (a name-prefix rule; only exact names are rows).
 
 Looked for and NOT found, or not opened (so these agents' rows are `definition` rows, or there are none):
-- Codex: `agentclientprotocol/codex-acp` (Apache-2.0 licence file, copyright JetBrains; commit 212120f).
-  Its renderer takes the kind from a `facts` object; where the kind is set per Codex item was not found
-  in the one file opened. NOT VERIFIED. Codex rows are `definition`.
-- pi: no ACP code in its repository (now earendil-works/pi, MIT). A separate adapter was not looked for.
+- Codex: on 3 Dec the kind mapping in codex-acp was not found (NOT VERIFIED then). Found on 4 Dec (table
+  above). Still `definition`: `apply_patch` (the adapter reports file changes as edit but never names the tool),
+  `shell_command` (Codex v0.77; not in the adapter), `exec` (code mode, runs JavaScript; the adapter gives no kind).
+- pi: no ACP code in its own repository; the separate adapter pi-acp was found on 4 Dec (table above). Its
+  default branch makes pi's `grep`, `find`, `ls` `other` (were `search` by definition on 3 Dec).
 - Goose (now aaif-goose/goose, Apache-2.0): the one file opened (`tool_calls/conversion.rs`) only uses
   the default kind. No per-tool table seen. No Goose rows.
 - Qwen Code: has an `acp-bridge` package; it is a fork of Gemini CLI; not read. No rows.
 - Kiro, Amp, Zed's own agent, Copilot CLI's ACP mode, Cursor: not opened.
+- VS Code Copilot Chat: no ACP adapter looked for (VS Code is an editor, not an ACP agent). On 4 Dec the
+  `run_in_terminal` row was given its own description from microsoft/vscode `runInTerminalTool.ts` (MIT,
+  2ea39bf): it executes shell commands in a persistent terminal session.
+- Inspect AI, the Anthropic text editor tool, Cline v3.17.0 and OpenHands 0.50.0 names (older versions than
+  the adapters serve), GitHub Copilot alias names: no adapter for these names; they stay `definition`.
 - Inspect AI, the Anthropic text editor tool, VS Code Copilot Chat, SWE-agent: no ACP adapter was looked
   for beyond their own tool definitions. Their rows are `definition`.
 - OpenTelemetry GenAI conventions, MCP tool annotations, OpenInference: not re-opened here. The earlier
