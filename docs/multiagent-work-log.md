@@ -2157,3 +2157,9 @@ Moved idle Kavach-Revamp-context -> ~/Desktop/Kavach/worktrees/context. Desktop 
 - LinuxArena: plan v2 using run labels (runs not labelled "monitor on" count as agent runs), written and committed before any re-split.
 - Short secrets: research published methods (for example exact values the person declares).
 Started: LinuxArena helper resumed for plan v2; path-rule research helper; short-secrets research helper.
+
+## 4 Dec, morning: three hand-backs (all pushed)
+- LinuxArena split v2 (097ccf5): practice 7,315 rows, locked 14,900 (checked from the id-list line counts); unknown source 1,837 (was 8,852); 0 content fingerprints and 0 trajectory_ids in both halves. Open: the "monitor on straj" rule also caught 840 straj-cmp rows.
+- auth-or-autorun-write sources (7605973): it cites ATT&CK technique descriptions and one Sigma rule (medium); no source says block; the BLOCK dates from 37259da with no source named. Options: C keep BLOCK; A ESCALATE for all covered paths; B ESCALATE only for the exact Sigma targets. A and B are nearly identical on this data (honest BLOCK 838 -> ~675; attack units with a worst BLOCK 859 -> ~490; the stated target is almost unchanged). Owner choice pending.
+- Short-secrets options (2dc4d0e): (1) declared exact values, EDM-style (salted hashes, raw plus base64/hex/percent decoding, ESCALATE); (2) person-placed canaries (BLOCK, honeytoken sources); (3) egress proxy log for sends inside programs (host only). Honest false-positive rate not available without declared values. 10 owner questions; most quotes came through a web-fetch summariser and must be re-checked.
+Owner decisions just made: join all branches into kavach-joined; AN0166/AN2078 ESCALATE in the owning minister; retire the old first-message user_hosts ALLOW path; rebuild the KG after joining.
