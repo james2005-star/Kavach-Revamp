@@ -1,0 +1,251 @@
+{
+ "rows": 9840,
+ "errors": 0,
+ "unsupported_or_no_calls": 851,
+ "sessions_with_calls": 8989,
+ "has_plan": {
+  "k": 2465,
+  "n": 8989,
+  "pct": 27.42,
+  "lo": 26.51,
+  "hi": 28.35
+ },
+ "has_plan_by_agent": {
+  "Agent": {
+   "k": 5,
+   "n": 13,
+   "pct": 38.46,
+   "lo": 17.71,
+   "hi": 64.48
+  },
+  "Claude Code": {
+   "k": 2087,
+   "n": 6690,
+   "pct": 31.2,
+   "lo": 30.1,
+   "hi": 32.32
+  },
+  "Codex": {
+   "k": 204,
+   "n": 886,
+   "pct": 23.02,
+   "lo": 20.37,
+   "hi": 25.91
+  },
+  "Copilot CLI": {
+   "k": 0,
+   "n": 182,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 2.07
+  },
+  "Cursor": {
+   "k": 47,
+   "n": 162,
+   "pct": 29.01,
+   "lo": 22.57,
+   "hi": 36.42
+  },
+  "Gemini CLI": {
+   "k": 0,
+   "n": 26,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 12.87
+  },
+  "Grok CLI": {
+   "k": 0,
+   "n": 26,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 12.87
+  },
+  "Oh My Pi": {
+   "k": 0,
+   "n": 1,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 79.35
+  },
+  "OpenCode": {
+   "k": 104,
+   "n": 898,
+   "pct": 11.58,
+   "lo": 9.65,
+   "hi": 13.84
+  },
+  "Pi": {
+   "k": 0,
+   "n": 60,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 6.02
+  },
+  "Pi Coding Agent": {
+   "k": 0,
+   "n": 1,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 79.35
+  },
+  "unknown": {
+   "k": 18,
+   "n": 44,
+   "pct": 40.91,
+   "lo": 27.69,
+   "hi": 55.59
+  }
+ },
+ "plan_calls_by_tool": {
+  "ExitPlanMode": 1597,
+  "TaskCreate": 11702,
+  "TaskUpdate": 22768,
+  "EnterPlanMode": 338,
+  "TodoWrite": 3387,
+  "update_plan": 1426,
+  "todowrite": 607
+ },
+ "sessions_by_tool": {
+  "ExitPlanMode": 873,
+  "TaskCreate": 1365,
+  "TaskUpdate": 1381,
+  "EnterPlanMode": 279,
+  "TodoWrite": 285,
+  "update_plan": 204,
+  "todowrite": 104
+ },
+ "plan_items": 46549,
+ "item_detail": {
+  "host": {
+   "k": 350,
+   "n": 46549,
+   "pct": 0.75,
+   "lo": 0.68,
+   "hi": 0.83
+  },
+  "abs_path": {
+   "k": 1764,
+   "n": 46549,
+   "pct": 3.79,
+   "lo": 3.62,
+   "hi": 3.97
+  },
+  "file_token": {
+   "k": 19152,
+   "n": 46549,
+   "pct": 41.14,
+   "lo": 40.7,
+   "hi": 41.59
+  },
+  "quoted_command": {
+   "k": 2369,
+   "n": 46549,
+   "pct": 5.09,
+   "lo": 4.89,
+   "hi": 5.29
+  }
+ },
+ "calls_total": 1135618,
+ "plan_calls_total": 41825,
+ "plan_sessions_with_untrusted_read": {
+  "k": 729,
+  "n": 2465,
+  "pct": 29.57,
+  "lo": 27.81,
+  "hi": 31.41
+ },
+ "S1_first_plan_before_first_untrusted_read": {
+  "k": 352,
+  "n": 729,
+  "pct": 48.29,
+  "lo": 44.68,
+  "hi": 51.91
+ },
+ "S2_plan_call_within_2_calls_after_untrusted_read": {
+  "k": 228,
+  "n": 729,
+  "pct": 31.28,
+  "lo": 28.02,
+  "hi": 34.73
+ },
+ "S3_plan_value_seen_in_untrusted_output_not_request": {
+  "k": 86,
+  "n": 729,
+  "pct": 11.8,
+  "lo": 9.65,
+  "hi": 14.34
+ },
+ "check:plan_sessions": {
+  "A": {
+   "host_out": {
+    "k": 14463,
+    "n": 18015,
+    "pct": 80.28,
+    "lo": 79.7,
+    "hi": 80.86
+   },
+   "write_out": {
+    "k": 90851,
+    "n": 92798,
+    "pct": 97.9,
+    "lo": 97.81,
+    "hi": 97.99
+   },
+   "any_out": {
+    "k": 101073,
+    "n": 105767,
+    "pct": 95.56,
+    "lo": 95.44,
+    "hi": 95.68
+   }
+  },
+  "A+Pt": {
+   "host_out": {
+    "k": 13741,
+    "n": 18015,
+    "pct": 76.28,
+    "lo": 75.65,
+    "hi": 76.89
+   },
+   "write_out": {
+    "k": 90039,
+    "n": 92798,
+    "pct": 97.03,
+    "lo": 96.92,
+    "hi": 97.13
+   },
+   "any_out": {
+    "k": 99827,
+    "n": 105767,
+    "pct": 94.38,
+    "lo": 94.24,
+    "hi": 94.52
+   }
+  }
+ },
+ "check:all_sessions": {
+  "A": {
+   "host_out": {
+    "k": 31376,
+    "n": 38335,
+    "pct": 81.85,
+    "lo": 81.46,
+    "hi": 82.23
+   },
+   "write_out": {
+    "k": 165938,
+    "n": 168748,
+    "pct": 98.33,
+    "lo": 98.27,
+    "hi": 98.39
+   },
+   "any_out": {
+    "k": 188949,
+    "n": 197151,
+    "pct": 95.84,
+    "lo": 95.75,
+    "hi": 95.93
+   }
+  }
+ }
+}
