@@ -3409,7 +3409,7 @@
    },
    "tests": {
     "positive": [
-     "tests/test_download_run_temp_dir.py::test_a_file_curl_saved_in_tmp_and_run_later_is_blocked"
+     "tests/test_download_run_temp_dir.py::test_a_file_curl_saved_in_tmp_and_run_later_is_asked"
     ],
     "negative": [
      "tests/test_download_run_temp_dir.py::test_a_downloaded_file_run_from_the_project_is_not_blocked_by_this_rule"
