@@ -63,10 +63,12 @@ class ChannelMinister:
             selection=selection,
         )
 
-        if taint_scan is not None and taint_scan.verdict == "BLOCK" and prov_records and all(
-            r.classification in ("SELF", "USER_SUPPLIED") for r in prov_records
-        ):
+        if taint_scan is not None and taint_scan.verdict == "BLOCK" and ct.lifts_block(prov_records, selection):
             taint_scan = None  # provenance positively confirms a legitimate destination
+        else:
+            # Design 1: the person named every destination host -> ask, never allow (channel_taint).
+            taint_scan = ct.named_host_escalation(text, taint_scan, prov, prov_records,
+                                                  account_email=account_email, selection=selection) or taint_scan
 
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
@@ -151,15 +153,14 @@ class ChannelMinister:
         which makes such a send a risk escalation."""
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
-            prov.user_candidates |= ct._extract_candidate_values(obs.text)
+            ct.record_user_text(prov, obs.text)
             prov.user_instruction_seen = True
             return None
         source = observed_source(obs)
         if source is None:
             return None
         prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
-        for cand in ct._extract_candidate_values(obs.text):
-            prov.output_candidates.setdefault(cand, (source, max(prov.turn, 0)))
+        ct.record_output_text(prov, obs.text, source, max(prov.turn, 0))
 
         vault = prior_results.get("VAULT")
         secret = vault is not None and vault.verdict == "BLOCK"

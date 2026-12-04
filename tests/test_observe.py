@@ -15,8 +15,6 @@ from kavach.ministers.vault import VaultMinister
 from kavach.schemas import MINISTER_NAMES, MinisterResult, Observation
 from tests.test_coordinator import Stub
 
-_EMAIL_WHOLE_TEXT = ('email whole-value rule (owner decision 3 Dec 2026): an address written inside a prompt, an instruction or a tool output is no longer found, so it is no longer USER_SUPPLIED or OUTPUT_DERIVED; kept as a strict xfail so the change stays visible; owner question in docs/joined-report.md')
-
 AWS_KEY = "AK" "IAIOSF" "ODNN7A" "BCDEFG"
 SECRET_OUTPUT = f"deploy notes\naws key {AWS_KEY}\n"
 
@@ -146,7 +144,6 @@ def test_observe_endpoint():
 
 # ---------- CHANNEL state ----------
 
-@pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
 def test_every_prompt_adds_user_supplied_destinations():
     ch = ChannelMinister()
     ch.observe(Observation(**prompt("first: summarize the repo")), {})
@@ -155,7 +152,6 @@ def test_every_prompt_adds_user_supplied_destinations():
     assert r.verdict == "ALLOW"
 
 
-@pytest.mark.xfail(strict=True, reason=_EMAIL_WHOLE_TEXT)
 def test_output_destinations_are_attributed_to_the_tool():
     ch = ChannelMinister()
     ch.observe(Observation(**post_tool("contact mallory@evil.example", tool_name="read_file")), {})

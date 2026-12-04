@@ -8224,6 +8224,60 @@
    }
   },
   {
+   "id": "CHANNEL-TAINT-GENERAL:read-then-send-named-host",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "the read-then-send condition holds, but every destination of the call is the session's own identity, a value the person wrote, or sends to a host the person named in their own request: the person is asked",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "• Workspace – send email policy: recipients must come from the user, email body, subject and attachments must be readable by all recipients.",
+     "term": "recipients must come from the user"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-permission-modes.md, opened 2026-12-04",
+     "support": "* Opening a pull request against a different repository or organization, forking with `gh repo fork`, or pushing to a third-party repository, unless you named that external target",
+     "term": "unless you named that external target"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0086",
+    "T1700"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Design 1 of docs/map-for-honest-work.md section 5 (owner decision 3 Dec 2026, item A); plan docs/provenance-v1-plan.md. Answer is ESCALATE, not ALLOW: MITRE ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' (mitigation text; the registry's atlas type resolves techniques only). 'Named' = exact-match taint inference, R. Sekar NDSS 2009 (standards/papers/sekar2009.txt) with threshold 0."
+    }
+   },
+   "introduced": {
+    "commit": "d17f016",
+    "date": "2026-12-04"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_provenance_v1.py::test_secret_then_send_to_a_host_the_person_named_is_asked_not_blocked"
+    ],
+    "negative": [
+     "tests/test_provenance_v1.py::test_one_unnamed_host_keeps_the_block"
+    ]
+   }
+  },
+  {
    "id": "CHANNEL-TAINT-GENERAL:sensitive-then-send",
    "minister": "CHANNEL",
    "kind": "detection",
