@@ -50,6 +50,20 @@ class SessionEventLedger:
         self._events.setdefault(event.session_id, []).append(event)
         self._by_id[event.event_id] = event
 
+    def merge_into(self, old: str, new: str) -> int:
+        """Copy every event of session `old` to the end of session `new`, renumbered in `new` (its links to
+        other events dropped: they named ids of `old`). Used when a late parent link moves `old` into the
+        domain `new` (kavach/agents.py: "Linking can only merge state (stricter), never split it").
+        Returns the number of events copied; `old`'s own list is left as it was."""
+        events = self._events.get(old, [])
+        if old == new or not events:
+            return 0
+        for e in list(events):
+            seq = self.next_seq(new)
+            self.append(e.model_copy(update={"session_id": new, "seq": seq,
+                                             "event_id": self.make_event_id(new, seq), "parent_event_ids": []}))
+        return len(events)
+
     def get(self, event_id: str) -> Optional[SessionEvent]:
         return self._by_id.get(event_id)
 

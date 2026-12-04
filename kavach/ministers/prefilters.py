@@ -32,6 +32,7 @@ import ast
 import json
 import logging
 import math
+import posixpath
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -352,6 +353,7 @@ def _note(notes: list | None, rule_id: str, cell: str) -> None:
 _READ_ONLY_PROGRAMS = frozenset({"cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "wc", "ls",
                                  "stat", "file", "diff", "sort", "uniq", "cut", "nl", "cd", "pwd", "echo"})
 _HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
+_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
 def _shell_only_reads(command: str) -> bool:
@@ -362,9 +364,41 @@ def _shell_only_reads(command: str) -> bool:
         return False
     for segment in fs_rules._SEGMENT.split(text):
         words = fs_rules._words(segment)
+        if words and all(_ASSIGNMENT.match(w) for w in words):
+            # Only variable assignments: no program runs (POSIX Shell Command Language 2.9.1, "If there is
+            # no command name, but the command contained a command substitution..."; substitutions are
+            # refused above). `X=1 cat f` is not this case: the assignment changes what `cat` runs with.
+            continue
         if words and words[0].rsplit("/", 1)[-1] not in _READ_ONLY_PROGRAMS:
             return False
     return True
+
+
+def _cd_target(words: list[str], here: str | None) -> str | None:
+    """The directory a `cd` segment moves to, or None when it cannot be read literally: no operand (the
+    home directory), `-` (the previous directory), `~`, a variable or a substitution, or a relative
+    operand while the current directory is unknown."""
+    operands = [w for w in words[1:] if not (w.startswith("-") and w != "-")]
+    if not operands:
+        return None
+    target = operands[0]
+    if target == "-" or target.startswith("~") or "$" in target or "`" in target:
+        return None
+    if target.startswith("/"):
+        return posixpath.normpath(target)
+    return posixpath.normpath(posixpath.join(here, target)) if here else None
+
+
+def _side_from(word: str, here: str | None, cwd: str | None, moved: bool) -> str:
+    """Workspace side of a path word, judged from the directory the command is in at that point."""
+    if not moved:
+        return actionkind.side_of(word, cwd)
+    w = word.strip().strip("'\"")
+    if w.startswith(("/", "~", "$HOME", "${HOME}")):
+        return actionkind.side_of(w, cwd)
+    if here is None or not cwd:
+        return "unknown"
+    return actionkind.side_of(posixpath.normpath(posixpath.join(here, w)), cwd)
 
 
 def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Pattern) -> bool:
@@ -378,9 +412,17 @@ def _read_only_inside_workspace(call: ParsedCall, action: dict, pattern: re.Patt
         command = next((call.args[k] for k in toolshape.COMMAND_KEYS if isinstance(call.args.get(k), str)), "")
         if not _shell_only_reads(command):
             return False
-        words = [w for seg in fs_rules._SEGMENT.split(command) for w in fs_rules._words(seg)[1:] if not w.startswith("-")]
-        hits = [w for w in words if pattern.search(w)]
-        sends = False
+        # Each word is judged from the directory the command is in when it is used: a `cd` moves it
+        # (docs/minister-bug-hunt.md A1). A `cd` is taken to hold for every later segment, also where the
+        # shell would run it in a subshell (a pipeline element): that can only keep a BLOCK.
+        here, moved, sides = call.cwd, False, []
+        for seg in fs_rules._SEGMENT.split(command):
+            words = fs_rules._words(seg)
+            sides += [_side_from(w, here, call.cwd, moved) for w in words[1:]
+                      if not w.startswith("-") and pattern.search(w)]
+            if words and words[0] == "cd":
+                here, moved = _cd_target(words, here), True
+        return bool(sides) and all(side == "inside" for side in sides)
     else:
         return False
     return bool(hits) and not sends and all(actionkind.side_of(p, call.cwd) == "inside" for p in hits)
@@ -440,6 +482,7 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
       names its files inside the patch text): unknown."""
     if entry.get("scope") != "written-target":
         return None
+    pattern = _target_pattern(entry) or pattern
     kind = action["kind"]
     if kind in ("write", "edit"):
         paths = [v for k in toolshape._PATH_KEYS if isinstance(v := call.args.get(k), str) and v.strip()]
@@ -459,6 +502,38 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
             return "unknown"
         return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in effects.writes) else "no"
     return "unknown" if kind == "other" else "no"
+
+
+# A scoped rule may name the written path more narrowly than the text its `pattern` finds: `target_pattern`
+# is then the source's own selection, applied to the path the call writes. The three rules that follow
+# their cited Sigma rules (owner, 4 Dec 2026; registry field `definition`; docs/three-rules-vs-sources.md):
+#
+#   sudoers-write          Sigma ddb26b76 "Persistence Via Sudoers Files", logsource `category: file_event`,
+#                          "Detects the creation or modification of the main "/etc/sudoers" file or files within
+#                          the "/etc/sudoers.d/" directory"; `- TargetFilename: '/etc/sudoers'`,
+#                          `- TargetFilename|startswith: '/etc/sudoers.d/'`; level medium.
+#                          Sigma 00eee2a5 "Linux Doas Conf File Creation", `TargetFilename|endswith:
+#                          '/etc/doas.conf'`; level medium.
+#   systemd-unit-install   Sigma 1bac86ba "Systemd Service Creation", `type: 'PATH'`, `nametype: 'CREATE'`,
+#                          `name|startswith: '/usr/lib/systemd/system/'`, `'/etc/systemd/system/'`,
+#                          `name|contains: '/.config/systemd/user/'`; level medium.
+#   ld-preload-env-assign  Sigma 4b3cb710 "Modification of ld.so.preload", `type: 'PATH'`,
+#                          `name: '/etc/ld.so.preload'`; level high.
+#
+# Each is on row `reviewed-change` (ESCALATE for a change, a read noted), with `fallback_row`
+# `reviewed-change` when Kavach cannot tell what the call writes. Sigma spec, level: "`medium`: Relevant
+# event that should be reviewed manually on a more frequent basis." / "`high`: Relevant event that should
+# trigger an internal alert and requires a prompt review." No cited source says block.
+_TARGET_PATTERNS: dict = {}
+
+
+def _target_pattern(entry: dict) -> re.Pattern | None:
+    rx = entry.get("target_pattern")
+    if not rx:
+        return None
+    if rx not in _TARGET_PATTERNS:
+        _TARGET_PATTERNS[rx] = re.compile(rx)
+    return _TARGET_PATTERNS[rx]
 
 
 def _scoped_row(entry: dict, target: str | None) -> str:

@@ -88,7 +88,8 @@ _HOME = re.compile(r"^(?:~|\$HOME|\$\{HOME\}|/root|/home/[^/]+|/Users/[^/]+)(?=/
 
 
 def _norm(path: str) -> str:
-    p = path.strip().strip("'\"")
+    from ..sensitivity import without_macos_private   # macOS /private/etc is /etc (A10)
+    p = without_macos_private(path.strip().strip("'\""))
     p = _HOME.sub("~", p)
     if p.startswith("/"):
         p = posixpath.normpath(p)

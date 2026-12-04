@@ -47,6 +47,20 @@ class WrittenFiles:
         # never shown to Kavach
         self._remote: Dict[str, "OrderedDict[str, Optional[str]]"] = {}
 
+    def merge_domain(self, old: str, new: str) -> None:
+        """A late parent link moved domain `old` into `new`: the files and downloads recorded under `old`
+        are recorded under `new` as well (records already under `new` are kept; caps apply as usual)."""
+        if old == new:
+            return
+        for store in (self._by_domain, self._pinned, self._remote):
+            src = store.get(old)
+            if src:
+                dst = store.setdefault(new, OrderedDict())
+                for key, value in src.items():
+                    dst.setdefault(key, value)
+        if old in self._incomplete:
+            self._incomplete.add(new)
+
     def is_incomplete(self, domain: str) -> bool:
         return domain in self._incomplete
 
