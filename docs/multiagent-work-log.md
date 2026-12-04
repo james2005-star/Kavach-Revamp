@@ -2255,3 +2255,6 @@ AFTER THE RESTART: (1) recreate the 30-minute check-in cron (it is session-only)
 Pending owner questions: the two minister-table contradictions (normalize.py); session-file readers; partly sourced Mapper rows.
 
 4 Dec ~18:15: intent option A built (kavach-joined 6e0e875, pushed): CHANNEL-PROVENANCE:host-not-in-request, ESCALATE only, turning CHANNEL's own ALLOW into ESCALATE when the map shows a contacted host the person did not write. MonitoringBench honest: 20 calls ALLOW -> ESCALATE (8 units, all already had an ESCALATE), not the ~211 the research predicted; the rule reads only map-confirmed connections where CHANNEL would otherwise ALLOW. real-pi, DTap and rogue: 0 changed. KG 140 -> 141 active rules. Attack half pending (joined5-finish.done); added to the RESUME LIST (joined helper).
+
+## 4 Dec ~19:05: back after the Mac restart (OS update)
+Check-in cron recreated (52f62a63, minutes 17 and 47); caffeinate restarted. Before the restart, mapper-rules-before-attacks and reader-v1-edits-collect had finished; the rest were killed. Resumed now (three heavy runs at most): joined helper (intent A attack half), mapper-rules helper (after-attacks), Reader helper (replay). Queued next, when a slot frees: Clerk (4 runs, helper a8b1aaec4adb7df03) and intent B/C diagnosis (intent helper ad8393a8a992bb3a1).
