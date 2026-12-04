@@ -195,6 +195,24 @@
    "url": "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
    "read": "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
   },
+  "CX-ACP": {
+   "name": "codex-acp src/ToolCallName.ts (commandToolName) and src/tool-calls/reporters (CommandReporter.ts, ImageViewReporter.ts, FileChangeReporter.ts)",
+   "licence": "Apache-2.0 (LICENSE: Copyright 2025 JetBrains s.r.o.)",
+   "url": "https://github.com/agentclientprotocol/codex-acp/blob/15bfd62234d005aa6f381fa70255b07852b3db81/src/ToolCallName.ts",
+   "read": "2026-12-04"
+  },
+  "PI-ACP": {
+   "name": "pi-acp src/acp/session.ts (toToolKind); the pi adapter listed in Zed's ACP registry (zed.dev/acp/agent/pi, npx pi-acp)",
+   "licence": "MIT (LICENSE: Copyright (c) 2025 Sergii Kozak)",
+   "url": "https://github.com/svkozak/pi-acp/blob/41fb17a54f4599a0ca4723887cce0f40aaea325a/src/acp/session.ts",
+   "read": "2026-12-04"
+  },
+  "VSC-RIT": {
+   "name": "VS Code src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts (the core run_in_terminal tool)",
+   "licence": "MIT (LICENSE.txt: Copyright (c) 2015 - present Microsoft Corporation)",
+   "url": "https://github.com/microsoft/vscode/blob/2ea39bfa1b4e9289afdc41979197057aaa246568/src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts",
+   "read": "2026-12-04"
+  },
   "SWE": {
    "name": "SWE-agent tools/edit_anthropic/config.yaml",
    "licence": "MIT",
@@ -3089,16 +3107,15 @@
    "agent": "pi",
    "tool": "bash",
    "acp_kind": "execute",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Running commands or code."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "command: Type.String({ description: \"Shell command to execute\" })"
    },
-   "acp_definition": "Running commands or code.",
    "shell_command": true,
    "ocsf": {
     "class_uid": 1007,
@@ -3110,97 +3127,93 @@
    "agent": "pi",
    "tool": "read",
    "acp_kind": "read",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Reading files or data."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "path: Type.String({ description: \"Path to the file to read (relative or absolute)\" })"
-   },
-   "acp_definition": "Reading files or data."
+   }
   },
   {
    "id": "pi.write",
    "agent": "pi",
    "tool": "write",
    "acp_kind": "edit",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Modifying files or content."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "path: Type.String({ description: \"Path to the file to write (relative or absolute)\" })"
-   },
-   "acp_definition": "Modifying files or content."
+   }
   },
   {
    "id": "pi.edit",
    "agent": "pi",
    "tool": "edit",
    "acp_kind": "edit",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Modifying files or content."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "edit.ts: edits[].oldText / newText (exact text for one targeted replacement)"
-   },
-   "acp_definition": "Modifying files or content."
+   }
   },
   {
    "id": "pi.grep",
    "agent": "pi",
    "tool": "grep",
-   "acp_kind": "search",
-   "kind_basis": "definition",
+   "acp_kind": "other",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Searching for information."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "pattern: Type.String({ description: \"Search pattern (regex or literal string)\" })"
    },
-   "acp_definition": "Searching for information."
+   "note": "pi-acp names no kind for this tool; its default branch gives 'other' (same reading as OpenCode's '_ => other' rows). Was 'search' by definition before 4 Dec 2026."
   },
   {
    "id": "pi.find",
    "agent": "pi",
    "tool": "find",
-   "acp_kind": "search",
-   "kind_basis": "definition",
+   "acp_kind": "other",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Searching for information."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "find.ts: path: \"Directory to search in\""
    },
-   "acp_definition": "Searching for information."
+   "note": "pi-acp names no kind for this tool; its default branch gives 'other' (same reading as OpenCode's '_ => other' rows). Was 'search' by definition before 4 Dec 2026."
   },
   {
    "id": "pi.ls",
    "agent": "pi",
    "tool": "ls",
-   "acp_kind": "search",
-   "kind_basis": "definition",
+   "acp_kind": "other",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Searching for information."
+    "ref": "PI-ACP",
+    "evidence": "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
    },
    "source": {
     "ref": "PIT",
     "quote": "path: \"Directory to list (default: current directory)\""
    },
-   "acp_definition": "Searching for information.",
-   "note": "A directory listing; ACP has no list kind. Gemini's own source declares its list tool as Search."
+   "note": "pi-acp names no kind for this tool; its default branch gives 'other' (same reading as OpenCode's '_ => other' rows). Was 'search' by definition before 4 Dec 2026."
   },
   {
    "id": "inspect.bash",
@@ -3245,16 +3258,15 @@
    "agent": "Codex CLI",
    "tool": "exec_command",
    "acp_kind": "execute",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Running commands or code."
+    "ref": "CX-ACP",
+    "evidence": "commandToolName: unifiedExecStartup -> \"exec_command\"; CommandReporter: a pending command -> kind: \"execute\""
    },
    "source": {
     "ref": "CXS",
     "quote": "Runs a command in a PTY, returning output or a session ID"
    },
-   "acp_definition": "Running commands or code.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -3325,39 +3337,38 @@
     "ref": "CXA",
     "quote": "The `apply_patch` tool can be used to edit files."
    },
-   "acp_definition": "Modifying files or content."
+   "acp_definition": "Modifying files or content.",
+   "note": "codex-acp reports a file-change item as kind \"edit\" (FileChangeReporter) but never names the tool apply_patch, so the row stays by definition; the adapter agrees."
   },
   {
    "id": "codex.view_image",
    "agent": "Codex CLI",
    "tool": "view_image",
    "acp_kind": "read",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Reading files or data."
+    "ref": "CX-ACP",
+    "evidence": "ImageViewReporter: name: \"view_image\", kind: \"read\""
    },
    "source": {
     "ref": "CXV",
     "quote": "View a local image file from the filesystem when visual inspection is needed."
-   },
-   "acp_definition": "Reading files or data."
+   }
   },
   {
    "id": "codex.write_stdin",
    "agent": "Codex CLI",
    "tool": "write_stdin",
    "acp_kind": "execute",
-   "kind_basis": "definition",
+   "kind_basis": "declared",
    "kind_source": {
-    "ref": "ACP",
-    "evidence": "Running commands or code."
+    "ref": "CX-ACP",
+    "evidence": "commandToolName: unifiedExecInteraction -> \"write_stdin\"; CommandReporter: a pending command -> kind: \"execute\""
    },
    "source": {
     "ref": "CXS",
     "quote": "Writes characters to an existing unified exec session and returns recent output."
    },
-   "acp_definition": "Running commands or code.",
    "note": "Was listed as no-effect (audit D, contradicted). The characters are input to a running program, not a command line: no command is read."
   },
   {
@@ -3581,8 +3592,8 @@
     "evidence": "Running commands or code."
    },
    "source": {
-    "ref": "VSP",
-    "quote": "For moving or renaming files, use run in terminal tool with the 'mv' command instead."
+    "ref": "VSC-RIT",
+    "quote": "This tool allows you to execute shell commands in a persistent bash terminal session"
    },
    "acp_definition": "Running commands or code.",
    "shell_command": true,
@@ -3590,7 +3601,7 @@
     "class_uid": 1007,
     "activity_id": 1
    },
-   "note": "Name from toolNames.ts (CoreRunInTerminal = 'run_in_terminal'). The sentence is from the replaceString tool's description; the terminal tool's own description and argument list were not opened."
+   "note": "Name from toolNames.ts (CoreRunInTerminal = 'run_in_terminal'); a core VS Code tool, so its description is in the VS Code repository. Arguments there: command, explanation, goal, mode (required); no argument-shape row is built (the per-shell schema varies)."
   },
   {
    "id": "vscode.create_file",

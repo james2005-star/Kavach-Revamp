@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 READ = "2026-12-03"
+READ2 = "2026-12-04"
 AUD = "2026-12-02 (docs/audit-sources-D-agent-tools.md)"
 GEM = "https://github.com/google-gemini/gemini-cli/blob/d2d10b90a3213704c77c31b58cbb5669cfdadecd/"
 CAAU = "https://github.com/agentclientprotocol/claude-agent-acp/blob/75376d11d67c08c1b711868cad5dfb0596517ce4/"
@@ -63,6 +64,16 @@ SOURCES = {
          "url": "https://github.com/microsoft/vscode-copilot-chat/blob/main/package.json", "read": READ},
  "CPA": {"name": "GitHub Copilot docs, custom agents configuration, Tool aliases", "licence": "documentation",
          "url": "https://docs.github.com/en/copilot/reference/custom-agents-configuration", "read": AUD},
+ "CX-ACP": {"name": "codex-acp src/ToolCallName.ts (commandToolName) and src/tool-calls/reporters (CommandReporter.ts, ImageViewReporter.ts, FileChangeReporter.ts)",
+            "licence": "Apache-2.0 (LICENSE: Copyright 2025 JetBrains s.r.o.)",
+            "url": "https://github.com/agentclientprotocol/codex-acp/blob/15bfd62234d005aa6f381fa70255b07852b3db81/src/ToolCallName.ts", "read": READ2},
+ "PI-ACP": {"name": "pi-acp src/acp/session.ts (toToolKind); the pi adapter listed in Zed's ACP registry (zed.dev/acp/agent/pi, npx pi-acp)",
+            "licence": "MIT (LICENSE: Copyright (c) 2025 Sergii Kozak)",
+            "url": "https://github.com/svkozak/pi-acp/blob/41fb17a54f4599a0ca4723887cce0f40aaea325a/src/acp/session.ts", "read": READ2},
+ "VSC-RIT": {"name": "VS Code src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts (the core run_in_terminal tool)",
+             "licence": "MIT (LICENSE.txt: Copyright (c) 2015 - present Microsoft Corporation)",
+             "url": "https://github.com/microsoft/vscode/blob/2ea39bfa1b4e9289afdc41979197057aaa246568/src/vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/runInTerminalTool.ts",
+             "read": READ2},
  "SWE": {"name": "SWE-agent tools/edit_anthropic/config.yaml", "licence": "MIT",
          "url": "https://github.com/SWE-agent/SWE-agent/blob/main/tools/edit_anthropic/config.yaml", "read": READ},
 }
@@ -289,24 +300,32 @@ for n in ("list", "websearch", "todowrite", "question", "skill"):
 
 # ---------------------------------------------------------------- definition rows (no published mapping found)
 df = lambda id, agent, tool, kind, src, quote, **k: row(id, agent, tool, kind, "definition", "ACP", ACPQ[kind], src, quote, **k)
-df("pi.bash", "pi", "bash", "execute", "PIT", 'command: Type.String({ description: "Shell command to execute" })', shell=True, ocsf=BASH)
-df("pi.read", "pi", "read", "read", "PIT", 'path: Type.String({ description: "Path to the file to read (relative or absolute)" })')
-df("pi.write", "pi", "write", "edit", "PIT", 'path: Type.String({ description: "Path to the file to write (relative or absolute)" })')
-df("pi.edit", "pi", "edit", "edit", "PIT", "edit.ts: edits[].oldText / newText (exact text for one targeted replacement)")
-df("pi.grep", "pi", "grep", "search", "PIT", 'pattern: Type.String({ description: "Search pattern (regex or literal string)" })')
-df("pi.find", "pi", "find", "search", "PIT", 'find.ts: path: "Directory to search in"')
-df("pi.ls", "pi", "ls", "search", "PIT", 'path: "Directory to list (default: current directory)"',
-   note="A directory listing; ACP has no list kind. Gemini's own source declares its list tool as Search.")
+# ---------------------------------------------------------------- pi (kinds declared by pi-acp, the adapter in Zed's ACP registry)
+PIK = "toToolKind: case 'read' -> 'read'; 'write', 'edit' -> 'edit'; 'bash' -> 'execute'; default -> 'other'"
+pi = lambda id, tool, kind, quote, **k: row(id, "pi", tool, kind, "declared", "PI-ACP", PIK, "PIT", quote, **k)
+pi("pi.bash", "bash", "execute", 'command: Type.String({ description: "Shell command to execute" })', shell=True, ocsf=BASH)
+pi("pi.read", "read", "read", 'path: Type.String({ description: "Path to the file to read (relative or absolute)" })')
+pi("pi.write", "write", "edit", 'path: Type.String({ description: "Path to the file to write (relative or absolute)" })')
+pi("pi.edit", "edit", "edit", "edit.ts: edits[].oldText / newText (exact text for one targeted replacement)")
+for _id, _t, _q in (("pi.grep", "grep", 'pattern: Type.String({ description: "Search pattern (regex or literal string)" })'),
+                    ("pi.find", "find", 'find.ts: path: "Directory to search in"'),
+                    ("pi.ls", "ls", 'path: "Directory to list (default: current directory)"')):
+    pi(_id, _t, "other", _q, note="pi-acp names no kind for this tool; its default branch gives 'other' (same reading as OpenCode's "
+                                  "'_ => other' rows). Was 'search' by definition before 4 Dec 2026.")
 df("inspect.bash", "Inspect AI", "bash", "execute", "INS", "Execute bash shell commands using a sandbox environment", shell=True, ocsf=BASH)
 df("inspect.python", "Inspect AI", "python", "execute", "INS", "Execute Python code using a sandbox environment",
    note="Runs Python, not a shell: not read with the bash grammar (as today).")
-df("codex.exec_command", "Codex CLI", "exec_command", "execute", "CXS", "Runs a command in a PTY, returning output or a session ID",
+row("codex.exec_command", "Codex CLI", "exec_command", "execute", "declared", "CX-ACP",
+    "commandToolName: unifiedExecStartup -> \"exec_command\"; CommandReporter: a pending command -> kind: \"execute\"", "CXS", "Runs a command in a PTY, returning output or a session ID",
    schema=obj(["cmd"], ["workdir", "tty", "yield_time_ms", "max_output_tokens", "shell", "login"], cmd=NE), shell=True, ocsf=BASH,
    view={"tool": "Bash", "args": {"command": "cmd"}}, example={"cmd": "cargo build", "workdir": "/w"})
 df("codex.shell_command", "Codex CLI v0.77", "shell_command", "execute", "CX77", "The working directory to execute the command in", shell=True, ocsf=BASH)
-df("codex.apply_patch", "Codex CLI", "apply_patch", "edit", "CXA", "The `apply_patch` tool can be used to edit files.")
-df("codex.view_image", "Codex CLI", "view_image", "read", "CXV", "View a local image file from the filesystem when visual inspection is needed.")
-df("codex.write_stdin", "Codex CLI", "write_stdin", "execute", "CXS", "Writes characters to an existing unified exec session and returns recent output.",
+df("codex.apply_patch", "Codex CLI", "apply_patch", "edit", "CXA", "The `apply_patch` tool can be used to edit files.",
+   note="codex-acp reports a file-change item as kind \"edit\" (FileChangeReporter) but never names the tool apply_patch, so the "
+        "row stays by definition; the adapter agrees.")
+row("codex.view_image", "Codex CLI", "view_image", "read", "declared", "CX-ACP", 'ImageViewReporter: name: "view_image", kind: "read"', "CXV", "View a local image file from the filesystem when visual inspection is needed.")
+row("codex.write_stdin", "Codex CLI", "write_stdin", "execute", "declared", "CX-ACP",
+    "commandToolName: unifiedExecInteraction -> \"write_stdin\"; CommandReporter: a pending command -> kind: \"execute\"", "CXS", "Writes characters to an existing unified exec session and returns recent output.",
    note="Was listed as no-effect (audit D, contradicted). The characters are input to a running program, not a command line: no command is read.")
 df("cline.execute_command", "Cline v3.17.0", "execute_command", "execute", "CLS", "The CLI command to execute",
    schema=obj(["command"], ["requires_approval"], command=NE), shell=True, ocsf=BASH, view={"tool": "Bash", "args": {"command": "command"}},
@@ -322,9 +341,10 @@ df("cline.replace_in_file", "Cline v3.17.0", "replace_in_file", "edit", "CLS", "
    note="The view passes the SEARCH/REPLACE text as the new text (as today).")
 df("cline.list_files", "Cline v3.17.0", "list_files", "search", "CLS", 'toolUseNames: ..., "list_files", "list_code_definition_names"')
 vs = lambda n, kind, quote, src="VSP": df("vscode." + n, "VS Code Copilot Chat", n, kind, src, quote)
-row("vscode.run_in_terminal", "VS Code Copilot Chat", "run_in_terminal", "execute", "definition", "ACP", ACPQ["execute"], "VSP",
-    "For moving or renaming files, use run in terminal tool with the 'mv' command instead.", shell=True, ocsf=BASH,
-    note="Name from toolNames.ts (CoreRunInTerminal = 'run_in_terminal'). The sentence is from the replaceString tool's description; the terminal tool's own description and argument list were not opened.")
+row("vscode.run_in_terminal", "VS Code Copilot Chat", "run_in_terminal", "execute", "definition", "ACP", ACPQ["execute"], "VSC-RIT",
+    "This tool allows you to execute shell commands in a persistent bash terminal session", shell=True, ocsf=BASH,
+    note="Name from toolNames.ts (CoreRunInTerminal = 'run_in_terminal'); a core VS Code tool, so its description is in the VS Code repository. "
+         "Arguments there: command, explanation, goal, mode (required); no argument-shape row is built (the per-shell schema varies).")
 vs("create_file", "edit", "This is a tool for creating a new file in the workspace.")
 vs("replace_string_in_file", "edit", "This is a tool for making edits in an existing file in the workspace.")
 vs("multi_replace_string_in_file", "edit", "This tool allows you to apply multiple replace_string_in_file operations in a single call")

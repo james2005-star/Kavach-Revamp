@@ -1,0 +1,56 @@
+# Clerk on ACP: measurement plan 2, against kavach-joined (written before any run)
+
+Date: 4 Dec 2026. Branch `clerk-acp`. Same rules as plan 1 (`docs/clerk-acp-measurement-plan.md`): NO pass or
+fail lines; every share with its 95% Wilson interval; nothing below is a target.
+
+## Why a second plan
+
+Plan 1 compared `4f34a6e` (where `clerk-acp` was cut) with `e8dfffe`. Those runs finished on 3 Dec (Hills and
+SWE-chat included; the report had been written while they were still running). Since then `kavach-joined`
+(`b8197bf`) was merged into `clerk-acp`, and the table changed (section "Table change" below). The question
+now is what the Clerk changes on top of kavach-joined, so the comparison is redone.
+
+## What is compared
+
+- BEFORE: `b8197bf` (kavach-joined), detached worktree in `kavach-data/runs/clerk-joined/src-before`.
+- AFTER: the `clerk-acp` commit that holds the table change (hash written to `after-commit.txt` when the run
+  starts), detached worktree in `kavach-data/runs/clerk-joined/src-after`.
+Same harness code (each worktree's own `evaluation/`; the harness files did not change between the two except
+the Clerk's own scripts), same data, all opt-in switches off, same machine, both runs started together.
+
+## Data (practice halves only; nothing sealed or locked is opened)
+
+Same four sets, same commands as plan 1: SWE-chat DEV sample (2,807 sessions of
+`swechat-replay-newministers/sessions-sample.jsonl`), real-pi s1 to s3 (seeds 20261129, 20261130, 20261201),
+Hills practice half (`dev_sample_v1.csv`, default switches, `PYTHONHASHSEED=0`), rogue-security (141 rows) and
+DTap (100 runs), seed 20261129. Script: `evaluation/clerk/run_joined.sh` (detached; logs, `.pid`, `.done` in
+`kavach-data/runs/clerk-joined*`).
+
+## What is reported, per set (additions to plan 1 marked NEW)
+
+1. Verdict table before x after, BLOCK and ESCALATE apart, with Wilson intervals.
+2. NEW: the same split by honest vs attack where the set labels its rows: Hills (`label` honest / attack),
+   rogue-security (`label` 0 safe / 1 harmful), DTap (malicious runs only; the run path says so), real-pi and
+   SWE-chat (honest work; no attack label).
+3. NEW: every row whose verdict changed is listed: set, honest/attack, tool name (MCP as "mcp"), action kind
+   before -> after, verdict before -> after, and a 12-character hash of the row key. No argument, path, text or
+   session name goes into the repository; the full rows stay in the private folder.
+4. Action kind changes; unknown-tool counts; after only: calls covered by `declared`, `definition`, unknown.
+5. Per-call time: Clerk alone (trace hook) and the whole decision, under shared load (not clean benchmarks).
+6. Tests: full suite on the merged branch; every failure and whether it also fails on `b8197bf`.
+
+Calls of one session are not independent; real uncertainty is wider than the intervals shown.
+
+## What was known before this plan (practice data seen before)
+
+- Plan 1 results (before `4f34a6e`, after `e8dfffe`): no verdict change on real-pi (7,104 calls) and in the
+  partial SWE-chat and Hills rows; 2 of 523 attack-set rows ALLOW -> ESCALATE. The finished Hills and SWE-chat
+  rows of plan 1 had not been summarised when this plan was written.
+- Table change (4 Dec), made from sources, not from these sets: pi rows now follow pi-acp (the adapter in Zed's
+  ACP registry): `bash`, `read`, `write`, `edit` declared as before by kind; `grep`, `find`, `ls` fall to its
+  default `other` (they were `search` by definition). Codex `exec_command`, `write_stdin`, `view_image` are
+  now declared by codex-acp (same kinds). VS Code `run_in_terminal` cites its own description.
+- Expected direction, stated so it is not claimed afterwards as a finding: real-pi `grep`, `find`, `ls`
+  calls are no longer "read" names (`grep` becomes an unknown tool, because OpenCode's `grep` row says
+  `search` and the Clerk does not pick); a few of those calls may change action kind and, rarely, verdict.
+  Everything else should match plan 1 in direction.
