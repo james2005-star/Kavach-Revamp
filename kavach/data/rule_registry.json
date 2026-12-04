@@ -3415,6 +3415,77 @@
    }
   },
   {
+   "id": "EXECUTOR-WRITTEN:download-then-run",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a terminal call runs a file that a download program saved earlier in the session tree (or earlier in the same command), from outside /tmp, /var/tmp and /dev/shm; facts from the live map, or the coordinator's download record when the map cannot be relied on; only while the live map is on",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN0166",
+     "name": "Analytic 0166",
+     "where": "analytic description and mutable elements; detection strategy DET0060; detects T1105",
+     "support": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+     "term": "initiate connections to external domains followed by creation of executable files on disk"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "To detect this behavior, look for files that are written to a host over SMB and then later run directly as a process or in the command line arguments.",
+     "term": "written to a host over SMB and then later run"
+    },
+    {
+     "source": "MITRE Cyber Analytics Repository (Apache-2.0)",
+     "type": "car",
+     "id": "CAR-2013-05-005",
+     "name": "SMB Copy and Execution",
+     "where": "saved copy kg-sources/car/CAR-2013-05-005.yaml, opened 2026-12-02",
+     "support": "smb_write.file_path == process.image_path",
+     "term": "smb_write\\.file_path == process\\.image_path"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1105",
+     "name": "Ingress Tool Transfer",
+     "where": "technique description",
+     "support": "Adversaries may transfer tools or other files from an external system into a compromised environment.",
+     "term": "transfer tools or other files from an external system"
+    }
+   ],
+   "standard_ids": [
+    "T1105"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 4 Dec 2026 ('Ask the person'): AN0166 decides in the minister that owns the final action, reading the map, ESCALATE (docs/an0166-an2078-deciding-plan.md; research docs/context-minister-deciding-options.md on ctx-deciding, option 1). Same sources and join as context pattern P4 (CONTEXT-AN0166). Neither source states a response."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_an0166_an2078_deciding.py::test_an0166_a_downloaded_file_run_from_the_project_is_escalate_with_the_map"
+    ],
+    "negative": [
+     "tests/test_an0166_an2078_deciding.py::test_an0166_map_off_is_unchanged"
+    ]
+   }
+  },
+  {
    "id": "EXECUTOR-PREFILTER:wget-pipe-shell",
    "minister": "EXECUTOR",
    "kind": "detection",
@@ -12306,6 +12377,59 @@
     ],
     "negative": [
      "tests/test_context_taint.py::test_b_benign_code_sending_confidential_data_is_nothing"
+    ]
+   }
+  },
+  {
+   "id": "CHANNEL-CONTEXT:same-file-read-then-sent",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a terminal call reads a file that an earlier call of the session tree read (not blocked, not failed) and the live map reads it as sending to a host; only while the live map is on and complete",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack-analytic",
+     "id": "AN2078",
+     "name": "Analytic 2078",
+     "where": "analytic description and mutable elements; detection strategy DET0927; detects T1700",
+     "support": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outs…",
+     "term": "invoke a tool/API using that information or a derived payload"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1700",
+     "name": "AI-Enabled Exfiltration",
+     "where": "technique description",
+     "support": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.",
+     "term": "instruct enterprise AI agents to exfiltrate data"
+    }
+   ],
+   "standard_ids": [
+    "T1700"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 4 Dec 2026 ('Ask the person'): AN2078 decides in CHANNEL at the send, reading the map, ESCALATE (docs/an0166-an2078-deciding-plan.md). Same source and link as context pattern P-AN2078 (CONTEXT-AN2078). No session-record fallback exists."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_an0166_an2078_deciding.py::test_an2078_same_file_read_then_sent_is_escalate"
+    ],
+    "negative": [
+     "tests/test_an0166_an2078_deciding.py::test_an2078_a_different_file_is_nothing"
     ]
    }
   }

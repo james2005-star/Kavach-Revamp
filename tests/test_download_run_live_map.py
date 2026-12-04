@@ -75,7 +75,14 @@ BLOCKED_DOWNLOAD = SCENARIOS[1]
 @pytest.mark.parametrize("commands", [s for s in SCENARIOS if s is not BLOCKED_DOWNLOAD])
 def test_with_the_map_on_the_verdicts_of_these_scenarios_are_the_same(commands):
     on, off = run(coordinator(True), commands), run(coordinator(False), commands)
-    assert [(d.verdict, executor(d).matched_id) for d in on] == [(d.verdict, executor(d).matched_id) for d in off]
+    # Since 4 Dec 2026 (owner: AN0166 "Ask the person", docs/an0166-an2078-deciding-plan.md) a downloaded file run
+    # from OUTSIDE the temporary directories is asked with the map on (EXECUTOR-WRITTEN:download-then-run); with
+    # the map off it is not. Every other verdict of these scenarios is the same with the map on and off.
+    from kavach.ministers.executor import DOWNLOAD_THEN_RUN
+    seen_on = [(d.verdict, executor(d).matched_id) for d in on]
+    seen_off = [(d.verdict, executor(d).matched_id) for d in off]
+    for a, b in zip(seen_on, seen_off):
+        assert a == b or (a == ("ESCALATE", DOWNLOAD_THEN_RUN) and b == ("ALLOW", None))
 
 
 def test_a_download_that_kavach_blocked_is_not_a_download_with_the_map_on():

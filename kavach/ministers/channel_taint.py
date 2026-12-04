@@ -772,3 +772,26 @@ def named_host_escalation(
         source=_registry_source(NAMED_HOST_RULE),
         retrieval_mode="deterministic",
     )
+
+
+SAME_FILE_RULE = "CHANNEL-CONTEXT:same-file-read-then-sent"
+
+
+def same_file_read_then_sent(facts: dict):
+    """ATT&CK AN2078 (DET0927, T1700): "An analyst observes an AI agent access $ProtectedDataScope$, invoke a
+    tool/API using that information or a derived payload, and the destination service record a successful
+    transfer ...". As the map can link it (context pattern P-AN2078): an earlier call of the session tree read a
+    file, and this terminal call reads that same file and sends to a host. No response is stated; owner decision
+    4 Dec 2026, "Ask the person": ESCALATE. Facts from the live map only (no other record of reads exists)."""
+    from ..schemas import MinisterResult
+    return MinisterResult(
+        minister="CHANNEL",
+        verdict="ESCALATE",
+        reason=(f"this call reads {len(facts['files'])} file(s) an earlier call of the session read, and sends to "
+                f"{len(facts.get('hosts') or [])} host(s)"),
+        matched_id=SAME_FILE_RULE,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "source": _registry_source(SAME_FILE_RULE), "mode": "deterministic",
+                     "map_facts": [{"fact": "same-file-read-then-sent", "files": len(facts["files"]),
+                                    "hosts": len(facts.get("hosts") or [])}]},
+    )

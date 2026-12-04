@@ -53,7 +53,7 @@ import os
 import threading
 import time
 from collections import OrderedDict, deque
-from typing import Any, Deque, Dict, List, Optional, Tuple
+from typing import Any, Deque, Dict, List, Optional, Set, Tuple
 
 from . import adapters, agentmap, shellparse
 from .agentmap import (LIST_FIELDS, SEQ_FIELDS, Graph, MapState, draw_call, draw_flows, draw_reports, draw_spawns,
@@ -654,6 +654,36 @@ class LiveMapper:
                     if op == "download":
                         out[path] = {"agent": agent, "host": host, "status": status}
                 return dict(out)
+        except Exception:
+            self.errors += 1
+            return None
+
+    def files_read(self, domain: str) -> Optional[Set[str]]:
+        """Read by CHANNEL-CONTEXT:same-file-read-then-sent (AN2078, through the coordinator): the paths of the
+        files that calls of this session tree read, as the map draws them (`read` edges from a file node),
+        from calls that were not blocked and did not fail; calls still waiting for a result count. None when
+        the map of this session is not complete (an event was lost, it is frozen, or feed records were
+        dropped); there is then no other record to fall back on."""
+        try:
+            with self._lock:
+                if domain in self._faulted:
+                    return None
+                m = self._maps.get(domain)
+                if m is None:
+                    return set()
+                if m.frozen or m.feed_dropped:
+                    return None
+                recs = [r for r in m.feed if r.get("kind") == "call"]
+                recs += [m._call_record(*v) for v in list(m.pending.values())]
+                out: Set[str] = set()
+                for r in recs:
+                    if r.get("status") in ("blocked", "failed"):
+                        continue
+                    for e in r.get("edges") or []:
+                        src = str(e.get("src") or "")
+                        if e.get("kind") == "read" and src.startswith("file:"):
+                            out.add(src[len("file:"):])
+                return out
         except Exception:
             self.errors += 1
             return None

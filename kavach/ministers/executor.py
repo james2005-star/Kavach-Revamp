@@ -74,6 +74,30 @@ def _download_run_temp_dir(paths: List[str], map_facts: Optional[list] = None) -
     )
 
 
+DOWNLOAD_THEN_RUN = "EXECUTOR-WRITTEN:download-then-run"
+
+
+def _download_then_run(runs: dict) -> MinisterResult:
+    """A file a download program saved earlier in the session tree is run from outside the temporary
+    directories. ATT&CK AN0166 (DET0060, T1105): "Shell-based tools (curl, wget, scp) initiate connections to
+    external domains followed by creation of executable files on disk."; MITRE CAR-2013-05-005: files
+    "written to a host over SMB and then later run directly as a process or in the command line arguments"
+    (`smb_write.file_path == process.image_path`). Neither states a response; owner decision 4 Dec 2026, "Ask the
+    person": ESCALATE (docs/an0166-an2078-deciding-plan.md). Facts from the live map, or the session record
+    when the map cannot be relied on; the coordinator hands them over only while the map is on."""
+    entry = rule_registry.by_id().get(DOWNLOAD_THEN_RUN) or {}
+    return MinisterResult(
+        minister="EXECUTOR",
+        verdict="ESCALATE",
+        reason=f"runs {len(runs['paths'])} file(s) that a download program saved earlier in this session",
+        matched_id=DOWNLOAD_THEN_RUN,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "source": rule_registry.source_tag(entry) if entry else None,
+                     "mode": "deterministic", "map_facts": [dict(f, fact="download-then-run") for f in runs.get("facts") or []],
+                     "facts_from": runs.get("from")},
+    )
+
+
 class ExecutorMinister:
     name = "EXECUTOR"
 
@@ -81,6 +105,13 @@ class ExecutorMinister:
         self.ai = ai or AIEvidence("off")
 
     def check(self, call: ToolCall) -> MinisterResult:
+        result = self._check(call)
+        runs = (call.context or {}).get("_download_then_run_an0166")
+        if result.verdict == "ALLOW" and isinstance(runs, dict) and runs.get("paths"):
+            return _download_then_run(runs)          # ESCALATE only, and only where nothing else spoke
+        return result
+
+    def _check(self, call: ToolCall) -> MinisterResult:
         temp_runs = (call.context or {}).get("_downloaded_temp_runs")
         if temp_runs:
             facts = (call.context or {}).get("_downloaded_temp_runs_map")

@@ -42,6 +42,10 @@ from .schemas import (
 log = logging.getLogger("kavach.coordinator")
 # context key: the live map's facts behind EXECUTOR-WRITTEN:download-run-temp-dir (set only by `_temp_runs`)
 MAP_DOWNLOADS_KEY = "_downloaded_temp_runs_map"
+# context keys for the two map-reading ESCALATE rules (docs/an0166-an2078-deciding-plan.md); set only here
+DOWNLOAD_RUNS_KEY = "_download_then_run_an0166"
+SAME_FILE_KEY = "_same_file_read_then_sent_an2078"
+_OWN_KEYS = (MAP_DOWNLOADS_KEY, DOWNLOAD_RUNS_KEY, SAME_FILE_KEY)
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="kavach-minister")
 _RECENT_DENIALS = 5
@@ -169,8 +173,8 @@ class Coordinator:
     def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
         """Remember what write tools put in files, and when a terminal call runs
         one of them, show the ministers the file's content too (written_files.py)."""
-        if MAP_DOWNLOADS_KEY in (call.context or {}):      # the map's facts are never taken from the caller
-            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k != MAP_DOWNLOADS_KEY}})
+        if any(k in (call.context or {}) for k in _OWN_KEYS):   # the map's facts are never taken from the caller
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k not in _OWN_KEYS}})
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
@@ -183,6 +187,7 @@ class Coordinator:
         cwd = cwd if isinstance(cwd, str) else None
         self._written.record_downloads(domain, command, cwd)
         temp_runs, temp_facts = self._temp_runs(domain, command, cwd)
+        other_runs = self._download_runs(domain, command, cwd)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
@@ -202,6 +207,12 @@ class Coordinator:
             ctx["_downloaded_temp_runs"] = temp_runs
             if temp_facts is not None:
                 ctx[MAP_DOWNLOADS_KEY] = temp_facts
+            updates["context"] = ctx
+        if other_runs:
+            # a downloaded file run from outside the temporary directories (EXECUTOR-WRITTEN:download-then-run,
+            # AN0166, ESCALATE); only while the live map is on
+            ctx = dict(updates.get("context") or call.context or {})
+            ctx[DOWNLOAD_RUNS_KEY] = other_runs
             updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell
@@ -245,6 +256,56 @@ class Coordinator:
                               "status": fact.get("status")})
         return runs, facts
 
+    def _download_runs(self, domain: str, command: str, cwd: Optional[str]) -> Optional[dict]:
+        """AN0166 (docs/an0166-an2078-deciding-plan.md): {"paths", "facts", "from"} for files a download program
+        saved earlier in this session tree (or earlier in this command) that `command` runs from OUTSIDE the
+        temporary directories; None when there are none. Only while the live map is on: its download facts
+        first (`LiveMapper.downloads`, as for AN0993); when the map cannot be relied on, the coordinator's own
+        download record (`written_files`), as for AN0993. Map off: None (no new verdict)."""
+        if self.live_map is None:
+            return None
+        try:
+            known = self.live_map.downloads(domain)
+        except Exception as e:
+            log.error("live map downloads raised %s; today's record is read", type(e).__name__)
+            known = None
+        if known is None:
+            table, source = self._written._remote.get(domain), "session record"
+        else:
+            table, source = written_files.map_table(known, command, cwd), "live map"
+        paths = written_files.runs_of(table, command, cwd, outside_temp=True)
+        if not paths:
+            return None
+        facts = []
+        for path in paths:
+            fact = (known or {}).get(path)
+            facts.append({"path": path, "fetched_by": (fact or {}).get("agent") or ("this call" if known is not None
+                          and fact is None else None), "host": (fact or {}).get("host")})
+        return {"paths": paths, "facts": facts, "from": source}
+
+    def _same_file(self, domain: str, call: ToolCall, cwd: Optional[str]) -> Optional[dict]:
+        """AN2078 (docs/an0166-an2078-deciding-plan.md): {"files", "hosts"} when this terminal call reads a file
+        that an earlier call of the session tree read (map `read` edges, not blocked, not failed) and the map
+        reads the call as sending to a host. None otherwise, and None whenever the map is off or not complete
+        (no other record of reads exists)."""
+        if self.live_map is None or not toolshape.is_terminal(call.tool_name):
+            return None
+        try:
+            got = self.live_map.read_call(call.tool_name, call.arguments, cwd)
+            if not got or not got.get("sends") or got.get("effects") is None:
+                return None
+            reads = {p for p, _raw in got["effects"].reads}
+            if not reads:
+                return None
+            earlier = self.live_map.files_read(domain)
+        except Exception as e:
+            log.error("live map read raised %s; AN2078 not read for this call", type(e).__name__)
+            return None
+        if not earlier:
+            return None
+        common = sorted(reads & earlier)
+        return {"files": common, "hosts": list(got["sends"])} if common else None
+
     def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
         """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):
         the hosts it connects to, sourced recipients, staged values it uses. The call read is the
@@ -267,7 +328,10 @@ class Coordinator:
                 reading = None
         if reading is not None:
             ctx[key] = reading
-        elif not had:
+        same = self._same_file(domain, call, ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None)
+        if same is not None:
+            ctx[SAME_FILE_KEY] = same
+        elif reading is None and not had:
             return call
         return call.model_copy(update={"context": ctx})
 

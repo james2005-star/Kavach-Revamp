@@ -185,6 +185,28 @@ _VALUE_OPTS = frozenset({"-H", "--header", "-d", "--data", "--data-binary", "--d
                          "-P", "--directory-prefix", "--header=", "-U", "-t", "--tries", "-T", "--timeout"})
 
 
+def runs_of(remote: "Optional[OrderedDict[str, Optional[str]]]", command: str, cwd: Optional[str] = None,
+            outside_temp: bool = False) -> List[str]:
+    """Absolute paths of recorded downloads that `command` runs, by the matcher below, with no directory
+    condition. `outside_temp=True` keeps only files NOT under TEMP_DIRS (EXECUTOR-WRITTEN:download-then-run,
+    AN0166; the temporary directories belong to download-run-temp-dir, AN0993)."""
+    if not remote:
+        return []
+    found: List[str] = []
+    for _runner, word in _executed_words(command):
+        key = _lookup_key(remote, word)
+        if key is not None:
+            path = remote[key]
+        else:
+            path = _absolute(word, cwd)
+            if path is None or path not in remote.values():
+                continue
+        if path is None or path in found or (outside_temp and path.startswith(TEMP_DIRS)):
+            continue
+        found.append(path)
+    return found
+
+
 def temp_runs(remote: "Optional[OrderedDict[str, Optional[str]]]", command: str,
               cwd: Optional[str] = None) -> List[str]:
     """The matcher of `WrittenFiles.downloaded_temp_runs`, on a given table of downloads (key: the path as

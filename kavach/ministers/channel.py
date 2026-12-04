@@ -73,6 +73,10 @@ class ChannelMinister:
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
         result = scan_to_result(chosen, self.name)
+        same = (call.context or {}).get("_same_file_read_then_sent_an2078")
+        if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
+            # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing
+            result = ct.same_file_read_then_sent(same)
         if reading is not None:
             result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
             facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
