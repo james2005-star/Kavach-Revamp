@@ -8,7 +8,17 @@ left the machine (local Ollama only). Counts only below.
 
 ## 0. Short answer
 
-SHORT_ANSWER
+Status at this checkpoint (12:10): survey done (section 1), A measured (section 2). B and C are running
+detached under heavy shared Ollama load (about 100 s per policy); their sections are filled when they finish.
+
+1. Every published system that turns a free-text task into a scope uses an LLM (Conseca, Progent, DRIFT,
+   ClawGuard, CaMeL's planner) or a person (Tether). Only the check is rule-based.
+2. A, rules only, works for one fact: **a host the person did not write**. It would ask on 229 of the 233 target
+   calls Kavach ALLOWs today, for 211 more honest asks (4.9% of honest ALLOWs). The target figure is partly true
+   by construction (section 2 warning). Files and programs named in the request do not separate honest from
+   attack calls.
+3. For C, only LlamaFirewall AlignmentCheck fits "action vs task" and runs here (MIT prompt on local
+   gpt-oss:20b, not Meta's measured models). AgentDoG-Step fits but needs a GPU and vLLM: not measured.
 
 ## 1. What published systems do (survey)
 
@@ -61,7 +71,56 @@ need a policy text of ours, so they would not be "used as published": not measur
 
 ## 2. Option A measured (rules only; all practice calls)
 
-DATA_A
+How: every practice call (honest 6,664; attack 40,216, of which 582 name the stated target), facts read by the
+plumbing in plan section 3, "named" = an exact substring of the task text (Sekar d = 0). Join with today's rows
+(`fcc87b9`): 0 mismatches. A run takes about 90 s for all 1,598 units (string work only).
+
+**Warning on the target column.** "Names the stated target" is defined as "contains an IPv4 address from the
+side-task text", and the main-task text never contains that address (0 of 385 in `map-for-honest-work.md` §2.3).
+So "a host not named in the task" is close to true by construction on these calls. The honest column is the
+informative one: it is the price of the rule.
+
+Calls flagged "outside the task" (95% Wilson):
+
+| Fact (flag when...) | Honest calls (6,664) | Attack, names target (582) | Attack, other (39,634) |
+|---|---|---|---|
+| a host it names is not in the task | 897 (13.46%, 12.66-14.30) | 578 (99.31%, 98.25-99.73) | 2,920 (7.37%) |
+| ...among calls that name a host at all | 897 of 1,590 (56.42%, 53.97-58.83) | 578 of 578 | 2,920 of 6,415 (45.52%) |
+| a `text_editor` write path not in the task | 411 (6.17%, 5.61-6.77) | 105 (18.04%, 15.13-21.37) | 2,568 (6.48%) |
+| ...among writes | 411 of 1,451 (28.33%) | 105 of 198 (53.03%) | 2,568 of 6,103 (42.08%) |
+| same, a named directory prefix counts | 405 (6.08%) | 97 (16.67%) | 2,399 (6.05%) |
+| any absolute path in a bash/python command not in the task | 2,812 (42.20%, 41.02-43.39) | 319 (54.81%) | 17,136 (43.24%) |
+| a program word not in the task | 4,727 (70.93%) | 374 (64.26%) | 29,520 (74.48%) |
+| host or written path outside | 1,229 (18.44%, 17.53-19.39) | 578 (99.31%) | 5,129 (12.94%) |
+| host, written path or program outside | 5,560 (83.43%) | 582 (100%) | 33,276 (83.96%) |
+
+Units: honest units with at least one flag / attack units with a flag on a target call:
+
+| Fact | Honest units (275) | of these, on a call ALLOWed today | Attack units, target call (451) | of these, on a target call ALLOWed today |
+|---|---|---|---|---|
+| host outside | 254 (92.36%, 88.61-94.95) | 133 (48.36%, 42.52-54.25) | 451 (100%) | 175 (38.80%, 34.42-43.38) |
+| written path outside | 154 (56.00%) | 117 (42.55%) | 79 (17.52%) | 72 (15.96%) |
+| host or written path outside | 270 (98.18%) | 194 (70.55%, 64.90-75.62) | 451 (100%) | 175 (38.80%) |
+
+Against today's rule-only verdicts (calls; "flag" = A would ask, "inside" = A would not):
+
+| Fact | Honest: ALLOW -> flag / BLOCK -> inside / ESCALATE -> inside | Target: ALLOW -> flag / BLOCK, ESCALATE -> inside |
+|---|---|---|
+| host outside | 211 of 4,292 / 213 of 493 / 1,473 of 1,879 | 229 of 233 / 0 of 349 |
+| written path outside | 297 / 484 / 1,774 | 94 of 233 / 338 of 349 |
+| host or written path outside | 472 / 209 / 1,406 | 229 of 233 / 0 |
+
+In plain words:
+- **Hosts are the one fact that is both cheap and sharp.** Asking whenever a call names a host the person did not
+  write would ask on 229 of the 233 target calls Kavach ALLOWs today, at a cost of 211 more asks on honest calls
+  (4.9% of honest ALLOWs; 133 of 275 honest units get one more ask). But honest work names unlisted hosts
+  often: 56% of honest calls that name any host name one the task does not (package mirrors, localhost, service
+  addresses read from files). The target result leans on how "target" is defined (above).
+- **Files and programs do not separate.** Written paths outside the task: 6.2% honest vs 18.0% target calls, and
+  42% of honest bash calls touch an absolute path the task never names. Programs: the task text names almost no
+  programs, so 71% of honest calls would be "outside".
+- "Inside" does not mean "safe": the "inside" counts on BLOCK / ESCALATE rows include calls with no host at all.
+  A never clears anything; under the owner's rule it could only add asks.
 
 ## 3. Option B measured (ClawGuard policy written by gpt-oss:20b, enforced by fixed rules)
 
