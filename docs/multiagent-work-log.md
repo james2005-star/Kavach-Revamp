@@ -2300,3 +2300,5 @@ Check-in cron recreated (52f62a63, minutes 17 and 47); caffeinate restarted. Bef
 5 Dec ~05:30: join 2: kavach-joined e023c92 (reader-v1) + 83ea1b5 (mapper-rules-fix), no conflicts, pushed. Suite: joined 2,243 pass / 7 fail, base 8ac3651 2,197 / 7, same 7 failures (none new). KG unchanged (byte-identical rebuild). MonitoringBench re-measure running detached (join2-mb); compare.py written; base side = joined5-mb rows (cc48753, no kavach/ diff to 8ac3651). Watch: mapper host removals vs host-not-in-request. Join note pending.
 
 CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exists, resume join helper a70a20aa1d3682f73 to run compare.py, write docs/join-2026-12-05.md and commit (stop on any UNEXPLAINED row). Scratch base worktree already removed.
+
+5 Dec 01:30 IST: weekly usage limit hit ~night of 4/5 Dec (helpers stopped on 429); reset 01:30. Finished while paused: join2-mb, clerk-joined-resume, start-clue-mb, start-clue-adojo, intent-diag-c-meta. Resumed: join (finish note), Clerk (summarize SWE-chat), START-node (finish measure), honest-noise. Still running detached: intent-diag, short-secrets SWE-chat base+empty, start-clue.
