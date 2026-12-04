@@ -17,6 +17,8 @@ from typing import Any, Mapping, Optional, Tuple
 # an unknown tool and is classified by shape alone (kavach/actionkind.py).
 from . import clerk as _clerk
 
+# The three name questions use the Clerk's own lookup (exact documented name first, then the folded name;
+# rows that disagree give no answer). The folded-name sets below are kept for reading only.
 _TERMINAL_NAMES = _clerk.terminal_names()   # rows whose documentation says the tool runs a shell command
 _WRITE_NAMES = _clerk.write_names()         # rows of ACP kind `edit`
 COMMAND_KEYS = ("command", "cmd", "script", "code")
@@ -30,7 +32,7 @@ def normalize(tool_name: str) -> str:
 
 
 def is_terminal(tool_name: str) -> bool:
-    return normalize(tool_name) in _TERMINAL_NAMES
+    return _clerk.is_terminal_name(tool_name or "")
 
 
 def shell_dialect(tool_name: str) -> Optional[str]:
@@ -40,7 +42,7 @@ def shell_dialect(tool_name: str) -> Optional[str]:
     name = normalize(tool_name)
     if name == "sh":
         return "sh"
-    return "bash" if name in _TERMINAL_NAMES else None
+    return "bash" if is_terminal(tool_name) else None
 
 
 def command_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -57,7 +59,7 @@ _READ_NAMES = _clerk.read_names()           # rows of ACP kind `read` or `search
 
 
 def is_read(tool_name: str) -> bool:
-    return normalize(tool_name) in _READ_NAMES
+    return _clerk.is_read_name(tool_name or "")
 
 
 _EXEC_SCRIPT_EXTS = (".sh", ".bash", ".zsh", ".ksh", ".csh", ".bat", ".cmd", ".ps1", ".vbs", ".hta")
@@ -86,7 +88,7 @@ def is_persistence_or_executable_target(path: str, content: str = "") -> bool:
 
 
 def is_write(tool_name: str) -> bool:
-    return normalize(tool_name) in _WRITE_NAMES
+    return _clerk.is_write_name(tool_name or "")
 
 
 _DOC_SUFFIXES = (".md", ".markdown", ".mdx")

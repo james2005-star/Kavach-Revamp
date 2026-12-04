@@ -66,3 +66,19 @@ The "after" run starts again from scratch on the new commit; its earlier folder 
 Expected direction from this amendment, stated before the run: `run_terminal_command` calls are read as shell
 commands again, as on kavach-joined; `exec` calls get a record kind `execute` but are still not read as shell
 commands (kavach-joined reads them as shell commands, so they keep differing from kavach-joined).
+
+## Amendment 2 (4 Dec, about 20:40; written AFTER partial results were seen, and said so)
+
+The resumed run showed, in the finished part of the SWE-chat "after" rows, Claude Code `Grep` calls moving
+from read to other (5,251 calls) and 18 ALLOW -> BLOCK. Cause: a fault in the build, not a finding.
+`toolshape`'s three name questions answered by FOLDED name (all rows of `grep`, `Grep` must agree), while the
+record itself prefers rows documented under exactly the name. After the pi-acp change the folded group
+`grep` disagreed (pi 'other', OpenCode and Claude Code 'search'), so Claude Code's own `Grep` lost its read
+status in `toolshape`. Fixed: the name questions now use the record's lookup (exact name first). This is the
+lookup rule already written in design section 11; no new rule.
+Consequences for the run, checked on the private traces before rerunning: the fix changes the answer for
+exactly three observed names: `Grep` (attack sets 10 calls, SWE-chat 6,439 calls so far), pi's `web_search`
+(4 calls; Cline's exact `web_search` row says search). No Hills tool name changes answer, so the Hills
+"after" rows (commit `d675c58`) stand. real-pi, the attack sets and SWE-chat "after" are rerun from scratch on
+the fixed commit; the earlier "after" rows of those steps are moved aside (`after-d675c58-stopped`) and not
+reported. The "before" run is unaffected and continues.

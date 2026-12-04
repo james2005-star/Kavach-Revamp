@@ -110,3 +110,13 @@ def test_contradicted_rows_follow_the_documentation():
     assert clerk.read("write_stdin", {"session_id": 1, "chars": "y\n"}).kind == "execute"
     assert clerk.read("replace", {"file_path": "/w/a", "instruction": "i", "old_string": "a", "new_string": "b",
                                    "allow_multiple": True}).view[0] == "Edit"
+
+
+def test_name_questions_use_the_records_lookup():
+    """toolshape's three name questions read the same rows as clerk.read(): rows documented under exactly the
+    name first. Claude Code's `Grep` is its adapter's `search` row even though pi-acp gives pi's `grep`
+    'other'; the lower-case `grep` (OpenCode 'search', pi 'other') has no answer."""
+    assert toolshape.is_read("Grep") and clerk.read("Grep", {"pattern": "x"}).kind == "search"
+    assert not toolshape.is_read("grep") and clerk.read("grep", {"pattern": "x"}).match == "none"
+    assert toolshape.is_terminal("Bash") and toolshape.is_terminal("run_terminal_command")
+    assert not toolshape.is_terminal("exec")

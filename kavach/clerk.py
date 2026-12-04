@@ -35,7 +35,8 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 import jmespath
 from jsonschema import Draft202012Validator
 
-__all__ = ["Record", "Row", "read", "fold", "rows", "terminal_names", "write_names", "read_names", "TABLE_PATH"]
+__all__ = ["Record", "Row", "read", "fold", "rows", "terminal_names", "write_names", "read_names",
+           "is_terminal_name", "is_write_name", "is_read_name", "TABLE_PATH"]
 
 TABLE_PATH = Path(__file__).parent / "data" / "clerk_tool_map.json"
 META_PREFIX = "kavach/"
@@ -118,6 +119,31 @@ def _names(pred) -> frozenset:
     return frozenset(name for name, group in _BY_NAME.items() if all(pred(r) for r in group))
 
 
+def _group(tool_name: str) -> List[Row]:
+    """The rows a call of this name is read against: rows documented under exactly this name when there
+    are any, otherwise every row of the folded name. The same choice `read()` makes."""
+    group = _BY_NAME.get(fold(tool_name), [])
+    exact = [r for r in group if r.tool == tool_name]
+    return exact or list(group)
+
+
+def _answer(tool_name: str, pred) -> bool:
+    group = _group(tool_name)
+    return bool(group) and all(pred(r) for r in group)
+
+
+def is_terminal_name(tool_name: str) -> bool:
+    return _answer(tool_name, lambda r: r.shell_command)
+
+
+def is_write_name(tool_name: str) -> bool:
+    return _answer(tool_name, lambda r: r.acp_kind == "edit")
+
+
+def is_read_name(tool_name: str) -> bool:
+    return _answer(tool_name, lambda r: r.acp_kind in ("read", "search"))
+
+
 def terminal_names() -> frozenset:
     return _names(lambda r: r.shell_command)
 
@@ -152,10 +178,7 @@ def _locations(row: Row, args: Mapping[str, Any]) -> List[Dict[str, Any]]:
 
 def read(tool_name: str, arguments: Optional[Mapping[str, Any]], tool_call_id: Optional[str] = None) -> Record:
     args = dict(arguments or {})
-    group = _BY_NAME.get(fold(tool_name), ())
-    exact = [r for r in group if r.tool == tool_name]
-    if exact:
-        group = exact      # a row documented under exactly this name is not mixed with look-alike spellings
+    group = _group(tool_name)   # a row documented under exactly this name is not mixed with look-alike spellings
     match, row, view, locations = "none", None, None, []
     shaped = [r for r in group if r.validator is not None and r.validator.is_valid(args)]
     if shaped:
