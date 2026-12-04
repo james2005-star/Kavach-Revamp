@@ -1,0 +1,86 @@
+\documentclass[conference]{IEEEtran}
+% Kavach paper, IEEE COMPSAC 2027 (full paper: 10 pages INCLUDING references; up to 2 extra paid pages).
+% Template: IEEE official conference template (Overleaf "IEEE Conference Template", IEEEtran.cls).
+% DOUBLE-BLIND: no names, no affiliations, no funding note, no links to our repo; cite our own earlier work
+% in the third person or redact it. Section plan and page budget: docs/paper/outline.md.
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{\todo{Title to be decided}}
+
+% Anonymous for review. Real author block goes back in only for camera-ready.
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{\textit{Affiliation withheld for double-blind review}}}
+
+\maketitle
+
+\begin{abstract}
+\todo{Abstract, written last.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+\todo{keywords}
+\end{IEEEkeywords}
+
+% Contributions (outline section 0): (1) a security layer for agent teams whose live session map is the
+% memory; (2) rules traced to public sources, taking each source's own severity; (3) a measured study on
+% real data with practice and locked halves and 95% Wilson intervals; (4) honest negative results.
+% Do NOT claim: "first guard/inline/multi-agent guard"; "Kavach catches split attacks".
+
+\section{Introduction}\label{sec:intro}
+% About 1 page. Outline section 1.
+\todo{Introduction}
+
+\section{Threat Model and Scope}\label{sec:threat}
+% About 0.75 page. Outline section 2. OS-level sensing (Falco, auditd, endpoint security, proxy logs) is out of scope.
+\todo{Threat model}
+
+\section{Design}\label{sec:design}
+% About 2 pages, one architecture figure. Outline section 3.
+% DECIDE: hook -> Clerk -> Reader -> Parliament (VAULT, EXECUTOR, CHANNEL, NAVIGATOR, context minister) -> decision table.
+% WATCH: live session map. KNOW: rule registry and knowledge graph.
+\todo{Design}
+
+\section{Evaluation}\label{sec:eval}
+% About 3 pages. Outline section 4. Every claim labelled measured vs design analysis (claims table).
+\subsection{Method}
+\todo{Method}
+\subsection{RQ1: Cost to Honest Work}
+\todo{RQ1}
+\subsection{RQ2: Attacks Caught, Including Split Ones}
+\todo{RQ2}
+\subsection{RQ3: Map Fidelity}
+\todo{RQ3}
+\subsection{RQ4: Ablations}
+\todo{RQ4}
+\subsection{RQ5: Latency}
+\todo{RQ5}
+
+\section{What Did Not Work}\label{sec:negative}
+% About 0.75 page. Outline section 5. Context minister negative study; intent-map proposal (design analysis, not measured).
+\todo{Negative results}
+
+\section{Limitations and the Adaptive Attacker}\label{sec:limits}
+% About 0.5 page. Outline section 6.
+\todo{Limitations}
+
+\section{Related Work}\label{sec:related}
+% About 0.75 page. Outline section 7.
+\todo{Related work}
+
+\section{Conclusion}\label{sec:conclusion}
+\todo{Conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
