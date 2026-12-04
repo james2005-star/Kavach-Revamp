@@ -1,0 +1,81 @@
+% Section 7: Related work. Budget: 0.75 page (about 600-650 words).
+% Plan: docs/paper/outline.md section 7; descriptions and numbers from docs/paper/novelty-sweep-2026-12.md
+% section 2.1 and outline.md. Only keys present in docs/paper/references.bib are \cite'd; all others are
+% \todo{cite: ...}. Every quote and number must be re-read at the source before submission (novelty sweep
+% section 0 item 13).
+
+\section{Related Work}\label{sec:related}
+
+\textbf{Split attacks across agents and steps.} Several studies show that checking one action, or one
+agent, at a time misses harm spread over many. In one study, a per-agent monitor flagged 3.4\% of successful
+split attacks by a three-agent team, against 82.4\% when one agent did the whole task alone~\todo{cite:
+MiniLab (kitaoka2026minilab)}.
+% source: outline.md section 1 table (MiniLab 3.4% vs 82.4%), via docs/paper/related-work-mas-2026.md (37dbe73)
+% and novelty sweep section 2.1. Published, not ours.
+Similar results are reported for coordinated agents under per-agent monitoring~\todo{cite: FakeLab
+(makins2026fakelab)}, for attacks spread over pull requests~\todo{cite: Hills et al. (hills2026distributed)},
+and for production LLM monitors of coding agents, which failed to block over 55\% of attacks in one red-team
+study~\todo{cite: Red-Teaming Auto Mode (remedios2026redteamautomode)}. We take this problem from that work.
+Our own measurements replicate it at most; we do not claim it as a finding.
+% source: outline.md section 0 "What we must not claim"; section 1 table ("fail to block over 55% of attacks").
+
+\textbf{Deterministic, stateful monitors for coding agents.} Tether runs each shell command in a sandbox,
+infers abstract actions from system calls, and checks a stateful policy before effects are committed; on
+replays of MonitoringBench and LinuxArena it reports full recall in scope with false-positive rates of 2.3\%
+and 5.0\%, for single agents~\todo{cite: Tether (sistla2026tether)}.
+% source: novelty sweep, "2611.25599 Tether (body read by main session)" and outline.md section 7.
+AGATE places an authorisation and data-provenance gate at the harness boundary with no LLM in the decision
+path; in its evaluation, 6 of 11 benign scenarios contained denials~\cite{zhang2026agate}.
+% source: outline.md section 7; novelty sweep section 2.1 (AGATE row).
+FORGE and the sasy-guard Claude Code hook rebuild the session as a graph and check every call with Datalog
+rules; no evaluation of the hook has been published~\todo{cite: FORGE (palumbo2026forge); sasy-guard
+(sasylabs2026sasyguard)}. Kavach shares this shape. It differs in that every rule is traced to a public
+source and takes that source's severity, and in that its multi-agent map is measured on real sessions (Section~\ref{sec:eval}, RQ3).\claimM
+
+\textbf{Cross-agent flow defences.} ActiveSecHarness carries taint labels through files shared by agents in
+a coding harness, with a deterministic kernel; it is evaluated on 252 fixtures and 24 synthetic
+trajectories~\cite{hegelich2026activesecharness}. SafeFlow blocks a forbidden source-to-sink path on a
+collaboration graph of agents, but its labels come from an LLM~\cite{dai2026safeflow}. SEAgent matches
+privilege-escalation paths across agents before a tool runs~\todo{cite: SEAgent (ji2026seagent)}.
+Multi-agent extensions of capability defences find that single-agent guarantees do not simply compose
+across agents~\cite{petersgill2026multicamel}. These systems show the cross-agent idea; our addition is
+evidence from real sessions rather than fixtures.
+% source: novelty sweep section 2.1 (ActiveSecHarness, SafeFlow, SEAgent rows); register row
+% petersgill2026multicamel ("CaMeL's guarantees do not compose across agents").
+
+\textbf{Capability and information-flow redesigns.} CaMeL~\todo{cite: CaMeL (debenedetti2025camel)},
+FIDES~\todo{cite: FIDES (costa-fides-2505.23643)} and Progent~\cite{shi2025progent} change how the agent is
+built, or how its privileges are set, so that some attacks cannot happen. Their guarantees are stronger than
+ours. Kavach needs no change to the agent and gives weaker, rule-level guarantees.\claimD
+
+\textbf{Rule and policy languages.} AgentSpec enforces user-written rules at run time~\cite{wang2025agentspec};
+Kavach's NAVIGATOR runs on the Invariant guardrails engine~\todo{cite: invariantlabs-guardrails}. Such rules
+usually judge one call. Kavach's map-reading rules judge a call against the state of the whole team.
+ChainWatch proposes kill-chain-aligned detection of multi-step attacks on agents as a design
+specification~\cite{narayan2026chainwatch}.
+% source: register row narayan2026chainwatch (quote: "The framework presented here is a design specification.").
+
+\textbf{LLM guards and monitors.} LLM-based guards~\todo{cite: LlamaFirewall} and classifiers such as Claude
+Code auto mode, reported at a 0.4\% false-positive rate on 10,000 real actions~\todo{cite: Claude Code auto
+mode (anthropic2026automode)}, judge actions with a model. Kavach keeps every model out of the decision. Our
+claim that local models read the map less reliably than code stays limited to the models we tested; a
+distilled open model has been shown to match frontier monitors on standard suites~\todo{cite: Gleipnir
+(ferrao2026gleipnir)}.
+% source: outline.md section 1 table (0.4% FPR on 10,000 real actions); outline.md section 0 "What we must
+% not claim" (map-reading claim stays narrow); novelty sweep section 0 item 12.
+
+\textbf{Provenance graphs.} Host intrusion detectors build provenance graphs of a whole machine and match
+attack behaviour on them~\todo{cite: SLEUTH; HOLMES; NoDoze; RapSheet; Poirot}~\cite{wang2025captain,
+goyal2024orchid}; recent work audits how such detectors are evaluated~\cite{moon2026wherenumbers}. Agent
+provenance systems apply the idea to tool calls~\cite{sequeira2026agentsentry, cai2026neurotaint}. Kavach
+applies it at the agent hook, live, and across a team.
+
+\textbf{Evaluation.} AgentDojo provides prompt-injection tasks and published logs~\cite{debenedetti2024agentdojo};
+other benchmarks test the security mechanisms of coding-agent harnesses~\cite{zhu2026harnesssecuritybench}
+and approval decisions with harmless look-alike tasks~\cite{wu2026caper}. Our per-rule harmless look-alikes
+follow this published idea. A recent survey notes that block rates alone mislead~\cite{dantas2026safeagents}.
+% source: register rows wu2026caper (safe twin; "Kavach must cite and not claim twin idea as new"),
+% dantas2026safeagents ("block rates alone mislead").
+
+\todo{Optional comparison table (outline.md section 7): fill each cell only from novelty-sweep-2026-12.md
+section 2.1; decide after the evaluation is final.}

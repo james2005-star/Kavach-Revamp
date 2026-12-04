@@ -12,6 +12,12 @@
 \usepackage{booktabs}
 \usepackage{url}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Claim labels (outline.md section 9, AGATE style): every claim says what kind of evidence backs it.
+% [design] = design analysis: true by construction under the conditions of Section II, not measured.
+% [measured] = measured; the number, file and commit are in a "% source:" comment beside it.
+% To hide the labels in a later draft, redefine both commands as \newcommand{\claimD}{}.
+\newcommand{\claimD}{\,{\footnotesize[design]}}
+\newcommand{\claimM}{\,{\footnotesize[measured]}}
 
 \begin{document}
 
@@ -38,17 +44,13 @@
 
 \section{Introduction}\label{sec:intro}
 % About 1 page. Outline section 1.
-\todo{Introduction}
+\todo{Introduction: waits for the final locked-half results (outline.md section 1).}
 
-\section{Threat Model and Scope}\label{sec:threat}
-% About 0.75 page. Outline section 2. OS-level sensing (Falco, auditd, endpoint security, proxy logs) is out of scope.
-\todo{Threat model}
+% Section 2: about 0.75 page. Outline section 2.
+\input{sections/threat}
 
-\section{Design}\label{sec:design}
-% About 2 pages, one architecture figure. Outline section 3.
-% DECIDE: hook -> Clerk -> Reader -> Parliament (VAULT, EXECUTOR, CHANNEL, NAVIGATOR, context minister) -> decision table.
-% WATCH: live session map. KNOW: rule registry and knowledge graph.
-\todo{Design}
+% Section 3: about 2 pages, one architecture figure. Outline section 3.
+\input{sections/design}
 
 \section{Evaluation}\label{sec:eval}
 % About 3 pages. Outline section 4. Every claim labelled measured vs design analysis (claims table).
@@ -73,12 +75,11 @@
 % About 0.5 page. Outline section 6.
 \todo{Limitations}
 
-\section{Related Work}\label{sec:related}
-% About 0.75 page. Outline section 7.
-\todo{Related work}
+% Section 7: about 0.75 page. Outline section 7.
+\input{sections/related}
 
 \section{Conclusion}\label{sec:conclusion}
-\todo{Conclusion}
+\todo{Conclusion: waits for the final locked-half results (outline.md section 8).}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
