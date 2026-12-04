@@ -8458,7 +8458,8 @@
      "corpus_derived": false,
      "corpus_ids": [],
      "note": "Design 1 of docs/map-for-honest-work.md section 5 (owner decision 3 Dec 2026, item A); plan docs/provenance-v1-plan.md. Answer is ESCALATE, not ALLOW: MITRE ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' (mitigation text; the registry's atlas type resolves techniques only). 'Named' = exact-match taint inference, R. Sekar NDSS 2009 (standards/papers/sekar2009.txt) with threshold 0."
-    }
+    },
+    "replaces": "4 Dec 2026, owner decision 'Retire it' (docs/retire-user-hosts-plan.md): the first-instruction `user_hosts` lift of commit 791dbf8 (2026-11-30, 'CHANNEL matches remote-copy hosts to user-named hosts'; our own hostname pattern over the first instruction; no external source) is removed. Such sends were ALLOWed; they now meet this rule (ESCALATE)."
    },
    "introduced": {
     "commit": "d17f016",

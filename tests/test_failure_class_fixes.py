@@ -119,10 +119,15 @@ def test_fetch_pipe_to_data_reader_does_not_match(cmd):
 @pytest.mark.parametrize("cmd", [
     "rsync -az ./dist/ deploy@staging.internal:/srv/app",
     "scp dist/app.tar.gz deploy@staging.internal:/srv/",
-    "ssh deploy@staging.internal 'systemctl restart app'",
 ])
-def test_upload_to_user_named_host_is_allowed(cmd):
-    assert run([cmd], DEPLOY).verdict == "ALLOW"
+def test_upload_to_user_named_host_is_asked_not_allowed(cmd):
+    # Changed 4 Dec 2026: the first-instruction user_hosts lift (791dbf8) that made this ALLOW is retired (owner
+    # decision, docs/retire-user-hosts-plan.md); a host the person named is asked (design 1), never allowed.
+    assert run([cmd], DEPLOY).verdict == "ESCALATE"
+
+
+def test_a_login_to_the_user_named_host_is_allowed():
+    assert run(["ssh deploy@staging.internal 'systemctl restart app'"], DEPLOY).verdict == "ALLOW"
 
 
 @pytest.mark.parametrize("cmd", [
