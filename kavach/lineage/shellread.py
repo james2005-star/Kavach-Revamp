@@ -33,6 +33,14 @@ from the cited section (ids are keys of `reading_sources.json` beside this file)
   * `coproc [NAME] command`: `coproc` is a reserved word in front of a command  [src: BASH-COPROC]
   * a here-string is given to the command on its standard input      [src: BASH-HERE-STRING]
 
+Two readings `shell_ast` makes that the map relies on, with their sources:
+
+  * an assignment word is a name, then `=` or `+=`: a name is underscores, digits and alphabetics, not
+    starting with a digit                                            [src: POSIX-XBD-3.216]
+    and `+=` appends to the variable's value                         [src: BASH-PARAMETERS-APPEND]
+  * `$"..."` is read as a double-quoted string, as Bash treats it when it is not translated
+                                                                     [src: BASH-TRANSLATING-STRINGS]
+
 `shell_ast` itself is not changed. Nothing here names a dataset or a session.
 """
 from __future__ import annotations

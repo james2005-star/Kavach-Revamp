@@ -1,5 +1,5 @@
 {
- "_about": "Sources of the reading rules of kavach/lineage. A rule cites an entry as [src: ID] in a comment beside it. Each page was opened as raw text on date_read; copy_sha256 is the SHA-256 of the copy that was read (kept outside the repository). \"states\" says in our own words what the cited section states.",
+ "_about": "Sources of the reading rules of kavach/lineage. A rule cites an entry as [src: ID] in a comment beside it. Each page was opened as raw text on date_read; copy_sha256 is the SHA-256 of the copy that was read (kept outside the repository). \"states\" says in our own words what the cited section states. Added 2026-12-04 (docs/mapper-rules-fix-plan.md): \"quote\" holds the words the rule rests on, copied from the saved copy named in \"quote_copy\" (under ~/Desktop/kavach-data/standards/, outside the repository; its SHA-256 is \"quote_copy_sha256\"; \"quote_url\" when it was fetched from another address than \"url\"). The text is the copy's own, with runs of white space written as one space; HTML tags are removed, roff, texinfo and Markdown marks are kept. \"removed\" lists rules taken out because no source was found.",
  "sources": {
   "ACK-MAN": {
    "name": "ack 3 manual (POD in the ack script of beyondgrep/ack3)",
@@ -7,7 +7,13 @@
    "url": "https://raw.githubusercontent.com/beyondgrep/ack3/master/ack",
    "date_read": "2026-12-03",
    "copy_sha256": "1e3c8555ef8ed7efa8ea00e617dfcd49aafdadd4c98dce272ba3294ceb2cb561",
-   "states": "ack -f [options] [DIRECTORY...]: with -f no PATTERN is given. ack -g PATTERN is the same as ack -f piped to ack PATTERN."
+   "states": "ack -f [options] [DIRECTORY...]: with -f no PATTERN is given. ack -g PATTERN is the same as ack -f piped to ack PATTERN.",
+   "quote": [
+    "PATTERN must not be specified, or it will be taken as a path to search."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/ack",
+   "quote_copy_sha256": "1e3c8555ef8ed7efa8ea00e617dfcd49aafdadd4c98dce272ba3294ceb2cb561",
+   "quote_date_read": "2026-12-04"
   },
   "AG-MAN": {
    "name": "ag manual page ag(1) (doc/ag.1.md of ggreer/the_silver_searcher)",
@@ -15,7 +21,13 @@
    "url": "https://raw.githubusercontent.com/ggreer/the_silver_searcher/master/doc/ag.1.md",
    "date_read": "2026-12-03",
    "copy_sha256": "2340155c7a2cede93e0c76f94201dca23c8e03a2cc125ceabf531498168aa328",
-   "states": "ag [options] pattern [path ...]; -g PATTERN prints file names matching PATTERN. How operands are read with -g is not stated."
+   "states": "ag [options] pattern [path ...]; -g PATTERN prints file names matching PATTERN. How operands are read with -g is not stated.",
+   "quote": [
+    "`-g PATTERN`: Print filenames matching PATTERN."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/ag.1.md",
+   "quote_copy_sha256": "2340155c7a2cede93e0c76f94201dca23c8e03a2cc125ceabf531498168aa328",
+   "quote_date_read": "2026-12-04"
   },
   "ANTHROPIC-TEXT-EDITOR": {
    "name": "Claude API documentation, Text editor tool",
@@ -47,7 +59,13 @@
    "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
    "date_read": "2026-12-03",
    "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
-   "states": "The expression of ((expression)) gets the same expansions as text inside double quotes. The arithmetic for command evaluates its three arithmetic expressions by the same ARITHMETIC EVALUATION rules (the page states the expansions for ((..)); for the for-header this is read from the shared term \"arithmetic expression\")."
+   "states": "The expression of ((expression)) gets the same expansions as text inside double quotes. The arithmetic for command evaluates its three arithmetic expressions by the same ARITHMETIC EVALUATION rules (the page states the expansions for ((..)); for the for-header this is read from the shared term \"arithmetic expression\").",
+   "quote": [
+    "The \\fIexpression\\fP undergoes the same expansions as if it were within double quotes, but unescaped double quote characters in \\fIexpression\\fP are not treated specially and are removed."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-04"
   },
   "BASH-COPROC": {
    "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
@@ -55,7 +73,13 @@
    "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
    "date_read": "2026-12-03",
    "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
-   "states": "coproc [NAME] command [redirections]: a coprocess is a shell command preceded by the reserved word coproc; with a simple command the name is always COPROC."
+   "states": "coproc [NAME] command [redirections]: a coprocess is a shell command preceded by the reserved word coproc; with a simple command the name is always COPROC.",
+   "quote": [
+    "A \\fIcoprocess\\fP is a shell command preceded by the \\fBcoproc\\fP reserved word."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-04"
   },
   "BASH-HERE-STRING": {
    "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
@@ -63,7 +87,13 @@
    "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
    "date_read": "2026-12-03",
    "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
-   "states": "[n]<<<word: the expanded word, with a newline added, is supplied to the command on its standard input."
+   "states": "[n]<<<word: the expanded word, with a newline added, is supplied to the command on its standard input.",
+   "quote": [
+    "The result is supplied as a single string, with a newline appended, to the command on its standard input"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-04"
   },
   "BASH-INVOCATION": {
    "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
@@ -73,6 +103,20 @@
    "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
    "states": "With -c, commands are read from the first non-option argument command_string."
   },
+  "BASH-PARAMETERS-APPEND": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1)",
+   "section": "PARAMETERS (+=)",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-04",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "+= appends to a string variable's value.",
+   "quote": [
+    "When applied to a string-valued variable, \\fIvalue\\fP is expanded and appended to the variable's value."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-04"
+  },
   "BASH-REDIRECTION": {
    "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
    "section": "REDIRECTION",
@@ -80,6 +124,48 @@
    "date_read": "2026-12-03",
    "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
    "states": "Bash handles /dev/fd/fd, /dev/stdin, /dev/stdout and /dev/stderr specially in redirections."
+  },
+  "BASH-TRANSLATING-STRINGS": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1)",
+   "section": "QUOTING, Translating Strings",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-04",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "$\"string\" is translated by locale; untranslated (C/POSIX locale, no translation) it is treated as a double-quoted string.",
+   "quote": [
+    "If the current locale is \\fBC\\fP or \\fBPOSIX\\fP, if there are no translations available, or if the string is not translated, the dollar sign is ignored, and the string is treated as double-quoted as described above."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-04"
+  },
+  "BAT-MAN": {
+   "name": "bat manual page source (sharkdp/bat assets/manual/bat.1.in)",
+   "section": "DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/sharkdp/bat/master/assets/manual/bat.1.in",
+   "date_read": "2026-12-04",
+   "copy_sha256": "37815fda6832a5dd0a507c33307458c5038f840f0554c804806842c2d1883dce",
+   "states": "bat prints the content of the FILEs.",
+   "quote": [
+    "{{PROJECT_EXECUTABLE}} prints the syntax-highlighted content of a collection of FILEs to the terminal."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bat.1.in",
+   "quote_copy_sha256": "37815fda6832a5dd0a507c33307458c5038f840f0554c804806842c2d1883dce",
+   "quote_date_read": "2026-12-04"
+  },
+  "BAT-README": {
+   "name": "bat README (sharkdp/bat)",
+   "section": "Installation",
+   "url": "https://raw.githubusercontent.com/sharkdp/bat/master/README.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "943bc6b24a55febce543ac3a1b4a0ac73d53976555ec82c144eb69ca5fd9db83",
+   "states": "On some older Debian or Ubuntu releases the executable is named batcat.",
+   "quote": [
+    "On some older Ubuntu/Debian releases, the executable is installed as `batcat` instead of `bat`"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bat-README.md",
+   "quote_copy_sha256": "943bc6b24a55febce543ac3a1b4a0ac73d53976555ec82c144eb69ca5fd9db83",
+   "quote_date_read": "2026-12-04"
   },
   "BUN-RUN-DOCS": {
    "name": "Bun documentation, bun run",
@@ -113,13 +199,35 @@
    "copy_sha256": "22d7d7b331b1dfc97a46b099a55c6cc6245406eda76c62ef8bfdd5818156c594",
    "states": "caffeinate [-disu] [-t timeout] [-w pid] [utility arguments...]."
   },
+  "CLAUDE-SDK-STRUCTURED-OUTPUTS": {
+   "name": "Claude Agent SDK documentation, Structured outputs",
+   "section": "Recognize the StructuredOutput tool call",
+   "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "e9e1254217642a03b1b5dc046b43102443b7c7cfcfc3c0590efb9468f8b5ae75",
+   "states": "StructuredOutput is added by Claude Code; the agent calls it to return its answer (no file or network effect stated).",
+   "quote": [
+    "Claude Code adds this tool to the session, and the agent calls it to return its answer."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/claude-sdk-structured-outputs.md",
+   "quote_copy_sha256": "e9e1254217642a03b1b5dc046b43102443b7c7cfcfc3c0590efb9468f8b5ae75",
+   "quote_date_read": "2026-12-04"
+  },
   "CLAUDE-SDK-TS": {
    "name": "Claude Agent SDK documentation, TypeScript reference",
    "section": "Tool input types: MonitorInput, ExitWorktree",
    "url": "https://code.claude.com/docs/en/agent-sdk/typescript.md",
    "date_read": "2026-12-03",
    "copy_sha256": "f10df0bb1293ec8f1da37e3bff6f9bb2ed93e306149bab7c010a9e75f3b232b3",
-   "states": "MonitorInput has command (a script to run) or ws.url, exactly one of the two. ExitWorktree with action remove deletes the worktree and its branch."
+   "states": "MonitorInput has command (a script to run) or ws.url, exactly one of the two. ExitWorktree with action remove deletes the worktree and its branch.",
+   "quote": [
+    "type MonitorInput = { description: string; timeout_ms: number; command?: string; ws?: { url: string; protocols?: string[]; }; };",
+    "The `keep` action leaves the worktree and branch on disk, while `remove` deletes both."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/claude-agent-sdk-typescript.md",
+   "quote_copy_sha256": "8be70c836b2fd14d722a3d237e0b16d750cc36fce7d43bc3b4a6eb4e43928ec6",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
   },
   "CLAUDE-TOOLS": {
    "name": "Claude Code documentation, Tools reference",
@@ -127,7 +235,17 @@
    "url": "https://code.claude.com/docs/en/tools-reference.md",
    "date_read": "2026-12-03",
    "copy_sha256": "57449e49aef768429a3b0c2c83626d68ef0a2c0b21c777b2e99da923af3ee8dd",
-   "states": "Monitor runs a command in the background (or opens a WebSocket). EnterWorktree creates a git worktree and switches into it. ExitWorktree leaves a worktree session."
+   "states": "Monitor runs a command in the background (or opens a WebSocket). EnterWorktree creates a git worktree and switches into it. ExitWorktree leaves a worktree session.",
+   "quote": [
+    "| `Monitor` | Runs a command in the background and feeds each output line back to Claude, so it can react to log entries, file changes, or polled status mid-conversation. Can also open a WebSocket and treat each incoming message as an event. See [Monitor tool](#monitor-tool) |",
+    "| `EnterWorktree` | Creates an isolated [git worktree](https://code.claude.com/docs/en/worktrees.md) and switches into it, or switches into an existing worktree. See [EnterWorktree tool behavior](#enterworktree-tool-behavior) |",
+    "| `ExitWorktree` | Exits a worktree session and returns to the original directory. Not available to subagents that already run in their own working directory, such as with [`isolation: worktree`](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields). Removed or refused once [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockwritesoutsideworkingdirectories) is on |",
+    "| `WebFetch` | Fetches content from a specified URL."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/claude-tools-reference.md",
+   "quote_copy_sha256": "c1a5b885a2d4f3d4a233d87f79c24a66c5c3d52ae840f1353851c7ad87f22abf",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
   },
   "CODEX-MULTI-AGENT-SPEC": {
    "name": "Codex CLI source (openai/codex), codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
@@ -135,7 +253,14 @@
    "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
    "date_read": "2026-12-03",
    "copy_sha256": "f80cdfc3dacb0dad2a4d9a9f3bf81aa2d1019a1d6401c32ec74df1cc4b93047f",
-   "states": "close_agent closes an agent and its open descendants; followup_task sends a follow-up task to another agent."
+   "states": "close_agent closes an agent and its open descendants; followup_task sends a follow-up task to another agent.",
+   "quote": [
+    "Send a follow-up task to an existing non-root target agent and trigger a turn if it is idle. If the target is already running, deliver the task promptly at message boundaries while sampling, or after the pending tool call completes.",
+    "Close an agent and any open descendants when they are no longer needed, and return the target agent's previous status before shutdown was requested."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/codex-multi_agents_spec.rs",
+   "quote_copy_sha256": "f80cdfc3dacb0dad2a4d9a9f3bf81aa2d1019a1d6401c32ec74df1cc4b93047f",
+   "quote_date_read": "2026-12-04"
   },
   "CODEX-SHELL-SPEC": {
    "name": "Codex CLI source (openai/codex), codex-rs/core/src/tools/handlers/shell_spec.rs",
@@ -143,7 +268,28 @@
    "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/shell_spec.rs",
    "date_read": "2026-12-03",
    "copy_sha256": "9790b02f52f1b05d37362e8766859e0049c2e386e575e3356efb0369a8a41a27",
-   "states": "write_stdin writes characters to an existing exec session (arguments session_id, chars)."
+   "states": "write_stdin writes characters to an existing exec session (arguments session_id, chars).",
+   "quote": [
+    "Writes characters to an existing unified exec session and returns recent output."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/codex-shell_spec.rs",
+   "quote_copy_sha256": "3135b2603d202cf57b9dcca7167c3748aca9a0d5785b5ea0898b84cfafaaddd7",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
+  },
+  "COLORDIFF-MAN": {
+   "name": "colordiff manual page source (colordiff.xml)",
+   "section": "SYNOPSIS; Description",
+   "url": "https://raw.githubusercontent.com/daveewart/colordiff/master/colordiff.xml",
+   "date_read": "2026-12-04",
+   "copy_sha256": "601da553707215f7052485920c9c89d8010241ae9cfdd8e7c49c6c6c4dae335b",
+   "states": "colordiff file1 file2: a wrapper for diff.",
+   "quote": [
+    "is a wrapper for &diff; and produces the same output as &diff; but with coloured syntax highlighting at the command line to improve readability."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/colordiff.xml",
+   "quote_copy_sha256": "601da553707215f7052485920c9c89d8010241ae9cfdd8e7c49c6c6c4dae335b",
+   "quote_date_read": "2026-12-04"
   },
   "COLUMN-MACOS": {
    "name": "macOS manual page column(1), macOS 26.6.2 (local man)",
@@ -151,7 +297,14 @@
    "url": "local: man column",
    "date_read": "2026-12-03",
    "copy_sha256": "8b836a0f81b73b598f22c70458f87e252759e8e8b3d44a35e4937c4189671c50",
-   "states": "column [-tx] [-c columns] [-s sep] [file ...]: -t is a flag."
+   "states": "column [-tx] [-c columns] [-s sep] [file ...]: -t is a flag.",
+   "quote": [
+    "column [-tx] [-c columns] [-s sep] [file ...]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/macos-column.man.txt",
+   "quote_copy_sha256": "8b836a0f81b73b598f22c70458f87e252759e8e8b3d44a35e4937c4189671c50",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "local: man column | col -b (macOS 26.6.2)"
   },
   "COLUMN-UTIL-LINUX": {
    "name": "column manual page column(1), util-linux (text-utils/column.1.adoc)",
@@ -159,7 +312,14 @@
    "url": "https://raw.githubusercontent.com/util-linux/util-linux/master/text-utils/column.1.adoc",
    "date_read": "2026-12-03",
    "copy_sha256": "e8cda2546f616230980bbaf10b4c503ea7e1a019fcd069da337b314e869a321b",
-   "states": "Table mode is switched on with the -t/--table option (a flag)."
+   "states": "Table mode is switched on with the -t/--table option (a flag).",
+   "quote": [
+    "*-t, --table*:: Determine the number of columns the input contains and create a table."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/column.1.adoc",
+   "quote_copy_sha256": "4bf10b19123b4e7a4e6d4330a3731a9addc0563ffb3b419e62fda7231807c3b6",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
   },
   "CONDA-RUN": {
    "name": "conda documentation, conda run",
@@ -191,7 +351,16 @@
    "url": "https://docs.github.com/en/copilot/reference/cli-command-reference",
    "date_read": "2026-12-03",
    "copy_sha256": "d4ab4d4858d4cb120ae3b0070f43aa35208c210902e0040c2e1611b9f39aebb9",
-   "states": "write_bash sends input to a shell session."
+   "states": "write_bash sends input to a shell session.",
+   "quote": [
+    "write_bash / write_powershell Send input to a shell session",
+    "list_bash / list_powershell List active shell sessions",
+    "web_fetch Fetch and parse web content"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/copilot-cli-command-reference.html",
+   "quote_copy_sha256": "93441424fc21bf0eafabbc7c5f67bb973b899ece4ff56f0aa553a81cbbae63bc",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
   },
   "DASH-MAN": {
    "name": "dash manual page dash(1)",
@@ -241,13 +410,47 @@
    "copy_sha256": "85f2f457f26e662e92fa54a4f185fd62f305c95c880ce257900eab121203de8e",
    "states": "env [-iv] [-C altwd] [-P altpath] [-S string] [-u name] [name=value ...] utility [argument ...]."
   },
+  "EXA-MAN": {
+   "name": "exa manual page source (ogham/exa man/exa.1.md)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/ogham/exa/master/man/exa.1.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "0520f936ca9102f2cd67496a521cb823235622c745b818f1f7f4db86df2c46e4",
+   "states": "exa [options] [files...].",
+   "quote": [
+    "`exa [options] [files...]`"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/exa.1.md",
+   "quote_copy_sha256": "0520f936ca9102f2cd67496a521cb823235622c745b818f1f7f4db86df2c46e4",
+   "quote_date_read": "2026-12-04"
+  },
+  "EZA-MAN": {
+   "name": "eza manual page source (eza-community/eza man/eza.1.md)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/eza-community/eza/main/man/eza.1.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "8c5d76dbdb05dd3167faee262f888d85917c990f02603529b33648c7407862d9",
+   "states": "eza [options] [files...].",
+   "quote": [
+    "`eza [options] [files...]`"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/eza.1.md",
+   "quote_copy_sha256": "8c5d76dbdb05dd3167faee262f888d85917c990f02603529b33648c7407862d9",
+   "quote_date_read": "2026-12-04"
+  },
   "FD-MAN": {
    "name": "fd manual page fd(1) (doc/fd.1 of sharkdp/fd)",
    "section": "SYNOPSIS; OPTIONS",
    "url": "https://raw.githubusercontent.com/sharkdp/fd/master/doc/fd.1",
    "date_read": "2026-12-03",
    "copy_sha256": "a29acad9131aa08a142f5ee112e39e35afb11ce970ca57afb54a4e8c94310ffe",
-   "states": "fd [options] [pattern [path...]]; --search-path gives the paths instead of the operands; -g/--glob is a flag; after -x/--exec and -X/--exec-batch the following arguments are the command."
+   "states": "fd [options] [pattern [path...]]; --search-path gives the paths instead of the operands; -g/--glob is a flag; after -x/--exec and -X/--exec-batch the following arguments are the command.",
+   "quote": [
+    ".RI [ pattern .RI [ path... ]]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/fd.1",
+   "quote_copy_sha256": "a29acad9131aa08a142f5ee112e39e35afb11ce970ca57afb54a4e8c94310ffe",
+   "quote_date_read": "2026-12-04"
   },
   "FISH-MAN": {
    "name": "fish documentation, fish command",
@@ -273,13 +476,33 @@
    "copy_sha256": "39a9fef8cd3580b20c63cc942ed326c7108bc28687c7d7d9dd1832303057be49",
    "states": "Synopsis: xfreerdp [file] [options] [/v:server[:port]]. xfreerdp \"is an X11 Remote Desktop Protocol (RDP) client\"."
   },
+  "GAWK-INVOKING": {
+   "name": "The GNU Awk User's Guide",
+   "section": "2.1 Invoking awk",
+   "url": "https://www.gnu.org/software/gawk/manual/html_node/Command-Line.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "f13183bffd2adbd4f544971c21d2adbe932cd433c7d409c62756704cb3627c49",
+   "states": "gawk is run as awk: options, program (or -f progfile), then files.",
+   "quote": [
+    "awk [ options ] -f progfile [ -- ] file ... awk [ options ] [ -- ] ' program ' file ..."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gawk-invoking.html",
+   "quote_copy_sha256": "f13183bffd2adbd4f544971c21d2adbe932cd433c7d409c62756704cb3627c49",
+   "quote_date_read": "2026-12-04"
+  },
   "GEMINI-FS-DOCS": {
    "name": "Gemini CLI documentation, File system tools (docs/tools/file-system.md)",
    "section": "list_directory; glob; grep_search",
    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/file-system.md",
    "date_read": "2026-12-03",
    "copy_sha256": "bcdf392eddc135811976d045f19f8a2d782003fa528add7c98f3a6e59a97ef3b",
-   "states": "list_directory takes dir_path. The page lists path for glob and grep_search."
+   "states": "list_directory takes dir_path. The page lists path for glob and grep_search.",
+   "quote": [
+    "`dir_path` (string, required): Absolute or relative path to the directory."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gemini-file-system.md",
+   "quote_copy_sha256": "bcdf392eddc135811976d045f19f8a2d782003fa528add7c98f3a6e59a97ef3b",
+   "quote_date_read": "2026-12-04"
   },
   "GEMINI-GLOB-TS": {
    "name": "Gemini CLI source, packages/core/src/tools/glob.ts",
@@ -287,7 +510,13 @@
    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/core/src/tools/glob.ts",
    "date_read": "2026-12-03",
    "copy_sha256": "70acec5ab198c5d28f767efa38efd02bf224f7ec3989256e9f7f48bda27c8549",
-   "states": "The glob tool parameter for the directory is dir_path."
+   "states": "The glob tool parameter for the directory is dir_path.",
+   "quote": [
+    "dir_path?: string;"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gemini-glob.ts",
+   "quote_copy_sha256": "70acec5ab198c5d28f767efa38efd02bf224f7ec3989256e9f7f48bda27c8549",
+   "quote_date_read": "2026-12-04"
   },
   "GEMINI-GREP-TS": {
    "name": "Gemini CLI source, packages/core/src/tools/grep.ts",
@@ -295,7 +524,13 @@
    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/core/src/tools/grep.ts",
    "date_read": "2026-12-03",
    "copy_sha256": "cc86a7709d67aa3df9dee6fc24e3248239c1f212273b83119f53fe7632d430ea",
-   "states": "The grep_search tool parameter for the directory is dir_path."
+   "states": "The grep_search tool parameter for the directory is dir_path.",
+   "quote": [
+    "dir_path?: string;"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gemini-grep.ts",
+   "quote_copy_sha256": "cc86a7709d67aa3df9dee6fc24e3248239c1f212273b83119f53fe7632d430ea",
+   "quote_date_read": "2026-12-04"
   },
   "GEMINI-SHELL-DOCS": {
    "name": "Gemini CLI documentation, Shell tool (docs/tools/shell.md)",
@@ -303,7 +538,13 @@
    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/shell.md",
    "date_read": "2026-12-03",
    "copy_sha256": "21fd8bb33ccbdb7ea149f4aa53505df343fce8a07eaf1cd7edccafc32d9d70e9",
-   "states": "run_shell_command takes command and, for where it runs, dir_path."
+   "states": "run_shell_command takes command and, for where it runs, dir_path.",
+   "quote": [
+    "`dir_path` (string, optional): The absolute path or relative path from workspace root where the command runs."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gemini-shell.md",
+   "quote_copy_sha256": "21fd8bb33ccbdb7ea149f4aa53505df343fce8a07eaf1cd7edccafc32d9d70e9",
+   "quote_date_read": "2026-12-04"
   },
   "GEMINI-TOOL-NAMES": {
    "name": "Gemini CLI source, packages/core/src/tools/tool-names.ts",
@@ -319,7 +560,14 @@
    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/web-fetch.md",
    "date_read": "2026-12-03",
    "copy_sha256": "1881535b18fc9786f5e3afd74c066161296fc9b1086dfcef4e6087891cf17b9e",
-   "states": "web_fetch takes one argument, prompt: a request holding up to 20 URLs that start with http:// or https://."
+   "states": "web_fetch takes one argument, prompt: a request holding up to 20 URLs that start with http:// or https://.",
+   "quote": [
+    "`prompt` (string, required): A request containing up to 20 valid URLs (starting with `http://` or `https://`) and instructions on how to process them.",
+    "The `web_fetch` tool allows the Gemini agent to retrieve and process content from specific URLs provided in your prompt."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gemini-web-fetch.md",
+   "quote_copy_sha256": "1881535b18fc9786f5e3afd74c066161296fc9b1086dfcef4e6087891cf17b9e",
+   "quote_date_read": "2026-12-04"
   },
   "GIT-CONFIG-FILE": {
    "name": "Git manual, configuration file (Documentation/config.adoc)",
@@ -335,7 +583,13 @@
    "url": "https://raw.githubusercontent.com/git/git/master/Documentation/git.adoc",
    "date_read": "2026-12-03",
    "copy_sha256": "fcd890f1e4241379094dd673da9280de15a49e2d6fd0f3c7fdb08d9eaa9f8f1a",
-   "states": "-C <path> and -c <name>=<value> take the next word. --exec-path[=<path>]: without a path git prints the setting and exits. --git-dir, --work-tree, --namespace, --config-env are written joined with \"=\". --html-path, --man-path, --info-path print and exit."
+   "states": "-C <path> and -c <name>=<value> take the next word. --exec-path[=<path>]: without a path git prints the setting and exits. --git-dir, --work-tree, --namespace, --config-env are written joined with \"=\". --html-path, --man-path, --info-path print and exit.",
+   "quote": [
+    "--exec-path[=<path>]:: Path to wherever your core Git programs are installed. This can also be controlled by setting the GIT_EXEC_PATH environment variable. If no path is given, 'git' will print the current setting and then exit."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/git.adoc",
+   "quote_copy_sha256": "fcd890f1e4241379094dd673da9280de15a49e2d6fd0f3c7fdb08d9eaa9f8f1a",
+   "quote_date_read": "2026-12-04"
   },
   "GIT-REMOTE": {
    "name": "Git manual page git-remote(1) (Documentation/git-remote.adoc)",
@@ -353,13 +607,64 @@
    "copy_sha256": "fdb794ca2466f9450b84997cee517983d6c6f4ce4279d88ccb3d2d107fee6faa",
    "states": "ssh://, git://, http[s]:// URL forms and the scp-like [<user>@]<host>:/<path> form."
   },
+  "GLIBC-ARGUMENT-SYNTAX": {
+   "name": "The GNU C Library manual, 25.1.1 Program Argument Syntax Conventions",
+   "section": "Argument-Syntax",
+   "url": "https://sourceware.org/glibc/manual/latest/html_node/Argument-Syntax.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "eefb0121ef646df52b055add81736963b67cea5c4eb1eeece2c5ec83d253c155",
+   "states": "Several argument-less options may follow one hyphen; a long option's argument is written --name=value.",
+   "quote": [
+    "To specify an argument for a long option, write -- name = value .",
+    "Multiple options may follow a hyphen delimiter in a single token if the options do not take arguments."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/glibc-argument-syntax.html",
+   "quote_copy_sha256": "eefb0121ef646df52b055add81736963b67cea5c4eb1eeece2c5ec83d253c155",
+   "quote_date_read": "2026-12-04"
+  },
+  "GNU-BASE64": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "base64 invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "base64 reads data from a file or standard input.",
+   "quote": [
+    "@command{base64} transforms data read from a file, or standard input, into (or from) base64 encoded form."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
+  "GNU-CHECKSUMS": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "md5sum, b2sum, sha2 utilities (checksumUsage)",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "These compute a checksum for each specified file.",
+   "quote": [
+    "If a @var{file} is specified as @samp{-} or if no files are given @command{\\command\\} computes the checksum for the standard input.",
+    "@command{md5sum} computes a 128-bit checksum (or @dfn{fingerprint} or @dfn{message-digest}) for each specified @var{file}.",
+    "@command{b2sum} computes a 512-bit checksum for each specified @var{file}."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
   "GNU-CMP": {
    "name": "GNU Diffutils manual (doc/diffutils.texi)",
    "section": "Invoking cmp",
    "url": "https://cgit.git.savannah.gnu.org/cgit/diffutils.git/plain/doc/diffutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
-   "states": "cmp options... from-file [to-file [from-skip [to-skip]]]: the skip operands are byte counts."
+   "states": "cmp options... from-file [to-file [from-skip [to-skip]]]: the skip operands are byte counts.",
+   "quote": [
+    "cmp @var{options}@dots{} @var{from-file} @r{[}@var{to-file} @r{[}@var{from-skip} @r{[}@var{to-skip}@r{]}@r{]}@r{]}"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/diffutils.texi",
+   "quote_copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "quote_date_read": "2026-12-04"
   },
   "GNU-DIFF": {
    "name": "GNU Diffutils manual (doc/diffutils.texi)",
@@ -367,7 +672,13 @@
    "url": "https://cgit.git.savannah.gnu.org/cgit/diffutils.git/plain/doc/diffutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
-   "states": "--context[=LINES] and --unified[=LINES]: the value is optional and joined with \"=\"."
+   "states": "--context[=LINES] and --unified[=LINES]: the value is optional and joined with \"=\".",
+   "quote": [
+    "@item -U @var{lines} @itemx --unified@r{[}=@var{lines}@r{]}"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/diffutils.texi",
+   "quote_copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "quote_date_read": "2026-12-04"
   },
   "GNU-ENV": {
    "name": "GNU Coreutils manual (doc/coreutils.texi)",
@@ -377,6 +688,20 @@
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
    "states": "env [option]... [name=value]... [command [args]...]; -u, -C, -S and -a take a value."
   },
+  "GNU-EXPAND": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "expand invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "expand writes the contents of each file to standard output.",
+   "quote": [
+    "@command{expand} writes the contents of each given @var{file}, or standard input if none are given or for a @var{file} of @samp{-}, to standard output, with tab characters converted to the appropriate number of spaces."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
   "GNU-FIND": {
    "name": "GNU Findutils manual (doc/find.texi)",
    "section": "Actions",
@@ -385,13 +710,48 @@
    "copy_sha256": "aaeaa4e88519fc0c629410c61b6b4c953881f15dacff864229d697c325f436a4",
    "states": "-exec / -execdir command ; run a command; -delete removes the files found; -fprint, -fprint0, -fls, -fprintf write to the named file."
   },
+  "GNU-FMT": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "fmt invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "fmt reads from the file arguments.",
+   "quote": [
+    "@command{fmt} reads from the specified @var{file} arguments (or standard input if none are given), and writes to standard output."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
   "GNU-INSTALL": {
    "name": "GNU Coreutils manual (doc/coreutils.texi)",
    "section": "install invocation",
    "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
-   "states": "install [option]... -d directory...: with -d each operand is a directory that is created."
+   "states": "install [option]... -d directory...: with -d each operand is a directory that is created.",
+   "quote": [
+    "install [@var{option}]@dots{} -d @var{directory}@dots{}"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi"
+  },
+  "GNU-JOIN": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "join invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "join reads two input files.",
+   "quote": [
+    "@command{join} writes to standard output a line for each pair of input lines that have identical join fields."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
   },
   "GNU-LS": {
    "name": "GNU Coreutils manual (doc/coreutils.texi)",
@@ -399,7 +759,42 @@
    "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
-   "states": "--color[=WHEN]: the value is optional and joined with \"=\"."
+   "states": "--color[=WHEN]: the value is optional and joined with \"=\".",
+   "quote": [
+    "@optItem{ls,--color,[=@var{when}]}"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi"
+  },
+  "GNU-PASTE": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "paste invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "paste reads the lines of each given file.",
+   "quote": [
+    "@command{paste} writes to standard output lines consisting of sequentially corresponding lines of each given file, separated by a delimiter character (default is the TAB character)."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
+  "GNU-SDIFF": {
+   "name": "GNU diffutils manual (doc/diffutils.texi)",
+   "section": "Invoking sdiff",
+   "url": "https://cgit.git.savannah.gnu.org/cgit/diffutils.git/plain/doc/diffutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "states": "sdiff -o outfile from-file to-file: the two files are read, the output goes to outfile.",
+   "quote": [
+    "This merges @var{from-file} with @var{to-file}, with output to @var{outfile}."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/diffutils.texi",
+   "quote_copy_sha256": "72a2674d8e14036c61a82ed657964ad355df6ca68900247ee0f4dec7f9bf89bf",
+   "quote_date_read": "2026-12-04"
   },
   "GNU-SED": {
    "name": "GNU sed manual (doc/sed.texi)",
@@ -415,7 +810,14 @@
    "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
-   "states": "shred overwrites files; with -u/--remove it removes them after overwriting."
+   "states": "shred overwrites files; with -u/--remove it removes them after overwriting.",
+   "quote": [
+    "@optItem{shred,-u,} @optItemx{shred,--remove,[=@var{how}]} @cindex removing files after shredding After shredding a file, deallocate it (if possible) and then remove it."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi"
   },
   "GNU-STAT": {
    "name": "GNU Coreutils manual (doc/coreutils.texi)",
@@ -423,7 +825,14 @@
    "url": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/plain/doc/coreutils.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
-   "states": "-f/--file-system and -t/--terse are flags; -c/--format=FORMAT and --printf=FORMAT take a format."
+   "states": "-f/--file-system and -t/--terse are flags; -c/--format=FORMAT and --printf=FORMAT take a format.",
+   "quote": [
+    "Report information about the file systems where the given files are located instead of information about the files themselves."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi"
   },
   "GNU-STDBUF": {
    "name": "GNU Coreutils manual (doc/coreutils.texi)",
@@ -433,13 +842,39 @@
    "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
    "states": "stdbuf option... command; -i, -o, -e take a mode."
   },
+  "GNU-TAC": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "tac invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-04",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "tac copies each file to standard output.",
+   "quote": [
+    "@command{tac} copies each @var{file} (@samp{-} means standard input), or standard input if none are given, to standard output, reversing the records (lines by default) in each separately."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-04"
+  },
   "GNU-TAR": {
    "name": "GNU tar manual (doc/tar.texi)",
    "section": "Old Option Style; option summary",
    "url": "https://cgit.git.savannah.gnu.org/cgit/tar.git/plain/doc/tar.texi",
    "date_read": "2026-12-03",
    "copy_sha256": "5a860025642dcc517fc010ef81f03ce8862169c000e7881a11736f4c0e3d21d9",
-   "states": "If the first argument has no dash it is a clump of old-style option letters whose arguments follow in the same order; -c creates, -x extracts, -t lists, -f names the archive, -C the directory."
+   "states": "If the first argument has no dash it is a clump of old-style option letters whose arguments follow in the same order; -c creates, -x extracts, -t lists, -f names the archive, -C the directory.",
+   "quote": [
+    "If you use @file{-} as an @var{archive-name}, @command{tar} reads the archive from standard input (when listing or extracting files), or writes it to standard output (when creating an archive).",
+    "There are two ways of specifying a mandatory argument. It can be separated from the option name either by an equal sign, or by any amount of white space characters.",
+    "@item --format=@var{format} @itemx -H @var{format} Selects output archive format.",
+    "@item --use-compress-program=@var{prog} @itemx -I=@var{prog}",
+    "@item --blocking-factor=@var{blocking} @itemx -b @var{blocking}",
+    "@item --transform=@var{sed-expr}",
+    "@item --strip-components=@var{number}"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/tar.texi",
+   "quote_copy_sha256": "5a860025642dcc517fc010ef81f03ce8862169c000e7881a11736f4c0e3d21d9",
+   "quote_date_read": "2026-12-04"
   },
   "GNU-XARGS": {
    "name": "GNU Findutils manual (doc/find.texi)",
@@ -449,6 +884,20 @@
    "copy_sha256": "aaeaa4e88519fc0c629410c61b6b4c953881f15dacff864229d697c325f436a4",
    "states": "--arg-file=inputfile / -a inputfile: names are read from the file instead of standard input."
   },
+  "GZIP-MAN": {
+   "name": "gzip manual page gzip(1)",
+   "section": "DESCRIPTION (zcat)",
+   "url": "https://git.savannah.gnu.org/cgit/gzip.git/plain/gzip.1",
+   "date_read": "2026-12-04",
+   "copy_sha256": "94bb9c415dd43e5490665b46fd5bb04e75b7455203018d4ca8bfbd30c964662a",
+   "states": "zcat uncompresses the files named on the command line.",
+   "quote": [
+    ".B zcat uncompresses either a list of files on the command line or its standard input and writes the uncompressed data on standard output."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/gzip.1",
+   "quote_copy_sha256": "94bb9c415dd43e5490665b46fd5bb04e75b7455203018d4ca8bfbd30c964662a",
+   "quote_date_read": "2026-12-04"
+  },
   "HATCH-CLI": {
    "name": "Hatch documentation, CLI reference",
    "section": "hatch run",
@@ -457,13 +906,33 @@
    "copy_sha256": "1e484f964b7cb45ffc5c16d8360fae2e6a81c412bda7efed789cc557fb7eff1f",
    "states": "hatch run [OPTIONS] [ENV:]ARGS...: if the first argument has a colon, the part before it names environments."
   },
+  "HEXDUMP-MAN": {
+   "name": "util-linux hexdump(1) (text-utils/hexdump.1.adoc)",
+   "section": "DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/util-linux/util-linux/master/text-utils/hexdump.1.adoc",
+   "date_read": "2026-12-04",
+   "copy_sha256": "0387a03b05e5af3ff5b1c93df04f6075ff9f6275f292d972b12ff1448c173d24",
+   "states": "hexdump displays the specified files.",
+   "quote": [
+    "The *hexdump* utility is a filter which displays the specified files, or standard input if no files are specified, in a user-specified format."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/hexdump.1.adoc",
+   "quote_copy_sha256": "0387a03b05e5af3ff5b1c93df04f6075ff9f6275f292d972b12ff1448c173d24",
+   "quote_date_read": "2026-12-04"
+  },
   "HTTPIE-DOCS-ITEMS": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
    "section": "Request items; File based separators",
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "Request items are key/value pairs: \":\" header, \"==\" URL parameter, \"=\" data field, \":=\" raw JSON field, \"@\" file upload field; an added \"@\" takes the value from a file. Data and file fields are request data."
+   "states": "Request items are key/value pairs: \":\" header, \"==\" URL parameter, \"=\" data field, \":=\" raw JSON field, \"@\" file upload field; an added \"@\" takes the value from a file. Data and file fields are request data.",
+   "quote": [
+    "## Request items There are a few different *request item* types that provide a convenient mechanism for specifying HTTP headers, JSON and form data, files, and URL parameters."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-DOCS-METHOD": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
@@ -471,7 +940,13 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "The method name comes right before the URL and may be a custom name. When it is left out HTTPie uses GET for a request without body and POST for a request with body."
+   "states": "The method name comes right before the URL and may be a custom name. When it is left out HTTPie uses GET for a request without body and POST for a request with body.",
+   "quote": [
+    "- `GET` for requests without body - `POST` for requests with body"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-DOCS-OFFLINE": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
@@ -479,7 +954,13 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "With --offline the request is built and printed; no network connection is made."
+   "states": "With --offline the request is built and printed; no network connection is made.",
+   "quote": [
+    "Use `--offline` to construct HTTP requests without sending them anywhere."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-DOCS-RAW": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
@@ -487,7 +968,13 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "Raw request data comes from redirected standard input, from --raw, or from a file named as @/path."
+   "states": "Raw request data comes from redirected standard input, from --raw, or from a file named as @/path.",
+   "quote": [
+    "The universal method for passing request data is through redirected `stdin` (standard input)—piping."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-DOCS-URL": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
@@ -495,7 +982,14 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "The default scheme is http:// and can be left out; the https executable defaults to https://; a URL starting with a colon is a localhost shorthand."
+   "states": "The default scheme is http:// and can be left out; the https executable defaults to https://; a URL starting with a colon is a localhost shorthand.",
+   "quote": [
+    "The default scheme is `http://` and can be omitted from the argument:",
+    "This means that, for example, `:3000` would expand to `http://localhost:3000`."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-DOCS-USAGE": {
    "name": "HTTPie documentation (docs/README.md of httpie/cli)",
@@ -503,7 +997,13 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/docs/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
-   "states": "http [flags] [METHOD] URL [ITEM [ITEM]]."
+   "states": "http [flags] [METHOD] URL [ITEM [ITEM]].",
+   "quote": [
+    "$ http [flags] [METHOD] URL [ITEM [ITEM]]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-README.md",
+   "quote_copy_sha256": "293ad517bbbef3763f45880478bf3068139466be948093c7a9b779a139c9fd5f",
+   "quote_date_read": "2026-12-04"
   },
   "HTTPIE-MAN": {
    "name": "HTTPie manual page http(1), HTTPie 3.2.4 (extras/man/http.1)",
@@ -511,7 +1011,28 @@
    "url": "https://raw.githubusercontent.com/httpie/cli/master/extras/man/http.1",
    "date_read": "2026-12-03",
    "copy_sha256": "723643da78314b692b500f2d354c233f15356bf35f9f8696a33bc14729ebcbdb",
-   "states": "--download, -d saves the response body to a file; --json, -j and --form, -f choose how data fields are serialised; --output, -o FILE; the options listed with a value."
+   "states": "--download, -d saves the response body to a file; --json, -j and --form, -f choose how data fields are serialised; --output, -o FILE; the options listed with a value.",
+   "quote": [
+    "Do not print the response body to stdout. Rather, download it and store it in a file.",
+    "(default) Data items from the command line are serialized as a JSON object."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/httpie-http.1",
+   "quote_copy_sha256": "723643da78314b692b500f2d354c233f15356bf35f9f8696a33bc14729ebcbdb",
+   "quote_date_read": "2026-12-04"
+  },
+  "IANA-URI-SCHEMES": {
+   "name": "IANA Uniform Resource Identifier (URI) Schemes registry (CSV)",
+   "section": "rows http, https, ftp, ws, wss",
+   "url": "https://www.iana.org/assignments/uri-schemes/uri-schemes-1.csv",
+   "date_read": "2026-12-04",
+   "copy_sha256": "3bef324f91372395d6bb3f3c5303bc8da4d51beb5b1f4b8d00b6b3e16eb3dda2",
+   "states": "http, https, ftp, ws and wss are Permanent schemes.",
+   "quote": [
+    "http,,Hypertext Transfer Protocol,Permanent"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/iana-uri-schemes-1.csv",
+   "quote_copy_sha256": "3bef324f91372395d6bb3f3c5303bc8da4d51beb5b1f4b8d00b6b3e16eb3dda2",
+   "quote_date_read": "2026-12-04"
   },
   "INSPECT-SANDBOX-TEXT-EDITOR": {
    "name": "Inspect AI sandbox tools, text_editor implementation (src/inspect_sandbox_tools/src/inspect_sandbox_tools/_in_process_tools/_text_editor/text_editor.py; main, c14748a)",
@@ -569,6 +1090,20 @@
    "copy_sha256": "6e38b36e754337e0650614c58249e0f34ad912c7fb1506104ce4f2185de2ba1b",
    "states": "kubectl cp <file-spec-src> <file-spec-dest>; a pod side is [namespace/]pod:path."
   },
+  "LSD-MAN": {
+   "name": "lsd manual page source (lsd-rs/lsd doc/lsd.md)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/lsd-rs/lsd/main/doc/lsd.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "c140e0c46d7e76c794fb86db9f0daefcdee26d110c060d6ac5fe8e7de4c32988",
+   "states": "lsd [FLAGS] [OPTIONS] [--] [FILE]...",
+   "quote": [
+    "`lsd [FLAGS] [OPTIONS] [--] [FILE]...`"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/lsd.md",
+   "quote_copy_sha256": "c140e0c46d7e76c794fb86db9f0daefcdee26d110c060d6ac5fe8e7de4c32988",
+   "quote_date_read": "2026-12-04"
+  },
   "LUA-MAN": {
    "name": "Lua manual page lua(1)",
    "section": "SYNOPSIS; OPTIONS",
@@ -577,13 +1112,61 @@
    "copy_sha256": "f4157c863a0adb30add89b9abc73f63c62760cc5bd3db555bc483a4d66b859aa",
    "states": "lua [options] [script [args]]; -e stat executes a statement; -l mod requires a library; - reads standard input."
   },
+  "MACOS-ZGREP": {
+   "name": "macOS grep(1) manual page (local, man zgrep)",
+   "section": "NAME; SYNOPSIS",
+   "url": "local: man zgrep | col -b (macOS 26.6.2)",
+   "date_read": "2026-12-04",
+   "copy_sha256": "bae3f3a2720ca3fa5076508f158c2ac9994098ac9ccceca38cf002de7be23d1f",
+   "states": "zgrep is one of the names of grep, the file pattern searcher: [pattern] [file ...].",
+   "quote": [
+    "zgrep, zegrep, zfgrep - file pattern searcher"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/macos-zgrep.man.txt",
+   "quote_copy_sha256": "bae3f3a2720ca3fa5076508f158c2ac9994098ac9ccceca38cf002de7be23d1f",
+   "quote_date_read": "2026-12-04"
+  },
+  "MAWK-MAN": {
+   "name": "mawk manual page mawk(1) (ThomasDickey/mawk-snapshots)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/ThomasDickey/mawk-snapshots/master/man/mawk.1",
+   "date_read": "2026-12-04",
+   "copy_sha256": "748370b9f7aaafc7b2fdd66c52e26aac725e34a398ca8c2c4aa89cc306d8d81b",
+   "states": "mawk [options] [--] 'program text' [file ...].",
+   "quote": [
+    "[\\-\\|\\-] 'program text' [file ...]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mawk.1",
+   "quote_copy_sha256": "748370b9f7aaafc7b2fdd66c52e26aac725e34a398ca8c2c4aa89cc306d8d81b",
+   "quote_date_read": "2026-12-04"
+  },
   "MCP-FETCH": {
    "name": "Model Context Protocol servers, fetch server README",
    "section": "Available Tools",
    "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/fetch/README.md",
    "date_read": "2026-12-03",
    "copy_sha256": "bc75990b92691a7c3941b1a68705a0a5d38d9aa17f7f6c129b4c62aa028a8322",
-   "states": "The fetch tool takes url (string, required): the URL to fetch."
+   "states": "The fetch tool takes url (string, required): the URL to fetch.",
+   "quote": [
+    "`url` (string, required): URL to fetch - `max_length` (integer, optional): Maximum n"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mcp-fetch-README.md",
+   "quote_copy_sha256": "bc75990b92691a7c3941b1a68705a0a5d38d9aa17f7f6c129b4c62aa028a8322",
+   "quote_date_read": "2026-12-04"
+  },
+  "MCP-SEQUENTIALTHINKING": {
+   "name": "Model Context Protocol servers, sequential-thinking server README",
+   "section": "Tools: sequentialthinking",
+   "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/sequentialthinking/README.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "0c8b9b3a2f7cfddea986a406bc18839091656b2cafce92ceed5dfe7afd6fde4f",
+   "states": "The tool supports a step-by-step thinking process (no file or network effect stated).",
+   "quote": [
+    "### sequentialthinking Facilitates a detailed, step-by-step thinking process for problem-solving and analysis."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mcp-sequentialthinking-README.md",
+   "quote_copy_sha256": "0c8b9b3a2f7cfddea986a406bc18839091656b2cafce92ceed5dfe7afd6fde4f",
+   "quote_date_read": "2026-12-04"
   },
   "MOREUTILS": {
    "name": "moreutils home page",
@@ -625,13 +1208,34 @@
    "copy_sha256": "a693693cab74b87f3b59cf584c009734c55dda811b5ba28aa8cba82f6d3458b7",
    "states": "npx runs a command from a local or remote npm package; packages not present are installed to the npm cache; --package names packages; -c / --call gives a command string."
   },
+  "OPENCODE-TOOLS": {
+   "name": "OpenCode documentation, Tools",
+   "section": "Webfetch",
+   "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/docs/content/tools.mdx",
+   "date_read": "2026-12-04",
+   "copy_sha256": "98ff4bf22e56629313c21655fec6136c9e13812a4698a12e4cb613006ab5266e",
+   "states": "retrieves one HTTP or HTTPS URL: a retrieval.",
+   "quote": [
+    "`webfetch` retrieves one HTTP or HTTPS URL as `markdown`, `text`, or `html`."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/opencode-tools.mdx",
+   "quote_copy_sha256": "98ff4bf22e56629313c21655fec6136c9e13812a4698a12e4cb613006ab5266e",
+   "quote_date_read": "2026-12-04"
+  },
   "OPENSSH-SCP": {
    "name": "OpenSSH manual page scp(1) (openssh-portable, master)",
    "section": "SYNOPSIS; DESCRIPTION",
    "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/scp.1",
    "date_read": "2026-12-03",
    "copy_sha256": "94285cd82889fe2a8d26dfdd6f168664cf5ef345b66244a6a91e4ac9f73babcc",
-   "states": "scp source ... target; an operand is [user@]host:[path] or scp://[user@]host[:port][/path]; local names can be made explicit with absolute or relative pathnames. Options with a value: -c -D -F -i -J -l -o -P -S -X."
+   "states": "scp source ... target; an operand is [user@]host:[path] or scp://[user@]host[:port][/path]; local names can be made explicit with absolute or relative pathnames. Options with a value: -c -D -F -i -J -l -o -P -S -X.",
+   "quote": [
+    "Local file names can be made explicit using absolute or relative pathnames to avoid .Nm treating file names containing .Sq :\\& as host specifiers.",
+    ".No scp:// Oo user @ Oc host Oo : port Oc Op / path ."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/scp.1",
+   "quote_copy_sha256": "94285cd82889fe2a8d26dfdd6f168664cf5ef345b66244a6a91e4ac9f73babcc",
+   "quote_date_read": "2026-12-04"
   },
   "OPENSSH-SFTP": {
    "name": "OpenSSH manual page sftp(1) (openssh-portable, master)",
@@ -639,7 +1243,13 @@
    "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/sftp.1",
    "date_read": "2026-12-03",
    "copy_sha256": "9099280c7a8a7d26099a3dc03984ce1a15a953a8ee7c0752b4e0a65587ba6995",
-   "states": "One destination, [user@]host[:path] or sftp://[user@]host[:port][/path]. A path that is not a directory is retrieved; with no path or a directory, sftp logs in and enters interactive mode; a trailing slash forces a directory."
+   "states": "One destination, [user@]host[:path] or sftp://[user@]host[:port][/path]. A path that is not a directory is retrieved; with no path or a directory, sftp logs in and enters interactive mode; a trailing slash forces a directory.",
+   "quote": [
+    "will retrieve files automatically if a non-interactive authentication method is used; otherwise it will do so after successful interactive authentication."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/sftp.1",
+   "quote_copy_sha256": "9099280c7a8a7d26099a3dc03984ce1a15a953a8ee7c0752b4e0a65587ba6995",
+   "quote_date_read": "2026-12-04"
   },
   "OPENSSH-SSH": {
    "name": "OpenSSH manual page ssh(1) (openssh-portable, master)",
@@ -647,7 +1257,14 @@
    "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/ssh.1",
    "date_read": "2026-12-03",
    "copy_sha256": "4a405d11103a4c72b067e5a80fc5b2c23bf66e71eeeb5b31cf08f2f2e1d69b31",
-   "states": "ssh [options] destination [command [argument ...]]. ssh \"connects and logs into the specified destination, which may be specified as either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]\". -G makes ssh print its configuration and exit; -V shows the version and exits."
+   "states": "ssh [options] destination [command [argument ...]]. ssh \"connects and logs into the specified destination, which may be specified as either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]\". -G makes ssh print its configuration and exit; -V shows the version and exits.",
+   "quote": [
+    ".Nm connects and logs into the specified .Ar destination , which may be specified as either .Sm off .Oo user @ Oc hostname .Sm on or a URI of the form .Sm off .No ssh:// Oo user @ Oc hostname Op : port .",
+    ".It Fl G Causes .Nm to print its configuration after evaluating .Cm Host and .Cm Match blocks and exit."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/ssh.1",
+   "quote_copy_sha256": "4a405d11103a4c72b067e5a80fc5b2c23bf66e71eeeb5b31cf08f2f2e1d69b31",
+   "quote_date_read": "2026-12-04"
   },
   "OSASCRIPT-MACOS": {
    "name": "macOS manual page osascript(1), macOS 26.6.2 (local man)",
@@ -663,7 +1280,28 @@
    "url": "https://raw.githubusercontent.com/Perl/perl5/blead/pod/perlrun.pod",
    "date_read": "2026-12-03",
    "copy_sha256": "7234a8ecf4a5ca07d72368e7906bae6d4c44a419e42269aea30e20c1d6cb5d9f",
-   "states": "-e commandline and -E commandline give one line of program; -Idirectory, -Mmodule, -Fpattern are written joined; -l, -0, -x, -i have optional joined values; the program is otherwise the first filename, or standard input."
+   "states": "-e commandline and -E commandline give one line of program; -Idirectory, -Mmodule, -Fpattern are written joined; -l, -0, -x, -i have optional joined values; the program is otherwise the first filename, or standard input.",
+   "quote": [
+    "causes Perl to assume the following loop around your program, which makes it iterate over filename arguments somewhat like I<sed -n> or I<awk>:",
+    "specifies that files processed by the C<E<lt>E<gt>> construct are to be edited in-place."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/perlrun.pod",
+   "quote_copy_sha256": "7234a8ecf4a5ca07d72368e7906bae6d4c44a419e42269aea30e20c1d6cb5d9f",
+   "quote_date_read": "2026-12-04"
+  },
+  "PERPLEXITY-MCP": {
+   "name": "Perplexity MCP server README (perplexityai/modelcontextprotocol)",
+   "section": "Tools: perplexity_search",
+   "url": "https://raw.githubusercontent.com/perplexityai/modelcontextprotocol/main/README.md",
+   "date_read": "2026-12-04",
+   "copy_sha256": "8a3357b05343961c184eafa3c29d511341daf358a3cdc6cd24f7ab935775cd77",
+   "states": "perplexity_search is a direct web search.",
+   "quote": [
+    "Direct web search using the Perplexity Search API."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/perplexity-mcp-README.md",
+   "quote_copy_sha256": "8a3357b05343961c184eafa3c29d511341daf358a3cdc6cd24f7ab935775cd77",
+   "quote_date_read": "2026-12-04"
   },
   "PHP-CLI-OPTIONS": {
    "name": "PHP Manual, Command line usage: Options",
@@ -719,7 +1357,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html",
    "date_read": "2026-12-03",
    "copy_sha256": "6df7d0776af4b28dbc3ec667a02a18e51ccd5066ea45a22166214e7e3832f898",
-   "states": "An operand of the form name=value is a variable assignment, not a pathname."
+   "states": "An operand of the form name=value is a variable assignment, not a pathname.",
+   "quote": [
+    "An operand that begins with an <underscore> or alphabetic character from the portable character set (see the table in XBD 6.1 Portable Character Set ), followed by a sequence of underscores, digits, and alphabetics from the portable character set, followed by the '=' character, shall specify a variable assignment rather than a pathname."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-awk.html",
+   "quote_copy_sha256": "6df7d0776af4b28dbc3ec667a02a18e51ccd5066ea45a22166214e7e3832f898",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-CHMOD": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), chmod",
@@ -751,7 +1395,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cp.html",
    "date_read": "2026-12-03",
    "copy_sha256": "777d1c06255117e8ea9d8c5ede3996ef77b7c5ddecd1cbf9e584deef239a5836",
-   "states": "A source_file or target_file operand \"-\" is a file named \"-\", not standard input or output."
+   "states": "A source_file or target_file operand \"-\" is a file named \"-\", not standard input or output.",
+   "quote": [
+    "If a source_file operand is '-' , it shall refer to a file named - ; implementations shall not treat it as meaning standard input."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-cp.html",
+   "quote_copy_sha256": "777d1c06255117e8ea9d8c5ede3996ef77b7c5ddecd1cbf9e584deef239a5836",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-DD": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), dd",
@@ -776,6 +1426,20 @@
    "date_read": "2026-12-03",
    "copy_sha256": "6293363b063c9de0bc4d190b62a09d3cd03906a1fa40d3ddc52ecd6a09a62502",
    "states": "-exec utility_name [argument...] ; or {} +: the utility is invoked; -ok likewise after asking."
+  },
+  "POSIX-ICONV": {
+   "name": "POSIX.1-2024, iconv",
+   "section": "OPERANDS",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/iconv.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "f0266cd552e5f9030948080dff433bbf66e146c17f845c9c8041687c5e224a95",
+   "states": "file is a pathname of an input file.",
+   "quote": [
+    "file A pathname of an input file."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-iconv.html",
+   "quote_copy_sha256": "f0266cd552e5f9030948080dff433bbf66e146c17f845c9c8041687c5e224a95",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-LN": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), ln",
@@ -847,7 +1511,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
    "date_read": "2026-12-03",
    "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
-   "states": "Inside double quotes a backslash is an escape character only before $, a backquote, a double quote, a backslash or a newline; otherwise it stays."
+   "states": "Inside double quotes a backslash is an escape character only before $, a backquote, a double quote, a backslash or a newline; otherwise it stays.",
+   "quote": [
+    "Outside of \"$(...)\" and \"${...}\" the <backslash> shall retain its special meaning as an escape character (see 2.2.1 Escape Character (Backslash) ) only when immediately followed by one of the following characters: $ ` \\ <newline> or by a double-quote character"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-SH-2.6.2": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
@@ -855,7 +1525,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
    "date_read": "2026-12-03",
    "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
-   "states": "The word of ${parameter:-word} and the related forms is itself expanded (command substitution included) when it is needed."
+   "states": "The word of ${parameter:-word} and the related forms is itself expanded (command substitution included) when it is needed.",
+   "quote": [
+    "${ parameter :- [ word ] } Use Default Values . If parameter is unset or null, the expansion of word (or an empty string if word is omitted) shall be substituted; otherwise, the value of parameter shall be substituted."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-SH-2.6.3": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
@@ -863,7 +1539,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
    "date_read": "2026-12-03",
    "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
-   "states": "In the backquoted form a backslash keeps its literal meaning except before $, a backquote or a backslash."
+   "states": "In the backquoted form a backslash keeps its literal meaning except before $, a backquote or a backslash.",
+   "quote": [
+    "Within the backquoted style of command substitution, if the command substitution is not within double-quotes, <backslash> shall retain its literal meaning, except when followed by: '$' , '`' , or <backslash>."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-SH-2.7.4": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
@@ -871,7 +1553,27 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
    "date_read": "2026-12-03",
    "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
-   "states": "If any part of the delimiter word is quoted the lines are not expanded; otherwise all lines are expanded for parameter expansion, command substitution and arithmetic expansion."
+   "states": "If any part of the delimiter word is quoted the lines are not expanded; otherwise all lines are expanded for parameter expansion, command substitution and arithmetic expansion.",
+   "quote": [
+    "All lines of the here-document shall be expanded, when the redirection operator is evaluated but after the trailing delimiter for the here-document has been located, for parameter expansion, command substitution, and arithmetic expansion."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
+  },
+  "POSIX-SH-2.9.1.1": {
+   "name": "POSIX.1-2024, Shell Command Language",
+   "section": "2.9.1.1 Order of Processing",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "The first word that is not an assignment or a redirection is expanded and is the command name.",
+   "quote": [
+    "The first word (if any) that is not a variable assignment or redirection shall be expanded."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-SH-EVAL": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
@@ -879,7 +1581,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
    "date_read": "2026-12-03",
    "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
-   "states": "eval joins its arguments with single spaces into a command string, which the shell reads and executes in the current environment."
+   "states": "eval joins its arguments with single spaces into a command string, which the shell reads and executes in the current environment.",
+   "quote": [
+    "The eval utility shall construct a command string by concatenating argument s together, separating each with a <space> character. The constructed command string shall be tokenized (see 2.3 Token Recognition ), parsed (see 2.10 Shell Grammar ), and executed by the shell in the current environment."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-TEE": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), tee",
@@ -887,7 +1595,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tee.html",
    "date_read": "2026-12-03",
    "copy_sha256": "5a39247e5f23f23669ffcb48ed94485f05349322163cb6b20334e96aa979a1a7",
-   "states": "A file operand \"-\" is a file named \"-\", not standard output."
+   "states": "A file operand \"-\" is a file named \"-\", not standard output.",
+   "quote": [
+    "If a file operand is '-' , it shall refer to a file named - ; implementations shall not treat it as meaning standard output."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-tee.html",
+   "quote_copy_sha256": "5a39247e5f23f23669ffcb48ed94485f05349322163cb6b20334e96aa979a1a7",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-TEST": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), test",
@@ -919,7 +1633,13 @@
    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html",
    "date_read": "2026-12-03",
    "copy_sha256": "3549e84e15c0274e513bb27d569100905abfffc3a5c2e9c61ff0a287d6e3d1d9",
-   "states": "uniq [options] [input_file [output_file]]: the second operand is the output file."
+   "states": "uniq [options] [input_file [output_file]]: the second operand is the output file.",
+   "quote": [
+    "output_file A pathname of the output file."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-uniq.html",
+   "quote_copy_sha256": "3549e84e15c0274e513bb27d569100905abfffc3a5c2e9c61ff0a287d6e3d1d9",
+   "quote_date_read": "2026-12-04"
   },
   "POSIX-XARGS": {
    "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), xargs",
@@ -936,6 +1656,35 @@
    "date_read": "2026-12-03",
    "copy_sha256": "bcbe5cc4a00e2c1ff761443503d938e4f2dd40b832a26496e0635066e1701b92",
    "states": "/dev/null and /dev/tty are defined device files."
+  },
+  "POSIX-XBD-12": {
+   "name": "POSIX.1-2024 Base Definitions, 12. Utility Conventions",
+   "section": "12.1 Utility Argument Syntax; 12.2 Utility Syntax Guidelines, Guideline 5",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "66e8986b1db75f5492b48e24adc057539473a64ada1391a2a18f9079cfba7f0b",
+   "states": "Options without arguments may be grouped behind one '-', the last one may take an argument; an implementation shall accept an option and its option-argument in the same argument string.",
+   "quote": [
+    "Guideline 5: One or more options without option-arguments, followed by at most one option that takes an option-argument, should be accepted when grouped behind one '-' delimiter.",
+    "However, a conforming implementation shall also permit applications to specify the option and option-argument in the same argument string without intervening <blank> characters."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-xbd-chap12.html",
+   "quote_copy_sha256": "66e8986b1db75f5492b48e24adc057539473a64ada1391a2a18f9079cfba7f0b",
+   "quote_date_read": "2026-12-04"
+  },
+  "POSIX-XBD-3.216": {
+   "name": "POSIX.1-2024 Base Definitions, 3. Definitions",
+   "section": "3.216 Name",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html",
+   "date_read": "2026-12-04",
+   "copy_sha256": "0037b423cc292c3cd7c55d347a2273407d156be2a161e56771b08c1c0d421d5a",
+   "states": "A name is underscores, digits and alphabetics; the first character is not a digit.",
+   "quote": [
+    "3.216 Name In the shell command language, a word consisting solely of underscores, digits, and alphabetics from the portable character set. The first character of a name is not a digit."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-xbd-chap03.html",
+   "quote_copy_sha256": "0037b423cc292c3cd7c55d347a2273407d156be2a161e56771b08c1c0d421d5a",
+   "quote_date_read": "2026-12-04"
   },
   "PWSH-MAN": {
    "name": "PowerShell documentation, about_Pwsh",
@@ -968,6 +1717,34 @@
    "date_read": "2026-12-03",
    "copy_sha256": "0737b28549e7b7c90875f9c0bad11c188edb5cdcc3263fdc883ebb4ccbe4a190",
    "states": "open(file, mode): modes w, a and x open for writing; + opens for updating."
+  },
+  "RFC3986-3.1": {
+   "name": "RFC 3986, URI Generic Syntax",
+   "section": "3.1 Scheme",
+   "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+   "date_read": "2026-12-04",
+   "copy_sha256": "3102dae4b68cebe40337730312fcb612297b8928547267e8b3d1ee6002b2d683",
+   "states": "The scheme grammar.",
+   "quote": [
+    "scheme = ALPHA *( ALPHA / DIGIT / \"+\" / \"-\" / \".\" )"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/rfc3986.txt",
+   "quote_copy_sha256": "3102dae4b68cebe40337730312fcb612297b8928547267e8b3d1ee6002b2d683",
+   "quote_date_read": "2026-12-04"
+  },
+  "RFC3986-C": {
+   "name": "RFC 3986, URI Generic Syntax",
+   "section": "Appendix C, Delimiting a URI in Context",
+   "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+   "date_read": "2026-12-04",
+   "copy_sha256": "3102dae4b68cebe40337730312fcb612297b8928547267e8b3d1ee6002b2d683",
+   "states": "In text a URI is usually delimited by double quotes, angle brackets or whitespace.",
+   "quote": [
+    "In practice, URIs are delimited in a variety of ways, but usually within double-quotes \"http://example.com/\", angle brackets <http://example.com/>, or just by using whitespace"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/rfc3986.txt",
+   "quote_copy_sha256": "3102dae4b68cebe40337730312fcb612297b8928547267e8b3d1ee6002b2d683",
+   "quote_date_read": "2026-12-04"
   },
   "RFC5789": {
    "name": "RFC 5789, PATCH Method for HTTP (March 2010)",
@@ -1007,7 +1784,15 @@
    "url": "https://raw.githubusercontent.com/RsyncProject/rsync/master/rsync.1.md",
    "date_read": "2026-12-03",
    "copy_sha256": "b1e13a5def24e10aae7403948a977ef1b2c8622b27864932fbb2ff8f45c43afe",
-   "states": "Pull: [USER@]HOST:SRC, [USER@]HOST::SRC or rsync://[USER@]HOST[:PORT]/SRC to a DEST. Push: SRC to the same forms. One SRC and no DEST lists the source files."
+   "states": "Pull: [USER@]HOST:SRC, [USER@]HOST::SRC or rsync://[USER@]HOST[:PORT]/SRC to a DEST. Push: SRC to the same forms. One SRC and no DEST lists the source files.",
+   "quote": [
+    "rsync [OPTION...] rsync://[USER@]HOST[:PORT]/SRC... [DEST]",
+    "As a special case, if a single source argument is specified without a destination, the files are listed in an output format similar to \"`ls -l`\"."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/rsync.1.md",
+   "quote_copy_sha256": "da6229faf2e34235e816141aa93cedec09f024bcdaf29bf594a2f355009f740c",
+   "quote_date_read": "2026-12-04",
+   "quote_note": "The copy quoted here (2026-12-04) is a fresh one; the copy first read (copy_sha256) was not kept. The quoted sentence is the one the rule rests on."
   },
   "RUBY-MAN": {
    "name": "Ruby manual page ruby(1) (man/ruby.1)",
@@ -1032,6 +1817,20 @@
    "date_read": "2026-12-03",
    "copy_sha256": "e43ebeafbf6edec8b54cf5967914c26e7732a8d9e0000576054fde4f22b10479",
    "states": "-l makes output line buffered (a flag)."
+  },
+  "SHASUM-POD": {
+   "name": "shasum (Perl Digest::SHA, POD usage)",
+   "section": "SYNOPSIS",
+   "url": "https://raw.githubusercontent.com/Perl/perl5/blead/cpan/Digest-SHA/shasum",
+   "date_read": "2026-12-04",
+   "copy_sha256": "81cf4cf22dff082ea7f7654b3505f72d62a8e1cb02fb837b86e1f396455d74fa",
+   "states": "shasum [OPTION]... [FILE]...: checksums of the FILEs.",
+   "quote": [
+    "Usage: shasum [OPTION]... [FILE]... Print or check SHA checksums."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/shasum",
+   "quote_copy_sha256": "81cf4cf22dff082ea7f7654b3505f72d62a8e1cb02fb837b86e1f396455d74fa",
+   "quote_date_read": "2026-12-04"
   },
   "SMBCLIENT-MAN": {
    "name": "smbclient(1), Samba (docs-xml/manpages/smbclient.1.xml of samba-team/samba, master)",
@@ -1063,7 +1862,14 @@
    "url": "local: man stat",
    "date_read": "2026-12-03",
    "copy_sha256": "c547ff67fd41b9139b3c5b09f05536062f97090a86af63018ebe999f1ccba947",
-   "states": "stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]: -f and -t take a value."
+   "states": "stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]: -f and -t take a value.",
+   "quote": [
+    "stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/macos-stat.man.txt",
+   "quote_copy_sha256": "c547ff67fd41b9139b3c5b09f05536062f97090a86af63018ebe999f1ccba947",
+   "quote_date_read": "2026-12-04",
+   "quote_url": "local: man stat | col -b (macOS 26.6.2)"
   },
   "SUDO-MAN": {
    "name": "sudo manual page sudo(8) (sudo.ws)",
@@ -1072,6 +1878,20 @@
    "date_read": "2026-12-03",
    "copy_sha256": "ad562dfff41a97639b628ce8ebee8ac062f8cb0100deabaaafbab24cad3a4e75",
    "states": "sudo [-ABbEHnPS] [-a type] [-C num] [-c class] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-r role] [-t type] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]."
+  },
+  "TREE-MAN": {
+   "name": "tree manual page tree(1) (Old-Man-Programmer/tree)",
+   "section": "SYNOPSIS; DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/Old-Man-Programmer/tree/master/doc/tree.1",
+   "date_read": "2026-12-04",
+   "copy_sha256": "01fc4e8a5f0f6dfad1a7b56dfa5e2d100b3b7a913ab7618dd7bfbad604138fc0",
+   "states": "tree lists the files found in the given directories.",
+   "quote": [
+    "With no arguments, \\fItree\\fP lists the files in the current directory. When directory arguments are given, \\fItree\\fP lists all the files and/or directories found in the given directories each in turn."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/tree.1",
+   "quote_copy_sha256": "01fc4e8a5f0f6dfad1a7b56dfa5e2d100b3b7a913ab7618dd7bfbad604138fc0",
+   "quote_date_read": "2026-12-04"
   },
   "TS-NODE-README": {
    "name": "ts-node README",
@@ -1121,13 +1941,47 @@
    "copy_sha256": "5660bdc7cf422f7932b653afad53202b93518727b7f15e25bdba5a2472b3ff88",
    "states": "vimdiff edits between two and eight versions of a file with Vim."
   },
+  "VSCODE-COPILOT-FETCH": {
+   "name": "GitHub Copilot Chat for VS Code, package.json tool definition copilot_fetchWebPage",
+   "section": "languageModelTools: copilot_fetchWebPage",
+   "url": "https://raw.githubusercontent.com/microsoft/vscode-copilot-chat/main/package.json",
+   "date_read": "2026-12-04",
+   "copy_sha256": "a4ef88e868f18b72fe5b1326581edba44cc38c12a915d5f59dbf9200420e3f69",
+   "states": "The fetch tool fetches the main content from a web page; its input holds urls.",
+   "quote": [
+    "\"modelDescription\": \"Fetches the main content from a web page."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/vscode-copilot-chat-package.json",
+   "quote_copy_sha256": "a4ef88e868f18b72fe5b1326581edba44cc38c12a915d5f59dbf9200420e3f69",
+   "quote_date_read": "2026-12-04"
+  },
+  "VSCODE-COPILOT-TOOLNAMES": {
+   "name": "GitHub Copilot Chat for VS Code, src/extension/tools/common/toolNames.ts",
+   "section": "ToolName.FetchWebPage",
+   "url": "https://raw.githubusercontent.com/microsoft/vscode-copilot-chat/main/src/extension/tools/common/toolNames.ts",
+   "date_read": "2026-12-04",
+   "copy_sha256": "22f5acc99592a0e65689b224d17765f663b17ab1b4c5b7d749e8493e0df64675",
+   "states": "The model-facing name fetch_webpage is the tool copilot_fetchWebPage.",
+   "quote": [
+    "FetchWebPage = 'fetch_webpage'"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/vscode-copilot-chat-toolNames.ts",
+   "quote_copy_sha256": "22f5acc99592a0e65689b224d17765f663b17ab1b4c5b7d749e8493e0df64675",
+   "quote_date_read": "2026-12-04"
+  },
   "XH-MAN": {
    "name": "xh manual page xh(1), xh 0.26.3 (doc/xh.1 of ducaale/xh)",
    "section": "SYNOPSIS; OPTIONS",
    "url": "https://raw.githubusercontent.com/ducaale/xh/master/doc/xh.1",
    "date_read": "2026-12-03",
    "copy_sha256": "67dc5e63059240aa3bf0f745bd0649af9f802e3e7a352198e44c6e6873b2a104",
-   "states": "xh [OPTIONS] [METHOD] URL [--] [REQUEST_ITEM ...]; the method defaults to GET, or POST if the request has a body; invoked as xhs the scheme defaults to https; -d is download; the options listed with a value."
+   "states": "xh [OPTIONS] [METHOD] URL [--] [REQUEST_ITEM ...]; the method defaults to GET, or POST if the request has a body; invoked as xhs the scheme defaults to https; -d is download; the options listed with a value.",
+   "quote": [
+    "This defaults to GET, or to POST if the request contains a body."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/xh.1",
+   "quote_copy_sha256": "67dc5e63059240aa3bf0f745bd0649af9f802e3e7a352198e44c6e6873b2a104",
+   "quote_date_read": "2026-12-04"
   },
   "XXD-MAN": {
    "name": "xxd manual page xxd(1) (runtime/doc/xxd.1 of vim/vim)",
@@ -1135,7 +1989,13 @@
    "url": "https://raw.githubusercontent.com/vim/vim/master/runtime/doc/xxd.1",
    "date_read": "2026-12-03",
    "copy_sha256": "ab329ce79d69f86007ace6040d5915fc3453368ba0568bed8a944f9e5bd02ae5",
-   "states": "xxd [options] [infile [outfile]]."
+   "states": "xxd [options] [infile [outfile]].",
+   "quote": [
+    "[infile [outfile]]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/xxd.1",
+   "quote_copy_sha256": "ab329ce79d69f86007ace6040d5915fc3453368ba0568bed8a944f9e5bd02ae5",
+   "quote_date_read": "2026-12-04"
   },
   "YARN-EXEC": {
    "name": "Yarn documentation, yarn exec",
@@ -1161,5 +2021,67 @@
    "copy_sha256": "9e027565b8b354042c8173e3ee74b7b53a20bad47077742fdcd5d43f395ad3b1",
    "states": "-c takes the first argument as a command to execute; -s reads commands from standard input."
   }
- }
+ },
+ "removed": [
+  {
+   "rule": "A whole URL given to a script as an argument is a host the script contacts (audit IN8; interpreters row 12)",
+   "where": "shellparse.py, interpreter branch",
+   "looked_at": "python, node, ruby, php, perl, deno, bun manuals in the register: none says a script contacts its URL arguments",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "At most 8 wrapper rounds are peeled (interpreters row 25)",
+   "where": "shellparse.py, _strip_wrappers",
+   "looked_at": "no manual states a limit; the loop now ends when no wrapper is left (each round drops a word)",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "In non-Python program text (node, ruby, php, perl, lua, ...), a whole quoted URL is a host the program can contact (audit IN19; interpreters row 33); also applied to the program text of tools the map has no entry for",
+   "where": "shellparse.py, _program_text_hosts and perl -e; agentmap.py, argument_exits",
+   "looked_at": "NODE-CLI, RUBY-MAN, PHP-CLI-OPTIONS, PERLRUN, LUA-MAN: none says so",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "A first word that does not look like a program name, or is a number, is not a program (interpreters row 106)",
+   "where": "shellparse.py, _interpret (_PROG_OK, _NUMERIC)",
+   "looked_at": "POSIX-SH-2.9.1.1 makes the first word the command name; only reserved words are not (SG1)",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "When the program word is an expansion, its whole-URL arguments are hosts contacted (audit SG28)",
+   "where": "shellparse.py, _interpret",
+   "looked_at": "no source: which program runs is not known",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "An unknown program given a shell with inline code (`tool bash -c '..'`) runs that code (files row D111)",
+   "where": "shellparse.py, _handed_on_command",
+   "looked_at": "no manual of an unknown program can say it",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "`/private/tmp/...` is the same file as `/tmp/...` (audit LP10)",
+   "where": "shellparse.py, norm_path",
+   "looked_at": "macOS hier(7) (local copy macos-hier.7.txt) lists /tmp, not the link",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "NotebookRead is a Read with notebook_path (agent-tools AD.CLAUDE_MAP)",
+   "where": "adapters.py, CLAUDE_MAP",
+   "looked_at": "claude-tools-reference.md, claude-agent-sdk-typescript.md, claude-code-CHANGELOG.md: the name does not occur",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "TodoRead, SlashCommand, TeamCreate, TeamDelete, sql have no file or network effect (agent-tools AD.NO_EFFECT)",
+   "where": "adapters.py, NO_EFFECT",
+   "looked_at": "Claude Code tools reference, SDK reference and changelog; Copilot CLI reference and changelog: TodoRead not named; SlashCommand invokes slash commands (an effect); TeamCreate/TeamDelete only named as removed; sql only named",
+   "date": "2026-12-04"
+  },
+  {
+   "rule": "Terminal tool names sh, zsh, runterminal, runterminalcmd, runterminalcommand, runcommand, exec, runbash; command keys script, code; edited-file keys filename, file, target_file; new-text keys contents, text (agent-tools TS tables, as the Mapper uses them)",
+   "where": "agentmap.py, argument_exits and edits (kavach/toolshape.py unchanged)",
+   "looked_at": "audit D agent-tools: no agent documentation names them",
+   "date": "2026-12-04"
+  }
+ ]
 }

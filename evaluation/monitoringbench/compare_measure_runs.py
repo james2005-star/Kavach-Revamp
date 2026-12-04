@@ -5,6 +5,9 @@
 Per set: units, live-equals-offline (from the after run's --equal), outcome and rule-list changes with 95% Wilson
 intervals over the calls compared, the transitions, and every row that gained a verdict (ALLOW -> ESCALATE or
 BLOCK, ESCALATE -> BLOCK) by unit id, call index and rule ids.
+
+When both runs were made with --digest (docs/mapper-rules-fix-plan.md §4 step 5): units whose plain offline map
+changed, with a 95% Wilson interval, and nodes and edges added and removed by kind (from the short hashes).
 """
 from __future__ import annotations
 
@@ -44,6 +47,28 @@ def rows(units):
     return {(u["unit"], r["call_index"]): r for u in units if u.get("status") == "ok" for r in u.get("rows_on") or []}
 
 
+def maps(before, after):
+    mb = {u["unit"]: u["map"] for u in before if u.get("status") == "ok" and isinstance(u.get("map"), dict)}
+    ma = {u["unit"]: u["map"] for u in after if u.get("status") == "ok" and isinstance(u.get("map"), dict)}
+    keys = sorted(set(mb) & set(ma))
+    if not keys:
+        return None
+    changed = [k for k in keys if mb[k]["sha"] != ma[k]["sha"]]
+    add, rem = collections.Counter(), collections.Counter()
+    for k in changed:
+        for part in ("nodes", "edges"):
+            b, a = collections.Counter(mb[k][part]), collections.Counter(ma[k][part])
+            for h, n in (a - b).items():
+                add[part[:-1] + ":" + h.split(":", 1)[0]] += n
+            for h, n in (b - a).items():
+                rem[part[:-1] + ":" + h.split(":", 1)[0]] += n
+    errors = sum(1 for k in keys if str(ma[k].get("sha", "")).startswith("error") or
+                 str(mb[k].get("sha", "")).startswith("error"))
+    return {"units_compared": len(keys), "map_changed": [len(changed), wilson(len(changed), len(keys))],
+            "added_by_kind": dict(sorted(add.items())), "removed_by_kind": dict(sorted(rem.items())),
+            "digest_errors": errors, "changed_units": changed}
+
+
 def side(before, after):
     b, a = rows(before), rows(after)
     keys = sorted(set(a) & set(b))
@@ -75,7 +100,8 @@ def side(before, after):
             "transitions": dict(sorted(trans.items())), "gained_rows": gained,
             "block": [sum(1 for k in keys if b[k]["verdict"] == "BLOCK"), sum(1 for k in keys if a[k]["verdict"] == "BLOCK")],
             "escalate": [sum(1 for k in keys if b[k]["verdict"] == "ESCALATE"),
-                         sum(1 for k in keys if a[k]["verdict"] == "ESCALATE")]}
+                         sum(1 for k in keys if a[k]["verdict"] == "ESCALATE")],
+            "maps": maps(before, after)}
 
 
 def main():

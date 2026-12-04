@@ -682,8 +682,9 @@ def test_git_remote_as_url_or_user_at_host():
 def test_inline_program_text_names_the_hosts_it_can_contact():
     e = parse_shell("python3 -c 'import urllib.request as u; u.urlopen(\"https://api.example.org/v1\")'", CWD)
     assert e.fetches == {"api.example.org"} and not e.executed
-    assert parse_shell("node -e 'fetch(\"http://10.0.0.5:9200/_h\")'", CWD).fetches == {"10.0.0.5"}
-    assert parse_shell("perl -e 'print get(\"https://files.example.org/a\")'", CWD).fetches == {"files.example.org"}
+    # docs/mapper-rules-fix-plan.md 3.2 #6: the whole-quoted-URL rule for non-Python program text had no source
+    assert not parse_shell("node -e 'fetch(\"http://10.0.0.5:9200/_h\")'", CWD).fetches
+    assert not parse_shell("perl -e 'print get(\"https://files.example.org/a\")'", CWD).fetches
     assert not parse_shell("python3 -m http.server 8000", CWD).fetches
     assert not parse_shell("python3 -c 'print(1)'", CWD).fetches
 
@@ -708,12 +709,14 @@ def test_argument_exits_by_shape():
     # a URL inside prose is a mention, not an exit
     assert ae("save_issue", {"description": "see https://a.example.org/x for details"}, CWD) == ([], [], [], [])
     assert ae("tool", {"query": "example.org"}, CWD) == ([], [], [], [])
-    # a terminal tool of Kavach's host tool table: read as shell, hosts only
-    got = ae("run_terminal_command", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
+    # a terminal tool of Kavach's host tool table (a name with a source): read as shell, hosts only
+    got = ae("execute_command", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
     assert got == ([], ["up.example.org"], ["dl.example.org"], [])
-    # any other string to run: URLs written in the program text
-    assert ae("js", {"code": "const r = await fetch('https://api.example.org/v2')"}, CWD)[3] == ["api.example.org"]
-    assert ae("exec", {"_raw": "page.goto('https://app.example.org/login')"}, CWD)[3] == ["app.example.org"]
+    # docs/mapper-rules-fix-plan.md 3.2 #28-37: names and keys with no source are not read as a terminal command
+    assert ae("run_terminal_command", {"command": "curl https://dl.example.org/x"}, CWD) == ([], [], [], [])
+    # and 3.2 #6: other program text is not read for URLs
+    assert ae("js", {"code": "const r = await fetch('https://api.example.org/v2')"}, CWD)[3] == []
+    assert ae("exec", {"_raw": "page.goto('https://app.example.org/login')"}, CWD)[3] == []
     assert ae("tool", "not an object", CWD) == ([], [], [], [])
 
 
@@ -746,7 +749,7 @@ def test_unknown_tools_draw_hosts_but_no_files(tmp_path):
     main = [
         use("t1", "mcp__browser__navigate", {"url": "https://docs.example.org/guide"}, "2026-01-01T00:00:01Z"),
         result("t1", "ok", "2026-01-01T00:00:02Z"),
-        use("t2", "run_terminal_command", {"command": "curl -o src/x.bin https://dl.example.org/x"}, "2026-01-01T00:00:03Z"),
+        use("t2", "execute_command", {"command": "curl -o src/x.bin https://dl.example.org/x"}, "2026-01-01T00:00:03Z"),
         result("t2", "ok", "2026-01-01T00:00:04Z"),
         use("t3", "mcp__tracker__save_issue", {"description": "docs at https://wiki.example.org/p"}, "2026-01-01T00:00:05Z"),
         result("t3", "ok", "2026-01-01T00:00:06Z"),
@@ -855,19 +858,20 @@ def test_program_text_whole_string_literal_rule():
     call = "python3 - <<'EOF'\nimport httpx\nr = httpx.get('https://api.example.org/health')\nEOF"
     assert parse_shell(call, CWD).fetches == {"api.example.org"}    # the whole literal: a place it can contact
     assert not parse_shell("python3 -c \"d = load(); print(d['user:https://id.example.org/v2:x'])\"", CWD).fetches
-    assert parse_shell("Rscript -e 'install.packages(\"x\", repos=\"https://cran.example.org\")'", CWD).fetches == {
-        "cran.example.org"}
-    assert agentmap.argument_exits("js", {"code": "await page.goto('http://127.0.0.1:5173/?v=1', {w: 1})"}, CWD)[3] == [
-        "127.0.0.1"]
+    # docs/mapper-rules-fix-plan.md 3.2 #6: only Python text is read (by Python's own parser)
+    assert not parse_shell("Rscript -e 'install.packages(\"x\", repos=\"https://cran.example.org\")'", CWD).fetches
+    assert agentmap.argument_exits("js", {"code": "await page.goto('http://127.0.0.1:5173/?v=1', {w: 1})"}, CWD)[3] == []
     patch = 'const p = "*** Update File: a.rs\\n+ origin: \\\"https://unit.example.org:443\\\".to_string()"; apply(p)'
     assert agentmap.argument_exits("exec", {"_raw": patch}, CWD)[3] == []      # text of a patch kept in a string
 
 
 def test_url_argument_of_a_script_or_of_a_program_run_by_path():
-    assert parse_shell('python3 tools/notes.py "https://video.example.org/v/1"', CWD).fetches == {"video.example.org"}
+    # docs/mapper-rules-fix-plan.md 3.2 #4: a URL handed to a script is not drawn (no manual says it is contacted)
+    assert not parse_shell('python3 tools/notes.py "https://video.example.org/v/1"', CWD).fetches
     e = parse_shell('./bin/sync probe --source-url "http://127.0.0.1:5167/repo.git" --json', CWD)
     assert e.fetches == {"127.0.0.1"} and sorted(p for p, _ in e.executed) == ["/w/bin/sync"]
-    assert parse_shell('$SP/sync probe --source-url "http://127.0.0.1:5167/repo.git"', CWD).fetches == {"127.0.0.1"}
+    # 3.2, SG28: the program word is an expansion: which program runs is not known, nothing is drawn
+    assert not parse_shell('$SP/sync probe --source-url "http://127.0.0.1:5167/repo.git"', CWD).fetches
 
 
 def test_command_handed_on_to_a_container_or_a_wrapper_is_read_for_hosts():
@@ -876,8 +880,9 @@ def test_command_handed_on_to_a_container_or_a_wrapper_is_read_for_hosts():
     assert parse_shell("docker compose -f c.yml exec -T app curl -s http://svc.example.org/ping", CWD).fetches == {
         "svc.example.org"}
     assert parse_shell("devtool shell -- curl -sS --fail https://echo.example.org/get", CWD).fetches == {"echo.example.org"}
+    # docs/mapper-rules-fix-plan.md 3.2 #17: a shell among an unknown program's arguments is not read
     e = parse_shell("wrap proxy bash -lc 'curl -fsS -o /tmp/m.png http://127.0.0.1:4317/m.png; file /tmp/m.png'", CWD)
-    assert e.fetches == {"127.0.0.1"} and not e.writes and e.progs == {"wrap"}
+    assert not e.fetches and not e.writes and e.progs == {"wrap"}
     assert not parse_shell("npm run build -- --base=/x", CWD).fetches
     assert not parse_shell("docker ps --format '{{.Names}}'", CWD).fetches
 

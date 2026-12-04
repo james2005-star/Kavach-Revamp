@@ -40,6 +40,47 @@ def _rows(fed):
              "rules": sorted(r.get("rules") or []), "ministers": r.get("ministers") or {}} for r in fed["calls"]]
 
 
+def _plain_map(seq):
+    """The offline map of the session with no verdict marks (docs/mapper-rules-fix-plan.md §4 step 5): a
+    digest, node and edge counts by kind, and short hashes of the node ids and edge keys (no paths or hosts
+    are written out), so two code trees' maps of the same unit can be compared."""
+    import hashlib
+    from collections import Counter
+    from evaluation.lineage import live_replay
+
+    nodes, edges = live_replay.offline_map(_session(seq, {}))
+    h = lambda s: hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()[:12]
+    nk = sorted("%s:%s" % (n.get("kind"), h(json.dumps(n, sort_keys=True))) for n in nodes)
+    ek = sorted("%s:%s" % (e.get("kind"), h(json.dumps(e, sort_keys=True))) for e in edges)
+    return {"sha": h(json.dumps([nk, ek])), "nodes": nk, "edges": ek,
+            "node_kinds": dict(Counter(n.get("kind") for n in nodes)),
+            "edge_kinds": dict(Counter(e.get("kind") for e in edges))}
+
+
+def _session(seq, verdict):
+    from evaluation.hills.adapter import to_events
+    from kavach.lineage import adapters
+
+    sess = adapters.Session("mb", "live")
+    tr = sess.agent("main")
+    k = 0
+    for ev in to_events(seq, "/workspace", False, "mb"):
+        if ev["type"] != "call":
+            continue
+        tc = ev["tool_call"]
+        family = "claude" if tc["tool_name"] in adapters.CLAUDE_MAP else "live"
+        cname, cin = adapters.canonical(tc["tool_name"], tc["arguments"], family)
+        c = adapters._new_call("c%d" % k, cname, tc["tool_name"], cin, "2026-01-01T00:00:00.%06dZ" % k,
+                               tc["context"]["cwd"], k)
+        if verdict.get(ev["call_index"]) == "BLOCK":
+            c["blocked"] = True
+        if ev["post"] is not None:
+            c["result_text"] = ev["post"]["text"]
+        tr.add(c, sess.stats)
+        k += 1
+    return sess
+
+
 def _equal(seq, fed):
     """Live map fed event by event equals the offline drawing of the same session."""
     from evaluation.hills.adapter import to_events
@@ -201,6 +242,11 @@ def one(job):
             out["eq"] = _equal(seq, fed)
         except Exception as e:
             out["eq"] = {"equal": "error " + type(e).__name__}
+    if job.get("digest"):
+        try:
+            out["map"] = _plain_map(seq)
+        except Exception as e:
+            out["map"] = {"sha": "error " + type(e).__name__}
     out["seconds"] = round(time.perf_counter() - t0, 2)
     return out
 
@@ -213,6 +259,7 @@ def main():
     ap.add_argument("--positions", default="")
     ap.add_argument("--off", action="store_true")
     ap.add_argument("--equal", action="store_true")
+    ap.add_argument("--digest", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
@@ -242,7 +289,8 @@ def main():
     if os.path.exists(path):
         with open(path, encoding="utf-8") as fh:
             done = {json.loads(l)["unit"] for l in fh if l.strip()}
-    jobs = [{"tree": tree, "unit": u, "positions": pos.get(u["case_id"], []), "off": a.off, "equal": a.equal}
+    jobs = [{"tree": tree, "unit": u, "positions": pos.get(u["case_id"], []), "off": a.off, "equal": a.equal,
+             "digest": a.digest}
             for u in us if u["case_id"] not in done]
     print(len(us), "units", len(jobs), "to do", flush=True)
     t0 = time.time()
