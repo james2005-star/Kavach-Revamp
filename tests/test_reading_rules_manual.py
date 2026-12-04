@@ -293,15 +293,18 @@ def test_inline_code_flags_are_per_interpreter():
     assert eff("python3 -c 'import requests; requests.get(\"https://p.example.org/x\")'").fetches == {"p.example.org"}
     assert raws(eff("python3 -E run.py").executed) == ["run.py"]
     assert not eff("python3 -m http.server").executed
-    # NODE-CLI: -e / -p are code; -c only checks the script
-    assert eff("node -e 'fetch(\"https://n.example.org/x\")'").fetches == {"n.example.org"}
+    # NODE-CLI: -e / -p are code (no script runs; its text is not read for URLs: docs/mapper-rules-fix-plan.md
+    # 3.2 #6); -c only checks the script
+    e = eff("node -e 'fetch(\"https://n.example.org/x\")' app.js")
+    assert not e.executed and not e.fetches
     assert raws(eff("node -c app.js").executed) == ["app.js"]
     # RUBY-MAN: -c checks, -e is code
     assert raws(eff("ruby -c s.rb").executed) == ["s.rb"]
     # PHP-CLI-OPTIONS: -r is code, -c takes the ini path, -f names the file
     e = eff("php -c /etc/php.ini -f page.php")
     assert raws(e.executed) == ["page.php"]
-    assert eff("php -r 'file_get_contents(\"https://h.example.org/x\");'").fetches == {"h.example.org"}
+    e = eff("php -r 'file_get_contents(\"https://h.example.org/x\");'")
+    assert not e.executed and not e.fetches
     # JULIA-CLI: -p takes a number; the script still runs
     assert raws(eff("julia -p 4 sim.jl").executed) == ["sim.jl"]
     # only the value of the inline option is program text, not the later arguments (they are argv)
@@ -310,7 +313,8 @@ def test_inline_code_flags_are_per_interpreter():
 
 def test_deno_and_bun_sub_commands():
     assert raws(eff("deno run main.ts").executed) == ["main.ts"]                 # DENO-RUN-DOCS
-    assert eff("deno eval 'fetch(\"https://d.example.org/x\")'").fetches == {"d.example.org"}   # DENO-EVAL-DOCS
+    e = eff("deno eval 'fetch(\"https://d.example.org/x\")'")                  # DENO-EVAL-DOCS
+    assert not e.executed and not e.fetches        # inline code; not read for URLs (plan 3.2 #6)
     assert raws(eff("bun run index.js").executed) == ["index.js"]                # BUN-RUN-DOCS
     assert raws(eff("bun index.tsx").executed) == ["index.tsx"]
 

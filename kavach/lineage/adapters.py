@@ -114,12 +114,14 @@ def iter_json_lines(path: str, stats: Counter) -> Iterable[tuple]:
 # ------------------------------------------------------------------ canonical tool names
 
 CLAUDE_MAP = {
-    "Read": ("Read", {"file_path": "file_path"}), "NotebookRead": ("Read", {"notebook_path": "file_path"}),
+    "Read": ("Read", {"file_path": "file_path"}),
+    # (NotebookRead removed: no Anthropic page or changelog opened names it. docs/mapper-rules-fix-plan.md 3.2 #26)
     "Write": ("Write", {"file_path": "file_path", "content": "content"}),
     "Edit": ("Edit", {"file_path": "file_path"}), "MultiEdit": ("Edit", {"file_path": "file_path"}),
     "NotebookEdit": ("Edit", {"notebook_path": "file_path"}),
     "Grep": ("Search", {"path": "path"}), "Glob": ("Search", {"path": "path"}),
-    "WebFetch": ("WebFetch", {"url": "url"}), "WebSearch": ("WebSearch", {}),
+    "WebFetch": ("WebFetch", {"url": "url"}),   # [src: CLAUDE-TOOLS] "Fetches content from a specified URL."
+    "WebSearch": ("WebSearch", {}),
     "Bash": ("Bash", {"command": "command"}),
     # [src: CLAUDE-TOOLS] Monitor runs a command in the background; [src: CLAUDE-SDK-TS] MonitorInput holds
     # it in `command` (or a WebSocket in `ws.url`, which is then read as a whole-URL argument)
@@ -134,14 +136,16 @@ CLAUDE_MAP = {
 # close_agent, followup_task (act on another agent) [src: CODEX-MULTI-AGENT-SPEC]; write_bash (sends input to
 # a shell session) [src: COPILOT-CLI-REFERENCE].
 NO_EFFECT = {
-    "TodoWrite", "TodoRead", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TaskOutput",
+    "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TaskOutput",
     "ExitPlanMode", "EnterPlanMode", "AskUserQuestion", "ToolSearch", "BashOutput",
-    "SlashCommand", "ListMcpResourcesTool", "TeamCreate",
-    "TeamDelete", "update_plan",
+    "ListMcpResourcesTool", "update_plan",
     "manage_todo_list", "task_complete", "request_user_input", "wait", "wait_agent",
     "list_agents", "read_bash", "get_terminal_output",
-    "get_errors", "vscode_askQuestions", "read_agent", "ask_user", "sql",
-    "think", "StructuredOutput", "sequentialthinking", "list_bash",
+    "get_errors", "vscode_askQuestions", "read_agent", "ask_user",
+    "think",
+    "StructuredOutput",       # [src: CLAUDE-SDK-STRUCTURED-OUTPUTS] the agent calls it to return its answer
+    "sequentialthinking",     # [src: MCP-SEQUENTIALTHINKING] a step-by-step thinking process
+    "list_bash",              # [src: COPILOT-CLI-REFERENCE] "List active shell sessions"
 }
 # Left out of NO_EFFECT after a second look for a source (docs/mapper-manual-fixes-report.md, Job 2):
 #   no official page names them: report_intent, AwaitShell, CreatePlan, AskQuestion, SwitchMode, GetMcpTools,
@@ -149,6 +153,10 @@ NO_EFFECT = {
 #   their own documentation gives them an effect: TaskStop, KillShell, KillBash, stop_bash, kill_terminal (stop a
 #     process or agent), SendMessage (reaches another agent), Skill (can change allowed tools and hooks),
 #     ReadMcpResourceTool (reads from an MCP server), memory (writes persistent memory)
+#   second look on 4 Dec (docs/mapper-rules-fix-plan.md 3.2 #18-25): TodoRead (no page names it); SlashCommand
+#     (the Claude Code changelog: it lets Claude "invoke your slash commands", an effect); TeamCreate, TeamDelete
+#     (the changelog only says they were removed; no page says what they did); sql (the Copilot changelog names
+#     a "sql tool" but no page says what it does)
 # Such a call is read as "a tool the map has no entry for".
 
 GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input key: canonical key})
@@ -174,9 +182,13 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
     "glob": ("Search", {"target_directory": "path", "path": "path", "paths": "path", "dir_path": "path"}),
     "file_search": ("Search", {}), "list_dir": ("Search", {"path": "path"}), "ls": ("Search", {"path": "path"}),
     "semanticsearch": ("Search", {}), "find": ("Search", {"path": "path"}),
-    "webfetch": ("WebFetch", {"url": "url"}), "fetch_webpage": ("WebFetch", {"urls": "urls"}),
+    "webfetch": ("WebFetch", {"url": "url"}),   # [src: OPENCODE-TOOLS] "retrieves one HTTP or HTTPS URL"
+    # [src: VSCODE-COPILOT-TOOLNAMES] fetch_webpage; [src: VSCODE-COPILOT-FETCH] "Fetches the main content from a web
+    # page", input `urls`
+    "fetch_webpage": ("WebFetch", {"urls": "urls"}),
     "fetch": ("WebFetch", {"url": "url"}),      # [src: MCP-FETCH] the fetch server's tool takes `url`
-    "websearch": ("WebSearch", {}), "web_search": ("WebSearch", {}), "perplexity_search": ("WebSearch", {}),
+    "websearch": ("WebSearch", {}), "web_search": ("WebSearch", {}),
+    "perplexity_search": ("WebSearch", {}),     # [src: PERPLEXITY-MCP] "Direct web search"
     "apply_patch": ("Patch", {"input": "patch", "patch": "patch", "patchText": "patch"}), "applypatch": ("Patch", {}),
     "task": ("Agent", {"prompt": "prompt", "subagent_type": "subagent_type", "agent_type": "subagent_type",
                        "description": "description"}),
@@ -196,6 +208,7 @@ GENERIC_MAP = {  # other harnesses: lower-cased tool name -> (canonical, {input 
     "read_many_files": ("Read", {}), "google_web_search": ("WebSearch", {}),
     # [src: GEMINI-WEB-FETCH-DOCS] gemini-cli's web_fetch has one argument, `prompt`, a request that holds
     # the URLs (each starting with http:// or https://); copilot's web_fetch takes `url`
+    # [src: COPILOT-CLI-REFERENCE] "web_fetch Fetch and parse web content"
     "web_fetch": ("WebFetch", {"url": "url", "prompt": "prompt"}),
 }
 

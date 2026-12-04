@@ -29,9 +29,10 @@ import os
 import re
 import sys
 from collections import Counter, OrderedDict, defaultdict
+from typing import Optional
 
 from .adapters import Session, load_session
-from .shellparse import URL_RE, _literal_hosts, _text_hosts, host_of, norm_path, parse_shell, staged_hosts
+from .shellparse import URL_RE, _text_hosts, host_of, norm_path, parse_shell, staged_hosts
 from .. import actionkind as _kv_actionkind  # read-only: Kavach's workspace-side reading
 from .. import toolshape as _kv_toolshape  # read-only: Kavach's host tool table
 
@@ -137,15 +138,40 @@ def cmd_node(g, prog):
     return g.node("cmd:" + prog, "command", prog)
 
 
+# What the Mapper takes from Kavach's host tool table (`kavach/toolshape.py`, shared with the ministers and not
+# changed here). Audit D (agent-tools, TS tables) found no agent documentation for these names and keys, so the
+# Mapper does not use them (docs/mapper-rules-fix-plan.md 3.2 #28-42):
+#   terminal tool names: sh, zsh, runterminal, runterminalcmd, runterminalcommand, runcommand, exec, runbash
+#   command keys: script, code;  edited-file keys: filename, file, target_file;  new-text keys: contents, text
+_NO_SOURCE_TERMINAL = frozenset({"sh", "zsh", "runterminal", "runterminalcmd", "runterminalcommand", "runcommand",
+                                 "exec", "runbash"})
+_COMMAND_KEYS = ("command", "cmd")
+_NO_SOURCE_EDIT_KEYS = frozenset({"filename", "file", "target_file", "contents", "text"})
+
+
+def _mapper_terminal(raw_name: str) -> bool:
+    return _kv_toolshape.is_terminal(raw_name) and _kv_toolshape.normalize(raw_name) not in _NO_SOURCE_TERMINAL
+
+
+def _mapper_command(raw_name: str, raw) -> Optional[str]:
+    if not _mapper_terminal(raw_name):
+        return None
+    for key in _COMMAND_KEYS:
+        v = raw.get(key)
+        if isinstance(v, str) and v.strip():
+            return v
+    return None
+
+
 def argument_exits(raw_name: str, raw, cwd):
     """Exits of a call to a tool the map has no entry for (an MCP tool, an unknown tool), read from the
     SHAPE of its recorded arguments, never from the tool's name:
 
       * an argument value that is, as a whole, one URL (at any depth: `url`, `urls: [..]`,
         `requests: [{url: ..}]`)                              -> the tool was pointed at that host
-      * a command string of a terminal tool in Kavach's host tool table   -> read as shell, hosts only
-      * any other string to run (argument named command / cmd / script / code, or the free-form input
-        of a custom tool)            -> URLs that are a whole string literal in that program text
+      * a command string of a terminal tool in Kavach's host tool table (names and keys with a source only)
+                                                                       -> read as shell, hosts only
+    (Program text of other tools is not read for URLs: the whole-string-literal rule had no source, plan 3.2 #6.)
 
     A URL inside prose (a description, a message body) is a mention, not an exit, and is not drawn.
     Returns (argument hosts, shell sends, shell fetches, program-text hosts), each sorted."""
@@ -157,8 +183,7 @@ def _argument_exits(raw_name: str, raw, cwd):
     if not isinstance(raw, dict):
         return [], [], [], [], set()
     arg_hosts, code_hosts, sends, fetches, known = set(), set(), set(), set(), set()
-    run_keys = tuple(_kv_toolshape.COMMAND_KEYS) + ("_raw",)
-    command = _kv_toolshape.command_of(raw_name, raw) if _kv_toolshape.is_terminal(raw_name) else None
+    command = _mapper_command(raw_name, raw)
     if isinstance(command, str):
         eff = parse_shell(command, cwd)
         sends, fetches, known = set(eff.sends), set(eff.fetches), set(eff.fetched_known)
@@ -175,8 +200,6 @@ def _argument_exits(raw_name: str, raw, cwd):
             t = v.strip()
             if _WHOLE_URL.fullmatch(t):
                 arg_hosts.update(_text_hosts(t))
-            elif key in run_keys and command is None:
-                code_hosts.update(_literal_hosts(v))
     return sorted(arg_hosts), sorted(sends), sorted(fetches), sorted(code_hosts - arg_hosts), known
 
 
@@ -297,7 +320,8 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
                 st.writes_by_path[p].append((ts, akey, None))
                 if name == "Edit" and not fd and raw_in is not None and len(raws) == 1:
                     # the new text of an edit: values are added, none removed (the rest is not known)
-                    w = _kv_toolshape.write_of(str(c.get("raw_name") or ""), raw_in)
+                    w = _kv_toolshape.write_of(str(c.get("raw_name") or ""),
+                                               {k: v for k, v in raw_in.items() if k not in _NO_SOURCE_EDIT_KEYS})
                     hosts = staged_hosts(w[1], p) if w is not None else ()
                     if hosts:
                         st.stage_ops.append((order, "file:" + p, "add", hosts))
@@ -325,6 +349,9 @@ def draw_call(g, st: MapState, akey: str, c: dict, seq: int = 0) -> None:
             # [src: GEMINI-WEB-FETCH-DOCS] the URLs to fetch are written inside `prompt`, each starting
             # with http:// or https://
             urls = [u for u in URL_RE.findall(inp["prompt"]) if u.lower().startswith(("http://", "https://"))]
+        # direction "fetched" (a retrieval): each fetch tool's own page says it fetches or retrieves the URL's
+        # content [src: CLAUDE-TOOLS] [src: GEMINI-WEB-FETCH-DOCS] [src: COPILOT-CLI-REFERENCE] [src: OPENCODE-TOOLS]
+        # [src: VSCODE-COPILOT-FETCH] [src: MCP-FETCH]
         for u in urls:
             if isinstance(u, str) and u:
                 g.edge(host_node(g, host_of(u)), an, "fetched", LF, ts, detail=fd, direction="fetched")

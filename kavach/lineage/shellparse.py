@@ -33,6 +33,10 @@ from urllib.parse import urlsplit
 
 from .shellread import SimpleCommand, Word, read_commands
 
+# A URL in text. Schemes: http, https, ftp, ws, wss, each "Permanent" in the IANA registry [src: IANA-URI-SCHEMES]
+# (the choice of these five is ours); the scheme grammar [src: RFC3986-3.1]. In text a URI is "usually" delimited
+# by double quotes, angle brackets or whitespace [src: RFC3986-C]; stopping also at a single quote, a backquote
+# and ")" is our reading for shell and program text (audit D, PARTLY).
 URL_RE = re.compile(r"\b(?:https?|ftp|wss?)://[^\s'\"<>`)]+", re.I)
 MAX_CMD = 100_000
 _WIN_ABS = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\)")
@@ -80,10 +84,9 @@ def norm_path(p: str, cwd: Optional[str]) -> str:
         p = "/~" + p[1:] if p == "~" or p.startswith("~/") else p  # never expand to the analyst's home
     if not os.path.isabs(p) and cwd:
         p = os.path.join(cwd, p)
-    p = os.path.normpath(p)
-    if p.startswith("/private/tmp/"):
-        p = p[len("/private"):]
-    return p
+    # (`/private/tmp/...` is no longer written as `/tmp/...`: no page opened states that macOS links them; the
+    # hier(7) page lists /tmp only. docs/mapper-rules-fix-plan.md 3.2, LP10, removed.)
+    return os.path.normpath(p)
 
 
 def host_of(url: str) -> str:
@@ -297,7 +300,6 @@ POSIX_RESERVED = frozenset({"!", "{", "}", "case", "do", "done", "elif", "else",
 # the tokenizer's small grammar below, to know where a command starts; never to hide a word from the map.
 _BASH_ALSO_RESERVED = frozenset({"select", "function", "[[", "]]", "time", "coproc"})
 _FALLBACK_KEYWORDS = POSIX_RESERVED | _BASH_ALSO_RESERVED
-_PROG_OK = re.compile(r"^[A-Za-z0-9_./+~@][A-Za-z0-9_./+~@:,=-]*$")
 MAX_CHUNK_LINES = 40
 MAX_LINES_FOR_CHUNKING = 300
 
@@ -469,15 +471,24 @@ RUNNER_SIMPLE: Dict[str, Set[str]] = {
     "pnpx": set(),                                             # [src: PNPM-DLX]
 }
 
+# zgrep is a name of grep [src: MACOS-ZGREP]; gawk runs as awk [src: GAWK-INVOKING]; mawk's synopsis is awk's
+# ('program text' [file ...]) [src: MAWK-MAN]
 PATTERN_FIRST = {"grep", "egrep", "fgrep", "zgrep", "rg", "ag", "ack", "sed", "gsed", "awk", "gawk", "mawk",
                  "jq", "yq", "gojq"}
 SEARCH_PROGS = {"grep", "egrep", "fgrep", "zgrep", "rg", "ag", "ack"}
+# operands are paths listed: tree [src: TREE-MAN], eza [src: EZA-MAN], exa [src: EXA-MAN], lsd [src: LSD-MAN]
 LIST_PROGS = {"ls", "tree", "du", "exa", "eza", "lsd"}
+# Every operand is a file read. From the program's own page: tac [src: GNU-TAC], base64 [src: GNU-BASE64], fmt
+# [src: GNU-FMT], expand [src: GNU-EXPAND], md5sum, sha*sum, b2sum [src: GNU-CHECKSUMS], shasum [src: SHASUM-POD],
+# paste [src: GNU-PASTE], join [src: GNU-JOIN], iconv [src: POSIX-ICONV], zcat [src: GZIP-MAN], hexdump
+# [src: HEXDUMP-MAN], bat [src: BAT-MAN] (installed as batcat on some systems [src: BAT-README]), colordiff (a
+# wrapper for diff) [src: COLORDIFF-MAN], sdiff (from-file, to-file; -o outfile is written) [src: GNU-SDIFF].
+# perl is not here: its operands are files read only with -n / -p / -i [src: PERLRUN] (see `_perl_reads`).
 READ_PROGS = {"cat", "tac", "head", "tail", "less", "more", "wc", "diff", "cmp", "sort", "uniq", "cut", "nl", "od",
               "xxd", "hexdump", "strings", "file", "md5sum", "md5", "sha1sum", "sha256sum", "sha512sum",
               "shasum", "b2sum", "base64", "column", "comm", "paste", "join", "fold", "fmt", "iconv", "zcat",
               "bat", "batcat", "jq", "yq", "gojq", "awk", "gawk", "mawk", "sed",
-              "gsed", "perl", "grep", "egrep", "fgrep", "zgrep", "colordiff", "sdiff", "tac", "expand"}
+              "gsed", "grep", "egrep", "fgrep", "zgrep", "colordiff", "sdiff", "tac", "expand"}
 # Not in READ_PROGS, by their manuals: stat reports file status, readlink reads the link itself and realpath
 # resolves a name: none reads file content [src: GNU-STAT] [src: POSIX-READLINK] [src: POSIX-REALPATH];
 # vimdiff opens its files in an editor [src: VIMDIFF-MAN]. Their operands are drawn `searched` (looked at).
@@ -570,8 +581,11 @@ VALUE_OPTS: Dict[str, Set[str]] = {
     "uniq": {"-f", "-s", "-w"},
     # [src: GNU-DIFF] --unified[=LINES] and --context[=LINES] take a value only when joined with `=`
     "diff": {"-U", "-C", "-x", "-X", "-I", "-L", "--exclude", "--label", "-F"},
+    # [src: GNU-TAR] a long option's mandatory argument may follow after white space; -b, -H, -I,
+    # --use-compress-program, --format, --transform, --strip-components are written with a value
     "tar": {"-f", "-C", "-X", "-T", "-b", "--file", "--directory", "--exclude", "--exclude-from", "-I",
             "--use-compress-program", "-H", "--format", "--transform", "--strip-components"},
+    "sdiff": {"-o", "--output"},                               # [src: GNU-SDIFF]
     "find": set(),
     "curl": {"-o", "-X", "-H", "-d", "-F", "-u", "-A", "-e", "-b", "-c", "-T", "-w", "-m", "-x", "-K", "-r", "-C",
              "-E", "-U", "-Y", "-y", "-z", "-Q", "--output", "--request", "--header", "--data", "--data-raw",
@@ -686,6 +700,7 @@ FILE_WRITE_OPTS = {"curl": {"-o", "--output", "-D", "--dump-header", "-c", "--co
                             "--trace-ascii", "--stderr"},
                    "wget": {"-O", "--output-document", "-o", "--output-file", "-a"},
                    "sort": {"-o", "--output"}, "iconv": {"-o", "--output"}, "tree": {"-o"},
+                   "sdiff": {"-o", "--output"},                                     # [src: GNU-SDIFF]
                    "aria2c": {"-o", "--out", "-d", "--dir", "-l", "--log"},        # [src: ARIA2C-MAN]
                    # [src: HTTPIE-MAN] [src: XH-MAN] --output, -o FILE
                    "http": {"-o", "--output"}, "https": {"-o", "--output"},
@@ -701,6 +716,7 @@ DOCKER_COMPOSE_VALUE_OPTS = {"-f", "--file", "-p", "--project-name", "--env-file
                              "--parallel", "--ansi", "--progress"}
 DOCKER_VALUE_OPTS = {"-H", "--host", "-c", "--context", "--config", "-l", "--log-level"}
 _VAR_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+# [src: POSIX-XBD-3.216] a name: underscores, digits and alphabetics, not starting with a digit
 _ASSIGN_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 # Shell built-ins that declare variables: their NAME=value arguments are assignments, not places contacted.
 DECLARATION_BUILTINS = ("export", "local", "declare", "typeset", "readonly")
@@ -733,7 +749,9 @@ def _base_prog(w: str) -> str:
 def _strip_wrappers(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[Word]:
     """Drop `sudo`, `env VAR=x`, `timeout 10`, `uv run`, `npx` ... so the real program is first."""
     ws = list(words)
-    for _ in range(8):
+    # No round limit: each round drops at least one word or returns (docs/mapper-rules-fix-plan.md 3.2 #5;
+    # the earlier cap of 8 rounds had no source).
+    while True:
         if not ws:
             return ws
         p = _base_prog(ws[0].text)
@@ -801,6 +819,7 @@ def _split_args(prog: str, args: List[Word]):
         if t == "--":
             end_opts = True; i += 1; continue
         if t.startswith("--") and "=" in t:
+            # [src: GLIBC-ARGUMENT-SYNTAX] "To specify an argument for a long option, write --name=value"
             o, v = t.split("=", 1)
             optvals.append((o, Word(v, a.quoted, a.dynamic))); flags.append(o); i += 1; continue
         if t in unsure:
@@ -813,7 +832,9 @@ def _split_args(prog: str, args: List[Word]):
                 optvals.append((t, args[i + 1]))
             flags.append(t); i += 2; continue
         if not t.startswith("--") and len(t) > 2:
-            # -Xvalue where -X takes a value, or bundled short flags (-rn, -la)
+            # -Xvalue where -X takes a value [src: POSIX-XBD-12] (12.1: option and option-argument "in the same
+            # argument string"); bundled short flags, the last of which may take a value [src: POSIX-XBD-12]
+            # (Guideline 5) [src: GLIBC-ARGUMENT-SYNTAX]
             if t[:2] in vo:
                 optvals.append((t[:2], Word(t[2:], a.quoted, a.dynamic))); flags.append(t[:2]); i += 1; continue
             # bundled flags whose LAST letter takes a value: -rf FILE / -ne PATTERN
@@ -1059,7 +1080,9 @@ def _python_open_writes(code: str) -> List[str]:
 
 
 def _program_text_hosts(prog: str, text: str) -> List[str]:
-    return _python_literal_hosts(text) if _PYTHON.match(prog) else _literal_hosts(text)
+    # Only Python text is read (its own parser, IN18). The whole-quoted-URL rule for other program text
+    # (node, ruby, php, perl, ...) had no source and is removed (docs/mapper-rules-fix-plan.md 3.2 #6).
+    return _python_literal_hosts(text) if _PYTHON.match(prog) else []
 
 
 def _whole_urls(words: List[Word], ctx: "_Ctx") -> List[str]:
@@ -1098,15 +1121,13 @@ def _far_hosts(text: Optional[str], words: Optional[List[Word]], ctx: "_Ctx", de
 
 def _handed_on_command(args: List[Word]) -> Optional[List[Word]]:
     """The command an unknown program is asked to run, when its arguments show one by structure: the
-    words after a bare `--` (`tool shell -- curl ..`), or a shell with inline code (`tool bash -lc '..'`)."""
+    words after a bare `--` (`tool shell -- curl ..`)."""
     for i, a in enumerate(args):
         if a.text == "--" and not a.quoted:
             tail = args[i + 1:]
             return tail if tail and not tail[0].text.startswith("-") else None
-    for i, a in enumerate(args):
-        if not a.dynamic and _base_prog(a.text) in SHELLS and any(
-                re.fullmatch(r"-[a-z]*c", x.text) for x in args[i + 1:i + 4]):
-            return args[i:]
+    # (A shell with inline code among an unknown program's arguments is not read: no manual of an unknown
+    # program says it runs it. docs/mapper-rules-fix-plan.md 3.2 #17, removed.)
     return None
 
 
@@ -1449,9 +1470,9 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     prog_word = ws[0]
     if prog_word.dynamic:
         # which program runs is not known; a whole-URL argument is still a place it is pointed at
+        # which program runs is not known, so what it does with its arguments is not known either: nothing
+        # is drawn (the earlier whole-URL rule here had no source; plan 3.2, SG28)
         ctx.skip("dynamic_program")
-        for u in _whole_urls(ws[1:], ctx):
-            ctx.eff.fetches.add(host_of(u))
         return
     if sc.recovered and prog_word.quoted:
         # In a text that is not valid shell, a line that is only a quoted string (`'src/a.ts',`) still
@@ -1460,7 +1481,9 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         return
     prog = _base_prog(prog_word.text)
     args = ws[1:]
-    if prog != "[" and (prog in POSIX_RESERVED or not _PROG_OK.match(prog) or _NUMERIC.match(prog)):
+    # [src: POSIX-SH-2.9.1.1] the first word that is not an assignment or a redirection is the command name.
+    # Only a reserved word is not one (SG1). The earlier shape and number tests had no source (plan 3.2 #10).
+    if prog != "[" and prog in POSIX_RESERVED:
         ctx.skip("not_a_program")
         return
     if not prog_word.quoted and prog_word.text in ctx.functions:
@@ -1660,8 +1683,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         if ikey == "deno" and sub is None:
             ctx.skip("subcommand_not_script")       # [src: DENO-RUN-DOCS] a script is named after `run`
             return
-        for u in _whole_urls(pos[1:], ctx):
-            ctx.eff.fetches.add(host_of(u))     # a URL handed to the script as an argument
+        # (A whole URL handed to the script as an argument is not drawn: no manual says the script contacts
+        # it. docs/mapper-rules-fix-plan.md 3.2 #4, removed.)
         if pos:
             if pos[0].text == "-":
                 return
@@ -1683,14 +1706,22 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.eff.fetches.add(host_of(u))     # a program run by its path: same rule as an unknown program
         return
 
-    if prog == "perl" and not any(o in ("-e", "-E") for o, _ in optvals):
-        if pos:
-            ctx.add("executed", pos[0])  # perl script.pl
-        return
     if prog == "perl":
-        for o, v in optvals:
-            if o in ("-e", "-E"):
-                ctx.eff.fetches.update(_literal_hosts(v.text))   # inline program text
+        # [src: PERLRUN] without -e / -E the first operand is the program file. -n and -p "iterate over
+        # filename arguments" (files read); -i edits the files processed by <> in place (written). Otherwise
+        # the remaining operands are the program's own arguments: not drawn.
+        inline = any(o in ("-e", "-E") for o, _ in optvals)
+        rest = pos if inline else pos[1:]
+        if not inline and pos:
+            ctx.add("executed", pos[0])
+        looping = any(f in ("-n", "-p") for f in flags)
+        if looping and any(f.startswith("-i") for f in flags + [o for o, _ in optvals]):
+            for w in rest:
+                ctx.add("writes", w)
+        elif looping:
+            for w in rest:
+                ctx.add("reads", w)
+        return
 
     # ---- pattern-first programs
     patt_given = any(o in PATTERN_OPTS.get(prog, set()) for o, _ in optvals) or \
@@ -1721,7 +1752,7 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         cut = next((i for i, a in enumerate(args) if a.text in ("--args", "--jsonargs")), len(args))
         before = {id(a) for a in args[:cut]}
         files = [w for w in files if id(w) in before]
-    if prog in ("sed", "gsed", "perl") and any(f.startswith("-i") or f == "--in-place" for f in flags) or \
+    if prog in ("sed", "gsed") and any(f.startswith("-i") or f == "--in-place" for f in flags) or \
             any(o.startswith("-i") or o == "--in-place" for o, _ in optvals):
         for w in files:
             ctx.add("writes", w)
@@ -1893,7 +1924,10 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         has = lambda short, *longs: short in letters or ("-" + short) in flags or any(x in flags for x in longs)
         creating = has("c", "--create") or has("r", "--append") or has("u", "--update")
         extracting = has("x", "--extract", "--get")
-        if archive is not None:
+        if archive is not None and archive.text == "-" and not archive.dynamic:
+            # [src: GNU-TAR] `-` as the archive name: standard input or standard output, not a file
+            ctx.skip("standard_stream")
+        elif archive is not None:
             ctx.add("writes" if creating else "reads", archive)
         if creating:
             for w in members:

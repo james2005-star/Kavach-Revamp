@@ -95,7 +95,7 @@ def test_direction_sent_fetched_or_unknown():
 
 def test_an_edge_whose_calls_disagree_is_unknown_in_any_order():
     a = call(1, "Bash", {"command": "curl https://x.example.org/a"})
-    b = call(2, "Bash", {"command": "node -e \"fetch('https://x.example.org/b')\""})
+    b = call(2, "Bash", {"command": "python3 -c \"import urllib.request as u; u.urlopen('https://x.example.org/b')\""})
     one = run({"main": [dict(a), dict(b)]})
     two = run({"main": [dict(b), dict(a)]})
     assert edge(one, "host:x.example.org", "agent:main", "fetched")["direction"] == "unknown"

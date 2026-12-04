@@ -617,10 +617,10 @@ class LiveMapper:
             parsers = [k[len("shell_parser_"):] for k, v in st.stats.items() if k.startswith("shell_parser_") and v]
             skipped = {k[len("shell_words_skipped_"):]: v for k, v in st.stats.items()
                        if k.startswith("shell_words_skipped_") and v}
-            if eff is None and agentmap._kv_toolshape.is_terminal(tool_name):
+            if eff is None and agentmap._mapper_terminal(tool_name):
                 # a terminal tool the map has no name for: `argument_exits` read its command as shell and
-                # kept no status, so the same reader is asked again for it
-                command = agentmap._kv_toolshape.command_of(tool_name, arguments if isinstance(arguments, dict) else {})
+                # kept no status, so the same reader is asked again for it (same names and keys)
+                command = agentmap._mapper_command(tool_name, arguments if isinstance(arguments, dict) else {})
                 if isinstance(command, str):
                     eff = agentmap.parse_shell(command, cwd if isinstance(cwd, str) else None)
                     parsers.append(eff.parser or "none")
