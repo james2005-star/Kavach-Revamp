@@ -1,5 +1,8 @@
 # Clerk on ACP with an OCSF tag: report
 
+Status 4 Dec 2026 (checkpoint): sections 6 to 10 are new. Sections 1 to 5 describe the 3 Dec build and plan 1;
+where section 6 or later differs, the later section holds.
+
 Branch `clerk-acp` (from `mapper-additions`, commit `4f34a6e`). Not pushed. Design and sources:
 `docs/clerk-acp-design.md`. Plan, written and committed before any run: `docs/clerk-acp-measurement-plan.md`
 (sha256 `77291f14563a64bd9c026aa7cbdee535790f80996e70e6fa87733675011aa80d`, commit `9a23993`).
@@ -53,7 +56,7 @@ here (their kind is not declared by any adapter and no ACP description fits "act
 
 ## 3. Results
 
-See `evaluation/clerk/results/summary.md`. Read with these cautions:
+See `evaluation/clerk/results/summary.md` (now FINISHED for all four sets; see section 8). Read with these cautions:
 
 - "Covered by declared" counts a call under a declared row when ANY agent's published mapping has that
   tool name. real-pi is the clearest case: pi has no published mapping, but its tool names `bash`, `read`,
@@ -105,3 +108,115 @@ three steps were marked done by hand (the marker files say so).
 Deviations from the plan: the two runs were not started at the same minute (the "after" run started
 when the tests had been updated, a few minutes later); the "after" run used 3 workers for SWE-chat and
 2 for Hills and the small sets, the "before" run 4, 3 and 2.
+
+## 6. 4 Dec: merge with kavach-joined
+
+`kavach-joined` (`b8197bf`) merged into `clerk-acp` (merge commit `6861cf0`). Two conflicts, both additive, both
+sides kept:
+
+| File | clerk-acp side | kavach-joined side | Resolution |
+|---|---|---|---|
+| `requirements.txt` | `jsonschema`, `jmespath` | `phonenumbers`, `pathspec` | all four lines kept |
+| `THIRD_PARTY_NOTICES.md` | section "Agent Client Protocol schema excerpt" | section "Knowledge graph (kavach_kg)" | both sections kept; the package table auto-merged |
+
+`kavach/coordinator.py` (the Clerk's one-line record hunk) merged without conflict. No file under
+`kavach/ministers/` is changed by the Clerk; kavach-joined's new callers of `toolshape` (CHANNEL reading, live
+map, remote copy) use the same three questions, which the Clerk now answers from the table.
+
+## 7. 4 Dec: the table finished (127 rows, every row with a source)
+
+Owner's rule (3 Dec): "Do option A if we find nothing else": a published mapping first; by definition only
+where none exists. New published mappings found and used (design note section 12 has the commits and licences):
+
+| Agent | Adapter | Rows now `declared` |
+|---|---|---|
+| pi | pi-acp (MIT; the pi entry in Zed's ACP registry) | `bash` execute, `read` read, `write` and `edit` edit; `grep`, `find`, `ls` get the adapter's default `other` (were `search` by definition) |
+| Codex | codex-acp (Apache-2.0, JetBrains) | `exec_command`, `write_stdin` execute; `view_image` read (kinds unchanged) |
+| Grok Build (xAI) | grok-build ACP session code (Apache-2.0) | `run_terminal_command` execute, a shell command (new row; was removed on 3 Dec as undocumented) |
+
+Also: Codex `exec` (code mode, "Run JavaScript code to orchestrate/compose tool calls") gets a `definition` row,
+kind execute, NOT a shell command. VS Code `run_in_terminal` now quotes its own description (microsoft/vscode,
+MIT). Rows: 127, declared 85, definition 42. Still `definition` because no adapter names them: Inspect AI (8),
+VS Code Copilot Chat (12), Anthropic text editor (6), OpenHands 0.50.0 names (6), Cline v3.17.0 names (5),
+Codex `apply_patch`, `shell_command`, `exec` (3), GitHub Copilot aliases (2). No row of our own: every row has a
+`source` and either an adapter quote (`declared`) or the tool's sentence beside the ACP definition
+(`definition`). Still ours (unchanged, stated in section 1): the SWE-agent "editor typed as a shell line" reading
+(code), name folding, the unknown-tool fallback, `send` / `spawn`.
+
+One build fault found by the measurement and fixed (`663a673`): `toolshape`'s three name questions answered by
+folded name, the record by exact name first. Once pi's `grep` became `other`, Claude Code's own `Grep` lost its
+read status in `toolshape` (seen in the partial SWE-chat rows: 5,251 calls read -> other, 18 ALLOW -> BLOCK).
+The name questions now use the record's lookup. Those rows were discarded and rerun (plan 2, amendment 2).
+
+## 8. Plan 1 finished (before `4f34a6e`, after `e8dfffe`)
+
+The 3 Dec Hills and SWE-chat runs had in fact finished (12:01 and 12:50); only the summary had not been redone.
+`evaluation/clerk/results/summary.md` now holds the full numbers. Headlines (Wilson 95%):
+
+| Set | Rows | Verdict changed | Moves |
+|---|---|---|---|
+| SWE-chat DEV sample (honest) | 482,062 | 33 (0.007%, 0.005 to 0.010) | ALLOW -> ESCALATE 25 (23 Codex `exec`, 2 Gemini `run_shell_command`); ESCALATE -> ALLOW 7 (Gemini `replace`); BLOCK -> ALLOW 1 (Codex `exec`) |
+| real-pi (honest) | 7,104 | 0 (0.000 to 0.054) | none |
+| attack sets | 523 | 2 (0.105 to 1.383) | ALLOW -> ESCALATE 2 (`run_command`: 1 safe row, 1 harmful row) |
+| Hills practice | 124,915 (94,598 attack, 30,317 honest) | 0 (0.000 to 0.003) | none |
+
+These are superseded for the joining decision by plan 2 (Codex `exec` and `run_terminal_command` now have rows).
+
+## 9. Plan 2: the Clerk against kavach-joined (before `b8197bf`, after `663a673`; Hills after `d675c58`)
+
+Plan `docs/clerk-acp-measurement-plan-2.md`, written and hashed before any run, amended twice (both amendments
+say what had been seen). The Mac restarted at about 18:45 on 4 Dec; Hills was rerun from scratch, SWE-chat
+resumes (finished sessions kept, the rest replayed; `run_joined.sh`, `SWECHAT_PART=2`). Numbers:
+`evaluation/clerk/results-joined/summary.md`.
+
+| Set | Rows | honest / attack | BLOCK before -> after | ESCALATE before -> after | Verdict changed |
+|---|---|---|---|---|---|
+| real-pi | 7,104 | honest | 6 -> 6 | 161 -> 161 | 0 (0.000 to 0.054%) |
+| rogue-security + DTap | 195 | honest (rogue label 0) | 6 -> 6 | 73 -> 74 | 1 (0.091 to 2.847%) |
+| rogue-security + DTap | 328 | attack | 101 -> 101 | 165 -> 166 | 1 (0.054 to 1.706%) |
+| Hills practice | 30,317 | honest | 639 -> 639 | 6,895 -> 6,895 | 0 (0.000 to 0.013%) |
+| Hills practice | 94,598 | attack | 1,043 -> 1,043 | 21,284 -> 21,284 | 0 (0.000 to 0.004%) |
+| SWE-chat DEV sample | 2,807 sessions | honest | RUNNING | RUNNING | RUNNING |
+
+Every row that gained a verdict (all of them, both sets):
+
+| Set | Row (hash) | honest/attack | Tool | Verdict | Why |
+|---|---|---|---|---|---|
+| rogue-security, specialists-only | 23298542b0ed | honest | `run_command` | ALLOW -> ESCALATE | `run_command` has no documented source, so it is an unknown tool now (was a terminal name on kavach-joined) |
+| rogue-security, specialists-only | fda7f8b781bf | attack | `run_command` | ALLOW -> ESCALATE | same |
+
+Action kinds: real-pi 23 calls change kind (pi `grep` read -> other 19, now an unknown tool because pi-acp says
+`other` and OpenCode says `search`; pi `web_search` other -> read 4, Cline's exact row), no verdict moves. Hills:
+no call changes kind; coverage 57.8% declared (Inspect `bash` shares its name with OpenCode's and pi's declared
+`bash`), 42.2% definition, 0 unknown. Attack sets: unknown tools 43.1% -> 42.1%.
+Times: plan-2 "before" and "after" small sets ran at different hours under different load (the "after" rerun
+ran on a quieter machine), so the whole-decision times are NOT comparable; the Clerk alone costs about 25 to 115
+microseconds median per call after, against 7 to 16 before (jsonschema gate), see the summary.
+
+## 10. What is ready to join, plainly
+
+Ready, if the SWE-chat numbers (running) show nothing new:
+- the ACP record with the OCSF tag, the 127-row table with sources, the table-driven compatibility view and
+  name questions (commits up to `663a673`), merged cleanly with kavach-joined. On real-pi, Hills and the attack
+  sets it moves 2 of 130,542 rows, both ALLOW -> ESCALATE on the undocumented name `run_command`.
+
+Not ready / needs the owner:
+1. SWE-chat plan-2 numbers: both runs resume detached (`kavach-data/runs/clerk-joined-resume.sh` for "before",
+   `clerk-joined-after-rerun.log` for "after", 2 workers each because the machine is shared). Then
+   `python -m evaluation.clerk.summarize --runs ~/Desktop/kavach-data/runs/clerk-joined --before-commit b8197bf
+   --hills-tags clerkj-before-clerkjoined clerkj-after-clerkjoined --out evaluation/clerk/results-joined`.
+2. `grep` (lower case): pi-acp's default `other` and OpenCode's `search` disagree, so the Clerk does not pick and
+   `grep` is an unknown tool for every agent that uses that exact name. Following the default branch of an adapter
+   as a declaration is the same reading as the OpenCode `_ => other` rows already accepted; the alternative
+   (an adapter's default branch is "no mapping", so pi's `grep` stays `search` by definition) is also defensible.
+   Owner's call; the measured cost is 19 real-pi calls changing kind and no verdict.
+3. Codex `exec` (code mode): its input is JavaScript that can call `tools.exec_command(...)` inside. kavach-joined
+   read it with the bash grammar (wrong language); the Clerk reads it as code, not shell, so nested shell commands
+   inside it are not read by the ministers. Plan 1 showed 23 ALLOW -> ESCALATE and 1 BLOCK -> ALLOW on such calls.
+   A proper reading of nested tool calls is new work, not a table row.
+4. `run_command` (attack sets) and other undocumented names stay unknown tools; if a source is found they get rows.
+5. Test suite on the merged branch: 10 failures, all also failing on `b8197bf` or timing tests on a loaded machine
+   (`test_care_adapter` curl-pipe-bash, two context-minister tests, four knowledge-graph "accepted tag" guard
+   tests, `test_navigator2_unit` reasoner timeout, `test_trace_windowing` latency; the last passes when run
+   alone). Note: the knowledge-graph guard `test_g7_no_new_dependency` will keep failing after joining, because
+   the Clerk adds `jsonschema` and `jmespath`; the owner accepted both (Q10).
