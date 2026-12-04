@@ -12454,13 +12454,40 @@
      "term": "comparing one-way cryptographic hashes"
     },
     {
-     "source": "OWASP Cheat Sheet Series (CC BY-SA 4.0)",
+     "source": "Microsoft Purview documentation",
      "type": "vendor-doc",
-     "id": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Password_Storage_Cheat_Sheet.md",
-     "name": "OWASP Cheat Sheet Series (CC BY-SA 4.0)",
-     "where": "saved copy short-secrets-docs/pw.md, opened 2026-12-04",
-     "support": "- **If [Argon2id](#argon2id) is not available, use [scrypt](#scrypt) with a minimum CPU/memory cost parameter of (2^17), a minimum block size of 8 (1024 bytes), and a parallelization parameter of 1.**",
-     "term": "If \\[Argon2id\\]\\(#argon2id\\) is not available, use \\[scrypt\\]"
+     "id": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits",
+     "name": "Microsoft Purview documentation",
+     "where": "saved copy short-secrets-docs/purview.html, opened 2026-12-04",
+     "support": "…n-us/dotnet/standard/security/ensuring-data-integrity-with-hash-codes\" data-linktype=\"absolute-path\">hash</a> function that includes a randomly generated or self-supplied <a href=\"https://en.wikipedia.org/wiki/Salt_(cryp…",
+     "term": "function that includes a randomly generated or self-supplied"
+    },
+    {
+     "source": "IETF RFC 2104 (Krawczyk, Bellare, Canetti), HMAC",
+     "type": "vendor-doc",
+     "id": "https://www.rfc-editor.org/rfc/rfc2104.txt",
+     "name": "IETF RFC 2104 (Krawczyk, Bellare, Canetti), HMAC",
+     "where": "saved copy short-secrets-docs/rfc2104.txt, opened 2026-12-04",
+     "support": "However, less than L bytes is strongly",
+     "term": "less than L bytes is strongly"
+    },
+    {
+     "source": "NIST SP 800-107 Rev. 1 (August 2012)",
+     "type": "vendor-doc",
+     "id": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-107r1.pdf",
+     "name": "NIST SP 800-107 Rev. 1 (August 2012)",
+     "where": "saved copy short-secrets-docs/107.txt, opened 2026-12-04",
+     "support": "The HMAC key shall be kept secret.",
+     "term": "The HMAC key shall be kept secret"
+    },
+    {
+     "source": "NIST SP 800-224 ipd (June 2024, initial public draft)",
+     "type": "vendor-doc",
+     "id": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-224.ipd.pdf",
+     "name": "NIST SP 800-224 ipd (June 2024, initial public draft)",
+     "where": "saved copy short-secrets-docs/224.txt, opened 2026-12-04",
+     "support": "The length of the HMAC key shall be at least 128 bits.",
+     "term": "The length of the HMAC key shall be at least 128 bits"
     },
     {
      "source": "GitLab documentation",
@@ -12506,7 +12533,7 @@
      "kind": "external-source",
      "corpus_derived": false,
      "corpus_ids": [],
-     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'Slow hash, OWASP' (scrypt, Argon2id not available); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
+     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'A: fast keyed hash' (HMAC-SHA256, RFC 2104; 32-byte random key per file kept in the macOS Keychain or a 0600 file; round 2, replacing scrypt); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
     }
    },
    "introduced": {

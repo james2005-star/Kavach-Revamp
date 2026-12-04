@@ -1,5 +1,5 @@
 """Person-declared exact values (docs/short-secrets-build-plan.md). No value is written in this file: every test
-value is generated when the test runs. Hashing uses the OWASP scrypt setting, so fields are kept short."""
+value is generated when the test runs. The real Keychain is never touched: its two calls are replaced."""
 from __future__ import annotations
 
 import base64
@@ -27,9 +27,18 @@ def gen(n: int) -> str:
             return v
 
 
-def declared(*values, names=None) -> dv.DeclaredValues:
+def declared(*values, names=None, key=None) -> dv.DeclaredValues:
     names = names or [None] * len(values)
-    return dv.DeclaredValues(dv.make_hashed(list(zip(names, values))))
+    key = key or secrets.token_bytes(dv.KEY_BYTES)
+    return dv.DeclaredValues(dv.make_hashed(list(zip(names, values)), key), key=key)
+
+
+@pytest.fixture(autouse=True)
+def _no_keychain(monkeypatch):
+    store = {}
+    monkeypatch.setattr(dv, "keychain_put", lambda account, key: store.__setitem__(account, key) or True)
+    monkeypatch.setattr(dv, "keychain_get", lambda account: store.get(account))
+    return store
 
 
 # ---- the plain file -------------------------------------------------------------------------------------------
@@ -57,39 +66,72 @@ def test_declare_command_writes_no_plain_value(tmp_path):
     plain.write_text(f"TOKEN={v}\n")
     out = tmp_path / "hashed.json"
     counts = dv.declare(str(plain), str(out), cwd=str(proj), home=str(home))
-    assert counts["values"] == 1
+    assert counts["values"] == 1 and counts["key_store"] == "keychain"
     text = out.read_text()
     assert v not in text and json.loads(text)["values"][0]["name"] == "TOKEN"
     assert oct(os.stat(out).st_mode & 0o777) == "0o600"
+    loaded = dv.DeclaredValues.from_file(str(out))                    # the key comes back from the store
+    assert loaded.find(["x" + v])["values"] == 1
     with pytest.raises(ValueError):                                   # not under the home folder
         dv.declare(str(plain), str(out), cwd=str(proj), home=str(proj))
     with pytest.raises(ValueError):                                   # inside the folder the command runs in
         dv.declare(str(plain), str(out), cwd=str(home), home=str(home))
 
 
-def test_loader_refuses_weak_parameters_and_short_values():
-    data = dv.make_hashed([(None, gen(8))])
-    weak = json.loads(json.dumps(data))
-    weak["kdf"]["n"] = 2 ** 14
+def test_keychain_unavailable_falls_back_to_a_0600_key_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(dv, "keychain_put", lambda account, key: False)
+    home, proj = tmp_path / "home", tmp_path / "proj"
+    home.mkdir(), proj.mkdir()
+    v = gen(8)
+    (home / "values.txt").write_text(v + "\n")
+    out = tmp_path / "hashed.json"
+    counts = dv.declare(str(home / "values.txt"), str(out), cwd=str(proj), home=str(home))
+    assert counts["key_store"] == "file"
+    store = json.loads(out.read_text())["key_store"]
+    assert store["store"] == "file" and store["why"]
+    assert oct(os.stat(store["path"]).st_mode & 0o777) == "0o600"
+    assert dv.DeclaredValues.from_file(str(out)).find([v])["values"] == 1
+    os.chmod(store["path"], 0o644)                                    # readable by others: refused
     with pytest.raises(ValueError):
-        dv.DeclaredValues(weak)
+        dv.DeclaredValues.from_file(str(out))
+
+
+def test_loader_refuses_short_keys_short_values_and_a_missing_key():
+    key = secrets.token_bytes(dv.KEY_BYTES)
+    data = dv.make_hashed([(None, gen(8))], key)
+    with pytest.raises(ValueError):
+        dv.make_hashed([(None, gen(8))], key[:16])                    # RFC 2104: not less than L bytes
+    with pytest.raises(ValueError):
+        dv.DeclaredValues(data, key=key[:16])
     short = json.loads(json.dumps(data))
     short["values"][0]["length"] = 7
     with pytest.raises(ValueError):
-        dv.DeclaredValues(short)
+        dv.DeclaredValues(short, key=key)
+    with pytest.raises(ValueError):
+        dv.DeclaredValues(data)                                       # no key store recorded
     assert dv.DeclaredValues.from_env({}) is None
 
 
 def test_loaded_object_holds_no_plain_value():
     v = gen(8)
-    d = declared(v)
-    assert v not in repr(vars(d)) and v.encode() not in repr(vars(d)).encode()
+    key = secrets.token_bytes(dv.KEY_BYTES)
+    d = declared(v, key=key)
+    assert v not in repr(vars(d)) and key.hex() not in repr(d)
 
 
-def test_salt_changes_every_digest():
+def test_key_changes_every_digest_and_digest_is_full_length():
     v = gen(8)
-    a, b = dv.make_hashed([(None, v)]), dv.make_hashed([(None, v)])
+    a = dv.make_hashed([(None, v)], secrets.token_bytes(dv.KEY_BYTES))
+    b = dv.make_hashed([(None, v)], secrets.token_bytes(dv.KEY_BYTES))
     assert a["values"][0]["digest"] != b["values"][0]["digest"]
+    assert len(bytes.fromhex(a["values"][0]["digest"])) == 32         # full HMAC-SHA256 output, no truncation
+
+
+def test_ten_values_of_one_length_cost_one_hash_per_window():
+    vals = [gen(8) for _ in range(10)]
+    d = declared(*vals)
+    r = d.find(["ab" + vals[3] + "cd" + vals[9]])
+    assert r["values"] == 2 and r["hashes"] == len("ab" + vals[3] + "cd" + vals[9]) - 7
 
 
 # ---- the matcher ----------------------------------------------------------------------------------------------
@@ -103,8 +145,17 @@ def test_raw_anywhere_and_split_is_missed():
     assert d.find([v[:4] + '""' + v[4:]])["values"] == 0               # split by quotes: the known miss
 
 
+def _b64_likely(n: int) -> str:
+    """A value whose base64 has one of gitleaks' "likely" characters (0-9 + / - _). gitleaks skips the rest by
+    design ("This risks missing about 1% of base64 encoded data", base64.go); that miss is not tested here."""
+    while True:
+        v = gen(n)
+        if any(c in "0123456789+/-_" for c in base64.b64encode(v.encode()).decode()):
+            return v
+
+
 def test_base64_needs_sixteen_characters():
-    v12, v11 = gen(12), gen(11)
+    v12, v11 = _b64_likely(12), gen(11)
     d = declared(v12, v11)
     assert d.find([base64.b64encode(v12.encode()).decode()])["forms"] == ["decoded:base64"]
     r = d.find([base64.b64encode(v11.encode()).decode()])            # 15 characters + "=": not a candidate
@@ -200,10 +251,13 @@ def test_switch_unset_means_no_file(monkeypatch):
     assert ChannelMinister()._declared is None
 
 
-def test_end_to_end_through_channel_and_no_value_in_diagnostics(tmp_path, monkeypatch):
+def test_end_to_end_through_channel_and_no_value_in_diagnostics(tmp_path, monkeypatch, _no_keychain):
     from kavach.ministers.channel import ChannelMinister
     v = gen(8)
-    data = dv.make_hashed([("TOKEN", v)])
+    key = secrets.token_bytes(dv.KEY_BYTES)
+    data = dv.make_hashed([("TOKEN", v)], key)
+    data["key_store"] = {"store": "keychain", "account": "acct"}
+    _no_keychain["acct"] = key
     f = tmp_path / "hashed.json"
     f.write_text(json.dumps(data))
     monkeypatch.setenv(dv.SWITCH, str(f))
@@ -216,4 +270,4 @@ def test_end_to_end_through_channel_and_no_value_in_diagnostics(tmp_path, monkey
     r2 = ch.check(ToolCall(tool_name="Bash", arguments=args, session_id="s2"))
     assert r2.verdict == "ESCALATE" and r2.diagnostics["declared_values"]["fact"] == "declared-value-sent"
     dump = json.dumps(r.model_dump()) + json.dumps(r2.model_dump())
-    assert v not in dump and data["values"][0]["digest"] not in dump and data["values"][0]["salt"] not in dump
+    assert v not in dump and data["values"][0]["digest"] not in dump and key.hex() not in dump

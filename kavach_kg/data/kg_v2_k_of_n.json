@@ -5074,7 +5074,7 @@
    "data-component": 109,
    "detection-strategy": 708,
    "mitigation": 44,
-   "rule": 140,
+   "rule": 141,
    "sigma-rule": 4057,
    "step": 2028,
    "tactic": 31,
@@ -5089,11 +5089,11 @@
    "capec": 615,
    "car": 102,
    "cwe": 984,
-   "registry": 140,
+   "registry": 141,
    "sigma": 4057
   }
  },
- "graph_sha256": "c2a803bc500b3a5297da5d5566238743ef50894e9b10d28e1541bcdea924c450",
+ "graph_sha256": "f2a78d1cef9e43c6e2ec19a27adc4da7f39863bc74dc789efd9e0ce605397390",
  "totals": {
   "chains": 126,
   "distinct_chain_techniques_cited_exactly_by_a_rule": 20,

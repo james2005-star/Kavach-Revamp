@@ -2,13 +2,15 @@
 
 Counts only; no value, field or path is written. Three measurements:
 
-  hash      time of one OWASP scrypt hash (N = 2^17, r = 8, p = 1), H repetitions on fresh random input.
+  hash      time of one HMAC-SHA256 of an 8-character window (round 2: "A: fast keyed hash"), H repetitions.
   windows   for every call Kavach is given: the distinct windows of length 8 (the minimum) the matcher would
             hash for ONE declared value of that length, over the call's fields, raw and once-decoded
             (DeclaredValues.find, with the hashing counted instead of done). A call costs
             windows x one hash per declared value of that length.
-  rule      time of declared_value_rule.apply with an EMPTY hashed file (the path every call takes when the
-            list is empty), per call.
+  rule      time of declared_value_rule.apply per call with an EMPTY hashed file, with ONE declared value
+            (8 characters) and with TEN declared values (lengths 8 to 17, one each: ten distinct lengths, the
+            costly case, since windows are hashed once per distinct length). The values are random, made at run
+            time, so they match nothing; the lengths 8 to 17 are ours, for timing only.
 
   PYTHONHASHSEED=0 python -I evaluation/short_secrets/mechanics.py --out COUNTS.json [--hashes 20]
 """
@@ -56,23 +58,27 @@ def windows(fields, length=dv.MIN_LENGTH) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--hashes", type=int, default=20)
+    ap.add_argument("--hashes", type=int, default=10000)
     a = ap.parse_args()
     if os.environ.get("PYTHONHASHSEED") != "0":
         raise SystemExit("set PYTHONHASHSEED=0")
 
     hash_ms = []
-    salt = secrets.token_bytes(dv.SALT_BYTES)
+    key = secrets.token_bytes(dv.KEY_BYTES)
     for _ in range(a.hashes):
         w = secrets.token_hex(4)
         t = time.perf_counter()
-        dv._scrypt(w, salt, dv.SCRYPT_N, dv.SCRYPT_R, dv.SCRYPT_P, dv.DKLEN)
+        dv._mac(key, w)
         hash_ms.append((time.perf_counter() - t) * 1000)
 
-    empty = dv.DeclaredValues(dv.make_hashed([]))
+    def lst(lengths):
+        return dv.DeclaredValues(dv.make_hashed([(None, secrets.token_urlsafe(n)[:n]) for n in lengths], key), key=key)
+
+    lists = {"empty": lst([]), "one": lst([8]), "ten": lst(range(8, 18))}
     out = {"hash_ms": summary(hash_ms), "sets": {}}
     for set_name in ("honest", "attacks"):
-        win, rule_ms, per_unit = [], [], []
+        win, per_unit = [], []
+        rule_ms = {k: [] for k in lists}
         unreadable = 0
         for u in units(set_name):
             try:
@@ -89,15 +95,16 @@ def main() -> int:
                     win.append(w)
                     unit_w += w
                     call = ToolCall(tool_name=c.tool_name, arguments=c.arguments or {})
-                    res = MinisterResult(minister="CHANNEL", verdict="ALLOW", reason="x")
-                    t = time.perf_counter()
-                    rule.apply(empty, call, res)
-                    rule_ms.append((time.perf_counter() - t) * 1000)
+                    for name, dvs in lists.items():
+                        res = MinisterResult(minister="CHANNEL", verdict="ALLOW", reason="x")
+                        t = time.perf_counter()
+                        rule.apply(dvs, call, res)
+                        rule_ms[name].append((time.perf_counter() - t) * 1000)
             per_unit.append(unit_w)
         out["sets"][set_name] = {"units": len(per_unit), "unreadable": unreadable,
                                  "windows_per_call_len8_one_value": summary(win),
                                  "windows_per_unit_len8_one_value": summary(per_unit),
-                                 "empty_list_rule_ms_per_call": summary(rule_ms)}
+                                 "rule_ms_per_call": {k: summary(v) for k, v in rule_ms.items()}}
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1)
     print(json.dumps({"hash_ms": out["hash_ms"], **{k: v["windows_per_call_len8_one_value"] for k, v in out["sets"].items()}}))

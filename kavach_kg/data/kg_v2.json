@@ -209363,7 +209363,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 140,
+    "rule": 141,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209378,7 +209378,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 140,
+    "registry": 141,
     "sigma": 4057
    }
   },
@@ -209601,7 +209601,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "f924a8bde43ee329f6ea0d5c6c7f670ad6a750ee6ef81c29c81ca371a371bffc"
+    "sha256": "27d64950808d6de2ae927c6a8cda4fe77a3813ac85bb506a21db227826bbed82"
    },
    "sigma": {
     "files": {
@@ -295495,6 +295495,16 @@
    "src": {
     "file": "registry",
     "ref": "CHANNEL-CONTEXT:same-file-read-then-sent"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:CHANNEL-DECLARED-VALUE:declared-value-sent",
+   "kind": "rule",
+   "minister": "CHANNEL",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-DECLARED-VALUE:declared-value-sent"
    },
    "status": "active"
   },
