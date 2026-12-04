@@ -2217,3 +2217,5 @@ Owner decisions (4 Dec): join mapper-hosts into kavach-joined; plan short secret
 4 Dec ~14:15: owner said "doit": paused (SIGSTOP, not killed) the other project's tau-bench run (PID 55020 and child 55030, ~/Desktop/ai insurance/ai_insurance_exp, run_taubench.py with qwen3:8b and gemma4:12b) so the intent run has the model engine to itself. Unloaded qwen3:8b and gemma4:12b from Ollama. RESUME when intent-b and intent-c are done: kill -CONT 55020 55030. Check-in duty: resume it once both intent .done files exist.
 
 4 Dec: short secrets built (short-secrets 90a3425, pushed). Switch unset or empty list: 0 changed verdicts on MonitoringBench practice (honest 0/6,664, attack 0/40,216). Problem: OWASP scrypt (about 0.34–1.1 s per hash) times matching "anywhere" (hashing every window: median 133 windows per honest call) is about 45 s per median call and 24 min at p95 for ONE declared value, which is unusable live. Owner decision needed: which choice gives way.
+
+Owner decisions (4 Dec): short secrets use a fast keyed hash (HMAC-SHA256, key in the macOS Keychain), keeping "match anywhere"; rebuild the KG for the new rule. Short-secrets helper resumed.
