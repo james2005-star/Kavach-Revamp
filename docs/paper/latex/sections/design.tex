@@ -95,11 +95,11 @@ owning minister would otherwise ALLOW; they never add a BLOCK.\claimD\ (C3)
 
 \textbf{Where a destination came from.} If the person named every destination host in the request, a
 read-then-send BLOCK becomes ESCALATE. It never becomes ALLOW.\claimD\ (C2) The rule follows three
-published positions: recipients of data should come from the user~\cite{debenedetti2025camel}; an auto-approval classifier should not stop a send to a target the person
-named~\todo{cite: Claude Code auto mode (anthropic2026automode)}; and the ATLAS mitigation
-% CHECK: anthropic2026automode is verified and in references.bib, but the post does not say a send to a
-% person-named target should not be stopped. It lists a block rule for "sending data to a service the user never
-% specified" (the converse), and blocks a GitHub Gist share as exfiltration. Reword or confirm before citing.
+published positions: recipients of data should come from the user~\cite{debenedetti2025camel}; a deployed
+auto-approval classifier treats sending data to a service the user never specified as a block
+case~\cite{anthropic2026automode}; and the ATLAS mitigation
+% source: anthropic2026automode block rule "sending data to a service the user never specified" (reworded 5 Dec
+% after the citation check found the earlier wording unsupported).
 AML.M0030~\cite{atlas2026.11}. Whether a value came from the request is decided by exact-match black-box
 taint inference with threshold $d=0$~\cite{sekar2009blackbox}. A related ESCALATE-only rule asks the person when the map shows a contacted host that the request
 does not contain.
