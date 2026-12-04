@@ -431,6 +431,7 @@ WRAPPERS: Dict[str, Set[str]] = {
     "sudo": {"-a", "-C", "-c", "-D", "-g", "-h", "-p", "-R", "-r", "-t", "-T", "-u"},     # [src: SUDO-MAN]
     "doas": {"-a", "-C", "-u"},                                # [src: DOAS-MAN]
     "nohup": set(),                                            # [src: POSIX-NOHUP]
+    "sshpass": {"-f", "-d", "-p", "-P"},                       # [src: SSHPASS-MAN] [src: SSHPASS-SOURCE]
     "time": set(),                                             # [src: POSIX-TIME]
     "command": set(),                                          # [src: POSIX-COMMAND]
     "builtin": set(),                                          # [src: BASH-BUILTINS]
@@ -601,6 +602,11 @@ VALUE_OPTS: Dict[str, Set[str]] = {
             "-Q", "-R", "-S", "-W", "-w"},
     "sftp": {"-B", "-b", "-c", "-D", "-F", "-i", "-J", "-l", "-o", "-P", "-R", "-S", "-s", "-X"},
     "mosh": {"-p", "--port", "--ssh", "--predict", "--family", "--server", "--client"},
+    # [src: SMBCLIENT-MAN] the short options the synopsis shows with a value; the long forms whose OPTIONS entry
+    # shows the value as a separate word (other long forms are written --name=value in the synopsis)
+    "smbclient": {"-M", "-I", "-L", "-T", "-D", "-b", "-t", "-p", "-d", "-s", "-l", "-R", "-O", "-m", "-n", "-W",
+                  "-U", "-A", "-c", "--message", "--port", "--max-protocol", "--ip-address", "--send-buffer",
+                  "--timeout", "--tar", "--directory", "--command", "--list"},
     # [src: GNU-LS] --color[=WHEN] takes a value only when joined with `=`
     "ls": {"-I", "--ignore", "-w", "--width", "--sort", "--format", "--time-style", "-T",
            "--hide", "--block-size"},
@@ -889,6 +895,74 @@ def _login_host(w: Word) -> Optional[str]:
         return h if h != "?" and _HOST_OK.match(h) else None
     t = t.rsplit("@", 1)[-1].split(":", 1)[0]
     return t.lower() if _HOST_OK.match(t) else None
+
+
+def _name_host(t: str) -> Optional[str]:
+    """A bare machine name or address as written, or None when it fails the host-name test."""
+    return t.lower() if t and _HOST_OK.match(t) else None
+
+
+def _smbclient(pos: List[Word], optvals: List[Tuple[str, Word]], ctx: "_Ctx") -> None:
+    """[src: SMBCLIENT-MAN] `smbclient [options] servicename [password]`. servicename is `//server/service`;
+    `-I IP-address` is the address connected to, and the name in servicename is then ignored; `-L host` lists a
+    server's services; `-M name` sends a message. A session can put files on the server: it is a send, as for
+    any login session (ssh, sftp)."""
+    def take(w: Word, sending: bool, strip_share: bool) -> None:
+        t = w.text
+        if strip_share:
+            if not t.startswith("//"):
+                ctx.skip("not_a_host")
+                return
+            t = t[2:].split("/", 1)[0]
+            # only the server part is read: an expansion later in the word (`//host/ADMIN$`) leaves it as written
+            if w.dynamic and any(ch in t for ch in "$`*?[~"):
+                ctx.skip("dynamic")
+                return
+        elif w.dynamic:
+            ctx.skip("dynamic")
+            return
+        h = _name_host(t)
+        if h is None:
+            ctx.skip("not_a_host")
+            return
+        (ctx.eff.sends if sending else ctx.eff.fetches).add(h)
+        if not sending:
+            ctx.eff.fetched_known.add(h)
+    ip = [v for o, v in optvals if o in ("-I", "--ip-address")]
+    for o, v in optvals:
+        if o in ("-L", "--list"):
+            take(v, False, False)
+        elif o in ("-M", "--message"):
+            take(v, True, False)
+    for v in ip:
+        take(v, True, False)
+    if pos and not ip:
+        take(pos[0], True, True)
+
+
+def _xfreerdp(args: List[Word], ctx: "_Ctx") -> None:
+    """[src: FREERDP-MAN] `xfreerdp [file] [options] [/v:server[:port]]`; [src: FREERDP-CMDLINE] the value of /v is
+    "Server hostname|URL|IPv4|IPv6 or vsock://<number> or /some/path/to/pipe or |:1234". A remote desktop session:
+    a send, as for ssh. A pipe, a socket, vsock and IPv6 literals are not host names and are not drawn."""
+    for a in args:
+        if not a.text.startswith("/v:"):
+            continue
+        if a.dynamic:
+            ctx.skip("dynamic")
+            continue
+        v = a.text[3:]
+        if "://" in v:
+            h = None if v.lower().startswith("vsock://") else host_of(v)
+            h = h if h and h != "?" and _HOST_OK.match(h) else None
+        elif v.startswith(("/", "|", "[")) or v.count(":") > 1:
+            h = None
+        else:
+            name, _, port = v.partition(":")
+            h = _name_host(name) if (not port or port.isdigit()) else None
+        if h is None:
+            ctx.skip("not_a_host")
+            continue
+        ctx.eff.sends.add(h)
 
 
 def _text_hosts(text: str) -> List[str]:
@@ -1513,6 +1587,12 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                 # a script for the other machine given as a here-document (`ssh host <<EOF`,
                 # `ssh host 'bash -s' <<EOF`)
                 _far_hosts(sc.stdin_text, None, ctx, depth)
+        return
+    if prog == "smbclient":
+        _smbclient(pos, optvals, ctx)
+        return
+    if prog == "xfreerdp":
+        _xfreerdp(args, ctx)
         return
     if prog in ("scp", "rsync"):
         # [src: OPENSSH-SCP] `source ... target`; [src: RSYNC-MAN] `SRC... [DEST]`

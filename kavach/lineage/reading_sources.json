@@ -257,6 +257,22 @@
    "copy_sha256": "7bbeccb6fe9493849e7d62654ebf6ee39a6b2197d51aca12087cc9d8bb2186f4",
    "states": "-c or --command=COMMAND evaluates the commands; -C or --init-command=COMMANDS."
   },
+  "FREERDP-CMDLINE": {
+   "name": "FreeRDP client command-line table (client/common/cmdline.h of FreeRDP/FreeRDP, master)",
+   "section": "global_cmd_args: \"v\"",
+   "url": "https://raw.githubusercontent.com/FreeRDP/FreeRDP/master/client/common/cmdline.h",
+   "date_read": "2026-12-04",
+   "copy_sha256": "102d6f313ec3e90bad12cca8e101aefe761819abc6fb7a639da83eeb1ddfcc54",
+   "states": "Option v, value required, \"<server>[:port]\": \"Server hostname|URL|IPv4|IPv6 or vsock://<number> or /some/path/to/pipe or |:1234 to pass a TCP socket to use\"."
+  },
+  "FREERDP-MAN": {
+   "name": "xfreerdp(1), FreeRDP (client/X11/man/xfreerdp.1.in of FreeRDP/FreeRDP, master)",
+   "section": "SYNOPSIS; DESCRIPTION",
+   "url": "https://raw.githubusercontent.com/FreeRDP/FreeRDP/master/client/X11/man/xfreerdp.1.in",
+   "date_read": "2026-12-04",
+   "copy_sha256": "39a9fef8cd3580b20c63cc942ed326c7108bc28687c7d7d9dd1832303057be49",
+   "states": "Synopsis: xfreerdp [file] [options] [/v:server[:port]]. xfreerdp \"is an X11 Remote Desktop Protocol (RDP) client\"."
+  },
   "GEMINI-FS-DOCS": {
    "name": "Gemini CLI documentation, File system tools (docs/tools/file-system.md)",
    "section": "list_directory; glob; grep_search",
@@ -627,11 +643,11 @@
   },
   "OPENSSH-SSH": {
    "name": "OpenSSH manual page ssh(1) (openssh-portable, master)",
-   "section": "SYNOPSIS; -G; -V",
+   "section": "SYNOPSIS; DESCRIPTION; -G; -V",
    "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/ssh.1",
    "date_read": "2026-12-03",
    "copy_sha256": "4a405d11103a4c72b067e5a80fc5b2c23bf66e71eeeb5b31cf08f2f2e1d69b31",
-   "states": "-G makes ssh print its configuration and exit; -V shows the version and exits."
+   "states": "ssh [options] destination [command [argument ...]]. ssh \"connects and logs into the specified destination, which may be specified as either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]\". -G makes ssh print its configuration and exit; -V shows the version and exits."
   },
   "OSASCRIPT-MACOS": {
    "name": "macOS manual page osascript(1), macOS 26.6.2 (local man)",
@@ -1016,6 +1032,30 @@
    "date_read": "2026-12-03",
    "copy_sha256": "e43ebeafbf6edec8b54cf5967914c26e7732a8d9e0000576054fde4f22b10479",
    "states": "-l makes output line buffered (a flag)."
+  },
+  "SMBCLIENT-MAN": {
+   "name": "smbclient(1), Samba (docs-xml/manpages/smbclient.1.xml of samba-team/samba, master)",
+   "section": "SYNOPSIS; OPTIONS: servicename, password, -I|--ip-address, -L|--list, -M|--message, -c|--command",
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/docs-xml/manpages/smbclient.1.xml",
+   "date_read": "2026-12-04",
+   "copy_sha256": "4ae01f7ba1c1f23f3abbd196422140cf83c35d5a3abd9ed3567cf98c8f7863c9",
+   "states": "smbclient [options] servicename [password]. \"A service name takes the form //server/service where server is the NetBIOS name of the SMB/CIFS server offering the desired service\"; the server name \"is NOT necessarily the IP (DNS) host name of the server\". -I IP-address: \"the address of the server to connect to\"; with it the NetBIOS name component \"will be ignored\". -L host lists the services a server offers; -M sends a message to a NetBIOS name. Operations include \"getting files from the server to the local machine, putting files from the local machine to the server\". Options with a value in the synopsis: -M -I -L -T -D -b -t -p -d -s -l -R -O -m -n -W -U -A -c (and their long forms with =)."
+  },
+  "SSHPASS-MAN": {
+   "name": "sshpass(1), Sshpass User Manual (sshpass.1 of the sshpass project, SourceForge code-git, main)",
+   "section": "SYNOPSIS; DESCRIPTION; Options",
+   "url": "https://sourceforge.net/p/sshpass/code-git/ci/main/tree/sshpass.1?format=raw",
+   "date_read": "2026-12-04",
+   "copy_sha256": "5e5e09711eff0f95c1826b2969af98559e6ea599837b3abfe3ab892ed7eeeee5",
+   "states": "sshpass [-f filename | -d num | -p password | -e[env_var]] [options] command arguments. \"The command to run is specified after sshpass' own options. Typically it will be \"ssh\" with arguments, but it can just as well be any other command.\" -p gives the password, -f a file whose first line is the password, -d a file descriptor, -e an environment variable; -P sets the password prompt; -v is verbose."
+  },
+  "SSHPASS-SOURCE": {
+   "name": "sshpass main.c (SourceForge code-git, main)",
+   "section": "parse_options: getopt string",
+   "url": "https://sourceforge.net/p/sshpass/code-git/ci/main/tree/main.c?format=raw",
+   "date_read": "2026-12-04",
+   "copy_sha256": "8bbf1a5c73b7db0d73233efabd591eca4bf538776ddf702f9f5de182a730b605",
+   "states": "Options are read with getopt(argc, argv, \"+f:d:p:P:he::Vv\"): -f, -d, -p and -P take a value (attached or as the next word), -e takes an optional value attached to it, -h, -V and -v take none, and the leading '+' stops option reading at the first word that is not an option (the command)."
   },
   "STAT-MACOS": {
    "name": "macOS manual page stat(1), macOS 26.6.2 (local man)",
