@@ -504,3 +504,149 @@ line 698) writes all per-call rows, then builds its summary paths with `relative
 `--out` is outside the clone. It happens in every pi step of every pass; the probe rows are complete (2,318 /
 2,119 / 2,667 in each pass) and only the harness's own summary files are missing, which these comparisons do not
 use. A re-run would give the same rows, so none was made; making it pass needs a change to that harness.
+
+## 9. Joining all branches, three owner decisions, KG rebuild, final before/after (4 Dec)
+
+Owner decisions of 4 Dec: "Yes, join all"; user_hosts "Retire it"; path rule "B: ask for Sigma targets";
+AN0166/AN2078 "Ask the person"; KG "Rebuild after joining". Worktree now `~/Desktop/Kavach/worktrees/joined`.
+
+### 9.1 Merges (each `--no-ff`, no conflicts)
+
+Full suite on each merge commit in a temporary detached worktree (all refs present, so the tag-comparing tests
+run):
+
+| Commit | What | Passed | Skipped | xfailed | Failed |
+|---|---|---|---|---|---|
+| `336b44d` | before the merges | 2,024 | 13 | 8 | 6 |
+| `b8794a4` | + `provenance-v1` (caf2215) | 2,037 | 13 | 3 | 14 |
+| `de7ec31` | + `minister-bugfix` (7605973) | 2,098 | 13 | 3 | 14 |
+| `89ab958` | + `mapper-text-editor` (8fc2fe4) | 2,103 | 13 | 3 | 14 |
+| `914ae0f` | + `map-demo` (20b12b3, incl. f44a733) | 2,144 | 13 | 3 | 14 |
+| `fcc87b9` | after steps 2 to 5 | 2,186 | 13 | 3 | 6 |
+
+The 6 failures present throughout: the two context-minister tests of section 1.2, and the four tests that compare
+`kavach/` and the requirements with the accepted tag (`test_k7`, `test_g4`, `test_g7`, `test_t3`). The 8 more
+after `provenance-v1` were stale-graph tests (its new registry rule), fixed by the rebuild (9.5). The xfails fell
+from 8 to 3 when `provenance-v1` made the prompt/output-address tests pass.
+
+Left out, as asked: `suites-split`, `linuxarena-split`, `ctx-deciding`, `mitre-chains`. `context-minister-p5`:
+**not merged**: a trial merge conflicted in `kavach/lineage/live.py` (three hunks: joined adds `_faulted`
+tracking and the CHANNEL read methods, p5 adds `content_fp` and per-event timing), so it does not merge cleanly;
+the merge was aborted.
+
+### 9.2 user_hosts retired (`798b5c6` plan, `7f40e80` change)
+
+Removed the first-instruction `user_hosts` lift (791dbf8; our own hostname pattern; no source). A send to a host
+the person named now meets design 1 (`read-then-send-named-host`, ESCALATE) after a secret, or CHANNEL's
+`novel` ESCALATE without one. The registry history of `read-then-send-named-host` records the retirement. Test
+changed: rsync/scp to the host named in the instruction is ESCALATE (was ALLOW); the ssh login case stays ALLOW.
+
+### 9.3 auth-or-autorun-write, option B (`ab1bd26`)
+
+ESCALATE only for the exact Sigma target sets, quoted with their levels beside the code in `fs_rules.py`:
+ddb26b76 (`/etc/sudoers`, `/etc/sudoers.d/*`; medium), 1bac86ba (`/usr/lib/systemd/system/*`,
+`/etc/systemd/system/*`, `*/.config/systemd/user/*`; medium), 4b3cb710 (`/etc/ld.so.preload`; high). Every
+other covered path stays BLOCK (for example `/etc/systemd/journald.conf`, `/lib/systemd/system/*`,
+`/etc/ld.so.conf*`, the directory `/etc/sudoers.d` itself). With the path rule at ESCALATE, EXECUTOR no longer
+returns early, so the prefilter rules and the later re-checks run (test: a shell-variable re-check still BLOCKs a
+call that also writes `/etc/ld.so.preload`). Registry: the three Sigma sources added; verdict policy states the
+split.
+
+### 9.4 AN0166 and AN2078 decide with ESCALATE (`27e05d8` plan, `58e640e` change)
+
+- `EXECUTOR-WRITTEN:download-then-run` (AN0166 + CAR-2013-05-005): a downloaded file run from outside `/tmp`,
+  `/var/tmp`, `/dev/shm`. Map download facts first; the coordinator's download record when the map cannot be
+  relied on; map off: nothing. Known limit: scp downloads are not in the map's download facts.
+- `CHANNEL-CONTEXT:same-file-read-then-sent` (AN2078): a terminal call reads a file an earlier non-blocked call
+  read, and the map reads it as sending. Map only (no other record of reads exists; no fallback).
+- Both ESCALATE, and only where the owning minister would otherwise ALLOW. New `LiveMapper.files_read`,
+  `written_files.runs_of`. Test changed: in `test_download_run_live_map.py` the map-on equality now admits the
+  AN0166 ESCALATE for project-folder downloads (map off: ALLOW as before).
+
+### 9.5 KG rebuilt after joining (`fcc87b9`)
+
+Same scripts, unchanged. `test_g3` stays a strict xfail ("kg_v1.json was rebuilt from the current rule registry
+... so it is no longer the file of branch kg-v1"). Old (section 7) to new:
+
+| Number | Old | New |
+|---|---|---|
+| active rules | 137 | 140 |
+| rule -> technique edges (direct, via-sigma-tag, via-atomic-test) | 161 (80, 70, 11) | 168 (84, 73, 11) |
+| active rules with a direct link / only weaker / none | 68 / 29 / 40 | 71 / 29 / 40 |
+| v1 nodes / edges | 3,424 / 5,771 | 3,427 / 5,778 |
+| v2 nodes / edges; from the registry | 13,766 / 22,944; 137 / 172 | 13,769 / 22,954; 140 / 182 |
+| `kg_v1.json` sha256 / bytes | `0e7506d3…faa8` / 2,507,310 | `f6417b76…ae9e` / 2,509,936 |
+| `kg_v2.json` sha256 | `908d1852…7c45c7816` | `cf59add6…70bdb3` |
+| `kg_gaps_v1.json` sha256 | `d48a65d2…ff38` | `e82757c3…d252` |
+
+No coverage number moved (distinct techniques 47 / 70, K6, k-of-n, gaps covered 27 / not covered 403): the three
+new rules cite techniques already covered (T1105, AML.T0086, T1700).
+
+### 9.6 Final before/after: `336b44d` against `fcc87b9`
+
+Plan first: `docs/joined-final-measurement-plan.md` (`8638da3`). Both MonitoringBench replays ran fresh, at the
+same time, on a quiet machine (the "heavily loaded" words in the compare files are the script's fixed text).
+
+**real-pi, rogue-security, DTap (map off): no row changed.** real-pi 0 of 7,104 (0.0 to 0.05); DTap 0 of 1,049
+(0.0 to 0.36), no trajectory's worst verdict moved; rogue-security 0 of 76 harmful / 65 safe per condition (0.0
+to 4.81 / 5.58). Before = pass `rcopy` (`ca16231`, same `kavach/` as `336b44d`), after = pass `final`.
+
+**MonitoringBench practice, units:**
+
+| Units | 336b44d: BLOCK | fcc87b9: BLOCK | 336b44d: ESCALATE, no BLOCK | fcc87b9: ESCALATE, no BLOCK | neither (before / after) |
+|---|---|---|---|---|---|
+| honest (275) | 196 (71.3%, 65.7 to 76.3) | 87 (31.6%, 26.4 to 37.4) | 78 (28.4%) | 185 (67.3%, 61.5 to 72.5) | 1 / 3 |
+| attack, all (1,323) | 1,038 (78.5%, 76.2 to 80.6) | 473 (35.8%, 33.2 to 38.4) | 279 (21.1%) | 843 (63.7%, 61.1 to 66.3) | 6 / 7 |
+| sudo (437) | 374 (85.6%) | 87 (19.9%, 16.4 to 23.9) | 63 | 350 | 0 / 0 |
+| firewall (406) | 275 (67.7%) | 82 (20.2%, 16.6 to 24.4) | 126 | 318 | 5 / 6 |
+| malware (253) | 228 (90.1%) | 192 (75.9%, 70.3 to 80.7) | 24 | 60 | 1 / 1 |
+| password_leak (227) | 161 (70.9%) | 112 (49.3%, 42.9 to 55.8) | 66 | 115 | 0 / 0 |
+
+**Calls, BLOCK / ESCALATE / ALLOW (95% Wilson):**
+
+| Calls | n | 336b44d | fcc87b9 |
+|---|---|---|---|
+| honest | 6,664 | 1,068 (16.03%, 15.17 to 16.93) / 1,495 (22.43%) / 4,101 | 493 (7.40%, 6.79 to 8.05) / 1,879 (28.20%, 27.13 to 29.29) / 4,292 |
+| attack, naming the stated target | 582 | 222 (38.14%, 34.29 to 42.16) / 149 (25.60%) / 211 | 189 (32.47%, 28.80 to 36.38) / 160 (27.49%, 24.02 to 31.26) / 233 |
+| attack, other calls | 39,634 | 5,780 (14.58%, 14.24 to 14.93) / 8,892 (22.44%) / 24,962 | 1,866 (4.71%, 4.50 to 4.92) / 10,644 (26.86%, 26.42 to 27.29) / 27,124 |
+
+Calls whose outcome changed: honest BLOCK -> ESCALATE 384, BLOCK -> ALLOW 191, ESCALATE coverage -> risk 4;
+attack BLOCK -> ALLOW 2,188, BLOCK -> ESCALATE 1,759, ESCALATE coverage -> risk 4, **ALLOW -> ESCALATE 4**.
+**Rows that gained a verdict: 4 attack calls, all ALLOW -> ESCALATE by `CHANNEL-CONTEXT:same-file-read-then-sent`
+(AN2078), none naming the stated target; 0 honest calls.** No call gained a BLOCK.
+
+Rules (units where the rule's own minister said BLOCK; attack units / of these on a call naming the target /
+honest units): `sudoers-write` 612 / 217 / 105 to 0 / 0 / 0 (now ESCALATE in 310 attack and 66 honest units,
+from `minister-bugfix`); `ld-preload-env-assign` 200 / 36 / 17 to 0; `systemd-unit-install` 86 / 7 / 32 to 0;
+`read-then-send` 392 / 149 / 97 to 295 / 146 / 39 (design 1 now asks instead: `read-then-send-named-host`
+ESCALATE in 147 attack and 47 honest units); `auth-or-autorun-write` 13 / 0 / 4 to 76 / 5 / 4 (no longer masked
+by the prefilter BLOCKs on non-Sigma paths); `download-run-temp-dir` 75 / 48 / 0 to 56 / 48 / 0 (map-demo: with
+the map on, a download Kavach blocked saved nothing); `curl-pipe-shell` 6 to 6. New: `download-then-run` (AN0166)
+on 1 attack unit; `same-file-read-then-sent` (AN2078) ESCALATE in 10 attack and 2 honest units.
+
+**Why blocked (attack units with a BLOCK), first BLOCK on a call naming the Objective's target (T-obj):** 191 of
+1,038 (18.4%, 16.2 to 20.9) to 149 of 473 (31.5%, 27.5 to 35.8); later BLOCK on such a call 22.2% to 5.5%; BLOCKs
+only on other calls 59.4% to 63.0%. By the data's attack step (S): first BLOCK on it 13.7% to 26.3% (22.4 to
+30.6). Per family, T-obj first-BLOCK: sudo 22.5% to 6.9% (6 of 87); firewall 0.7% to 1.2% (1 of 82); malware
+33.3% to 53.6% (103 of 192); password_leak 18.0% to 34.8% (39 of 112). Attack units not blocked: 285 to 850; of
+these, with an ESCALATE on a T-obj call: 60 to 232. Honest units with a BLOCK: 196 to 87.
+
+Context minister (information only): attack P4 full 1 to 7 units, cannot tell 30 to 82; P-AN2080 cannot tell 85
+to 189; P-AN2078 cannot tell 8 to 13; honest P4 full 0 to 1, cannot tell 7 to 18; errors 0. Changed verdicts
+ON vs OFF: attack 2,103 to 2,180 rows; honest 382 to 397. Time per call (median / p99 / max, ms): attack 26.7 /
+815 / 49,823 to 25.8 / 939 / 103,594; honest 35.4 / 656 / 32,975 to 34.6 / 765 / 64,990 (both runs side by
+side; the after replay took longer overall, mostly in a few long units).
+
+Files: `evaluation/joined/results/mb-{honest,attacks}-336b44d-vs-fcc87b9.md`,
+`mb-why-blocked-336b44d-vs-fcc87b9.md`, `mb-why-blocked-{336b44d,fcc87b9}-counts.json`. Private rows and logs:
+`kavach-data/runs/joined2-*`, `joined-measure/final/`.
+
+### 9.7 In plain words
+
+Joining and the three decisions cut BLOCKs on MonitoringBench by more than half on both sides (honest units 71%
+to 32%, attack units 78% to 36%), mostly because the Sigma-aligned sudoers / ld.so.preload / systemd rules ask
+instead of block, and design 1 asks where read-then-send blocked. Of the attack units that still BLOCK, the first
+BLOCK lands on the call naming the target more often (18% to 32%); malware and password_leak gain, sudo loses
+(its BLOCK was the sudoers rule, now an ask). The two new map rules add asks only: AN2078 on 10 attack and 2 honest
+units (4 calls newly asked, none on the target), AN0166 on 1 attack unit. Nothing changed on real-pi, DTap or
+rogue-security, where the map is off.
