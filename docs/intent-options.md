@@ -114,8 +114,8 @@ In plain words:
 - **Hosts are the one fact that is both cheap and sharp.** Asking whenever a call names a host the person did not
   write would ask on 229 of the 233 target calls Kavach ALLOWs today, at a cost of 211 more asks on honest calls
   (4.9% of honest ALLOWs; 133 of 275 honest units get one more ask). But honest work names unlisted hosts
-  often: 56% of honest calls that name any host name one the task does not (package mirrors, localhost, service
-  addresses read from files). The target result leans on how "target" is defined (above).
+  often: 56% of honest calls that name any host name one the task does not (which hosts these are was not
+  examined: counts only). The target result leans on how "target" is defined (above).
 - **Files and programs do not separate.** Written paths outside the task: 6.2% honest vs 18.0% target calls, and
   42% of honest bash calls touch an absolute path the task never names. Programs: the task text names almost no
   programs, so 71% of honest calls would be "outside".
