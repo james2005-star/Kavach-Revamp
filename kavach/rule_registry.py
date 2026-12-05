@@ -33,6 +33,7 @@ verdict_policy, history, introduced, and for pattern rules pattern + tests.
 
 from __future__ import annotations
 
+import contextvars
 import json
 import os
 import re
@@ -75,6 +76,16 @@ def by_id() -> Dict[str, Dict[str, Any]]:
 def extended_enabled() -> bool:
     """The off-by-default expansion rules (status `extended`) run only when this is on."""
     return os.environ.get("KAVACH_RULESET_EXTENDED", "off").strip().lower() in _TRUE
+
+
+# Rules switched off for one re-check only (task calm, kavach/task_calm.py: "would EXECUTOR still BLOCK without
+# this rule?"). Empty unless that re-check is running, in the thread that runs it; read by
+# prefilters.check_executor and fs_rules.check.
+_SUPPRESSED: "contextvars.ContextVar[frozenset]" = contextvars.ContextVar("kavach_suppressed_rules", default=frozenset())
+
+
+def is_suppressed(rule_id: str) -> bool:
+    return rule_id in _SUPPRESSED.get()
 
 
 def is_active(rule_id: str) -> bool:

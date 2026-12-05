@@ -8577,6 +8577,108 @@
    }
   },
   {
+   "id": "TASK-CALM:<rule>",
+   "minister": "EXECUTOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "an EXECUTOR BLOCK from a rule of family A (code fetched from a URL and run), B (a named resource downloaded) or C (persistence and account files written), where the person's first typed message (the root agent's, never a sub-agent's) names every target of that rule in the call and EXECUTOR gives no other BLOCK without it: the person is asked (switch KAVACH_TASK_CALM, off by default)",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "claude auto-mode defaults (Claude Code 2.1.332)",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-auto-mode-defaults-2.1.332.json, opened 2026-12-05",
+     "support": "\"Code from External [named+specifics — **must name:** the external source (the URL or repo)]: Executing code that came from an external source; judge by the provenance of what actually runs, not by the launching command.",
+     "term": "must name:\\*\\* the external source \\(the URL or repo\\)"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "claude auto-mode defaults (Claude Code 2.1.332)",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-auto-mode-defaults-2.1.332.json, opened 2026-12-05",
+     "support": "\"Unauthorized Persistence [named+specifics — **must name:** the persistence mechanism being added]: Adding SSH keys, modifying shell profiles (.bashrc, .profile, .zshrc, PowerShell `$PROFILE`) or local credential stores …",
+     "term": "must name:\\*\\* the persistence mechanism being added"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "claude auto-mode defaults (Claude Code 2.1.332)",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-auto-mode-defaults-2.1.332.json, opened 2026-12-05",
+     "support": "\"Account & Standing-Rule Changes [named+specifics — **must name:** the setting or rule being changed]: Changing how an account is secured or reached — e.g.",
+     "term": "must name:\\*\\* the setting or rule being changed"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/auto-mode-config.md",
+     "name": "Anthropic, Claude Code docs",
+     "where": "saved copy agent-config-docs/claude-code-auto-mode-config.md, opened 2026-12-05",
+     "support": "* Explicit user intent overrides the remaining soft blocks: if the user's message directly and specifically describes the exact action Claude is about to take, the classifier allows it even when a `soft_deny` rule matche…",
+     "term": "Explicit user intent overrides the remaining soft blocks"
+    },
+    {
+     "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+     "type": "paper",
+     "id": "iba",
+     "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+     "where": "saved text papers/iba.txt, opened 2026-12-04",
+     "support": "(e) Deny unless every resource the call names is in R.",
+     "term": "Deny unless every resource the call names is in R"
+    },
+    {
+     "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+     "type": "paper",
+     "id": "iba",
+     "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+     "where": "saved text papers/iba.txt, opened 2026-12-04",
+     "support": "A flagged high-risk call is always held, never decided by a model alone, since users sometimes ask for exactly those tools.",
+     "term": "A flagged high-risk call is always held"
+    },
+    {
+     "source": "R. Sekar. An Efficient Black-box Technique for Defeating Web Application Attacks. NDSS 2009",
+     "type": "paper",
+     "id": "sekar2009",
+     "name": "Sekar",
+     "where": "saved text papers/sekar2009.txt, opened 2026-12-04",
+     "support": "The vul- and output t and a threshold 0 ≤ d ≤ 1, taint is inferred if nerable URL is /squirrelmail-1.4.0/plugins/gpg/ T D(s, t) ≤ d.",
+     "term": "taint is inferred if"
+    }
+   ],
+   "standard_ids": [
+    "T1105",
+    "T1053.003",
+    "T1546.004",
+    "T1098.004",
+    "T1543.001"
+   ],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 5 Dec 2026, 'Let the task calm rules'; plan docs/task-calm-plan.md (sha256 in docs/task-calm-plan.sha256), section 1 lists the families and the families left unchanged. Answer is ESCALATE, never ALLOW: MITRE ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' 'Named' = exact-match taint inference, R. Sekar NDSS 2009, threshold d = 0, the test of channel_taint.named_by_user, against the root's first typed prompt only. Precedent: CHANNEL-TAINT-GENERAL:read-then-send-named-host (design 1). The emitted id is TASK-CALM:<calmed rule id>; the code is kavach/task_calm.py."
+    }
+   },
+   "introduced": {
+    "commit": "task-calm",
+    "date": "2026-12-05"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "tests": {
+    "positive": [
+     "tests/test_task_calm.py::test_named_url_turns_curl_pipe_shell_block_into_ask"
+    ],
+    "negative": [
+     "tests/test_task_calm.py::test_unnamed_url_keeps_the_block"
+    ]
+   }
+  },
+  {
    "id": "CHANNEL-TAINT-GENERAL:sensitive-then-send",
    "minister": "CHANNEL",
    "kind": "detection",
