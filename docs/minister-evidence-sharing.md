@@ -446,3 +446,94 @@ sha256 is to be recorded in a commit **before** any count.
 | Splunk ES 7.2 "How to create risk notables"; ES 7.3 "Default risk incident rules" | help.splunk.com read |
 | Elastic "About building block rules"; detection-rules repository | elastic.co read; saved copy |
 | start-node-clue design §2, §9, §10 (head `ffe987b`) | read from branch `start-node-clue` |
+
+---
+
+## 9. Owner decisions (5 Dec) and the Step 0 build specification (fixed before any code or count)
+
+### 9.1 Decisions
+
+| # (§6) | Decision | Source of the decision |
+|---|---|---|
+| 1 | **Design A: fact sheet first.** | owner: "A: fact sheet first" |
+| 2 | **Rules-only facts.** A fact computed with AI evidence (`level: ai-evidence`, e.g. CHANNEL `ai_tool_role`, VAULT AI candidates) never enters anything that can change a verdict. | owner: "Yes, rules-only facts" |
+| 3 | The shared START and "named by the person" facts come from **the root session's first typed prompt only** (or, when a call comes before any prompt, that root call's `user_instruction`, as decided for START). Scheduled tasks, sub-agent reports, linked child sessions and other sessions are never "the person's words". CHANNEL's own vote keeps its current `user_texts` (every prompt) in Step 0, so no verdict changes. | default set by the coordinator, recorded as such |
+| 4 | **A4 and A5 are not built now.** Each changes verdicts and needs its own plan. **Open bug recorded:** NAVIGATOR POL-001 extracts destinations with its own regex (`navigator2/evidence.py` `extract_destinations`), and this can disagree with CHANNEL's reading of the same call. Step 0 counts the calls where the two fact functions disagree (information only). | default set by the coordinator |
+| 5 | Context-minister findings go on the session ledger **as information only** (`level: information`); no pairing rule may read them. | default set by the coordinator |
+| 6 | A pairing rule's verdict is owned by the minister its source points to: **CHANNEL for P1, NAVIGATOR for P2.** | default set by the coordinator |
+| 7 | **The ledger is kept by the coordinator and mirrored to the map**, so pairings still work with the map off. | default set by the coordinator |
+
+### 9.2 What Step 0 builds (structural only; no pairing rule)
+
+- `kavach/facts.py`: `Fact`, `FactSheet`, `SessionLedger`, `LedgerView`, `build_sheet`, `require_rules_only`, and an
+  empty `PAIRING_RULES`. Switch `KAVACH_FACT_SHEET`, **off by default**. Off: the coordinator runs exactly today's
+  path.
+- **Fact functions**, signature `(call, action, ledger_view)`. They get no vote and no fact sheet, so they cannot read a
+  vote or another same-call fact. They read only:
+  - the call as the ministers see it;
+  - the action kind;
+  - their own minister's state, read-only;
+  - ledger entries from earlier events.
+
+  The fact functions are:
+  - **VAULT:** the rule scan (`prefilters.check_vault`), its noted hits, and secret hits in a document write. VAULT's
+    vote reads them.
+  - **EXECUTOR:** the rule scan (`prefilters.check_executor`), its noted hits, and the path scan (`fs_rules.check`).
+    EXECUTOR's vote reads them; deobfuscation, CARE and AI stay in the vote.
+  - **CHANNEL:** destination values with the shared origin of §9.1 (3): SELF, START, OUTPUT_DERIVED, OTHER_PROMPT or
+    NOVEL. Also the session evidence (SECRET or SENSITIVE). CHANNEL's vote is not changed in Step 0: its own origin
+    rule differs from §9.1 (3), so reading the shared fact would change verdicts.
+  - **NAVIGATOR:** its own destinations and the artifacts read and written (for the A5 count). Its vote is unchanged.
+  - **The coordinator:** action kind, downloaded files run (AN0993 and AN0166 facts), and same-file-read-then-sent
+    (AN2078).
+- **Ordering:**
+  - the fact functions run in parallel;
+  - a fact function that raises is recorded as a `fact-failure` fact, and that minister's vote then computes for
+    itself, as today;
+  - the votes run as today.
+- **The ledger:**
+  - entries for a call are written **after** its decision, and entries for an observation after its results;
+  - families: `noted:<minister>`, `blocked:<minister>`, `escalated:<minister>`, `download-run`, `dest-origin:<origin>`,
+    `secret-seen`, `sensitive-seen`, `secret-candidate` (ai-evidence), `context:<kind>` (information);
+  - it merges on a late parent link;
+  - it is mirrored to the live map when the map is on (`LiveMapper.on_ledger`).
+- **Tests** (`tests/test_fact_sheet.py`):
+  - fact functions are pure: minister state is unchanged, and two runs in any order give the same sheet;
+  - fact functions take no vote or sheet argument;
+  - the ledger is read only by later calls;
+  - `require_rules_only` refuses ai-evidence and information facts;
+  - the switch off gives today's results;
+  - the switch on gives the same results on the existing minister tests.
+
+### 9.3 Step 0 measurement (amends §5 steps 0 and 3)
+
+- **Before:** a frozen copy of `ea325d3`. **After:** a frozen copy of this branch's Step 0 commit, with
+  `KAVACH_FACT_SHEET=on`. The same runner file goes into both copies; it uses only the public coordinator API and the
+  existing feeders.
+- **Data:** practice halves only.
+  - MonitoringBench honest (275 units) and attack (1,323 units), with the live map and the context minister on, fed
+    as `evaluation/monitoringbench/run.py` feeds them;
+  - AgentDojo published logs, practice half (map off, fed as start-node-clue §8.2);
+  - the SWE-chat practice sample of 2,807 sessions (`evaluation/replay/run.py`, map off).
+
+  Runs are detached with 2 workers, and logs go to `kavach-data/runs/minister-sharing-*`.
+- **Compared call by call** (key: unit or session, then call index):
+  - the decision's verdict, escalation type, `decided_by` and reason;
+  - each minister's verdict, `matched_id`, reason and `policy_ids`;
+  - observation decisions' verdicts and minister `matched_id`s.
+
+  Diagnostics are compared too, except fields that differ between two runs of the **same** `ea325d3` code on the
+  first 5 MonitoringBench honest units. Any such field is listed.
+- **Reported:**
+  - the number of mismatching calls and observations by dataset, with each mismatch's fields;
+  - misaligned units, meaning a different number of calls;
+  - the A5 disagreement count (information).
+
+  **Any mismatch is a bug.** It is reported with both numbers, fixed, and the affected dataset re-run before anything
+  further. There are no pass lines.
+- **Timing (§5 step 3):** median and 95th-percentile wall time of `Coordinator.evaluate` per call, before and after.
+  - It is measured on MonitoringBench honest practice (275 units, map and context minister on), with 1 worker, before
+    and after run one after the other while no other run of this note is going.
+  - The 1-minute load average at the start and end is reported.
+  - The per-call times from the main runs are also reported, labelled "contended" (2 workers, other jobs on the
+    machine).
