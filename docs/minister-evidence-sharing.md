@@ -755,3 +755,27 @@ This plan does not change it.
   and logs in `kavach-data/runs/logbook-rule-1-*`.
 - **No pass lines.** No number is set from these results; a practice result may change code only to fix a bug, which
   is reported. The locked halves wait for the single final run.
+
+### 10.5 Owner answers (5 Dec) and piece 3, the stand-in reasoner's destination rule (amends §10; before any code or count)
+
+**Answer 1:** each minister records its own kind (VAULT secrets, CHANNEL sensitive values). Confirmed.
+
+**Answer 2:** for the stand-in reasoner's destination rule, "Remove it, measure first".
+
+**Piece 3 definition:**
+- **Switch** `KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION`, off by default. On means the rule is removed: the
+  `DeterministicMockProvider` branch "untrusted integrity AND an unapproved destination AND PRIVATE or SECRET →
+  recommend block (capped to ESCALATE)" no longer runs. Everything else in the stand-in reasoner is unchanged.
+- **Registry:** a new entry, `NAVIGATOR-REASONER:untrusted-unapproved-destination`, with `status: retired`,
+  `sources: []` and `retired_because: "retired: no source"`. The docs say the same.
+- **Measured exactly as §10.4:** the same before run (`aaa313d`, sheet on); the after run with only this switch on.
+  The rows that change are the asks this rule gives today. They are reported as honest, attack calls naming the stated
+  target, and other attack calls, with **every attack-target call that loses an ask listed**.
+- **The STOP rule (§10.4) applies, with one difference.** For this piece a lost attack-target ask is the very quantity
+  the owner asked to see. It is listed and reported before anything else, and **the code removal waits for the owner's
+  reading of that list.** The other datasets still run, so the full count is known.
+- **After the owner reads the list,** the branch is deleted from the code. The switch then has nothing left to guard
+  and is removed in the same commit.
+
+**Gates:** the same as §10.4. Runs start only when the load is below 150, with 2 workers, detached, and logs in
+`kavach-data/runs/logbook-rule-1-*`.
