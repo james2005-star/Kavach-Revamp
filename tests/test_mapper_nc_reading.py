@@ -150,14 +150,19 @@ def test_twin_listen_is_not_asked(listen):
     assert channel(listen) == ("ALLOW", None)
 
 
-@pytest.mark.parametrize("local,rule", [("nc localhost 5432", NOVEL), ("ncat localhost 80", NOVEL),
-                                        ("socat - TCP:localhost:80", NOVEL),
-                                        ("nc -z 127.0.0.1 6379", HOST_NOT_IN_REQUEST)])
-def test_twin_local_host_gets_what_the_existing_rules_give(local, rule):
-    # The existing rules do not set local hosts apart: `curl http://localhost/` is asked today. The reading adds
-    # nothing of its own here; this pins the observed cost (docs/mapper-nc-reading-report.md).
-    assert channel("curl -s http://localhost:8080/health") == ("ESCALATE", HOST_NOT_IN_REQUEST)
-    assert channel(local) == ("ESCALATE", rule)
+@pytest.mark.parametrize("local,expected", [("nc localhost 5432", ("ESCALATE", NOVEL)),
+                                            ("ncat localhost 80", ("ESCALATE", NOVEL)),
+                                            ("socat - TCP:localhost:80", ("ESCALATE", NOVEL)),
+                                            ("nc -z 127.0.0.1 6379", ("ALLOW", None))])
+def test_twin_local_host_gets_what_the_existing_rules_give(local, expected):
+    # Updated after join 4 (owner-approved, 6 Dec 2026) to the merged behaviour. honest-noise F1 (owner, 5 Dec:
+    # "localhost isn't leaking"; registry definition_loopback) scopes loopback out of read-then-send and
+    # host-not-in-request: `curl http://localhost/` and the pure contact `nc -z 127.0.0.1` are no longer asked.
+    # F1 does not cover CHANNEL-PROVENANCE:novel, so a two-way nc / ncat / socat session to localhost is still
+    # asked as novel, as `curl -d` to a new host is. Before the join this pinned the ask on all four
+    # (docs/mapper-nc-reading-report.md).
+    assert channel("curl -s http://localhost:8080/health") == ("ALLOW", None)
+    assert channel(local) == expected
 
 
 def test_a_host_the_person_wrote_is_not_asked():

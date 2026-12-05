@@ -20,8 +20,8 @@ from kavach_kg.graph import KG, RULE_LINK_TYPES
 ROOT = Path(__file__).resolve().parents[1]
 # Rebuilt 4 Dec 2026 from the current rule registry, twice (owner decisions; first rebuild 0e7506d39990..., d48a65d20660...; was b964fd1fba51... and aa0aee546db0...).
 # The trial results file kavach_kg/data/kg_trial_v1_results.json was made on the earlier graph and is not re-run.
-V1_SHA256 = "5866a5902b9a5e63a3df8c4c6f70a696d02dd52ab755ae9db4d29c06d5fc76b0"   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
-GAPS_SHA256 = "a20e96a87e91ce42fa78a439b5daad0b89f49bfc4103cd60ac248b29b80575e3"   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
+V1_SHA256 = "5a1543499de23655d12fd4003c858a7a2c464cf68b017cdb4e28d14e4f8eb7dc"   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
+GAPS_SHA256 = "4f1bc4e94d62e696120b56b20ae76a05f18994c80818897da5f707807ee2b030"   # map-union (was a20e96a87e91...)   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
 
 
 @pytest.fixture(scope="module")

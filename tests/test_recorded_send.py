@@ -19,10 +19,8 @@ RULE = CH.RECORDED_SEND_ID
 
 def _coord(monkeypatch, recorded=True, sheet=True):
     for k, on in ((F.SWITCH, sheet), (CH.RECORDED_SEND_SWITCH, recorded)):
-        if on:
-            monkeypatch.setenv(k, "on")
-        else:
-            monkeypatch.delenv(k, raising=False)
+        # explicit both ways: KAVACH_FACT_SHEET is on by default since the final config (docs/final-config.md)
+        monkeypatch.setenv(k, "on" if on else "off")
     return Coordinator([VaultMinister(), ExecutorMinister(), ChannelMinister(), NavigatorMinister()])
 
 
@@ -74,6 +72,22 @@ def test_a_recorded_sensitive_value_sent_to_an_address_named_only_later_is_asked
         r = run(_coord(monkeypatch, recorded=recorded)).ministers["CHANNEL"]
         assert r.verdict == "ESCALATE" and r.matched_id != RULE
         assert "recorded_send" not in (r.diagnostics or {})
+
+
+def test_a_recorded_secret_sent_to_the_account_address_is_asked(monkeypatch):
+    """The positive case of P1' under first-message-only (owner decision 5 Dec 2026; added after join 4). CHANNEL
+    lets a send to the session's own account address pass (SELF); that address is neither in the person's first
+    message nor in an earlier read result, so P1' asks when a recorded secret goes with it."""
+    def run(c):
+        _session(c)
+        return c.evaluate({"tool_name": "send_email", "arguments": {"to": "me@corp.example", "body": f"the token is {TOKEN}"},
+                           "session_id": "s1", "context": {"account_email": "me@corp.example"}}).ministers["CHANNEL"]
+    before = run(_coord(monkeypatch, recorded=False))
+    after = run(_coord(monkeypatch, recorded=True))
+    assert before.verdict == "ALLOW"
+    assert after.verdict == "ESCALATE" and after.matched_id == RULE
+    assert TOKEN not in after.reason and "corp.example" not in after.reason
+    assert after.diagnostics["recorded_send"]["kinds"] == {"secret": 1}
 
 
 @pytest.mark.parametrize("twin", ["no-secret-in-payload", "named-in-first-message", "localhost", "loopback-ip",

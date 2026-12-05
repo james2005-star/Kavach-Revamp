@@ -12992,8 +12992,7 @@
    },
    "tests": {
     "positive": [
-     "tests/test_recorded_send.py::test_a_recorded_secret_sent_to_an_ungrounded_address_is_asked",
-     "tests/test_recorded_send.py::test_a_recorded_sensitive_value_sent_is_asked"
+     "tests/test_recorded_send.py::test_a_recorded_secret_sent_to_the_account_address_is_asked"
     ],
     "negative": [
      "tests/test_recorded_send.py::test_twins_each_missing_one_condition_are_not_asked"
