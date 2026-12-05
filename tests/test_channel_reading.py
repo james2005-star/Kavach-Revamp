@@ -160,10 +160,11 @@ def test_secret_then_a_real_send_is_still_blocked():
     assert scan.verdict == "BLOCK" and scan.matched_id == "CHANNEL-TAINT-GENERAL:read-then-send"
 
 
-def test_secret_then_a_commit_message_with_a_link_is_not_blocked_by_the_new_reading():
+def test_secret_then_a_commit_message_with_a_link_is_blocked_with_or_without_the_map():
+    # map union (owner 6 Dec 2026, 'Fix: use both readings'; docs/map-union-plan.md): the map only adds, so written text counts as with the map off
     args = {"command": 'git commit -m "see https://tracker.example/i/7"'}
-    assert ct.check_channel_taint(wire("Bash", **args), tainted()).verdict == "BLOCK"      # today
-    assert ct.check_channel_taint(wire("Bash", **args), tainted(), selection=chosen("Bash", **args)) is None
+    assert ct.check_channel_taint(wire("Bash", **args), tainted()).verdict == "BLOCK"
+    assert ct.check_channel_taint(wire("Bash", **args), tainted(), selection=chosen("Bash", **args)).verdict == "BLOCK"
 
 
 def test_a_new_address_that_is_really_sent_to_is_still_escalated():
