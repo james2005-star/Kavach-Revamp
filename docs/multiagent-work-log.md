@@ -2344,3 +2344,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~11:30: owner needs demo kits immediately: also paused (priority 3) reader-python-mb, task-calm-mb/base, minister-sharing-before/after, start-clue-c/co (pids in runs/*.paused). Resume after demo zips are delivered.
 
 5 Dec ~11:40: owner: demo kits urgently, 3 helpers per member. Base helper ab7a66006c472a2e8 now builds shared _base only (frozen code + setup_and_start.sh PORT). Per member: KIT (worktree demo-<name>, ports Parv 8191, Janya 8192, Pranitha 8193; verdicts.md), SLIDES+SCRIPT (shared theme), ZIP (START-HERE, clean-venv test ports 829x). Output ~/Desktop/Kavach/deliverables/demo-zips/. reader-python honest result logged earlier.
+
+5 Dec ~12:20: demo: Pranitha zip built + clean-install PASS (kavach-demo-pranitha.zip, 3.6 MB, sha256 236b583c...). Owner chose light editorial slide style (Parv/Janya) for all; Pranitha deck being restyled then re-zipped. Parv and Janya slides+scripts verified; their zips in progress.
