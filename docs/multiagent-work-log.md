@@ -2368,3 +2368,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~13:35: owner chose START pairing P1 (clue + session sensitive data + outbound send; CHANNEL owns; ESCALATE only). Helper building + measuring practice halves.
 
 5 Dec ~13:50: Monday pack started: final deck (PES deck + Parv/Janya/Pranitha slides, real map/demo renders), report update (chapters 1-9 template), A3 poster update; video = kavach-demo-v2.mp4 (sir feedback). Output ~/Desktop/Kavach/deliverables/monday-2026-12-07/, then one zip.
+
+5 Dec ~13:30: Monday zip built: ~/Desktop/Kavach/deliverables/monday-2026-12-07/Kavach-Monday-7Dec.zip (34 MB): deck (20 slides, home path stripped from slide 8 image description), video v2, report (helper still finalizing; rebuild zip if it changes), A3 poster, 3 teammate kits. Scans: no home path in pptx/docx, no token shapes.
