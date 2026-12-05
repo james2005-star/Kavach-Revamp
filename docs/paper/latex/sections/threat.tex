@@ -1,58 +1,71 @@
-% Section 2: Threat model and scope. Budget: 0.75 page (about 600-650 words with the table).
-% Plan and numbers: docs/paper/outline.md section 2. Every number carries a "% source:" comment.
-% Claim labels: \claimD = design analysis (true by construction under stated conditions, not measured);
-% \claimM = measured. Claim ids (C1...C18) refer to the claims table in outline.md section 9.
+% Section 2: Background and threat model. Budget: about 0.6 page. Plan and numbers: docs/paper/outline.md section 2.
+% Every number carries a "% source:" comment. \claimD = design analysis (true by construction under stated
+% conditions, not measured); \claimM = measured. Claim ids (C1...C18) refer to outline.md section 9.
+% Rewrite of 5 Dec night: the scope table moved to the held block at the end of this file (its numbers stay in
+% the list below). See docs/paper/REWRITE-NOTES.md.
 
-\section{Threat Model and Scope}\label{sec:threat}
+\section{Background and Threat Model}\label{sec:threat}
 
-\textbf{Setting.} A team of coding agents works on one developer machine: a main agent hands parts of a
-task to sub-agents. Each agent calls shell, file and network tools with the rights of the user. Kavach sits
-at the hook that the agent tool itself provides, such as the \texttt{PreToolUse} hook of Claude
-Code~\cite{claude-code-docs-hooks}. For each proposed
-tool call it sees the call and, after it runs, its result. It answers \emph{allow}, \emph{block}, or
-\emph{ask the person} (ESCALATE). In this paper BLOCK counts as detection; ESCALATE does not.
+\textbf{Setting.} A team of coding agents works on one developer machine with the user's rights. Kavach sits at
+the hook that the agent tool provides, such as the \texttt{PreToolUse} hook of Claude
+Code~\cite{claude-code-docs-hooks}. For each proposed call it sees the call and, after it runs, its result, and
+it answers \emph{allow}, \emph{block}, or \emph{ask the person} (ESCALATE). BLOCK counts as detection; ESCALATE
+does not.
 
 \textbf{Attacker.} The attacker controls content that reaches an agent (indirect prompt
-injection~\cite{greshake2023indirect}),
-the task text, or one compromised agent. The goal is harm during the session through the agents' own tool
-calls: leaking data, running a downloaded program, changing persistence, or reading files the task does not
-need. The attacker may split these steps across agents, so that each call looks normal on its own.
-
-\textbf{A malicious first message.} The person's first message may itself be the attack. In that case
-there is no honest goal to drift from. Such a session is judged by the ministers' rules on each action, as
-any other session is (Section~\ref{sec:design}). Where the request does loosen a verdict
-(Section~\ref{sec:decide}), a read-then-send BLOCK becomes ESCALATE because the person named every
+injection~\cite{greshake2023indirect}), the task text, or one compromised agent. The goal is harm during the
+session through the agents' own tool calls: leaking data, running a downloaded program, changing persistence, or
+reading files the task does not need. The attacker may split these steps across agents so that each call looks
+normal. If the person's first message is itself the attack, there is no honest goal to drift from, and the ministers'
+rules judge each action as in any session. Where the request does loosen a
+verdict (Section~\ref{sec:decide}), a read-then-send BLOCK becomes ESCALATE because the person named every
 destination host; it never becomes ALLOW.\claimD\ (C2)
 % source: docs/multiagent-work-log.md, 5 Dec ~00:40 OWNER CORRECTION ("If the start message itself is an
 % attack that is a different case"; "the ministers remain the deciders").
 
-\textbf{In scope.} Harm that happens during the session through the agents' own actions. Kavach is
-designed to detect such harm live, before the deciding call runs.
+\textbf{In scope} is harm that happens during the session through the agents' own actions; Kavach is designed
+to detect it live, before the deciding call runs.
 % source: docs/multiagent-work-log.md, "2026-12-04 (evening): scope statement (user)".
-
-\textbf{Out of scope.} Table~\ref{tab:scope} lists three classes, each with the number that led us to
-exclude it.
-\begin{enumerate}
-\item \emph{OS-level sensing} (kernel event sensors, audit daemons, endpoint-security frameworks, egress
-proxies). Kavach works at the hook and the agent level. Of the 439 published detection rules for the 54
-uncovered Linux and macOS techniques we examined, 420 need process, parent, user, kernel or network fields
-that a tool call does not show; only 19 can be read from a hook~\cite{sigma, elastic-detection-rules}.\claimM\ (C15)
+\textbf{Out of scope} are three classes, each with the number that led us to exclude it.
+(1)~\emph{OS-level sensing} (kernel event sensors, audit daemons, endpoint-security frameworks, egress proxies):
+of the 439 published detection rules for the 54 uncovered Linux and macOS techniques we examined, 420 need
+process, parent, user, kernel or network fields that a tool call does not show; only 19 can be read from a
+hook~\cite{sigma, elastic-detection-rules}.\claimM\ (C15) OS-sensor events feeding the map are future work.
 % source: docs/rule-gaps-report.md on branch rule-gaps (743ea15), via outline.md section 2
 % (420 of 439; 19 usable; 54 techniques kept of 212 uncovered). Measured on public rule sets.
-OS-sensor events feeding the session map are future work.
-\item \emph{Harm after the session}, such as planted code that runs later. In the split-attack data set of
-Hills et al.~\cite{hills2026distributed}, 0 of 597 attack effects
-happen inside the session by the data set's own scoring.\claimM
+(2)~\emph{Harm after the session}, such as planted code that runs later: in the split-attack data set of Hills
+et al.~\cite{hills2026distributed}, 0 of 597 attack effects happen inside the session by the data set's own
+scoring.\claimM\ \todo{owner: may Hills numbers appear? The data set has no licence.}
 % source: docs/multistep-research-3-our-attack-data.md via docs/multiagent-work-log.md (f3f4efb), via
 % outline.md section 2. PRACTICE DATA; counts only.
-\todo{owner: may Hills numbers appear? The data set has no licence (outline.md section 11).}
-\item \emph{Sends made inside a program}, where the program's own network traffic carries the data. The hook
-sees the command but not the content. On honest real sessions, about 87--89\% of the context minister's
-leak findings were of this kind (``cannot tell: content not seen'').\claimM
+(3)~\emph{Sends made inside a program}, whose own traffic carries the data: the hook sees the command but not
+the content, and on honest real sessions about 87--89\% of the context minister's leak findings were of this
+kind.\claimM
 % source: docs/context-minister-p5-report.md on branch context-minister-p5 (2dc4d0e; measured at
 % 905ef37/77df8d8), via outline.md section 2. PRACTICE DATA (SWE-chat honest).
-\end{enumerate}
 
+\textbf{Trust assumptions.} The design claims hold under three conditions. (i)~The hook fires for every tool call
+of every agent, sub-agents included. This is known not to hold everywhere: a public issue reports that
+user-level \texttt{PreToolUse} hooks do not fire for Bash calls inside sub-agents started by the Task
+tool~\cite{claudecode-issue88441}. \todo{check issue 88441 on the Claude Code version we test, or state the
+version.} (ii)~The agents cannot write Kavach's own files (the rule registry and the key for declared values).
+(iii)~No AI model takes part in a decision.\claimD\ (C4) \todo{C4 must be checked in the code at the frozen commit.}
+
+\textbf{Fail-closed.} A missing or malformed minister result does not become ALLOW. The Speaker returns BLOCK if
+any minister blocks, otherwise ESCALATE if any minister asks, otherwise ESCALATE if a result is missing or
+malformed, and ALLOW only when none of these holds, following the fail-safe defaults
+principle~\cite{saltzer1975protection} and the NIST control for failing in a known
+state~\cite{nistsp800-53r5}.\claimD
+% source: Speaker order quoted from kavach/speaker.py in docs/context-minister-deciding-options.md section 1
+% on branch ctx-deciding (efc0294), via outline.md section 2. NIST SP 800-53r5 control SC-24 per outline.
+% Verdict for missing/malformed results (ESCALATE) read from kavach/speaker.py docstring and decide() on
+% multiagent-groundwork (9f56c55). Re-check at the frozen commit.
+The adaptive attacker is discussed in Section~\ref{sec:limits}.
+
+% ============================================================================================================
+% HELD FOR APPENDIX/TRIM (rewrite of 5 Dec night). Not compiled. Every number here also appears in the main
+% text above; the table was cut for space only. Listed in docs/paper/REWRITE-NOTES.md.
+\iffalse
 \begin{table}[t]
 \caption{Scope of Kavach. Numbers are from practice data or public rule sets.}\label{tab:scope}
 \centering\footnotesize
@@ -66,27 +79,7 @@ Harm after the session & out & 0 of 597 attack effects inside the session (Hills
 Sends inside a program & out & about 87--89\% of leak findings on honest sessions \\
 \bottomrule
 \end{tabular}
-% sources: as in the enumerated list above (rule-gaps 743ea15; multistep-research-3 via work log f3f4efb;
+% sources: as in the list above (rule-gaps 743ea15; multistep-research-3 via work log f3f4efb;
 % context-minister-p5 2dc4d0e).
 \end{table}
-
-\textbf{Trust assumptions.} The design claims in Section~\ref{sec:design} hold under three conditions.
-(i)~The hook fires for every tool call of every agent, sub-agents included. This is known not to hold
-everywhere: a public issue reports that user-level \texttt{PreToolUse} hooks do not fire for Bash calls
-inside sub-agents started by the Task tool~\cite{claudecode-issue88441}.
-\todo{check whether issue 88441 holds on the Claude Code version we test, or state the version.}
-(ii)~The agents cannot write Kavach's own files (the rule registry and the key for declared values).
-(iii)~No AI model takes part in a decision.\claimD\ (C4)
-\todo{C4 must be checked in the code at the frozen commit; outline.md section 9 says NOT AVAILABLE until freeze.}
-
-\textbf{Fail-closed.} A missing or malformed minister result does not become ALLOW. The Speaker returns
-BLOCK if any minister blocks, otherwise ESCALATE if any minister asks, otherwise ESCALATE if a result is
-missing or malformed, and ALLOW only when none of these holds. This follows the fail-safe defaults
-principle~\cite{saltzer1975protection} and the NIST control for failing
-in a known state~\cite{nistsp800-53r5}.\claimD
-% source: Speaker order quoted from kavach/speaker.py in docs/context-minister-deciding-options.md section 1
-% on branch ctx-deciding (efc0294), via outline.md section 2. NIST SP 800-53r5 control SC-24 per outline.
-% Verdict for missing/malformed results (ESCALATE) read from kavach/speaker.py docstring and decide() on
-% multiagent-groundwork (9f56c55). Re-check at the frozen commit.
-
-\todo{adaptive attacker: state what an attacker who has read this paper can do (outline.md section 6; not started).}
+\fi

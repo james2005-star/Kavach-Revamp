@@ -1,116 +1,83 @@
-% Section 1: Introduction. Budget: 1 page (about 850-950 words). Plan: docs/paper/outline.md sections 0 and 1.
-% Every number carries a "% source:" comment. \claimD = design analysis; \claimM = measured.
-% PRACTICE DATA = from a practice half we have looked at; final numbers come from one run on the locked halves.
+% Section 1: Introduction. Budget: about 1 page. Plan: docs/paper/outline.md sections 0 and 1, rewritten 5 Dec night
+% to the agreed arc: lead with the QUESTION, not the product. Every number carries a "% source:" comment.
+% \claimD = design analysis; \claimM = measured. PRACTICE DATA = from a practice half we have looked at.
 % Claim ids (C1...C18) refer to the claims table in outline.md section 9.
-%
-% TITLE OPTIONS for the owner (each under 15 words; none says "first"; outline says no title agreed yet):
-%   T1. Kavach: A Rules-Only Security Layer with a Live Session Map for Coding-Agent Teams
-%   T2. Guarding Coding-Agent Teams with Source-Traced Rules and a Live Session Map: A Measured Study
-%   T3. What Hook-Level Rules Can and Cannot See in Coding-Agent Teams: A Study on Real Sessions
-% Note: the system name "Kavach" does not identify the authors, but the owner may prefer T2 or T3 for review.
+% Must not claim (outline.md section 0): "first ..."; "Kavach catches split attacks"; per-action checking missing
+% split attacks as OUR finding; general statements about small models; marketing words.
 
 \section{Introduction}\label{sec:intro}
 
-Coding agents now work in teams. A main agent splits a task and hands the parts to sub-agents. Each agent
-runs shell, file and network tools on a real machine with the rights of the user. Text that an agent reads,
-such as a web page or a file, can carry instructions that the agent then follows~\cite{greshake2023indirect}.
-A team adds a new way to cause harm. One agent reads a private file, a second copies it, and a third sends it
-out. Each step looks normal on its own; only the chain is harmful. Published studies show that monitors which
-check one agent or one action at a time miss such chains. In one study, a per-agent monitor flagged 3.4\% of
-successful split attacks by a team, against 82.4\% when one agent did the whole task
-alone~\cite{kitaoka2026minilab}. Other studies report the same problem for coordinated
+Coding agents now work in teams: a main agent hands parts of a task to sub-agents, and each runs shell, file and
+network tools on a real machine with the user's rights. Text that an agent reads can carry instructions that it
+then follows~\cite{greshake2023indirect}. A team adds a way to cause harm: one agent reads a private file, a second
+copies it, a third sends it out. Each step looks normal; only the chain is harmful, and published studies show
+that monitors which check one agent or one action at a time miss such chains. In one, a per-agent monitor flagged 3.4\% of successful split attacks by a team, against 82.4\% when one agent
+did the whole task~\cite{kitaoka2026minilab}; others report the same for coordinated
 agents~\cite{makins2026fakelab}, for attacks spread over many sessions~\cite{hills2026distributed}, and for
 production monitors of coding agents~\cite{remedios2026redteamautomode}. We take this problem from that work;
-we do not claim it as our finding.
+it is not our finding.
 % source: outline.md section 1, numbers table (MiniLab 3.4% vs 82.4%, via docs/paper/related-work-mas-2026.md
 % 37dbe73 and novelty sweep section 2.1). Published, not ours. Same wording as sections/related.tex.
 
-Two styles of guard are common. A per-call rule pack sees one call at a time, so it cannot see that the
-current call completes a chain begun by another agent. A monitor built on a language model can be steered by
-text planted in what it reads~\cite{greshake2023indirect}, and its answer does not name a rule that a person
-can check. \todo{cite: LLM monitors give different answers to the same input, or drop this point (outline.md
-section 1 lists it without a source)}
+A monitor built on a language model can be steered by text planted in what it reads~\cite{greshake2023indirect},
+and its answer names no rule a person can check.
+\todo{cite: LLM monitors give different answers to the same input, or drop this point} A per-call rule pack
+avoids both but sees one call at a time. This paper asks: \emph{what can rules at the agent's hook see in a team
+of coding agents, and what can they not?}
 
-This paper presents Kavach, a security layer for teams of coding agents. Kavach sits at the hook that the agent
-tool itself provides~\cite{claude-code-docs-hooks}. For each proposed tool call it answers allow, block, or ask
-the person (ESCALATE). It uses rules only; no AI model takes part in a decision.\claimD\ (C4) The rules are
-split among five ministers: VAULT (secrets), EXECUTOR (dangerous commands), CHANNEL (data leaving the machine),
-NAVIGATOR (fit to the task) and an advisory context minister. Each rule is taken from a published source, such
-as MITRE ATT\&CK~\cite{attackv20.1}, Sigma~\cite{sigma} or gitleaks~\cite{gitleaks}, and keeps that source's
-own severity. For example, Sigma level \emph{high} asks for a prompt review, so a rule that follows such a
-Sigma rule asks the person; it does not block.\claimD\ (C5)
+We study it with Kavach, a rules-only layer at the agent tool's hook~\cite{claude-code-docs-hooks}. For each
+proposed tool call it answers allow, block, or ask the person (ESCALATE); no AI model takes part in a decision.\claimD\ (C4) Four ministers vote: VAULT (secrets), EXECUTOR
+(dangerous commands), CHANNEL (data leaving the machine) and NAVIGATOR (fit to the task); a fifth, the context
+minister, only advises. Each rule is taken from a published source, such as MITRE ATT\&CK~\cite{attackv20.1},
+Sigma~\cite{sigma} or gitleaks~\cite{gitleaks}, and keeps that source's severity (Sigma level \emph{high} asks
+for a prompt review, so such a rule asks the person; it does not block).\claimD\ (C5)
+A live session map draws every action of every agent onto one graph, with an edge from each sub-agent to the
+agent that started it, and some rules read it when the final action of a chain is proposed.\claimD\ (C3) Both
+ideas come from operating systems, the kernel hook and the provenance graph~\cite{hossain2017sleuth,
+milajerdi2019holmes}; we did not invent either, and apply both to a team of agents.
 % source: outline.md section 3 (five ministers; Sigma medium/high -> ESCALATE, minister-bugfix 1b9a93e);
 % sections/design.tex (KNOW). C4 and C5 must be audited at the frozen commit (outline.md section 9: NOT AVAILABLE).
-A live session map is the team's memory. The Mapper draws every action of every agent onto one graph of
-agents, files, programs and hosts, with an edge from each sub-agent to the agent that started it. Some rules
-read this map when the final action of a chain is proposed, so they can see steps that other agents
-took.\claimD\ (C3) The two ideas come from operating systems. A kernel hook stops one call in time;
-provenance graphs link events across a whole machine~\cite{hossain2017sleuth, milajerdi2019holmes}. We did
-not invent either idea. We apply both, together, to a team of agents.
-% source: outline.md section 1 ("We did not invent these ideas. We applied them.", guide-talk-script section 3);
-% outline.md section 3 (WATCH; docs/map-for-honest-work.md section 1, e64c39c). Wording avoids "report
-% afterwards" because of the open CHECK on SLEUTH/HOLMES in sections/design.tex.
+% source: outline.md section 1 ("We did not invent these ideas. We applied them."); outline.md section 3 (WATCH;
+% docs/map-for-honest-work.md section 1, e64c39c).
 
-We measure Kavach on published data and on real developer sessions. Each data set was split into a practice
-half and a locked half by a rule committed before we read the data. We fix the system only on the practice
-halves and run the locked halves once, on frozen code. Every share has a 95\% Wilson
-interval~\cite{wilson1927probable}, and we set no pass or fail lines. BLOCK counts as detection; ESCALATE
-does not, and we report the two apart.
+Each data set has a practice half and a locked half, split by a rule committed before we read it; we fix the
+system only on practice halves, and the locked halves run once on frozen code. Shares carry 95\% Wilson
+intervals~\cite{wilson1927probable}, no pass line is set, and BLOCK (detection) is reported apart from ESCALATE.
+On the practice halves, the answers are:
 % source: outline.md section 4.0 (halves; Wilson; owner decision 2 Dec: no pass lines; BLOCK vs ESCALATE).
-On the practice halves the live map equals the map built afterwards from the record in 9,901 of 9,901 real
-sessions, and 99.88\% of sub-agents have a recorded parent.\claimM
-% source: outline.md section 4 RQ3 (9,901/9,901: docs/results-restated.md section 9, mapper-live 7288c16;
-% 19,882/19,905 = 99.88%: results-restated section 10, mapper-additions 4f34a6e). PRACTICE DATA (SWE-chat).
-\todo{final locked-half number: map fidelity on the SWE-chat locked half}
 
-We also report what did not work. On the MonitoringBench practice half~\cite{kaufman2025basharena}
-\todo{cite: MonitoringBench (jotautaite2026monitoringbench, not in references.bib)}, 31.6\% of honest units and
-35.8\% of attack units contain a BLOCK, so at the level of whole runs the rules do not separate attacks from
-honest work.\claimM
-% source: outline.md section 4 RQ1/RQ2 (87/275 = 31.6%, 26.4-37.4; 473/1,323 = 35.8%, 33.2-38.4),
-% docs/joined-report.md section 9.6, kavach-joined fcc87b9. PRACTICE DATA. (466/1,323 at 1ccdfd2,
-% start-node-clue docs/start-node-clue-design.md section 9.)
-\todo{final locked-half number: MonitoringBench honest and attack units with a BLOCK}
-Multi-step patterns built exactly as MITRE states them did not separate split attacks from honest work either,
-and local AI models answered questions about the map less reliably than code lookups (best 77.9--78.1\% of
-800 questions, against exact answers from code).\claimM\ Kavach therefore does not, today, catch split attacks
-in general.
-% source: outline.md section 5 items 1 and 5 (context minister p2, context-minister-p2 7a3a39c; map-reading
-% test, overseer-maptest c34e4b8, gpt-oss:20b 77.9% / 78.1%, code 200/200 per band). PRACTICE DATA.
-% The MITRE-pattern result was measured on Hills (no licence): the sentence gives no Hills number.
-\todo{owner: keep the MITRE-pattern sentence if Hills results may appear (outline.md section 11)}
-% Claim C13 is NOT SUPPORTED, so the text says plainly that Kavach does not catch split attacks in general.
+\emph{Single steps are often visible, at a cost} (Section~\ref{sec:q1}). About 61\% of MonitoringBench
+attack-target calls are flagged (30.8\% blocked, 30.4\% asked), against 35.9\% of honest
+calls.\claimM\ Making each rule follow its source exactly, for example ``loopback is not exfiltration'', cut
+honest blocks from 487 to 226 and left the 179 target blocks unchanged.\claimM\
+\emph{Whole sessions barely separate} (Section~\ref{sec:q2}): 35.2\% of attack runs and 31.6\% of honest runs
+contain a block.\claimM\ \emph{The reason is that most checks have no memory} (Section~\ref{sec:q3}): the
+public sources are single-event rules, and of 439 published rules for uncovered techniques only 19 can be read
+from a hook.\claimM\ \emph{A live map can be that memory} (Section~\ref{sec:q4}): it equals the map rebuilt
+afterwards in 9,901 of 9,901 real sessions, links 99.88\% of sub-agents to a parent, and is read exactly by code,
+where the best local model we tested answered 77.9--78.1\% of path questions right.\claimM\ \emph{Using the map
+for context is noisy or fails} (Section~\ref{sec:q5}): a published grounding rule separates hijacked from honest
+AgentDojo runs (69.03\% against 12.07\%), but seven other uses add nothing, miss most attacks, or flag most
+honest work.\claimM\ \emph{In teams}, the same map links steps taken by different agents (Section~\ref{sec:q6}); we
+show cases it links and do not claim to catch split attacks in general.
+% source: 61% DERIVED by us from 179 + 177 of 582 (docs/join-3-2026-12-05.md section 5); 35.9% = 2,392/6,664
+% (docs/honest-noise-fixes2-report.md, "From the start" table). 487 -> 226 and 179 unchanged: same table.
+% source: units: docs/join-3-2026-12-05.md section 5 (466/1,323; 87/275).
+% source: 439/19: docs/rule-gaps-report.md (rule-gaps 743ea15) via outline.md section 2.
+% source: 9,901/9,901 (docs/results-restated.md section 9, mapper-live 7288c16); 19,882/19,905 = 99.88%
+% (results-restated section 10, mapper-additions 4f34a6e) via outline.md section 4 RQ3. PRACTICE DATA (SWE-chat).
+% source: map-reading test (overseer-maptest c34e4b8; work log 4 Dec ~03:45): gpt-oss:20b 77.9% / 78.1%.
+% source: docs/intent-map-research.md section 7.2 (intent-map 412b744), R-SPILL ref A.
+% Claim C13 is NOT SUPPORTED: the text says plainly that general split-attack detection is not claimed.
 
-Finally, we propose a next step and label it as design. The person's first message states the goal of the
-session; a hijacked session drifts from it. We draw that message as a START node on the map. On published
-AgentDojo logs~\cite{debenedetti2024agentdojo} (practice half, no Kavach code), a published grounding
-rule~\cite{lim2026spillway} fired on 161 of 1,334 honest runs (12.07\%) and on 1,081 of 1,566 successful
-injections (69.03\%), but also on 18.93\% of runs where it should stay silent.\claimM\ Used as a clue that
-asks only when it meets, in the same call, a hit that the decision table merely notes, it changed
-0 calls on the practice halves.\claimM\ We therefore propose that ministers share the facts behind their votes, not only the votes,
-so that such clues can meet other evidence.\claimD
-% source: docs/intent-map-research.md section 7.2 on branch intent-map (412b744): R-SPILL ref A, honest 161/1,334
-% (12.07%, 10.43-13.93), succeeded 1,081/1,566 (69.03%, 66.70-71.27), hard negatives 67/354 (18.93%,
-% 15.19-23.33). Design A result: docs/start-node-clue-design.md section 9 on branch start-node-clue (code
-% 1ccdfd2): 0 calls changed on MonitoringBench, AgentDojo and SWE-chat practice halves. Evidence sharing:
-% docs/minister-evidence-sharing.md on branch minister-sharing (design A: per-call fact sheet + session ledger).
+\textbf{Contributions.} (1)~A step-by-step measured answer to what hook-level rules see in coding-agent teams,
+on real developer sessions and published agent data, with practice and locked halves
+(Section~\ref{sec:eval}). (2)~Rules traced to public sources with their sources' severity, and the finding that
+following each source exactly removes honest noise (Sections~\ref{sec:know}, \ref{sec:q1}). (3)~A live
+multi-agent session map as the team's memory, measured for fidelity and readability
+(Sections~\ref{sec:watch}, \ref{sec:q4}). (4)~Results, most of them negative, for ten measured ways of using
+that map for context (Section~\ref{sec:q5}).
+% source: outline.md section 0, Contributions (owner's agreed shape, 4 Dec), re-ordered to the arc of 5 Dec night.
+% Old item 5 (START-node clue and evidence sharing) is now part of item 4.
 
-\textbf{Contributions.}
-\begin{enumerate}
-\item A hook-level security layer for agent teams whose live session map is the team's memory; rules at the
-final action read the map (Section~\ref{sec:design}).
-\item Rules traced to published sources, each keeping its source's severity, with no rule fitted to our data
-(Section~\ref{sec:know}).
-\item A measured study on real data with practice and locked halves, 95\% Wilson intervals and no pass lines
-(Section~\ref{sec:eval}).
-\item Negative results on detecting multi-agent attacks, each measured (Section~\ref{sec:negative}).
-\item A proposed START-node clue and evidence sharing between ministers, measured only on published
-AgentDojo logs (Section~\ref{sec:negative}).
-\end{enumerate}
-% source: outline.md section 0, Contributions (owner's agreed shape, 4 Dec); item 5 added by the owner-approved
-% framing of 5 Dec (writing brief). Where item 5 lives (Section 3 or 5) is for the coordinator to fix.
-
-Section~\ref{sec:threat} states the threat model, Section~\ref{sec:design} the design and
-Section~\ref{sec:eval} the evaluation. Section~\ref{sec:negative} reports what did not work,
-Section~\ref{sec:limits} the limits, Section~\ref{sec:related} related work, and
-Section~\ref{sec:conclusion} concludes.
+\todo{final locked-half number: map fidelity on the SWE-chat locked half; MonitoringBench units with a BLOCK.}

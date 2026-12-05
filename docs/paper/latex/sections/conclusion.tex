@@ -1,36 +1,32 @@
-% Section 8: Conclusion. Budget: about 0.3 page (about 230-280 words). Plan: outline.md section 8.
+% Section 7: Conclusion. Budget: about 0.3 page. Plan: outline.md section 8, rewritten to the arc of 5 Dec night.
 % \claimD = design analysis; \claimM = measured. Final numbers wait for the locked-half run.
 
 \section{Conclusion}\label{sec:conclusion}
 
-Teams of coding agents act on real machines, and a harmful chain can be split so that each step looks
-normal. Kavach is a hook-level, rules-only security layer for such teams. Each of its rules comes from a
-published source and keeps that source's severity, and a live session map lets rules at the final action
-see what other agents did.\claimD
-
-We measured it with practice and locked halves, 95\% Wilson intervals and no pass lines.
-\todo{final locked-half number: one line each for cost to honest work, attacks blocked, map fidelity,
-ablations and latency.} On the practice halves the live map matched the map built afterwards in every real
-session we replayed.\claimM
+We asked what rules at the agent's hook can see in a team of coding agents. On practice data the answer comes in
+steps. Single steps are often visible, at a real cost to honest work, and that cost falls when each rule follows
+its source exactly. Whole sessions barely separate, and the public rule sources are almost all single-event
+rules with no memory. A live session map can be that memory: it matched the map built afterwards in every real
+session we replayed, and code reads it exactly where the local models we tested did not.\claimM\ Using the map for
+context is where the limits show: a published grounding rule separates hijacked from honest AgentDojo runs, but
+noisily, and most other uses we measured added nothing, missed most attacks, or flagged most honest work. In teams the map links steps
+taken by different agents; Kavach does not, today, catch split attacks in general.\claimM
+\todo{final locked-half number: one line each for single steps, sessions, map fidelity, ablations and latency.}
 % source: outline.md section 4 RQ3, 9,901/9,901 SWE-chat practice sessions (mapper-live 7288c16). PRACTICE DATA.
-What did not work matters as much. On whole runs the rules did not separate attacks from honest work, and
-patterns as MITRE states them did not either; Kavach does not, today, catch split attacks in
-general.\claimM
 % source: outline.md section 5 items 1 and 3; claim C13 NOT SUPPORTED (outline.md section 9). PRACTICE DATA.
+% Section IV gives every number; none is repeated here.
 
-Three directions follow. First, the START node: on the practice half of published AgentDojo logs, drift from the person's first message
-flagged far more hijacked runs than honest ones (69.03\% against 12.07\%), but paired with a noted hit in the same call it changed no call on our practice
-halves.\claimM\ It needs a better partner.
-% source: docs/start-node-clue-design.md section 9, branch start-node-clue (code 1ccdfd2): 0 calls changed;
-% signal: docs/intent-map-research.md section 7.2 (intent-map 412b744), 69.03% vs 12.07% of runs.
-Second, ministers that share facts, not only votes: a fact sheet filled before any minister votes, in the
-manner of shared value labels~\cite{debenedetti2025camel, costa2025fides} and blackboard
-systems~\todo{cite: Hearsay-II (Erman et al. 1980), not in references.bib}. Any pairing of facts would need
-its own published source and could only ask the person.\claimD
-% source: docs/minister-evidence-sharing.md section 0, branch minister-sharing (design A; pairings ESCALATE only,
-% each with its own source and switch). Its plumbing alone changed no verdict on 42,051 AgentDojo practice calls
-% (docs/multiagent-work-log.md 5 Dec ~11:10, minister-sharing 2410ba2); not stated in the text above.
-Third, wider sight: events from operating-system sensors feeding the map, reading the code that agents write
-for harm that comes after the session, and a study of an attacker who knows the design.
-\todo{adaptive attacker: drop "a study of an attacker who knows the design" from future work if Section VI
-reports it.}
+Three directions follow. First, the START node needs a better partner: alone it flags far more hijacked runs than
+honest ones, yet no pairing we measured caught a new run.\claimM\ Second, ministers that share facts, not only votes:
+a fact sheet filled before any minister votes, in the manner of shared value
+labels~\cite{debenedetti2025camel, costa2025fides} and blackboard
+systems~\todo{cite: Hearsay-II (Erman et al. 1980), not in references.bib}, is in place and changes nothing on its
+own; any pairing of facts would need its own published source and could only ask the person.\claimD\ Third, wider
+sight: events from operating-system sensors feeding the map, reading the code that agents write for harm that comes
+after the session, and a study of an attacker who knows the design.
+% source: docs/start-node-clue-design.md sections 9 and 12, branch start-node-clue (A: 0 calls; P1: 0 new caught
+% runs); signal: docs/intent-map-research.md section 7.2 (intent-map 412b744).
+% source: docs/minister-evidence-sharing.md section 0 and section 9, branch logbook-rule-1 (design A; pairings
+% ESCALATE only, each with its own source and switch; plumbing changed 0 verdicts); fact sheet ON in
+% docs/final-config.md.
+\todo{adaptive attacker: drop ``a study of an attacker who knows the design'' if Section~\ref{sec:limits} reports it.}

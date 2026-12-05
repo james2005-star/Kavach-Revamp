@@ -1,19 +1,21 @@
 % Abstract: 150-200 words. To be \input inside \begin{abstract}...\end{abstract} in main.tex (coordinator).
-% Practice-data numbers are kept out of the abstract except the AgentDojo counts, which are labelled.
-% Final numbers wait for the locked-half run.
-Coding agents now work in teams on real machines. A chain of actions split across agents, or a hijacked
-chain, can look harmless at every step. We present Kavach, a hook-level
-security layer for such teams. It uses rules only; no AI model takes part in a decision. Five ministers judge
-each proposed tool call, and every rule is taken from a published source, such as MITRE ATT\&CK, Sigma or
-gitleaks, with that source's own severity. A live session map of every agent's actions serves as the team's
-memory, and some rules read it at the final action of a chain. We measure Kavach on real developer sessions
-and published agent data, with practice and locked halves, 95\% Wilson intervals and no pass lines.
-\todo{final locked-half number: one sentence of main results.} We report negative results: on whole runs the
-rules do not separate attacks from honest work, and multi-step patterns as MITRE states them do not either.
-As a next step we propose a START node that marks drift from the person's first message. On the practice half
-of published AgentDojo logs, a published grounding rule fired on 12.07\% of honest runs and 69.03\% of
-successful injections. We also propose that ministers share evidence, not only votes.
+% Rewritten 5 Dec night to the agreed arc (question first; single steps, sessions, memory, the map, uses of the
+% map, multi-agent, limits). Practice-data numbers are labelled. Final numbers wait for the locked-half run.
+What can rules at the agent's hook see in a team of coding agents, and what can they not? We study this
+question with Kavach, a rules-only layer whose ministers judge each proposed tool call by rules traced to public
+sources such as MITRE ATT\&CK, Sigma and gitleaks. On practice data, single steps are often visible: 30.8\% of
+MonitoringBench attack-target calls are blocked and 30.4\% more are referred to the person, at a real cost,
+since 35.9\% of honest calls are flagged too. Whole runs barely separate (35.2\% of attack runs and 31.6\% of
+honest runs contain a block), and the public rule sources are almost all single-event rules with no memory. A
+live session map of every agent's actions can serve as that memory: it equals the map rebuilt afterwards, and
+code reads it exactly where the local models we tested did not. Using the map for context gives mixed results.
+On published AgentDojo logs, a published grounding rule fired on 69.03\% of successful injections and 12.07\%
+of honest runs; seven other uses added nothing, missed most attacks, or flagged most honest work. We report each result, the
+multi-agent cases that only the map links, and the limits. \todo{final locked-half number: one sentence.}
+% source: target calls 179/582 (30.76%) BLOCK and 177 (30.41%) ESCALATE; honest 487 + 1,905 of 6,664 = 2,392
+% (35.89%): docs/honest-noise-fixes2-report.md, "From the start of this work" table (branch honest-noise; code
+% 83ea1b5) and docs/join-3-2026-12-05.md section 5 (kavach-joined). PRACTICE DATA.
+% source: units 466/1,323 (35.22%) and 87/275 (31.64%): docs/join-3-2026-12-05.md section 5. PRACTICE DATA.
 % source: 12.07% (161/1,334) and 69.03% (1,081/1,566): docs/intent-map-research.md section 7.2, branch
 % intent-map 412b744 (R-SPILL ref A). PRACTICE DATA, published AgentDojo logs, no Kavach code.
-% source: "do not separate": outline.md section 5 items 1 and 3 (joined-report section 9.6, fcc87b9;
-% context-minister-p2 7a3a39c). PRACTICE DATA; the MITRE-pattern clause rests on Hills (owner decision open).
+% "seven other uses": fingerprints, the agent's plan, START design A, P1, P1', intent B, intent C (Section IV-E).

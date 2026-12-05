@@ -1,4 +1,5 @@
-% Section 7: Related work. Budget: 0.75 page (about 600-650 words).
+% Section 6: Related work. Budget: 0.75 page (about 600-650 words). Unchanged in the rewrite of 5 Dec night except the
+% cross-reference to the map-fidelity results (now Section IV-D, sec:q4).
 % Plan: docs/paper/outline.md section 7; descriptions and numbers from docs/paper/novelty-sweep-2026-12.md
 % section 2.1 and outline.md. Only keys present in docs/paper/references.bib are \cite'd; all others are
 % \todo{cite: ...}. Every quote and number must be re-read at the source before submission (novelty sweep
@@ -6,15 +7,14 @@
 
 \section{Related Work}\label{sec:related}
 
-\textbf{Split attacks across agents and steps.} Several studies show that checking one action, or one
-agent, at a time misses harm spread over many. In one study, a per-agent monitor flagged 3.4\% of successful
-split attacks by a three-agent team, against 82.4\% when one agent did the whole task alone~\cite{kitaoka2026minilab}.
+\textbf{Split attacks across agents and steps.} The problem of Section~\ref{sec:intro} is reported for a
+three-agent team~\cite{kitaoka2026minilab}, coordinated agents under per-agent
+monitoring~\cite{makins2026fakelab}, attacks spread over pull requests~\cite{hills2026distributed}, and production
+LLM monitors of coding agents, which failed to block over 55\% of attacks in one red-team
+study~\cite{remedios2026redteamautomode}; our measurements replicate it at most.
+% MiniLab 3.4% vs 82.4% is stated in the Introduction (sections/intro.tex) and not repeated here (rewrite 5 Dec).
 % source: outline.md section 1 table (MiniLab 3.4% vs 82.4%), via docs/paper/related-work-mas-2026.md (37dbe73)
 % and novelty sweep section 2.1. Published, not ours.
-Similar results are reported for coordinated agents under per-agent monitoring~\cite{makins2026fakelab}, for attacks spread over pull requests~\cite{hills2026distributed},
-and for production LLM monitors of coding agents, which failed to block over 55\% of attacks in one red-team
-study~\cite{remedios2026redteamautomode}. We take this problem from that work.
-Our own measurements replicate it at most; we do not claim it as a finding.
 % source: outline.md section 0 "What we must not claim"; section 1 table ("fail to block over 55% of attacks").
 
 \textbf{Deterministic, stateful monitors for coding agents.} Tether runs each shell command in a sandbox,
@@ -26,8 +26,8 @@ AGATE places an authorisation and data-provenance gate at the harness boundary w
 path; in its evaluation, 6 of 11 benign scenarios contained denials~\cite{zhang2026agate}.
 % source: outline.md section 7; novelty sweep section 2.1 (AGATE row).
 FORGE and the sasy-guard Claude Code hook rebuild the session as a graph and check every call with Datalog
-rules; no evaluation of the hook has been published~\cite{palumbo2026forge, sasylabs2026sasyguard}. Kavach shares this shape. It differs in that every rule is traced to a public
-source and takes that source's severity, and in that its multi-agent map is measured on real sessions (Section~\ref{sec:eval}, RQ3).\claimM
+rules; no evaluation of the hook has been published~\cite{palumbo2026forge, sasylabs2026sasyguard}. Kavach shares this shape; it differs in tracing every rule to a public source and its severity, and in measuring
+its multi-agent map on real sessions (Section~\ref{sec:q4}).\claimM
 
 \textbf{Cross-agent flow defences.} ActiveSecHarness carries taint labels through files shared by agents in
 a coding harness, with a deterministic kernel; it is evaluated on 252 fixtures and 24 synthetic
@@ -35,28 +35,26 @@ trajectories~\cite{hegelich2026activesecharness}. SafeFlow blocks a forbidden so
 collaboration graph of agents, but its labels come from an LLM~\cite{dai2026safeflow}. SEAgent matches
 privilege-escalation paths across agents before a tool runs~\cite{ji2026seagent}.
 Multi-agent extensions of capability defences find that single-agent guarantees do not simply compose
-across agents~\cite{petersgill2026multicamel}. These systems show the cross-agent idea; our addition is
-evidence from real sessions rather than fixtures.
+across agents~\cite{petersgill2026multicamel}. Our addition to the cross-agent idea is evidence from real
+sessions rather than fixtures.
 % source: novelty sweep section 2.1 (ActiveSecHarness, SafeFlow, SEAgent rows); register row
 % petersgill2026multicamel ("CaMeL's guarantees do not compose across agents").
 
 \textbf{Capability and information-flow redesigns.} CaMeL~\cite{debenedetti2025camel},
 FIDES~\cite{costa2025fides} and Progent~\cite{shi2025progent} change how the agent is
-built, or how its privileges are set, so that some attacks cannot happen. Their guarantees are stronger than
-ours. Kavach needs no change to the agent and gives weaker, rule-level guarantees.\claimD
+built, or how its privileges are set, so that some attacks cannot happen. Their guarantees are stronger;
+Kavach needs no change to the agent and gives weaker, rule-level ones.\claimD
 
 \textbf{Rule and policy languages.} AgentSpec enforces user-written rules at run time~\cite{wang2025agentspec};
-Kavach's NAVIGATOR runs on the Invariant guardrails engine~\cite{invariantlabs-guardrails}. Such rules
-usually judge one call. Kavach's map-reading rules judge a call against the state of the whole team.
-ChainWatch proposes kill-chain-aligned detection of multi-step attacks on agents as a design
+Kavach's NAVIGATOR runs on the Invariant guardrails engine~\cite{invariantlabs-guardrails}. Such rules usually judge one call; Kavach's map-reading rules
+judge it against the state of the team. ChainWatch proposes kill-chain-aligned detection of multi-step attacks on agents as a design
 specification~\cite{narayan2026chainwatch}.
 % source: register row narayan2026chainwatch (quote: "The framework presented here is a design specification.").
 
 \textbf{LLM guards and monitors.} LLM-based guards~\cite{chennabasappa2025llamafirewall} and classifiers such as Claude
 Code auto mode, reported at a 0.4\% false-positive rate on 10,000 real actions~\cite{anthropic2026automode},
-judge actions with a model. Kavach keeps every model out of the decision. Our
-claim that local models read the map less reliably than code stays limited to the models we tested; a
-distilled open model has been shown to match frontier monitors on standard suites~\cite{ferrao2026gleipnir}.
+judge actions with a model; Kavach keeps every model out of the decision, and its
+map-reading result stays limited to the models we tested, since a distilled open model has been shown to match frontier monitors on standard suites~\cite{ferrao2026gleipnir}.
 % source: outline.md section 1 table (0.4% FPR on 10,000 real actions); outline.md section 0 "What we must
 % not claim" (map-reading claim stays narrow); novelty sweep section 0 item 12.
 
@@ -68,8 +66,8 @@ applies it at the agent hook, live, and across a team.
 
 \textbf{Evaluation.} AgentDojo provides prompt-injection tasks and published logs~\cite{debenedetti2024agentdojo};
 other benchmarks test the security mechanisms of coding-agent harnesses~\cite{zhu2026harnesssecuritybench}
-and approval decisions with harmless look-alike tasks~\cite{wu2026caper}. Our per-rule harmless look-alikes
-follow this published idea. A recent survey notes that block rates alone mislead~\cite{dantas2026safeagents}.
+and approval decisions with harmless look-alike tasks~\cite{wu2026caper}, which our per-rule look-alikes
+follow. A recent survey notes that block rates alone mislead~\cite{dantas2026safeagents}.
 % source: register rows wu2026caper (safe twin; "Kavach must cite and not claim twin idea as new"),
 % dantas2026safeagents ("block rates alone mislead").
 

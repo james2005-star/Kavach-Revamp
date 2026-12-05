@@ -39,26 +39,29 @@
 \todo{keywords}
 \end{IEEEkeywords}
 
-% Contributions (outline section 0): (1) a security layer for agent teams whose live session map is the
-% memory; (2) rules traced to public sources, taking each source's own severity; (3) a measured study on
-% real data with practice and locked halves and 95% Wilson intervals; (4) honest negative results.
+% Rewrite of 5 Dec night: the paper follows the agreed arc. It leads with the question "what can hook-level
+% rules see in coding-agent teams, and what can they not?" and answers it step by step in Section IV (Q1 single
+% steps; Q2 long sessions; Q3 why: no memory; Q4 the live map as memory; Q5 using the map for context; Q6 agent
+% teams). The old Section V "What did not work" (sections/negative.tex) is merged into Section IV-E (Q5).
+% Every move or cut is listed in docs/paper/REWRITE-NOTES.md; the old draft is on branch paper-draft-v1.
 % Do NOT claim: "first guard/inline/multi-agent guard"; "Kavach catches split attacks".
 
+% Section I: about 1 page.
 \input{sections/intro}
 
-% Section 2: about 0.75 page. Outline section 2.
+% Section II: about 0.6 page. Outline section 2.
 \input{sections/threat}
 
-% Section 3: about 2 pages, one architecture figure. Outline section 3.
+% Section III: about 1.6 pages, architecture figure and map-pair figure. Outline section 3.
 \input{sections/design}
 
+% Section IV: about 4.5 pages, Q1-Q6. Outline sections 4 and 5.
 \input{sections/evaluation}
 
-\input{sections/negative}
-
+% Section V: about 0.6 page. Outline section 6.
 \input{sections/limits}
 
-% Section 7: about 0.75 page. Outline section 7.
+% Section VI: about 0.75 page. Outline section 7.
 \input{sections/related}
 
 \input{sections/conclusion}

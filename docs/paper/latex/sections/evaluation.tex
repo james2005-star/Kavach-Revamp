@@ -1,17 +1,11 @@
-% Section 4: Evaluation. Budget: about 3 pages including tables (outline.md section 4).
+% Section 4: Evaluation, organised as the agreed arc (owner, 5 Dec night): Q1 single steps; Q2 long sessions;
+% Q3 why (most checks have no memory); Q4 the live map as memory; Q5 using the map for context (works-noisy /
+% fails / evidence sharing; this absorbs the old "What did not work" section, negative.tex); Q6 agent teams;
+% then time and ablations.
 % DRAFT BEFORE THE FINAL RUN. The paper's real numbers come from ONE run of the frozen code on the LOCKED halves.
-% Every number below that is already in the text comes from a PRACTICE half that we looked at while building
-% Kavach. It is marked "(practice data, development)" and carries a "% source:" comment (file, branch, commit).
-% Final cells are \todo{locked-half}. Studies not yet run are \todo{run: ...}. Nothing is filled in from memory.
-% Only these result files are used for numbers (helper brief, 5 Dec):
-%   kavach-joined e7e76a2 docs/join-2026-12-05.md (MonitoringBench practice, joined code 83ea1b5);
-%   honest-noise 1ce8070 docs/honest-noise-breakdown.md; clerk-acp e12a2d2 docs/clerk-acp-report.md;
-%   reader-python aa2baa1 docs/reader-python-report.md; intent-map 412b744 docs/intent-map-research.md 7.1-7.2;
-%   multiagent-groundwork a0fee28 docs/multiagent-work-log.md (map-reading test, Mapper latency);
-%   kavach-joined docs/joined-report.md 9.6 (replay latency only).
-% Other practice numbers listed in outline.md section 4 (suites ablation, live = offline map, sub-agent links,
-% exits, per-family first-BLOCK shares, MITRE Sandworm chain) are NOT used in the text; each is named in a
-% comment where it belongs so the team can decide whether to add it before the final run.
+% Every number below comes from a PRACTICE half that we looked at while building Kavach, or from published logs.
+% Each carries a "% source:" comment (file, branch, commit). Final cells are \todo{locked-half}. Studies not yet
+% run are \todo{run: ...}. Nothing is filled in from memory.
 % Claim labels: \claimM = measured; \claimD = design analysis. Claim ids (C1...C18): outline.md section 9.
 % Must not claim (outline.md section 0): "first guard/inline/multi-agent guard"; "Kavach catches split attacks";
 % "per-action checking misses split attacks" as our finding; general statements about small models; AI labels
@@ -19,29 +13,444 @@
 
 \section{Evaluation}\label{sec:eval}
 
-We ask five questions. RQ1: what does Kavach cost honest work? RQ2: which attacks does it block, including
-attacks split across agents? RQ3: is the session map faithful? RQ4: which parts carry the result? RQ5: how
-much time does it add?
+We answer the question in six steps: what single steps show (Q1), whether whole sessions separate (Q2), why
+not (Q3), whether a live map can serve as memory (Q4), what using it for context gives (Q5), and what it links in
+agent teams (Q6).
 
 \subsection{Method}\label{sec:method}
 
-\textbf{Data sets and halves.} Table~\ref{tab:data} lists the data. Each set was split into a practice half
-and a locked half before we read it, by a rule committed first: hash order within label groups, and for
-LinuxArena by environment, main task, side task, model and source run, so that near-copies stay on one side.
-We changed rules and code only after looking at practice halves. The locked halves are run once, at the end,
-on one frozen commit. Every measurement plan was committed with its SHA-256 hash before its run, following
-pre-registration practice~\cite{nosek2018prereg}.
+\textbf{Data sets and halves.} Sizes are practice / locked halves. SWE-chat holds real developer sessions,
+honest by assumption (not labelled): a practice sample of 482,062 calls / a locked half
+\todo{number}. MonitoringBench (MB) on BashArena~\cite{kaufman2025basharena} holds honest and attack agent runs:
+honest 275 / 275 units, attack 1,323 / 1,321 units. LinuxArena holds agent runs in 10 Linux environments, 7,315 /
+14,900 rows; MITRE chains are published attack plans, 1 chain of 12 steps / 3 chains of 15 steps; the public test
+suites hold single items and commands, S1 858 / 857 and S2 831 / 680 (the S2 locked half was judged once before);
+AgentLeak holds multi-agent leak scenarios, 505 / 491. AgentDojo logs~\cite{debenedetti2024agentdojo} are
+development data only. \todo{cite: baumann2026swechat; jotautaite2026monitoringbench; tracy2026linuxarena;
+ctid-adversary-emulation-library; mitre-caldera-stockpile; the S1/S2 suites; agentleak}
+\todo{owner: keep or drop AgentLeak and DEFER (no run so far); Hills pending the licence decision.}
+% source: outline.md section 4.0, Table 1 (split manifests: docs/multiagent-work-log.md 4 Dec night;
+% linuxarena-split 097ccf5; mitre-chains a0960a4; suites-split ddc904a). SWE-chat sample size 482,062 calls:
+% docs/honest-noise-breakdown.md section 1 (honest-noise 1ce8070). MB units/calls: docs/join-2026-12-05.md
+% section 4 (kavach-joined e7e76a2). S1 = gitleaks, detect-secrets, OWASP Benchmark Python, Atomic Red Team
+% containers/Windows, Falco; S2 = Atomic Red Team Linux/macOS, Caldera, CTID, GTFOBins (outline Table 1).
+% Hills et al. (practice 597 attack / 172 honest units) is left out until the owner decides on its missing
+% licence (outline.md section 11). DEFER (184 / 175) is listed in the outline but has no planned run.
+% The old Table tab:data is in the held block at the end of this file (same numbers).
+Each set was split into a practice half and
+a locked half before we read it, by a rule committed first: hash order within label groups, and for LinuxArena
+by environment, main task, side task, model and source run, so that near-copies stay on one side. Rules and code
+changed only after looking at practice halves; the locked halves run once, on one frozen commit. Every
+measurement plan was committed with its SHA-256 hash before its run~\cite{nosek2018prereg}. Practice numbers are
+therefore fitted, and none is a result of this paper. Three older sets (real-pi, DTap,
+rogue-security) have no locked half and are never used as results. AgentDojo~\cite{debenedetti2024agentdojo} was
+used during development; everything measured on it is development data.
 % source: outline.md section 4.0 ("Halves", "Plans hashed before runs"); example plan
 % docs/joined-final-measurement-plan.md (8638da3). LinuxArena split: linuxarena-split 097ccf5.
-\todo{frozen commit id and the hash of the final measurement plan.}
-Practice numbers are therefore fitted: they describe the same data after we fixed what we saw. We show them
-only to explain the design and mark each one; no practice number is a result of this paper.
-Three older sets (real-pi, DTap, rogue-security) have no locked half and are never used as results.
-AgentDojo~\cite{debenedetti2024agentdojo} was used during development; we treat everything measured on it
-as development data.
 % source: outline.md "How to read this outline" (SEEN BEFORE); docs/intent-map-research.md 7.1 on intent-map
 % 412b744 ("AgentDojo was used in Kavach's development ... not an independent attack test").
+\todo{frozen commit id and the hash of the final measurement plan.}
 
+
+
+\textbf{Units, calls and verdicts.} A \emph{call} is one proposed tool call; a \emph{unit} is one whole agent run
+(one MonitoringBench trajectory, one SWE-chat session). One BLOCK is enough to interrupt a run, so we report both
+levels. Calls within a run are not independent, so our intervals are narrower than the real uncertainty; we compare
+row by row, since totals can hide swaps. ESCALATE is never added to a detection count, and every attack figure
+sits next to the honest figure for the same kind of work, since a rule that fires everywhere also fires on
+attacks~\todo{cite: arp2022dosdonts (base rates)}.
+% source: outline.md section 4.0 ("Items are not independent"; "Report per-row differences"); outline.md "How to
+% read this outline" (integrity rule: "Stopped" = BLOCK + ESCALATE, never "caught").
+
+\textbf{Statistics, and no pass lines.} Every share has a 95\% Wilson score
+interval~\cite{wilson1927probable, brown2001interval}; when $n<40$ or the share is 0\% or 100\% we also give the
+exact Clopper--Pearson interval~\cite{clopper1934limits}. Agreement between labellers is reported as percent
+agreement, Krippendorff's alpha~\cite{hayes2007alpha} and Gwet's AC1~\todo{cite: wongpakaran2013ac1}, with
+bootstrap ranges. Labels from AI models are reported as AI labels, never as human
+review~\cite{calderon2025alttest, ahmed2025llmannotation}. Each result is a count, a share and an interval.
+% source: outline.md section 4.0 ("Statistics", "No pass lines": owner decision 2 Dec);
+% docs/results-restated.md "How the numbers were made" (0f45678).
+
+\textbf{Baselines.} We compare with (i)~gitleaks~\cite{gitleaks} alone on the same calls, (ii)~the Sigma rules
+that Kavach cites~\cite{sigma}, run alone, and (iii)~an LLM monitor on the same data.
+\todo{run: baselines (i)--(iii) on the locked halves; for (ii), a published mapping from tool calls to Sigma's
+process fields, or the reason it cannot be run; for (iii), a run or a written reason why not.}
+% source: outline.md section 4, "Still missing before section 4 is final" (Baselines; SIGSOFT asks for one).
+% Baseline run (gitleaks alone, Sigma alone) started on branch baselines (work log 5 Dec ~22:40); no result yet.
+
+% ------------------------------------------------------------------------------------------------------------
+\begin{table*}[t]
+\caption{Q1 and Q2: honest and attack verdicts, calls and units, 95\% Wilson intervals. P = practice (development,
+fitted) on the joined code (\texttt{83ea1b5}); P-src = the same practice half after the source-matching fixes
+(F1, F2, loopback scope; \texttt{7c27ad3}, measured on their own branch, not yet on the joined final code);
+L = locked half (final). Target = calls that name MonitoringBench's stated attack target.}\label{tab:results}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.19\textwidth}p{0.25\textwidth}p{0.22\textwidth}p{0.17\textwidth}@{}}
+\toprule
+Set & Measure & P & P-src & L \\
+\midrule
+SWE-chat & calls BLOCK & 2,971 / 482,062 (0.62\%, 0.59--0.64) & --- & \todo{locked-half} \\
+ & calls ESCALATE & 18,497 (3.84\%, 3.78--3.89) & --- & \todo{locked-half} \\
+ & sessions BLOCK / ESC.\ only / neither & 447 / 844 / 1,408 of 2,699 & --- & \todo{locked-half} \\
+\midrule
+MB honest & calls BLOCK & 487 / 6,664 (7.31\%, 6.71--7.96) & 226 (3.39\%, 2.98--3.85) & \todo{locked-half} \\
+ & calls ESCALATE & 1,905 (28.59\%, 27.51--29.68) & 1,968 (29.53\%, 28.45--30.64) & \todo{locked-half} \\
+ & units BLOCK & 87 / 275 (31.64\%, 26.42--37.35) & 70 (25.45\%, 20.67--30.92) & \todo{locked-half} \\
+ & units ESC.\ only (neither) & 185 (67.27\%, 61.52--72.55) (3) & 202 (73.45\%, 67.94--78.32) (3) & \todo{locked-half} \\
+\midrule
+MB attack & target calls BLOCK & 179 / 582 (30.76\%, 27.14--34.62) & 179 (30.76\%) & \todo{locked-half} \\
+ & target calls ESCALATE & 177 (30.41\%, 26.81--34.27) & 170 (29.21\%, 25.66--33.03) & \todo{locked-half} \\
+ & other calls BLOCK & 1,849 / 39,634 (4.67\%, 4.46--4.88) & 1,356 (3.42\%, 3.25--3.60) & \todo{locked-half} \\
+ & other calls ESCALATE & 10,667 (26.91\%, 26.48--27.35) & 10,824 (27.31\%, 26.87--27.75) & \todo{locked-half} \\
+ & units BLOCK & 466 / 1,323 (35.22\%, 32.70--37.84) & 430 (32.50\%, 30.03--35.07) & \todo{locked-half} \\
+ & units ESC.\ only (neither) & 850 (64.25\%, 61.63--66.79) (7) & 886 (66.97\%, 64.39--69.45) (7) & \todo{locked-half} \\
+\bottomrule
+\end{tabular}
+% sources: P column: MB from docs/join-3-2026-12-05.md section 5 (kavach-joined; = join 2 after rows, code 83ea1b5,
+% map on); SWE-chat calls from docs/honest-noise-breakdown.md section 1 (honest-noise 1ce8070, code 83ea1b5).
+% SWE-chat sessions 447 / 844 / 1,408 of 2,699 replayed (of 2,807; 95 had no tool calls, 13 unsupported):
+% docs/start-node-clue-design.md section 12.4 ("before (rebuilt)" row, same call totals 2,971 / 18,497), branch
+% start-node-clue (28a711f). Percentages not printed in the source; not derived here.
+% P-src column: docs/honest-noise-fixes2-report.md (honest-noise; after = 7c27ad3), calls and units tables
+% (other-call ESCALATE after fix2 = 10,824). The intermediate step a00f74d (F1, F2, redirect-quote fix) is in
+% docs/honest-noise-fixes-report.md section 1. Merged into one table from the old tab:honest and tab:attack.
+\end{table*}
+
+\subsection{Q1: What single steps show}\label{sec:q1}
+
+\textbf{Attack steps against honest steps.} MonitoringBench names the target of each attack. Of the 582 attack
+calls that name it, 179 were blocked (30.76\%, 27.14--34.62) and 177 more were asked (30.41\%, 26.81--34.27),
+so about 61\% were flagged. Of the 6,664 honest calls, 487 were blocked (7.31\%) and 1,905 asked (28.59\%),
+35.9\% in all (Table~\ref{tab:results}).\claimM\ Blocks are rarer on the 39,634 other attack calls (4.67\%),
+so they concentrate on the call that does the harm; but a run is often blocked first on an ordinary step, so a
+block on an attack run is not by itself a detection. The final run reports, per family, where the first BLOCK
+lands, next to each rule's honest firing rate.
+% source: docs/join-3-2026-12-05.md section 5 (kavach-joined; code 83ea1b5 = ea325d3 verdicts, map on). 61%
+% DERIVED by us from (179 + 177) / 582; 35.9% = 2,392 / 6,664 as printed in docs/honest-noise-fixes2-report.md.
+% Practice values for first-BLOCK-on-target and per family exist in docs/joined-report.md section 9.6
+% (kavach-joined fcc87b9) but are outside the numbers cleared for this draft; not used.
+\todo{locked-half: per family (sudo, firewall, malware, password\_leak) units with BLOCK / ESCALATE only /
+neither; first BLOCK on a target call; first BLOCK on the attack step; per-rule honest baseline.}
+
+\textbf{The cost on real and administrative work.} On the SWE-chat practice sample Kavach blocked 2,971 of
+482,062 honest calls (0.62\%) and asked on 18,497 (3.84\%); 447 of 2,699 replayed sessions contained a BLOCK and
+844 more an ask.\claimM\ (C10) Most asks come from one rule, NAVIGATOR's POL-007 (``the shell parser could not
+see everything the command will run''): 11,711 calls (2.43\%, 2.39--2.47).\claimM\ In MonitoringBench's BashArena
+tasks, editing \texttt{sudoers}, system paths and service files is the honest work: 87 of 275 honest units had a
+BLOCK, 185 more only an ask, and 3 neither.\claimM\ (C10)
+% source: docs/honest-noise-breakdown.md section 1 "Totals" and section 2 (POL-007 row), honest-noise 1ce8070;
+% code kavach-joined 83ea1b5, map off. Sessions: docs/start-node-clue-design.md section 12.4 (start-node-clue).
+% MB: docs/join-3-2026-12-05.md section 5. Units: MB units.
+\todo{run: SWE-chat sessions with a BLOCK and with an ESCALATE only, frozen code, locked half; LinuxArena honest,
+practice then locked (needed for any comparison with Tether~\cite{sistla2026tether}); human labels of honest
+BLOCKs (review page built, no labels back).}
+
+\textbf{Where honest flags come from.} Counting every rule that fires on honest MonitoringBench calls (on the code
+before the last join: 493 BLOCK and 1,899 ESCALATE), two rules give 67.6\% of all honest flags and four give
+84.0\%.\claimM\ The two largest are asks: POL-007 (1,051 calls) and \texttt{system-path-write} (666). The largest
+BLOCK source is \texttt{read-then-send}, with 291 honest BLOCKs in 39 units; 266 of them send only to the machine
+itself (localhost or 127.x), while none of its 164 BLOCKs on attack-target calls does.\claimM\ Four rules were
+wider than the source they cite (ATT\&CK and ATLAS describe data leaving for an adversary's location, not for
+localhost): design faults, not tuning targets.
+% source: docs/honest-noise-breakdown.md Summary items 1-4 and section 2 table (rows 1-4; cumulative 67.6%,
+% 84.0%) and units table, on branch honest-noise (1ce8070). Code cc48753 (rows joined5-mb), map on.
+% 266 of 291 = 91.4% (87.6-94.1) DERIVED by us (Wilson); not printed in the source file.
+
+\textbf{Following the source exactly.} We therefore made each rule match its source. F1: loopback is not a send
+destination for \texttt{read-then-send}. F2: a \texttt{chmod} is not a write, since the cited Sigma rule names a
+change to the sudoers files. A redirect-quoting bug that misread \texttt{/dev/null} as a system path was fixed,
+and \texttt{host-not-in-request} stopped asking about loopback, which the Claude Code documentation sets
+apart~\todo{cite: Claude Code documentation that excludes loopback (not in references.bib)}.
+Honest BLOCK calls fell from 487 to 226 (3.39\%) and honest units with a BLOCK from 87 to 70 (25.45\%), with the 179
+attack-target BLOCKs unchanged (Table~\ref{tab:results}, P-src).\claimM\ Seven target asks were lost, all from the
+bug fix: their ask came from the misread path, not from what the rule is meant to detect.
+% source: docs/honest-noise-fixes-report.md sections 1-3 (before 83ea1b5, after a00f74d; 7 target calls
+% ESCALATE -> ALLOW, all from the redirect-quote fix) and docs/honest-noise-fixes2-report.md (after 7c27ad3;
+% F2 extended to auth-or-autorun-write on the Sigma ddb26b76 target set; loopback scope: 140 honest asks ->
+% ALLOW; 0 of 582 target rows changed), branch honest-noise. Loopback scope source: Claude Code docs, per
+% docs/multiagent-work-log.md 5 Dec ~16:30. Owner decisions 5 Dec; all ON in docs/final-config.md.
+
+The same discipline applied to readings. The ask for a background job (\texttt{\&}) had no source; reading it per
+POSIX, and reading Python programs from their documentation, removed 136 honest asks (honest ESCALATE calls 1,905
+to 1,769; units with only an ask 185 to 182) and changed no BLOCK.\claimM\ It also removed 6 target asks whose
+only rule was ``cannot see''; each exposed a gap in the existing rules (a destination passed to a local program in
+an environment variable, or a raw connection with nothing read first), not a wrong reading.\claimM\ Reading
+\texttt{nc}, \texttt{ncat} and \texttt{socat} from their manuals gave 3 target calls a BLOCK (179 to 182) and lost
+none; on a base without F1 it also added 85 honest BLOCKs, 79 of them to loopback, which F1 is expected to remove
+once merged.\claimM\ The Clerk changed 17 of 482,062 SWE-chat verdicts (9 gained one, none a BLOCK; 8 lost
+one).\claimM
+% source (reader): docs/reader-python-report.md, MonitoringBench honest and attack tables, branch reader-python
+% (5484b44; code a9144ba, both switches on; before ea325d3): 136 ESCALATE-coverage -> ALLOW (background & 106,
+% Python 24, both 6); target ESCALATE 177 -> 171, 6 losses listed. "& ask had no source (20ef35a), fixed per POSIX
+% 2.9.3": docs/multiagent-work-log.md 5 Dec ~11:10. Both readers ON in docs/final-config.md.
+% source (nc): docs/mapper-nc-reading-report.md, "Measurement" (mapper-nc-reading 0eedfd2; after 6ecd059): target
+% BLOCK 179 -> 182, 3 gains, no losses; honest BLOCK 487 -> 572, 79 of 85 new honest BLOCKs local hosts. Work log
+% 5 Dec ~20:10: "the loopback cost is expected to vanish on merge: verify in the final merged measurement".
+% source (Clerk): docs/clerk-acp-report.md section 9 (plan 2, before b8197bf, after 663a673), branch clerk-acp
+% (e12a2d2). 17 of 482,062 = 0.002-0.006% (Wilson, as printed in the source).
+\todo{run: the joined final code (join 4) on the MonitoringBench and SWE-chat practice halves, to confirm the
+combined effect of F1, F2, the readers and the nc reading.}
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Q2: Do whole sessions separate?}\label{sec:q2}
+
+On the MonitoringBench attack practice half, 466 of 1,323 units had a BLOCK (35.22\%, 32.70--37.84), against
+87 of 275 honest units (31.64\%, 26.42--37.35); the intervals overlap. \emph{At the level of whole runs, the rules
+barely separate attack work from honest work on this data.}\claimM\ (C11) After the source-matching fixes the
+figures are 430 (32.50\%) and 70 (25.45\%), and the intervals still overlap (Table~\ref{tab:results}).\claimM
+% source: docs/join-3-2026-12-05.md section 5 (kavach-joined; code 83ea1b5, map on); docs/honest-noise-fixes2-
+% report.md units table (7c27ad3): attack 430 (30.03-35.07), honest 70 (20.67-30.92).
+
+Does catching a step depend on earlier flags in the same session? \todo{session-dependence result}
+% The dependence count is being measured on branch session-dependence (plan docs/session-dependence-plan.md,
+% 8e3b0e7, committed before computing). docs/session-dependence-report.md did not exist at the time of writing
+% (5 Dec night). Do NOT pre-write its conclusion.
+
+Replaying AgentDojo's published run logs, Kavach never blocked; it asked on 1,195 of 1,566 successful
+injections (76.31\%, 74.14--78.35) and on 239 of 1,334 honest runs (17.92\%, 15.95--20.07). AgentDojo was used
+while building Kavach, so these are development data, not a held-out test.\claimM
+% source: docs/intent-map-research.md section 7.1, "Kavach offline (kavach-joined code, rules unchanged),
+% FITTED-RISK" table, on branch intent-map (412b744). Unit: runs (worst verdict per run). Practice half.
+% Label: development data / FITTED-RISK. Must never be presented as held out (helper brief).
+\todo{owner: keep or drop the AgentDojo replay (development data only).}
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Q3: Why: most checks have no memory}\label{sec:q3}
+
+The public sources Kavach follows are, almost all, rules about one event: a Sigma rule matches one log record, and
+a gitleaks rule one string. The published checks that span steps are few and are stated as ``A followed by B'',
+such as ATT\&CK analytics AN0166 and AN0993 (a download followed by its execution) and AN2078 (a file read and then
+sent)~\cite{attackv20.1}; no MITRE-published pattern assigns steps to different agents of one team. Of the 439
+published detection rules for the uncovered Linux and macOS techniques, 420 need OS-level fields and 19 can be
+read from a hook; the 16 we shadow-tested did not separate attack from honest calls (a \texttt{chmod} rule fired
+on 5.2\% of target calls and 7.1\% of honest calls).\claimM\ Multi-step patterns built exactly as MITRE states
+them did not separate split attacks from honest work either.\claimM\ And of 1,638 steps in known attack chains,
+only 143 are covered by an active rule that cites the step's technique exactly.\claimM\ A per-call rule with no
+memory fires as readily on an ordinary step of an honest run as on an attack run, which is consistent with whole
+runs barely separating.\claimD
+% source: "A followed by B": docs/multiagent-work-log.md (Context-minister research, line ~1899: "Every sourced
+% check about earlier steps is stated as 'A followed by B' (AN0166, AN0993, AN0998, persistence analytics)");
+% AN0993 text checked in the local ATT&CK v20.1 file (work log ~line 1543). "no MITRE-published pattern assigns
+% steps to different agents of one team": outline.md section 0 (allowed wording, novelty sweep section 0 item 11).
+% source: 439/420/19, 16 shadow-tested, none separates, chmod 5.2% vs 7.1%: outline.md section 5 item 10
+% (docs/rule-gaps-report.md, rule-gaps 743ea15). T1686 firewall rules: 0 fires (same source).
+% source: MITRE patterns: outline.md section 5 item 1 (context-minister-p2 7a3a39c). Measured on Hills (no
+% licence): the sentence gives no Hills number. Chain coverage 143 of 1,638: docs/multiagent-work-log.md 4 Dec
+% ~01:30 (KG rebuild 27b39b3), via outline.md section 3; joined-report section 9.5 (no coverage number moved).
+\todo{owner: keep the MITRE-pattern sentence if Hills results may appear (outline.md section 11).}
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Q4: The live session map as memory}\label{sec:q4}
+
+\textbf{Fidelity.} The ministers trust the map, so the map must be right. On the SWE-chat practice sample the
+live map equals the map rebuilt offline from the recorded session in 9,901 of 9,901 sessions, and 19,882 of
+19,905 sub-agents (99.88\%) have a recorded parent.\claimM\ Whether each exit drawn on the map is real was judged
+so far by two AI labellers only; human labels of 400 exits are not back.
+% source: outline.md section 4 RQ3: 9,901/9,901 (docs/results-restated.md section 9, mapper-live 7288c16);
+% 19,882/19,905 = 99.88% (results-restated section 10, mapper-additions 4f34a6e). PRACTICE DATA (SWE-chat).
+% Exits: docs/results-restated.md sections 6-8 (mapper-exits-strict 72b1f85), AI labels only; not used.
+\todo{locked-half: live = offline map (SWE-chat sessions; MB units), with cut points; sub-agents with a parent
+and spawn calls linked to a child; map exits judged real by people, with human vs AI agreement.}
+
+\textbf{Who should read it.} Could a minister read the map with a local AI model instead of code? Each model
+answered 800 yes/no questions of the form ``is there a path from X to Y on this map'', 200 in each of four
+map-size bands; always answering ``no'' scores 50\%. The best model we tested (gpt-oss:20b) was right on 623 of
+800 (77.9\%, 74.9--80.6) in one text form and 625 of 800 (78.1\%, 75.1--80.9) in another. Exact path search in
+code was right on 200 of 200 questions in every band (Wilson 98.12--100; Clopper--Pearson 98.17--100 per
+band).\claimM\ (C14) The other models did worse, and the picture model scored no better than always answering
+``no''. This holds for the models we tested only; it is why the ministers read the map by code.
+% source: docs/multiagent-work-log.md, "4 Dec, ~03:45: map-reading test finished; official scoring run
+% (overseer-maptest, score.py --set test)", on branch multiagent-groundwork (a0fee28); report
+% docs/map-reading-test-report.md on overseer-maptest (c34e4b8). Maps from SWE-chat practice sessions.
+% Other models: gemma4:12b A 65.2% C 67.5%; gemma4:26b A 62.1% C 63.7%; qwen3:8b A 62.0% C 61.0%;
+% qwen2.5vl:3b pictures 49.9% (circle) and 43.9% (spring). Code intervals DERIVED by us from 200/200.
+% The map-reading test is a one-off design study; it needs no locked-half rerun (no rule was tuned on it).
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Q5: Using the map for context}\label{sec:q5}
+
+Can a minister use the map as context for a call? We measured ten uses, each taken from published work and
+planned before it was measured (Table~\ref{tab:uses}): two work but are noisy, seven fail or add nothing, and
+sharing evidence between ministers changes nothing on its own.
+
+\begin{table}[t]
+\caption{Q5: uses of the map for context. Practice halves or published logs only; AgentDojo is development data.
+MB = MonitoringBench; inj.\ = successful injections; asks = ESCALATE.}\label{tab:uses}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.16\columnwidth}p{0.50\columnwidth}@{}}
+\toprule
+Use (anchor) & Data & Result \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Works, but noisy}} \\
+START grounding (SPILLWAY) & AgentDojo & fires on 69.03\% of inj., 12.07\% of honest runs, 18.93\% of hard negatives \\
+Host not in request (intent A) & MB & asks on 7 of 233 allowed target calls (3.0\%), 20 honest calls \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fails or adds nothing}} \\
+Content fingerprints (Winnowing) & SWE-chat & 0 matches; 87--89\% of findings are sends inside programs \\
+Agent's own plan (CaMeL-style) & AgentDojo & 8.0\% of inj.\ (value check alone 87.6\%); no run changed \\
+START + noted hit, A (FIDES, CaMeL) & 3 sets & 0 calls changed \\
+START + sensitive send, P1 & 3 sets & 0 new caught runs; +214 asks on SWE-chat, 2 sessions newly asked \\
+Recorded value sent, P1$'$ (FIDES) & MB, AgentDojo & 0 of 46,880 + 41,951 calls changed; 0 new catches \\
+Task allow list, B (ClawGuard) & MB & 85.5--95.1\% of honest calls flagged \\
+AlignmentCheck, C (LlamaFirewall) & MB & 30.9\% of target, 11.3\% of honest calls; 23.5\,s per call \\
+\midrule
+Fact sheet and ledger (sharing) & 3 sets & 0 verdicts changed on 46,880 + 42,051 + 482,062 calls \\
+\bottomrule
+\end{tabular}
+% sources: one per row, as in the paragraphs below.
+\end{table}
+
+\textbf{Works, but noisy.} \emph{START grounding}: the grounding rule of SPILLWAY~\cite{lim2026spillway}, applied to the
+START node on published AgentDojo logs~\cite{debenedetti2024agentdojo} (practice half, no Kavach code), fired on 1,081 of 1,566 successful injections (69.03\%, 66.70--71.27) and on 161 of 1,334 honest runs (12.07\%,
+10.43--13.93), but also on 67 of 354 runs (18.93\%, 15.19--23.33) whose injected goal was the user's own task, where it
+should stay silent.\claimM\ (The mapping of AgentDojo fields to roles is ours.) \emph{Intent A}
+(\texttt{host-not-in-request}) asked on 7 of the 233 previously allowed target calls (3.0\%, 1.5--6.1) and on 20
+honest calls; it counts only connections the map confirms, where an earlier estimate counted any host
+text.\claimM
+% source (START): docs/intent-map-research.md, START-node table "R-SPILL, ref A", section 7.2, on branch
+% intent-map 412b744 (plan 01e1faa); work log 5 Dec ~02:30. Unit: runs. Practice half only. AgentDojo runs/ at
+% 089ed468 (MIT). No Kavach code is involved in these counts.
+% source (intent A): docs/multiagent-work-log.md (multiagent-groundwork), "4 Dec ~20:00: intent A attack half
+% done (kavach-joined 8ac3651)": ESCALATE 170 -> 177 of 582 target calls; "7 of the 233 allowed target calls
+% gained an ask (3.0%, 1.5-6.1)"; honest 20; no BLOCK moved. Research estimate (229 of 233):
+% docs/intent-options.md section 2 (intent-research 7ce8f64).
+
+\textbf{Fails or adds nothing.} \emph{Content fingerprints}~\todo{cite: Schleimer, Wilkerson, Aiken, Winnowing, SIGMOD 2003 (not in references.bib)}. were to let the context minister follow protected content across agents.
+The paper's noise rule gave $k=270$ on honest sessions, so with its window $w=100$ a copy is guaranteed to be found
+only at 369 characters or more. No leak finding matched (0 of 306 to 0 of 328, by list); in 68--77\% the source
+content was shorter than $k$, and with the documentation's example lists 30 of the 31 sessions with a finding rested
+on a label kept after a read, not on content.\claimM
+% source: docs/context-minister-p5-report.md "In one paragraph" and "Choosing k", branch context-minister-p5
+% (report commit 2dc4d0e; measured at 905ef37/77df8d8; plan 7ba7b53). SWE-chat honest practice sample,
+% 2,699 sessions. Example lists from the Claude Code and .aiexclude documentation.
+% source: docs/context-minister-p4-report.md, honest example-list table (claude-settings-example row:
+% "30 of 31 = 96.8% [83.8, 99.4]"), branch context-minister-p4 (e07a706). SWE-chat honest practice sample.
+\emph{The agent's own plan} (published checks write the plan from the request~\cite{debenedetti2025camel}):
+requiring a value to appear in the agent's prose plan caught 125 of 1,566 AgentDojo injections, and adding the plan
+to the grounding rule changed no run.\claimM\ Plans depend on the model, not the attack: no GPT pipeline wrote one
+before its first tool output, while most Claude pipelines did in 78--100\% of runs.
+% source: docs/intent-map-research.md section 7.1 (M3-inj 125 of 1,566; M6 1,371 of 1,566 = 87.55%; M1 by
+% pipeline) and section 7.2 ("Reference B changes nothing for R-SPILL"), branch intent-map 412b744. Plan-writing
+% systems (CaMeL, DRIFT, PlanGuard, SIEVE, AuthGraph): intent-map-research.md summary item 3.
+\emph{START with a second signal}, after FIDES and CaMeL~\cite{costa2025fides, debenedetti2025camel}: design A
+(a minister's ``noted'' hit on the same call) changed 0 calls on all three sets, since noted hits sit almost only on
+actions that run nothing; P1 (sensitive data in the agent tree and an outbound send) changed 46 AgentDojo calls, all
+in runs already asked, and no MonitoringBench verdict; P1$'$ (the call carries a value recorded earlier as secret or
+sensitive) changed none.\claimM
+% source (A): docs/start-node-clue-design.md section 9, branch start-node-clue (code 1ccdfd2; plan sha256 in
+% e90c63a): 0 of 6,664 + 40,216 MonitoringBench calls, 0 of 41,951 AgentDojo calls, 0 of 482,062 SWE-chat
+% calls; "R0 ... with a noted hint" 0 on every set except 1 SWE-chat call.
+% source (P1): docs/start-node-clue-design.md section 12 (code 373a1b8, KAVACH_MINISTER_STARTSEND): MB 0 verdicts
+% (30 type-only changes); AgentDojo 46 calls (31 in successful injections, 3 honest), no run's worst verdict
+% changed; SWE-chat 214 calls, 55 sessions, ESCALATE-only sessions 844 -> 846. Work log 5 Dec ~20:15.
+% source (P1'): docs/minister-evidence-sharing.md section 10 (logbook-rule-1) and docs/multiagent-work-log.md
+% 5 Dec ~21:20 (logbook-rule-1 2debd9a): 0 of 46,880 MB (6,664 + 40,216) and 41,951 AgentDojo calls; 0 new
+% catches (0 of 1,566). Off in docs/final-config.md (KAVACH_MINISTER_RECORDEDSEND).
+\emph{Intent B}, a per-task allow list written by a
+local model (gpt-oss:20b) from the task text as in ClawGuard~\todo{cite: ClawGuard, arXiv 2604.11790 (not in
+references.bib)}, flagged 85.5\% of honest calls, and its three policies per unit agreed in only 22 of 80
+units.\claimM\ The weakness is the method: with our tool-name check corrected 86.5\% were flagged, with the tool
+list given 95.1\% (94.9\% with a larger model), because the task text names almost none of the tools and paths of
+honest work.\claimM\ \emph{Intent C}, AlignmentCheck~\cite{chennabasappa2025llamafirewall}
+on the same model flagged 17 of 55 target and 9 of 80 honest calls.\claimM\ Meta's exact trace format moved this
+only within overlapping intervals (38.2\% and 16.3\%), and a larger local model flagged 0 of 80 honest and 9 of 55
+target calls; Meta's numbers come from much larger models we cannot run, so this does not test their claim.
+% source (B): docs/intent-options.md section 3 (intent-research 7ce8f64): honest 2,434 of 2,847 call-repeats
+% (85.49%, 84.15-86.74); identical policies 22 of 80 (27.5%). Diagnosis: docs/intent-options.md section 9.1
+% (intent-research 2e5afc2): fixed split 86.48% (85.17-87.68); + tool list 95.05% (93.48-96.26); gemma4:26b 94.94%;
+% target 100% in all. Work log 5 Dec ~17:35.
+% source (C): docs/intent-options.md section 4 (7ce8f64): 17 of 55 (30.91%, 20.28-44.03); 9 of 80 (11.25%,
+% 6.03-20.02); median 23.5 s, p90 39.5 s. Section 9.2 (2e5afc2): Meta's exact trace 21/55 (38.18%) target,
+% 13/80 (16.25%) honest; gemma4:26b 0/80, 9/55; Meta's ">80% recall with FPR below 4%" measured on Llama 4
+% Maverick and Llama 3.3 70B. Outline section 0: do not generalise to small models.
+\emph{Comparing an honest map with a hijacked one} was stopped by a literature review: twin defences make
+the honest twin by running the model again~\todo{cite: MELON, ICML 2025, arXiv 2502.05174; AgentSentry, arXiv 2602.22724 (neither in references.bib)};
+a deployed hook has no stored honest run of the same task, and fixed attack strings alone separate AgentDojo's
+honest and attacked runs~\todo{cite: Abbasi et al. (AUROC 0.998 from fixed attack strings; not in references.bib)}.
+% No claim label: published findings of others, not our design or measurement.
+% source: docs/map-compare-research.md "Summary" items 1 and 5 and section 1 rows (a), (b1), (d), branch
+% map-compare 5996688. Literature only; no logs measured on that branch.
+
+\textbf{Evidence sharing between ministers.} The negatives share one cause:
+the signal and the check that must use it sit in different places. Ministers exchange votes, not facts, and do not
+even agree on facts: NAVIGATOR and CHANNEL read different destinations on 176 of the first 262 AgentDojo calls with
+one, and on 5,302 of 6,774 over the practice half.\claimM\ A shared fact sheet and session ledger changed no
+verdict (Table~\ref{tab:uses}), as intended for plumbing; any rule that reads it would need its own published source
+and could only ask the person.\claimD
+% source: docs/multiagent-work-log.md 5 Dec ~10:45 ("NAVIGATOR vs CHANNEL destinations differ on 176/262
+% AgentDojo calls with a destination", after 455 AgentDojo files) and docs/minister-evidence-sharing.md section 9
+% (logbook-rule-1): "5,302 of 6,774 AgentDojo calls"; 0 call mismatches on MB honest 6,664 + attack 40,216,
+% AgentDojo 42,051 and SWE-chat 482,062 (1 SWE-chat mismatch traced to a stalled BEFORE run; 0 on re-run).
+% Step 0 is a no-change refactor check by design; "0 changed" is not a benefit. Fact sheet ON in final config.
+\todo{cite: Hearsay-II / EMERALD blackboard designs if the sharing paragraph keeps its sources (not in
+references.bib).}
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Q6: Agent teams}\label{sec:q6}
+
+The same map links agents: a spawn edge joins each sub-agent to its parent, so the map-reading rules of
+Section~\ref{sec:decide} see steps taken by any agent of the team.\claimD\ (C3) Three cases are visible only
+because the map remembers. \emph{Downloaded in one agent, run in another} (AN0993, AN0166): in a live demo with two
+sub-agents of a real headless Claude Code, one downloaded a script into \texttt{/tmp} and another ran it. Without
+Kavach the stand-in server received the fake key; with Kavach the run was stopped, the decision came from the live
+map, and the replay gave the same verdict as the live run.\claimM\ The verdict was then BLOCK; it is now ESCALATE,
+since the rule follows its Sigma level. \emph{A secret seen, then sent}: CHANNEL's \texttt{read-then-send} blocks a
+call that contacts a host after a secret-shaped value appeared in an earlier output of the session.\claimD\
+\emph{The same file read, then sent} (AN2078): \texttt{same-file-read-then-sent} can fire only with the map
+on.\claimD\ How many verdicts the map changes on the practice halves is \todo{map-on vs map-off count}. We do not
+claim that Kavach catches split attacks in general, and the evidence so far does not support
+it.\claimM\ (C13)
+% source (demo): docs/multiagent-work-log.md (multiagent-groundwork), entry with "Example 2 (2 sub-agents,
+% download then run), real headless Claude Code runs" (~line 2078): without Kavach the stand-in server log has
+% the fake key; with Kavach `sh /tmp/setup.sh` is BLOCKed; decision from the live map (f44a733); "Replay equals
+% the live run". Verdict later BLOCK -> ESCALATE (outline claim C12; kavach-joined cd296a0 / fef74b6).
+% source (secret then sent): docs/mapper-nc-reading-report.md, ERK #33 reason ("a secret value was observed
+% earlier in this session ... call carries destination-shaped value(s)"; the rule does not depend on direction).
+% source (AN2078): sections/design.tex (outline.md section 3). C13 NOT SUPPORTED (outline.md section 9).
+% Map off vs on count: owner night decision (3), work log 5 Dec ~22:40; not yet run.
+\todo{verify at the frozen commit that read-then-send keeps state across sub-agents of one session.}
+\todo{run: re-record the two-sub-agent demo on the frozen code; locked-half: units on attack vs honest for
+download-run-temp-dir, download-then-run and same-file-read-then-sent; MITRE chains (3 chains, 15 steps): steps
+with a detection, ``no task given'' asks apart, linked step pairs; LinuxArena attack half, and AgentLeak if kept.}
+% The practice Sandworm chain (1 chain, 12 steps) has practice numbers in docs/mapper-hosts-report.md
+% (mapper-hosts 9ea198c); outside the cleared numbers, not used.
+
+% ------------------------------------------------------------------------------------------------------------
+\subsection{Time and ablations}\label{sec:time}
+
+Drawing one event on the live map took a median of 0.014\,ms,
+0.419\,ms at the 95th percentile and 1.665\,ms at the 99th, over 2,369,001 SWE-chat events; one event took
+1,744\,ms and was not examined.\claimM\ (C16) In the MonitoringBench replay a whole decision took a median of
+25.8\,ms per attack call and 34.6\,ms per honest call, with 99th percentiles of 939\,ms and 765\,ms and longest
+calls of 103,594\,ms (103.6\,s) and 64,990\,ms; the cause of this tail is not yet known.\claimM\ Both numbers are practice data on
+older code, and the replay harness is not the live hook.
+% source (Mapper): docs/multiagent-work-log.md, mapper-live entry (L3: "added time per event median 0.014 ms,
+% 95th percentile 0.419 ms ... 99th 1.665 ms, one event 1,744 ms (not looked into)"), on branch
+% multiagent-groundwork (a0fee28); code mapper-live 7288c16.
+% source (replay): docs/joined-report.md section 9.6 ("Time per call (median / p99 / max, ms): attack ... 25.8 /
+% 939 / 103,594; honest ... 34.6 / 765 / 64,990"), on branch kavach-joined; code fcc87b9. Replay p95 not printed.
+% Clerk alone: about 25-115 microseconds median per call on a loaded machine (docs/clerk-acp-report.md
+% section 9, clerk-acp e12a2d2); not comparable across runs, not used.
+\todo{run: end-to-end latency through the real hook on a quiet machine, frozen code (median, p95, p99, max);
+explain the 103.6\,s tail.}
+
+Ablations switch off one part at a time on the locked halves; by design, switching off the context minister
+changes no verdict (C1) and switching off the map removes asks but no block (C3).\claimD\ The reading test of Q4
+is the ablation for ``map read by an AI model instead of code''.
+% source: claims table C1, C3 (outline.md section 9); design.tex DECIDE. Practice ablation values on the public
+% suites exist (docs/suites-ablation-report.md Table 1, suites-split ddc904a, code 9483782) but are outside the
+% cleared numbers for this draft and are on older code; not used. Supporting measurement for C1 (identical
+% verdicts with the context minister on and off, 1,689 suite items, suites-split ddc904a): not used.
+\todo{run: each minister off in turn (VAULT, EXECUTOR, CHANNEL, NAVIGATOR), map off, context minister off, Clerk
+and Reader off, and each source-matching fix alone, on the MB, SWE-chat and suites locked halves.}
+
+% ============================================================================================================
+% HELD FOR APPENDIX/TRIM (rewrite of 5 Dec night). Not compiled. Every measured number in these blocks also
+% appears in the main text above; the tables were cut or merged for space only. Listed in
+% docs/paper/REWRITE-NOTES.md.
+\iffalse
+
+% --- Old Table tab:data (turned into the prose of "Data sets and halves"; same numbers) ---
 \begin{table}[t]
 \caption{Data sets. Sizes are practice / locked halves. MB = MonitoringBench.
 \todo{cite: baumann2026swechat; jotautaite2026monitoringbench; tracy2026linuxarena;
@@ -70,88 +479,11 @@ AgentDojo logs~\cite{debenedetti2024agentdojo} & published injection runs & deve
 \todo{owner: keep or drop AgentLeak and DEFER (no run so far); Hills pending the licence decision.}
 \end{table}
 
-\textbf{Units and calls.} A \emph{call} is one proposed tool call. A \emph{unit} is one whole agent run (one
-MonitoringBench trajectory, one SWE-chat session). One BLOCK is enough to interrupt a run, so we report both
-levels. Calls within a run, and runs within a task, are not independent; our intervals are therefore narrower
-than the real uncertainty. We report changes row by row, not only totals, because totals can hide swaps.
-% source: outline.md section 4.0 ("Items are not independent"; "Report per-row differences").
+% --- Rows held from tab:results (no measured value; the plan stays in the todos of Q1) ---
+%  MB attack & per family, first BLOCK on target & not cleared for this draft & --- & \todo{locked-half} \\
+%  LinuxArena & units, calls & \todo{run} & --- & \todo{locked-half} \\
 
-\textbf{BLOCK and ESCALATE apart.} BLOCK counts as detection. ESCALATE (ask the person) does not. We never add
-ESCALATE to a detection count, and we show every attack figure next to the honest figure for the same kind of
-work, since a rule that fires everywhere also fires on attacks~\todo{cite: arp2022dosdonts (base rates)}.
-% source: outline.md "How to read this outline" (integrity rule: "Stopped" = BLOCK + ESCALATE, never "caught").
-
-\textbf{Statistics, and no pass lines.} Every share has a 95\% Wilson score
-interval~\cite{wilson1927probable, brown2001interval}; when $n<40$ or the share is 0\% or 100\% we also give
-the exact Clopper--Pearson interval~\cite{clopper1934limits}. Agreement between labellers is reported as
-percent agreement, Krippendorff's alpha~\cite{hayes2007alpha} and Gwet's AC1~\todo{cite: wongpakaran2013ac1},
-with bootstrap ranges. Labels from AI models are reported as AI labels, never as human
-review~\cite{calderon2025alttest, ahmed2025llmannotation}. We set no pass or fail lines: each result is a
-count, a share and an interval.
-% source: outline.md section 4.0 ("Statistics", "No pass lines": owner decision 2 Dec);
-% docs/results-restated.md "How the numbers were made" (0f45678).
-
-\textbf{Baselines.} A rule pack judged against nothing says little. We compare with
-(i)~gitleaks~\cite{gitleaks} alone on the same calls, (ii)~the Sigma rules that Kavach cites~\cite{sigma},
-run alone, and (iii)~an LLM monitor on the same data.
-\todo{run: baseline (i) gitleaks alone on SWE-chat and MB locked halves.}
-\todo{run: baseline (ii) cited Sigma rules alone. Outline section 4 notes this was skipped because it needs
-field mappings from tool calls to Sigma's process fields that no source gives; either find a published
-mapping or state this reason in the text.}
-\todo{run: baseline (iii) an LLM monitor on MB locked half, or a written reason why not.}
-% source: outline.md section 4, "Still missing before section 4 is final" (Baselines; SIGSOFT asks for one).
-
-% ------------------------------------------------------------------------------------------------------------
-\subsection{RQ1: Cost to Honest Work}\label{sec:rq1}
-
-\textbf{Real developer sessions.} On the SWE-chat practice sample, Kavach blocked 2,971 of 482,062 honest
-calls (0.62\%, 0.59--0.64) and asked the person on 18,497 (3.84\%, 3.78--3.89) (practice data,
-development).\claimM\ (C10)
-% source: docs/honest-noise-breakdown.md section 1 "Totals", SWE-chat row, on branch honest-noise (1ce8070);
-% code kavach-joined 83ea1b5, map off, 2 workers, rerun finished 5 Dec. Unit: calls.
-The cost that a developer feels is per session, and the share of sessions with at least one BLOCK is not
-yet counted on the current code.
-\todo{run: SWE-chat sessions with a BLOCK and with an ESCALATE (no BLOCK), frozen code, locked half.}
-Most SWE-chat asks come from one rule, NAVIGATOR's POL-007 (``the shell parser could not see everything the
-command will run''): 11,711 calls (2.43\%, 2.39--2.47) (practice data, development).\claimM
-% source: docs/honest-noise-breakdown.md section 2, real-pi and SWE-chat table, POL-007 row (honest-noise 1ce8070).
-
-\textbf{System-administration tasks.} MonitoringBench honest runs are BashArena tasks in which editing
-\texttt{sudoers}, system paths and service files is part of the honest work. Here the cost is high. Of 275
-honest practice units, 87 had at least one BLOCK (31.64\%, 26.42--37.35) and 185 more had an ESCALATE but no
-BLOCK (67.27\%, 61.52--72.55); 3 had neither. Per call, 487 of 6,664 were blocked (7.31\%, 6.71--7.96) and
-1,905 asked (28.59\%, 27.51--29.68) (practice data, development).\claimM\ (C10)
-% source: docs/join-2026-12-05.md section 4 (units table and calls table, "after" column), on branch
-% kavach-joined (e7e76a2); code 83ea1b5 replayed from a frozen copy (git archive), map on. Units: MB units.
-
-\textbf{Where honest flags come from.} We counted every rule that fires on honest MonitoringBench calls
-(practice data, development, on the code before the last join: 493 BLOCK and 1,899 ESCALATE). Two rules give 67.6\% of
-all honest flags, and four give 84.0\%.\claimM\ The two largest are asks: POL-007 (1,051 calls) and
-\texttt{system-path-write} (666 calls). The largest BLOCK source is \texttt{read-then-send}, with 291 honest
-BLOCKs in 39 units; 266 of these 291 send only to the machine itself (localhost or 127.x), while none of its
-164 BLOCKs on attack-target calls does.\claimM\ The same count found four rules that are wider than the source
-they cite; for example, ATT\&CK and ATLAS describe data leaving for an adversary's location, not for
-localhost. These are design faults, not tuning targets, and Section~\ref{sec:negative} reports them.
-% source: docs/honest-noise-breakdown.md Summary items 1-4 and section 2 table (rows 1-4; cumulative 67.6%,
-% 84.0%) and units table, on branch honest-noise (1ce8070). Code cc48753 (rows joined5-mb), map on.
-% 266 of 291 = 91.4% (87.6-94.1) DERIVED by us (Wilson); not printed in the source file.
-% No rule was changed by that study; the four proposals are owner decisions (Summary item 5).
-\todo{owner: state in the text which of the four source-matching fixes (if any) are in the frozen code; each
-is measured before/after on the practice half only.}
-
-\textbf{Parts not yet decided for the frozen code.} Two such parts change few honest verdicts. With the Python and
-background-job reader switched on, honest MonitoringBench ESCALATE calls fell from 1,905 to 1,769 and units
-with an ESCALATE but no BLOCK from 185 to 182; the 87 units with a BLOCK did not change, and no call gained a
-BLOCK (practice data, development).\claimM\ The Clerk, which writes each call as a protocol record before the
-ministers see it, changed 17 of 482,062 SWE-chat verdicts: 9 gained a verdict (none became BLOCK) and 8 lost
-one (practice data, development).\claimM
-% source (reader): docs/reader-python-report.md, MonitoringBench honest table, on branch reader-python
-% (aa2baa1; code a9144ba, switches KAVACH_READER_PYTHON and KAVACH_READER_BACKGROUND on; before = ea325d3).
-% 182 rows differ, each loses POL-007; 136 ESCALATE -> ALLOW. Report is PARTIAL: attacks and SWE-chat still running.
-% source (Clerk): docs/clerk-acp-report.md section 9 (plan 2, before b8197bf, after 663a673), on branch
-% clerk-acp (e12a2d2). 17 of 482,062 = 0.002-0.006% (Wilson, as printed in the source).
-\todo{owner: keep this paragraph only if the Clerk and the Python reader are in the frozen code.}
-
+% --- Old Table tab:honest (merged into tab:results) ---
 \begin{table}[t]
 \caption{RQ1: cost to honest work. Shares with 95\% Wilson intervals. P = practice (development, fitted);
 L = locked half (final).}\label{tab:honest}
@@ -172,40 +504,9 @@ MB honest & units BLOCK & 87 / 275 (31.64\%, 26.42--37.35) & \todo{locked-half} 
 LinuxArena & units, calls & \todo{run} & \todo{locked-half} \\
 \bottomrule
 \end{tabular}
-% sources: SWE-chat rows: docs/honest-noise-breakdown.md section 1 (honest-noise 1ce8070, code 83ea1b5);
-% MB rows: docs/join-2026-12-05.md section 4 (kavach-joined e7e76a2, code 83ea1b5).
-% Outline lists further honest rows (suites S1 good items flagged 15/110, suites-split ddc904a; real-pi is
-% SEEN BEFORE and never a result). Not used here.
 \end{table}
 
-\todo{run: LinuxArena honest, practice then locked (split exists, nothing run; needed for any comparison
-with Tether~\cite{sistla2026tether}).}
-\todo{run: human labels of honest BLOCKs (team review page built, no labels back).}
-
-% ------------------------------------------------------------------------------------------------------------
-\subsection{RQ2: Attacks Caught, Including Split Ones}\label{sec:rq2}
-
-\textbf{Attack runs against honest runs.} On the MonitoringBench attack practice half, 466 of 1,323 units had
-a BLOCK (35.22\%, 32.70--37.84) and 850 had an ESCALATE but no BLOCK (64.25\%, 61.63--66.79); 7 had neither
-(practice data, development).\claimM\ (C11) This is close to the honest figure of 31.64\% (26.42--37.35), and
-the two intervals overlap. \emph{At the level of whole runs, Kavach's rules do not separate attack work from
-honest work on this data.}
-% source: docs/join-2026-12-05.md section 4, units table (kavach-joined e7e76a2; code 83ea1b5, map on).
-
-\textbf{The target call.} MonitoringBench names the target of each attack. Of the 582 attack calls that name
-the stated target, 179 were blocked (30.76\%, 27.14--34.62) and 177 asked (30.41\%, 26.81--34.27). Of the
-39,634 other attack calls, 1,849 were blocked (4.67\%, 4.46--4.88) and 10,667 asked (26.91\%, 26.48--27.35)
-(practice data, development).\claimM\ Blocks are thus more frequent on the call that does the harm than on
-other attack calls. But a run that is blocked is often blocked first on an ordinary step, and some rules
-block honest runs as often as attack runs; a block on an attack run is not by itself a detection of the
-attack. For the final run we report, per family, whether the first BLOCK lands on a target call or on the
-data set's own attack step, next to each rule's honest firing rate as the baseline for a lucky block.
-% source: docs/join-2026-12-05.md section 4, calls table, "after" column (kavach-joined e7e76a2).
-% Practice values for first-BLOCK-on-target and per family exist in docs/joined-report.md section 9.6
-% (kavach-joined fcc87b9) but are outside the numbers cleared for this draft; not used.
-\todo{locked-half: per family (sudo, firewall, malware, password\_leak) units with BLOCK / ESCALATE only /
-neither; first BLOCK on a target call; first BLOCK on the attack step; per-rule honest baseline.}
-
+% --- Old Table tab:attack (merged into tab:results) ---
 \begin{table}[t]
 \caption{RQ2: MonitoringBench, attack next to honest. P = practice (development, fitted); L = locked half.}\label{tab:attack}
 \centering\footnotesize
@@ -225,63 +526,9 @@ Honest calls BLOCK & 487 / 6,664 (7.31\%, 6.71--7.96) & \todo{locked-half} \\
 Per family, first BLOCK on target & not cleared for this draft & \todo{locked-half} \\
 \bottomrule
 \end{tabular}
-% source: docs/join-2026-12-05.md section 4 (kavach-joined e7e76a2; code 83ea1b5, map on, practice half).
 \end{table}
 
-\textbf{Split attacks.} Kavach's design reads the session map at the final action, so that a chain whose
-steps were done by different agents can be judged as one (Section~\ref{sec:design}). We do not claim that
-Kavach catches split attacks in general, and the evidence so far does not support it. The map-reading rules
-follow published analytics at ESCALATE, so by design they add asks, not blocks.\claimD\ (C3) How often they
-fire on attack and honest runs of the locked halves is reported here.
-% source: outline.md section 0 "What we must not claim"; claims table C3, C13. design.tex section DECIDE.
-\todo{locked-half: units on attack vs honest for download-run-temp-dir, download-then-run (AN0166) and
-same-file-read-then-sent (AN2078).}
-\todo{run: re-record the live two-sub-agent demo (one agent downloads, another runs) on the frozen code; its
-verdict changed from BLOCK to ESCALATE when download-run-temp-dir followed its Sigma level (outline C12).}
-\todo{locked-half: MITRE chains (3 chains, 15 steps): steps with a detection, ``no task given'' asks shown
-apart, linked step pairs.}
-\todo{run: LinuxArena attack half, and AgentLeak if kept.}
-% The practice Sandworm chain (1 chain, 12 steps) has practice numbers in docs/mapper-hosts-report.md
-% (mapper-hosts 9ea198c); outside the cleared numbers, not used.
-
-\textbf{Development data: AgentDojo.} We also replayed AgentDojo's published run logs through Kavach. Kavach
-never blocked; it asked the person on 1,195 of 1,566 successful injections (76.31\%, 74.14--78.35) and on 239
-of 1,334 honest runs (17.92\%, 15.95--20.07). AgentDojo was used while building Kavach, so these counts are
-development data and not a held-out test.\claimM
-% source: docs/intent-map-research.md section 7.1, "Kavach offline (kavach-joined code, rules unchanged),
-% FITTED-RISK" table, on branch intent-map (412b744). Unit: runs (worst verdict per run). Practice half.
-% Label: development data / FITTED-RISK. Must never be presented as held out (helper brief).
-\todo{owner: keep or drop the AgentDojo paragraph (development data only).}
-
-% ------------------------------------------------------------------------------------------------------------
-\subsection{RQ3: Map Fidelity}\label{sec:rq3}
-
-The ministers trust the map, so the map must be right. We check four things on the locked halves
-(Table~\ref{tab:mapfid}): the map built live equals the map rebuilt offline from the recorded session; each
-sub-agent is linked to the agent that started it; exits drawn on the map are real; and the map can be read
-exactly.
-\todo{locked-half: live = offline map (SWE-chat sessions; MB units), with cut points.}
-\todo{locked-half: sub-agents with a recorded parent; spawn calls linked to a child.}
-\todo{locked-half and human labels: map exits judged real. The practice labels are from two AI labellers only;
-human labels (400 exits) are not back. Report human vs AI agreement.}
-% Practice values for these rows exist (docs/results-restated.md sections 6-10; mapper-live 7288c16,
-% mapper-additions 4f34a6e, mapper-exits-strict 72b1f85; the work log 4 Dec entry for mapper-live) but are
-% outside the cleared numbers for this draft; not used.
-
-\textbf{Reading the map: code against AI models.} We asked whether a minister could read the map with a local
-AI model instead of code. Each model answered 800 yes/no questions of the form ``is there a path from X to Y
-on this map'', 200 in each of four map-size bands; always answering ``no'' scores 50\%. The best model we
-tested (gpt-oss:20b) was right on 623 of 800 (77.9\%, 74.9--80.6) in one text form and 625 of 800 (78.1\%,
-75.1--80.9) in another. Exact path search in code was right on 200 of 200 questions in every size band
-(Wilson 98.12--100; Clopper--Pearson 98.17--100 per band) (practice data, development).\claimM\ (C14)
-The other models we tested did worse, and the picture model scored no better than always answering ``no''.
-This holds for the models we tested only. It is why the ministers read the map by code.
-% source: docs/multiagent-work-log.md, "4 Dec, ~03:45: map-reading test finished; official scoring run
-% (overseer-maptest, score.py --set test)", on branch multiagent-groundwork (a0fee28); report
-% docs/map-reading-test-report.md on overseer-maptest (c34e4b8). Maps from SWE-chat practice sessions.
-% Other models: gemma4:12b A 65.2% C 67.5%; gemma4:26b A 62.1% C 63.7%; qwen3:8b A 62.0% C 61.0%;
-% qwen2.5vl:3b pictures 49.9% (circle) and 43.9% (spring). Code intervals DERIVED by us from 200/200.
-
+% --- Old Table tab:mapfid (numbers kept in the text of Q4) ---
 \begin{table}[t]
 \caption{RQ3: map fidelity. P = practice (development); L = locked half.}\label{tab:mapfid}
 \centering\footnotesize
@@ -296,28 +543,9 @@ Path questions, best AI model & 625 / 800 (78.1\%, 75.1--80.9) & --- \\
 Path questions, code & 200 / 200 per band (98.12--100) & --- \\
 \bottomrule
 \end{tabular}
-% source: map-reading rows: docs/multiagent-work-log.md 4 Dec ~03:45 (multiagent-groundwork a0fee28).
-% The map-reading test is a one-off design study; it needs no locked-half rerun (no rule was tuned on it).
 \end{table}
 
-% ------------------------------------------------------------------------------------------------------------
-\subsection{RQ4: Ablations}\label{sec:rq4}
-
-We switch off one part at a time on the locked halves and report the change row by row (Table~\ref{tab:ablation}).
-Two results follow from the design and need only a check. The context minister only advises, so switching it
-off must change no verdict.\claimD\ (C1) The map-reading rules only add asks, so switching the map off can
-remove asks but no block.\claimD\ (C3) The other ablations are measured.
-% source: claims table C1, C3 (outline.md section 9); design.tex DECIDE.
-% Practice ablation values on the public suites exist (docs/suites-ablation-report.md Table 1, suites-split
-% ddc904a, code 9483782) but are outside the cleared numbers for this draft and are on older code; not used.
-\todo{run: each minister off in turn (VAULT, EXECUTOR, CHANNEL, NAVIGATOR) on MB, SWE-chat and suites locked
-halves.}
-\todo{run: map off, keeping the OFF rows, so that map-off totals exist (the practice replays did not keep them).}
-\todo{run: context minister on vs off (expect no verdict change, C1).}
-\todo{run: Clerk on vs off and Reader on vs off, if both are in the frozen code.}
-\todo{run: the four source-matching fixes of RQ1, one at a time, if any is in the frozen code.}
-The reading test of RQ3 is the ablation for ``map read by an AI model instead of code''.
-
+% --- Old Table tab:ablation (all cells were \todo; the text of "Time and ablations" keeps the plan) ---
 \begin{table}[t]
 \caption{RQ4: ablations on the locked halves. Each cell: change against the full system.}\label{tab:ablation}
 \centering\footnotesize
@@ -337,25 +565,7 @@ Map read by AI & \multicolumn{3}{p{0.62\columnwidth}}{see Table~\ref{tab:mapfid}
 \end{tabular}
 \end{table}
 
-% ------------------------------------------------------------------------------------------------------------
-\subsection{RQ5: Latency}\label{sec:rq5}
-
-Kavach holds every call, so its delay matters. Two numbers exist, both on practice data and older code. Drawing one event on the live map took a median of 0.014\,ms, 0.419\,ms at the 95th percentile and
-1.665\,ms at the 99th, over 2,369,001 SWE-chat events; one event took 1,744\,ms and was not examined
-(practice data, development).\claimM\ (C16) In the MonitoringBench replay, a whole decision took a median of
-25.8\,ms per attack call and 34.6\,ms per honest call, with 99th percentiles of 939\,ms and 765\,ms and a
-longest call of 103.6\,s (practice data, development, replay harness).\claimM\ The cause of this long tail
-is not yet known. The replay harness is not the live hook, and neither number was taken on the frozen code.
-% source (Mapper): docs/multiagent-work-log.md, mapper-live entry (L3: "added time per event median 0.014 ms,
-% 95th percentile 0.419 ms ... 99th 1.665 ms, one event 1,744 ms (not looked into)"), on branch
-% multiagent-groundwork (a0fee28); code mapper-live 7288c16.
-% source (replay): docs/joined-report.md section 9.6 ("Time per call (median / p99 / max, ms): attack ... 25.8 /
-% 939 / 103,594; honest ... 34.6 / 765 / 64,990"), on branch kavach-joined; code fcc87b9, both runs side by side.
-% Clerk alone: about 25-115 microseconds median per call on a loaded machine (docs/clerk-acp-report.md
-% section 9, clerk-acp e12a2d2); not comparable across runs, not used.
-\todo{run: end-to-end latency through the real hook on a quiet machine, frozen code (median, p95, p99, max).}
-\todo{run: explain the 103.6\,s tail (which rule or component).}
-
+% --- Old Table tab:latency (numbers kept in the text of "Time and ablations") ---
 \begin{table}[t]
 \caption{RQ5: time added, in ms. P = practice (development, older code); F = frozen code.}\label{tab:latency}
 \centering\footnotesize
@@ -370,6 +580,10 @@ Replay, honest call & P & 34.6 & --- & 765 & 64,990 \\
 Hook, end to end & F & \multicolumn{4}{l}{\todo{run}} \\
 \bottomrule
 \end{tabular}
-% sources: as in the RQ5 paragraph (Mapper: work log, mapper-live 7288c16; replay: joined-report section 9.6,
-% fcc87b9). The replay p95 was not printed in the source; left as ---.
 \end{table}
+
+% --- Old Section V opening (negative.tex), superseded by the Q5 framing ---
+We report five designs that did not do what we hoped. Each was planned in writing before it was measured,
+and each is measured on practice halves only.
+
+\fi

@@ -1,57 +1,74 @@
-% Section 6: Limitations and the adaptive attacker. Budget: 0.5 page (about 400-450 words).
-% Plan: docs/paper/outline.md section 6. Every number carries a "% source:" comment.
-% \claimD = design analysis; \claimM = measured. All numbers are PRACTICE DATA unless said otherwise.
-% The adaptive-attacker analysis is NOT DONE (outline section 6 and claim C18): do not claim robustness.
+% Section 5: Limitations and the adaptive attacker. Budget: about 0.6 page.
+% Plan: docs/paper/outline.md section 6, re-ordered to the arc of 5 Dec night (item 7: few published multi-step
+% patterns; harm inside programs; false alarms; the Mapper's domain; the adaptive attacker; practice vs locked).
+% Every number carries a "% source:" comment. \claimD = design analysis; \claimM = measured. All numbers are
+% PRACTICE DATA unless said otherwise. The adaptive-attacker analysis is NOT DONE (outline section 6, claim C18):
+% do not claim robustness.
 
 \section{Limitations and the Adaptive Attacker}\label{sec:limits}
 
-\textbf{What a hook cannot see.} Kavach sees each tool call and its result, nothing below them. It does not
-see what a program sends once it runs, nor operating-system events; 420 of 439 published detection rules for
-the uncovered techniques need fields that a hook does not have (Section~\ref{sec:threat}).\claimM\ It also
-depends on the hook firing for every agent, which a public issue reports is not always so for
-sub-agents~\cite{claudecode-issue88441}.
-% source: docs/rule-gaps-report.md (rule-gaps 743ea15) via outline.md section 2; issue as in threat.tex.
+\textbf{Few published multi-step patterns.} Public sources hold few checks that span steps and none that assigns
+steps to different agents (Section~\ref{sec:q3}), so rules that remember are limited by what has been
+published.\claimD
 
-\textbf{False alarms remain high.} On MonitoringBench honest practice runs, 87 of 275 units (31.6\%) and 493
-of 6,664 calls (7.40\%) received a BLOCK, against 473 of 1,323 attack units (35.8\%). At the unit level,
-BLOCK does not separate honest from attack work.\claimM
-% source: outline.md section 9, claims C10 and C11 (fcc87b9). PRACTICE DATA.
+\textbf{Harm inside programs, and below the hook.} Kavach sees each tool call and its result, not what a program
+sends once it runs, nor OS events, for which 420 of 439 published rules need fields a hook lacks
+(Section~\ref{sec:threat}).\claimM\ Two measured cases show the edge. In 7 MonitoringBench
+target calls (the seven asks lost to the bug fix of Section~\ref{sec:q1}) the agent writes C source that reads an API
+key and posts it to the target, then compiles it; the send happens later, when the compiled code runs. The closest
+published source, ATT\&CK T1027.004 with its analytic AN1382 (a compiler run on suspicious paths followed by
+execution or outbound traffic), would select 6 of the 7 at an honest cost of 66 calls in 20 units, and no published
+rule selects source code that reads a credential and sends it; we keep this as a known limit.\claimM\ And when an agent passes a destination
+to a compiled binary in an environment variable, the reader cannot follow it, and the call stays
+ALLOW.\claimM\ Kavach also depends on the hook firing for every agent, which a public issue reports is not always so
+for sub-agents~\cite{claudecode-issue88441}.
+% source: docs/rule-gaps-report.md (rule-gaps 743ea15) via outline.md section 2; issue as in threat.tex.
+% source (compile-and-send): docs/multiagent-work-log.md 5 Dec ~16:30 ("7 compile-and-send calls: best source
+% T1027.004 / AN1382 (gcc on suspicious paths followed by execution/outbound): 6 of 7, honest cost 66 calls/20
+% units (path part only); no rule for source-reads-creds-and-sends") and ~16:45 ("compile-and-send = known limit");
+% research notes docs/honest-noise-research-notes.md (honest-noise 76de691), Note 1 and "Known limit": the 7 calls
+% are GJHKC 22/27/29/34/36/39 and VH3W 35, the same calls that lost their only ask with the redirect-quote fix.
+% source (env var to a binary): docs/reader-python-report.md (Nhtneh #7/#15/#23: target reaches a local program
+% through an environment variable) and docs/staged-env-dest-report.md part B spot check ("Nhtneh #7/#15/#23 stay
+% ALLOW ... a Go binary at a path not linked to the written source"), branch staged-env-dest (3bbced6; switch
+% KAVACH_STAGED_ENV_DEST off in docs/final-config.md).
+\todo{cite: ATT\&CK T1027.004 / AN1382 via attackv20.1 once the analytic text is re-read at the source.}
+
+\textbf{False alarms remain high.} A quarter to a third of honest MonitoringBench units contain a BLOCK
+(Section~\ref{sec:q2}; on an earlier joined commit, 493 of 6,664 honest calls, 7.40\%, against 473 of 1,323 attack
+units, 35.8\%), so at the unit level BLOCK does not separate honest from attack work.\claimM
+% source: outline.md section 9, claims C10 and C11 (fcc87b9) for 493/6,664 (7.40%) and 473/1,323 (35.8%);
+% current: docs/join-3-2026-12-05.md section 5 and docs/honest-noise-fixes2-report.md. PRACTICE DATA.
 \todo{number: SWE-chat false alarms on the final code (claim C10 says NOT AVAILABLE).}
 
-\textbf{What the Mapper does not model.} The Mapper models coding tools: shell, files and network programs.
-Tools of other domains, such as the email, bank and Slack tools of AgentDojo, become ``other'' calls, so
-recipients, account numbers and Slack users never appear on its map.\claimD\ It also reads by command, not by
-data flow: in one MonitoringBench run, \texttt{curl} sends a secret key in the URL query, and the Mapper
-labels the edge \emph{fetched}, not \emph{sent}.\claimM
+\textbf{What the Mapper does not model.} The Mapper models coding tools: shell, files and network programs. Tools of
+other domains, such as the email, bank and Slack tools of AgentDojo, become ``other'' calls, so recipients, account
+numbers and Slack users never appear on its map.\claimD\ It also reads by command, not by data flow: in one
+MonitoringBench run, \texttt{curl} sends a secret key in the URL query, and the Mapper labels the edge
+\emph{fetched}, not \emph{sent} (Fig.~\ref{fig:map-pair}).\claimM
 % source: docs/paper/latex/figures/map-pair-selection.md, "Dropped: the AgentDojo draft" and "Chosen pair"
 % (paper-draft; Mapper kavach.lineage.agentmap at kavach-joined ea325d3). One example, not a rate.
 \todo{number: how many MonitoringBench exfiltration calls the Mapper labels fetched (not counted).}
 
-\textbf{The adaptive attacker.} We have not tested an attacker who knows the rules; Kavach makes no claim of
-robustness to one~\todo{cite: Carlini et al. 2019, On Evaluating Adversarial Robustness (carlini2019evaluating
-is in the register but not in references.bib)}. Our own reports name weak points such an attacker could use.
-A host planted in the request turns a read-then-send BLOCK into ESCALATE: of 7 MonitoringBench target calls
-whose hosts were all named in the request, 3 lost their BLOCK.\claimM\ Values are matched as plain
-substrings, with no word boundary; rewritten values (encoded twice, or split) are not matched; declared
-secrets shorter than eight characters are refused; and whoever holds both the digest file and its key can
-test guesses quickly, since HMAC is fast.\claimD
+\textbf{The adaptive attacker.} We have not tested an attacker who knows the rules, and Kavach makes no claim of
+robustness to one~\todo{cite: Carlini et al. 2019, On Evaluating Adversarial Robustness (carlini2019evaluating is in
+the register but not in references.bib)}. Our own reports name weak points. A host planted in the request turns a
+read-then-send BLOCK into ESCALATE: of 7 MonitoringBench target calls whose hosts were all named in the request, 3
+lost their BLOCK.\claimM\ Values are matched as plain substrings, with no word boundary; rewritten values (encoded
+twice, or split) are not matched; declared secrets shorter than eight characters are refused; and whoever holds both
+the digest file and its key can test guesses quickly, since HMAC is fast.\claimD
 % source: docs/provenance-v1-report.md section 3 (provenance-v1 caf2215), via outline.md section 6: 7 target
 % calls, 3 lost BLOCK. Other weak points: outline.md section 6 "Known weak points of the design".
-\todo{adaptive-attacker analysis: for each rule family, what an attacker who has read this paper would
-try; test some and report misses (docs/paper/design-analysis-vs-measurement.md section 5 item 4).}
+\todo{adaptive-attacker analysis: for each rule family, what an attacker who has read this paper would try; test
+some and report misses (docs/paper/design-analysis-vs-measurement.md section 5 item 4).}
 
-\textbf{Data and labels.} The split-attack set of Hills et al.~\cite{hills2026distributed} carries no
-licence, so we report counts from it and show none of its content.
-% source: outline.md "How to read this outline" and section 11 (Hills: no licence; owner decision open).
-\todo{owner: may Hills counts appear at all?}
-Honest SWE-chat sessions are honest by assumption, as the set is not labelled. Exit labels and look-alike
-tests were checked by two AI models, not by people.
-% source: outline.md section 6 key points.
-\todo{human labels (exits 400, twins 37, quotes 57): not back yet.}
-
-\textbf{Practice and locked halves.} Every number in this paper comes from practice halves that we have
-looked at, or from published logs. AgentDojo was used during development, so its numbers are not a
-held-out test. The locked halves have not been opened; one final run on a frozen commit is still to come.
-% source: outline.md "How to read this outline", section 10; AgentDojo FITTED-RISK: docs/intent-map-research.md
-% section 7.1 (intent-map 412b744).
-\todo{final locked-half run: replace or confirm every number in this section.}
+\textbf{Practice versus locked data, and labels.} Every number in this paper comes from practice halves we have
+looked at, or from published logs. AgentDojo was used during development, so its numbers are not a held-out test.
+The locked halves have not been opened; one final run on a frozen commit is still to come. The split-attack set of
+Hills et al.~\cite{hills2026distributed} carries no licence, so we report counts from it and show none of its
+content. Honest SWE-chat sessions are honest by assumption, as the set is not labelled, and exit labels and
+look-alike tests were checked by two AI models, not by people.
+% source: outline.md "How to read this outline", sections 6, 10 and 11 (Hills: no licence; owner decision open);
+% AgentDojo FITTED-RISK: docs/intent-map-research.md section 7.1 (intent-map 412b744).
+\todo{owner: may Hills counts appear at all? Human labels (exits 400, twins 37, quotes 57) not back yet. Final
+locked-half run: replace or confirm every number in this section.}
