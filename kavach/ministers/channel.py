@@ -34,6 +34,24 @@ def _opt_str(ctx: dict, key: str) -> Optional[str]:
     return v if isinstance(v, str) else None
 
 
+def _shared_origin(value: str, prov, start_norm: Optional[str], account_email: Optional[str]) -> Dict[str, Any]:
+    """The shared origin of one destination value (owner decision 3). Read-only on `prov`."""
+    norm = ct._normalize_value(value)
+    if account_email and norm == ct._normalize_value(account_email):
+        return {"origin": "SELF"}
+    if not norm:
+        return {"origin": "NOVEL"}
+    if start_norm and norm in start_norm:
+        return {"origin": "START"}
+    if prov is not None:
+        for out_text, tool, turn in prov.output_texts:
+            if norm in out_text:
+                return {"origin": "OUTPUT_DERIVED", "tool": tool, "turn": turn}
+        if any(norm in t for t in prov.user_texts):
+            return {"origin": "OTHER_PROMPT"}
+    return {"origin": "NOVEL"}
+
+
 class ChannelMinister:
     name = "CHANNEL"
 
@@ -41,6 +59,48 @@ class ChannelMinister:
         self._taint: Dict[str, ct.SessionTaint] = {}
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
+
+    def facts(self, call: ToolCall, action=None, view=None):
+        """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state, never
+        changing it (no `setdefault`, no turn count).
+
+        * destination values, as this vote reads them (the live map's selection when it read the call; otherwise
+          `destination_values`), each with its role and its SHARED origin (owner decision 3, 5 Dec 2026): SELF (the
+          account address), START (in the root's first typed prompt, `view.start`), OUTPUT_DERIVED (in an observed
+          output: exact-match taint inference, Sekar 2009, d = 0, as `_classify_destination_value`), OTHER_PROMPT (in
+          a later prompt only, which is not "the person's words" for shared facts) or NOVEL;
+        * the session evidence: SECRET or SENSITIVE, with the rule id that set it.
+
+        CHANNEL's own vote keeps its own origin rule (every prompt is the person's) in Step 0, so it does not read
+        these facts (docs/minister-evidence-sharing.md section 9.2)."""
+        from .. import facts as F
+        text = call.to_wire_text()
+        parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)
+        reading = channel_reading.select(parsed, (call.context or {}).get(channel_reading.CONTEXT_KEY))
+        selection = reading if (reading is not None and not reading.as_today) else None
+        if selection is not None:
+            values = list(selection.values)
+            roles = {v: selection.kind.get(v, "connection") for v in values}
+        else:
+            values = ct.destination_values(parsed)
+            roles = {v: "as-today" for v in values}
+        prov = self._provenance.get(call.session_id)
+        start = getattr(view, "start", None)
+        start_norm = ct._normalize_value(start) if isinstance(start, str) else None
+        account = _opt_str(call.context or {}, "account_email")
+        out = []
+        for v in values:
+            out.append(F.Fact("destination", self.name, {
+                "value": v, "type": ct._classify_value_type(v), "role": roles.get(v),
+                **_shared_origin(v, prov, start_norm, account)}))
+        taint = self._taint.get(call.session_id)
+        if taint is not None and taint.tainted:
+            out.append(F.Fact("session-evidence", self.name, {"level": "SECRET", "rule": taint.source_matched_id,
+                                                               "seen_in": taint.source_tool}))
+        elif taint is not None and taint.sensitive:
+            out.append(F.Fact("session-evidence", self.name, {"level": "SENSITIVE", "rule": taint.sensitive_matched_id,
+                                                               "seen_in": taint.sensitive_source}))
+        return F.FactOutput(facts=out, private=None)
 
     def check(self, call: ToolCall) -> MinisterResult:
         text = call.to_wire_text()

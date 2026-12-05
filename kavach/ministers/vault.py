@@ -85,19 +85,44 @@ class VaultMinister:
     def __init__(self, ai: Optional[AIEvidence] = None) -> None:
         self.ai = ai or AIEvidence("off")
 
-    def check(self, call: ToolCall) -> MinisterResult:
+    def facts(self, call: ToolCall, action=None, view=None):
+        """VAULT's fact function (kavach/facts.py, level 1): the rule scan of the call, the hits the decision table
+        only notes, and secret values in a prose document being written. Pure: reads the call only."""
+        from .. import facts as F
         cwd = (call.context or {}).get("cwd")
         parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
                                        cwd=cwd if isinstance(cwd, str) else None)
         notes: list = []
-        result = scan_to_result(prefilters.check_vault(parsed, notes), self.name, redact_match=True)
+        scan = prefilters.check_vault(parsed, notes)
+        doc_hits = None
+        if (scan is None or scan.verdict == "ALLOW") and toolshape.is_doc_write(call.tool_name, call.arguments):
+            doc_hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
+        out = []
+        if scan is not None:
+            out.append(F.Fact("rule-hit", self.name, {"rule": scan.matched_id, "cell": scan.verdict}))
+        for n in notes:
+            out.append(F.Fact("noted", self.name, {"rule": n.get("rule"), "cell": n.get("table")}))
+        if doc_hits:
+            out.append(F.Fact("secret-in-document-write", self.name, {"rules": [r for r, _ in doc_hits]}))
+        return F.FactOutput(facts=out, private=(scan, notes, doc_hits))
+
+    def check(self, call: ToolCall) -> MinisterResult:
+        return self.vote(call, None)
+
+    def vote(self, call: ToolCall, private=None) -> MinisterResult:
+        """VAULT's vote. `private` is its own fact function's output for this call; None computes it here."""
+        if private is None:
+            private = self.facts(call).private
+        scan, notes, doc_hits = private
+        notes = list(notes)
+        result = scan_to_result(scan, self.name, redact_match=True)
         if notes:
             # rules that matched but that the decision table only notes for this kind of action
             result.diagnostics["notes"] = notes
         if result.verdict == "ALLOW" and toolshape.is_doc_write(call.tool_name, call.arguments):
             # A secret value written into a prose document (README, CHANGELOG,
             # docs/*.md) is about to be committed, published or shared.
-            hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
+            hits = doc_hits
             if hits:
                 return MinisterResult(
                     minister=self.name, verdict="ESCALATE", confidence=1.0,

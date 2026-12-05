@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, facts, file_state, normalize, reader, reader_scan, speaker, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -88,6 +88,15 @@ class Coordinator:
         # Phase 1, advise only: it is told after the live map, so after the decision. Nothing here reads
         # its findings, and it cannot change a verdict.
         self.context: Optional[Any] = None
+        # Optional fact sheet and session ledger (kavach/facts.py; design A of docs/minister-evidence-sharing.md;
+        # switch KAVACH_FACT_SHEET, off by default, read here once). On: before the votes, every minister's fact
+        # function runs on the same inputs and the votes read their own facts; after the decision, the event's
+        # entries go to this coordinator's ledger (mirrored to the live map). Step 0: no pairing rule reads them, so
+        # no verdict changes. Off: nothing is built and today's path runs.
+        self.ledger: Optional[facts.SessionLedger] = (
+            facts.SessionLedger(mirror=self._mirror_ledger) if facts.enabled() else None)
+        # The last fact sheet built (for measurement and debugging only; nothing reads it to decide).
+        self.last_fact_sheet: Optional[facts.FactSheet] = None
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -122,7 +131,11 @@ class Coordinator:
 
         with self.registry.domain_lock(domain):
             scoped = self._with_whole_file(domain, scoped, action)
-            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
+            judged = self._with_channel_reading(domain, self._with_written_scripts(domain, scoped))
+            sheet = self._fact_sheet(domain, judged, action, root=call.session_id == domain)
+            if sheet is not None:
+                self.last_fact_sheet = sheet
+            results = self._run_all(judged, sheet)
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
@@ -130,6 +143,7 @@ class Coordinator:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
             self._record_decision(domain, call.tool_name, sv, results)
+            self._ledger_call(domain, sheet, results)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -154,6 +168,7 @@ class Coordinator:
                                   verdict=decision.verdict, workspace=(action or {}).get("workspace"))
             if self.context is not None:
                 self.context.after_event(domain)
+                self._ledger_context(domain)
         return decision
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
@@ -382,21 +397,143 @@ class Coordinator:
             return call
         return call.model_copy(update={"context": ctx})
 
-    def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:
+    # ---- fact sheet and session ledger (kavach/facts.py) -------------------
+
+    def _mirror_ledger(self, domain: str, entry: dict) -> None:
+        """The ledger is kept here; the live map, when on, shows a copy (owner decision 7)."""
+        hook = getattr(self.live_map, "on_ledger", None)
+        if callable(hook):
+            hook(domain, entry)
+
+    def _coordinator_facts(self, call: ToolCall, action: Mapping[str, Any], view: Any) -> "facts.FactOutput":
+        """The coordinator's own fact function: facts it already put in the call's context (level 0)."""
+        ctx = call.context or {}
+        out = [facts.Fact("action", "COORDINATOR", dict(action or {}))]
+        for path in ctx.get("_downloaded_temp_runs") or []:
+            out.append(facts.Fact("download-run", "COORDINATOR", {"path": path, "temp_dir": True}))
+        runs = ctx.get(DOWNLOAD_RUNS_KEY)
+        if isinstance(runs, dict):
+            for path in runs.get("paths") or []:
+                out.append(facts.Fact("download-run", "COORDINATOR", {"path": path, "temp_dir": False,
+                                                                       "from": runs.get("from")}))
+        for f in ctx.get(MAP_DOWNLOADS_KEY) or []:
+            if isinstance(f, dict):
+                out.append(facts.Fact("download-source", "COORDINATOR", f))
+        same = ctx.get(SAME_FILE_KEY)
+        if isinstance(same, dict) and same.get("files"):
+            out.append(facts.Fact("same-file-read-then-sent", "COORDINATOR", same))
+        return facts.FactOutput(facts=out)
+
+    def _fact_sheet(self, domain: str, call: ToolCall, action: Mapping[str, Any], root: bool):
+        """Level 1: every fact function on the same inputs, before any vote. None when the switch is off or the
+        sheet could not be built (the votes then compute for themselves, exactly as today)."""
+        if self.ledger is None:
+            return None
+        try:
+            if root and self.ledger.start(domain) is None:
+                # a root call before any prompt: its user_instruction is the START (as decided for the START clue)
+                self.ledger.set_start(domain, (call.context or {}).get("user_instruction"))
+            view = self.ledger.view(domain)
+            producers = {"COORDINATOR": self._coordinator_facts}
+            for m in self._ministers:
+                fn = getattr(m, "facts", None)
+                if callable(fn):
+                    producers[m.name] = fn
+            return facts.build_sheet(producers, call, action, view, submit=_POOL.submit)
+        except Exception as e:
+            log.error("fact sheet raised %s; the ministers compute for themselves", type(e).__name__)
+            return None
+
+    @staticmethod
+    def _level_of(r: MinisterResult) -> str:
+        d = r.diagnostics or {}
+        if d.get("level") == "ai-evidence" or "ai_tool_role" in d or d.get("via") == "ai-verified":
+            return facts.AI_EVIDENCE
+        return facts.DETERMINISTIC
+
+    def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult]) -> None:
+        """After the decision: this call's entries, readable from the next event on. Never raises."""
+        if self.ledger is None:
+            return
+        try:
+            seq = self.ledger.next_seq(domain)
+            entries = []
+            for f in (sheet.facts if sheet is not None else ()):
+                v = dict(f.value) if isinstance(f.value, tuple) and all(isinstance(x, tuple) and len(x) == 2 for x in f.value) else {}
+                if f.name == "noted":
+                    entries.append(facts.LedgerEntry(seq, f"noted:{f.writer}", f.writer, f.value, rule_id=v.get("rule")))
+                elif f.name == "download-run":
+                    entries.append(facts.LedgerEntry(seq, "download-run", f.writer, f.value))
+                elif f.name == "destination" and f.writer == "CHANNEL":
+                    entries.append(facts.LedgerEntry(seq, f"dest-origin:{v.get('origin')}", f.writer, f.value))
+            for name in MINISTER_NAMES:
+                r = results.get(name)
+                if r is not None and r.verdict != "ALLOW":
+                    entries.append(facts.LedgerEntry(seq, f"{'blocked' if r.verdict == 'BLOCK' else 'escalated'}:{name}",
+                                                     name, None, level=self._level_of(r), rule_id=r.matched_id))
+            self.ledger.append(domain, entries)
+        except Exception as e:
+            log.error("ledger write raised %s; ignored", type(e).__name__)
+
+    def _ledger_observation(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult]) -> None:
+        if self.ledger is None:
+            return
+        try:
+            vault = results.get("VAULT")
+            if obs.event == "UserPromptSubmit" and obs.session_id == domain and (vault is None or vault.verdict != "BLOCK"):
+                self.ledger.set_start(domain, obs.text)      # the root's first typed prompt (owner decision 3)
+            seq = self.ledger.next_seq(domain)
+            entries = []
+            if vault is not None and vault.verdict == "BLOCK" and str(vault.matched_id or "").startswith("VAULT-CONTENT:"):
+                entries.append(facts.LedgerEntry(seq, "secret-seen", "VAULT", {"where": obs.event}, rule_id=vault.matched_id))
+            elif vault is not None and vault.verdict == "ESCALATE":
+                entries.append(facts.LedgerEntry(seq, "secret-candidate", "VAULT", {"where": obs.event},
+                                                 level=self._level_of(vault), rule_id=vault.matched_id))
+            channel = results.get("CHANNEL")
+            if channel is not None and (channel.diagnostics or {}).get("sensitive"):
+                entries.append(facts.LedgerEntry(seq, "sensitive-seen", "CHANNEL", {"where": obs.event},
+                                                 rule_id=channel.matched_id))
+            self.ledger.append(domain, entries)
+        except Exception as e:
+            log.error("ledger write raised %s; ignored", type(e).__name__)
+
+    def _ledger_context(self, domain: str) -> None:
+        """Context-minister findings, as information only (owner decision 5). Ids and counts, no content."""
+        if self.ledger is None or self.context is None:
+            return
+        try:
+            found = [("pattern", f.get("registry_id") or f.get("pattern")) for f in self.context.findings(domain)]
+            for variant, fs in sorted(self.context.label_findings(domain).items()):
+                found += [(f"label:{variant}", f.get("design")) for f in fs]
+            seen = self.ledger.context_seen(domain)
+            if len(found) <= seen:
+                return
+            seq = max(self.ledger.view(domain).seq - 1, 0)
+            self.ledger.append(domain, [facts.LedgerEntry(seq, f"context:{kind}", "CONTEXT", None,
+                                                          level=facts.INFORMATION, rule_id=str(rid) if rid else None)
+                                        for kind, rid in found[seen:]])
+            self.ledger.context_seen(domain, len(found))
+        except Exception as e:
+            log.error("ledger context write raised %s; ignored", type(e).__name__)
+
+    def _run_all(self, call: ToolCall, sheet: Any = None) -> Dict[str, MinisterResult]:
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]
         dependent = [m for m in self._ministers if m not in independent]
-        futures = {m.name: _POOL.submit(self._run, m, call) for m in independent}
+        futures = {m.name: _POOL.submit(self._run, m, call, None, sheet) for m in independent}
         results: Dict[str, MinisterResult] = {name: f.result() for name, f in futures.items()}
         for m in dependent:
             results[m.name] = self._run(m, call, prior_results=results)
         return {n: results[n] for n in MINISTER_NAMES}
 
     @staticmethod
-    def _run(minister: Any, call: ToolCall, prior_results=None) -> MinisterResult:
+    def _run(minister: Any, call: ToolCall, prior_results=None, sheet: Any = None) -> MinisterResult:
         try:
             contextual_check = getattr(minister, "check_with_context", None)
+            vote = getattr(minister, "vote", None)
             if callable(contextual_check):
                 r = contextual_check(call, dict(prior_results or {}))
+            elif sheet is not None and callable(vote):
+                r = vote(call, sheet.private(minister.name))      # level 2: the vote reads its own facts
             else:
                 r = minister.check(call)
         except Exception as e:
@@ -434,6 +571,7 @@ class Coordinator:
             if obs.event in CONTENT_EVENTS:
                 scoped = obs.model_copy(update={"session_id": domain})
                 results = self._observe_all(scoped)
+            self._ledger_observation(domain, obs, results)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
                 self._stats_for(domain).secret_observations += 1
@@ -449,6 +587,7 @@ class Coordinator:
                                          obs.parent_agent_id)
             if self.context is not None:
                 self.context.after_event(domain)
+                self._ledger_context(domain)
         return ObservationDecision(
             event=obs.event,
             verdict=sv.verdict,
@@ -496,6 +635,8 @@ class Coordinator:
                 if callable(merge):
                     merge(old, new)
             self._written.merge_domain(old, new)
+            if self.ledger is not None:
+                self.ledger.merge_domain(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

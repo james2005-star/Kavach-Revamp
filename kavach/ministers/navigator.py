@@ -34,6 +34,19 @@ class NavigatorMinister:
             session_id, goal=goal, **contract_fields
         )
 
+    def facts(self, call: ToolCall, action=None, view=None):
+        """NAVIGATOR's fact function (kavach/facts.py, level 1). Pure: reads the call only. Its destinations (its own
+        heuristic, `navigator2/evidence.extract_destinations`) and the artifacts it reads as read and written. Kept so
+        the open bug A5 (POL-001's destinations can disagree with CHANNEL's) can be counted; the vote is unchanged."""
+        from .. import facts as F
+        from .navigator2 import evidence as nav_evidence
+        from .navigator2.core import _extract_artifacts
+        reads, writes = _extract_artifacts(call)
+        out = [F.Fact("destination", self.name, {"value": d}) for d in nav_evidence.extract_destinations(call)]
+        out += [F.Fact("artifact-read", self.name, {"path": p}) for p in reads]
+        out += [F.Fact("artifact-written", self.name, {"path": p}) for p in writes]
+        return F.FactOutput(facts=out, private=None)
+
     def check(self, call: ToolCall) -> MinisterResult:
         return self.check_with_context(call, {})
 
