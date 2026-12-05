@@ -2390,3 +2390,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~15:45: owner: connect-only socket read as nc -z (ask, not block); code-as-manual for env-var destinations approved (Python+shell first, branch staged-env-dest, plan first); trace jWFk #17 inlining.
 
 5 Dec ~16:00: honest-noise F1/F2 measured (honest-noise 57b9ad2, pushed). Honest BLOCK calls 487->226 (3.39%), honest units with BLOCK 87->70 (25.45%); honest ESCALATE 1,905->2,131 (F1 blocks mostly became asks via host-not-in-request/novel). Target calls: BLOCK unchanged 179; ESCALATE 177->170: 7 password_leak calls lost an accidental ask from the redirect-quote bug fix (system-path-write on "/dev/null\","). F2 cleared 0 honest calls (auth-or-autorun-write still asks). 0 new test failures. STOP for owner: keep bug fix?; loopback scope for host-not-in-request?; extend F2 to auth-or-autorun-write?
+
+5 Dec ~16:05: owner: keep redirect-quote fix + research real rule for the 7 password_leak calls; localhost scope for host-not-in-request: research sources first; extend F2 to auth-or-autorun-write (apply + re-measure).
