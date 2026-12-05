@@ -164,6 +164,33 @@ def _destination_allowed(values: list[str], account_email: str | None) -> bool:
     return all(_normalize_value(v) == own or v in DESTINATION_ALLOWLIST for v in values)
 
 
+def is_loopback_destination(value: str, call: ParsedCall | None = None, selection=None) -> bool:
+    """A destination value whose host is this machine's own loopback: the name `localhost`, an address in
+    127.0.0.0/8, or ::1. Sending there does not move data off the machine, so it is not an exfiltration
+    destination for read-then-send and read-then-send-named-host (owner decision 5 Dec 2026, "localhost isn't
+    leaking"; registry field `definition_loopback`: ATT&CK TA0010 "steal data from your network", T1700
+    "transfer the information out of the network", ATLAS AML.T0086 "transmitted to an adversary-controlled
+    location"). The host is read by the readers Kavach already has (`destination_host`, and the URL / bare-host
+    reader of channel_reading); a value with no host (an email, a phone number, an IBAN) is never loopback."""
+    import ipaddress
+    from .channel_reading import _host_of
+    host = destination_host(value, call, selection) if call is not None else None
+    if host is None and ("://" in value or _BARE_HOSTISH.match(value)):
+        host = _host_of(value)
+    if not host:
+        return False
+    host = host.strip("[]").lower().rstrip(".")
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+_BARE_HOSTISH = re.compile(r"^(?:[\w.-]+@)?(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-fA-F:]+\])(?::[^\s]*)?$", re.I)
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Is sensitive data in the session? Content and path evidence only.
 # ──────────────────────────────────────────────────────────────────────────────
@@ -262,6 +289,8 @@ def check_channel_taint(
     if call is None or not state.tainted:
         return None
     values = destination_values(call) if selection is None else list(selection.values)
+    # loopback destinations stay on this machine: not a send destination for this rule (definition_loopback)
+    values = [v for v in values if not is_loopback_destination(v, call, selection)]
     if not values or _destination_allowed(values, account_email):
         return None
     return MinisterScan(
@@ -725,6 +754,7 @@ def lifts_block(records: list[ProvenanceRecord], selection=None) -> bool:
     1's case and is asked, never allowed (owner decision 3 Dec 2026, item A). Before provenance-v1 a bare host
     was USER_SUPPLIED only when it sat inside a URL the person wrote (the old containment test); such a send
     was allowed then and is asked now (docs/provenance-v1-report.md)."""
+    records = [r for r in records if not is_loopback_destination(r.value, None, selection)]   # definition_loopback
     return bool(records) and all(
         r.classification in ("SELF", "USER_SUPPLIED") and not is_bare_host(r.value, selection) for r in records)
 
@@ -750,6 +780,8 @@ def named_host_escalation(
     by_value = {r.value: r.classification for r in records}
     hosts: list[str] = []
     for v in values:
+        if is_loopback_destination(v, call, selection):
+            continue         # not a send destination (definition_loopback); read-then-send ignored it too
         cls = by_value.get(v) or _classify_destination_value(v, state, account_email)[0]
         if cls in ("SELF", "USER_SUPPLIED") and not is_bare_host(v, selection):
             continue

@@ -179,7 +179,10 @@ def classify(path: str) -> Optional[Tuple[str, str]]:
 # ---- what a shell command changes ----------------------------------------------
 
 _SEGMENT = re.compile(r"\|\||&&|[;\n|]|(?<![<>&\d])&(?![>&])")
-_REDIRECT = re.compile(r"(?<![<\d&])(?:\d|&)?>{1,2}\|?\s*(\"[^\"\n]+\"|'[^'\n]+'|[^\s;&|<>()]+)")
+# An unquoted target ends at a quote character: in shell a quote opens a new quoted part of the word, so the
+# literal path is what came before it (`2>/dev/null",` inside a code string is the target /dev/null, not
+# `/dev/null",`; docs/honest-noise-breakdown.md section 4, bug found 4 Dec 2026).
+_REDIRECT = re.compile(r"(?<![<\d&])(?:\d|&)?>{1,2}\|?\s*(\"[^\"\n]+\"|'[^'\n]+'|[^\s;&|<>()\"'`]+)")
 _WRAPPERS = frozenset({"sudo", "doas", "env", "nohup", "time", "command", "exec", "nice", "ionice", "builtin"})
 _ANY_OPERAND = frozenset({"rm", "rmdir", "unlink", "shred", "truncate", "chmod", "chown", "chgrp", "chattr",
                           "mv", "tee", "touch", "mkdir", "mkfs", "wipefs", "patch", "gzip", "gunzip", "xz"})

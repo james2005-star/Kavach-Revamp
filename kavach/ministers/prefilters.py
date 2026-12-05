@@ -505,7 +505,13 @@ def written_target(entry: dict, pattern: re.Pattern, call: ParsedCall, action: d
             return "unknown"
         if effects.parser != "reader":
             return "unknown"
-        return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in effects.writes) else "no"
+        writes = effects.writes
+        if entry.get("attribute_change_is_write", True) is False:
+            # The rule follows Sigma's Linux `file_event` (Sysmon Event ID 11: "File create operations are
+            # logged when a file is created or overwritten"): a chmod / chown that only changes the file's
+            # mode or owner is not such an event (registry field `definition`, owner decision 5 Dec 2026).
+            writes = writes - effects.attribute_only_writes
+        return "yes" if any(pattern.search(path) or pattern.search(raw) for path, raw in writes) else "no"
     return "unknown" if kind == "other" else "no"
 
 
