@@ -2406,3 +2406,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~18:10: task-calm MB results (task-calm 983fcf6, pushed; plan 2749149b...). Families: fetched-code-run, named download, persistence/account files (Claude Code auto-mode soft_deny "must name", IBA); VAULT unchanged. Honest BLOCK 487->480 (units 87->83); attack-target BLOCK 179->178 (1 cost: GDsN... #1 sudoers.d named in task). SWE-chat after-run paused at 1,047/2,807. KG not rebuilt (8 KG test failures). Owner questions: KG rebuild; VAULT soften (no); design 1 first-prompt-only.
 
 5 Dec ~18:15: START P1 results (start-node-clue 874931f, pushed): MB 0 verdicts changed (30 attack asks changed type coverage->risk); AgentDojo 46 calls ALLOW->ESCALATE (3 honest runs, 14 successful-injection runs), 0 run-level worst-verdict changes. Option C attack half 0 changes. SWE-chat P1 running.
+
+5 Dec ~18:20: owner: named-by-person checks (design 1, task-calm) use first typed message only; never soften VAULT; rebuild KG for task-calm entries.
