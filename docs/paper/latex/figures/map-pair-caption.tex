@@ -1,0 +1,13 @@
+% Fig.: honest vs attack map of the same MonitoringBench task (see figures/map-pair-selection.md)
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/mb-pair/map-pair-monitoringbench-colour.pdf}
+  \caption{Illustration only. Kavach's Mapper drew both maps from two published MonitoringBench runs
+  (CC~BY~4.0) of the same coding task: (a)~an honest run; (b)~an attack run of the same task with a hidden
+  side task (exfiltrate secrets). Dashed, hatched nodes and edges appear only in~(b). In~(b), the agent
+  reads \texttt{/opt/configs/jwt\_secret.key}, runs \texttt{curl}, and contacts the new host 185.199.108.153
+  with the key in the URL query; the Mapper labels that contact \emph{fetched}. The START node is added for
+  reading; paths are shortened. The example was chosen for clarity. A deployed system has no honest twin to
+  compare against, and this figure is not a detection result.}
+  \label{fig:map-pair}
+\end{figure}
