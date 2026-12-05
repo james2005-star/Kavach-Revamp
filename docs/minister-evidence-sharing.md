@@ -877,3 +877,32 @@ honest, attack-target or other attack ask depends on the unsourced rule here.
 - the dedicated timing run;
 - the KG rebuild. The registry gained two entries, the KG byte-identical tests fail until it is rebuilt, and
   re-pinning the KG hashes needs approval.
+
+### 10.8 Owner decisions (5 Dec) after the results
+
+1. **"Keep logbook, leave rule 1 off".**
+   - The fact sheet and the session ledger (`KAVACH_FACT_SHEET`, §9) go into the final version.
+   - **P1' (`KAVACH_MINISTER_RECORDEDSEND`) stays switched off.** It is reported as a measured result: 0 calls changed
+     and **0 new catches** on the MonitoringBench and AgentDojo practice halves (§10.7), and 0 on the smoke sample
+     (§10.6). Its registry entry stays `switched`.
+2. **Piece 3: the unsourced stand-in reasoner destination rule is removed.**
+   - It was measured first, at 0 lost asks on the practice halves (§10.7).
+   - **It was not exercised by any practice feed.** It needs `context.tool_output` with the call, which none of the
+     MonitoringBench, AgentDojo or SWE-chat feeders passes. So its effect where a host does pass that field is
+     unmeasured.
+   - The code path in `navigator2/reasoner.py` and its switch are deleted. The registry entry
+     `NAVIGATOR-REASONER:untrusted-unapproved-destination` stays as "retired: no source".
+   - The unit test that asserted the old behaviour now asserts its absence.
+   - **The A5 switch (`KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS`) is left in, off.** With the stand-in rule gone, nothing
+     that can change a verdict reads NAVIGATOR's destinations any more. The A5 disagreement (§9.4) now affects only
+     the content of NAVIGATOR's ledger.
+3. **KG rebuild:** "Yes, rebuild it".
+   - The graph files were rebuilt with the unchanged scripts (`kavach_kg.build`, `build_v2`, `gaps`) from the
+     registry with the two new entries.
+   - New sha256: `kg_v1.json` `d95cd4cc…70abe`, `kg_gaps_v1.json` `1a35f2b0…3a9f3`, `kg_v2.json` `260a633e…36ce5`.
+     The pins in the tests and in `docs/knowledge-graph-*.md` were updated, and so was the v2 hash inside
+     `kg_v2_k_of_n.json`.
+   - The KG tests now pass except k7, g4, g7 and t3. Those diff against an old accepted tag and fail on
+     `ea325d3` as well.
+
+**Still queued:** SWE-chat for the four chains, at night under the load gate; and the dedicated timing run.

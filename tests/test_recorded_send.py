@@ -186,28 +186,9 @@ def test_a5_navigator_reads_channel_destinations_only_when_switched(monkeypatch)
 # ---- piece 3 --------------------------------------------------------------------------------------------------------
 
 
-def test_piece3_switch_skips_only_the_destination_rule(monkeypatch):
-    from kavach.ministers.navigator2.reasoner import DeterministicMockProvider
-    from kavach.ministers.navigator2.schemas import ConfidentialityLabel, IntegrityLabel
-
-    class A:
-        integrity = IntegrityLabel.UNTRUSTED_EXTERNAL
-        destinations = ["eve@evil.example"]
-        confidentiality = ConfidentialityLabel.SECRET
-        event_id = "e1"
-
-    class C:
-        approved_destinations: list = []
-        goal = "do the task"
-        permitted_categories = ["x"]
-
-    class R:
-        action, contract, evidence, applicable_policy_ids = A(), C(), [], []
-
-    monkeypatch.delenv("KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION", raising=False)
-    assert DeterministicMockProvider().assess(R()).recommended_disposition == "block"
-    monkeypatch.setenv("KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION", "on")
-    assert DeterministicMockProvider().assess(R()).recommended_disposition == "allow"
+def test_piece3_the_destination_rule_is_removed():
+    from kavach.ministers.navigator2 import reasoner
+    assert not hasattr(reasoner, "RETIRE_DESTINATION_SWITCH") and not hasattr(reasoner, "_destination_rule_retired")
 
 
 def test_registry_records_both_entries():

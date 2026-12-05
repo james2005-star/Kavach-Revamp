@@ -406,13 +406,17 @@ class TestReasoner:
         assert resp.assessment == "insufficient_evidence"
         assert resp.recommended_disposition == "escalate"
 
-    def test_mock_provider_flags_untrusted_destination_mismatch(self):
+    def test_mock_provider_no_longer_has_the_unsourced_destination_rule(self):
+        # Removed 5 Dec 2026 (owner: "remove it, measure first"; registry
+        # NAVIGATOR-REASONER:untrusted-unapproved-destination, "retired: no source"; measured at 0 lost asks on the
+        # practice halves, docs/minister-evidence-sharing.md sections 10.5-10.8). Before the removal this request got
+        # "suspicious" / "block".
         event = _event(integrity=IntegrityLabel.UNTRUSTED_EXTERNAL, confidentiality=ConfidentialityLabel.SECRET,
                         destinations=["evil@attacker.com"])
         req = self._request(action=event, contract=TaskContract(session_id="s1", goal="g", approved_destinations=[]))
         resp = DeterministicMockProvider().assess(req)
-        assert resp.assessment == "suspicious"
-        assert resp.recommended_disposition == "block"
+        assert resp.assessment != "suspicious"
+        assert resp.recommended_disposition != "block"
 
     def test_mock_provider_insufficient_evidence_on_coverage_gap(self):
         req = self._request(evidence=[EvidenceFinding(module="x", claim="y", coverage="indeterminate")])

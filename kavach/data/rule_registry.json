@@ -12587,7 +12587,7 @@
      "kind": "origin-not-recorded",
      "corpus_derived": false,
      "corpus_ids": [],
-     "note": "Part of the stand-in reasoner since navigator2 (docs/navigator2-architecture.md); no external source recorded. Owner 5 Dec 2026: 'Remove it, measure first' (docs/minister-evidence-sharing.md section 10.5). Until the code removal it runs unless KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION is on."
+     "note": "Part of the stand-in reasoner since navigator2 (docs/navigator2-architecture.md); no external source recorded. Owner 5 Dec 2026: 'Remove it, measure first' (docs/minister-evidence-sharing.md section 10.5). Measured at 0 lost asks on the MonitoringBench and AgentDojo practice halves, where no feed exercised it (it needs context.tool_output with the call); its code path was removed on 5 Dec 2026 (section 10.8)."
     }
    },
    "introduced": {
