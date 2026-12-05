@@ -2366,3 +2366,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~13:30: START clue context-only (option C) built (start-node-clue 61940b1, pushed): MB honest 0 changed, 643 asks/blocks gained context line; attack half running. Pairing research section 10 (plan b253d44): P1 = clue + session sensitive data on outbound call (FIDES/CaMeL, CHANNEL owns); P2 = clue + other earlier risk evidence (SOC correlation, untested for agents). Co-occurrence (context only): AgentDojo succ 31 / honest 3 for both; SWE-chat sample P1 3 vs P2 398. Owner choice pending.
 
 5 Dec ~13:35: owner chose START pairing P1 (clue + session sensitive data + outbound send; CHANNEL owns; ESCALATE only). Helper building + measuring practice halves.
+
+5 Dec ~13:50: Monday pack started: final deck (PES deck + Parv/Janya/Pranitha slides, real map/demo renders), report update (chapters 1-9 template), A3 poster update; video = kavach-demo-v2.mp4 (sir feedback). Output ~/Desktop/Kavach/deliverables/monday-2026-12-07/, then one zip.
