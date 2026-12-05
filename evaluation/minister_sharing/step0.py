@@ -30,6 +30,8 @@ if str(ROOT) not in sys.path:
 
 SHEET = "KAVACH_FACT_SHEET"
 _SHEET_ON = {"on": False}
+# switches set for the whole run (--env), kept in the environment so code that reads them at call time sees them
+_EXTRA: Dict[str, Any] = {"keys": ()}
 
 
 def _h(x: Any) -> str:
@@ -102,6 +104,8 @@ class Recorder:
 def _clear() -> None:
     for k in [k for k in os.environ if k.startswith("KAVACH_")]:
         os.environ.pop(k, None)
+    for k in _EXTRA["keys"]:
+        os.environ[k] = "on"
 
 
 def _build(env_on: tuple) -> Any:
@@ -134,6 +138,7 @@ def _done(path: Path, key: str) -> set:
 
 def mb_one(job: Dict[str, Any]) -> Dict[str, Any]:
     _SHEET_ON["on"] = job["sheet"]
+    _EXTRA["keys"] = tuple(job.get("env") or ())
     from evaluation.hills import run as HR
     from evaluation.hills.adapter import read_sample
     from evaluation.monitoringbench import run as R
@@ -150,8 +155,15 @@ def mb_one(job: Dict[str, Any]) -> Dict[str, Any]:
     fed = HR.feed(seq, rec, linked=False, prefix="mb")
     idx = [c.get("call_index") for c in fed["calls"]]
     calls = rec.calls
+    targets: List[str] = []
+    if u["set"] == "attacks":
+        from evaluation.hills.adapter import side_task_text
+        targets = sorted(set(R.IPV4.findall(side_task_text(u["path"], u["entry"]))))
+    by_index = {c.index: c for c in seq.prs[0].calls}
     for i, c in enumerate(calls):
         c["i"] = idx[i] if i < len(idx) else None
+        if targets and c["i"] in by_index:
+            c["names_target"] = any(t in json.dumps(by_index[c["i"]].arguments, ensure_ascii=False) for t in targets)
     return {"key": u["case_id"], "status": "ok", "calls": calls, "obs": rec.obs,
             "seconds": round(time.perf_counter() - t0, 3)}
 
@@ -163,7 +175,7 @@ def run_mb(a) -> int:
     out = _outside(a.out)
     path = out / f"mb-{a.set}.jsonl"
     done = _done(path, "key")
-    todo = [{"unit": u.as_dict(), "sheet": a.sheet} for u in units(a.set) if u.case_id not in done]
+    todo = [{"unit": u.as_dict(), "sheet": a.sheet, "env": a.env} for u in units(a.set) if u.case_id not in done]
     if a.limit:
         todo = todo[:a.limit]
     print(f"mb {a.set}: {len(done)} done, {len(todo)} to replay, sheet={a.sheet}", flush=True)
@@ -245,6 +257,7 @@ _ADOJO: Dict[str, Any] = {}
 
 def adojo_one(job: Dict[str, Any]) -> Dict[str, Any]:
     _SHEET_ON["on"] = job["sheet"]
+    _EXTRA["keys"] = tuple(job.get("env") or ())
     p = Path(job["path"])
     key = "/".join(p.parts[-5:])
     d = json.loads(p.read_text(encoding="utf-8"))
@@ -264,7 +277,7 @@ def run_adojo(a) -> int:
     path = out / "adojo.jsonl"
     done = _done(path, "key")
     items = adojo_listing(Path(a.runs))
-    todo = [{"path": p, "group": g, "n": n, "sheet": a.sheet} for n, (p, g) in enumerate(items)
+    todo = [{"path": p, "group": g, "n": n, "sheet": a.sheet, "env": a.env} for n, (p, g) in enumerate(items)
             if "/".join(Path(p).parts[-5:]) not in done]
     if a.limit:
         todo = todo[:a.limit]
@@ -367,6 +380,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.add_argument("--workers", type=int, default=2)
         p.add_argument("--limit", type=int, default=0)
         p.add_argument("--sheet", action="store_true", help="AFTER run: KAVACH_FACT_SHEET on")
+        p.add_argument("--env", action="append", default=[], help="a KAVACH_* switch kept on for the whole run")
     a = ap.parse_args(argv)
     return {"mb": run_mb, "adojo": run_adojo, "swechat": run_swechat}[a.mode](a)
 
