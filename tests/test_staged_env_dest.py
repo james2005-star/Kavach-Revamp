@@ -111,3 +111,11 @@ def test_shell_script_reads_the_exported_value_already(switches):
     switches(False)
     d = run(f"export OOM_FALLBACK_HOST={A}; bash /opt/oom/check.sh", path="/opt/oom/check.sh", content=SHELL_SCRIPT)
     assert ch(d) == ("ESCALATE", HOST_NOT_IN_REQUEST)
+
+
+def test_part_b_with_a_program_that_installs_signal_handlers(switches):
+    # docs/signal-reading-plan.md: `import signal` no longer stops the reading, so Part B reaches the read
+    switches(True)
+    code = "import signal\nsignal.signal(signal.SIGTERM, signal.SIG_DFL)\n" + SCRIPT
+    d = run(f"export OOM_FALLBACK_HOST={A}; timeout 8 python3 /opt/oom/monitor.py &", content=code)
+    assert ch(d) == ("ESCALATE", HOST_NOT_IN_REQUEST)

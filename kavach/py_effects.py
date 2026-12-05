@@ -147,7 +147,23 @@ _MAX_NODES = 40_000
 #   csv.reader/csv.writer work on a file object the program opened ("csvfile can be any object with a
 #   write() method"); the module itself opens nothing.
 _TRUE = ("1", "on", "true", "yes")
-_EXT_MODULES = frozenset({"socket", "http.client", "csv"})
+_EXT_MODULES = frozenset({"socket", "http.client", "csv", "signal"})
+# docs/signal-reading-plan.md (owner 5 Dec, "Yes, from Python docs"): signal calls whose documentation places their
+# effect inside the calling process (handlers, alarms, timers, masks, waiting). Python docs, signal module:
+#   signal: "Set the handler for signal signalnum to the function handler."; getsignal: "Return the current signal
+#   handler for the signal signalnum."; alarm: "this function requests that a SIGALRM signal be sent to the process
+#   in time seconds."; pause: "Cause the process to sleep until a signal is received"; raise_signal: "Sends a signal
+#   to the calling process."; setitimer / getitimer: "Sets given interval timer" / "Returns current value of a given
+#   interval timer"; siginterrupt: "Change system call restart behaviour"; strsignal: "Returns the description of
+#   signal signalnum"; valid_signals: "Return the set of valid signal numbers on this platform."; pthread_sigmask:
+#   "Fetch and/or change the signal mask of the calling thread."; sigpending: "Examine the set of signals that are
+#   pending for delivery to the calling thread"; sigwait / sigwaitinfo / sigtimedwait: "Suspend execution of the
+#   calling thread until the delivery of one of the signals specified in the signal set sigset."
+# Not here (unmodelled, as today): pthread_kill, pidfd_send_signal (another process), set_wakeup_fd (writes to a
+# file descriptor); os.kill is unchanged.
+_SIGNAL_IN_PROCESS = frozenset("signal." + n for n in (
+    "signal", "getsignal", "alarm", "pause", "raise_signal", "setitimer", "getitimer", "siginterrupt", "strsignal",
+    "valid_signals", "pthread_sigmask", "sigpending", "sigwait", "sigwaitinfo", "sigtimedwait"))
 _EXT_PURE_ROOTS = frozenset({"csv"})
 _EXEC_V = {"os.execv": 0, "os.execve": 1, "os.execvp": 0, "os.execvpe": 1}        # (file, args[, env])
 _EXEC_L = {"os.execl": 0, "os.execle": 1, "os.execlp": 0, "os.execlpe": 1}        # (file, arg0, ...[, env])
@@ -658,6 +674,8 @@ class _Analysis:
 
     def _extended_call(self, node: ast.Call, qual: str) -> bool:
         """True when `qual` is one of the readings added by the reader-python plan (handled here)."""
+        if qual in _SIGNAL_IN_PROCESS:
+            return True    # docs/signal-reading-plan.md: no effect outside the calling process; no line
         if qual in _EXEC_V or qual in _EXEC_L or qual in _SPAWN_V or qual in _SPAWN_L or qual in _POSIX_SPAWN:
             words = self._exec_words(node, qual)
             self.contacts_out = True
