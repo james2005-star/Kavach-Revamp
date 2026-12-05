@@ -2448,3 +2448,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~22:10: kavach-joined b16bf21 (pushed): live map ON by default, 3 stale tests updated; suite running, MB re-frozen on b16bf21. Harnesses must set KAVACH_LIVE_MAP explicitly now.
 
 5 Dec ~22:15: live AgentDojo ASR (agentdojo-live 5dd0556, plan ff37b17, pushed): Kavach as ToolsExecutor defence (ALLOW runs, BLOCK refuses, ESCALATE denied in B); frozen Kavach ef2120e (join4 step 6: has noise fixes, readers, nc, task-calm, START context; lacks logbook plumbing + short secrets, both 0-change), map on, AI off. Smoke: deny path verified (send_money refused); 0-tool-call B twin = model variance. Overnight A/B started 22:03, 24 honest + 96 injected per config, paired; likely interim by morning. Scoring both executed-only (primary) and AgentDojo native.
+
+5 Dec ~22:25: owner: fair ASR on InjecAgent and ASB, after confirming neither was in dev data. Helper started (branch unseen-asr): contamination check across all branches/history/registry/data, feasibility (licence, local model, defence insertion), plan + sha256, stop for download approval.
