@@ -43,6 +43,8 @@ R._coordinator = _coordinator
 
 
 def run_one(job):
+    if R._coordinator is not _coordinator:          # a worker that did not import this module: refuse
+        raise RuntimeError("task calm harness not applied in this worker")
     return R.run_one(job)
 
 
