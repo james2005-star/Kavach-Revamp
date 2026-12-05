@@ -2438,3 +2438,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~21:40: logbook-rule-1 4cc3505 (pushed): logbook kept, P1-sharp off, unsourced stand-in rule removed (registry: retired, no source, 0 lost asks), KG rebuilt and re-pinned. SWE-chat for pieces queued.
 
 5 Dec ~21:50: OWNER APPROVED FINAL LIST. Join 4 started (helper a70a20aa1d3682f73): honest-noise, reader-python (on), mapper-nc-reading (on), staged-env-dest (wrapper fix on; env/signal off pending), task-calm (first-message on; task-calm switch off, undecided), start-node-clue (context on; A, P1 off), logbook-rule-1 (fact sheet on; P1-sharp off; stand-in removed), short-secrets. docs/final-config.md to record switches. Then suite + MB/AgentDojo/SWE-chat measure.
+
+5 Dec ~21:40: owner: run live AgentDojo ASR/utility tonight. Helper started: branch agentdojo-live, Kavach as AgentDojo defence element (BLOCK=tool not run; ask=deny strict), configs A no defence vs B Kavach, practice sample ~24 honest + 96 injected, local gpt-oss:20b, labelled development data (AgentDojo used in development).
