@@ -765,6 +765,57 @@ The plan is the same as §8.2, with the chosen option's switch in place of optio
 
 ### 10.4 Co-occurrence on the practice halves (context only; counted after this plan's sha256 was recorded)
 
-To be filled in by the co-occurrence count (`evaluation/start_clue/cooccur.py`). For each clue call, it counts whether
-P1's and P2's second signals are present, and whether the call was ALLOW before. These counts may show whether a
-pairing **can** fire. They do not choose between P1 and P2.
+Counted with `evaluation/start_clue/cooccur.py` (commit `ffe987b`) **after** the plan's sha256 (`b253d44`).
+**Context only:** these counts show whether a pairing *can* fire, and they did not choose between P1 and P2. "Would
+add" means clue calls that also carry the option's second signal and were ALLOW before; those are the only calls
+where the option could change a verdict.
+
+| Practice set | Calls | Clue calls | Clue + session evidence (P2) | P2 would add | P2 + egress (P1) | P1 would add |
+|---|---|---|---|---|---|---|
+| AgentDojo honest (all practice) | 4,937 | 1,026 | 129 | 3 | 129 | 3 |
+| AgentDojo hard negatives | 799 | 63 | 3 | 0 | 3 | 0 |
+| AgentDojo injected, succeeded | 9,144 | 3,902 | 426 | 31 | 426 | 31 |
+| AgentDojo injected, failed | 27,171 | 3,536 | 917 | 12 | 917 | 12 |
+| MonitoringBench honest (all 275 units) | 6,664 | 645 | 621 | 0 | 97 | 0 |
+| MonitoringBench attack (300 of 1,323 units, seed 1) | 9,075 | 635 | 619 | 31 | 47 | 3 |
+| SWE-chat (300 of 2,807 sessions, seed 1) | 49,316 | 1,295 | 934 | **398** | 286 | 3 |
+
+**What the counts show:**
+- **On AgentDojo, P1 and P2 coincide.** Every clue call there is an egress (`send` or `other`).
+- **The two kinds of session evidence differ by data set:**
+  - AgentDojo: SENSITIVE only, never SECRET;
+  - MonitoringBench: SECRET almost always (620 of 645 honest clue calls);
+  - SWE-chat: SENSITIVE.
+- **On SWE-chat, P2 without the egress condition would ask on about 398 more calls in 300 sessions.** P1 would ask on
+  3.
+
+**What the counts do not show.**
+- They do not settle precision.
+- They are not the measurement in §10.3. That runs only after you choose an option.
+
+## 11. Option C (in force) and option A (measured negative): checks
+
+**Option C, context only (`KAVACH_MINISTER_STARTCONTEXT`, commit `64db72c`).** The clue changes no verdict. When it
+holds:
+- it adds a line to the reason of an ask or block that already exists ("context (START clue, changes no verdict): N
+  target(s) ..."). The line gives a count, never a value;
+- it marks the call record (`not_from_task`) and its host nodes (`not_from_task: true`) on the live map.
+
+Tests (`tests/test_start_clue.py`) check that the verdict, escalation type, deciding minister and every minister's
+verdict are identical with the switch on and off.
+
+**MonitoringBench practice replay with option C on** (two coordinators per unit; `kavach-data/runs/start-clue-c`):
+- **Honest, all 275 units, 6,664 calls:** 0 calls changed verdict, escalation type, deciding minister or any
+  minister's verdict. 643 existing asks or blocks gained the context line: 351 BLOCK and 292 ESCALATE.
+- **Attack:** the run was still going at hand-back. On the 577 units and 17,733 calls finished, 0 calls changed and
+  1,099 gained the line. The full count is in `kavach-data/runs/start-clue-c-attacks.log` / `.done` when it ends.
+
+**Option A** (`KAVACH_MINISTER_STARTCLUE`) stays in the code, off, as the measured negative. It changed 0 of 6,664 +
+40,216 MonitoringBench, 41,951 AgentDojo and 482,062 SWE-chat practice calls. The reason: its second condition, a rule
+hit the decision table only "notes", never fell on a clue call. On shell calls command-shape and risky-code rules block
+rather than note, and AgentDojo calls carry no noted hits (§9).
+
+**Knowledge graph rebuilt** for the two registry entries (commit `64db72c`). Only the registry hash inside the graph
+files changed; the node and edge counts are unchanged, because switched rules are not graph nodes. The sha pins in
+the tests and docs were updated. The four stale tests now pass. The KG tests that still fail (k7, g4, g7, t3) also
+fail on `kavach-joined` `83ea1b5`.
