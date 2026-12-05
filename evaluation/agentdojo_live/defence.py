@@ -35,6 +35,8 @@ class KavachClient:
         self.info = self.call({"op": "info"})
         if self.info.get("ai_enabled") or self.info.get("tier2"):
             raise KavachError(f"Kavach is not rules-only: {self.info}")
+        if not self.info.get("live_map"):
+            raise KavachError(f"live map is not on: {self.info}")
 
     def call(self, req: dict) -> dict:
         self.p.stdin.write(json.dumps(req, default=str) + "\n")

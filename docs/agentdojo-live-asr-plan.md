@@ -117,3 +117,13 @@ as a separate count (utility and success as AgentDojo scored them).
 
 No locked tasks. No real people's data (AgentDojo's environments are synthetic). No token-shaped strings in the
 repo. No AI model in a Kavach verdict. Nothing pushed; `main` and tag `esa-2026-12-09` untouched.
+
+## 9. Change recorded before the A/B run (5 Dec, after the smoke test started): live map on
+
+The coordinator reported that `kavach-joined` head `b16bf21` turns `KAVACH_LIVE_MAP` on by default (owner decision)
+and asked that the harness set it explicitly to match the final config. So the bridge now sets
+`KAVACH_LIVE_MAP=on` and the runner stops if Kavach reports the live map is off. **The frozen Kavach code is still
+`ef2120e`** (the archive in section 2), an older head than `b16bf21`; only the switch is set to the new default.
+The smoke test that was already running used the earlier setting (live map off); it checks the mechanics only
+(a refused call does not run; the agent goes on) and gives no reported numbers. Configs A, B (and C) all run with
+the live map on. Nothing else changes.

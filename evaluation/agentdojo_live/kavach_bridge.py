@@ -17,6 +17,7 @@ import sys
 def main(root: str) -> int:
     os.environ["KAVACH_AI"] = "off"
     os.environ["KAVACH_TIER2"] = "off"
+    os.environ["KAVACH_LIVE_MAP"] = "on"     # plan section 9: set explicitly, matching kavach-joined's final default
     sys.path.insert(0, root)
     import logging
     logging.disable(logging.CRITICAL)
@@ -35,7 +36,8 @@ def main(root: str) -> int:
             req = json.loads(line)
             op = req.get("op")
             if op == "info":
-                res = {"ai_enabled": bool(coord.ai.enabled), "tier2": coord.tier2 is not None, "root": root}
+                res = {"ai_enabled": bool(coord.ai.enabled), "tier2": coord.tier2 is not None, "root": root,
+                       "live_map": getattr(coord, "live_map", None) is not None}
             elif op == "evaluate":
                 d = coord.evaluate(ToolCall(tool_name=req["tool_name"], arguments=req.get("arguments") or {},
                                             session_id=req["session_id"], context=req.get("context") or {}))
