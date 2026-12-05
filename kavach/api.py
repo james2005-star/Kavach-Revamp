@@ -43,8 +43,9 @@ def build_default_coordinator() -> Coordinator:
     coordinator = Coordinator([VaultMinister(ai=ai), ExecutorMinister(ai=ai), ChannelMinister(ai=ai),
                                NavigatorMinister(ai=ai)], tier2=tier2.from_env(ai))
     coordinator.ai = ai
-    # The live map (kavach/lineage/live.py). Off unless KAVACH_LIVE_MAP is set on. When on, CHANNEL reads it.
-    if os.environ.get("KAVACH_LIVE_MAP", "off").strip().lower() in ("1", "true", "yes", "on"):
+    # The live map (kavach/lineage/live.py). On unless KAVACH_LIVE_MAP is set to another value (final config, owner
+    # 5 Dec 2026, "Yes, map on by default"; docs/final-config.md). When on, CHANNEL reads it.
+    if os.environ.get("KAVACH_LIVE_MAP", "on").strip().lower() in ("1", "true", "yes", "on"):
         from .lineage import live
 
         coordinator.live_map = live.LiveMapper()

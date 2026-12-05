@@ -490,7 +490,8 @@ class LiveMap:
 # ---------------------------------------------------------------------- the service side
 
 def enabled(env: Optional[dict] = None) -> bool:
-    return str((env if env is not None else os.environ).get(SWITCH, "off")).strip().lower() in _TRUE
+    # on by default since the final config (owner 5 Dec 2026, "Yes, map on by default"; docs/final-config.md)
+    return str((env if env is not None else os.environ).get(SWITCH, "on")).strip().lower() in _TRUE
 
 
 def from_env() -> Optional["LiveMapper"]:

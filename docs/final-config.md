@@ -25,6 +25,7 @@ Changes in this join with no switch (always on, plain rule or reading edits):
 | `KAVACH_READER_BACKGROUND` | **on** | `reader-python` | approved list: on by default in the final config |
 | `KAVACH_MINISTER_STARTCONTEXT` | **on** | `start-node-clue` | approved list: "context-only clue ON" (option C; changes no verdict) |
 | `KAVACH_FACT_SHEET` | **on** | `logbook-rule-1` | approved list: "the fact sheet and ledger plumbing go in, KAVACH_FACT_SHEET ON" |
+| `KAVACH_LIVE_MAP` | **on** | (the live map) | owner, 5 Dec: "Yes, map on by default". When on, CHANNEL reads it. |
 
 ## Switches that stay off (named in the approved list)
 
@@ -35,14 +36,13 @@ Changes in this join with no switch (always on, plain rule or reading edits):
 | `KAVACH_MINISTER_STARTCLUE` | off | `start-node-clue` | option A stays off (measured: 0 calls changed) |
 | `KAVACH_MINISTER_STARTSEND` | off | `start-node-clue` | option P1 stays off |
 | `KAVACH_MINISTER_RECORDEDSEND` | off | `logbook-rule-1` | P1' stays off (measured: 0 new catches) |
+| `KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS` | off | `logbook-rule-1` | A5 fix, off (owner, 5 Dec). Now that the stand-in reasoner destination rule is removed, nothing that can change a verdict reads NAVIGATOR's destinations. |
 | `KAVACH_DECLARED_VALUES` | unset (no file) | `short-secrets` | path of the person's hashed value file. Active only when the person lists values; the key store is a 0600 file only (owner, 4 Dec) |
 
 ## Switches not in the approved list (defaults unchanged)
 
 | Switch | Default | Note |
 |---|---|---|
-| `KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS` | off | `logbook-rule-1`'s A5 fix. The approved list does not name it, so it keeps its branch default. **For the owner.** |
-| `KAVACH_LIVE_MAP` | off | the live map. Measurements run with it on (`evaluation/monitoringbench/run.py`), but the approved list does not set its product default. **For the owner.** |
 | `KAVACH_CONTEXT_MINISTER` | off | context minister, advise only. Measurements run with it on. |
 | `KAVACH_READER` | off | the Reader (edits and workflow files) |
 | `KAVACH_READER_TIMEOUT_S`, `KAVACH_READER_SCAN_TIMEOUT_S` | unset | no built-in time limit (no source); the tools do not run without one |
@@ -62,5 +62,10 @@ Changes in this join with no switch (always on, plain rule or reading edits):
 | `KAVACH_HOME` | `~/.kavach` | host AI provider's home folder |
 | `KAVACH_DEMO_VIEW` | off | demo view routes (`KAVACH_EOF` in `shellread.py` is a here-document delimiter, not a switch) |
 
-The defaults set by this join are in `kavach/py_effects.py`, `kavach/ministers/navigator2/shell_coverage.py`,
+With the map on by default, a harness that wants the map off must now set `KAVACH_LIVE_MAP=off` explicitly. One
+example is the "off" coordinator of `evaluation/monitoringbench/run.py`: it clears every `KAVACH_*` variable and
+used to get the map off, so its check that the map changes no verdict now compares on with on. The measured run
+sets the map on explicitly and is unaffected.
+
+The defaults set by this join are in `kavach/api.py` and `kavach/lineage/live.py` (live map), `kavach/py_effects.py`, `kavach/ministers/navigator2/shell_coverage.py`,
 `kavach/start_clue.py` and `kavach/facts.py` (the `on` default of each `enabled()` function).
