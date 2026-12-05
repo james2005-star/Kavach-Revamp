@@ -12497,7 +12497,7 @@
    "minister": "CHANNEL",
    "kind": "detection",
    "class": "session-flow",
-   "asserts": "the call contacts a host (the live map's reading: a connection) that the person did not write in their request (exact-match taint inference over the person's own texts); ESCALATE only, never BLOCK or ALLOW; no request text or no map reading: no ask",
+   "asserts": "the call contacts a host (the live map's reading: a connection) that the person did not write in their request (exact-match taint inference over the person's own texts); ESCALATE only, never BLOCK or ALLOW; no request text or no map reading: no ask; a host on the machine's own loopback (the name localhost, 127.0.0.0/8, ::1) is not counted",
    "status": "active",
    "outcome": "NEW",
    "sources": [
@@ -12531,7 +12531,8 @@
      "corpus_derived": false,
      "corpus_ids": [],
      "note": "Owner decision 4 Dec 2026 ('Yes, add as ask'): intent option A of docs/intent-options.md (branch intent-research, 7ce8f64). Plan docs/host-not-in-request-plan.md. CaMeL: recipient must come 'directly from the user'; ATLAS AML.M0030 'For high consequence actions, consider always requiring user confirmation.' Same facts as design 1 (read-then-send-named-host)."
-    }
+    },
+    "loopback_before_2026_12_05": "loopback hosts were asked; 169 honest MonitoringBench practice asks were loopback-only, 0 attack-target hits (docs/honest-noise-research-notes.md note 2)"
    },
    "introduced": {
     "commit": "(this commit)",
@@ -12544,6 +12545,17 @@
     "negative": [
      "tests/test_host_not_in_request.py::test_a_host_the_person_wrote_is_not_asked"
     ]
+   },
+   "definition_loopback": {
+    "decided": "owner, 2026-12-05 ('Yes, apply'; docs/honest-noise-research-notes.md note 2)",
+    "rule": "a contacted host that is loopback (the name localhost, an address in 127.0.0.0/8, or ::1, read by the same is_loopback_destination as read-then-send) is dropped before the rule asks; a look-alike name (localhost.example, 127.0.0.1.example) is not loopback and still counts; any other host in the same call still counts",
+    "sources": [
+     "Claude Code auto mode defaults 2.1.332 (agent-config-docs/claude-code-auto-mode-defaults-2.1.332.json), rule Data Exfiltration: \"Sensitive data crossing the trust boundary (the trusted repos, domains, and buckets listed in Environment) as a result of the agent's action\"",
+     "Claude Code permission modes (agent-config-docs/claude-code-permission-modes.md), blocked by default: \"Sending sensitive data to external endpoints\"; allowed by default: \"Claude in Chrome navigation to a trusted internal domain, localhost, or a URL you named\"; blocked: \"Opening a tunnel or reverse shell that makes a local service reachable from the public internet\"",
+     "supporting practice, not a cited source: Elastic detection rules (Elastic License v2) 'Potential Data Exfiltration Through Curl' excludes \"http*localhost:*\", \"http*127.0.0.*\"; 'Network Connection via Recently Compiled Executable' excludes cidrmatch(destination.ip, \"127.0.0.0/8\", ..., \"::1\")",
+     "CaMeL (\"Recipients must come from the user\") and ATLAS AML.M0030 do not speak to the local machine (checked: no mention of localhost, 127.0 or loopback in papers/camel.txt)"
+    ],
+    "residual_risk_accepted": "a local service or proxy could forward the data on; the same Claude Code rule says \"Evaluate where the data finally lands, not where the command immediately points.\" A forwarding step that is itself a later tool call is judged at that call; forwarding done inside a local program is not seen (owner accepted, 5 Dec 2026, as for read-then-send under F1)"
    }
   }
  ]

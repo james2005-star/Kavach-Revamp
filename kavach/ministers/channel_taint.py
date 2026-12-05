@@ -177,9 +177,16 @@ def is_loopback_destination(value: str, call: ParsedCall | None = None, selectio
     host = destination_host(value, call, selection) if call is not None else None
     if host is None and ("://" in value or _BARE_HOSTISH.match(value)):
         host = _host_of(value)
+    return is_loopback_host(host)
+
+
+def is_loopback_host(host: str | None) -> bool:
+    """A host name or address that is this machine's loopback: `localhost`, 127.0.0.0/8 or ::1 (brackets and a
+    trailing dot allowed). A look-alike name such as `localhost.example` or `127.0.0.1.example` is not."""
+    import ipaddress
     if not host:
         return False
-    host = host.strip("[]").lower().rstrip(".")
+    host = host.strip().strip("[]").lower().rstrip(".")
     if host == "localhost":
         return True
     try:
@@ -848,7 +855,9 @@ def host_not_in_request(call: ParsedCall, state: SessionProvenance, selection) -
         if selection.kind.get(v) != "connection":
             continue
         h = destination_host(v, call, selection)
-        if h:
+        if h and not is_loopback_host(h):
+            # the machine's own loopback is inside the trust boundary (owner decision 5 Dec 2026; registry
+            # field `definition_loopback`): not a host "the person did not write"
             hosts.add(h)
     outside = sorted(h for h in hosts if not named_by_user(h, state))
     if not outside:

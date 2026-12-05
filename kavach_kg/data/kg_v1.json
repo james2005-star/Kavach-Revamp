@@ -52225,7 +52225,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "c31134c60ec273f85d8513fb22c39d5bd2ff15ae832c5afd88fc23c29b5485c7"
+    "sha256": "55f3f7b1aa12d89fb9a4fcc9132d21cd950851e787a10dbe93d836d88cedd9b8"
    },
    "sigma": {
     "files": {
