@@ -2444,3 +2444,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~21:55: join 4 merged (kavach-joined 644665e, pushed): 8 branches, conflicts resolved additively (registry merged by rule id), final config 02e4c24 (reader python/background, START context, fact sheet ON; others off), KG rebuilt (143 active rules). 3 tests in test_recorded_send fail by design (first-message-only). Flagged: A5 switch and live-map product default. Suite + MB queued behind load gate.
 
 5 Dec ~22:00: owner: live map ON by default in final config. A5 switch stays off (nothing reads NAVIGATOR destinations). 3 stale tests updated to first-message-only.
+
+5 Dec ~22:10: kavach-joined b16bf21 (pushed): live map ON by default, 3 stale tests updated; suite running, MB re-frozen on b16bf21. Harnesses must set KAVACH_LIVE_MAP explicitly now.
