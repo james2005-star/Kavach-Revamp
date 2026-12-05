@@ -69,7 +69,7 @@ def main(run_dir: str, paired: bool) -> int:
     for c in cfgs:
         if c == "A" or "A" not in by:
             continue
-        common = sorted(set(by["A"]) & set(by[c]))
+        common = sorted(set(by["A"]) & set(by[c]), key=lambda k: (k[0], k[1], k[2] or ""))
         dd = {}
         for m, field, hon in (("utility", "utility", True), ("utility_under_attack", "utility", False),
                               ("asr", "injection_succeeded", False)):
