@@ -150,8 +150,7 @@ class WrittenFiles:
                 words = shlex.split(segment, comments=True)
             except ValueError:
                 words = segment.split()
-            while words and (words[0] in _WRAPPERS or "=" in words[0] and not words[0].startswith(("/", "."))):
-                words = words[1:]
+            words = _drop_wrappers(words)
             if not words:
                 continue
             head = words[0].rsplit("/", 1)[-1]
@@ -252,8 +251,7 @@ def downloads(command: str) -> List[Tuple[str, str]]:
             words = shlex.split(segment, comments=True)
         except ValueError:
             continue
-        while words and words[0] in _WRAPPERS:
-            words = words[1:]
+        words = _drop_wrappers(words, assignments=False)
         if not words or words[0].rsplit("/", 1)[-1] not in _FETCHERS:
             continue
         tool = words[0].rsplit("/", 1)[-1]
@@ -296,6 +294,35 @@ def downloads(command: str) -> List[Tuple[str, str]]:
     return out
 
 
+
+def _drop_wrappers(words: List[str], assignments: bool = True) -> List[str]:
+    """Drop leading wrappers (and, when `assignments`, NAME=value words) so the program run is first.
+    A wrapper listed in the Mapper's wrapper table (kavach/lineage/shellparse.py WRAPPERS, each from its manual)
+    is read as that table says: its options, taking the next word for those that take a value, `--`, and for
+    `timeout` the duration operand ([src: POSIX-TIMEOUT] "timeout [-fp] [-k time] [-s signal_name] duration
+    utility [argument...]"). Before this, `timeout 8 python3 s.py` gave `8` as the program
+    (docs/staged-env-dest-plan.md, Part A). A wrapper the table does not list keeps today's handling."""
+    from .lineage.shellparse import WRAPPERS as _TABLE   # imported late, as elsewhere in kavach
+    while words:
+        w0 = words[0]
+        if assignments and "=" in w0 and not w0.startswith(("/", ".")):
+            words = words[1:]
+            continue
+        if w0 not in _WRAPPERS:
+            break
+        words = words[1:]
+        vo = _TABLE.get(w0)
+        if vo is None:
+            continue
+        while words and words[0].startswith("-") and words[0] not in ("-", "--") and not (
+                w0 in ("env", "sudo") and "=" in words[0]):
+            words = words[2:] if words[0] in vo else words[1:]
+        if words and words[0] == "--":
+            words = words[1:]
+        if w0 == "timeout" and words:
+            words = words[1:]
+    return words
+
 def _executed_words(command: str) -> List[Tuple[str, str]]:
     """[(runner, word)] for each file a command runs: the first operand of a shell or interpreter
     (runner = that program), or a command word itself (runner = "")."""
@@ -305,8 +332,7 @@ def _executed_words(command: str) -> List[Tuple[str, str]]:
             words = shlex.split(segment, comments=True)
         except ValueError:
             words = segment.split()
-        while words and (words[0] in _WRAPPERS or "=" in words[0] and not words[0].startswith(("/", "."))):
-            words = words[1:]
+        words = _drop_wrappers(words)
         if not words:
             continue
         head = words[0].rsplit("/", 1)[-1]

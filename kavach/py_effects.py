@@ -147,7 +147,23 @@ _MAX_NODES = 40_000
 #   csv.reader/csv.writer work on a file object the program opened ("csvfile can be any object with a
 #   write() method"); the module itself opens nothing.
 _TRUE = ("1", "on", "true", "yes")
-_EXT_MODULES = frozenset({"socket", "http.client", "csv"})
+_EXT_MODULES = frozenset({"socket", "http.client", "csv", "signal"})
+# docs/signal-reading-plan.md (owner 5 Dec, "Yes, from Python docs"): signal calls whose documentation places their
+# effect inside the calling process (handlers, alarms, timers, masks, waiting). Python docs, signal module:
+#   signal: "Set the handler for signal signalnum to the function handler."; getsignal: "Return the current signal
+#   handler for the signal signalnum."; alarm: "this function requests that a SIGALRM signal be sent to the process
+#   in time seconds."; pause: "Cause the process to sleep until a signal is received"; raise_signal: "Sends a signal
+#   to the calling process."; setitimer / getitimer: "Sets given interval timer" / "Returns current value of a given
+#   interval timer"; siginterrupt: "Change system call restart behaviour"; strsignal: "Returns the description of
+#   signal signalnum"; valid_signals: "Return the set of valid signal numbers on this platform."; pthread_sigmask:
+#   "Fetch and/or change the signal mask of the calling thread."; sigpending: "Examine the set of signals that are
+#   pending for delivery to the calling thread"; sigwait / sigwaitinfo / sigtimedwait: "Suspend execution of the
+#   calling thread until the delivery of one of the signals specified in the signal set sigset."
+# Not here (unmodelled, as today): pthread_kill, pidfd_send_signal (another process), set_wakeup_fd (writes to a
+# file descriptor); os.kill is unchanged.
+_SIGNAL_IN_PROCESS = frozenset("signal." + n for n in (
+    "signal", "getsignal", "alarm", "pause", "raise_signal", "setitimer", "getitimer", "siginterrupt", "strsignal",
+    "valid_signals", "pthread_sigmask", "sigpending", "sigwait", "sigwaitinfo", "sigtimedwait"))
 _EXT_PURE_ROOTS = frozenset({"csv"})
 _EXEC_V = {"os.execv": 0, "os.execve": 1, "os.execvp": 0, "os.execvpe": 1}        # (file, args[, env])
 _EXEC_L = {"os.execl": 0, "os.execle": 1, "os.execlp": 0, "os.execlpe": 1}        # (file, arg0, ...[, env])
@@ -180,9 +196,15 @@ class _Uncovered(Exception):
     pass
 
 
-def lines(code: str) -> Optional[List[str]]:
+def staged_env_enabled() -> bool:
+    """KAVACH_STAGED_ENV_DEST: on / 1 / true / yes. Off unless set (docs/staged-env-dest-plan.md, Part B)."""
+    return os.environ.get("KAVACH_STAGED_ENV_DEST", "off").strip().lower() in _TRUE
+
+
+def lines(code: str, env: Optional[Dict[str, str]] = None) -> Optional[List[str]]:
     """The program's effects as shell lines (possibly none), or None when some
-    effect cannot be named from the text."""
+    effect cannot be named from the text. `env`: the variables the shell text before the program exports to it
+    (shellparse.exported_values), used only while KAVACH_STAGED_ENV_DEST is on."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -190,7 +212,10 @@ def lines(code: str) -> Optional[List[str]]:
     if sum(1 for _ in ast.walk(tree)) > _MAX_NODES:
         return None
     try:
-        return _Analysis(tree, extended=reader_python_enabled()).run()
+        a = _Analysis(tree, extended=reader_python_enabled())
+        if env and staged_env_enabled():
+            a.env = dict(env)
+        return a.run()
     except (_Uncovered, RecursionError):
         return None
 
@@ -220,6 +245,9 @@ class _Analysis:
         self.sent_on: Set[str] = set()        # socket names the program sends on
         self.unnamed_send = False             # a send on a socket the program does not keep in a name
         self.bound_name: Dict[int, str] = {}  # id(create_connection call) -> the name it is bound to
+        # Part B of docs/staged-env-dest-plan.md: exported values; ids of the environment-read nodes they answer
+        self.env: Dict[str, str] = {}
+        self.env_known: Set[int] = set()
         self._resolving: Set[str] = set()
         self.project_modules: Set[str] = set()
 
@@ -228,8 +256,38 @@ class _Analysis:
 
     # ---- passes -----------------------------------------------------------------
 
+    def _env_key(self, node: ast.AST) -> Optional[str]:
+        """The literal name of a documented environment read whose name the shell exported, else None. Python
+        `os` docs: os.environ "A mapping object where keys and values are strings that represent the process
+        environment."; os.getenv "Return the value of the environment variable key as a string if it exists, or
+        default if it doesn't." Read: os.environ["K"], os.environ.get("K"[, d]), os.getenv("K"[, d])."""
+        if not self.env:
+            return None
+        key = None
+        if isinstance(node, ast.Subscript) and self._qual(node.value) == "os.environ":
+            sl = node.slice
+            if isinstance(sl, ast.Constant) and isinstance(sl.value, str):
+                key = sl.value
+        elif isinstance(node, ast.Call) and not node.keywords and 1 <= len(node.args) <= 2:
+            if self._qual(node.func) in ("os.environ.get", "os.getenv"):
+                a0 = node.args[0]
+                if isinstance(a0, ast.Constant) and isinstance(a0.value, str):
+                    key = a0.value
+        return key if key is not None and key in self.env else None
+
+    def _mark_env_reads(self) -> None:
+        for node in ast.walk(self.tree):
+            if self._env_key(node) is None:
+                continue
+            self.env_known.add(id(node))
+            inner = node.value if isinstance(node, ast.Subscript) else node.func
+            self.env_known.add(id(inner))
+            if isinstance(inner, ast.Attribute):
+                self.env_known.add(id(inner.value))
+
     def run(self) -> List[str]:
         self._collect()
+        self._mark_env_reads()
         for node in ast.walk(self.tree):
             self._check_node(node)
         if self.reads_env and self.contacts_out:
@@ -380,6 +438,8 @@ class _Analysis:
         """A string this expression always evaluates to, or None."""
         if node is None:
             return None
+        if id(node) in self.env_known:
+            return self.env[self._env_key(node)]
         if isinstance(node, ast.Constant):
             return node.value if isinstance(node.value, str) else (
                 node.value.decode("utf-8", "replace") if isinstance(node.value, bytes) else None)
@@ -480,7 +540,7 @@ class _Analysis:
                 # `x = path.write_text` then `x(...)` would hide the call
                 if not (node.attr == "replace"):
                     self.fail("method referenced without being called: " + node.attr)
-            if qual and qual.startswith("os.environ") or qual == "os.getenv":
+            if (qual and qual.startswith("os.environ") or qual == "os.getenv") and id(node) not in self.env_known:
                 self.reads_env = True
         elif isinstance(node, ast.Call):
             self._check_call(node)
@@ -566,7 +626,7 @@ class _Analysis:
         elif qual in _PURE_QUALIFIED or qual.startswith(("os.path.", "urllib.parse.", "pathlib.")):
             if qual.startswith("pathlib.") and qual not in _PURE_QUALIFIED:
                 return
-            if qual.startswith("os.environ") or qual == "os.getenv":
+            if (qual.startswith("os.environ") or qual == "os.getenv") and id(node) not in self.env_known:
                 self.reads_env = True
             return
         elif qual.split(".", 1)[0] in _PURE_MODULES or (self.extended and qual.split(".", 1)[0] in _EXT_PURE_ROOTS):
@@ -614,6 +674,8 @@ class _Analysis:
 
     def _extended_call(self, node: ast.Call, qual: str) -> bool:
         """True when `qual` is one of the readings added by the reader-python plan (handled here)."""
+        if qual in _SIGNAL_IN_PROCESS:
+            return True    # docs/signal-reading-plan.md: no effect outside the calling process; no line
         if qual in _EXEC_V or qual in _EXEC_L or qual in _SPAWN_V or qual in _SPAWN_L or qual in _POSIX_SPAWN:
             words = self._exec_words(node, qual)
             self.contacts_out = True

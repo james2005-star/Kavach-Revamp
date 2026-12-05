@@ -1364,6 +1364,62 @@ _INI_LINE = re.compile(r"^\s*([A-Za-z0-9_.:@/\-]+)\s*=\s*(.*?)\s*$")
 _STDIN_COPIERS = ("cat", "tee")       # programs that write their standard input out unchanged
 
 
+def exported_values(text: str) -> Dict[str, str]:
+    """NAME -> value for the variables a program started after `text` is given in its environment, by the text
+    alone (docs/staged-env-dest-plan.md, Part B). [src: POSIX-SH-2.9.1.1] `NAME=value cmd` puts NAME in the
+    environment of that command only; POSIX `export` gives "the export attribute to the variables ... which shall
+    cause them to be in the environment of subsequently executed commands" (also `export NAME` after `NAME=value`,
+    and a later `NAME=value` of an exported name). A plain `NAME=value` is not exported. Only written-out values;
+    a value with an expansion left, or `unset`, removes the name. Prefix assignments are kept from the LAST
+    command in the text that runs a Python interpreter (the program whose code follows, as written_files.expand
+    writes an inlined script after the command that runs it)."""
+    cmds, _parser = split_commands(text)
+    plain: Dict[str, str] = {}
+    exported: Dict[str, str] = {}
+    marked: Set[str] = set()
+    prefix: Dict[str, str] = {}
+    for sc in cmds:
+        if sc.loop is not None:
+            continue
+        if not sc.words:
+            for name, value in sc.assigns:
+                if value.dynamic:
+                    plain.pop(name, None)
+                    exported.pop(name, None)
+                    continue
+                plain[name] = value.text
+                if name in marked:
+                    exported[name] = value.text
+            continue
+        prog = _base_prog(sc.words[0].text)
+        if prog == "export":
+            for a in sc.words[1:]:
+                m = _ASSIGN_WORD.match(a.text)
+                if m:
+                    marked.add(m.group(1))
+                    if a.dynamic:
+                        exported.pop(m.group(1), None)
+                    else:
+                        exported[m.group(1)] = m.group(2)
+                elif _NAME.match(a.text):
+                    marked.add(a.text)
+                    if a.text in plain:
+                        exported[a.text] = plain[a.text]
+            continue
+        if prog == "unset":
+            for a in sc.words[1:]:
+                plain.pop(a.text, None)
+                exported.pop(a.text, None)
+                marked.discard(a.text)
+            continue
+        ws = _strip_wrappers(sc.words)
+        if ws and _PYTHON.match(_base_prog(ws[0].text)):
+            prefix = {n: v.text for n, v in sc.assigns if not v.dynamic}
+    out = dict(exported)
+    out.update(prefix)
+    return out
+
+
 def whole_value_host(text: Optional[str]) -> Optional[str]:
     """The host of a value that is, as a whole, one URL; None for any other value."""
     t = (text or "").strip()
