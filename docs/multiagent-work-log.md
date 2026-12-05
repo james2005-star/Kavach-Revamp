@@ -2398,3 +2398,7 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~16:45: owner: localhost scope applied to host-not-in-request (helper, fold into fix2 re-measure); compile-and-send = known limit. mapper-nc-reading 6ecd059 (connect-only -> nc -z) and staged-env-dest (wrapper bug fix f8e20e4: timeout/nice/sudo args misread as program; env-dest switch 3bbced6) pushed; measurements queued behind load gate. ERK #33 stays BLOCK via existing read-then-send (secret seen earlier).
 
 5 Dec ~16:50: owner: ERK #33 keep BLOCK; add Python signal module reading from docs (staged-env-dest), fold into queued measurement.
+
+5 Dec ~17:02: found reader-python-swechat-after and task-calm-swechat running despite .paused (children had new pids); re-paused by process group.
+
+5 Dec ~17:35: intent B/C diagnosis done (intent-research 2e5afc2, pushed). B: method weakness (tool-name fix 100%->86.5% honest flagged; tool list 95.1%; gemma4:26b 94.9%; target 100% all); only host list separates (=option A). C: Meta exact format 16.3%/38.2%; +reasoning same as before; gemma4:26b 0/80 honest, 9/55 target; cannot test Meta claim (needs Llama 70B/Maverick). Error rows from Ollama outage removed.
