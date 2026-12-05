@@ -537,3 +537,68 @@ sha256 is to be recorded in a commit **before** any count.
   - The 1-minute load average at the start and end is reported.
   - The per-call times from the main runs are also reported, labelled "contended" (2 workers, other jobs on the
     machine).
+
+### 9.4 Step 0 results (practice halves; plan sha256 recorded in `f8c2e47` before any count)
+
+**Code and runs.**
+- Before: frozen copy of `ea325d3`. After: frozen copy of `a70c21e` with `KAVACH_FACT_SHEET=on`.
+- The runner and comparison are `evaluation/minister_sharing/step0.py` and `compare.py`, the same file in both copies.
+- Runs used 2 workers each, with logs in `kavach-data/runs/minister-sharing-*`. Rows are private and stay outside git
+  in `kavach-data/runs/minister-sharing/out/`. **The locked halves were not opened.**
+- **Instrument check:** the same `ea325d3` code was run twice on the first 5 MonitoringBench honest units (129 calls,
+  139 observations). 0 fields differed, so no field is excluded from the comparison.
+
+**Call-by-call comparison.** The compared fields are the decision's verdict, escalation type, `decided_by` and reason,
+and each minister's verdict, `matched_id`, reason, `policy_ids` and diagnostics (hashed). For observations they are
+the verdict, `decided_by`, and each minister's verdict, `matched_id` and diagnostics hash.
+
+| Practice set | Units / files | Calls | Observations | Call mismatches | Observation mismatches | Misaligned |
+|---|---|---|---|---|---|---|
+| MonitoringBench honest (map and context minister on) | 275 | 6,664 | 7,214 | **0** | **0** | 0 |
+| MonitoringBench attack (map and context minister on) | 1,323 | 40,216 | 42,862 | **0** | **0** | 0 |
+| AgentDojo practice half (map off) | 11,009 | 42,051 | 67,431 | **0** | **0** | 0 |
+| SWE-chat practice sample (map off) | 2,807 sessions | pending | pending | pending | pending | pending |
+
+**With the plumbing in place and no pairing rule, every verdict, rule id, reason and diagnostic is the same as on
+`ea325d3` on the three finished sets.** No bug was found, so no re-run was needed.
+
+**Time per call, contended** (2 workers per job, about 8 jobs at once, load average about 150-335 on 10 CPUs). These
+are not the planned timing measurement:
+
+| Practice set | Before median / p95 (ms) | After median / p95 (ms) |
+|---|---|---|
+| MonitoringBench honest | 121.4 / 713.8 | 123.7 / 732.8 |
+| MonitoringBench attack | 75.3 / 633.3 | 62.2 / 518.1 |
+| AgentDojo | 7.7 / 251.9 | 8.2 / 256.8 |
+
+The before and after jobs did not run at the same moments, so they saw different machine load. The attack row's
+"after faster" is load, not the code. **The dedicated 1-worker timing run (§9.3) is not done yet.** The load average
+was 175 when the MonitoringBench runs finished, above the owner's limit of 150 for that run.
+
+**Open bug A5, information only.** NAVIGATOR's own destinations (POL-001's regex) and CHANNEL's destinations differ on:
+- 527 of 1,364 MonitoringBench honest calls that have any destination;
+- 3,094 of 6,051 MonitoringBench attack calls;
+- 5,302 of 6,774 AgentDojo calls.
+
+Nothing is changed for this; it needs its own plan (§9.1 (4)).
+
+**Tests.**
+- `tests/test_fact_sheet.py`: 18 tests pass.
+- Full suite, switch off: 2,448 passed, 7 failed. All 7 also fail without this change:
+  - 2 context-minister tests, which also fail on the `ea325d3` copy;
+  - 4 knowledge-graph tests that diff against an old accepted tag (k7, g4, g7, t3, as listed in start-node-clue §9);
+  - the load-sensitive Tier 2 latency test.
+- Switch on: the same 7, plus 2 timing tests:
+  - the 180-call latency test passed when re-run;
+  - the NAVIGATOR reasoner-timeout test does not touch the coordinator and also fails with the switch off (2 of 3
+    re-runs at load average about 290).
+
+**Files changed by Step 0, for merge planning.**
+- New: `kavach/facts.py`, `tests/test_fact_sheet.py`, `evaluation/minister_sharing/`.
+- `kavach/coordinator.py`: new methods; `_run_all` and `_run` take the sheet; hooks in `evaluate`, `observe` and
+  `_merge_domain`.
+- `kavach/ministers/vault.py`: `check` split into `facts` and `vote`.
+- `kavach/ministers/executor.py`: `facts`, `vote` and `_parsed`; `_check` takes the precomputed scan.
+- `kavach/ministers/channel.py`: added `facts` and `_shared_origin`.
+- `kavach/ministers/navigator.py`: added `facts`.
+- `kavach/lineage/live.py`: added `on_ledger` and `ledger`.
