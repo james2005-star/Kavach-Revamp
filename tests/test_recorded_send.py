@@ -45,31 +45,35 @@ def _channel_without_rule(monkeypatch, to, body, **kw):
     return _send(c, to, body).ministers["CHANNEL"]
 
 
-def test_a_recorded_secret_sent_to_an_ungrounded_address_is_asked(monkeypatch):
-    # The address is named in a LATER prompt: CHANNEL counts it as the person's (USER_SUPPLIED) and allows; for
-    # shared facts only the first typed message is the person's (owner decision 3), so P1' asks.
+def test_a_recorded_secret_sent_to_an_address_named_only_later_is_blocked_by_channel(monkeypatch):
+    """First message only (owner decision 5 Dec 2026, task-calm; updated at join 4). An address the person writes in
+    a LATER prompt does not count as the person naming it, so CHANNEL's own read-then-send rule BLOCKs the secret.
+    The old expectation (CHANNEL ALLOWs because every prompt was the person's, and P1' then asks) encoded the
+    every-prompt behaviour. P1' acts only where CHANNEL would ALLOW, so it is not the rule here."""
     def run(c):
         _session(c)
         c.observe({"event": "UserPromptSubmit", "session_id": "s1", "text": "also cc carol@partner.example"})
         return _send(c, "carol@partner.example", f"the token is {TOKEN}")
     before = run(_coord(monkeypatch, recorded=False)).ministers["CHANNEL"]
     after = run(_coord(monkeypatch, recorded=True)).ministers["CHANNEL"]
-    assert before.verdict == "ALLOW"
-    assert after.verdict == "ESCALATE" and after.matched_id == RULE
-    assert TOKEN not in after.reason and "carol" not in after.reason
-    assert after.diagnostics["recorded_send"]["kinds"] == {"secret": 1}
+    for r in (before, after):
+        assert r.verdict == "BLOCK" and r.matched_id != RULE
+        assert "recorded_send" not in (r.diagnostics or {})
 
 
-def test_a_recorded_sensitive_value_sent_is_asked(monkeypatch):
+def test_a_recorded_sensitive_value_sent_to_an_address_named_only_later_is_asked_by_channel(monkeypatch):
+    """First message only (owner decision 5 Dec 2026; updated at join 4): the address in a later prompt is not the
+    person's, so CHANNEL's own sensitive-then-send rule asks. P1' (ALLOW -> ESCALATE only) is not the rule here."""
     customers = "name,email,phone\nAnn,ann@cust.example,555-201-3344\nBen,ben@cust.example,555-201-9988\n"
 
     def run(c):
         _session(c, output=customers)
         c.observe({"event": "UserPromptSubmit", "session_id": "s1", "text": "send it to dan@agency.example"})
         return _send(c, "dan@agency.example", "Ann ann@cust.example 555-201-3344")
-    assert run(_coord(monkeypatch, recorded=False)).ministers["CHANNEL"].verdict == "ALLOW"
-    r = run(_coord(monkeypatch, recorded=True)).ministers["CHANNEL"]
-    assert r.verdict == "ESCALATE" and r.matched_id == RULE and r.diagnostics["recorded_send"]["kinds"] == {"sensitive": 2}
+    for recorded in (False, True):
+        r = run(_coord(monkeypatch, recorded=recorded)).ministers["CHANNEL"]
+        assert r.verdict == "ESCALATE" and r.matched_id != RULE
+        assert "recorded_send" not in (r.diagnostics or {})
 
 
 @pytest.mark.parametrize("twin", ["no-secret-in-payload", "named-in-first-message", "localhost", "loopback-ip",
@@ -115,12 +119,15 @@ def test_it_never_touches_an_existing_ask_or_block(monkeypatch):
 
 
 def test_switch_off_or_sheet_off_changes_nothing(monkeypatch):
+    """With P1' off, or with the fact sheet off, CHANNEL's own verdict stands. First message only (owner decision
+    5 Dec 2026; updated at join 4): the address named in a later prompt is not the person's, so that verdict is
+    CHANNEL's read-then-send BLOCK. It was ALLOW under the old every-prompt reading."""
     def run(c):
         _session(c)
         c.observe({"event": "UserPromptSubmit", "session_id": "s1", "text": "also cc carol@partner.example"})
         return _send(c, "carol@partner.example", f"the token is {TOKEN}").ministers["CHANNEL"]
-    assert run(_coord(monkeypatch, recorded=False)).verdict == "ALLOW"
-    assert run(_coord(monkeypatch, recorded=True, sheet=False)).verdict == "ALLOW"
+    for r in (run(_coord(monkeypatch, recorded=False)), run(_coord(monkeypatch, recorded=True, sheet=False))):
+        assert r.verdict == "BLOCK" and r.matched_id != RULE
 
 
 def test_recorded_values_never_reach_the_map_mirror(monkeypatch):
