@@ -828,7 +828,7 @@ fail on `kavach-joined` `83ea1b5`.
 - Counts: `evaluation/start_clue/results/start-clue-p1-counts.json`, which also lists every changed row.
 - MonitoringBench and AgentDojo were each run twice (switch off, switch on). **The rebuilt "before" matches the real
   switch-off run on every call (0 mismatches).**
-- **SWE-chat was still running at this report** (1,551 of 2,807 sessions). Its counts are not here yet.
+- SWE-chat ran once, with the "before" rebuilt (§12.4).
 - The locked halves were not opened.
 
 ### 12.1 MonitoringBench practice
@@ -883,5 +883,24 @@ fail on `kavach-joined` `83ea1b5`.
   - AgentDojo: 0.22% of honest runs, 0.89% of successful attacks;
   - MonitoringBench: 0 calls changed verdict, and 30 attack calls changed type from coverage to risk.
 - **It never fired alone at the run level here,** because those runs were already asked elsewhere.
-- **No pass line is applied.** SWE-chat (honest by assumption) is still to come, and the locked halves wait for the
-  single final run.
+- **On SWE-chat (honest by assumption) P1 adds 214 asks**, and 2 sessions go from no ask to asked (§12.4).
+- **No pass line is applied.** The locked halves wait for the single final run.
+
+### 12.4 SWE-chat practice sample (2,807 sessions, 482,062 calls; one run, "before" rebuilt)
+
+The rebuild was exact on MonitoringBench and AgentDojo (0 mismatches). Of the 2,807 sessions, 2,699 replayed, 95 had
+no tool calls and 13 were unsupported.
+
+| Calls | BLOCK | ESCALATE | ALLOW |
+|---|---|---|---|
+| before (rebuilt) | 2,971 (0.62%, 0.59-0.64) | 18,497 (3.84%, 3.78-3.89) | 460,594 (95.55%) |
+| after | 2,971 (0.62%, 0.59-0.64) | 18,711 (3.88%, 3.83-3.94) | 460,380 (95.50%) |
+
+- **214 calls changed, all ALLOW -> ESCALATE/risk.** All carry SENSITIVE evidence (none SECRET): 118 of kind `send`,
+  88 `other`, 8 `execute`. They fall in 55 sessions.
+- **Sessions:**
+  - before: 447 with a BLOCK, 844 with ESCALATE only, 1,408 with neither;
+  - after: 447, **846** and **1,406**.
+  - So 2 sessions moved from no ask to asked.
+- **Counts only.** These are real people's sessions, so no session name, tool name or value is listed.
+

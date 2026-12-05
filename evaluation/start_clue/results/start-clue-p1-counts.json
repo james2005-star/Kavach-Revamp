@@ -1780,100 +1780,101 @@
    }
   }
  },
- "run": "option P1: plan section 10.3, code 373a1b8 (SWE-chat partial or absent at this report)",
+ "run": "option P1: plan section 10.3, code 373a1b8",
  "swechat_practice": {
   "R0_reference": {
    "calls_with_clue": {
     "hi": 0.05,
-    "k": 124,
-    "lo": 0.03,
-    "n": 298904,
+    "k": 214,
+    "lo": 0.04,
+    "n": 482062,
     "pct": 0.04
    },
    "clue_calls_already_asked_or_blocked_before": 0,
    "clue_calls_by_kind": {
-    "execute": 1,
-    "other": 64,
-    "send": 59
+    "execute": 8,
+    "other": 88,
+    "send": 118
    },
-   "clue_calls_with_a_noted_hint": 124
+   "clue_calls_with_a_noted_hint": 214
   },
   "after": {
    "ALLOW": {
-    "hi": 95.23,
-    "k": 284425,
-    "lo": 95.08,
-    "n": 298904,
-    "pct": 95.16
+    "hi": 95.56,
+    "k": 460380,
+    "lo": 95.44,
+    "n": 482062,
+    "pct": 95.5
    },
    "BLOCK": {
-    "hi": 0.56,
-    "k": 1596,
-    "lo": 0.51,
-    "n": 298904,
-    "pct": 0.53
+    "hi": 0.64,
+    "k": 2971,
+    "lo": 0.59,
+    "n": 482062,
+    "pct": 0.62
    },
    "ESCALATE": {
-    "hi": 4.38,
-    "k": 12883,
-    "lo": 4.24,
-    "n": 298904,
-    "pct": 4.31
+    "hi": 3.94,
+    "k": 18711,
+    "lo": 3.83,
+    "n": 482062,
+    "pct": 3.88
    }
   },
   "before_rebuilt": {
    "ALLOW": {
-    "hi": 95.27,
-    "k": 284549,
-    "lo": 95.12,
-    "n": 298904,
-    "pct": 95.2
+    "hi": 95.6,
+    "k": 460594,
+    "lo": 95.49,
+    "n": 482062,
+    "pct": 95.55
    },
    "BLOCK": {
-    "hi": 0.56,
-    "k": 1596,
-    "lo": 0.51,
-    "n": 298904,
-    "pct": 0.53
+    "hi": 0.64,
+    "k": 2971,
+    "lo": 0.59,
+    "n": 482062,
+    "pct": 0.62
    },
    "ESCALATE": {
-    "hi": 4.34,
-    "k": 12759,
-    "lo": 4.2,
-    "n": 298904,
-    "pct": 4.27
+    "hi": 3.89,
+    "k": 18497,
+    "lo": 3.78,
+    "n": 482062,
+    "pct": 3.84
    }
   },
   "by_kind": {
-   "execute": 1,
-   "other": 64,
-   "send": 59
+   "execute": 8,
+   "other": 88,
+   "send": 118
   },
-  "calls": 298904,
-  "calls_changed": 124,
-  "clue_rule_fired": 124,
+  "calls": 482062,
+  "calls_changed": 214,
+  "clue_rule_fired": 214,
   "direction": {
-   "ALLOW/None -> ESCALATE/risk": 124
+   "ALLOW/None -> ESCALATE/risk": 214
   },
   "hint_rules": {
-   "sensitive": 124
+   "sensitive": 214
   },
   "note": "BEFORE rebuilt from NAVIGATOR's result before the clue (one run); unlabelled real sessions, honest by assumption; counts only",
-  "sessions": 1555,
+  "sessions": 2807,
   "sessions_after": {
-   "BLOCK": 275,
-   "ESCALATE-only": 489,
-   "neither": 754
+   "BLOCK": 447,
+   "ESCALATE-only": 846,
+   "neither": 1406
   },
   "sessions_before": {
-   "BLOCK": 275,
-   "ESCALATE-only": 488,
-   "neither": 755
+   "BLOCK": 447,
+   "ESCALATE-only": 844,
+   "neither": 1408
   },
-  "sessions_changed": 31,
+  "sessions_changed": 55,
   "sessions_status": {
-   "no_tool_calls": 37,
-   "ok": 1518
+   "no_tool_calls": 95,
+   "ok": 2699,
+   "unsupported": 13
   }
  }
 }
