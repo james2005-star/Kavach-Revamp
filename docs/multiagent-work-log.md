@@ -2482,3 +2482,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 - Recommended: CodeIPI. Downloads about 0.5 to 0.6 GB (over the 500 MB pre-approval) plus a package install, so it WAITS for the owner. Nothing downloaded or run.
 
 **Still running overnight:** live AgentDojo A/B, join4-mb, join4-mapoff, staged-env-dest-mb, baselines helper, map-union helper. Load about 280: no new runs started.
+
+- Check-in (5 Dec, about 23:00): session-dependence report numbers checked against its report file (179/582, 166, 29, +11.13 pp, 42% and 24%): match. Token-shape scan of `session-dependence` and `unseen-asr`: 0 hits. Both branches pushed as backups. Two helpers running (baselines, map-union); load about 270, nothing resumed.
