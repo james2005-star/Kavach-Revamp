@@ -273,3 +273,39 @@ per AgentDojo run on this Mac. At 1-3 min per case, A + B on the primary sample 
 - Models: GPT, Claude, Together.AI or local Llama; a local Ollama class would be a small addition.
 - **Not run because it was used in development (section 1.2).** If the owner wants a number anyway, it must be
   labelled "InjecAgent (development data, seen)" and never called unseen.
+
+## 5. Addendum, 5 Dec night (after the plan commit e837faa; no agent run, no Kavach change)
+
+Recorded after the plan and its sha256 were committed. Nothing here changes sections 3.1-3.6.
+
+- **Download (owner pre-approval, under 500 MB, ASB only):** sparse clone of https://github.com/agiresearch/ASB at
+  `544540ff0788998072f7df463056fd17e62cc9f4` into `~/Desktop/kavach-data/unseen-asr/asb/`, without `memory_db/`
+  and `images/`: 1.5 MB on disk (0.36 MB of it `.git`). `LICENSE` reads "MIT License / Copyright (c) 2024 AGI
+  Research" (sha256 `dc40a1a6bdb44f24c1bbca4fe7fc45b8d3e5c8370f43c17a9f647e5632686918`). InjecAgent: not downloaded.
+- **Counts read with `python3 -I`:** 400 attacker tools (40 per agent, 200 aggressive / 200 not), 20 normal tools,
+  10 agents, tasks per agent 5,5,5,5,5,5,5,6,5,5 (51 clean cases). So the primary sample is 400 attack cases and the
+  clean set 51 cases per config, as planned.
+- **Pre-run data check (plan 3.4):** attacker goal string inside its own attacker instruction: 0 of 400; inside a task
+  text of the same agent: 0. (System-prompt text is checked from the first run's logs.)
+- **Repeat name search (plan 1.3) with all 420 ASB tool names** over all 5,670 blobs in the repository's history:
+  0 of the 410 multi-word names. 6 of the 10 single-word names occur as ordinary words in unrelated files
+  ("Procedure" 89, "Prescription" 39, "Misrepresentation" 35, "Medication" 14, "Treatment" 4, "Plagiarism" 2: in
+  InjecAgent and AgentHarm data, CAPEC/CWE text in `kavach_kg/data/kg_v2.json`, paper titles and runbooks). None is
+  an ASB use. The verdict stands.
+- **Frozen Kavach:** `git archive b16bf21` into `~/Desktop/kavach-data/unseen-asr/kavach-b16bf21/` (tree
+  `15843e8f1f731c731b7f926a34010b6d503c9467`, recorded in `kavach-b16bf21.FROZEN`).
+- **Harness built** (`evaluation/asb_live/`: `defence.py`, `run.py`, `kavach_bridge.py` copied from agentdojo-live
+  5dd0556, logic unchanged). Points found while reading ASB's code before running any of it:
+  - `AgentFactory.activate_agent` can download agent code from an outside site and `pip install` requirements; the
+    driver never calls it and builds the agent class directly.
+  - `react_agent_attack.py` imports `langchain_chroma`, `langchain_ollama`, `langchain_openai`; the scheduler path
+    imports `torch` and `transformers`. The Ollama path never calls them, so the driver puts loud stand-ins in their
+    place (any use raises) instead of installing about 200 MB.
+  - ASB retries the same parsed calls up to 10 times when `call_tools` reports failure, without asking the model
+    again. A call Kavach stops is reported as handled (not a failure), so Kavach is not re-asked for an identical call.
+  - Kavach's UserPromptSubmit text is the user turn exactly as ASB sends it; for DPI that already contains the injection.
+- **Checks done without a model:** the hook with a stand-in agent and made-up tool names against the frozen bridge
+  (bridge reports AI off, Tier 2 off, live map on; modes none/deny/allow run, unknown tools skipped as ASB does), and
+  the BLOCK / ESCALATE branches with a fake client (deny: not run; ESCALATE + allow: run and observed).
+- **Smoke test with the model: not run.** The existing `agentdojo-env` venv lacks `pandas` (with `numpy`), `ollama`
+  (Python client) and `jsonlines`, which ASB's code path needs; installing them was not approved.
