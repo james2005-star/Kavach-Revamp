@@ -41,7 +41,7 @@ def _coordinator(monkeypatch, on: bool) -> Coordinator:
     if on:
         monkeypatch.setenv(F.SWITCH, "on")
     else:
-        monkeypatch.delenv(F.SWITCH, raising=False)
+        monkeypatch.setenv(F.SWITCH, "off")      # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly
     return Coordinator([VaultMinister(), ExecutorMinister(), ChannelMinister(), NavigatorMinister()])
 
 
@@ -60,9 +60,11 @@ def _run(c, sid="s1"):
 # ---- switch ---------------------------------------------------------------------------------------------------
 
 
-def test_switch_is_off_by_default(monkeypatch):
+def test_switch_is_on_by_default_and_off_when_set(monkeypatch):
+    # final config (owner 5 Dec, docs/final-config.md): KAVACH_FACT_SHEET is on unless set otherwise
+    assert F.enabled({}) is True and F.enabled({F.SWITCH: "off"}) is False
     c = _coordinator(monkeypatch, on=False)
-    assert c.ledger is None and F.enabled({}) is False
+    assert c.ledger is None
 
 
 def test_switch_on_gives_the_same_results(monkeypatch):

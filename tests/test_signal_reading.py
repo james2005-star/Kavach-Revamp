@@ -18,7 +18,8 @@ def on(monkeypatch):
 
 @pytest.fixture
 def off(monkeypatch):
-    monkeypatch.delenv("KAVACH_READER_PYTHON", raising=False)
+    # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly
+    monkeypatch.setenv("KAVACH_READER_PYTHON", "off")
 
 
 def test_twin_in_process_signal_calls_add_nothing(on):

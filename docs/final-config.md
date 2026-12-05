@@ -32,7 +32,7 @@ Changes in this join with no switch (always on, plain rule or reading edits):
 | Switch | Default | Branch | Reason |
 |---|---|---|---|
 | `KAVACH_STAGED_ENV_DEST` | off | `staged-env-dest` | env-var and signal reading: the owner decides after its measurement |
-| `KAVACH_TASK_CALM` | off | `task-calm` | the owner left it undecided |
+| `KAVACH_TASK_CALM` | off | `task-calm` | decided off (owner, 5 Dec night: "Off") |
 | `KAVACH_MINISTER_STARTCLUE` | off | `start-node-clue` | option A stays off (measured: 0 calls changed) |
 | `KAVACH_MINISTER_STARTSEND` | off | `start-node-clue` | option P1 stays off |
 | `KAVACH_MINISTER_RECORDEDSEND` | off | `logbook-rule-1` | P1' stays off (measured: 0 new catches) |

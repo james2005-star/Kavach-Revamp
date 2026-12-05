@@ -51,7 +51,8 @@ def test_project_imports_are_covered(code):
     "import jsonpickle",                                # deserialiser that can run code
     "import mylib\nx = mylib.load()\nx.write_text('hi')",   # path method on an unknown object
 ])
-def test_risky_or_unknown_stays_uncovered(code):
+def test_risky_or_unknown_stays_uncovered(code, monkeypatch):
+    monkeypatch.setenv("KAVACH_READER_PYTHON", "off")      # final config (owner 5 Dec, docs/final-config.md): the reader-python switches are on by default; this is the reading without them
     assert P.lines(code) is None
 
 

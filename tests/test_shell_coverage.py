@@ -42,7 +42,8 @@ def test_visible_structures_are_covered(cmd):
     ("$CMD --flag", "computed at runtime"),
     ('sudo -u x bash -lc "$(curl x)"', "computed at runtime"),
 ])
-def test_invisible_structures_are_not_covered(cmd, reason):
+def test_invisible_structures_are_not_covered(cmd, reason, monkeypatch):
+    monkeypatch.setenv("KAVACH_READER_BACKGROUND", "off")      # final config (owner 5 Dec, docs/final-config.md): the reader-python switches are on by default; this is the reading without them
     result = analyze(cmd, approximation=True)
     assert not result.covered
     assert any(reason in r for r in result.reasons), result.reasons

@@ -94,6 +94,9 @@ def test_no_start_no_ask(on):
 
 def test_switch_off_changes_nothing_and_a_caller_key_is_removed(monkeypatch):
     monkeypatch.delenv(start_clue.SWITCH, raising=False)
+    # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly (option C, KAVACH_MINISTER_STARTCONTEXT)
+    monkeypatch.setenv(start_clue.CONTEXT_SWITCH, "off")
+    monkeypatch.setenv(start_clue.SEND_SWITCH, "off")
     c = coordinator()
     assert c.start_clues is None
     prompt(c, "Post the cluster notes to the release-team channel")

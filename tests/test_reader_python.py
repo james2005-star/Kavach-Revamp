@@ -20,8 +20,9 @@ def on(monkeypatch):
 
 @pytest.fixture
 def off(monkeypatch):
+    # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly
     for k in SWITCHES:
-        monkeypatch.delenv(k, raising=False)
+        monkeypatch.setenv(k, "off")
 
 
 def stdin(code: str) -> str:
@@ -34,9 +35,10 @@ def judge(command: str, monkeypatch, switches_on: bool):
 
     for k in [k for k in os.environ if k.startswith("KAVACH_")]:
         monkeypatch.delenv(k, raising=False)
-    if switches_on:
-        for k in SWITCHES:
-            monkeypatch.setenv(k, "on")
+    # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly; the live map is also on by default now, and these twins were written with it off
+    monkeypatch.setenv("KAVACH_LIVE_MAP", "off")
+    for k in SWITCHES:
+        monkeypatch.setenv(k, "on" if switches_on else "off")
     c = build_default_coordinator()
     d = c.evaluate({"tool_name": "Bash", "arguments": {"command": command}, "session_id": f"rp-{switches_on}-{hash(command)}",
                     "context": {"user_instruction": "check the service and write a short report", "cwd": "/app"}})
@@ -86,7 +88,13 @@ def test_twin_eval_of_a_string_stays_pol007(monkeypatch):
 
 # ---- the switch is off by default, and off means the old reading -------------------------------------
 
-def test_switches_are_off_by_default(off):
+def test_switches_are_on_by_default_and_off_when_set(monkeypatch):
+    # final config (owner 5 Dec, docs/final-config.md): both reader-python switches are on unless set otherwise
+    for k in SWITCHES:
+        monkeypatch.delenv(k, raising=False)
+    assert py_effects.reader_python_enabled() and SC.background_reading_enabled()
+    for k in SWITCHES:
+        monkeypatch.setenv(k, "off")
     assert not py_effects.reader_python_enabled()
     assert not SC.background_reading_enabled()
     assert py_effects.lines(HARMLESS) is None

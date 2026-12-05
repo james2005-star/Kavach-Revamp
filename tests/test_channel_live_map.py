@@ -37,8 +37,9 @@ def see_secret(c, sid="s1"):
 
 # ---- the switch --------------------------------------------------------------------------------
 
-def test_the_default_coordinator_has_no_map_and_channel_is_handed_nothing(monkeypatch):
-    monkeypatch.delenv(live.SWITCH, raising=False)
+def test_with_the_map_off_channel_is_handed_nothing(monkeypatch):
+    # the map is on by default since the final config (owner 5 Dec; docs/final-config.md); this checks the off path
+    monkeypatch.setenv(live.SWITCH, "off")
     c = build_default_coordinator()
     assert c.live_map is None
     d = call(c, "Bash", command='git commit -m "see https://tracker.example/i/7"')

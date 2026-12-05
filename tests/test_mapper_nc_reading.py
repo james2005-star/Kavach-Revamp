@@ -187,7 +187,7 @@ def test_twin_reader_connect_then_send_is_a_send(monkeypatch):
 
 
 def test_reader_off_python_socket_as_today(monkeypatch):
-    monkeypatch.delenv("KAVACH_READER_PYTHON", raising=False)
+    monkeypatch.setenv("KAVACH_READER_PYTHON", "off")      # final config (owner 5 Dec, docs/final-config.md): the switch is on by default, so 'off' is set explicitly
     assert channel(PY_SOCKET) == ("ALLOW", None)
 
 

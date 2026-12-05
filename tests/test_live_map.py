@@ -145,11 +145,11 @@ def test_shown_path_spelling_does_not_depend_on_drawing_order():
 
 # ------------------------------------------------------------------ the service (L5, L6)
 
-def test_switch_is_off_by_default_and_on_when_set(monkeypatch):
+def test_switch_is_on_by_default_and_off_when_set(monkeypatch):
+    # final config (owner 5 Dec, "Yes, map on by default"; docs/final-config.md)
     monkeypatch.delenv(live.SWITCH, raising=False)
-    assert not live.enabled() and live.from_env() is None
+    assert live.enabled() and isinstance(build_default_coordinator().live_map, live.LiveMapper)
     assert Coordinator(stubs()).live_map is None
-    assert build_default_coordinator().live_map is None
     for word in ("on", "1", "true"):
         monkeypatch.setenv(live.SWITCH, word)
         assert live.enabled() and isinstance(build_default_coordinator().live_map, live.LiveMapper)
