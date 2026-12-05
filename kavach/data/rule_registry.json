@@ -8665,7 +8665,7 @@
     }
    },
    "introduced": {
-    "commit": "task-calm",
+    "commit": "9bc19f0",
     "date": "2026-12-05"
    },
    "verdict_policy": "coded: ESCALATE",
