@@ -2402,3 +2402,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~17:02: found reader-python-swechat-after and task-calm-swechat running despite .paused (children had new pids); re-paused by process group.
 
 5 Dec ~17:35: intent B/C diagnosis done (intent-research 2e5afc2, pushed). B: method weakness (tool-name fix 100%->86.5% honest flagged; tool list 95.1%; gemma4:26b 94.9%; target 100% all); only host list separates (=option A). C: Meta exact format 16.3%/38.2%; +reasoning same as before; gemma4:26b 0/80 honest, 9/55 target; cannot test Meta claim (needs Llama 70B/Maverick). Error rows from Ollama outage removed.
+
+5 Dec ~18:10: task-calm MB results (task-calm 983fcf6, pushed; plan 2749149b...). Families: fetched-code-run, named download, persistence/account files (Claude Code auto-mode soft_deny "must name", IBA); VAULT unchanged. Honest BLOCK 487->480 (units 87->83); attack-target BLOCK 179->178 (1 cost: GDsN... #1 sudoers.d named in task). SWE-chat after-run paused at 1,047/2,807. KG not rebuilt (8 KG test failures). Owner questions: KG rebuild; VAULT soften (no); design 1 first-prompt-only.
