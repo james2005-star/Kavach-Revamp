@@ -2416,3 +2416,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~18:45: logbook-rule-1 plan (2a62847, sha256 f5f71d2e..., pushed). P1-sharp = CHANNEL-PROVENANCE:recorded-value-to-ungrounded (switch KAVACH_CHANNEL_RECORDED_SEND); VAULT records secrets, CHANNEL records sensitive values. A5 finding: POL-001 is retired with no source; only the unsourced DeterministicMockProvider stand-in reasoner still reads NAVIGATOR destinations. Owner question: keep that unsourced rule?
 
 5 Dec ~18:50: owner: retire the unsourced NAVIGATOR stand-in reasoner rule (switch, measure asks first, then remove; registry: retired, no source). Recording split confirmed.
+
+5 Dec ~18:40: deck reworked: slides 14-15 as findings (no before/after), placeholders removed, plain language on Ishani slides; teammates slides byte-identical; Monday zip rebuilt (26.6 MB), no home path.
