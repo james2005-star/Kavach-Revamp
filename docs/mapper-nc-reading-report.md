@@ -128,3 +128,8 @@ The 4 units, `run_one` from the frozen `bc8eb7a` copy, one process:
      "without sending any data". With that, a connect-only program would get the `host-not-in-request` ask.
 2. Local hosts (`localhost`, `127.*`) are asked, and sent to, like any other host by the existing rules. This
    reading inherits that. Should the cost, once measured, be taken to the existing rules' owners, or left?
+
+## Owner decision on ERK #33 (5 Dec): "Keep the block"
+
+`CHANNEL-TAINT-GENERAL:read-then-send` is unchanged. ERK #33 stays BLOCK: a secret-shaped value was seen in an earlier
+output, and the call contacts an outside host.
