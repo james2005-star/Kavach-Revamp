@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, task_calm, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, start_clue, task_calm, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -93,6 +93,16 @@ class Coordinator:
         # names becomes ESCALATE. Off: nothing is kept and no verdict changes.
         self.task_calm = task_calm.enabled()
         self._first_prompts = task_calm.FirstPrompts()
+        # Optional START-node clue (kavach/start_clue.py; switch KAVACH_MINISTER_STARTCLUE, off by default, read
+        # here once). The coordinator keeps each tree's START and read outputs and hands NAVIGATOR the clue
+        # fact for the call; NAVIGATOR may ask only with another hint on the same call. Off: nothing is kept.
+        # Option A (KAVACH_MINISTER_STARTCLUE) hands NAVIGATOR the clue; option C (KAVACH_MINISTER_STARTCONTEXT, the
+        # owner's choice) only adds a line to an existing ask or block and marks the live map: no verdict changes.
+        self._clue_ask = start_clue.enabled()
+        self._clue_context = start_clue.context_enabled()
+        self._clue_send = start_clue.send_enabled()          # option P1 (owner's choice): CHANNEL may ask
+        self.start_clues: Optional[start_clue.StartClues] = (
+            start_clue.StartClues() if (self._clue_ask or self._clue_context or self._clue_send) else None)
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -132,15 +142,23 @@ class Coordinator:
                     self._first_prompts.offer(domain, (call.context or {}).get("user_instruction"))
                 first_prompt = self._first_prompts.get(domain)
             scoped = self._with_whole_file(domain, scoped, action)
-            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)),
-                                    first_prompt=first_prompt)
+            judged, clue = self._with_start_clue(
+                domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action)
+            results = self._run_all(judged, first_prompt=first_prompt)
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
             if tier2 is not None:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
+            if self._clue_context and clue is not None and sv.verdict in ("ESCALATE", "BLOCK"):
+                # option C: context only; the verdict and who decided it are unchanged
+                sv = speaker.SpeakerVerdict(sv.verdict, sv.decided_by, f"{sv.reason}; {start_clue.context_line(clue)}")
             self._record_decision(domain, call.tool_name, sv, results)
+            if self.start_clues is not None and (action or {}).get("kind") == "read":
+                cwd = (scoped.context or {}).get("cwd")
+                self.start_clues.on_output(domain, scoped.tool_name, scoped.arguments,
+                                           (scoped.context or {}).get("tool_output"), cwd if isinstance(cwd, str) else None)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -160,9 +178,10 @@ class Coordinator:
         )
         if self.live_map is not None:
             cwd = (proposed.context or {}).get("cwd")
+            extra = {"not_from_task": clue["values"]} if (self._clue_context and clue is not None) else {}
             self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
                                   proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None,
-                                  verdict=decision.verdict, workspace=(action or {}).get("workspace"))
+                                  verdict=decision.verdict, workspace=(action or {}).get("workspace"), **extra)
             if self.context is not None:
                 self.context.after_event(domain)
         return decision
@@ -187,6 +206,33 @@ class Coordinator:
         if outcome.verdict == "ALLOW" and not outcome.downgrade_permitted:
             return None
         return outcome
+
+    def _with_start_clue(self, domain: str, call: ToolCall, action: Mapping[str, Any]):
+        """START-node clue (kavach/start_clue.py): put the clue fact for this call under a key only the
+        coordinator sets (a key the caller sent is always removed). With the switch off, nothing else happens.
+        A first call's user_instruction becomes the START when no prompt was seen. Never raises."""
+        if start_clue.CONTEXT_KEY in (call.context or {}) or start_clue.SEND_KEY in (call.context or {}):
+            call = call.model_copy(update={"context": {k: v for k, v in call.context.items()
+                                                       if k not in (start_clue.CONTEXT_KEY, start_clue.SEND_KEY)}})
+        if self.start_clues is None:
+            return call, None
+        try:
+            if self.start_clues.start(domain) is None:
+                self.start_clues.on_prompt(domain, (call.context or {}).get("user_instruction"))
+            clue = self.start_clues.clue(domain, call.tool_name, call.arguments, (action or {}).get("kind"),
+                                         call.to_wire_text())
+        except Exception as e:
+            log.error("START clue raised %s; the call is judged without it", type(e).__name__)
+            return call, None
+        if clue is None or not (self._clue_ask or self._clue_send):
+            return call, clue
+        ctx = dict(call.context or {})
+        fact = {k: v for k, v in clue.items() if k != "values"}
+        if self._clue_ask:
+            ctx[start_clue.CONTEXT_KEY] = fact
+        if self._clue_send:
+            ctx[start_clue.SEND_KEY] = {**fact, "kind": (action or {}).get("kind")}
+        return call.model_copy(update={"context": ctx}), clue
 
     def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
         """Reader only (off by default): follow what this session's writes and edits make of each file,
@@ -453,6 +499,8 @@ class Coordinator:
             if obs.event in CONTENT_EVENTS:
                 scoped = obs.model_copy(update={"session_id": domain, "agent_depth": node.depth})
                 results = self._observe_all(scoped)
+            if self.start_clues is not None:
+                self._start_clue_observe(domain, obs, results)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
                 self._stats_for(domain).secret_observations += 1
@@ -480,6 +528,19 @@ class Coordinator:
             agent_depth=node.depth,
             summary=summary,
         )
+
+    def _start_clue_observe(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult]) -> None:
+        """The first prompt of a tree is its START (a prompt VAULT blocked never reaches the model, as NAVIGATOR
+        treats it); a read call's output is kept as grounding. Never raises."""
+        try:
+            if obs.event == "UserPromptSubmit":
+                vault = results.get("VAULT")
+                if vault is None or vault.verdict != "BLOCK":
+                    self.start_clues.on_prompt(domain, obs.text)
+            elif obs.event == "PostToolUse":
+                self.start_clues.on_output(domain, obs.tool_name, obs.arguments, obs.text)
+        except Exception as e:
+            log.error("START clue observation raised %s; ignored", type(e).__name__)
 
     def _observe_all(self, obs: Observation) -> Dict[str, MinisterResult]:
         results: Dict[str, MinisterResult] = {}
@@ -516,6 +577,8 @@ class Coordinator:
                     merge(old, new)
             self._written.merge_domain(old, new)
             self._first_prompts.drop(old)      # task calm: that tree's first prompt was not the root's
+            if self.start_clues is not None:
+                self.start_clues.merge(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)
