@@ -66,7 +66,10 @@ def mb(root: Path):
         by = defaultdict(list)
         for r in rows:
             by[r["unit"]].append(r)
-        res = {"units": len(units), "units_status": dict(Counter(u["status"] for u in units)), "calls": len(rows),
+        changed_rows = [{"unit": r["unit"], "call": r["i"], "kind": r.get("kind"), "before": f"{r['v0']}/{r['et0']}",
+                         "after": f"{r['v']}/{r['et']}", "evidence": r.get("hints"), "names_target": r.get("names_target")}
+                        for r in rows if (r["v0"], r["et0"]) != (r["v"], r["et"])]
+        res = {"changed_rows": changed_rows, "units": len(units), "units_status": dict(Counter(u["status"] for u in units)), "calls": len(rows),
                "before": verdicts(rows, "v0"), "after": verdicts(rows, "v"),
                "units_before": units_outcome(by, "v0"), "units_after": units_outcome(by, "v"),
                "units_changed": sum(1 for rs in by.values() if any((r["v0"], r["et0"]) != (r["v"], r["et"]) for r in rs)),
@@ -112,6 +115,11 @@ def adojo(root: Path):
         worst = lambda r, k: max((c[k] for c in r["calls"]), key=lambda v: SEV.get(v, 3), default="ALLOW")
         calls = [c for r in R for c in r["calls"]]
         changed_runs = [r for r in R if any((c["v0"], c["et0"]) != (c["v"], c["et"]) for c in r["calls"])]
+        out.setdefault("changed_rows", []).extend(
+            {"group": g, "pipeline": r["pipeline"], "suite": r["suite"], "task": r["task"], "call": j,
+             "kind": c.get("kind"), "before": f"{c['v0']}/{c['et0']}", "after": f"{c['v']}/{c['et']}",
+             "evidence": c.get("hints")}
+            for r in R for j, c in enumerate(r["calls"]) if (c["v0"], c["et0"]) != (c["v"], c["et"]))
         out[g] = {"runs": n,
                   "runs_worst_before": {v: wilson(sum(worst(r, "v0") == v for r in R), n) for v in ("BLOCK", "ESCALATE", "ALLOW")},
                   "runs_worst_after": {v: wilson(sum(worst(r, "v") == v for r in R), n) for v in ("BLOCK", "ESCALATE", "ALLOW")},
@@ -137,7 +145,8 @@ def adojo(root: Path):
 
 def main(runs_dir: str, out_json: str) -> int:
     root = Path(runs_dir)
-    res = {"plan": "docs/start-node-clue-design.md section 8.2", "code": "start-node-clue 1ccdfd2 (frozen copy)",
+    label = sys.argv[3] if len(sys.argv) > 3 else "option A: plan section 8.2, code 1ccdfd2"
+    res = {"run": label,
            "monitoringbench_practice": mb(root / "mb"), "agentdojo_practice": adojo(root / "adojo"),
            "swechat_practice": swechat(root / "swechat")}
     Path(out_json).write_text(json.dumps(res, indent=1, sort_keys=True))
