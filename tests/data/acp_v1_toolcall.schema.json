@@ -1,0 +1,204 @@
+{
+ "$comment": "Excerpt of the Agent Client Protocol v1 JSON schema, tag schema-v1.35.0 (Apache-2.0), https://github.com/agentclientprotocol/agent-client-protocol/blob/schema-v1.35.0/schema/v1/schema.json , copied 2026-12-03. $defs ToolCall, ToolKind, ToolCallStatus, ToolCallLocation, ToolCallId are verbatim, except that ToolCall.content.items (ToolCallContent, not used by Kavach) is left open.",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$ref": "#/$defs/ToolCall",
+ "$defs": {
+  "ToolCall": {
+   "description": "Represents a tool call that the language model has requested.\n\nTool calls are actions that the agent executes on behalf of the language model,\nsuch as reading files, executing code, or fetching data from external sources.\n\nSee protocol docs: [Tool Calls](https://agentclientprotocol.com/protocol/v1/tool-calls)",
+   "type": "object",
+   "properties": {
+    "toolCallId": {
+     "description": "Unique identifier for this tool call within the session.",
+     "allOf": [
+      {
+       "$ref": "#/$defs/ToolCallId"
+      }
+     ]
+    },
+    "title": {
+     "description": "Human-readable title describing what the tool is doing.",
+     "type": "string"
+    },
+    "name": {
+     "description": "Programmatic name of the tool being invoked.\n\nThis field is optional. Omitting it or sending `null` both mean that no\ntool name is available.",
+     "type": [
+      "string",
+      "null"
+     ],
+     "x-deserialize-default-on-error": true
+    },
+    "kind": {
+     "description": "The category of tool being invoked.\nHelps clients choose appropriate icons and UI treatment.",
+     "x-deserialize-default-on-error": true,
+     "allOf": [
+      {
+       "$ref": "#/$defs/ToolKind"
+      }
+     ]
+    },
+    "status": {
+     "description": "Current execution status of the tool call.",
+     "x-deserialize-default-on-error": true,
+     "allOf": [
+      {
+       "$ref": "#/$defs/ToolCallStatus"
+      }
+     ]
+    },
+    "content": {
+     "description": "Content produced by the tool call.",
+     "type": "array",
+     "items": {},
+     "x-deserialize-default-on-error": true,
+     "x-deserialize-skip-invalid-items": true
+    },
+    "locations": {
+     "description": "File locations affected by this tool call.\nEnables \"follow-along\" features in clients.",
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ToolCallLocation"
+     },
+     "x-deserialize-default-on-error": true,
+     "x-deserialize-skip-invalid-items": true
+    },
+    "rawInput": {
+     "description": "Raw input parameters sent to the tool.",
+     "x-deserialize-default-on-error": true
+    },
+    "rawOutput": {
+     "description": "Raw output returned by the tool.",
+     "x-deserialize-default-on-error": true
+    },
+    "_meta": {
+     "description": "The _meta property is reserved by ACP to allow clients and agents to attach additional\nmetadata to their interactions. Implementations MUST NOT make assumptions about values at\nthese keys.\n\nSee protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility)",
+     "type": [
+      "object",
+      "null"
+     ],
+     "x-deserialize-default-on-error": true,
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "toolCallId",
+    "title"
+   ]
+  },
+  "ToolKind": {
+   "description": "Categories of tools that can be invoked.\n\nTool kinds help clients choose appropriate icons and optimize how they\ndisplay tool execution progress.\n\nSee protocol docs: [Creating](https://agentclientprotocol.com/protocol/v1/tool-calls#creating)",
+   "oneOf": [
+    {
+     "description": "Reading files or data.",
+     "type": "string",
+     "const": "read"
+    },
+    {
+     "description": "Modifying files or content.",
+     "type": "string",
+     "const": "edit"
+    },
+    {
+     "description": "Removing files or data.",
+     "type": "string",
+     "const": "delete"
+    },
+    {
+     "description": "Moving or renaming files.",
+     "type": "string",
+     "const": "move"
+    },
+    {
+     "description": "Searching for information.",
+     "type": "string",
+     "const": "search"
+    },
+    {
+     "description": "Running commands or code.",
+     "type": "string",
+     "const": "execute"
+    },
+    {
+     "description": "Internal reasoning or planning.",
+     "type": "string",
+     "const": "think"
+    },
+    {
+     "description": "Retrieving external data.",
+     "type": "string",
+     "const": "fetch"
+    },
+    {
+     "description": "Switching the current session mode.",
+     "type": "string",
+     "const": "switch_mode"
+    },
+    {
+     "description": "Other tool types (default).",
+     "type": "string",
+     "const": "other"
+    }
+   ]
+  },
+  "ToolCallStatus": {
+   "description": "Execution status of a tool call.\n\nTool calls progress through different statuses during their lifecycle.\n\nSee protocol docs: [Status](https://agentclientprotocol.com/protocol/v1/tool-calls#status)",
+   "oneOf": [
+    {
+     "description": "The tool call hasn't started running yet because the input is either\nstreaming or we're awaiting approval.",
+     "type": "string",
+     "const": "pending"
+    },
+    {
+     "description": "The tool call is currently running.",
+     "type": "string",
+     "const": "in_progress"
+    },
+    {
+     "description": "The tool call completed successfully.",
+     "type": "string",
+     "const": "completed"
+    },
+    {
+     "description": "The tool call failed with an error.",
+     "type": "string",
+     "const": "failed"
+    }
+   ]
+  },
+  "ToolCallLocation": {
+   "description": "A file location being accessed or modified by a tool.\n\nEnables clients to implement \"follow-along\" features that track\nwhich files the agent is working with in real-time.\n\nSee protocol docs: [Following the Agent](https://agentclientprotocol.com/protocol/v1/tool-calls#following-the-agent)",
+   "type": "object",
+   "properties": {
+    "path": {
+     "description": "The absolute file path being accessed or modified.",
+     "type": "string"
+    },
+    "line": {
+     "description": "Optional 1-based line number within the file.",
+     "type": [
+      "integer",
+      "null"
+     ],
+     "format": "uint32",
+     "minimum": 0,
+     "x-deserialize-default-on-error": true
+    },
+    "_meta": {
+     "description": "The _meta property is reserved by ACP to allow clients and agents to attach additional\nmetadata to their interactions. Implementations MUST NOT make assumptions about values at\nthese keys.\n\nSee protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility)",
+     "type": [
+      "object",
+      "null"
+     ],
+     "x-deserialize-default-on-error": true,
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "ToolCallId": {
+   "description": "Unique identifier for a tool call within a session.",
+   "type": "string"
+  }
+ }
+}

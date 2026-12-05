@@ -15,6 +15,8 @@ on 2026-12-01. This is a record of what was opened, not legal advice.
 | invariant-ai | 0.3.5 | Apache-2.0 (LICENSE file in the package; the PyPI record has no licence field) | NAVIGATOR policy engine |
 | pathspec | 1.1.1 | MPL 2.0 (`pyproject.toml` of `cpburnz/python-pathspec`; a note there says relicensing to "MIT OR MPL-2.0" is not finished). Not a permissive licence: used as an unmodified dependency, nothing copied into this repository | gitignore pattern matching for the person-declared protected list (`kavach/context/protected.py`) |
 | httpx | 0.28.1 | BSD-3-Clause. Copyright © 2019, Encode OSS Ltd | tests and clients |
+| jsonschema | 4.26.0 | MIT (`licenses/COPYING` in the package, read 2026-12-03). It installs attrs, referencing, rpds-py, jsonschema-specifications (each declares MIT in its package metadata; their licence files were not read one by one) | the Clerk's argument-shape gate (`kavach/clerk.py`) |
+| jmespath | 1.1.0 | MIT (`LICENSE` in the package, read 2026-12-03) | the Clerk's field extraction (`kavach/clerk.py`) |
 | pytest | 8.4.2 | MIT. Copyright (c) 2004 Holger Krekel and others | tests only |
 | zizmor (separate program, not bundled; called only when `KAVACH_READER` is on) | 1.33.1 | MIT. Copyright (c) 2024 William Woodruff | the Reader (`kavach/reader.py`): findings on GitHub Actions workflow content. Three of its test workflows are copied unchanged into `tests/data/reader/` |
 
@@ -94,6 +96,14 @@ rule's id and author as the licence asks.
 Registry entries quote single sentences from MITRE ATT&CK (c) The MITRE Corporation, MITRE ATLAS and
 CWE as the support for a rule, with the technique or weakness id. This work is reproduced and
 distributed with the permission of The MITRE Corporation under their terms of use.
+
+## Agent Client Protocol schema excerpt (tests only)
+
+`tests/data/acp_v1_toolcall.schema.json` is an excerpt of the Agent Client Protocol v1 JSON schema
+(tag `schema-v1.35.0`, https://github.com/agentclientprotocol/agent-client-protocol), Apache License 2.0
+(LICENSE file read at that tag on 2026-12-03). The five definitions are verbatim except that the item type of
+`ToolCall.content` is left open; the file's own `$comment` says so. `kavach/data/clerk_tool_map.json` quotes
+the ten `ToolKind` descriptions of the same schema, and short sentences of the tool documentation each row cites.
 
 ## Knowledge graph (kavach_kg): data sources and optional packages
 

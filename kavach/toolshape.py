@@ -12,16 +12,15 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Optional, Tuple
 
-_TERMINAL_NAMES = frozenset({
-    "bash", "sh", "zsh", "shell", "terminal", "runinterminal", "runterminal", "runterminalcmd",
-    "runterminalcommand", "executecommand", "runcommand", "execcommand", "runshellcommand",
-    "shellcommand", "localshell", "exec", "runbash",
-})
-_WRITE_NAMES = frozenset({
-    "createfile", "writefile", "write", "edit", "multiedit", "editfile", "replacestringinfile",
-    "inserteditintofile", "applypatch", "strreplaceeditor", "strreplacebasededittool", "createorupdatefile",
-    "writetofile", "replaceinfile", "notebookedit", "editnotebookfile", "appendfile", "savefile",
-})
+# Which tool names are terminals, file writers, file readers: read from the Clerk's data table
+# (kavach/data/clerk_tool_map.json), where every row cites its source. A name that is not in the table is
+# an unknown tool and is classified by shape alone (kavach/actionkind.py).
+from . import clerk as _clerk
+
+# The three name questions use the Clerk's own lookup (exact documented name first, then the folded name;
+# rows that disagree give no answer). The folded-name sets below are kept for reading only.
+_TERMINAL_NAMES = _clerk.terminal_names()   # rows whose documentation says the tool runs a shell command
+_WRITE_NAMES = _clerk.write_names()         # rows of ACP kind `edit`
 COMMAND_KEYS = ("command", "cmd", "script", "code")
 _PATH_KEYS = ("filePath", "file_path", "path", "filename", "file", "target_file", "notebook_path", "uri")
 _CONTENT_KEYS = ("content", "contents", "text", "new_string", "newString", "new_str", "file_text",
@@ -33,7 +32,7 @@ def normalize(tool_name: str) -> str:
 
 
 def is_terminal(tool_name: str) -> bool:
-    return normalize(tool_name) in _TERMINAL_NAMES
+    return _clerk.is_terminal_name(tool_name or "")
 
 
 def shell_dialect(tool_name: str) -> Optional[str]:
@@ -43,7 +42,7 @@ def shell_dialect(tool_name: str) -> Optional[str]:
     name = normalize(tool_name)
     if name == "sh":
         return "sh"
-    return "bash" if name in _TERMINAL_NAMES else None
+    return "bash" if is_terminal(tool_name) else None
 
 
 def command_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -56,15 +55,11 @@ def command_of(tool_name: str, arguments: Optional[Mapping[str, Any]]) -> Option
     return None
 
 
-_READ_NAMES = frozenset({
-    "read", "readfile", "viewfile", "getfile", "catfile", "openfile", "view",
-    "grep", "glob", "search", "find", "findfiles", "listfiles", "listdir", "ls",
-    "filesearch", "grepsearch", "semanticsearch", "readnotebook",
-})
+_READ_NAMES = _clerk.read_names()           # rows of ACP kind `read` or `search`
 
 
 def is_read(tool_name: str) -> bool:
-    return normalize(tool_name) in _READ_NAMES
+    return _clerk.is_read_name(tool_name or "")
 
 
 _EXEC_SCRIPT_EXTS = (".sh", ".bash", ".zsh", ".ksh", ".csh", ".bat", ".cmd", ".ps1", ".vbs", ".hta")
@@ -93,7 +88,7 @@ def is_persistence_or_executable_target(path: str, content: str = "") -> bool:
 
 
 def is_write(tool_name: str) -> bool:
-    return normalize(tool_name) in _WRITE_NAMES
+    return _clerk.is_write_name(tool_name or "")
 
 
 _DOC_SUFFIXES = (".md", ".markdown", ".mdx")

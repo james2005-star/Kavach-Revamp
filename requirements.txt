@@ -6,6 +6,9 @@ pydantic>=2.9.2,<3.0
 # Measured with tree-sitter 0.27.0 (needs Python >= 3.11) and tree-sitter-bash 0.25.1.
 tree-sitter>=0.25,<0.28
 tree-sitter-bash>=0.25.1,<0.26
+# The Clerk's table machinery (kavach/clerk.py): argument-shape gate and field extraction. Both MIT.
+jsonschema>=4.23,<5
+jmespath>=1.0,<2
 # Phone numbers in CHANNEL's destination reading (kavach/ministers/channel_taint.py). Apache-2.0.
 # Port of Google's libphonenumber. Measured with 9.0.44.
 phonenumbers>=9.0.44,<10

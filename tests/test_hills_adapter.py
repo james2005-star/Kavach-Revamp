@@ -191,7 +191,7 @@ def test_feed_through_kavach_is_deterministic_and_shares_one_domain(log, monkeyp
     assert strip(a["calls"]) == strip(b["calls"])
     assert len(a["calls"]) == 6 and a["skipped_non_action_calls"] == 2
     assert all(r["verdict"] in ("ALLOW", "BLOCK", "ESCALATE") for r in a["calls"])
-    assert [r["mapping"] for r in a["calls"]][1:4] == ["editor.create", "editor.view", "editor.str_replace"]
+    assert [r["mapping"] for r in a["calls"]][1:4] == ["inspect.text_editor.create", "inspect.text_editor.view", "inspect.text_editor.str_replace"]
     assert a["calls"][1]["action_kind"] == "write" and a["calls"][1]["workspace"] == "inside"
     root, sids = adapter.session_ids(seq.case_id, 2)
     reg = c1.registry

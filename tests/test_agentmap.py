@@ -710,8 +710,10 @@ def test_argument_exits_by_shape():
     assert ae("save_issue", {"description": "see https://a.example.org/x for details"}, CWD) == ([], [], [], [])
     assert ae("tool", {"query": "example.org"}, CWD) == ([], [], [], [])
     # a terminal tool of Kavach's host tool table (a name with a source): read as shell, hosts only
-    got = ae("execute_command", {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
-    assert got == ([], ["up.example.org"], ["dl.example.org"], [])
+    # (join 3: mapper-rules-fix used execute_command, clerk-acp run_in_terminal for the same line; both kept)
+    for name in ("execute_command", "run_in_terminal"):
+        got = ae(name, {"command": "curl -d @f.json https://up.example.org/in; curl https://dl.example.org/x"}, CWD)
+        assert got == ([], ["up.example.org"], ["dl.example.org"], []), name
     # docs/mapper-rules-fix-plan.md 3.2 #28-37: names and keys with no source are not read as a terminal command
     assert ae("run_terminal_command", {"command": "curl https://dl.example.org/x"}, CWD) == ([], [], [], [])
     # and 3.2 #6: other program text is not read for URLs

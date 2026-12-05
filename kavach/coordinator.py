@@ -98,9 +98,11 @@ class Coordinator:
             call = ToolCall.model_validate(call)
         proposed = call            # as the host sent it, for the live map
         normalized = None
+        record = None
         try:
             # Read what the action means before any minister judges it (kavach/normalize.py).
             norm = normalize.normalize(call.tool_name, call.arguments)
+            record = norm.record.summary() if norm.record is not None else None   # the Clerk's record (kavach/clerk.py)
             if norm.changed:
                 normalized = {"source_tool": norm.source_tool[:128], "mapping_id": norm.mapping_id, "kind": norm.kind}
                 call = call.model_copy(update={"tool_name": norm.tool_name, "arguments": norm.arguments})
@@ -141,6 +143,7 @@ class Coordinator:
             agent_depth=node.depth,
             tier2=tier2.as_dict() if tier2 is not None else None,
             normalized=normalized,
+            record=record,
             escalation_type=esc_type,
             action=action,
         )

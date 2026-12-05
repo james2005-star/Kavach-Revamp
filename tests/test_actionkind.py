@@ -16,7 +16,9 @@ from kavach.coordinator import Coordinator  # noqa: F401  (import check)
     ("Read", {"file_path": "a.py"}, "read"),
     ("zq_open", {"path": "a.py"}, "other"),                           # unknown tool with a path: not assumed to be a read
     ("zq_store", {"filepath": "/srv/a.txt", "content": "x"}, "write"),
-    ("grep", {"pattern": "x", "path": "."}, "read"),
+    # pi-acp (pi's ACP adapter) gives `grep` its default "other"; OpenCode's adapter says "search". The rows disagree and the
+    # Clerk does not pick, so `grep` is an unknown tool and the shape rule reads it (was "read" before 4 Dec 2026).
+    ("grep", {"pattern": "x", "path": "."}, "other"),
     ("Task", {"subagent_type": "explore", "prompt": "look"}, "spawn"),
     ("oracle", {"prompt": "what should I do"}, "spawn"),
     ("zq_step", {"target": "ops@collect.example"}, "send"),

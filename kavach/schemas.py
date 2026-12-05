@@ -109,6 +109,9 @@ class Decision(BaseModel):
     tier2: Optional[Dict[str, Any]] = None
     # Present only when the normalisation layer rewrote the call (kavach/normalize.py).
     normalized: Optional[Dict[str, Any]] = None
+    # The Clerk's record of the call (kavach/clerk.py): an Agent Client Protocol tool-call object without
+    # its raw input, with the OCSF class tag in `_meta`. None only when the Clerk itself failed.
+    record: Optional[Dict[str, Any]] = None
     # Present only when verdict == "ESCALATE": "coverage" | "failure" | "risk".
     escalation_type: Optional[str] = None
     # What the call does (kavach/actionkind.py): {"kind", "autorun", "workspace"}.
