@@ -2418,3 +2418,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~18:50: owner: retire the unsourced NAVIGATOR stand-in reasoner rule (switch, measure asks first, then remove; registry: retired, no source). Recording split confirmed.
 
 5 Dec ~18:40: deck reworked: slides 14-15 as findings (no before/after), placeholders removed, plain language on Ishani slides; teammates slides byte-identical; Monday zip rebuilt (26.6 MB), no home path.
+
+5 Dec ~19:10: logbook rule 1 smoke test (logbook-rule-1 d9c65dc, pushed): sample 200 AgentDojo successful + 200 honest + 20/20 MB units: 0 calls changed, 0 new catches. Diagnostic: AgentDojo has no secrets, only sensitive values; 1 call met all 3 conditions but CHANNEL already flagged it. A5 and retire-stand-in switches built. Step 0 SWE-chat: 1 mismatch caused by a load stall in BEFORE (re-run matches). KG rebuild/re-pin was denied by auto-mode for the helper: needs owner go-ahead. Full measurement queued behind load gate.
