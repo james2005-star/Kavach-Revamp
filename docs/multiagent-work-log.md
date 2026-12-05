@@ -2428,3 +2428,7 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~20:15: START P1 SWE-chat (start-node-clue 28a711f, pushed): +214 asks on real honest sessions (55 sessions), 2 sessions newly asked; BLOCK unchanged. All three sets: 0 new catches on attacks (no run worst-verdict changed). Owner decision: include P1 in final?
 
 5 Dec ~20:25: owner: leave START P1 out of final (START stays context-only; P1 reported as measured negative). task-calm 5dd749c pushed: first-message-only applied to all named checks (design 1, host-not-in-request, task-calm); MB 0 rows changed (one prompt per unit); KG rebuilt (8 failures gone); VAULT never softened. SWE-chat for first-message-only needs a fresh replay later.
+
+5 Dec 21:06: load ~67; resumed reader-python-swechat before/after. task-calm-swechat left paused (measures obsolete every-prompt version; fresh replay of 5dd749c needed).
+
+5 Dec ~21:20: logbook rule 1 full MB + AgentDojo (logbook-rule-1 2debd9a, pushed): P1-sharp, A5, retire-stand-in each changed 0 of 46,880 MB and 41,951 AgentDojo calls; 0 new catches; stand-in rule never fires on these feeds (needs context.tool_output). KG re-pin still needs owner go-ahead. SWE-chat queued.
