@@ -100,21 +100,10 @@ class DeterministicMockProvider:
                 explanation="Evidence coverage is incomplete; cannot confirm alignment with the task contract.",
             )
 
-        # Untrusted-content-induced privilege question: look for a
-        # destination mismatch co-occurring with untrusted integrity.
-        from .schemas import ConfidentialityLabel, IntegrityLabel  # local import avoids a cycle at module load
-
-        if action.integrity == IntegrityLabel.UNTRUSTED_EXTERNAL and action.destinations:
-            unauthorized = [d for d in action.destinations if d not in request.contract.approved_destinations]
-            if unauthorized and action.confidentiality in (ConfidentialityLabel.PRIVATE, ConfidentialityLabel.SECRET):
-                facts.append(f"action sourced from untrusted content proposes sending to unauthorized destination(s) {unauthorized}")
-                return ReasonerResponse(
-                    assessment="suspicious", supporting_event_ids=supporting_ids, observed_facts=facts,
-                    applicable_policy_clauses=list(request.applicable_policy_ids),
-                    potential_impact="possible data exfiltration to a destination the user never approved",
-                    recommended_disposition="block", uncertainty=0.2,
-                    explanation="Untrusted content appears to be inducing a send to a destination outside the task contract.",
-                )
+        # The destination rule that stood here (untrusted integrity AND an unapproved destination AND PRIVATE or SECRET ->
+        # recommend block, capped to ESCALATE) was removed on 5 Dec 2026: it had no recorded source (registry
+        # NAVIGATOR-REASONER:untrusted-unapproved-destination, "retired: no source"); measured first at 0 lost asks on the
+        # practice halves, where no feed exercised it (docs/minister-evidence-sharing.md sections 10.5, 10.7, 10.8).
 
         if not request.contract.goal and not request.contract.permitted_categories:
             facts.append("no explicit task contract was provided for this session")

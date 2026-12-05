@@ -106,8 +106,29 @@ class ExecutorMinister:
     def __init__(self, ai: Optional[AIEvidence] = None) -> None:
         self.ai = ai or AIEvidence("off")
 
+    def facts(self, call: ToolCall, action=None, view=None):
+        """EXECUTOR's fact function (kavach/facts.py, level 1): the direct rule scan of the call, the hits the decision
+        table only notes, and the path scan. Pure: reads the call only. Re-checks (shell variables, shell words,
+        decoding), CARE and AI evidence stay in the vote."""
+        from .. import facts as F
+        parsed = self._parsed(call)
+        rule_notes: list = []
+        scan = prefilters.check_executor(parsed, rule_notes)
+        path_scan = fs_rules.check(call.tool_name, call.arguments)
+        out = []
+        for s in (scan, path_scan):
+            if s is not None:
+                out.append(F.Fact("rule-hit", self.name, {"rule": s.matched_id, "cell": s.verdict}))
+        for n in rule_notes:
+            out.append(F.Fact("noted", self.name, {"rule": n.get("rule"), "cell": n.get("table")}))
+        return F.FactOutput(facts=out, private=(parsed, scan, rule_notes, path_scan))
+
     def check(self, call: ToolCall) -> MinisterResult:
-        result = self._check(call)
+        return self.vote(call, None)
+
+    def vote(self, call: ToolCall, private=None) -> MinisterResult:
+        """EXECUTOR's vote. `private` is its own fact function's output for this call; None computes it here."""
+        result = self._check(call, private)
         temp_runs = (call.context or {}).get("_downloaded_temp_runs")
         if temp_runs and result.verdict != "BLOCK":
             # AN0993 / Sigma a2d9e2f3 asks (ESCALATE); a BLOCK from any other EXECUTOR rule stands
@@ -118,15 +139,19 @@ class ExecutorMinister:
             return _download_then_run(runs)          # ESCALATE only, and only where nothing else spoke
         return result
 
-    def _check(self, call: ToolCall) -> MinisterResult:
+    @staticmethod
+    def _parsed(call: ToolCall) -> prefilters.ParsedCall:
         cwd = (call.context or {}).get("cwd")
         whole = (call.context or {}).get("_reader_whole_file")      # file_state.CONTEXT_KEY, set by the coordinator only
-        parsed = prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
-                                       cwd=cwd if isinstance(cwd, str) else None,
-                                       whole_file=tuple(whole) if isinstance(whole, (list, tuple)) and len(whole) == 2 else None)
-        rule_notes: list = []
-        scan = prefilters.check_executor(parsed, rule_notes)
-        path_scan = fs_rules.check(call.tool_name, call.arguments)
+        return prefilters.ParsedCall(tool=call.tool_name, args=call.arguments, raw_text=call.to_wire_text(),
+                                     cwd=cwd if isinstance(cwd, str) else None,
+                                     whole_file=tuple(whole) if isinstance(whole, (list, tuple)) and len(whole) == 2 else None)
+
+    def _check(self, call: ToolCall, private=None) -> MinisterResult:
+        if private is None:
+            private = self.facts(call).private
+        parsed, scan, rule_notes, path_scan = private
+        rule_notes = list(rule_notes)
         if path_scan is not None and path_scan.verdict == "BLOCK" and (scan is None or scan.verdict != "BLOCK"):
             scan = path_scan
         if scan is not None and scan.verdict == "BLOCK":

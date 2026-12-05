@@ -757,3 +757,23 @@ class LiveMapper:
     def sessions(self) -> List[str]:
         with self._lock:
             return list(self._maps)
+
+    # The coordinator's session ledger (kavach/facts.py), mirrored here for the person: family, writer, level,
+    # rule id per entry, never a value. The ledger itself is kept by the coordinator (owner decision 7, 5 Dec 2026),
+    # so nothing reads this copy to decide anything. Bounded per tree.
+    LEDGER_MIRROR_MAX = 5_000
+
+    def on_ledger(self, domain: str, entry: dict) -> None:
+        try:
+            with self._lock:
+                mirror = self.__dict__.setdefault("_ledger_mirror", {})
+                q = mirror.setdefault(domain, deque(maxlen=self.LEDGER_MIRROR_MAX))
+                q.append(dict(entry))
+                while len(mirror) > self.max_sessions:
+                    mirror.pop(next(iter(mirror)))
+        except Exception:
+            self.errors += 1
+
+    def ledger(self, domain: str) -> List[dict]:
+        with self._lock:
+            return list(self.__dict__.get("_ledger_mirror", {}).get(domain, ()))

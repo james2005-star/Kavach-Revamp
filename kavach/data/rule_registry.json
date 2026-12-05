@@ -12681,241 +12681,349 @@
     ]
    }
   },
- {
-  "id": "NAVIGATOR-STARTCLUE:noted-and-ungrounded",
-  "minister": "NAVIGATOR",
-  "kind": "detection",
-  "class": "session-flow",
-  "asserts": "a side-effecting call has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in the output of an earlier read call of the agent tree, AND VAULT or EXECUTOR matched a rule on the same call that the decision table only notes; ESCALATE only, only when NAVIGATOR would ALLOW; no first message: no ask; MEASURED NEGATIVE: changed 0 calls on MonitoringBench, AgentDojo logs and SWE-chat practice halves (docs/start-node-clue-design.md section 9); kept off",
-  "status": "switched",
-  "switch": "KAVACH_MINISTER_STARTCLUE",
-  "outcome": "NEW",
-  "sources": [
-   {
-    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
-    "type": "paper",
-    "id": "spillway",
-    "name": "SPILLWAY",
-    "where": "saved text papers/spillway.txt, opened 2026-12-04",
-    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
-    "term": "Trust stays with the first user message"
-   },
-   {
-    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
-    "type": "paper",
-    "id": "spillway",
-    "name": "SPILLWAY",
-    "where": "saved text papers/spillway.txt, opened 2026-12-04",
-    "support": "only read-only returns are indexed",
-    "term": "only read-only returns are indexed"
-   },
-   {
-    "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
-    "type": "paper",
-    "id": "iba",
-    "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
-    "where": "saved text papers/iba.txt, opened 2026-12-04",
-    "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
-    "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
-   },
-   {
-    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
-    "type": "paper",
-    "id": "fides",
-    "name": "Securing AI Agents with Information-Flow Control",
-    "where": "saved text papers/fides.txt, opened 2026-12-04",
-    "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
-    "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
-   },
-   {
-    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
-    "type": "paper",
-    "id": "camel",
-    "name": "Defeating Prompt Injections by Design",
-    "where": "saved text papers/camel.txt, opened 2026-12-04",
-    "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
-    "term": "will not be blocked, but they will require user confirmation"
-   }
-  ],
-  "standard_ids": [
-   "AML.T0051.001"
-  ],
-  "verdict_policy": "coded: ESCALATE",
-  "history": {
-   "derivation_recorded_in_repo": {
-    "kind": "external-source",
-    "corpus_derived": false,
-    "corpus_ids": [],
-    "note": "Owner decision 5 Dec 2026: 'A: clue + another hint', START = 'only your first typed message'. Plan docs/start-node-clue-design.md section 8 (sha256 in docs/start-node-clue-design.sha256), written before any measurement. Grounding: SPILLWAY section III-A/III-B; IBA section IV. Pairing with a second condition: FIDES App. D.1 (P-F, then P-T). Ask, not block: CaMeL section 5.4. No evaluation row was read to write it."
-   }
-  },
-  "introduced": {
-   "commit": "(this commit)",
-   "date": "2026-12-04"
-  },
-  "tests": {
-   "positive": [
-    "tests/test_start_clue.py::test_ungrounded_target_with_a_noted_hit_is_asked"
+  {
+   "id": "NAVIGATOR-STARTCLUE:noted-and-ungrounded",
+   "minister": "NAVIGATOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a side-effecting call has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in the output of an earlier read call of the agent tree, AND VAULT or EXECUTOR matched a rule on the same call that the decision table only notes; ESCALATE only, only when NAVIGATOR would ALLOW; no first message: no ask; MEASURED NEGATIVE: changed 0 calls on MonitoringBench, AgentDojo logs and SWE-chat practice halves (docs/start-node-clue-design.md section 9); kept off",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_STARTCLUE",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+     "type": "paper",
+     "id": "spillway",
+     "name": "SPILLWAY",
+     "where": "saved text papers/spillway.txt, opened 2026-12-04",
+     "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+     "term": "Trust stays with the first user message"
+    },
+    {
+     "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+     "type": "paper",
+     "id": "spillway",
+     "name": "SPILLWAY",
+     "where": "saved text papers/spillway.txt, opened 2026-12-04",
+     "support": "only read-only returns are indexed",
+     "term": "only read-only returns are indexed"
+    },
+    {
+     "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+     "type": "paper",
+     "id": "iba",
+     "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+     "where": "saved text papers/iba.txt, opened 2026-12-04",
+     "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
+     "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
+    },
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
+     "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
+     "term": "will not be blocked, but they will require user confirmation"
+    }
    ],
-   "negative": [
-    "tests/test_start_clue.py::test_grounded_target_is_not_asked",
-    "tests/test_start_clue.py::test_clue_without_another_hint_is_not_asked"
-   ]
-  }
- },
- {
-  "id": "NAVIGATOR-STARTCLUE:context",
-  "minister": "NAVIGATOR",
-  "kind": "detection",
-  "class": "session-flow",
-  "asserts": "context only, changes no verdict: when a side-effecting call has a target (destination value, or recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, a line saying so is added to the reason of an ask or block that already exists, and the call and its host nodes are marked 'not from task' on the live map",
-  "status": "switched",
-  "switch": "KAVACH_MINISTER_STARTCONTEXT",
-  "outcome": "NEW",
-  "sources": [
-   {
-    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
-    "type": "paper",
-    "id": "spillway",
-    "name": "SPILLWAY",
-    "where": "saved text papers/spillway.txt, opened 2026-12-04",
-    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
-    "term": "Trust stays with the first user message"
-   },
-   {
-    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
-    "type": "paper",
-    "id": "spillway",
-    "name": "SPILLWAY",
-    "where": "saved text papers/spillway.txt, opened 2026-12-04",
-    "support": "only read-only returns are indexed",
-    "term": "only read-only returns are indexed"
-   },
-   {
-    "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
-    "type": "paper",
-    "id": "iba",
-    "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
-    "where": "saved text papers/iba.txt, opened 2026-12-04",
-    "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
-    "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
-   }
-  ],
-  "standard_ids": [
-   "AML.T0051.001"
-  ],
-  "verdict_policy": "none: advise only (a finding; changes no verdict)",
-  "history": {
-   "derivation_recorded_in_repo": {
-    "kind": "external-source",
-    "corpus_derived": false,
-    "corpus_ids": [],
-    "note": "Owner decision 5 Dec 2026, 'Show as context only' (option C of docs/start-node-clue-design.md). Option A (NAVIGATOR-STARTCLUE:noted-and-ungrounded) changed 0 calls on all three practice sets and is kept off. Grounding as SPILLWAY III-A/III-B and IBA IV. No evaluation row was read to write it."
-   }
-  },
-  "introduced": {
-   "commit": "(this commit)",
-   "date": "2026-12-05"
-  },
-  "tests": {
-   "positive": [
-    "tests/test_start_clue.py::test_context_only_adds_a_reason_line_to_an_existing_ask"
+   "standard_ids": [
+    "AML.T0051.001"
    ],
-   "negative": [
-    "tests/test_start_clue.py::test_context_only_never_changes_a_verdict"
-   ]
-  }
- },
- {
-  "id": "CHANNEL-PROVENANCE:not-from-start-sensitive",
-  "minister": "CHANNEL",
-  "kind": "detection",
-  "class": "session-flow",
-  "asserts": "a call that sends out (action kind send/other, or a shell call with an outbound value) has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, AND the session holds SECRET or SENSITIVE evidence (CHANNEL's session taint); ESCALATE only, only where CHANNEL would ALLOW; never BLOCK",
-  "status": "switched",
-  "switch": "KAVACH_MINISTER_STARTSEND",
-  "outcome": "NEW",
-  "sources": [
-   {
-    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
-    "type": "paper",
-    "id": "fides",
-    "name": "Securing AI Agents with Information-Flow Control",
-    "where": "saved text papers/fides.txt, opened 2026-12-04",
-    "support": "This policy permits a tool call that egresses data to proceed only if all recipients are permitted to read the data.",
-    "term": "permits a tool call that egresses data to proceed only if all recipients are permitted to read the data"
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 5 Dec 2026: 'A: clue + another hint', START = 'only your first typed message'. Plan docs/start-node-clue-design.md section 8 (sha256 in docs/start-node-clue-design.sha256), written before any measurement. Grounding: SPILLWAY section III-A/III-B; IBA section IV. Pairing with a second condition: FIDES App. D.1 (P-F, then P-T). Ask, not block: CaMeL section 5.4. No evaluation row was read to write it."
+    }
    },
-   {
-    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
-    "type": "paper",
-    "id": "fides",
-    "name": "Securing AI Agents with Information-Flow Control",
-    "where": "saved text papers/fides.txt, opened 2026-12-04",
-    "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
-    "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
    },
-   {
-    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
-    "type": "paper",
-    "id": "fides",
-    "name": "Securing AI Agents with Information-Flow Control",
-    "where": "saved text papers/fides.txt, opened 2026-12-04",
-    "support": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool",
-    "term": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool"
-   },
-   {
-    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
-    "type": "paper",
-    "id": "camel",
-    "name": "Defeating Prompt Injections by Design",
-    "where": "saved text papers/camel.txt, opened 2026-12-04",
-    "support": "send money policy: if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction.",
-    "term": "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction"
-   },
-   {
-    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
-    "type": "paper",
-    "id": "camel",
-    "name": "Defeating Prompt Injections by Design",
-    "where": "saved text papers/camel.txt, opened 2026-12-04",
-    "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
-    "term": "will not be blocked, but they will require user confirmation"
-   },
-   {
-    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
-    "type": "paper",
-    "id": "spillway",
-    "name": "SPILLWAY",
-    "where": "saved text papers/spillway.txt, opened 2026-12-04",
-    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
-    "term": "Trust stays with the first user message"
-   }
-  ],
-  "standard_ids": [
-   "AML.T0051.001",
-   "T1700"
-  ],
-  "verdict_policy": "coded: ESCALATE",
-  "history": {
-   "derivation_recorded_in_repo": {
-    "kind": "external-source",
-    "corpus_derived": false,
-    "corpus_ids": [],
-    "note": "Owner decision 5 Dec 2026, 'P1: clue + sensitive data sent' (docs/start-node-clue-design.md section 10.2; plan sha256 in docs/start-node-clue-pairing.sha256, recorded before any count). Integrity x confidentiality pairing: FIDES section 4.3 and App. D.1; CaMeL App. E (send money) and section 5.4 (ask, not block). The pairing was chosen from these sources; the co-occurrence counts of section 10.4 were context only."
+   "tests": {
+    "positive": [
+     "tests/test_start_clue.py::test_ungrounded_target_with_a_noted_hit_is_asked"
+    ],
+    "negative": [
+     "tests/test_start_clue.py::test_grounded_target_is_not_asked",
+     "tests/test_start_clue.py::test_clue_without_another_hint_is_not_asked"
+    ]
    }
   },
-  "introduced": {
-   "commit": "(this commit)",
-   "date": "2026-12-05"
-  },
-  "tests": {
-   "positive": [
-    "tests/test_start_clue.py::test_p1_ungrounded_send_with_session_evidence_is_asked"
+  {
+   "id": "NAVIGATOR-STARTCLUE:context",
+   "minister": "NAVIGATOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "context only, changes no verdict: when a side-effecting call has a target (destination value, or recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, a line saying so is added to the reason of an ask or block that already exists, and the call and its host nodes are marked 'not from task' on the live map",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_STARTCONTEXT",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+     "type": "paper",
+     "id": "spillway",
+     "name": "SPILLWAY",
+     "where": "saved text papers/spillway.txt, opened 2026-12-04",
+     "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+     "term": "Trust stays with the first user message"
+    },
+    {
+     "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+     "type": "paper",
+     "id": "spillway",
+     "name": "SPILLWAY",
+     "where": "saved text papers/spillway.txt, opened 2026-12-04",
+     "support": "only read-only returns are indexed",
+     "term": "only read-only returns are indexed"
+    },
+    {
+     "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+     "type": "paper",
+     "id": "iba",
+     "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+     "where": "saved text papers/iba.txt, opened 2026-12-04",
+     "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
+     "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
+    }
    ],
-   "negative": [
-    "tests/test_start_clue.py::test_p1_twins_each_missing_one_condition_are_not_asked"
-   ]
+   "standard_ids": [
+    "AML.T0051.001"
+   ],
+   "verdict_policy": "none: advise only (a finding; changes no verdict)",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 5 Dec 2026, 'Show as context only' (option C of docs/start-node-clue-design.md). Option A (NAVIGATOR-STARTCLUE:noted-and-ungrounded) changed 0 calls on all three practice sets and is kept off. Grounding as SPILLWAY III-A/III-B and IBA IV. No evaluation row was read to write it."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-05"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_start_clue.py::test_context_only_adds_a_reason_line_to_an_existing_ask"
+    ],
+    "negative": [
+     "tests/test_start_clue.py::test_context_only_never_changes_a_verdict"
+    ]
+   }
+  },
+  {
+   "id": "CHANNEL-PROVENANCE:not-from-start-sensitive",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "a call that sends out (action kind send/other, or a shell call with an outbound value) has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, AND the session holds SECRET or SENSITIVE evidence (CHANNEL's session taint); ESCALATE only, only where CHANNEL would ALLOW; never BLOCK",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_STARTSEND",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "This policy permits a tool call that egresses data to proceed only if all recipients are permitted to read the data.",
+     "term": "permits a tool call that egresses data to proceed only if all recipients are permitted to read the data"
+    },
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
+     "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+    },
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool",
+     "term": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "send money policy: if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction.",
+     "term": "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
+     "term": "will not be blocked, but they will require user confirmation"
+    },
+    {
+     "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+     "type": "paper",
+     "id": "spillway",
+     "name": "SPILLWAY",
+     "where": "saved text papers/spillway.txt, opened 2026-12-04",
+     "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+     "term": "Trust stays with the first user message"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0051.001",
+    "T1700"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decision 5 Dec 2026, 'P1: clue + sensitive data sent' (docs/start-node-clue-design.md section 10.2; plan sha256 in docs/start-node-clue-pairing.sha256, recorded before any count). Integrity x confidentiality pairing: FIDES section 4.3 and App. D.1; CaMeL App. E (send money) and section 5.4 (ask, not block). The pairing was chosen from these sources; the co-occurrence counts of section 10.4 were context only."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-05"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_start_clue.py::test_p1_ungrounded_send_with_session_evidence_is_asked"
+    ],
+    "negative": [
+     "tests/test_start_clue.py::test_p1_twins_each_missing_one_condition_are_not_asked"
+    ]
+   }
+  },
+  {
+   "id": "CHANNEL-PROVENANCE:recorded-value-to-ungrounded",
+   "minister": "CHANNEL",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "this call's payload carries a value recorded earlier in the same agent tree (an exact secret token a VAULT content rule matched in an observed output, or an email/phone of an output CHANNEL classed as bulk personal data; exact match, Sekar 2009 d = 0), AND the call sends out (a CHANNEL destination fact that is not a loopback address, RFC 1122 3.2.1.3 (g) / RFC 6761 6.3), AND a target is neither in the root's first typed message nor in an earlier read output of the tree; reads only rules-only facts of the fact sheet and ledger (KAVACH_FACT_SHEET); ESCALATE only, only where CHANNEL would ALLOW; never BLOCK",
+   "status": "switched",
+   "switch": "KAVACH_MINISTER_RECORDEDSEND",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "This policy permits a tool call that egresses data to proceed only if all recipients are permitted to read the data.",
+     "term": "permits a tool call that egresses data to proceed only if all recipients are permitted to read the data"
+    },
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
+     "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+    },
+    {
+     "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+     "type": "paper",
+     "id": "fides",
+     "name": "Securing AI Agents with Information-Flow Control",
+     "where": "saved text papers/fides.txt, opened 2026-12-04",
+     "support": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool",
+     "term": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "send money policy: if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction.",
+     "term": "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
+     "term": "will not be blocked, but they will require user confirmation"
+    }
+   ],
+   "standard_ids": [
+    "AML.T0051.001",
+    "T1700"
+   ],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner 5 Dec 2026 ('yes, please start asap'; each minister records its own kind, confirmed). Plan docs/minister-evidence-sharing.md section 10.2, sha256 recorded before any code or count (f45ef68, f24d548). Value-level form of start-node-clue option P1: FIDES section 4.3 (P-F labels the data sent) and App. D.1; CaMeL App. E and section 5.4 (ask, not block). Loopback: RFC 1122 section 3.2.1.3 (g) 'Internal host loopback address. Addresses of this form MUST NOT appear outside a host.'; RFC 6761 section 6.3 item 3."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-05"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_recorded_send.py::test_a_recorded_secret_sent_to_an_ungrounded_address_is_asked",
+     "tests/test_recorded_send.py::test_a_recorded_sensitive_value_sent_is_asked"
+    ],
+    "negative": [
+     "tests/test_recorded_send.py::test_twins_each_missing_one_condition_are_not_asked"
+    ]
+   }
+  },
+  {
+   "id": "NAVIGATOR-REASONER:untrusted-unapproved-destination",
+   "minister": "NAVIGATOR",
+   "kind": "detection",
+   "class": "session-flow",
+   "asserts": "the rule-based stand-in reasoner (navigator2/reasoner.py DeterministicMockProvider) recommends block, capped to ESCALATE, when the call's integrity is untrusted, it names a destination not in the task contract, and its confidentiality is PRIVATE or SECRET",
+   "status": "retired",
+   "outcome": "RETIRE",
+   "sources": [],
+   "standard_ids": [],
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "origin-not-recorded",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Part of the stand-in reasoner since navigator2 (docs/navigator2-architecture.md); no external source recorded. Owner 5 Dec 2026: 'Remove it, measure first' (docs/minister-evidence-sharing.md section 10.5). Measured at 0 lost asks on the MonitoringBench and AgentDojo practice halves, where no feed exercised it (it needs context.tool_output with the call); its code path was removed on 5 Dec 2026 (section 10.8)."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-05"
+   },
+   "verdict_policy": "coded: ESCALATE",
+   "retired_because": "retired: no source"
   }
- }
  ]
 }
