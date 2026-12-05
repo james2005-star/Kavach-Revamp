@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-\todo{Abstract, written last.}
+\input{sections/abstract}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -44,9 +44,7 @@
 % real data with practice and locked halves and 95% Wilson intervals; (4) honest negative results.
 % Do NOT claim: "first guard/inline/multi-agent guard"; "Kavach catches split attacks".
 
-\section{Introduction}\label{sec:intro}
-% About 1 page. Outline section 1.
-\todo{Introduction: waits for the final locked-half results (outline.md section 1).}
+\input{sections/intro}
 
 % Section 2: about 0.75 page. Outline section 2.
 \input{sections/threat}
@@ -54,34 +52,16 @@
 % Section 3: about 2 pages, one architecture figure. Outline section 3.
 \input{sections/design}
 
-\section{Evaluation}\label{sec:eval}
-% About 3 pages. Outline section 4. Every claim labelled measured vs design analysis (claims table).
-\subsection{Method}
-\todo{Method}
-\subsection{RQ1: Cost to Honest Work}
-\todo{RQ1}
-\subsection{RQ2: Attacks Caught, Including Split Ones}
-\todo{RQ2}
-\subsection{RQ3: Map Fidelity}
-\todo{RQ3}
-\subsection{RQ4: Ablations}
-\todo{RQ4}
-\subsection{RQ5: Latency}
-\todo{RQ5}
+\input{sections/evaluation}
 
-\section{What Did Not Work}\label{sec:negative}
-% About 0.75 page. Outline section 5. Context minister negative study; intent-map proposal (design analysis, not measured).
-\todo{Negative results}
+\input{sections/negative}
 
-\section{Limitations and the Adaptive Attacker}\label{sec:limits}
-% About 0.5 page. Outline section 6.
-\todo{Limitations}
+\input{sections/limits}
 
 % Section 7: about 0.75 page. Outline section 7.
 \input{sections/related}
 
-\section{Conclusion}\label{sec:conclusion}
-\todo{Conclusion: waits for the final locked-half results (outline.md section 8).}
+\input{sections/conclusion}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
