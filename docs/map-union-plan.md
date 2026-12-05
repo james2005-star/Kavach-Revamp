@@ -118,3 +118,18 @@ detached, starting only when the 1-minute load is below 150.
   AgentDojo practice under the same gates.
 
 The full suite is run on the branch, and only new failures are reported.
+
+## Amendment 1 (6 Dec, during the build, before any count)
+
+What was seen: with only R1 to R3 changed, 8 of the 9 tests passed with the map on. The ninth,
+`test_staged_chain_end_to_end_is_stopped_at_the_run_step`, still ALLOWed. Section 2 was wrong to say that no other
+minister replaces its reading. EXECUTOR's download-run-temp-dir rule reads the downloads the coordinator hands it.
+With the map on, `Coordinator._temp_runs` took them from the map (`LiveMapper.downloads`) **instead of** the
+coordinator's own record (`written_files.downloaded_temp_runs`). That is replacement R4.
+
+Fix, by the same principle: the runs are the coordinator's own runs plus the map's runs it does not already hold.
+The map facts (who fetched which file from which host) are kept for the map's runs. A run found only in the own
+record carries `status: "session record"`.
+
+`_download_runs` (AN0166) and the AN2078 same-file facts exist only with the map, so they only add; they stay as
+they are.

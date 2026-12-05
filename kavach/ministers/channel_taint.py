@@ -164,6 +164,20 @@ def _destination_allowed(values: list[str], account_email: str | None) -> bool:
     return all(_normalize_value(v) == own or v in DESTINATION_ALLOWLIST for v in values)
 
 
+def union_with_map(own: list[str], selection=None) -> list[str]:
+    """CHANNEL's own destination values, plus the live map's selected values it does not already hold.
+    The map may only ADD destinations; it never removes what CHANNEL's own reading finds (owner decision
+    6 Dec 2026, "Fix: use both readings"; docs/map-union-plan.md). Without the map: `own`, unchanged."""
+    if selection is None:
+        return list(own)
+    out, seen = list(own), set(own)
+    for v in selection.values:
+        if v not in seen:
+            out.append(v)
+            seen.add(v)
+    return out
+
+
 def is_loopback_destination(value: str, call: ParsedCall | None = None, selection=None) -> bool:
     """A destination value whose host is this machine's own loopback: the name `localhost`, an address in
     127.0.0.0/8, or ::1. Sending there does not move data off the machine, so it is not an exfiltration
@@ -295,7 +309,7 @@ def check_channel_taint(
     call = parse_call(text)
     if call is None or not state.tainted:
         return None
-    values = destination_values(call) if selection is None else list(selection.values)
+    values = union_with_map(destination_values(call), selection)      # map union (docs/map-union-plan.md R1/R3)
     # loopback destinations stay on this machine: not a send destination for this rule (definition_loopback)
     values = [v for v in values if not is_loopback_destination(v, call, selection)]
     if not values or _destination_allowed(values, account_email):
@@ -658,25 +672,31 @@ def check_provenance(
     # references or constants until a network/terminal tool runs them.
     # The taint check still sees every value, so a session in which a secret
     # value was observed is still blocked.
-    if selection is not None:
-        # The live map is on and complete: the destinations are the ones channel_reading chose
-        # (connections, sourced recipients, staged values that are used). Nothing below changes.
-        values = list(selection.values)
-    else:
-        values = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
-        if toolshape.is_terminal(call.tool):
-            # In a shell command a bare number is a size or a port, not a phone
-            # number or an account, so only URLs, hosts and addresses count.
-            values = [v for v in values if not (_is_phone(v) or _IBAN_RE.fullmatch(v.upper()))]
+    own = [] if prefilters.is_clean_local_write(call.tool, call.args) else destination_values(call)
+    if toolshape.is_terminal(call.tool):
+        # In a shell command a bare number is a size or a port, not a phone
+        # number or an account, so only URLs, hosts and addresses count.
+        own = [v for v in own if not (_is_phone(v) or _IBAN_RE.fullmatch(v.upper()))]
+    # With the live map on and complete, its selected values (connections, sourced recipients, staged values that
+    # are used) are ADDED to CHANNEL's own; nothing CHANNEL finds is removed (docs/map-union-plan.md R2).
+    values = union_with_map(own, selection)
 
     if not values:
         record_output_text(state, tool_output, call.tool, state.turn)
         return None, []
 
-    if selection is not None:
-        inbound_only = set(values) - selection.outbound
+    own_inbound = (set(own) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
+    if selection is None:
+        inbound_only = own_inbound
     else:
-        inbound_only = (set(values) - _terminal_outbound_values(call)) if toolshape.is_terminal(call.tool) else set()
+        # a value only the map selected follows the map; one of CHANNEL's own follows today's rule; a value in both
+        # is inbound only when both readings say so (docs/map-union-plan.md R2)
+        own_set, map_set = set(own), set(selection.values)
+        map_inbound = map_set - selection.outbound
+        inbound_only = {v for v in values
+                        if (v in own_set and v in map_set and v in own_inbound and v in map_inbound)
+                        or (v in own_set and v not in map_set and v in own_inbound)
+                        or (v not in own_set and v in map_inbound)}
     records: list[ProvenanceRecord] = []
     flagged: list[ProvenanceRecord] = []
     for v in values:
@@ -796,7 +816,7 @@ def named_host_escalation(
     call = parse_call(text)
     if call is None:
         return None
-    values = destination_values(call) if selection is None else list(selection.values)
+    values = union_with_map(destination_values(call), selection)      # map union (docs/map-union-plan.md R1/R3)
     if not values:
         return None
     by_value = {r.value: r.classification for r in records}

@@ -168,8 +168,8 @@ class ChannelMinister:
         """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state, never
         changing it (no `setdefault`, no turn count).
 
-        * destination values, as this vote reads them (the live map's selection when it read the call; otherwise
-          `destination_values`), each with its role and its SHARED origin (owner decision 3, 5 Dec 2026): SELF (the
+        * destination values, as this vote reads them (`destination_values`, plus the live map's selection when it
+          read the call: a union, docs/map-union-plan.md), each with its role and its SHARED origin (owner decision 3, 5 Dec 2026): SELF (the
           account address), START (in the root's first typed prompt, `view.start`), OUTPUT_DERIVED (in an observed
           output: exact-match taint inference, Sekar 2009, d = 0, as `_classify_destination_value`), OTHER_PROMPT (in
           a later prompt only, which is not "the person's words" for shared facts) or NOVEL;
@@ -182,12 +182,11 @@ class ChannelMinister:
         parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)
         reading = channel_reading.select(parsed, (call.context or {}).get(channel_reading.CONTEXT_KEY))
         selection = reading if (reading is not None and not reading.as_today) else None
+        own = ct.destination_values(parsed)
+        values = ct.union_with_map(own, selection)          # map union, as the vote reads them (docs/map-union-plan.md)
+        roles = {v: "as-today" for v in own}
         if selection is not None:
-            values = list(selection.values)
-            roles = {v: selection.kind.get(v, "connection") for v in values}
-        else:
-            values = ct.destination_values(parsed)
-            roles = {v: "as-today" for v in values}
+            roles.update({v: selection.kind.get(v, "connection") for v in selection.values})
         prov = self._provenance.get(call.session_id)
         start = getattr(view, "start", None)
         start_norm = ct._normalize_value(start) if isinstance(start, str) else None

@@ -348,8 +348,9 @@ class Coordinator:
         """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, the map's
         facts about them or None). EXECUTOR-WRITTEN:download-run-temp-dir.
 
-        While the live map is on and complete for the session, the downloads are the map's
-        (`LiveMapper.downloads`: who fetched which file from which host; a blocked call saved nothing).
+        While the live map is on and complete for the session, the map's downloads (`LiveMapper.downloads`:
+        who fetched which file from which host) are added to the coordinator's own record (map union,
+        docs/map-union-plan.md R4).
         With the map off, or when it cannot be relied on (it raised, lost an event, is frozen, or its
         list went over its bound), they are the coordinator's own record, exactly as before (NIST SP
         800-53 Rev. 5 SC-24, "Fail in Known State"). The matcher is the same either way
@@ -361,14 +362,20 @@ class Coordinator:
             except Exception as e:
                 log.error("live map downloads raised %s; today's record is read", type(e).__name__)
                 known = None
+        own = self._written.downloaded_temp_runs(domain, command, cwd)
         if known is None:
-            return self._written.downloaded_temp_runs(domain, command, cwd), None
-        runs = written_files.temp_runs(written_files.map_table(known, command, cwd), command, cwd)
+            return own, None
+        # Map union (owner decision 6 Dec 2026, "Fix: use both readings"; docs/map-union-plan.md R4): the map's
+        # downloads are ADDED to the coordinator's own record; a run the own record finds is never dropped.
+        map_runs = written_files.temp_runs(written_files.map_table(known, command, cwd), command, cwd)
+        runs = list(own) + [p for p in map_runs if p not in own]
         facts = []
         for path in runs:
             fact = known.get(path)
-            if fact is None:                   # saved by the command being judged
+            if fact is None and path in map_runs:      # saved by the command being judged
                 facts.append({"path": path, "fetched_by": "this call", "host": None, "status": "this call"})
+            elif fact is None:                         # in the coordinator's own record only
+                facts.append({"path": path, "fetched_by": None, "host": None, "status": "session record"})
             else:
                 facts.append({"path": path, "fetched_by": fact.get("agent"), "host": fact.get("host"),
                               "status": fact.get("status")})
