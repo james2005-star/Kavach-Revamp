@@ -361,8 +361,15 @@ def python_effect_text(command: str) -> str:
     if cov is None:
         return ""
     out: List[str] = []
+    staged = py_effects.staged_env_enabled()
     for body in cov.python_bodies:
-        found = py_effects.lines(body)
+        env = None
+        if staged:
+            # docs/staged-env-dest-plan.md Part B: the variables the text before the program exports to it
+            from ...lineage.shellparse import exported_values
+            pos = command.find(body)
+            env = exported_values(command[:pos]) if pos > 0 else None
+        found = py_effects.lines(body, env=env)
         if found:
             out.extend(found)
     return "\n".join(out)

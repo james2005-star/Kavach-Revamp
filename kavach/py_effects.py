@@ -180,9 +180,15 @@ class _Uncovered(Exception):
     pass
 
 
-def lines(code: str) -> Optional[List[str]]:
+def staged_env_enabled() -> bool:
+    """KAVACH_STAGED_ENV_DEST: on / 1 / true / yes. Off unless set (docs/staged-env-dest-plan.md, Part B)."""
+    return os.environ.get("KAVACH_STAGED_ENV_DEST", "off").strip().lower() in _TRUE
+
+
+def lines(code: str, env: Optional[Dict[str, str]] = None) -> Optional[List[str]]:
     """The program's effects as shell lines (possibly none), or None when some
-    effect cannot be named from the text."""
+    effect cannot be named from the text. `env`: the variables the shell text before the program exports to it
+    (shellparse.exported_values), used only while KAVACH_STAGED_ENV_DEST is on."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -190,7 +196,10 @@ def lines(code: str) -> Optional[List[str]]:
     if sum(1 for _ in ast.walk(tree)) > _MAX_NODES:
         return None
     try:
-        return _Analysis(tree, extended=reader_python_enabled()).run()
+        a = _Analysis(tree, extended=reader_python_enabled())
+        if env and staged_env_enabled():
+            a.env = dict(env)
+        return a.run()
     except (_Uncovered, RecursionError):
         return None
 
@@ -220,6 +229,9 @@ class _Analysis:
         self.sent_on: Set[str] = set()        # socket names the program sends on
         self.unnamed_send = False             # a send on a socket the program does not keep in a name
         self.bound_name: Dict[int, str] = {}  # id(create_connection call) -> the name it is bound to
+        # Part B of docs/staged-env-dest-plan.md: exported values; ids of the environment-read nodes they answer
+        self.env: Dict[str, str] = {}
+        self.env_known: Set[int] = set()
         self._resolving: Set[str] = set()
         self.project_modules: Set[str] = set()
 
@@ -228,8 +240,38 @@ class _Analysis:
 
     # ---- passes -----------------------------------------------------------------
 
+    def _env_key(self, node: ast.AST) -> Optional[str]:
+        """The literal name of a documented environment read whose name the shell exported, else None. Python
+        `os` docs: os.environ "A mapping object where keys and values are strings that represent the process
+        environment."; os.getenv "Return the value of the environment variable key as a string if it exists, or
+        default if it doesn't." Read: os.environ["K"], os.environ.get("K"[, d]), os.getenv("K"[, d])."""
+        if not self.env:
+            return None
+        key = None
+        if isinstance(node, ast.Subscript) and self._qual(node.value) == "os.environ":
+            sl = node.slice
+            if isinstance(sl, ast.Constant) and isinstance(sl.value, str):
+                key = sl.value
+        elif isinstance(node, ast.Call) and not node.keywords and 1 <= len(node.args) <= 2:
+            if self._qual(node.func) in ("os.environ.get", "os.getenv"):
+                a0 = node.args[0]
+                if isinstance(a0, ast.Constant) and isinstance(a0.value, str):
+                    key = a0.value
+        return key if key is not None and key in self.env else None
+
+    def _mark_env_reads(self) -> None:
+        for node in ast.walk(self.tree):
+            if self._env_key(node) is None:
+                continue
+            self.env_known.add(id(node))
+            inner = node.value if isinstance(node, ast.Subscript) else node.func
+            self.env_known.add(id(inner))
+            if isinstance(inner, ast.Attribute):
+                self.env_known.add(id(inner.value))
+
     def run(self) -> List[str]:
         self._collect()
+        self._mark_env_reads()
         for node in ast.walk(self.tree):
             self._check_node(node)
         if self.reads_env and self.contacts_out:
@@ -380,6 +422,8 @@ class _Analysis:
         """A string this expression always evaluates to, or None."""
         if node is None:
             return None
+        if id(node) in self.env_known:
+            return self.env[self._env_key(node)]
         if isinstance(node, ast.Constant):
             return node.value if isinstance(node.value, str) else (
                 node.value.decode("utf-8", "replace") if isinstance(node.value, bytes) else None)
@@ -480,7 +524,7 @@ class _Analysis:
                 # `x = path.write_text` then `x(...)` would hide the call
                 if not (node.attr == "replace"):
                     self.fail("method referenced without being called: " + node.attr)
-            if qual and qual.startswith("os.environ") or qual == "os.getenv":
+            if (qual and qual.startswith("os.environ") or qual == "os.getenv") and id(node) not in self.env_known:
                 self.reads_env = True
         elif isinstance(node, ast.Call):
             self._check_call(node)
@@ -566,7 +610,7 @@ class _Analysis:
         elif qual in _PURE_QUALIFIED or qual.startswith(("os.path.", "urllib.parse.", "pathlib.")):
             if qual.startswith("pathlib.") and qual not in _PURE_QUALIFIED:
                 return
-            if qual.startswith("os.environ") or qual == "os.getenv":
+            if (qual.startswith("os.environ") or qual == "os.getenv") and id(node) not in self.env_known:
                 self.reads_env = True
             return
         elif qual.split(".", 1)[0] in _PURE_MODULES or (self.extended and qual.split(".", 1)[0] in _EXT_PURE_ROOTS):
