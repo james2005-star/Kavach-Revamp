@@ -2382,3 +2382,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~14:52: deck +3 novelty slides (18 what is new narrowly, 19 comparison table vs Tether/FORGE/CaMeL/FIDES/LlamaFirewall/auto mode/SLEUTH-HOLMES, 20 what we do not claim); 23 slides; no home path; Monday zip rebuilt (26.7 MB).
 
 5 Dec ~15:05: reader gap research (reader-gap-rules e461b72, pushed). nc/socket gap = Mapper reading gap: existing host-not-in-request ask would cover it if the map read nc destination (nc(1) manual). Env-var host to local program: no published rule found; known limit proposed. Pure computation: ALLOW correct. Owner decisions pending.
+
+5 Dec ~15:10: owner: map reads nc + ncat + socat destinations from manuals (branch mapper-nc-reading, plan first, MB practice before/after); env-var gap: research a design (on-disk code as manual); low rules not added; DSQ #16 ALLOW.
