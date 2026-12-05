@@ -2348,3 +2348,9 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~12:20: demo: Pranitha zip built + clean-install PASS (kavach-demo-pranitha.zip, 3.6 MB, sha256 236b583c...). Owner chose light editorial slide style (Parv/Janya) for all; Pranitha deck being restyled then re-zipped. Parv and Janya slides+scripts verified; their zips in progress.
 
 5 Dec ~12:40: demo zips final: Parv (4.28 MB), Janya (3.78 MB), Pranitha (3.86 MB) in ~/Desktop/Kavach/deliverables/demo-zips/. All three clean-install tested by zip helpers. Fixed after test: owner home path in pptx image descriptions (Parv, Pranitha; Janya fixed by its helper); Pranitha deck restyled to light editorial; Pranitha script close wording corrected. Final scan: no home path, no full token shapes. Paused runs remain paused (resume schedule in log).
+
+5 Dec ~12:45: demo delivered; resumed priority-3 runs (reader-python-mb, task-calm-mb/base, minister-sharing, start-clue). Priority-4 still paused until join3-mb + honest-noise-fix finish or 22:00.
+
+5 Dec ~11:52: load 391; re-paused start-clue-c/co and minister-sharing-before (pids in runs/*.paused); resume with the priority-4 batch.
+
+5 Dec ~12:35: owner asked to start the full paper draft for the team. Three writing helpers on paper-draft, separate files: intro+abstract+conclusion (with 3 title options), evaluation (method full; practice numbers labelled, final cells TODO locked-half; list of studies to run), negatives+limitations. Coordinator wires main.tex and pastes into Overleaf after checks.
