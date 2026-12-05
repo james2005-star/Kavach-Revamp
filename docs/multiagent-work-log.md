@@ -2372,3 +2372,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~13:30: Monday zip built: ~/Desktop/Kavach/deliverables/monday-2026-12-07/Kavach-Monday-7Dec.zip (34 MB): deck (20 slides, home path stripped from slide 8 image description), video v2, report (helper still finalizing; rebuild zip if it changes), A3 poster, 3 teammate kits. Scans: no home path in pptx/docx, no token shapes.
 
 5 Dec ~13:40: FINAL Monday zip (25.4 MB, one file, phone-sendable): ~/Desktop/Kavach/deliverables/monday-2026-12-07/Kavach-Monday-7Dec.zip; video re-encoded (crf 30, 6.7 MB, same 4:01); report retitled to paper title. No-video zip removed.
+
+5 Dec ~14:35: reader-python attack half (5484b44, pushed): target calls ESCALATE 177->171 of 582, BLOCK unchanged 179; 6 target calls lose their only flag (POL-007 coverage ask -> ALLOW): raw socket nc to target, target via env var to local program with &, pure computation. Other attack calls 492 ESCALATE->ALLOW. Honest 136 ESCALATE->ALLOW. Trade-off: about 6 target asks lost per 136 honest asks removed; the & ask had no source. Owner decision pending.
