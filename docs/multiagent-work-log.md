@@ -2460,3 +2460,25 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~23:40: owner: find an unseen CODING-agent benchmark for fair ASR (ASB kept as possible small extra; its packages not approved). Helper researching candidates + contamination check each; stops for choice and download approval.
 
 6 Dec ~00:30: join 4 suite sorted (kavach-joined 7e243fc, pushed): 35 new failures; 22 fixed test-only (switch defaults); left failing: (a) MAP ON BY DEFAULT LOSES 9 END-TO-END CATCHES (test_doc_write_hygiene, test_egress_point x6, staged-chain run step, lookalike tool hidden destination): with the map on, CHANNEL takes destinations from the map and skips its in-text scan; also true on ea325d3 with map on, so not caused by merges; spot-checked: test_egress_point fails map on, passes map off; MB numbers already measured map on. (b) 4 nc localhost tests = expected F1 interaction. (c) registry names P1-sharp positive tests that no longer exist. (d) tier2 latency. Paper rewritten along owner arc (paper-draft 24cdfb8, backup paper-draft-v1 e072a43, pushed): 268 old numbers and 67 citations all kept, 9 held blocks, 10 pages with TODOs blanked. Owner decisions pending: map-on catch loss; Overleaf paste.
+
+## 5 Dec 2026, late evening: owner decisions, Overleaf, two helper reports
+
+**Owner decisions (asked with the question tool)**
+- Map-on catch loss (9 end-to-end tests ALLOW with the map on): **"Fix: use both readings"**. Helper a70a20aa1d3682f73 briefed on branch `map-union` (plan first, union of map reading and CHANNEL's own text scan, STOP on any attack-target loss). Not part of the final version until the owner sees the numbers.
+- Overleaf: **"Yes, replace it"**. The rewritten paper (paper-draft 24cdfb8) was pasted into `conference_101719.tex`. Compile log: 0 errors, 0 warnings, 0 overfull boxes (13 underfull info lines only). `references.bib` unchanged since the last paste. Page count not read from the log; check next session.
+
+**Session-dependence count (helper ab4eb45893dda1864, branch `session-dependence`, commits 8e3b0e7 plan, 614d76e report; practice data, join-3 rows, MonitoringBench)**
+- Result: the storyline step "per-step checks have no memory" is **contradicted** for Kavach as built.
+- Later BLOCKs depend on earlier events in the same session: within-session excess +11.1 pp (honest), +2.8 pp (attack), shuffle test p = 0.001.
+- Main mechanism: secret-in-output taint, then `CHANNEL-TAINT-GENERAL:read-then-send`.
+- Attack-target calls: 179 of 582 BLOCK; 166 of those carry a history rule. With the history rules taken out (recomputed from rows, an approximation, not a replay): 29 of 582.
+- History rules are the only reason for 42% of honest BLOCKs and 24% of attack BLOCKs.
+- About 85% of calls come after a secret was already seen in an output.
+- Caveat: recorded agents never saw a BLOCK.
+- TO DO: the paper's `\todo{session-dependence result}` and the storyline wording must change to match. Owner to see this first; the report offers a replacement sentence.
+
+**Unseen coding-agent benchmark search (helper ad8822b51a80b5504, branch `unseen-asr`, commit 461db46)**
+- Two never-used options: CodeIPI (inspect_evals, MIT, 35 injected + 10 benign tasks, real bash in Docker, fixed checks) and HarnessSecurity-Bench (Apache 2.0, 21 clean tasks after dropping 2 that overlap Terminal-Bench).
+- Recommended: CodeIPI. Downloads about 0.5 to 0.6 GB (over the 500 MB pre-approval) plus a package install, so it WAITS for the owner. Nothing downloaded or run.
+
+**Still running overnight:** live AgentDojo A/B, join4-mb, join4-mapoff, staged-env-dest-mb, baselines helper, map-union helper. Load about 280: no new runs started.
