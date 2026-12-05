@@ -2354,3 +2354,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~11:52: load 391; re-paused start-clue-c/co and minister-sharing-before (pids in runs/*.paused); resume with the priority-4 batch.
 
 5 Dec ~12:35: owner asked to start the full paper draft for the team. Three writing helpers on paper-draft, separate files: intro+abstract+conclusion (with 3 title options), evaluation (method full; practice numbers labelled, final cells TODO locked-half; list of studies to run), negatives+limitations. Coordinator wires main.tex and pastes into Overleaf after checks.
+
+5 Dec ~12:55: paper full draft: intro/abstract/conclusion (72d01c3), evaluation (d94a5e0, 66 TODOs, studies list), negative+limits (3fd0160); all wired into main.tex, pushed. Owner: Hills keep, counts only. Owner rejected research-style titles: wants catchy title. Note: bib key sequeira2026agentsentry is Agent-Sentry (provenance), NOT AgentSentry 2602.22724 - do not swap.
