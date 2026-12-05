@@ -18,7 +18,10 @@ Nothing is executed: no command of the session is run, no file of the session is
 
 What the driver changes in an event, and nothing else:
   * `session_id` becomes a fresh one, so the map starts empty (the same new id for the whole replay);
-  * the text {PRACTICE} is replaced by the practice folder (only the hand-written file uses it);
+  * the text {PRACTICE} is replaced by the practice folder (only the hand-written files use it);
+  * the text {FAKE:<kind>} is replaced by a made-up secret-shaped value BUILT HERE, AT RUN TIME (random characters,
+    new on every run), so that no token-shaped string is stored in the repository. Kinds: github-pat,
+    aws-access-key-id, private-key (see `fake_value`). The value opens nothing; it only has the published format;
   * keys starting with "_" are taken out before the event is sent (`_expect`, `_note` in the hand-written file).
 A call the hook denies gets no result event, as in a live session. A recorded result of a call the hook now
 denies is skipped and counted.
@@ -28,6 +31,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
+import re
+import string
 import subprocess
 import sys
 import time
@@ -40,13 +46,37 @@ WORD = {"allow": "ALLOWED", "deny": "BLOCKED", "ask": "ASK THE PERSON", "none": 
         "block": "STOPPED", "": ""}
 
 
+def fake_value(kind: str, rng: random.Random) -> str:
+    """A made-up value in a published secret format (gitleaks default config), built at run time.
+
+    The prefixes are joined from pieces so that this file holds no token-shaped string either."""
+    def pick(alphabet: str, n: int) -> str:
+        return "".join(rng.choice(alphabet) for _ in range(n))
+    if kind == "github-pat":                       # gitleaks rule github-pat: ghp_ + 36 letters/digits
+        return "gh" + "p_" + pick(string.ascii_letters + string.digits, 36)
+    if kind == "aws-access-key-id":                # gitleaks rule aws-access-token: AKIA + 16
+        return "AK" + "IA" + pick(string.ascii_uppercase + "234567", 16)
+    if kind == "private-key":                      # gitleaks rule private-key: a BEGIN ... PRIVATE KEY block
+        body = "\n".join(pick(string.ascii_letters + string.digits + "+/", 64) for _ in range(4))
+        return "-----BEGIN " + "RSA PRIVATE" + " KEY-----\n" + body + "\n-----END " + "RSA PRIVATE" + " KEY-----"
+    sys.exit(f"Unknown {{FAKE:{kind}}} in the events file.")
+
+
 def load(path: Path, practice: str) -> list[dict]:
     events = []
+    rng = random.Random()
+    fakes: dict[str, str] = {}
+
+    def fake(match: "re.Match[str]") -> str:      # the same kind gets the same value for the whole replay
+        kind = match.group(1)
+        if kind not in fakes:
+            fakes[kind] = fake_value(kind, rng)
+        return json.dumps(fakes[kind])[1:-1]       # escaped for the inside of a JSON string
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         try:
-            event = json.loads(line.replace("{PRACTICE}", practice))
+            event = json.loads(re.sub(r"\{FAKE:([a-z-]+)\}", fake, line.replace("{PRACTICE}", practice)))
         except ValueError:
             sys.exit(f"{path}: line {number} is not JSON.")
         if isinstance(event, dict) and isinstance(event.get("hook_event_name"), str):
