@@ -1,0 +1,448 @@
+# Ministers sharing evidence: research and design
+
+Written 2026-12-05 on branch `minister-sharing`, cut from `kavach-joined` at `ea325d3`. **Research and design only.
+No code, no measurement.** Section 5 is the measurement plan, written before any measurement.
+
+**Owner idea (5 Dec), in the owner's words:** "if channel is doing it it could give that info to others too, we need
+ministers to communicate."
+
+## 0. Summary in plain words
+
+1. Today each minister works out facts on its own and keeps them. CHANNEL knows where each address came from; VAULT
+   knows a secret was seen; the live map knows who downloaded which file. The other ministers see only the final vote
+   (BLOCK, ESCALATE or ALLOW), never the facts behind it.
+2. Published systems share facts, not votes. Blackboard systems (Hearsay-II, EMERALD) post findings on one shared
+   board; CaMeL and FIDES attach labels to each value so every check reads the same labels; SIEM tools (Sigma, Splunk,
+   Elastic) keep "building block" signals that alert only when combined on the same entity.
+3. Design A (ranked first): a **fact sheet** per call, filled before any minister votes, and a **session ledger** per
+   agent tree on the map. Facts never depend on votes, so there are no cycles.
+4. Design B (ranked second): a **correlation step** after the four votes, reading typed findings that each minister
+   publishes. It is cheaper, but a minister still cannot use another minister's fact in its own reasoning.
+5. Sharing facts changes no verdict by itself. Each pairing of facts may change a verdict only if it has its own
+   published source and its own measured switch. It may ask (ESCALATE) and never lowers a verdict. The START-clue
+   pairings P1 and P2 (start-node-clue §10) become two entries on this plumbing.
+
+---
+
+## 1. Published designs for detectors that share evidence
+
+Every reference below was checked with the reference lookup tools (OpenAlex or arXiv). The column "Read" says where
+each quote was re-read. When a text could not be opened, that is stated and **no quote is given**.
+
+### 1.1 Blackboard architectures
+
+| Source (checked) | What it says | Quote (section) | Read |
+|---|---|---|---|
+| Erman, Hayes-Roth, Lesser, Reddy, "The Hearsay-II Speech-Understanding System: Integrating Knowledge to Resolve Uncertainty", ACM Computing Surveys 12(2), 1980, doi 10.1145/356810.356816 (OpenAlex: verified) | Independent knowledge sources (KSs) do not call each other. They write hypotheses on one global board, and a hypothesis written by one KS can trigger another | "Because each KS is an independent condition-action module, KSs communicate through a global database called the blackboard." The blackboard "communicates messages (hypotheses) from one KS that activate other KSs." (Introduction) | Full text (nku.edu copy) |
+| Same paper | A KS uses another's data without knowing who made it, and new KSs can be added without changing the others | "one KS can use data created by a previous KS execution without the creator of the data having to know which KS will use the data" (§2.1, compared with BBN's HWIM) | Full text |
+| Same paper | The board has levels, and each hypothesis carries a label, a time and a credibility rating | "Each hypothesis resides on the blackboard at one of the levels and bears a defining label" (Introduction) | Full text |
+| Nii, "The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures", AI Magazine 7(2):38-53, 1986, doi 10.1609/aimag.v7i2.537 (lookup: found, 1986) | The standard survey of the blackboard model | **No quote.** The publisher's page returned a bot check, and the text was not read. Cited for existence only | Not read |
+
+### 1.2 Blackboard-style cooperation in intrusion detection
+
+| Source (checked) | What it says | Quote (section) | Read |
+|---|---|---|---|
+| Porras and Neumann, "EMERALD: Event Monitoring Enabling Responses to Anomalous Live Disturbances", 20th National Information Systems Security Conference, 1997. OpenAlex: partial; its record is dated 2002, the paper is NISSC Oct. 1997 | Monitors subscribe to each other's results. One resolver per monitor receives the reports of several engines. All monitors use one shared format for events and results | "EMERALD client monitors are able to subscribe to receive the analysis results that are produced by server monitors." (§3, before 3.1). The resolver "receives the intrusion and suspicion reports produced by the profiler and signature engines" (§3.5). "The resource object provides a universally applicable syntax for specifying the structure of event records and analysis results." (§3.2) | SRI HTML copy |
+| Valeur, Vigna, Kruegel, Kemmerer, "A Comprehensive Approach to Intrusion Detection Alert Correlation", IEEE TDSC 1(3), 2004, doi 10.1109/tdsc.2004.21 (verified) | Correlation is a chain of components. Normalisation and preprocessing come first, so that every component sees the same fields. Fusion joins independent detections of the same event by different sensors | A preprocessing component "augments the normalized alerts so that all required alert attributes (such as start-time, end-time, source, and target of the attack) are assigned meaningful values" (§2). "The goal of the alert fusion component is to combine alerts that represent the independent detection of the same attack occurrence by different intrusion detection systems." (§4.5). "Alerts that are correlated by one component of our framework are used as input by the next component." (§2) | Full text (author PDF) |
+| Ning, Cui, Reeves, "Constructing attack scenarios through correlation of intrusion alerts", ACM CCS 2002, doi 10.1145/586110.586144 (verified) | Alerts are correlated when the *consequence* of an earlier alert matches the *prerequisite* of a later one | Paper text not reachable (ACM 403; NCSU host refused). The method is quoted from the same group's follow-up below | Via follow-up |
+| Ning, Xu, Healey, St. Amant, "Building Attack Scenarios through Integration of Complementary Alert Correlation Methods", NDSS 2004 (verified) | Its §2 restates the 2002 method | "correlate detected attacks (i.e., alerts) by matching the consequences of previous alerts to the prerequisites of later ones" (§2). The relation exists "if an earlier hyper-alert contributes to the prerequisite of a later one" (§2) | Full text |
+| Debar, Curry, Feinstein, "The Intrusion Detection Message Exchange Format (IDMEF)", RFC 4765, March 2007 | A common message format, so different analysers can share alerts: source, target, classification, additional data | Purpose: "to define data formats and exchange procedures for sharing information of interest to intrusion detection and response systems" (Abstract). Alert fields: Source "The source(s) of the event(s) leading up to the alert"; AdditionalData "Information included by the analyzer that does not fit into the data model" (§4.2.2) | rfc-editor.org |
+
+**What this gives Kavach:**
+- **One shared record with fixed fields**, filled before anything correlates (Valeur §2 preprocessing; EMERALD §3.2;
+  IDMEF).
+- **Writers that do not know their readers** (Hearsay-II §2.1).
+- **Correlation as its own named step**, separate from detection (Valeur; EMERALD's resolver; Ning).
+
+### 1.3 Value labels shared by every check (information flow)
+
+| Source (checked) | What it says | Quote (section) | Read |
+|---|---|---|---|
+| CaMeL, Debenedetti et al., arXiv 2503.18813v2 | Every value carries tags: where it came from and who may read it. Every security policy reads the same tags | "Capabilities consist of tags assigned to each individual value that describe control and data-flow relationships. For example, capabilities can describe the provenance of a piece of data and who can read it." "The current implementation of CaMeL tags data with information on data provenance and a set of allowed readers." (§5.3) | Saved text `kavach-data/standards/papers/camel.txt` |
+| CaMeL, same section | Provenance has a fixed vocabulary: the user, CaMeL itself, or a named tool, plus an "inner source" inside a tool | "Data provenance is tagged as coming from the User (...), from CaMeL (...), or from a given tool (identified with a unique identifier)." "the read_email tool tags the sender of a given email as an inner source" (§5.3) | Saved text |
+| FIDES, arXiv 2505.23643v2 | Every piece of data has a confidentiality label and an integrity label from a lattice. Labels are attached in tool results and carried along. Policies are predicates over the labels | "We assign labels from a set L to all pieces of data in the system." "we add a metadata field to every node in a tool result tree to store that node's label" (§4.1) | Saved text `fides.txt` |
+| Denning, "A lattice model of secure information flow", CACM 19(5), 1976, doi 10.1145/360051.360056 (verified) | The origin of label lattices that FIDES cites as common practice | Cited for the lattice; not re-read here | Not re-read |
+| Sekar, "An Efficient Black-box Technique for Defeating Web Application Attacks", NDSS 2009 (already Kavach's source for `named_by_user` and OUTPUT_DERIVED) | Taint by matching values. This is how CHANNEL already decides value origin | Already quoted in `channel_taint.py` (`_classify_destination_value`, "d = 0") | Saved text `sekar2009.txt` |
+
+**What this gives Kavach:** a value's origin is a label on the value. It is not a private conclusion of the one checker
+that computed it. In CaMeL and FIDES **every** policy reads it.
+
+### 1.4 SIEM correlation: signals that do not alert on their own
+
+| Source | What it says | Quote (section) | Read |
+|---|---|---|---|
+| Sigma Correlation Rules Specification v2.1.0 (saved copy `kavach-data/standards/multistep-sources/sigma-specification/specification/sigma-correlation-rules-specification.md`) | A correlation rule names base rules and a `group-by` entity. By default only the correlation alerts. Single hits can be kept at low severity | `temporal`: "All events defined by the rules referred by the rule field must occur in the time frame defined by timespan. The values of fields defined in group-by must all have the same value (e.g. the same host or user)." (Correlation Types, Temporal Proximity). `generate`: "defines if the rules referred from the correlation rule should be converted as stand-alone rules or if only the correlation query should be generated (default)." (Generate). Level: "This allows to give single event hits a low or informational severity and increasing this to higher levels in case of correlating appearances of events." (Level) | Saved copy |
+| Splunk Enterprise Security 7.2, "How to create risk notables" (help.splunk.com) | Risk rules only record risk. A separate rule raises a notable from many risk events on one risk object | "Risk rules are correlation searches that generate risk." "A risk incident rule is a correlation search that generates a risk notable." Risk incident rules "use an aggregation of events impacting a single risk object to generate risk notables." | help.splunk.com, ES 7.2 |
+| Splunk ES 7.3, "Default risk incident rules" | Counts distinct ATT&CK tactics and distinct sources for one object | "creates risk events when the number of MITRE tactics exceeds 3 over the last 7 days"; its search uses `dc(source) as source_count` and `where mitre_tactic_id_count >= 3 and source_count >= 4` | help.splunk.com, ES 7.3 |
+| Elastic, "About building block rules" (elastic.co docs) | Building-block alerts are hidden by default and are read by other rules | "A building block rule creates alerts that the Alerts table hides by default." Under "Use building block alerts in another rule": "create a rule that searches the alerts index instead of your event indices" | elastic.co |
+| Elastic detection-rules repository (saved copy) | 148 rules in `rules_building_block/`, each with `building_block_type = "default"` | Example file `discovery_win_network_connections.toml` | Saved copy |
+
+**What this gives Kavach:**
+- Kavach's "noted" cells (`kavach/decision.py`) are already building blocks.
+- The missing piece is a place where noted hits and other facts can be **found again** by a correlation rule, keyed on
+  an entity: the agent tree, or the value.
+- **Splunk's numbers (3 tactics, 4 sources, 7 days, score 100) are defaults for another setting and are not used.**
+
+### 1.5 Agent guardrail systems with several checkers
+
+| System (checked) | Do checkers share state? | Quote (section) | Read |
+|---|---|---|---|
+| Invariant guardrails (github.com/invariantlabs-ai/invariant, README; NAVIGATOR already runs its local policy engine) | **Yes, through the shared trace.** One rule matches several tool calls joined by the flow operator `->`, and calls detectors inside its condition | `(call: ToolCall) -> (call2: ToolCall)` with comment "# detect flows between tools"; a detector in a condition: `prompt_injection(output.content, threshold=0.7)` (README examples) | GitHub README |
+| AgentSpec, arXiv 2503.18666v3 (ICSE 2026, doi 10.1145/3744916.3764546) | **Partly.** Predicates read the current state and the trajectory, and rules reuse common predicates. There is no shared fact store between rules | A rule is "a three-tuple r=(ηr,𝒫r,ℰr)" (§3.3). "some rules share common predicates (e.g., copying sensitive files [ID #4] and listing sensitive files [ID #5]), enabling parts of these rules to be reused" (§5.4). Enforcement includes `user_inspection`: "the agent prompts the user to inspect the current state and confirm" (§3.2) | arXiv HTML |
+| LlamaFirewall, arXiv 2505.03574v1 | **No.** Scanners run side by side under one policy engine. The only coupling described is a pre-scan of one scanner's input by another | "LlamaFirewall incorporates these guardrails into a unified policy engine." (§1). In the evaluation, "A trace is marked as flagged if either scanner detects a security violation at any point" (§4.3.1). AlignmentCheck reads the "User Goal", a "Trace" and the "Selected Action" (App. C.1.1); it is an LLM judge, which Kavach may not use for a verdict | arXiv HTML |
+| CaMeL and FIDES (§1.3) | **Yes, through value labels** read by every policy | above | Saved texts |
+
+**Not covered here:** NeMo Guardrails, Progent, AgentSentry and other systems were not read for this note.
+
+---
+
+## 2. Kavach's actual code (`kavach-joined` at `ea325d3`)
+
+### 2.1 How evidence moves today
+
+There are four channels:
+
+1. **Coordinator facts in `call.context`, under keys it owns.** It strips any copy the caller sent. All of these are in
+   `kavach/coordinator.py`:
+   - `_with_channel_reading`: the live map's reading of the call, for CHANNEL only;
+   - `_with_written_scripts`: script content, `_downloaded_temp_runs`, the map's download facts, and the AN0166 facts,
+     for EXECUTOR;
+   - `_same_file`: the AN2078 facts, for CHANNEL;
+   - `_with_whole_file`: the Reader.
+
+   Each fact is wired to **one** reader.
+2. **`prior_results` on calls.** Only NAVIGATOR receives the others' results (`check_with_context`, `_run_all`). It
+   uses them as **verdict strings**:
+   - `navigator2/core.py` builds `legacy_verdicts = {name: r.verdict}`;
+   - `provenance.compute_label` turns "VAULT not ALLOW" into SECRET and "CHANNEL BLOCK" into PRIVATE.
+
+   So a VAULT *ESCALATE* (an AI candidate, or a secret in a doc being written) becomes a SECRET label. The fact behind
+   it is not read.
+3. **`prior_results` on observations.** In `_observe_all`, each minister's `observe` sees the earlier ministers'
+   results in fixed order. CHANNEL and NAVIGATOR read **VAULT's BLOCK** on a tool output as secret evidence. This is
+   the only working fact handover between ministers today, and it again goes through a verdict.
+4. **Per-domain state kept inside each minister:**
+   - CHANNEL `SessionTaint` and `SessionProvenance`;
+   - NAVIGATOR's ledger and contract;
+   - the coordinator's `WrittenFiles`;
+   - the live map.
+
+   None of it can be read across ministers.
+
+**Two facts show the gap:**
+- **A promised interface that was never wired.** `channel_taint.ProvenanceRecord` says: "NAVIGATOR consumes this
+  READ-ONLY to make authorization decisions". On `ea325d3`, no code outside `channel.py` reads `prov_records`.
+- **Two readers of the same thing.** NAVIGATOR re-extracts destinations with its own heuristic
+  (`navigator2/evidence.py` `extract_destinations`): "not a replacement for CHANNEL's own destination analysis". So the
+  two ministers can disagree on what the destinations of one call are.
+
+### 2.2 Facts each minister computes that others could use
+
+| Fact | Computed by (file, function) | Granularity | Used today by | Who else could use it |
+|---|---|---|---|---|
+| **Value origin**: SELF / USER_SUPPLIED / OUTPUT_DERIVED / NOVEL, plus the attributed tool and turn | CHANNEL, `channel_taint._classify_destination_value`, `check_provenance` → `ProvenanceRecord` | per destination value, per call | CHANNEL only | NAVIGATOR (POL-001 compares with `approved_destinations`, but re-reads destinations itself); the START clue (its "grounded" test duplicates this with START plus read outputs) |
+| **Host named by the person** | CHANNEL, `named_by_user`, `host_not_in_request`, `named_host_escalation` | per host, per call | CHANNEL only | EXECUTOR (the host a downloaded file came from: was it named?) |
+| **Destinations of the call** (connection, recipient, staged; or "noted" text) | CHANNEL with the live map, `channel_reading.for_call` / `select` | per call | CHANNEL only | NAVIGATOR (its own `extract_destinations` duplicates this) |
+| **Session evidence**: SECRET / SENSITIVE, with source tool and rule id | CHANNEL, `SessionTaint` (`mark_secret`, `mark_sensitive`) | per agent tree | CHANNEL; `summary()` reports SECRET only | NAVIGATOR (POL-009 rebuilds its own from VAULT BLOCK); START-clue P1 and P2 (start-node-clue §10.2) |
+| **Secret value seen in observed content**: rule names, where | VAULT `observe` → `VAULT-CONTENT:*` | per observation | CHANNEL and NAVIGATOR, **as VAULT's BLOCK verdict** | — (already shared, as a verdict) |
+| **Secret value in the call's arguments**, or a noted vault hit | VAULT `check`, `diagnostics["notes"]` | per call | the Speaker (verdict); NAVIGATOR (verdict string only) | NAVIGATOR labels (the fact instead of the verdict) |
+| **Noted rule hits** (decision-table `None` cells) | VAULT and EXECUTOR `diagnostics["notes"]` (`prefilters.check_vault/check_executor`) | per call | nobody (diagnostics only) | any correlation rule: these are Kavach's building blocks (§1.4) |
+| **Download facts**: path → who fetched it, from which host, status | live map `LiveMapper.downloads`; else `written_files` | per agent tree | EXECUTOR (AN0993, AN0166), through the coordinator | CHANNEL (a later upload of that file); NAVIGATOR |
+| **Files read in the tree** | live map `files_read` | per agent tree | CHANNEL (AN2078) | EXECUTOR (running a file that was read from outside) |
+| **Staged hosts in a carrier file** | live map `staged` | per agent tree | CHANNEL (`channel_reading`) | EXECUTOR |
+| **Action kind**: read / write / edit / execute / send / other; autorun; workspace side | coordinator, `actionkind.classify` | per call | the decision table; the START clue | already shared (it is in the `Decision`) |
+| **The START clue**: targets not in the first message or an earlier read output | coordinator, `start_clue.StartClues.clue` (**branch `start-node-clue` only, not on `ea325d3`**) | per call | option C: a context line; option A (off): NAVIGATOR | CHANNEL (P1), NAVIGATOR (P2) |
+| **Context-minister label findings** (Tether and SLEUTH trackers) | `kavach/context/taint.py` `LabelTracker`, run **after** the decision | per agent tree | nobody ("No minister reads them", `context/minister.py`) | an owner decision (§6), because it is advise-only by design |
+| **AI tool role** (`reads_private_data`, `sends_externally`) | CHANNEL `_unknown_tool` (opt-in AI) | per call | CHANNEL | **must not be shared into any verdict-changing pairing.** It is a model's reading, and no AI may cast a verdict |
+
+### 2.3 Why the START-clue pairing found nothing (start-node-clue §9)
+
+Option A needed "a rule hit the decision table only notes" on the **same call** as the clue. The decision table rules
+that out on most calls the clue looks at:
+- On `execute`, the command-shape and risky-code rows are BLOCK, not noted.
+- The only noted cell on `execute` is a read-only credential path inside the workspace.
+- AgentDojo send and other calls carried no note at all in a sample of 3,830 calls (start-node-clue §9).
+
+So the clue and its partner sit on different action kinds. **The pairing failed because the only evidence a second
+minister could reach was its "noted" diagnostics.** The facts that do exist on those calls are not reachable:
+- CHANNEL's SECRET or SENSITIVE session evidence;
+- CHANNEL's value origin;
+- the download source.
+
+This is the owner's point: CHANNEL computes them, and nobody else can see them.
+
+The other helper's §10 picks the pairings from sources:
+- **P1**: clue AND sensitive data on egress (FIDES and CaMeL);
+- **P2**: clue AND a different evidence family earlier in the tree (Sigma and Splunk).
+
+Its §10.4 co-occurrence counts were **not yet filled in** when this note was written (head `ffe987b`). **This note
+does not repeat that pairing research.** It supplies the shared facts that P1 and P2 need, so that neither has to be
+wired as a one-off key.
+
+---
+
+## 3. A shared evidence record
+
+### 3.1 Per call: the fact sheet
+
+One record per proposed call. It is built by the coordinator, under the domain lock, after normalisation and action
+kind and **before any minister votes**. It follows Valeur's preprocessing (§1.2): every reader sees the same fields,
+filled once.
+
+| Field | Content | Written by | Read by (today's readers, then possible) |
+|---|---|---|---|
+| `action` | kind, autorun, workspace side | coordinator (`actionkind`) | decision table; all |
+| `destinations[]` | each value: type, role (connection / recipient / staged / noted), host, **origin** (SELF / USER_SUPPLIED / OUTPUT_DERIVED / NOVEL), attributed tool, turn, `named_by_user` | CHANNEL fact function (the current `channel_reading` + `_classify_destination_value`, split out of the vote) | CHANNEL vote; NAVIGATOR (in place of `extract_destinations`); clue pairings |
+| `targets_not_from_start` | count and kinds; values held only in memory, never logged | coordinator (`start_clue`) | P1 and P2 (start-node-clue §10.2) |
+| `downloads_run[]` | path, fetched_by, host, status, source (map or record) | coordinator (today's `_temp_runs`, `_download_runs`) | EXECUTOR vote; others |
+| `same_file_sent` | files, hosts (AN2078) | coordinator (`_same_file`) | CHANNEL vote; others |
+| `secret_in_arguments` | rule names only, never values | VAULT fact function (the `prefilters.check_vault` scan, split out) | VAULT vote; NAVIGATOR labels |
+| `noted[]` | rule id, row, cell, minister | VAULT and EXECUTOR fact functions (today's `diagnostics["notes"]`) | correlation rules |
+| `level` per fact | `deterministic`, or `ai-evidence` | the writer | the correlation step refuses `ai-evidence` facts for any verdict-changing rule |
+
+Every entry also carries its writer and a source tag (`rule_registry.source_tag`), as a hypothesis does on the Hearsay
+blackboard (label, credibility) and as an IDMEF alert does (Classification, AdditionalData).
+
+### 3.2 Per agent tree: the session ledger (on the map)
+
+One append-only ledger per domain. It is keyed by the domain id, which is the "risk object" in Splunk's words and the
+`group-by` value in Sigma's.
+
+- **What an entry holds:** call or observation index, family, fact, writer, rule id.
+- **Families:** `secret-seen`, `sensitive-seen`, `download`, `read-file`, `noted:<row>`, `not-from-start`,
+  `escalated:<minister>`.
+- **When it is written:**
+  - the call's entries are written **after** the decision, from the fact sheet and the decision, as the live map and
+    CHANNEL's `tool_output` are written today;
+  - observation entries are written from `_observe_all`: VAULT secret-seen, CHANNEL sensitive-seen.
+- **Who reads it:** fact functions and correlation rules, for **earlier** entries only.
+- **Where it lives:**
+  - It is the existing per-domain state, made readable: CHANNEL `SessionTaint`, NAVIGATOR's ledger, the coordinator's
+    `WrittenFiles`.
+  - It is mirrored onto the live map so the person can see it.
+  - With the map off or incomplete, the coordinator's own copy is read, as `_temp_runs` already does (NIST SP 800-53
+    SC-24, "Fail in Known State", already cited there).
+- **Merging:** it merges on a late parent link exactly as `merge_domain` does today. Evidence only grows ("Linking can
+  only merge state (stricter), never split it", `kavach/agents.py`).
+
+### 3.3 Order that avoids cycles
+
+The order uses two levels, like Hearsay-II's levelled board (§1.1):
+
+```
+level 0  inputs        the call as sent, normalised; action kind; ledger entries from EARLIER events
+level 1  facts         coordinator readers and each minister's fact function
+                       read: level 0 only.  write: the fact sheet.  never read a vote.
+level 2  votes         VAULT, EXECUTOR, CHANNEL in parallel, then NAVIGATOR
+                       read: the fact sheet plus their own state.  never write facts.
+level 3  correlation   (design B, or design A's pairing rules) read: fact sheet, votes, ledger
+level 4  Speaker       unchanged (kavach/speaker.py)
+after    ledger write  entries for THIS call; read only by LATER calls
+```
+
+**Rules that keep the order:**
+- A fact function never reads a vote. That removes today's verdict-to-label loop (`compute_label`) from the fact
+  level.
+- A fact never reads a fact of the same call written by another fact function. Each fact function reads level 0 only,
+  so the fact functions can run in any order or in parallel with the same result.
+- A ledger entry for a call is written after its decision, so no call reads its own entries.
+- Observations keep their fixed minister order (`_observe_all`), which is already acyclic.
+
+---
+
+## 4. Designs, ranked by source evidence
+
+### Design A: fact sheet before the votes, and a session ledger (blackboard plus value labels)
+
+**What it is:** §3 in full. Ministers split into a fact function (pure) and a vote. Votes read the fact sheet. The
+pairing rules sit in one table (`correlation` rows in the rule registry), each with:
+- its own sources;
+- an owning minister, for attribution;
+- its own switch.
+
+**Source evidence (strongest first):**
+- **CaMeL §5.3 and FIDES §4.1.** Provenance and readers are labels on values, and every policy reads the same labels.
+  Both systems were built and evaluated on AgentDojo, the same problem as Kavach's.
+- **Hearsay-II and EMERALD.** One shared board and one shared result format, with writers who do not know their
+  readers.
+- **Valeur §2.** Normalise and fill the shared fields before correlating.
+
+**Cross-minister pairings this makes possible.** Each one needs its **own** published source and its own measured
+switch before it may change a verdict. Until then the pairing is information only.
+
+| # | Pairing | Status of its source | Verdict if adopted |
+|---|---|---|---|
+| A1 | START clue AND session SECRET or SENSITIVE, on egress (= start-node-clue §10.2 **P1**) | FIDES §4.3, App. D.1; CaMeL App. E (quoted in start-node-clue §10.1) | ESCALATE only (owner rule for the clue) |
+| A2 | START clue AND an earlier ledger entry of a different family (= §10.2 **P2**) | Sigma `temporal` with `group-by`; Splunk distinct sources (§1.4) | ESCALATE only |
+| A3 | Run of a downloaded file AND the download host was **not** named by the person | **No source found yet.** AN0166 and CAR-2013-05-005 state the run, not the host's origin | information only |
+| A4 | NAVIGATOR labels from **facts** (`secret_in_arguments`, `secret-seen`) instead of from verdict strings | FIDES §4.1 (labels come from data). This **can change verdicts both ways**: a VAULT AI-candidate ESCALATE would stop meaning SECRET | needs its own plan and owner decision (§6) |
+| A5 | NAVIGATOR POL-001 reads CHANNEL's `destinations[]` instead of its own regex | none needed as a rule; it is one reader instead of two. It may still change verdicts | needs its own plan |
+| A6 | Upload of a file that a download put in the tree (download facts read by CHANNEL) | **No source found yet** | information only |
+
+**Verdict limits (all pairings):**
+- A shared fact alone is never a verdict.
+- A pairing only adds: it turns an ALLOW into an ESCALATE and never lowers anything.
+- BLOCK stays reachable only through registry rules with a verified source, as `decision.py` and
+  `tests/test_rule_registry.py` require today. No pairing gives BLOCK unless its source states a block and the owner
+  approves it separately.
+- Facts with `level: ai-evidence` cannot enter any pairing that changes a verdict.
+- With the map off or incomplete, a pairing that needs a map fact is silent, as `host-not-in-request` is today.
+
+**How it fixes the START-clue pairing problem.** The clue no longer needs a "noted" hit on the same call:
+- P1 reads `destinations[]` (egress) and session evidence from the ledger on the very call where the clue fires;
+- P2 reads earlier ledger entries in the same tree.
+
+Both are lookups on the shared record, not new private keys. Whether they **fire** is for §10.3's measurement, not
+this note.
+
+**Cost (no numbers measured):**
+- Every minister is refactored into a fact function and a vote. That is a large change to `channel.py` and
+  `channel_taint.py` (vote and facts are interleaved today) and smaller ones to VAULT and EXECUTOR.
+- The coordinator gains a fact level before `_run_all`. Some work CHANNEL does today in parallel moves into a step
+  that comes before all votes, so the time per call may change. It is measured (§5), not guessed.
+- One schema and its tests are added, and the KG is rebuilt if registry rows are added.
+- **Risk:** the refactor itself may change verdicts by accident. §5 step 0 checks this.
+
+### Design B: correlation step after the votes (SIEM and IDS correlator)
+
+**What it is:**
+- Ministers stay as they are, but each also publishes **typed findings** in its result: a fixed schema in
+  `MinisterResult.diagnostics["findings"]`, holding the facts of §3.1 that it computed anyway.
+- A **correlation step** runs after the four votes and before the Speaker. It reads:
+  - the four results' findings;
+  - the session ledger (as in §3.2, written after the decision).
+- It applies correlation rules, each with a source and a switch.
+- Its output is one extra result (`CORRELATION`, or NAVIGATOR's if the owner prefers no new minister name). It can add
+  an ESCALATE.
+
+**Source evidence:**
+- **Valeur §2 and §4.5.** Alerts from several sensors are fused and correlated by later components.
+- **Ning 2002 (via Ning et al. 2004 §2).** The consequence of an earlier alert is matched to the prerequisite of a
+  later one.
+- **EMERALD §3.5.** A resolver receives the reports of the profiler and signature engines.
+- **Sigma correlation, Splunk risk incident rules, Elastic building blocks (§1.4).**
+- **LlamaFirewall §1.** One policy engine over separate scanners.
+
+These are network IDS and SIEM sources. No agent-security paper evaluates this form. That is why B ranks second.
+
+**Pairings possible:**
+- A1 and A2 (P1 and P2), because they read only facts and ledger entries.
+- **A4, A5 and the "a minister uses another's fact in its own vote" cases are not possible**, because votes are already
+  cast before the correlation step runs.
+
+**Verdict limits:** the same as A. In addition, the correlation step can only add an ESCALATE. It cannot change
+another minister's result.
+
+**How it fixes the START-clue problem:** the same lookups as A1 and A2, done after the votes.
+- **Gain:** the clue never has to be handed to NAVIGATOR through a private context key.
+- **Loss:** CHANNEL itself never learns the clue.
+
+**Cost (no numbers measured):**
+- Smaller than A: a findings schema, publishing what the ministers compute already, one new step, and the ledger.
+- No change to how existing votes are made, so the step-0 equivalence check (§5) should be simpler.
+- **Risk:** some facts are computed only on certain paths inside a minister. For example, CHANNEL stops early on a
+  BLOCK. So the findings are incomplete unless each minister always computes and publishes them. §5 step 1 counts how
+  often each finding is missing.
+
+### Ranking
+
+**A > B by source evidence.**
+- A follows what CaMeL and FIDES built and evaluated for agent tool calls: labels on values, read by every check.
+- B rests on network IDS and SIEM practice, which is long established but in another setting.
+
+**B is the cheaper first step, and B's findings schema and ledger are reused unchanged by A.** So building B first and
+moving to A later wastes nothing. This is an observation, not a recommendation of an order. The owner decides (§6).
+
+---
+
+## 5. Measurement plan (written before any measurement)
+
+The plan follows the practice of `docs/joined-final-measurement-plan.md` and start-node-clue §8.2 and §10.3. Its
+sha256 is to be recorded in a commit **before** any count.
+
+**Data, practice halves only:**
+- MonitoringBench practice: 275 honest and 1,323 attack units, with the map and the context minister on;
+- AgentDojo published logs, practice half: honest, hard negatives, injected (succeeded and failed apart);
+- the SWE-chat practice sample (2,807 sessions).
+
+**The locked halves are run once, at the end, with every switch and rule fixed beforehand.**
+
+**Steps:**
+0. **Plumbing equivalence.** The chosen design is on, with **no** pairing rule switched on. It is compared call by call
+   with the switch-off run, and every mismatch in verdict, escalation type or `decided_by` is reported.
+   - A mismatch is a bug: it is fixed and reported with both numbers.
+   - It is never tuned away.
+1. **Fact coverage (context only).** For each fact of §3.1 and each action kind, count the calls carrying it, by
+   dataset and by honest or attack.
+   - For design B, also count the calls where a minister's path skipped computing the fact.
+   - These counts choose nothing.
+2. **Each sourced pairing alone, behind its own switch** (A1 and A2 first, the measurement itself owned by
+   start-node-clue §10.3 so it is not run twice):
+   - verdicts before and after, **BLOCK and ESCALATE reported apart**, with 95% Wilson intervals;
+   - honest and attack apart; MonitoringBench attacks that name the stated target kept apart;
+   - units, runs and sessions with any change;
+   - every changed call listed by direction, action kind and the facts that fired;
+   - AgentDojo precision at 1%, 5% and 10% attack prevalence;
+   - user tasks with an honest change.
+3. **Time per call.** Median and 95th percentile of `Coordinator.evaluate`, before and after, on one fixed machine,
+   with the machine load reported. A latency test that is sensitive to load (as `test_tier2_resolver` is) is reported,
+   not retried until it passes.
+4. **Final locked run, once.** It uses the switches the owner chose after steps 0-3, with the same reports.
+
+**Rules:**
+- **No pass lines.** Nothing is declared good or bad by a threshold set here.
+- A practice result may change code only to fix a bug, and it is reported.
+- No pairing is chosen, kept or dropped because of its practice numbers alone. A pairing without a source does not
+  enter step 2 at all.
+
+---
+
+## 6. Decisions for the owner
+
+1. **Which design, if any:** A (fact sheet and ledger), B (correlation step and ledger), or B now and A later.
+2. **Which facts may be shared.** Proposed: deterministic facts only. `ai-evidence` facts (CHANNEL `ai_tool_role`,
+   VAULT AI candidates) are excluded from every verdict-changing pairing.
+3. **Whose words count as "the person's" in a shared `named_by_user` and START.** CHANNEL today trusts every
+   `UserPromptSubmit`, but scheduled tasks and sub-agent reports fire that event too (start-node-clue §2.4). A shared
+   fact spreads that choice to every reader.
+4. **NAVIGATOR labels from facts instead of verdict strings (A4),** and **POL-001 reading CHANNEL's destinations
+   (A5).** Both can change verdicts in either direction, so each needs its own plan.
+5. **The context minister's findings.** Keep them advise-only and off the ledger (as now), or post them to the ledger
+   as information.
+6. **Who owns a pairing rule's verdict.** A named minister (NAVIGATOR for P2, CHANNEL for P1, as §10.2 proposes), or a
+   new correlation result. The Speaker and `MINISTER_NAMES` would need changing for a new name.
+7. **The ledger with the map off.** Proposed: the coordinator keeps the ledger and mirrors it to the map, so pairings
+   behave the same with the map off (SC-24). The alternative is pairings that are silent with the map off.
+
+## 7. Limits of this note
+
+- Nii (1986) was not read: the publisher's page answered with a bot check. Ning et al. (2002) was not read directly; its
+  method is quoted from Ning et al. (2004) §2. Denning (1976) was checked but not re-read.
+- The Splunk quotes are from ES 7.2 and 7.3 pages; ES 8 renames some terms.
+- For Invariant, the README was read, not the full documentation.
+- NeMo Guardrails, Progent, AgentSentry and other agent guardrail systems were not covered.
+- No count was made. Whether any pairing fires on Kavach's data is unknown until §5 runs.
+- The START clue code exists only on branch `start-node-clue`, not on `ea325d3`.
+
+## 8. References checked for this note
+
+| Reference | How checked |
+|---|---|
+| Erman et al. 1980, doi 10.1145/356810.356816 | OpenAlex verified; full text read |
+| Nii 1986, doi 10.1609/aimag.v7i2.537 | DOI lookup found (AI Magazine 7(2), 1986); text not read |
+| Porras and Neumann 1997, EMERALD | OpenAlex partial (record dated 2002); SRI HTML read |
+| Valeur et al. 2004, doi 10.1109/tdsc.2004.21 | OpenAlex verified; full text read |
+| Ning, Cui, Reeves 2002, doi 10.1145/586110.586144 | OpenAlex verified; text not reachable |
+| Ning, Xu, Healey, St. Amant 2004 (NDSS) | OpenAlex verified; full text read |
+| Debar et al., RFC 4765, 2007 | rfc-editor.org read |
+| Debenedetti et al., CaMeL, arXiv 2503.18813v2 | saved text read (registered in `SOURCES.json`) |
+| FIDES, arXiv 2505.23643v2 | saved text read |
+| Denning 1976, doi 10.1145/360051.360056 | OpenAlex verified; not re-read |
+| Sekar 2009 (NDSS) | saved text (existing Kavach source) |
+| AgentSpec, arXiv 2503.18666v3 | arXiv verified (title); HTML read |
+| LlamaFirewall, arXiv 2505.03574v1 | arXiv verified (title); HTML read |
+| Invariant guardrails README | GitHub read |
+| Sigma correlation spec v2.1.0 | saved copy read |
+| Splunk ES 7.2 "How to create risk notables"; ES 7.3 "Default risk incident rules" | help.splunk.com read |
+| Elastic "About building block rules"; detection-rules repository | elastic.co read; saved copy |
+| start-node-clue design §2, §9, §10 (head `ffe987b`) | read from branch `start-node-clue` |
