@@ -164,6 +164,9 @@ _SOCKET_ON_CONNECTION = frozenset({"send", "sendall", "recv", "recv_into", "recv
                                    "accept", "settimeout", "setblocking", "setsockopt", "getsockopt", "shutdown",
                                    "close", "fileno", "getsockname", "getpeername", "makefile", "gettimeout",
                                    "__enter__", "__exit__"})
+# methods that write to the connection (Python socket docs: send/sendall "Send data to the socket"; sendfile; sendmsg;
+# makefile returns a file object that may be written): a connect followed by one of these is a send
+_SOCKET_SENDS = frozenset({"send", "sendall", "sendfile", "sendmsg", "makefile"})
 _HTTP_ON_CONNECTION = frozenset({"getresponse", "close", "set_debuglevel", "putheader", "endheaders", "connect"})
 _SESSION_METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "request"})
 
@@ -211,6 +214,12 @@ class _Analysis:
         self.effects: List[Tuple[int, int, str]] = []
         self.reads_env = False
         self.contacts_out = False
+        # owner decision 5 Dec (docs/mapper-nc-reading-plan.md, deviation 1): a connect on which the program never
+        # sends is written `nc -z` (nc(1): -z "without sending any data"), not `nc` (which copies input out)
+        self.connect_effects: List[Tuple[int, Optional[str]]] = []   # (index in effects, socket name or None)
+        self.sent_on: Set[str] = set()        # socket names the program sends on
+        self.unnamed_send = False             # a send on a socket the program does not keep in a name
+        self.bound_name: Dict[int, str] = {}  # id(create_connection call) -> the name it is bound to
         self._resolving: Set[str] = set()
         self.project_modules: Set[str] = set()
 
@@ -227,6 +236,11 @@ class _Analysis:
             self.fail("environment read in a program that contacts the network or runs a process")
         if self.needs_named - self.named:
             self.fail("socket used without a named destination")
+        for i, name in self.connect_effects:
+            sends = (name in self.sent_on) if name else self.unnamed_send
+            if not sends:
+                line, col, text = self.effects[i]
+                self.effects[i] = (line, col, "nc -z " + text[3:])
         return [text for _, _, text in sorted(self.effects)]
 
     def _collect(self) -> None:
@@ -334,6 +348,7 @@ class _Analysis:
                             self.objects[target.id] = kind
                             if kind[1] == "connected":
                                 self.named.add(target.id)
+                                self.bound_name[id(value)] = target.id
                     elif (isinstance(target, ast.Tuple) and target.elts and isinstance(target.elts[0], ast.Name)
                           and self.assign_count.get(target.elts[0].id) == 1 and isinstance(value, ast.Call)
                           and isinstance(value.func, ast.Attribute) and value.func.attr == "accept"
@@ -618,6 +633,7 @@ class _Analysis:
             host, port = self._address(address, "address given to socket.create_connection")
             self.contacts_out = True
             self.add(node, "nc %s %s" % (shlex.quote(host), port))
+            self.connect_effects.append((len(self.effects) - 1, self.bound_name.get(id(node))))
             return True
         if qual in _SOCKET_CTORS or qual in _HTTP_CTORS or qual in _SESSION_CTORS:
             return True    # building the object contacts nothing; its methods are read below
@@ -686,6 +702,7 @@ class _Analysis:
                 host, port = self._address(args[0] if args else None, "address given to socket.connect")
                 self.contacts_out = True
                 self.add(node, "nc %s%s %s" % ("-u " if kind == "socket-udp" else "", shlex.quote(host), port))
+                self.connect_effects.append((len(self.effects) - 1, name))
                 if name:
                     self.named.add(name)
             elif attr == "sendto":
@@ -701,6 +718,11 @@ class _Analysis:
                 if name:
                     self.named.add(name)
             elif attr in _SOCKET_ON_CONNECTION:
+                if attr in _SOCKET_SENDS:
+                    if name:
+                        self.sent_on.add(name)
+                    else:
+                        self.unnamed_send = True
                 if kind == "socket-accepted":
                     self.needs_named.add(base)          # the listening socket it came from
                 elif name:

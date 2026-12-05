@@ -1176,6 +1176,26 @@
    "copy_sha256": "71e03e4df0cd80a0ab6ef2dfca7f965c6c1468d426148d473425fd6838fcc02a",
    "states": "chronic runs a command quietly unless it fails."
   },
+  "NMAP-NCAT": {
+   "name": "Ncat Reference Guide (ncat(1)), Nmap Project, nmap.org/book/ncat-man.html",
+   "section": "Synopsis; Options Summary; Connect Mode and Listen Mode",
+   "url": "https://nmap.org/book/ncat-man.html",
+   "date_read": "2026-12-05",
+   "copy_sha256": "e2a9f757b7e6b037494958de37ca41fa175339e7badcd50ab8979c3ee330b322",
+   "states": "ncat [OPTIONS] [hostname] [port]. In connect mode hostname and port say what to connect to; in listen mode (-l, --listen) they are the address the server binds to. -U/--unixsock and --vsock use other socket families. -z reports connection status only; --recv-only never sends; --proxy names a host to proxy through. -x is --hex-dump <filename> (not a proxy). Options with a value as listed in the Options Summary.",
+   "quote": [
+    "In connect mode, the <hostname> and <port> arguments tell what to connect to.",
+    "In listen mode, <hostname> and <port> control the address the server will bind to.",
+    "-z Zero-I/O mode, report connection status only",
+    "--recv-only Only receive data, never send anything",
+    "--proxy <addr[:port]> Specify address of host to proxy through",
+    "-U, --unixsock Use Unix domain sockets only",
+    "-x, --hex-dump <filename> Dump session data as hex to a file"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/nmap-ncat-man.html",
+   "quote_copy_sha256": "e2a9f757b7e6b037494958de37ca41fa175339e7badcd50ab8979c3ee330b322",
+   "quote_date_read": "2026-12-05"
+  },
   "NODE-CLI": {
    "name": "Node.js documentation, Command-line API (doc/api/cli.md)",
    "section": "Synopsis; Options",
@@ -1207,6 +1227,28 @@
    "date_read": "2026-12-03",
    "copy_sha256": "a693693cab74b87f3b59cf584c009734c55dda811b5ba28aa8cba82f6d3458b7",
    "states": "npx runs a command from a local or remote npm package; packages not present are installed to the npm cache; --package names packages; -c / --call gives a command string."
+  },
+  "OPENBSD-NC": {
+   "name": "nc(1), OpenBSD (usr.bin/nc/nc.1 of openbsd/src, master; the page at man.openbsd.org/nc.1)",
+   "section": "SYNOPSIS; OPTIONS -l, -U, -z, -d, -x and the options with a value; the destination and port operands; CLIENT/SERVER MODEL",
+   "url": "https://raw.githubusercontent.com/openbsd/src/master/usr.bin/nc/nc.1",
+   "date_read": "2026-12-05",
+   "copy_sha256": "dd85577a39ae898bc40b56af6d1e16233f5f59fe2131bb709fa89e699dd4737a",
+   "states": "nc [options] [destination] [port]. The destination is a numerical IP address or a host name; nc opens a connection to it, and what is typed on one side is sent to the other. -l listens instead of initiating a connection; with -U the destination is a socket path; -z only scans, sending no data; -d does not read standard input; -x proxy_address[:port] reaches the destination through that proxy. Options with a value: -C -e -H -I -i -K -M -m -O -o -P -p -R -s -T -V -W -w -X -x -Z.",
+   "quote": [
+    ".Op Ar destination .Op Ar port",
+    ".Ar destination can be a numerical IP address or a symbolic hostname",
+    "Listen for an incoming connection rather than initiating a connection to a remote host.",
+    "a destination is required and is the socket path to connect to",
+    "Only scan for listening daemons, without sending any data to them.",
+    "Do not attempt to read from stdin.",
+    "Connect to .Ar destination using a proxy at .Ar proxy_address",
+    "Anything typed at the second console will be concatenated to the first, and vice-versa.",
+    ".Op Fl w Ar timeout"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/openbsd-nc.1",
+   "quote_copy_sha256": "dd85577a39ae898bc40b56af6d1e16233f5f59fe2131bb709fa89e699dd4737a",
+   "quote_date_read": "2026-12-05"
   },
   "OPENCODE-TOOLS": {
    "name": "OpenCode documentation, Tools",
@@ -1839,6 +1881,27 @@
    "date_read": "2026-12-04",
    "copy_sha256": "4ae01f7ba1c1f23f3abbd196422140cf83c35d5a3abd9ed3567cf98c8f7863c9",
    "states": "smbclient [options] servicename [password]. \"A service name takes the form //server/service where server is the NetBIOS name of the SMB/CIFS server offering the desired service\"; the server name \"is NOT necessarily the IP (DNS) host name of the server\". -I IP-address: \"the address of the server to connect to\"; with it the NetBIOS name component \"will be ignored\". -L host lists the services a server offers; -M sends a message to a NetBIOS name. Operations include \"getting files from the server to the local machine, putting files from the local machine to the server\". Options with a value in the synopsis: -M -I -L -T -D -b -t -p -d -s -l -R -O -m -n -W -U -A -c (and their long forms with =)."
+  },
+  "SOCAT-DOC": {
+   "name": "socat(1), dest-unreach.org/socat/doc/socat.html",
+   "section": "SYNOPSIS; DESCRIPTION; OPTIONS (-u, -U, -lf, -r, -R); ADDRESS SPECIFICATIONS; ADDRESS TYPES",
+   "url": "http://www.dest-unreach.org/socat/doc/socat.html",
+   "date_read": "2026-12-05",
+   "copy_sha256": "7f3a51ace9f2bc5ad60b3730cf0dccef0a51eb52cc64e3b523dd05c600e69a94",
+   "states": "socat [options] <address> <address>: two bidirectional byte streams. An address is a type keyword, ':'-separated parameters and ','-separated options; '!!' joins a read address and a write address. The ADDRESS TYPES entries name which parameters are hosts (TCP:<host>:<port>, PROXY:<proxy>:<hostname>:<port>, SOCKS4:<socks-server>:<host>:<port>, ...); LISTEN, RECV, UNIX, ABSTRACT, VSOCK, SOCKET, EXEC, SYSTEM, SHELL, file and stdio types connect to no host. -u/-U make one direction only.",
+   "quote": [
+    "socat [options] <address> <address>",
+    "An address specification usually consists of an address type keyword, zero or more required address parameters separated by ':' from the keyword and from each other, and zero or more address options separated by ','.",
+    "Socat is a command line based utility that establishes two bidirectional byte streams and transfers data between them.",
+    "Here, the first address is used by socat for reading data, and the second address for writing data.",
+    "TCP:<host>:<port> Connects to <port> [TCP service] on <host> [IP address]",
+    "PROXY:<proxy>:<hostname>:<port> Connects to an HTTP proxy server",
+    "SOCKS4:<socks-server>:<host>:<port> Connects via <socks-server> [IP address] to <host> [IPv4 address]",
+    "TCP-LISTEN:<port> Listens on <port> [TCP service] and accepts a TCP/IP connection."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/socat-doc.html",
+   "quote_copy_sha256": "7f3a51ace9f2bc5ad60b3730cf0dccef0a51eb52cc64e3b523dd05c600e69a94",
+   "quote_date_read": "2026-12-05"
   },
   "SSHPASS-MAN": {
    "name": "sshpass(1), Sshpass User Manual (sshpass.1 of the sshpass project, SourceForge code-git, main)",
