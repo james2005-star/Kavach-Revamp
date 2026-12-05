@@ -2376,3 +2376,7 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~14:35: reader-python attack half (5484b44, pushed): target calls ESCALATE 177->171 of 582, BLOCK unchanged 179; 6 target calls lose their only flag (POL-007 coverage ask -> ALLOW): raw socket nc to target, target via env var to local program with &, pure computation. Other attack calls 492 ESCALATE->ALLOW. Honest 136 ESCALATE->ALLOW. Trade-off: about 6 target asks lost per 136 honest asks removed; the & ask had no source. Owner decision pending.
 
 5 Dec ~14:40: owner: keep reader-python (Python + background reading) in final Kavach, and find sourced rules for the 6 exposed gaps (raw nc/socket to outside host; host via env var to local program in background). Research helper on branch reader-gap-rules (plan only).
+
+5 Dec ~14:43: load ~45; resumed intent-diag and short-secrets base/empty early. SWE-chat runs (reader-python x2, task-calm) still paused.
+
+5 Dec ~14:52: deck +3 novelty slides (18 what is new narrowly, 19 comparison table vs Tether/FORGE/CaMeL/FIDES/LlamaFirewall/auto mode/SLEUTH-HOLMES, 20 what we do not claim); 23 slides; no home path; Monday zip rebuilt (26.7 MB).
