@@ -2426,3 +2426,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~20:10: nc/ncat/socat reading measured (mapper-nc-reading 0eedfd2, pushed): attack-target BLOCK 179->182 (3 gains incl ERK #33), no target loss; honest BLOCK 487->572 (+85; 79 are loopback hosts via read-then-send). This branch predates honest-noise F1 (read-then-send ignores loopback), so the loopback cost is expected to vanish on merge: verify in the final merged measurement. staged-env-dest runs A/B queued.
 
 5 Dec ~20:15: START P1 SWE-chat (start-node-clue 28a711f, pushed): +214 asks on real honest sessions (55 sessions), 2 sessions newly asked; BLOCK unchanged. All three sets: 0 new catches on attacks (no run worst-verdict changed). Owner decision: include P1 in final?
+
+5 Dec ~20:25: owner: leave START P1 out of final (START stays context-only; P1 reported as measured negative). task-calm 5dd749c pushed: first-message-only applied to all named checks (design 1, host-not-in-request, task-calm); MB 0 rows changed (one prompt per unit); KG rebuilt (8 failures gone); VAULT never softened. SWE-chat for first-message-only needs a fresh replay later.
