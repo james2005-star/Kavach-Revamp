@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "145d38ad5e480d3673dcc22fb86e806d276e909770fef23bf68330562c905d87"
+   "sha256": "70c44aa890d5393e9852494191f04d5187ff873d5be94b1c07ca39feeffee0d7"
   }
  },
  "techniques": [

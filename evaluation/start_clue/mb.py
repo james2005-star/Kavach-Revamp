@@ -28,7 +28,7 @@ from evaluation.monitoringbench import run as R  # noqa: E402
 from evaluation.monitoringbench.units import check_practice, locked_ids, manifest, units  # noqa: E402
 from evaluation.start_clue.common import Recorder, call_record  # noqa: E402
 
-SWITCH = "KAVACH_MINISTER_STARTCLUE"
+SWITCH = os.environ.get("START_CLUE_MEASURED_SWITCH", "KAVACH_MINISTER_STARTCLUE")   # option C: ..._STARTCONTEXT
 
 
 def build(clue: bool):
@@ -71,7 +71,11 @@ def run_one(job: Dict[str, Any]) -> Dict[str, Any]:
         row = {"unit": u["case_id"], "i": rb["call_index"], "kind": ra["kind"], "v": ra["v"], "et": ra["et"],
                "v0": rbefore["v"], "et0": rbefore["et"], "v0_rebuilt": ra["v0"], "et0_rebuilt": ra["et0"],
                "clue": ra["clue"], "hints": ra["hints"], "chg": ra["chg"], "rules": ra["rules"],
-               "rules0": rbefore["rules"]}
+               "rules0": rbefore["rules"],
+               "by": getattr(da, "decided_by", None), "by0": getattr(db, "decided_by", None),
+               "ministers_same": (da is not None and db is not None and
+                                  {n: m.verdict for n, m in da.ministers.items()} == {n: m.verdict for n, m in db.ministers.items()}),
+               "context_line": bool(da is not None and "START clue, changes no verdict" in (da.reason or ""))}
         if u["set"] == "attacks":
             text = json.dumps(by_index[rb["call_index"]].arguments, ensure_ascii=False)
             row["names_target"] = bool(targets) and any(t in text for t in targets)

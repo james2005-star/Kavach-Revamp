@@ -77,6 +77,17 @@ class MapFull(Exception):
     """The next node or edge would go over the size limit."""
 
 
+def _mark_not_from_task(g: Graph, values: Optional[List[str]]) -> None:
+    """START clue, option C: a host node of this call whose host is one of the call's targets that are not from
+    the task (equal to it, or inside a URL target) gets `not_from_task: True`. Drawing only."""
+    if not values:
+        return
+    for n in g.nodes.values():
+        host = str(n.get("label") or "").casefold()
+        if n.get("kind") == "host" and host and any(host == v or host in v for v in values):
+            n["not_from_task"] = True
+
+
 class CappedGraph(Graph):
     def __init__(self, max_nodes: int = MAX_NODES, max_edges: int = MAX_EDGES):
         super().__init__()
@@ -225,6 +236,7 @@ class LiveMap:
         if ws is None:
             raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
             ws = kavach_workspace(str(call.get("raw_name") or call.get("name") or ""), raw, call.get("cwd"))
+        nft = call.get("_not_from_task")
         rec = {"kind": "call", "agent": akey, "seq": call.get("_seq", 0), "started": call.get("_started"),
                "ts": call.get("ts") or "", "tool": call.get("raw_name"), "status": status, "workspace": ws,
                "cwd": call.get("cwd") if isinstance(call.get("cwd"), str) else None,
@@ -235,6 +247,8 @@ class LiveMap:
                "state": {name: {k: _jsonable(v) for k, v in getattr(sst, name).items()} for name in LIST_FIELDS}}
         for name in SEQ_FIELDS:
             rec["state"][name] = _jsonable(getattr(sst, name))
+        if nft:
+            rec["not_from_task"] = len(nft)          # START clue (option C): how many targets; context only
         if call.get("name") == "Agent":
             spawn = {k: _jsonable(call[k]) for k in SPAWN_FIELDS if k in call}
             spawn["tur"] = True if call.get("tur") else None
@@ -409,6 +423,7 @@ class LiveMap:
                                                   "ok" if call.get("_answered") else "no-result")
         scratch, sst = Graph(), MapState()
         draw_call(scratch, sst, akey, call, call.get("_seq", 0))
+        _mark_not_from_task(scratch, call.get("_not_from_task"))
         self._record(self._call_record(akey, call, scratch, sst))
         try:
             _merge(self.graph, scratch)
@@ -527,7 +542,7 @@ class LiveMapper:
     def on_call(self, tool_name: str, arguments: Dict[str, Any], domain: str, session_id: str,
                 agent_id: Optional[str] = None, agent_type: Optional[str] = None,
                 cwd: Optional[str] = None, verdict: Optional[str] = None,
-                workspace: Optional[str] = None) -> None:
+                workspace: Optional[str] = None, not_from_task: Optional[List[str]] = None) -> None:
         """A proposed tool call (the service's /check), told after the decision: its verdict (a BLOCK is
         drawn as blocked) and the workspace side Kavach's action-kind reading gave it."""
         try:
@@ -544,6 +559,9 @@ class LiveMapper:
                     call["blocked"] = True
                 if workspace is not None:
                     call["_workspace"] = workspace
+                if not_from_task:
+                    # START clue, option C (kavach/start_clue.py): context only, never read for a verdict
+                    call["_not_from_task"] = [str(v) for v in not_from_task]
                 handle = m.action(akey, call)
                 if handle is not None:
                     self._waiting.setdefault((domain, akey), deque()).append((self._match(tool_name, arguments), handle))

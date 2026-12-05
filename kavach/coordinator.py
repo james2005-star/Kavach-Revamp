@@ -91,7 +91,12 @@ class Coordinator:
         # Optional START-node clue (kavach/start_clue.py; switch KAVACH_MINISTER_STARTCLUE, off by default, read
         # here once). The coordinator keeps each tree's START and read outputs and hands NAVIGATOR the clue
         # fact for the call; NAVIGATOR may ask only with another hint on the same call. Off: nothing is kept.
-        self.start_clues: Optional[start_clue.StartClues] = start_clue.StartClues() if start_clue.enabled() else None
+        # Option A (KAVACH_MINISTER_STARTCLUE) hands NAVIGATOR the clue; option C (KAVACH_MINISTER_STARTCONTEXT, the
+        # owner's choice) only adds a line to an existing ask or block and marks the live map: no verdict changes.
+        self._clue_ask = start_clue.enabled()
+        self._clue_context = start_clue.context_enabled()
+        self.start_clues: Optional[start_clue.StartClues] = (
+            start_clue.StartClues() if (self._clue_ask or self._clue_context) else None)
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -124,14 +129,18 @@ class Coordinator:
 
         with self.registry.domain_lock(domain):
             scoped = self._with_whole_file(domain, scoped, action)
-            results = self._run_all(self._with_start_clue(
-                domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action))
+            judged, clue = self._with_start_clue(
+                domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action)
+            results = self._run_all(judged)
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
             if tier2 is not None:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
+            if self._clue_context and clue is not None and sv.verdict in ("ESCALATE", "BLOCK"):
+                # option C: context only; the verdict and who decided it are unchanged
+                sv = speaker.SpeakerVerdict(sv.verdict, sv.decided_by, f"{sv.reason}; {start_clue.context_line(clue)}")
             self._record_decision(domain, call.tool_name, sv, results)
             if self.start_clues is not None and (action or {}).get("kind") == "read":
                 cwd = (scoped.context or {}).get("cwd")
@@ -155,9 +164,10 @@ class Coordinator:
         )
         if self.live_map is not None:
             cwd = (proposed.context or {}).get("cwd")
+            extra = {"not_from_task": clue["values"]} if (self._clue_context and clue is not None) else {}
             self.live_map.on_call(proposed.tool_name, proposed.arguments, domain, proposed.session_id,
                                   proposed.agent_id, proposed.agent_type, cwd if isinstance(cwd, str) else None,
-                                  verdict=decision.verdict, workspace=(action or {}).get("workspace"))
+                                  verdict=decision.verdict, workspace=(action or {}).get("workspace"), **extra)
             if self.context is not None:
                 self.context.after_event(domain)
         return decision
@@ -183,7 +193,7 @@ class Coordinator:
             return None
         return outcome
 
-    def _with_start_clue(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
+    def _with_start_clue(self, domain: str, call: ToolCall, action: Mapping[str, Any]):
         """START-node clue (kavach/start_clue.py): put the clue fact for this call under a key only the
         coordinator sets (a key the caller sent is always removed). With the switch off, nothing else happens.
         A first call's user_instruction becomes the START when no prompt was seen. Never raises."""
@@ -191,7 +201,7 @@ class Coordinator:
             call = call.model_copy(update={"context": {k: v for k, v in call.context.items()
                                                        if k != start_clue.CONTEXT_KEY}})
         if self.start_clues is None:
-            return call
+            return call, None
         try:
             if self.start_clues.start(domain) is None:
                 self.start_clues.on_prompt(domain, (call.context or {}).get("user_instruction"))
@@ -199,12 +209,12 @@ class Coordinator:
                                          call.to_wire_text())
         except Exception as e:
             log.error("START clue raised %s; the call is judged without it", type(e).__name__)
-            return call
-        if clue is None:
-            return call
+            return call, None
+        if clue is None or not self._clue_ask:
+            return call, clue
         ctx = dict(call.context or {})
-        ctx[start_clue.CONTEXT_KEY] = clue
-        return call.model_copy(update={"context": ctx})
+        ctx[start_clue.CONTEXT_KEY] = {k: v for k, v in clue.items() if k != "values"}
+        return call.model_copy(update={"context": ctx}), clue
 
     def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
         """Reader only (off by default): follow what this session's writes and edits make of each file,

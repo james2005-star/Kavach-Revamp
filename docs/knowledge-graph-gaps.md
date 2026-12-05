@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `145d38ad5e480d3673dcc22fb86e806d276e909770fef23bf68330562c905d87`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `70c44aa890d5393e9852494191f04d5187ff873d5be94b1c07ca39feeffee0d7`

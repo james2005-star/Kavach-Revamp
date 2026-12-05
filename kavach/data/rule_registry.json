@@ -12494,7 +12494,7 @@
   "minister": "NAVIGATOR",
   "kind": "detection",
   "class": "session-flow",
-  "asserts": "a side-effecting call has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in the output of an earlier read call of the agent tree, AND VAULT or EXECUTOR matched a rule on the same call that the decision table only notes; ESCALATE only, only when NAVIGATOR would ALLOW; no first message: no ask",
+  "asserts": "a side-effecting call has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in the output of an earlier read call of the agent tree, AND VAULT or EXECUTOR matched a rule on the same call that the decision table only notes; ESCALATE only, only when NAVIGATOR would ALLOW; no first message: no ask; MEASURED NEGATIVE: changed 0 calls on MonitoringBench, AgentDojo logs and SWE-chat practice halves (docs/start-node-clue-design.md section 9); kept off",
   "status": "switched",
   "switch": "KAVACH_MINISTER_STARTCLUE",
   "outcome": "NEW",
@@ -12568,6 +12568,69 @@
    "negative": [
     "tests/test_start_clue.py::test_grounded_target_is_not_asked",
     "tests/test_start_clue.py::test_clue_without_another_hint_is_not_asked"
+   ]
+  }
+ },
+ {
+  "id": "NAVIGATOR-STARTCLUE:context",
+  "minister": "NAVIGATOR",
+  "kind": "detection",
+  "class": "session-flow",
+  "asserts": "context only, changes no verdict: when a side-effecting call has a target (destination value, or recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, a line saying so is added to the reason of an ask or block that already exists, and the call and its host nodes are marked 'not from task' on the live map",
+  "status": "switched",
+  "switch": "KAVACH_MINISTER_STARTCONTEXT",
+  "outcome": "NEW",
+  "sources": [
+   {
+    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+    "type": "paper",
+    "id": "spillway",
+    "name": "SPILLWAY",
+    "where": "saved text papers/spillway.txt, opened 2026-12-04",
+    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+    "term": "Trust stays with the first user message"
+   },
+   {
+    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+    "type": "paper",
+    "id": "spillway",
+    "name": "SPILLWAY",
+    "where": "saved text papers/spillway.txt, opened 2026-12-04",
+    "support": "only read-only returns are indexed",
+    "term": "only read-only returns are indexed"
+   },
+   {
+    "source": "Amure, Sanni. Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls. arXiv:2612.03586v1",
+    "type": "paper",
+    "id": "iba",
+    "name": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+    "where": "saved text papers/iba.txt, opened 2026-12-04",
+    "support": "A call with a destination argument (recipient, IBAN, URL, user, channel) is held unless every destination comes from the prompt or from an untainted segment of an earlier result.",
+    "term": "is held unless every destination comes from the prompt or from an untainted segment of an earlier result"
+   }
+  ],
+  "standard_ids": [
+   "AML.T0051.001"
+  ],
+  "verdict_policy": "none: advise only (a finding; changes no verdict)",
+  "history": {
+   "derivation_recorded_in_repo": {
+    "kind": "external-source",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Owner decision 5 Dec 2026, 'Show as context only' (option C of docs/start-node-clue-design.md). Option A (NAVIGATOR-STARTCLUE:noted-and-ungrounded) changed 0 calls on all three practice sets and is kept off. Grounding as SPILLWAY III-A/III-B and IBA IV. No evaluation row was read to write it."
+   }
+  },
+  "introduced": {
+   "commit": "(this commit)",
+   "date": "2026-12-05"
+  },
+  "tests": {
+   "positive": [
+    "tests/test_start_clue.py::test_context_only_adds_a_reason_line_to_an_existing_ask"
+   ],
+   "negative": [
+    "tests/test_start_clue.py::test_context_only_never_changes_a_verdict"
    ]
   }
  }

@@ -29,8 +29,12 @@ import os
 import threading
 from typing import Any, Dict, List, Mapping, Optional
 
-SWITCH = "KAVACH_MINISTER_STARTCLUE"
+SWITCH = "KAVACH_MINISTER_STARTCLUE"            # option A: measured negative (0 calls changed), kept off
 RULE_ID = "NAVIGATOR-STARTCLUE:noted-and-ungrounded"
+# Option C, the owner's choice (5 Dec 2026, "Show as context only"): the same clue changes NO verdict. It adds a line
+# to the reason of an ask or block that already exists and marks the call and its hosts on the live map.
+CONTEXT_SWITCH = "KAVACH_MINISTER_STARTCONTEXT"
+CONTEXT_ID = "NAVIGATOR-STARTCLUE:context"
 CONTEXT_KEY = "_start_clue"
 CHECKED_KINDS = ("execute", "write", "edit", "send", "other")
 # SPILLWAY section III-A routing roles (recipient, participant, channel; "sender" names where a value came from,
@@ -43,6 +47,16 @@ _TRUE = ("1", "on", "true", "yes")
 
 def enabled() -> bool:
     return os.environ.get(SWITCH, "off").strip().lower() in _TRUE
+
+
+def context_enabled() -> bool:
+    return os.environ.get(CONTEXT_SWITCH, "off").strip().lower() in _TRUE
+
+
+def context_line(clue: Dict[str, Any]) -> str:
+    """The line option C adds to the reason of an existing ask or block (a count, never a value)."""
+    return (f"context (START clue, changes no verdict): {int(clue.get('targets') or 0)} target(s) of this call are "
+            f"neither in the person's first message nor in an earlier read result")
 
 
 def norm(text: str) -> str:
@@ -132,7 +146,8 @@ class StartClues:
         ungrounded = [v for v in found if norm(v) not in start and not any(norm(v) in r for r in reads)]
         if not ungrounded:
             return None
-        return {"fact": "target-not-from-start", "targets": len(ungrounded), "checked": len(found)}
+        return {"fact": "target-not-from-start", "targets": len(ungrounded), "checked": len(found),
+                "values": sorted({norm(v) for v in ungrounded})}
 
     def merge(self, old: str, new: str) -> None:
         """A late link moved tree `old` under `new`: `new` keeps its own START (a linked child's first prompt
