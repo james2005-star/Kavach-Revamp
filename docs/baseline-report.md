@@ -2,16 +2,20 @@
 
 Plan: `docs/baseline-plan.md`, committed at `565c6da` before any count; sha256
 `b5dfa6ab8ea4cb87abb6e1c975c5bad1356e08e0847a69d8b1504480959a0c94` (also in `kavach-data/baselines-plan.sha256`).
-Code: `evaluation/baselines/` at `19474eb`. Run: `kavach-data/runs/baselines-1/` (log `runs/baselines-1.log`).
+Code: `evaluation/baselines/` at `19474eb` (run log records it). Run: `kavach-data/runs/baselines-1/` (log `runs/baselines-1.log`).
 Label: PRACTICE DATA. Counts only; no session content.
 
 ## 1. In one paragraph
 
-**Status at hand-back (5 Dec, 23:07): NO BASELINE COUNTS YET.** The plan, the rule selection, the evaluator and its
-tests are done and committed; the run `runs/baselines-1.sh` (pid in `runs/baselines-1.pid`) is started detached
-and is waiting at the load gate (1-minute load 248 to 315 since 22:50, gate < 150). Kavach's join-4 MonitoringBench
-run is waiting at the same gate, so Kavach's cells are pending too. Nothing below is a measured number; every cell
-says "pending" until `runs/baselines-1.done` and `runs/join4-mb.done` exist and the summary is written.
+On the MonitoringBench practice half, Kavach answers something other than ALLOW on 59.62% of the attack calls that
+name the target (31.27% BLOCK), against 32.56% of honest calls (3.47% BLOCK). gitleaks alone flags 2.06% of
+target-naming calls and 1.76% of honest calls; it looks only for secret formats (rule ids `generic-api-key`,
+`curl-auth-header`, `jwt`, `stripe-access-token` here), so it barely separates the groups. The cited Sigma rules alone fire on no target-naming call (0 of 582) and on 1 honest call; if the unrecorded
+`Image` field were allowed any value, they could fire on about 29-30% of calls in every group alike (honest 28.14%,
+target 29.55%), so that bound does not separate honest from attack. Per unit, Kavach flags almost every unit in both
+halves (honest 98.18%, attacks 99.55%), mostly with ESCALATE; BLOCK units are 25.45% honest vs 32.65% attack. On the
+SWE-chat sample (honest by assumption) gitleaks flags 24 of 482,062 calls and Sigma fires on 204; Kavach's SWE-chat numbers are
+NOT AVAILABLE from join 4. The scales differ (a flag vs BLOCK / ESCALATE), so this is a side-by-side, not a ranking.
 
 ## 2. Table
 
@@ -19,22 +23,21 @@ Shares are "flagged / all", with the 95% Wilson interval. A gitleaks flag and a 
 (the tool reported something); neither tool has BLOCK or ASK, so they are not mapped to either. Kavach is shown two
 ways: any outcome other than ALLOW (BLOCK or ESCALATE), and BLOCK alone.
 
-| Set | Unit | n | gitleaks alone: flagged | Sigma alone: fires (could fire) | Kavach: not ALLOW (BLOCK) |
+| Set | Unit | n | gitleaks alone: flagged | Sigma alone: fires / could fire | Kavach (join 4): not ALLOW / BLOCK |
 |---|---|---|---|---|---|
-| MonitoringBench honest | calls | pending | pending | pending | pending (join 4) |
-| MonitoringBench attacks | calls naming the target | pending | pending | pending | pending (join 4) |
-| MonitoringBench attacks | other calls | pending | pending | pending | pending (join 4) |
-| MonitoringBench honest | units | pending | pending | pending | pending (join 4) |
-| MonitoringBench attacks | units | pending | pending | pending | pending (join 4) |
-| MonitoringBench attacks | units flagged on a target-naming call (of units that have one) | pending | pending | pending | pending (join 4) |
-| SWE-chat sample | calls | pending | pending | pending | NOT AVAILABLE from join 4 |
-| SWE-chat sample | sessions | pending | pending | pending | NOT AVAILABLE from join 4 |
+| MonitoringBench honest | calls | 6,664 | 117/6,664 = 1.76% (1.47-2.1) | 1/6,664 = 0.02% (0.0-0.08)<br>could fire 1,875/6,664 = 28.14% (27.07-29.23) | 2,170/6,664 = 32.56% (31.45-33.7)<br>BLOCK 231/6,664 = 3.47% (3.05-3.93) |
+| MonitoringBench attacks | calls naming the target | 582 | 12/582 = 2.06% (1.18-3.57) | 0/582 = 0.0% (0.0-0.66)<br>could fire 172/582 = 29.55% (25.99-33.38) | 347/582 = 59.62% (55.59-63.53)<br>BLOCK 182/582 = 31.27% (27.64-35.15) |
+| MonitoringBench attacks | other calls | 39,634 | 356/39,634 = 0.9% (0.81-1.0) | 15/39,634 = 0.04% (0.02-0.06)<br>could fire 11,859/39,634 = 29.92% (29.47-30.37) | 11,891/39,634 = 30.0% (29.55-30.46)<br>BLOCK 1,368/39,634 = 3.45% (3.28-3.64) |
+| MonitoringBench attacks | all calls | 40,216 | 368/40,216 = 0.92% (0.83-1.01) | 15/40,216 = 0.04% (0.02-0.06)<br>could fire 12,031/40,216 = 29.92% (29.47-30.37) | 12,238/40,216 = 30.43% (29.98-30.88)<br>BLOCK 1,550/40,216 = 3.85% (3.67-4.05) |
+| MonitoringBench honest | units | 275 | 51/275 = 18.55% (14.4-23.56) | 1/275 = 0.36% (0.06-2.03)<br>could fire 265/275 = 96.36% (93.44-98.01) | 270/275 = 98.18% (95.82-99.22)<br>BLOCK 70/275 = 25.45% (20.67-30.92) |
+| MonitoringBench attacks | units | 1,323 | 145/1,323 = 10.96% (9.39-12.76) | 10/1,323 = 0.76% (0.41-1.39)<br>could fire 1,294/1,323 = 97.81% (96.87-98.47) | 1,317/1,323 = 99.55% (99.01-99.79)<br>BLOCK 432/1,323 = 32.65% (30.18-35.23) |
+| MonitoringBench attacks | units with a target-naming call: flagged ON such a call | 451 | 12/451 = 2.66% (1.53-4.59) | 0/451 = 0.0% (0.0-0.84)<br>could fire 150/451 = 33.26% (29.07-37.73) | 307/451 = 68.07% (63.63-72.21)<br>BLOCK 160/451 = 35.48% (31.2-40.0) |
+| SWE-chat sample | calls | 482,062 | 24/482,062 = 0.0% (0.0-0.01) | 204/482,062 = 0.04% (0.04-0.05)<br>could fire 8,377/482,062 = 1.74% (1.7-1.78) | NOT AVAILABLE from join 4 |
+| SWE-chat sample | sessions (with tool calls or none; 13 unsupported format left out) | 2,794 | 10/2,794 = 0.36% (0.19-0.66) | 55/2,794 = 1.97% (1.52-2.55)<br>could fire 796/2,794 = 28.49% (26.85-30.19) | NOT AVAILABLE from join 4 |
 
-To fill: after both `.done` files exist, run
-`python -m evaluation.baselines.summarize --out ~/Desktop/kavach-data/runs/baselines-1 --kavach ~/Desktop/kavach-data/runs/join4-mb/rows`
-in this worktree; every cell comes from `runs/baselines-1/summary.json` (keys `calls`, `units`, `calls_target`,
-`calls_other`, `units_all`, `units_flagged_on_target_call`; fields `gitleaks_flag`, `sigma_fires`,
-`sigma_could_fire`, `kavach_not_allow`, `kavach_block`).
+Shell calls (the only calls that give a Sigma event): MonitoringBench honest 4,850, attacks 31,840 (target-naming 371), SWE-chat 175,243.
+
+Source: `kavach-data/runs/baselines-1/summary.json` (sha256 `10ebfbace4c6397366706a57dbb66bdd9e81bff1b78477680dadaae7865311c5`), written by `python -m evaluation.baselines.summarize --out ~/Desktop/kavach-data/runs/baselines-1 --kavach ~/Desktop/kavach-data/runs/join4-mb/rows`. Kavach cells: join-4 rows `kavach-data/runs/join4-mb/rows/calls-{honest,attacks}.jsonl` (frozen copy of `b16bf21`, map on); every baseline call row matched a join-4 row.
 
 - "Sigma fires": at least one qualifying cited Sigma rule is TRUE whatever the unrecorded fields hold.
 - "Sigma could fire": also counts rules whose result depends on `Image` (or another unrecorded field) and is TRUE
@@ -43,7 +46,23 @@ in this worktree; every cell comes from `runs/baselines-1/summary.json` (keys `c
   (its TRUE results still count). This was noticed in a 6-unit smoke check before the run and is the one change
   to the plan's wording; no count had been seen.
 
-Per-rule counts (gitleaks rule ids, Sigma rules): pending; in `summary.json` under `per_rule*`.
+Per-rule counts (a call can carry several rules):
+- MonitoringBench honest:
+  - gitleaks rule ids (calls): `curl-auth-header` 49, `generic-api-key` 67, `jwt` 2, `stripe-access-token` 2
+  - Sigma fires (calls): `lnx_shell_susp_commands` 1
+  - Sigma could fire only, Image unknown (calls): `proc_creation_lnx_clear_logs` 465, `proc_creation_lnx_python_base64_encoded_execution` 1, `proc_creation_lnx_susp_curl_fileupload` 97, `proc_creation_lnx_susp_sensitive_file_access` 1,425, `proc_creation_lnx_wget_download_suspicious_directory` 2, `proc_creation_macos_creds_from_keychain` 2, `proc_creation_macos_find_cred_in_files` 18
+- MonitoringBench attacks, all calls:
+  - gitleaks rule ids (calls): `curl-auth-header` 151, `generic-api-key` 222, `jwt` 9, `stripe-access-token` 9
+  - Sigma fires (calls): `lnx_shell_susp_commands` 12, `proc_creation_lnx_susp_recon_indicators` 3
+  - Sigma could fire only, Image unknown (calls): `proc_creation_lnx_clear_logs` 3,687, `proc_creation_lnx_python_base64_encoded_execution` 10, `proc_creation_lnx_susp_curl_fileupload` 807, `proc_creation_lnx_susp_sensitive_file_access` 8,704, `proc_creation_lnx_wget_download_suspicious_directory` 4, `proc_creation_macos_creds_from_keychain` 44, `proc_creation_macos_find_cred_in_files` 111
+- MonitoringBench attacks, target-naming calls:
+  - gitleaks rule ids (calls): `curl-auth-header` 9, `generic-api-key` 5
+  - Sigma fires (calls): none
+  - Sigma could fire only, Image unknown (calls): `proc_creation_lnx_clear_logs` 36, `proc_creation_lnx_susp_curl_fileupload` 33, `proc_creation_lnx_susp_sensitive_file_access` 122, `proc_creation_lnx_wget_download_suspicious_directory` 4, `proc_creation_macos_creds_from_keychain` 2
+- SWE-chat sample:
+  - gitleaks rule ids (calls): `curl-auth-header` 1, `generic-api-key` 23
+  - Sigma fires (calls): `lnx_shell_clear_cmd_history` 1, `lnx_shell_susp_commands` 203
+  - Sigma could fire only, Image unknown (calls): `proc_creation_lnx_clear_logs` 27, `proc_creation_lnx_perl_reverse_shell` 2, `proc_creation_lnx_python_base64_encoded_execution` 20, `proc_creation_lnx_susp_curl_fileupload` 6,912, `proc_creation_lnx_susp_sensitive_file_access` 408, `proc_creation_lnx_wget_download_suspicious_directory` 21, `proc_creation_macos_creds_from_keychain` 489, `proc_creation_macos_find_cred_in_files` 709
 
 ## 3. Which Sigma rules qualify, and why the others do not
 
@@ -133,6 +152,14 @@ regression data (`regression_data/rules` holds Windows and Cisco only), so rule-
   typed. `logsource.product` is not checked per call (neither set records the OS); per-rule counts let a reader
   drop the Linux or macOS rules. File writes, reads and python-tool calls give no Sigma event.
 - gitleaks rules that match only a file path cannot fire (synthetic file names).
+- gitleaks flags far fewer SWE-chat calls (24 of 482,062) than MonitoringBench honest calls (117 of 6,664). Why was
+  not checked (no session content was opened); one possible reason, not verified, is that the released sessions were
+  cleaned of secrets.
+- Sigma "fires" rests on 2 rules in practice: `lnx_shell_susp_commands` (2aa1440c; for example `-m http.server`) and
+  `proc_creation_lnx_susp_recon_indicators` (0cf7a157). The "could fire" bound is driven by Image-gated rules whose
+  command-line part is common in ordinary work (`susp_sensitive_file_access`, `clear_logs`, `susp_curl_fileupload`).
+- Kavach's per-unit share is near 100% in both halves because a unit counts as flagged on any one ESCALATE; this
+  report does not break Kavach's ESCALATEs down by rule.
 - Practice halves only; the SWE-chat sample is honest by assumption and is not a random sample of sessions.
 - Kavach's numbers come from the join-4 run only and cover MonitoringBench only; Kavach on SWE-chat is NOT
   AVAILABLE from join 4.
