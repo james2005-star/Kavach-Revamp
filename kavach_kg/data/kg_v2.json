@@ -209381,7 +209381,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 141,
+    "rule": 143,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209396,7 +209396,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 141,
+    "registry": 143,
     "sigma": 4057
    }
   },
@@ -209619,7 +209619,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "55f3f7b1aa12d89fb9a4fcc9132d21cd950851e787a10dbe93d836d88cedd9b8"
+    "sha256": "58f4fd22a8a7adeb9c3c26e187fc86783286fa59af65defa5253cd5ef8b09b05"
    },
    "sigma": {
     "files": {
@@ -295517,6 +295517,16 @@
    "status": "active"
   },
   {
+   "id": "rule:CHANNEL-DECLARED-VALUE:declared-value-sent",
+   "kind": "rule",
+   "minister": "CHANNEL",
+   "src": {
+    "file": "registry",
+    "ref": "CHANNEL-DECLARED-VALUE:declared-value-sent"
+   },
+   "status": "active"
+  },
+  {
    "id": "rule:CHANNEL-PROVENANCE-AI:<class>",
    "kind": "rule",
    "minister": "CHANNEL",
@@ -296363,6 +296373,16 @@
    "src": {
     "file": "registry",
     "ref": "POL-011"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:TASK-CALM:<rule>",
+   "kind": "rule",
+   "minister": "EXECUTOR",
+   "src": {
+    "file": "registry",
+    "ref": "TASK-CALM:<rule>"
    },
    "status": "active"
   },
