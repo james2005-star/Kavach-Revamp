@@ -2360,3 +2360,7 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~13:20: owner chose title "Every Step Looks Fine: Guarding AI Coding-Agent Teams with Rules and a Live Map". Full draft wired (map figure in Design/WATCH), pasted into Overleaf with map-pair.pdf uploaded. Compile: 0 errors, 0 warnings, 0 overfull (tab:honest spacing fixed); 11 pages incl. references (limit 10 + up to 2 paid), long red TODO text inflates it. Hills: keep, counts only (owner).
 
 5 Dec ~13:15: join 3 finished (kavach-joined b09dc64, pushed): Clerk joined, 0 of 6,664 honest and 0 of 40,216 attack MB calls changed; units unchanged (honest 87 BLOCK, attack 466). CARE test passes with shared venv. Open owner items carried in join-3 note.
+
+5 Dec ~13:17: load ~55; resumed start-clue-c/co and minister-sharing-before.
+
+5 Dec ~13:30: START clue context-only (option C) built (start-node-clue 61940b1, pushed): MB honest 0 changed, 643 asks/blocks gained context line; attack half running. Pairing research section 10 (plan b253d44): P1 = clue + session sensitive data on outbound call (FIDES/CaMeL, CHANNEL owns); P2 = clue + other earlier risk evidence (SOC correlation, untested for agents). Co-occurrence (context only): AgentDojo succ 31 / honest 3 for both; SWE-chat sample P1 3 vs P2 398. Owner choice pending.
