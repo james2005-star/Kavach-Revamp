@@ -33,7 +33,7 @@ SWITCH = "KAVACH_MINISTER_STARTCLUE"            # option A: measured negative (0
 RULE_ID = "NAVIGATOR-STARTCLUE:noted-and-ungrounded"
 # Option C, the owner's choice (5 Dec 2026, "Show as context only"): the same clue changes NO verdict. It adds a line
 # to the reason of an ask or block that already exists and marks the call and its hosts on the live map.
-CONTEXT_SWITCH = "KAVACH_MINISTER_STARTCONTEXT"
+CONTEXT_SWITCH = "KAVACH_MINISTER_STARTCONTEXT"      # on by default since the final config (owner 5 Dec; docs/final-config.md)
 CONTEXT_ID = "NAVIGATOR-STARTCLUE:context"
 # Option P1, the owner's choice (5 Dec 2026, "P1: clue + sensitive data sent"; docs/start-node-clue-design.md section
 # 10.2): CHANNEL asks when the clue holds AND the session holds secret or sensitive evidence AND the call sends out
@@ -60,7 +60,7 @@ def send_enabled() -> bool:
 
 
 def context_enabled() -> bool:
-    return os.environ.get(CONTEXT_SWITCH, "off").strip().lower() in _TRUE
+    return os.environ.get(CONTEXT_SWITCH, "on").strip().lower() in _TRUE
 
 
 def context_line(clue: Dict[str, Any]) -> str:

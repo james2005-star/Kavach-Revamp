@@ -104,7 +104,7 @@ class Coordinator:
         self.start_clues: Optional[start_clue.StartClues] = (
             start_clue.StartClues() if (self._clue_ask or self._clue_context or self._clue_send) else None)
         # Optional fact sheet and session ledger (kavach/facts.py; design A of docs/minister-evidence-sharing.md;
-        # switch KAVACH_FACT_SHEET, off by default, read here once). On: before the votes, every minister's fact
+        # switch KAVACH_FACT_SHEET, on by default since the final config, read here once). On: before the votes, every minister's fact
         # function runs on the same inputs and the votes read their own facts; after the decision, the event's
         # entries go to this coordinator's ledger (mirrored to the live map). Step 0: no pairing rule reads them, so
         # no verdict changes. Off: nothing is built and today's path runs.

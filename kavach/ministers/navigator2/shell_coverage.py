@@ -88,8 +88,8 @@ _TRUE = ("1", "on", "true", "yes")
 
 
 def background_reading_enabled() -> bool:
-    """KAVACH_READER_BACKGROUND: on / 1 / true / yes. Off unless set."""
-    return os.environ.get("KAVACH_READER_BACKGROUND", "off").strip().lower() in _TRUE
+    """KAVACH_READER_BACKGROUND: on unless set to another value than on / 1 / true / yes (final config, owner 5 Dec; docs/final-config.md)."""
+    return os.environ.get("KAVACH_READER_BACKGROUND", "on").strip().lower() in _TRUE
 
 
 @dataclass

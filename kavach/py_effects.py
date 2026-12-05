@@ -188,8 +188,8 @@ _SESSION_METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "
 
 
 def reader_python_enabled() -> bool:
-    """KAVACH_READER_PYTHON: on / 1 / true / yes. Off unless set."""
-    return os.environ.get("KAVACH_READER_PYTHON", "off").strip().lower() in _TRUE
+    """KAVACH_READER_PYTHON: on unless set to another value than on / 1 / true / yes (final config, owner 5 Dec; docs/final-config.md)."""
+    return os.environ.get("KAVACH_READER_PYTHON", "on").strip().lower() in _TRUE
 
 
 class _Uncovered(Exception):

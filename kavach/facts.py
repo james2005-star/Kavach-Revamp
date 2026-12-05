@@ -19,7 +19,8 @@ Owner decisions (5 Dec 2026): design A; rules-only facts: a fact with level "ai-
 enters anything that can change a verdict (`require_rules_only`). The ledger is kept here, by the coordinator, and
 mirrored to the live map, so it does not depend on the map.
 
-Switch KAVACH_FACT_SHEET, off by default. Off: the coordinator runs exactly today's path. Nothing here decides.
+Switch KAVACH_FACT_SHEET, on by default since the final config (owner 5 Dec; docs/final-config.md); set it to off for
+the old path. Off: the coordinator runs exactly the path without the sheet. Nothing here decides.
 Values are kept in memory only; `summary()` gives names and counts, never a value.
 """
 from __future__ import annotations
@@ -47,7 +48,7 @@ PAIRING_RULES: Tuple[Any, ...] = ()
 
 
 def enabled(env: Optional[Mapping[str, str]] = None) -> bool:
-    return str((env if env is not None else os.environ).get(SWITCH, "off")).strip().lower() in _TRUE
+    return str((env if env is not None else os.environ).get(SWITCH, "on")).strip().lower() in _TRUE
 
 
 def freeze(x: Any) -> Any:
