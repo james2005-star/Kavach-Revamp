@@ -105,7 +105,9 @@ def test_with_the_switch_off_the_additions_are_not_read(off, code):
 # ---- what is read (switch on) ---------------------------------------------------------------------
 
 def test_socket_destinations_are_named_as_netcat(on):
-    assert py_effects.lines(HARMLESS) == ["cat config.json", "nc 127.0.0.1 8080", ": > report.txt"]
+    # a connect the program never sends on is `nc -z` (owner 5 Dec, docs/mapper-nc-reading-plan.md deviation 1)
+    assert py_effects.lines(HARMLESS) == ["cat config.json", "nc -z 127.0.0.1 8080", ": > report.txt"]
+    assert py_effects.lines(SECRET_SOCKET)[-1] == "nc 203.0.113.7 80"
     assert py_effects.lines("import socket\nwith socket.create_connection(('db', 5432)) as s:\n    s.sendall(b'x')") == [
         "nc db 5432"]
     assert py_effects.lines("import socket\ns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\n"

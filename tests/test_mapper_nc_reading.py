@@ -171,12 +171,19 @@ def test_map_off_nothing_changes():
 # ------------------------------------------------------------------ the reader's nc form of a Python socket call
 
 PY_SOCKET = f"python3 -c \"import socket; s=socket.socket(); s.settimeout(3); s.connect(('{A}', 80)); print('ok')\""
+PY_SOCKET_SEND = f"python3 -c \"import socket; s=socket.socket(); s.connect(('{A}', 80)); s.sendall(b'hi')\""
 
 
 def test_reader_nc_form_reaches_the_map(monkeypatch):
+    # Deviation 1 (owner 5 Dec, "Follow the manual: ask"): a connect the program never sends on is written
+    # `nc -z HOST PORT` (nc(1) -z: "without sending any data"), a pure contact, so the existing ask answers
     monkeypatch.setenv("KAVACH_READER_PYTHON", "on")
-    # py_effects writes socket.connect as `nc HOST PORT` (a send); the map now reads it
-    assert channel(PY_SOCKET) == ("ESCALATE", NOVEL)
+    assert channel(PY_SOCKET) == ("ESCALATE", HOST_NOT_IN_REQUEST)
+
+
+def test_twin_reader_connect_then_send_is_a_send(monkeypatch):
+    monkeypatch.setenv("KAVACH_READER_PYTHON", "on")
+    assert channel(PY_SOCKET_SEND) == ("ESCALATE", NOVEL)
 
 
 def test_reader_off_python_socket_as_today(monkeypatch):
