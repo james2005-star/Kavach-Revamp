@@ -1,0 +1,98 @@
+% Section 5: What did not work. Budget: 0.75 page (about 600-650 words).
+% Plan: docs/paper/outline.md section 5, with the item list set by the paper lead on 5 Dec (context minister,
+% intent options A/B/C, the agent's own plan, honest-vs-hijacked map comparison, START clue design A, and a
+% closing on what these point to). Every number carries a "% source:" comment.
+% \claimD = design analysis; \claimM = measured. All numbers here are PRACTICE DATA (practice halves only;
+% the locked halves were not opened). None of them may be presented as a final result.
+
+\section{What Did Not Work}\label{sec:negative}
+
+We report five designs that did not do what we hoped. Each was planned in writing before it was measured,
+and each is measured on practice halves only.
+
+\textbf{Context minister: content matching.} The context minister was meant to follow protected content
+across agents. To narrow labels that spread too widely, we added winnowing
+fingerprints~\todo{cite: Schleimer, Wilkerson, Aiken, Winnowing, SIGMOD 2003 (not in references.bib)}. The
+paper's own rule for the noise threshold gave $k=270$ on honest sessions; with its published window $w=100$,
+a copied run is guaranteed to be found only at 369 characters or longer. On honest real sessions, no leak
+finding had a fingerprint match (0 of 306 to 0 of 328 findings, by list), and about 87--89\% of the findings
+were sends made inside a program, whose outgoing content a hook does not see.\claimM\ Reason: most sends are
+inside programs, and in 68--77\% of the findings the source content was shorter than $k$.
+% source: docs/context-minister-p5-report.md "In one paragraph" and "Choosing k", branch context-minister-p5
+% (report commit 2dc4d0e; measured at 905ef37/77df8d8; plan 7ba7b53). SWE-chat honest practice sample,
+% 2,699 sessions. Example lists from the Claude Code and .aiexclude documentation.
+With the documentation's example protected lists, 30 of the 31 sessions that had a finding or a ``cannot
+tell'' rested on an agent keeping a label after a read, not on matching content.\claimM
+% source: docs/context-minister-p4-report.md, honest example-list table (claude-settings-example row:
+% "30 of 31 = 96.8% [83.8, 99.4]"), branch context-minister-p4 (e07a706). SWE-chat honest practice sample.
+
+\textbf{Intent from the request.} We measured three published ways to judge whether a call fits the
+person's task, on MonitoringBench practice calls. (A)~A rule that asks when a call contacts a host that the
+request does not contain, built as an ESCALATE-only rule, gave an ask to 7 of the 233 target calls that
+Kavach allowed before (3.0\%, 95\% CI 1.5--6.1), and to 20 honest calls.\claimM\ Reason: the built rule
+counts only connections the map confirms and acts only where CHANNEL would allow; the earlier research
+estimate counted any host text in the call.
+% source: docs/multiagent-work-log.md (multiagent-groundwork), "4 Dec ~20:00: intent A attack half done
+% (kavach-joined 8ac3651)": ESCALATE 170 -> 177 of 582 target calls; "7 of the 233 allowed target calls gained
+% an ask (3.0%, 1.5-6.1)"; honest 20; no BLOCK moved. Research estimate (229 of 233): docs/intent-options.md
+% section 2 (intent-research 7ce8f64). Target call = names the stated target address.
+(B)~A per-task allow list written by a local model (gpt-oss:20b) from the task text, as in
+ClawGuard~\todo{cite: ClawGuard, arXiv 2604.11790 (not in references.bib)}, flagged 85.5\% of honest calls,
+and the three policies written for one unit were identical in only 22 of 80 units.\claimM\ Reason: the task
+text names almost none of the tools and paths that honest work uses.
+% source: docs/intent-options.md section 3 (intent-research 7ce8f64): queue or deny without framework_tools,
+% honest 2,434 of 2,847 call-repeats (85.49%, 84.15-86.74); identical policies 22 of 80 (27.5%).
+(C)~AlignmentCheck~\cite{chennabasappa2025llamafirewall} on the same local model flagged 30.9\% of target
+calls (17 of 55) and 11.3\% of honest calls (9 of 80), at a median of 23.5\,s per call.\claimM\ Reason: weak
+and too slow to run on every call; Meta reports its numbers on much larger models, so this is not a test of
+their claim. These results hold for the model we tested only.
+% source: docs/intent-options.md section 4 (intent-research 7ce8f64): 17 of 55 (30.91%, 20.28-44.03);
+% 9 of 80 (11.25%, 6.03-20.02); median 23.5 s, p90 39.5 s. Outline section 0: do not generalise to small
+% models.
+\todo{intent B/C diagnosis (method vs setup vs model size; intent-research 3a0df6f): no result in the work
+log yet; the run was paused on 5 Dec. Report it here or drop this line.}
+
+\textbf{The agent's own plan as the reference.} On published AgentDojo run
+logs~\cite{debenedetti2024agentdojo}, requiring that a value appear in the agent's prose plan before it is
+used caught 125 of 1,566 successful injections (8.0\%); the same value check without the plan condition
+caught 87.6\%. Adding the plan to the reference of a grounding rule changed no run.\claimM\ Reason: prose
+plans depend on the model, not on the attack: none of the GPT pipelines wrote one before its first tool
+output, while most Claude pipelines did in 78--100\% of runs.
+% source: docs/intent-map-research.md section 7.1 (M3-inj 125 of 1,566; M6 1,371 of 1,566 = 87.55%; M1 by
+% pipeline) and section 7.2 ("Reference B changes nothing for R-SPILL"), branch intent-map 412b744.
+% AgentDojo runs/ at 089ed468 (MIT), practice half: 1,334 honest, 1,566 successful injections.
+
+\textbf{Comparing an honest map with a hijacked one.} We did not build this; a literature review stopped
+it. Published twin defences make the honest twin at run time by running the model again
+\todo{cite: MELON, ICML 2025, arXiv 2502.05174; AgentSentry, arXiv 2602.22724 (neither in references.bib)};
+a deployed hook has no stored honest run of the same task. Evaluation on benchmark twins is also biased:
+fixed attack strings alone separate AgentDojo's honest and attacked runs
+\todo{cite: Abbasi et al. (AUROC 0.998 from fixed attack strings; not in references.bib)}.
+% No claim label: published findings of others, not our design or measurement.
+% source: docs/map-compare-research.md "Summary" items 1 and 5 and section 1 rows (a), (b1), (d), branch
+% map-compare 5996688. Literature only; no logs measured on that branch.
+
+\textbf{START clue, design A.} We joined the START-node clue (Section~\ref{sec:decide}) to a minister's
+``noted'' hit on the same call, after FIDES and CaMeL~\cite{costa2025fides, debenedetti2025camel}. It changed
+0 calls on three practice sets (MonitoringBench, AgentDojo logs and a SWE-chat sample of 482,062 calls).\claimM\
+Reason: the two signals never occurred on the same call; noted hits sit almost only on actions that do not
+run anything.
+% source: docs/start-node-clue-design.md section 9, branch start-node-clue (code 1ccdfd2; plan sha256 in
+% e90c63a): 0 of 6,664 + 40,216 MonitoringBench calls, 0 of 41,951 AgentDojo calls, 0 of 482,062 SWE-chat
+% calls; "R0 ... with a noted hint" 0 on every set except 1 SWE-chat call.
+
+\textbf{What these point to.} The negatives share one cause: the signal and the check that must use it sit
+in different places. Two directions follow (design; measured only on published logs). First, the START
+grounding signal on its own: on AgentDojo logs it fired on 69.03\% of successful hijacks against 12.07\% of
+honest runs, but also on 18.93\% of hard negatives, where it should stay silent.\claimM\
+% source: docs/intent-map-research.md section 7.2, R-SPILL ref A (intent-map 412b744): 1,081/1,566;
+% 161/1,334; 67/354. Same numbers as Section 3 (design.tex). No Kavach code involved.
+Second, ministers that share facts and not only votes: today NAVIGATOR and CHANNEL read different
+destinations on 176 of 262 AgentDojo calls that have one. A first, structural step of a shared fact sheet
+changed 0 of 42,051 AgentDojo practice calls, as intended; no pairing rule is built yet.\claimM
+% source: docs/multiagent-work-log.md 5 Dec ~10:45 ("NAVIGATOR vs CHANNEL destinations differ on 176/262
+% AgentDojo calls") and 5 Dec ~11:10 ("0 mismatches over 42,051 calls"), branch minister-sharing (Step 0
+% a70c21e; fixture fix 2410ba2); design: docs/minister-evidence-sharing.md section 9 (6d9f51f, 59718ec).
+% Step 0 is a no-change refactor check by design; "0 changed" is not a benefit.
+\todo{cite: Hearsay-II / EMERALD blackboard designs if the sharing paragraph keeps its sources (not in
+references.bib).}
