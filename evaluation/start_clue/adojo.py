@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
 from evaluation.start_clue.common import Recorder, call_record  # noqa: E402
 
 SALT = "kavach-intentmap-suite-v1:"
-SWITCH = "KAVACH_MINISTER_STARTCLUE"
+SWITCH = os.environ.get("START_CLUE_MEASURED_SWITCH", "KAVACH_MINISTER_STARTCLUE")   # P1: ..._STARTSEND
 
 
 def half(suite: str, task: str) -> str:

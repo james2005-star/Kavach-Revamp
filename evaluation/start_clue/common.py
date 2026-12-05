@@ -50,12 +50,15 @@ def before_of(d: Any) -> tuple:
     from kavach import abstention, speaker
     from kavach.schemas import MinisterResult
 
-    nav = d.ministers.get("NAVIGATOR")
-    sc = ((nav.diagnostics or {}).get("start_clue") if nav is not None else None) or {}
-    if not sc.get("changed"):
-        return d.verdict, d.escalation_type
     results = dict(d.ministers)
-    results["NAVIGATOR"] = abstention.stamp_minister_result(MinisterResult(**sc["before"]))
+    changed = False
+    for name, m in d.ministers.items():          # option A (NAVIGATOR) or option P1 (CHANNEL)
+        sc = (m.diagnostics or {}).get("start_clue") or {}
+        if sc.get("changed"):
+            results[name] = abstention.stamp_minister_result(MinisterResult(**sc["before"]))
+            changed = True
+    if not changed:
+        return d.verdict, d.escalation_type
     sv = speaker.decide(results.values())
     return sv.verdict, abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
 
@@ -66,6 +69,10 @@ def call_record(d: Optional[Any]) -> Dict[str, Any]:
                 "kind": None, "rules": []}
     nav = d.ministers.get("NAVIGATOR")
     sc = ((nav.diagnostics or {}).get("start_clue") if nav is not None else None) or {}
+    ch = d.ministers.get("CHANNEL")
+    sc1 = ((ch.diagnostics or {}).get("start_clue") if ch is not None else None) or {}
+    if sc1.get("changed"):
+        sc = {**sc1, "hints": [sc1.get("evidence") or ""]}      # P1: the paired evidence in place of hint ids
     v0, et0 = before_of(d)
     return {"v": d.verdict, "et": d.escalation_type, "v0": v0, "et0": et0, "clue": int(sc.get("targets") or 0),
             "hints": list(sc.get("hints") or []), "chg": bool(sc.get("changed")),

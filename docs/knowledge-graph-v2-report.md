@@ -10,7 +10,7 @@ lines; counts only.
 Measurement plan: `docs/knowledge-graph-v2-measurement-plan.md`, committed in `3dffa3c` before any v2
 count, sha256 `e5cbd39a46f64f49cd09fb7351dbc833f07d651c2b99e5952526df934344eafa`.
 
-Graph: `kavach_kg/data/kg_v2.json`, sha256 `aae1351e15a3b5ab24544ec2bd32851fb6c83e8b8abadb1d51b396b0ba1479d7`,
+Graph: `kavach_kg/data/kg_v2.json`, sha256 `3801a6fff40b78516e7549684ed52bb54996dc1ccdcc0913577c54506499732a`,
 10.5 MB (after the owner's answers of 3 Dec, section 7). Build: `python -I kavach_kg/build_v2.py`. The v1 file `kg_v1.json` and v1 code are unchanged.
 
 ## 1. What was added

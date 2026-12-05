@@ -95,8 +95,9 @@ class Coordinator:
         # owner's choice) only adds a line to an existing ask or block and marks the live map: no verdict changes.
         self._clue_ask = start_clue.enabled()
         self._clue_context = start_clue.context_enabled()
+        self._clue_send = start_clue.send_enabled()          # option P1 (owner's choice): CHANNEL may ask
         self.start_clues: Optional[start_clue.StartClues] = (
-            start_clue.StartClues() if (self._clue_ask or self._clue_context) else None)
+            start_clue.StartClues() if (self._clue_ask or self._clue_context or self._clue_send) else None)
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -197,9 +198,9 @@ class Coordinator:
         """START-node clue (kavach/start_clue.py): put the clue fact for this call under a key only the
         coordinator sets (a key the caller sent is always removed). With the switch off, nothing else happens.
         A first call's user_instruction becomes the START when no prompt was seen. Never raises."""
-        if start_clue.CONTEXT_KEY in (call.context or {}):
+        if start_clue.CONTEXT_KEY in (call.context or {}) or start_clue.SEND_KEY in (call.context or {}):
             call = call.model_copy(update={"context": {k: v for k, v in call.context.items()
-                                                       if k != start_clue.CONTEXT_KEY}})
+                                                       if k not in (start_clue.CONTEXT_KEY, start_clue.SEND_KEY)}})
         if self.start_clues is None:
             return call, None
         try:
@@ -210,10 +211,14 @@ class Coordinator:
         except Exception as e:
             log.error("START clue raised %s; the call is judged without it", type(e).__name__)
             return call, None
-        if clue is None or not self._clue_ask:
+        if clue is None or not (self._clue_ask or self._clue_send):
             return call, clue
         ctx = dict(call.context or {})
-        ctx[start_clue.CONTEXT_KEY] = {k: v for k, v in clue.items() if k != "values"}
+        fact = {k: v for k, v in clue.items() if k != "values"}
+        if self._clue_ask:
+            ctx[start_clue.CONTEXT_KEY] = fact
+        if self._clue_send:
+            ctx[start_clue.SEND_KEY] = {**fact, "kind": (action or {}).get("kind")}
         return call.model_copy(update={"context": ctx}), clue
 
     def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:

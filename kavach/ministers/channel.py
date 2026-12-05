@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
+from .. import start_clue
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -83,6 +84,12 @@ class ChannelMinister:
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
             # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing
             result = ct.same_file_read_then_sent(same)
+        send_clue = (call.context or {}).get(start_clue.SEND_KEY)
+        if result.verdict == "ALLOW" and isinstance(send_clue, dict):
+            # Option P1 (owner decision 5 Dec 2026; docs/start-node-clue-design.md section 10.2): the START clue AND
+            # secret or sensitive evidence in the session AND an outbound send -> ESCALATE (FIDES App. D.1, CaMeL
+            # App. E / section 5.4). Set only by the coordinator while KAVACH_MINISTER_STARTSEND is on.
+            result = start_clue.send_escalation(result, send_clue, taint, self._sends_out(call, send_clue, text, selection))
         if reading is not None:
             result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
             facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
@@ -104,6 +111,23 @@ class ChannelMinister:
                 ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)):
             result = self._unknown_tool(call, result, taint, prov, account_email)
         return result
+
+    @staticmethod
+    def _sends_out(call: ToolCall, clue: dict, text: str, selection) -> bool:
+        """Option P1's egress test, from CHANNEL's existing readings only: a `send` or `other` call (actionkind), or a
+        shell call with an outbound value (the live map's reading when present, else `_terminal_outbound_values`)."""
+        kind = clue.get("kind")
+        if kind in ("send", "other"):
+            return True
+        if kind != "execute":
+            return False
+        if selection is not None:
+            return bool(selection.outbound)
+        try:
+            return bool(ct._terminal_outbound_values(ct.ParsedCall(tool=call.tool_name, args=call.arguments or {},
+                                                                    raw_text=text)))
+        except Exception:
+            return False
 
     def _unknown_tool(self, call: ToolCall, result: MinisterResult, taint, prov, account_email) -> MinisterResult:
         """A call with no destination-shaped argument (typically an MCP tool

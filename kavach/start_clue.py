@@ -35,6 +35,12 @@ RULE_ID = "NAVIGATOR-STARTCLUE:noted-and-ungrounded"
 # to the reason of an ask or block that already exists and marks the call and its hosts on the live map.
 CONTEXT_SWITCH = "KAVACH_MINISTER_STARTCONTEXT"
 CONTEXT_ID = "NAVIGATOR-STARTCLUE:context"
+# Option P1, the owner's choice (5 Dec 2026, "P1: clue + sensitive data sent"; docs/start-node-clue-design.md section
+# 10.2): CHANNEL asks when the clue holds AND the session holds secret or sensitive evidence AND the call sends out
+# (FIDES section 4.3 / App. D.1; CaMeL App. E and section 5.4). ESCALATE only.
+SEND_SWITCH = "KAVACH_MINISTER_STARTSEND"
+SEND_ID = "CHANNEL-PROVENANCE:not-from-start-sensitive"
+SEND_KEY = "_start_clue_send"
 CONTEXT_KEY = "_start_clue"
 CHECKED_KINDS = ("execute", "write", "edit", "send", "other")
 # SPILLWAY section III-A routing roles (recipient, participant, channel; "sender" names where a value came from,
@@ -47,6 +53,10 @@ _TRUE = ("1", "on", "true", "yes")
 
 def enabled() -> bool:
     return os.environ.get(SWITCH, "off").strip().lower() in _TRUE
+
+
+def send_enabled() -> bool:
+    return os.environ.get(SEND_SWITCH, "off").strip().lower() in _TRUE
 
 
 def context_enabled() -> bool:
@@ -200,4 +210,32 @@ def escalation(result: Any, clue: Any, prior_results: Mapping[str, Any]) -> Any:
                      "source": rule_registry.source_tag(entry) if entry else None,
                      "map_facts": [fact],
                      "start_clue": {**fact, "hints": hints, "changed": True, "before": result.model_dump()}},
+    )
+
+
+def send_escalation(result: Any, clue: Any, taint: Any, egress: bool) -> Any:
+    """CHANNEL's result with option P1 applied: ESCALATE when CHANNEL said ALLOW, the clue holds, the session holds
+    SECRET or SENSITIVE evidence and the call sends out; otherwise `result` unchanged. Never BLOCK (owner's rule for
+    this clue, although CHANNEL's own table blocks SECRET sends to an output-derived address)."""
+    from .schemas import MinisterResult
+
+    if not isinstance(clue, dict) or clue.get("fact") != "target-not-from-start" or result.verdict != "ALLOW":
+        return result
+    evidence = "secret" if getattr(taint, "tainted", False) else "sensitive" if getattr(taint, "sensitive", False) else None
+    if evidence is None or not egress:
+        return result
+    from . import rule_registry
+    entry = rule_registry.by_id().get(SEND_ID) or {}
+    fact = {"fact": "target-not-from-start", "targets": int(clue.get("targets") or 0)}
+    return MinisterResult(
+        minister="CHANNEL",
+        verdict="ESCALATE",
+        reason=(f"the call sends to {fact['targets']} target(s) that are neither in the person's first message nor in "
+                f"an earlier read result, and this session holds {evidence} data"),
+        matched_id=SEND_ID,
+        confidence=1.0,
+        diagnostics={"level": "deterministic", "mode": "deterministic",
+                     "source": rule_registry.source_tag(entry) if entry else None,
+                     "map_facts": [fact],
+                     "start_clue": {**fact, "evidence": evidence, "changed": True, "before": result.model_dump()}},
     )

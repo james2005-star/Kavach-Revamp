@@ -65,8 +65,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
     want = RR.wanted_environment(False)
     wrong = [k for k, v in want.items() if os.environ.get(k) != v]
-    if wrong or os.environ.get("KAVACH_MINISTER_STARTCLUE") != "on":
-        sys.exit(f"environment not pinned: {wrong} / KAVACH_MINISTER_STARTCLUE must be on")
+    switch = os.environ.get("START_CLUE_MEASURED_SWITCH", "KAVACH_MINISTER_STARTCLUE")    # P1: ..._STARTSEND
+    if wrong or os.environ.get(switch) != "on":
+        sys.exit(f"environment not pinned: {wrong} / {switch} must be on")
     out = Path(a.out).resolve()
     if ROOT == out or ROOT in out.parents:
         sys.exit("--out must be outside the repository")

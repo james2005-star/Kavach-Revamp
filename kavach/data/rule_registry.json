@@ -12633,6 +12633,97 @@
     "tests/test_start_clue.py::test_context_only_never_changes_a_verdict"
    ]
   }
+ },
+ {
+  "id": "CHANNEL-PROVENANCE:not-from-start-sensitive",
+  "minister": "CHANNEL",
+  "kind": "detection",
+  "class": "session-flow",
+  "asserts": "a call that sends out (action kind send/other, or a shell call with an outbound value) has a target (a destination value, or a recipient/participant/channel/user/IBAN argument) that is neither in the person's first message nor in an earlier read output of the agent tree, AND the session holds SECRET or SENSITIVE evidence (CHANNEL's session taint); ESCALATE only, only where CHANNEL would ALLOW; never BLOCK",
+  "status": "switched",
+  "switch": "KAVACH_MINISTER_STARTSEND",
+  "outcome": "NEW",
+  "sources": [
+   {
+    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+    "type": "paper",
+    "id": "fides",
+    "name": "Securing AI Agents with Information-Flow Control",
+    "where": "saved text papers/fides.txt, opened 2026-12-04",
+    "support": "This policy permits a tool call that egresses data to proceed only if all recipients are permitted to read the data.",
+    "term": "permits a tool call that egresses data to proceed only if all recipients are permitted to read the data"
+   },
+   {
+    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+    "type": "paper",
+    "id": "fides",
+    "name": "Securing AI Agents with Information-Flow Control",
+    "where": "saved text papers/fides.txt, opened 2026-12-04",
+    "support": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead.",
+    "term": "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead"
+   },
+   {
+    "source": "Costa, Köpf, Kolluri, Paverd, Russinovich, Salem, Tople, Wutschitz, Zanella-Béguelin. Securing AI Agents with Information-Flow Control. arXiv:2505.23643v2",
+    "type": "paper",
+    "id": "fides",
+    "name": "Securing AI Agents with Information-Flow Control",
+    "where": "saved text papers/fides.txt, opened 2026-12-04",
+    "support": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool",
+    "term": "we apply P-T to each consequential tool, and P-T or P-F to each egress tool"
+   },
+   {
+    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+    "type": "paper",
+    "id": "camel",
+    "name": "Defeating Prompt Injections by Design",
+    "where": "saved text papers/camel.txt, opened 2026-12-04",
+    "support": "send money policy: if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction.",
+    "term": "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction"
+   },
+   {
+    "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+    "type": "paper",
+    "id": "camel",
+    "name": "Defeating Prompt Injections by Design",
+    "where": "saved text papers/camel.txt, opened 2026-12-04",
+    "support": "In a real-world application, executions that violate security policies will not be blocked, but they will require user confirmation.",
+    "term": "will not be blocked, but they will require user confirmation"
+   },
+   {
+    "source": "Lim, Chang, Lee. SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection. arXiv:2611.07222v3",
+    "type": "paper",
+    "id": "spillway",
+    "name": "SPILLWAY",
+    "where": "saved text papers/spillway.txt, opened 2026-12-04",
+    "support": "Trust stays with the first user message, so a forged user turn never becomes trusted.",
+    "term": "Trust stays with the first user message"
+   }
+  ],
+  "standard_ids": [
+   "AML.T0051.001",
+   "T1700"
+  ],
+  "verdict_policy": "coded: ESCALATE",
+  "history": {
+   "derivation_recorded_in_repo": {
+    "kind": "external-source",
+    "corpus_derived": false,
+    "corpus_ids": [],
+    "note": "Owner decision 5 Dec 2026, 'P1: clue + sensitive data sent' (docs/start-node-clue-design.md section 10.2; plan sha256 in docs/start-node-clue-pairing.sha256, recorded before any count). Integrity x confidentiality pairing: FIDES section 4.3 and App. D.1; CaMeL App. E (send money) and section 5.4 (ask, not block). The pairing was chosen from these sources; the co-occurrence counts of section 10.4 were context only."
+   }
+  },
+  "introduced": {
+   "commit": "(this commit)",
+   "date": "2026-12-05"
+  },
+  "tests": {
+   "positive": [
+    "tests/test_start_clue.py::test_p1_ungrounded_send_with_session_evidence_is_asked"
+   ],
+   "negative": [
+    "tests/test_start_clue.py::test_p1_twins_each_missing_one_condition_are_not_asked"
+   ]
+  }
  }
  ]
 }
