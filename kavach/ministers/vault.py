@@ -134,6 +134,25 @@ class VaultMinister:
             return self._ai_candidates("\n".join(_strings(call.arguments)), "tool call") or result
         return result
 
+    def observed_values(self, obs: Observation) -> List[str]:
+        """VAULT's observation fact function (kavach/facts.py): the exact secret tokens its content rules match in an
+        observed output (a tool's output, a sub-agent's report, the final answer; never a prompt). Pure. The values
+        stay in the coordinator's ledger in memory; they are never logged, mirrored or put in a reason."""
+        if self._WHERE.get(obs.event) in (None, "prompt") or not isinstance(obs.text, str) or not obs.text:
+            return []
+        out: List[str] = []
+        for name, pattern, _source in prefilters.VAULT_CONTENT_PATTERNS:
+            rule = prefilters._CONTENT_GITLEAKS.get(name)
+            if rule is not None:
+                out += [obs.text[a:b] for a, b in rule.findings(obs.text, pattern)]
+            else:
+                out += [m.group(0) for m in pattern.finditer(obs.text)]
+        seen: Dict[str, None] = {}
+        for v in out:
+            if v and v.strip():
+                seen.setdefault(v, None)
+        return list(seen)
+
     _WHERE = {"UserPromptSubmit": "prompt", "PostToolUse": "tool output",
               "SubagentStop": "sub-agent report", "Stop": "final answer"}
 

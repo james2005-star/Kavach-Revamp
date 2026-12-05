@@ -16,6 +16,9 @@ from .navigator2 import Navigator2
 from ..schemas import MinisterResult, Observation, ToolCall
 
 
+CHANNEL_DESTINATIONS_SWITCH = "KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS"
+
+
 class NavigatorMinister:
     name = "NAVIGATOR"
 
@@ -27,6 +30,11 @@ class NavigatorMinister:
                                    reasoner_timeout_seconds=ai.timeout + 1.0,
                                    intent_checker=AIIntentChecker(ai) if ai.intent_checks else None)
         self.navigator2 = navigator or Navigator2()
+        # A5 fix (docs/minister-evidence-sharing.md section 10.3; switch KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS, off by
+        # default, read once here): the destinations of NAVIGATOR's event are CHANNEL's `destination` facts for the
+        # call (one reading for all) instead of its own regex. Needs the fact sheet; without it nothing changes.
+        import os
+        self.reads_fact_sheet = os.environ.get(CHANNEL_DESTINATIONS_SWITCH, "off").strip().lower() in ("1", "true", "yes", "on")
 
     def start_session(self, session_id: str, *, goal: str, **contract_fields: Any):
         """Seed a trusted contract from the trusted orchestrator before tool execution."""
@@ -92,12 +100,16 @@ class NavigatorMinister:
             e.confidentiality.value == "secret" and e.artifacts_read for e in events)}
 
     def check_with_context(
-        self, call: ToolCall, prior_results: Dict[str, MinisterResult]
+        self, call: ToolCall, prior_results: Dict[str, MinisterResult], sheet=None
     ) -> MinisterResult:
-        """Reuse earlier ministers' actual results without rerunning them."""
+        """Reuse earlier ministers' actual results without rerunning them. With the A5 switch on and a fact sheet,
+        the event's destinations are CHANNEL's destination facts (level 1 facts read at level 2)."""
         try:
             self._seed_trusted_instruction_if_needed(call)
-            assessment = self.navigator2.check(call, legacy_results=prior_results)
+            override = None
+            if self.reads_fact_sheet and sheet is not None:
+                override = [dict(f.value).get("value") for f in sheet.get("destination", "CHANNEL")]
+            assessment = self.navigator2.check(call, legacy_results=prior_results, destinations_override=override)
         except Exception as exc:
             # Never echo raw arguments, destinations, secret values, or exception messages.
             return MinisterResult(

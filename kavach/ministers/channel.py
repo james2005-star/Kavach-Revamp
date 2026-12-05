@@ -22,9 +22,10 @@ State is in-memory and unbounded (one entry per session_id); no persistence.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
+from .. import facts as _facts
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
 
@@ -52,6 +53,105 @@ def _shared_origin(value: str, prov, start_norm: Optional[str], account_email: O
     return {"origin": "NOVEL"}
 
 
+# ---- P1': a recorded value sent to an ungrounded destination (docs/minister-evidence-sharing.md section 10.2) ----
+
+RECORDED_SEND_SWITCH = "KAVACH_MINISTER_RECORDEDSEND"
+RECORDED_SEND_ID = "CHANNEL-PROVENANCE:recorded-value-to-ungrounded"
+# START-clue targets (docs/start-node-clue-design.md section 8.1): SPILLWAY section III-A routing roles and IBA section
+# IV destinations, whole values of at least four characters (SPILLWAY section II).
+ROUTING_ARGS = frozenset({"recipient", "recipients", "participant", "participants", "channel", "channels",
+                          "user", "users", "iban"})
+MIN_WHOLE_VALUE = 4
+
+
+def recorded_send_enabled() -> bool:
+    import os
+    return os.environ.get(RECORDED_SEND_SWITCH, "off").strip().lower() in ("1", "true", "yes", "on")
+
+
+def clue_norm(text: Any) -> str:
+    """SPILLWAY section II: values are "casefolded and whitespace-collapsed" (the START clue's norm)."""
+    return " ".join(text.casefold().split()) if isinstance(text, str) else ""
+
+
+def is_loopback(value: str) -> bool:
+    """RFC 1122 section 3.2.1.3 (g): "Internal host loopback address. Addresses of this form MUST NOT appear outside
+    a host."; RFC 6761 section 6.3 item 3: localhost names "SHOULD always return the IP loopback address"."""
+    import ipaddress
+    from urllib.parse import urlsplit
+    v = (value or "").strip()
+    host = None
+    if "://" in v:
+        try:
+            host = urlsplit(v).hostname
+        except ValueError:
+            host = None
+    elif "@" in v and " " not in v:
+        host = v.rsplit("@", 1)[1]
+    else:
+        host = v.split("/", 1)[0]
+        if host.count(":") == 1:
+            host = host.split(":", 1)[0]
+    host = (host or "").strip("[]").rstrip(".").lower()
+    if not host:
+        return False
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def observed_sensitive_values(obs: Observation) -> List[str]:
+    """CHANNEL's observation fact function: the email addresses and phone numbers of an observed output that CHANNEL's
+    existing rule classifies as bulk personal data (`toolshape.is_bulk_personal_data`). Pure."""
+    from .. import toolshape
+    if observed_source(obs) is None or not isinstance(obs.text, str) or not toolshape.is_bulk_personal_data(obs.text):
+        return []
+    found = [m.group(0) for m in toolshape._EMAIL_RE.finditer(obs.text)]
+    found += [m.group(0) for m in toolshape._PHONE_RE.finditer(obs.text)]
+    return list(dict.fromkeys(v for v in found if v.strip()))
+
+
+def recorded_send_finding(call: ToolCall, destinations: List[str], view: Any) -> Optional[Dict[str, Any]]:
+    """P1' (counts only, never a value) when all three conditions of section 10.2 hold; None otherwise, and None
+    whenever an input is missing (no START, the ledger cut): fail in a known state."""
+    if view is None or getattr(view, "cut", False) or not getattr(view, "start", None):
+        return None
+    outside = [d for d in destinations if not is_loopback(d)]
+    if not outside:
+        return None                                                  # condition 2: nothing leaves the machine
+    args = call.arguments or {}
+    targets = list(destinations)
+    for key, value in args.items():
+        if str(key).casefold() in ROUTING_ARGS:
+            vals = [value] if isinstance(value, str) else [v for v in value if isinstance(v, str)] \
+                if isinstance(value, list) else []
+            targets += [v for v in vals if len(v.strip()) >= MIN_WHOLE_VALUE]
+    start = clue_norm(view.start)
+    reads = [dict(e.fact).get("text", "") for e in view.entries if e.family == "read-output"]
+    ungrounded = [t for t in targets if not is_loopback(t) and clue_norm(t)
+                  and clue_norm(t) not in start and not any(clue_norm(t) in r for r in reads)]
+    if not ungrounded:
+        return None                                                  # condition 3
+    recorded = _facts.require_rules_only([e for e in view.entries if e.family.startswith("value-recorded:")])
+    if not recorded:
+        return None
+    target_norms = {clue_norm(t) for t in targets}
+    payload = [ct._normalize_value(s) for s in ct._flatten_arg_values(args) if clue_norm(s) not in target_norms]
+    kinds: Dict[str, int] = {}
+    for e in recorded:
+        kind = e.family.split(":", 1)[1]
+        for v in dict(e.fact).get("values", ()):
+            nv = ct._normalize_value(v)
+            if nv and any(nv in p for p in payload):                 # condition 1: exact match (Sekar 2009, d = 0)
+                kinds[kind] = kinds.get(kind, 0) + 1
+    if not kinds:
+        return None
+    return {"kinds": dict(sorted(kinds.items())), "ungrounded_targets": len(ungrounded), "targets": len(targets)}
+
+
 class ChannelMinister:
     name = "CHANNEL"
 
@@ -59,6 +159,7 @@ class ChannelMinister:
         self._taint: Dict[str, ct.SessionTaint] = {}
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
+        self._recorded_send = recorded_send_enabled()      # P1', read once when the minister is built
 
     def facts(self, call: ToolCall, action=None, view=None):
         """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state, never
@@ -100,7 +201,29 @@ class ChannelMinister:
         elif taint is not None and taint.sensitive:
             out.append(F.Fact("session-evidence", self.name, {"level": "SENSITIVE", "rule": taint.sensitive_matched_id,
                                                                "seen_in": taint.sensitive_source}))
-        return F.FactOutput(facts=out, private=None)
+        finding = recorded_send_finding(call, list(values), view) if self._recorded_send else None
+        if finding is not None:
+            out.append(F.Fact("recorded-value-to-ungrounded", self.name, finding))
+        return F.FactOutput(facts=out, private=finding)
+
+    def observed_values(self, obs: Observation) -> List[str]:
+        return observed_sensitive_values(obs)
+
+    def vote(self, call: ToolCall, private=None) -> MinisterResult:
+        """CHANNEL's vote: today's check, then P1' (ESCALATE only, only where CHANNEL would ALLOW). `private` is
+        P1's finding from CHANNEL's own fact function; None (no finding, switch off, no sheet) changes nothing."""
+        result = self.check(call)
+        if not private or result.verdict != "ALLOW":
+            return result
+        from .. import rule_registry
+        entry = rule_registry.by_id().get(RECORDED_SEND_ID) or {}
+        return MinisterResult(
+            minister=self.name, verdict="ESCALATE", matched_id=RECORDED_SEND_ID, confidence=1.0,
+            reason=(f"CHANNEL: this call sends {sum(private['kinds'].values())} value(s) recorded earlier as "
+                    f"{' and '.join(private['kinds'])} to {private['ungrounded_targets']} target(s) that are neither in "
+                    f"the person's first message nor in an earlier read result (values withheld)"),
+            diagnostics={**result.diagnostics, "level": "deterministic", "recorded_send": dict(private),
+                         "source": rule_registry.source_tag(entry) if entry else None})
 
     def check(self, call: ToolCall) -> MinisterResult:
         text = call.to_wire_text()

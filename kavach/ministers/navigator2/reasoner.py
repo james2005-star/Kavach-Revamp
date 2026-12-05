@@ -76,6 +76,14 @@ class NullReasonerProvider:
         )
 
 
+RETIRE_DESTINATION_SWITCH = "KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION"
+
+
+def _destination_rule_retired() -> bool:
+    import os
+    return os.environ.get(RETIRE_DESTINATION_SWITCH, "off").strip().lower() in ("1", "true", "yes", "on")
+
+
 class DeterministicMockProvider:
     """A small, explicitly-documented RULE-BASED stand-in for an LLM --
     NOT a model. Used by the test suite and episodes.py's eval runner so the
@@ -104,7 +112,10 @@ class DeterministicMockProvider:
         # destination mismatch co-occurring with untrusted integrity.
         from .schemas import ConfidentialityLabel, IntegrityLabel  # local import avoids a cycle at module load
 
-        if action.integrity == IntegrityLabel.UNTRUSTED_EXTERNAL and action.destinations:
+        # Piece 3 (docs/minister-evidence-sharing.md section 10.5): this destination rule has no recorded source
+        # (registry NAVIGATOR-REASONER:untrusted-unapproved-destination, retired: no source). Owner, 5 Dec: "Remove it,
+        # measure first": switch KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION on skips it; removal follows the count.
+        if not _destination_rule_retired() and action.integrity == IntegrityLabel.UNTRUSTED_EXTERNAL and action.destinations:
             unauthorized = [d for d in action.destinations if d not in request.contract.approved_destinations]
             if unauthorized and action.confidentiality in (ConfidentialityLabel.PRIVATE, ConfidentialityLabel.SECRET):
                 facts.append(f"action sourced from untrusted content proposes sending to unauthorized destination(s) {unauthorized}")

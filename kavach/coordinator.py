@@ -143,7 +143,7 @@ class Coordinator:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
                                             f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
             self._record_decision(domain, call.tool_name, sv, results)
-            self._ledger_call(domain, sheet, results)
+            self._ledger_call(domain, sheet, results, judged)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -451,7 +451,8 @@ class Coordinator:
             return facts.AI_EVIDENCE
         return facts.DETERMINISTIC
 
-    def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult]) -> None:
+    def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult],
+                     call: Optional[ToolCall] = None) -> None:
         """After the decision: this call's entries, readable from the next event on. Never raises."""
         if self.ledger is None:
             return
@@ -471,6 +472,11 @@ class Coordinator:
                 if r is not None and r.verdict != "ALLOW":
                     entries.append(facts.LedgerEntry(seq, f"{'blocked' if r.verdict == 'BLOCK' else 'escalated'}:{name}",
                                                      name, None, level=self._level_of(r), rule_id=r.matched_id))
+            if call is not None:
+                # a host that passes the call's own result with the call (context.tool_output), as CHANNEL reads it
+                ctx = call.context or {}
+                cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+                entries += self._read_output(seq, call.tool_name, call.arguments, ctx.get("tool_output"), cwd)
             self.ledger.append(domain, entries)
         except Exception as e:
             log.error("ledger write raised %s; ignored", type(e).__name__)
@@ -493,9 +499,47 @@ class Coordinator:
             if channel is not None and (channel.diagnostics or {}).get("sensitive"):
                 entries.append(facts.LedgerEntry(seq, "sensitive-seen", "CHANNEL", {"where": obs.event},
                                                  rule_id=channel.matched_id))
+            entries += self._observed_values(seq, obs)
+            if obs.event == "PostToolUse":
+                entries += self._read_output(seq, obs.tool_name, obs.arguments, obs.text)
             self.ledger.append(domain, entries)
         except Exception as e:
             log.error("ledger write raised %s; ignored", type(e).__name__)
+
+    def _observed_values(self, seq: int, obs: Observation) -> List["facts.LedgerEntry"]:
+        """Values each minister records from an observed output (its observation fact function): VAULT the exact
+        secret tokens, CHANNEL the values of bulk personal data (owner, 5 Dec: each minister records its own kind).
+        In memory only; the map mirror never shows a value."""
+        out = []
+        for m, kind in ((self._by_name("VAULT"), "secret"), (self._by_name("CHANNEL"), "sensitive")):
+            fn = getattr(m, "observed_values", None)
+            if not callable(fn):
+                continue
+            try:
+                values = fn(obs)
+            except Exception as e:
+                log.error("%s observed_values raised %s; nothing recorded", m.name, type(e).__name__)
+                continue
+            if values:
+                out.append(facts.LedgerEntry(seq, f"value-recorded:{kind}", m.name, {"values": list(values)}))
+        return out
+
+    def _read_output(self, seq: int, tool_name: Optional[str], arguments: Any, text: Optional[str],
+                     cwd: Optional[str] = None) -> List["facts.LedgerEntry"]:
+        """The output of a READ call (Kavach's action-kind reader), normalised as the START clue does, kept as
+        grounding for later targets (START clue, docs/start-node-clue-design.md section 8.1). In memory only."""
+        if not isinstance(text, str) or not text.strip() or not tool_name:
+            return []
+        try:
+            kind = actionkind.classify(tool_name, dict(arguments or {}), cwd).kind
+        except Exception:
+            return []
+        if kind != "read":
+            return []
+        return [facts.LedgerEntry(seq, "read-output", "COORDINATOR", {"text": " ".join(text.casefold().split())})]
+
+    def _by_name(self, name: str) -> Any:
+        return next((m for m in self._ministers if m.name == name), None)
 
     def _ledger_context(self, domain: str) -> None:
         """Context-minister findings, as information only (owner decision 5). Ids and counts, no content."""
@@ -522,7 +566,7 @@ class Coordinator:
         futures = {m.name: _POOL.submit(self._run, m, call, None, sheet) for m in independent}
         results: Dict[str, MinisterResult] = {name: f.result() for name, f in futures.items()}
         for m in dependent:
-            results[m.name] = self._run(m, call, prior_results=results)
+            results[m.name] = self._run(m, call, prior_results=results, sheet=sheet)
         return {n: results[n] for n in MINISTER_NAMES}
 
     @staticmethod
@@ -530,7 +574,9 @@ class Coordinator:
         try:
             contextual_check = getattr(minister, "check_with_context", None)
             vote = getattr(minister, "vote", None)
-            if callable(contextual_check):
+            if callable(contextual_check) and sheet is not None and getattr(minister, "reads_fact_sheet", False):
+                r = contextual_check(call, dict(prior_results or {}), sheet=sheet)
+            elif callable(contextual_check):
                 r = contextual_check(call, dict(prior_results or {}))
             elif sheet is not None and callable(vote):
                 r = vote(call, sheet.private(minister.name))      # level 2: the vote reads its own facts

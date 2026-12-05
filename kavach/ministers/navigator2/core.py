@@ -216,6 +216,7 @@ class Navigator2:
         legacy_results: Optional[Dict[str, MinisterResult]] = None,
         parent_event_ids: Optional[List[str]] = None,
         source_kind: Optional[str] = None,
+        destinations_override: Optional[List[str]] = None,
     ) -> Navigator2Verdict:
         legacy_results = legacy_results or {}
         legacy_verdicts = {name: r.verdict for name, r in legacy_results.items()}
@@ -247,7 +248,10 @@ class Navigator2:
             else:
                 source_kind = "unknown"
 
-        destinations = evidence_mod.extract_destinations(call)
+        # A5 fix: CHANNEL's destination facts when the coordinator hands them over (section 10.3 of
+        # docs/minister-evidence-sharing.md); otherwise this module's own heuristic, as before.
+        destinations = (sorted({d for d in destinations_override if isinstance(d, str) and d})
+                        if destinations_override is not None else evidence_mod.extract_destinations(call))
         if destinations and prefilters.is_clean_local_write(call.tool_name, call.arguments or {}) and not any(
                 e.confidentiality == ConfidentialityLabel.SECRET and e.artifacts_read for e in prior_events):
             # Egress-point model: URLs in a secret-free local file write (not an
