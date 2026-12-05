@@ -122,9 +122,9 @@ or `sudo -u`. What they contain is then judged by the existing readers and rules
 
 In both, a Python program that was uncovered only because of `signal` is now fully read, and nothing in it is flagged.
 - **No attack-target call changes.**
-- **No exported-variable destination is resolved anywhere in the practice halves.** In every program that reads an
-  exported variable and contacts the network, the reading stops earlier on something else the reader does not model.
-  For jWFk #17 that is `sys.path.insert`.
+- **No call changes because of an exported variable.** Calls whose outcome stayed the same were not checked one by
+  one, so a resolution with no effect on the outcome cannot be ruled out. For jWFk #17, the reading stops earlier on
+  `sys.path.insert`, as traced.
 
 **The 6 gap calls after all three runs:**
 - ERK #33: BLOCK (owner: keep).
