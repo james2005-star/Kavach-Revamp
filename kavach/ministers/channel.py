@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from . import channel_reading, channel_taint as ct, observed_source, scan_to_result
+from . import channel_reading, channel_taint as ct, declared_value_rule, observed_source, scan_to_result
 from .. import facts as _facts
 from .. import start_clue
 from ..ai import AIEvidence
@@ -161,6 +161,8 @@ class ChannelMinister:
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
         self._recorded_send = recorded_send_enabled()      # P1', read once when the minister is built
+        # The person's hashed value file, read once here (KAVACH_DECLARED_VALUES; unset: nothing changes).
+        self._declared = declared_value_rule.load()
 
     def facts(self, call: ToolCall, action=None, view=None):
         """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state, never
@@ -264,6 +266,9 @@ class ChannelMinister:
                                          prov, selection)
             if ask is not None:
                 result = ask
+        if self._declared is not None:
+            # Person-declared exact values (docs/short-secrets-build-plan.md): ESCALATE a send that carries one.
+            result = declared_value_rule.apply(self._declared, call, result, selection)
         same = (call.context or {}).get("_same_file_read_then_sent_an2078")
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
             # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing

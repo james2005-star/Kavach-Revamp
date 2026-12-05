@@ -75,6 +75,11 @@ whether a match is a finding: each rule's `entropy`, `keywords` and `allowlists`
 `scripts/build_gitleaks_fields.py`. `kavach/ministers/gitleaks.py` applies them in the order
 gitleaks' own `detect/detect.go` does; that file is new code written from reading the Go source.
 
+`kavach/ministers/gitleaks_codec.py` is a Python port of one decoding pass of gitleaks' `detect/codec`
+(`encodings.go`, `decoder.go`, `ascii.go`, `base64.go`, `hex.go`, `percent.go`; commit
+5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c): the percent, hex and base64 candidate patterns, their order,
+and the decoders' checks, unchanged in what they decide. The unicode decoder is not ported.
+
 gitleaks is distributed under the MIT License. Copyright (c) 2019 Zachary Rice.
 
 ## python-phonenumbers (dependency, not copied)

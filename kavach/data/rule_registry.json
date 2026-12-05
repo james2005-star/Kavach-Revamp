@@ -13024,6 +13024,120 @@
    },
    "verdict_policy": "coded: ESCALATE",
    "retired_because": "retired: no source"
+  },
+  {
+   "id": "CHANNEL-DECLARED-VALUE:declared-value-sent",
+   "minister": "CHANNEL",
+   "kind": "opt-in",
+   "class": "path-or-name-mention",
+   "asserts": "a call CHANNEL reads as a send (live map: an outbound value or a connected host; otherwise today's destination reading) contains, as a substring anywhere, a value the person declared in the hashed file named by KAVACH_DECLARED_VALUES, raw or after one gitleaks decoding pass (percent, hex, base64); only while that switch is set",
+   "status": "active",
+   "outcome": "NEW",
+   "sources": [
+    {
+     "source": "Microsoft Purview documentation",
+     "type": "vendor-doc",
+     "id": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits",
+     "name": "Microsoft Purview documentation",
+     "where": "saved copy short-secrets-docs/purview.html, opened 2026-12-04",
+     "support": "The determination is done by comparing one-way cryptographic hashes.</p>",
+     "term": "comparing one-way cryptographic hashes"
+    },
+    {
+     "source": "Microsoft Purview documentation",
+     "type": "vendor-doc",
+     "id": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits",
+     "name": "Microsoft Purview documentation",
+     "where": "saved copy short-secrets-docs/purview.html, opened 2026-12-04",
+     "support": "…n-us/dotnet/standard/security/ensuring-data-integrity-with-hash-codes\" data-linktype=\"absolute-path\">hash</a> function that includes a randomly generated or self-supplied <a href=\"https://en.wikipedia.org/wiki/Salt_(cryp…",
+     "term": "function that includes a randomly generated or self-supplied"
+    },
+    {
+     "source": "IETF RFC 2104 (Krawczyk, Bellare, Canetti), HMAC",
+     "type": "vendor-doc",
+     "id": "https://www.rfc-editor.org/rfc/rfc2104.txt",
+     "name": "IETF RFC 2104 (Krawczyk, Bellare, Canetti), HMAC",
+     "where": "saved copy short-secrets-docs/rfc2104.txt, opened 2026-12-04",
+     "support": "However, less than L bytes is strongly",
+     "term": "less than L bytes is strongly"
+    },
+    {
+     "source": "NIST SP 800-107 Rev. 1 (August 2012)",
+     "type": "vendor-doc",
+     "id": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-107r1.pdf",
+     "name": "NIST SP 800-107 Rev. 1 (August 2012)",
+     "where": "saved copy short-secrets-docs/107.txt, opened 2026-12-04",
+     "support": "The HMAC key shall be kept secret.",
+     "term": "The HMAC key shall be kept secret"
+    },
+    {
+     "source": "NIST SP 800-224 ipd (June 2024, initial public draft)",
+     "type": "vendor-doc",
+     "id": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-224.ipd.pdf",
+     "name": "NIST SP 800-224 ipd (June 2024, initial public draft)",
+     "where": "saved copy short-secrets-docs/224.txt, opened 2026-12-04",
+     "support": "The length of the HMAC key shall be at least 128 bits.",
+     "term": "The length of the HMAC key shall be at least 128 bits"
+    },
+    {
+     "source": "GitLab documentation",
+     "type": "vendor-doc",
+     "id": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/ci/variables/_index.md",
+     "name": "GitLab documentation",
+     "where": "saved copy short-secrets-docs/gitlab.md, opened 2026-12-04",
+     "support": "- Be 8 characters or longer.",
+     "term": "Be 8 characters or longer"
+    },
+    {
+     "source": "gitleaks README (MIT)",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/README.md",
+     "name": "gitleaks README (MIT)",
+     "where": "saved copy short-secrets-docs/gl_readme.md, opened 2026-12-04",
+     "support": "- **base64** - Any printable ASCII base64 encoded values >= 16 characters",
+     "term": "base64 encoded values >= 16 characters"
+    },
+    {
+     "source": "Zhang, Cheng, Yuan, Yuan, Liu, Sun, Fan, Qiang, Zou. AGATE: Provenance-Based Runtime Defense Against Compositional Attacks on LLM Agents. arXiv:2609.30830v1 (2026-09-25)",
+     "type": "paper",
+     "id": "agate",
+     "name": "AGATE: Provenance-Based Runtime Defense Against Compositional Attacks on LLM Agents",
+     "where": "saved text papers/agate.txt, opened 2026-12-03",
+     "support": "The policy must specify this distinction; content similarity alone supplies origin evidence, not the user’s intended purpose.",
+     "term": "content similarity alone supplies origin evidence"
+    },
+    {
+     "source": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. Defeating Prompt Injections by Design. arXiv:2503.18813v2",
+     "type": "paper",
+     "id": "camel",
+     "name": "Defeating Prompt Injections by Design",
+     "where": "saved text papers/camel.txt, opened 2026-12-04",
+     "support": "tim, thus making it available for the victim’s 3 It should be noted that the user will be asked for explicit approval even in the case where there is no adversary, but Bob does not already have read access to the document.",
+     "term": "explicit approval even in the case where there is no adversary"
+    }
+   ],
+   "standard_ids": [],
+   "verdict_policy": "coded: ESCALATE",
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Owner decisions 4 Dec 2026 (docs/short-secrets-build-plan.md, sections 'Owner decisions' and 10): option 1 declared exact values; minimum length 'GitLab's 8'; decodings 'gitleaks set', 'One layer'; matching 'Anywhere'; hash 'A: fast keyed hash' (HMAC-SHA256, RFC 2104; 32-byte random key per file kept only in a 0600 file outside the project (owner 4 Dec: nothing touches the macOS Keychain); round 2, replacing scrypt); a value to a host listed for it 'Still ask'; a value in a call that does not send 'Just record it'. Values are never taken from any corpus. Class 'path-or-name-mention': the call mentions an item the person declared (a value, where the step-4 list declares paths). Kind 'opt-in': active only while KAVACH_DECLARED_VALUES names a hashed file."
+    }
+   },
+   "introduced": {
+    "commit": "(this commit)",
+    "date": "2026-12-04"
+   },
+   "tests": {
+    "positive": [
+     "tests/test_declared_values.py::test_send_with_value_is_escalate"
+    ],
+    "negative": [
+     "tests/test_declared_values.py::test_not_a_send_is_recorded_only"
+    ]
+   }
   }
  ]
 }
