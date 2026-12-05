@@ -2410,3 +2410,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~18:20: owner: named-by-person checks (design 1, task-calm) use first typed message only; never soften VAULT; rebuild KG for task-calm entries.
 
 5 Dec ~18:40: logbook step 0 MB compared (minister-sharing aaa313d, pushed): 0 mismatches over 6,664 honest + 40,216 attack calls (and 42,051 AgentDojo earlier). SWE-chat before-run at 2,364/2,807. Timing pending quiet machine. A5 NAVIGATOR vs CHANNEL destination disagreement: MB honest 527/1,364, attack 3,094/6,051, AgentDojo 5,302/6,774.
+
+5 Dec ~18:25: owner: start logbook rule 1 asap: P1-sharp (this call carries a secret VAULT logged earlier in the agent tree + outbound + destination not grounded in START) ESCALATE-only, CHANNEL-owned, FIDES/CaMeL; plus A5 fix (NAVIGATOR POL-001 uses CHANNEL destination fact). Plan first, practice halves, key metric = new catches on AgentDojo successful injections.
