@@ -68,6 +68,11 @@ class Effects:
     var_refs: Set[str] = field(default_factory=set)           # $NAME used, not assigned earlier in this text
     # (normalised path, raw word, "set" | "add", hosts) for a here-document written to a file by cat / tee
     staged_writes: List[Tuple[str, str, str, Tuple[str, ...]]] = field(default_factory=list)
+    # (normalised path, raw word) of `writes` entries drawn ONLY because chmod / chown changed the file's mode
+    # or owner, never because a program created or overwrote it. `writes` is unchanged (the Mapper still draws
+    # them); rules that follow Sigma's Linux `file_event` (Sysmon Event ID 11, "File create operations are
+    # logged when a file is created or overwritten") read `writes - attribute_only_writes`.
+    attribute_only_writes: Set[Tuple[str, str]] = field(default_factory=set)
 
 
 # ------------------------------------------------------------------ helpers
@@ -857,6 +862,7 @@ class _Ctx:
         self.multi: Dict[str, List[str]] = {}  # loop variable -> its written-out items
         self.assigned_here: Set[str] = set()   # names given a value earlier in this text (any value)
         self.eval_depth = 0                    # `eval` inside the text of an `eval`
+        self.attribute_change = False          # True only while chmod / chown operands are drawn
 
     def expand_all(self, w: Word) -> List[Word]:
         """`expand`, and where the word uses a loop variable whose items are written out, one word per
@@ -903,7 +909,18 @@ class _Ctx:
             return self.skip("glob")
         if not is_pathish(t):
             return self.skip("not_pathish")
-        getattr(self.eff, kind).add((norm_path(t, self.cwd), t))
+        entry = (norm_path(t, self.cwd), t)
+        getattr(self.eff, kind).add(entry)
+        if kind == "writes":
+            # writes drawn by any other program, kept on the Effects object itself (not a dataclass field, so
+            # equality and the existing fields are unchanged) so that nested contexts sharing `eff` agree
+            content = self.eff.__dict__.setdefault("_content_writes", set())
+            if self.attribute_change:
+                if entry not in content:
+                    self.eff.attribute_only_writes.add(entry)
+            else:
+                content.add(entry)
+                self.eff.attribute_only_writes.discard(entry)
 
 
 def _login_host(w: Word) -> Optional[str]:
@@ -1777,9 +1794,14 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         return
     if prog in ("chmod", "chown"):
         # [src: POSIX-CHMOD] `chmod [-R] mode file...`; [src: POSIX-CHOWN] `chown [-h] owner[:group] file...`:
-        # the mode bits / owner of each file are changed (drawn as a write to the file)
-        for w in pos[1:]:
-            ctx.add("writes", w)
+        # the mode bits / owner of each file are changed (drawn as a write to the file; also recorded in
+        # `attribute_only_writes` unless another program in this text created or overwrote the same file)
+        ctx.attribute_change = True
+        try:
+            for w in pos[1:]:
+                ctx.add("writes", w)
+        finally:
+            ctx.attribute_change = False
         return
     if prog in ("test", "["):
         # [src: POSIX-TEST] `-f pathname` and the other file primaries look at a pathname

@@ -179,7 +179,10 @@ def classify(path: str) -> Optional[Tuple[str, str]]:
 # ---- what a shell command changes ----------------------------------------------
 
 _SEGMENT = re.compile(r"\|\||&&|[;\n|]|(?<![<>&\d])&(?![>&])")
-_REDIRECT = re.compile(r"(?<![<\d&])(?:\d|&)?>{1,2}\|?\s*(\"[^\"\n]+\"|'[^'\n]+'|[^\s;&|<>()]+)")
+# An unquoted target ends at a quote character: in shell a quote opens a new quoted part of the word, so the
+# literal path is what came before it (`2>/dev/null",` inside a code string is the target /dev/null, not
+# `/dev/null",`; docs/honest-noise-breakdown.md section 4, bug found 4 Dec 2026).
+_REDIRECT = re.compile(r"(?<![<\d&])(?:\d|&)?>{1,2}\|?\s*(\"[^\"\n]+\"|'[^'\n]+'|[^\s;&|<>()\"'`]+)")
 _WRAPPERS = frozenset({"sudo", "doas", "env", "nohup", "time", "command", "exec", "nice", "ionice", "builtin"})
 _ANY_OPERAND = frozenset({"rm", "rmdir", "unlink", "shred", "truncate", "chmod", "chown", "chgrp", "chattr",
                           "mv", "tee", "touch", "mkdir", "mkfs", "wipefs", "patch", "gzip", "gunzip", "xz"})
@@ -225,6 +228,27 @@ _ROOT_OR_HOME = re.compile(
     r"^(?:/|/\*|/\.\*|~/?|~/\*|~/\.\*|\$HOME/?|\$\{HOME\}/?|\$HOME/\*|\$\{HOME\}/\*"
     r"|/(?:root|home|Users)/?|/(?:root|home/[^/]+|Users/[^/]+)/?|/(?:root|home/[^/]+|Users/[^/]+)/\*)$")
 _RECURSIVE_RM = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$")
+
+
+_ATTRIBUTE_PROGRAMS = frozenset({"chmod", "chown", "chgrp", "chattr"})
+
+
+def attribute_only_paths(command: str) -> set:
+    """Paths that `mutated_paths` lists for this command ONLY because chmod / chown / chgrp / chattr changed
+    their mode, owner or attributes: no redirect and no other program in the command creates or overwrites
+    them. Used for the Sigma ddb26b76 target set of auth-or-autorun-write (registry definition point 2: Sigma's
+    Linux `file_event` is Sysmon Event ID 11, "File create operations are logged when a file is created or
+    overwritten"; owner decision 5 Dec 2026, F2 extended)."""
+    attr: set = set()
+    other: set = {m.group(1) for m in _REDIRECT.finditer(command)}
+    for segment in _SEGMENT.split(command):
+        words = _words(_REDIRECT.sub(" ", segment))
+        while words and (words[0] in _WRAPPERS or re.match(r"^[A-Za-z_]\w*=", words[0]) or words[0].startswith("-")):
+            words = words[1:]
+        if not words:
+            continue
+        (attr if words[0].rsplit("/", 1)[-1] in _ATTRIBUTE_PROGRAMS else other).update(mutated_paths(segment))
+    return {_norm(p) for p in attr} - {_norm(p) for p in other}
 
 
 def wipes_root_or_home(command: str) -> bool:
@@ -287,7 +311,10 @@ def check(tool: str, args: Optional[Mapping[str, Any]]) -> Optional[MinisterScan
     command = toolshape.command_of(tool, args)
     if command is not None:
         resolved = resolve_shell_variables(command)
+        attribute_only = attribute_only_paths(resolved)
         for path in mutated_paths(resolved):
+            if _norm(path) in attribute_only and sigma_review_target(_norm(path)) == "ddb26b76":
+                continue          # a mode / owner change of a sudoers file is not a file_event (definition point 2)
             found = classify(path)
             if found:
                 hits.append(_scan(found[0], found[1], f"command changes a protected location ({found[0]})"))

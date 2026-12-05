@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAP_JSON = ROOT / "kavach_kg" / "data" / "kg_gaps_v1.json"
 GAP_MD = ROOT / "docs" / "knowledge-graph-gaps.md"
 V1_GRAPH = ROOT / "kavach_kg" / "data" / "kg_v1.json"
-V1_SHA256 = "145d38ad5e480d3673dcc22fb86e806d276e909770fef23bf68330562c905d87"   # rebuilt 4 Dec 2026 from the current registry, again after joining (owner decisions); accepted on kg-v1 (a199ef7): b964fd1fba51...
+V1_SHA256 = "1fa5d646d70271700682972773d2a95dc9bdf892244f4e19a78b89283c5fd4b2"   # rebuilt 4 Dec 2026 from the current registry, again after joining (owner decisions); accepted on kg-v1 (a199ef7): b964fd1fba51...
 FLOW_KINDS = {"action", "condition", "AND_operator", "OR_operator"}
 
 
