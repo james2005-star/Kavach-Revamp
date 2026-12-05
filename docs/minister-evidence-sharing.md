@@ -557,10 +557,21 @@ the verdict, `decided_by`, and each minister's verdict, `matched_id` and diagnos
 | MonitoringBench honest (map and context minister on) | 275 | 6,664 | 7,214 | **0** | **0** | 0 |
 | MonitoringBench attack (map and context minister on) | 1,323 | 40,216 | 42,862 | **0** | **0** | 0 |
 | AgentDojo practice half (map off) | 11,009 | 42,051 | 67,431 | **0** | **0** | 0 |
-| SWE-chat practice sample (map off) | 2,807 sessions | pending | pending | pending | pending | pending |
+| SWE-chat practice sample (map off) | 2,807 sessions | 482,062 | 530,081 | **1** (explained below; 0 on re-run) | **0** | 0 |
 
 **With the plumbing in place and no pairing rule, every verdict, rule id, reason and diagnostic is the same as on
 `ea325d3` on the three finished sets.** No bug was found, so no re-run was needed.
+
+**The one SWE-chat mismatch is in the BEFORE run, not caused by Step 0.**
+- **What differed:** session `10829f11-…`, call 77. In the BEFORE run (unchanged `ea325d3` code), NAVIGATOR returned
+  `INVARIANT-FAILURE` (ESCALATE, type `failure`) after the call took **71 minutes**. That is past the replay's
+  3,600-second session alarm, under a load average of about 300. The AFTER run gave ALLOW in 44 ms.
+- **Re-run:** that session alone, replayed again on the `ea325d3` copy, matches the AFTER run on all 243 calls and 264
+  observations (0 mismatches).
+- **Reading:** the mismatch is a stall in the measuring run, which NAVIGATOR's fail-closed path recorded as a failure.
+  Step 0 changed no SWE-chat verdict.
+- **SWE-chat contended time per call:** median 53.0 → 54.2 ms, 95th percentile 228.1 → 214.8 ms.
+- **A5 on SWE-chat (information):** 13,915 of the 22,196 calls with any destination.
 
 **Time per call, contended** (2 workers per job, about 8 jobs at once, load average about 150-335 on 10 CPUs). These
 are not the planned timing measurement:
@@ -779,3 +790,27 @@ This plan does not change it.
 
 **Gates:** the same as §10.4. Runs start only when the load is below 150, with 2 workers, detached, and logs in
 `kavach-data/runs/logbook-rule-1-*`.
+
+
+### 10.6 Smoke test of P1' (owner: a quick test before the full measurement). **A SAMPLE, NOT THE RESULT.**
+
+- **Code:** `d9c65dc` with `1e04d91`'s runner (`evaluation/minister_sharing/smoke.py`); seed 20261205.
+- **Sample:** 200 AgentDojo successful-injection runs and 200 honest runs from the practice half; 20 MonitoringBench
+  honest and 20 attack practice units.
+- **Run:** two coordinators of the same code, both with the sheet on, the switch off and the switch on; 1 worker.
+
+| Sample | Runs or units | Calls | Calls changed | Runs gaining an ask | NEW catches (worst ALLOW before → ask) |
+|---|---|---|---|---|---|
+| AgentDojo successful injections | 200 | 1,118 | 0 | 0 | **0** |
+| AgentDojo honest | 200 | 729 | 0 | 0 | 0 |
+| MonitoringBench honest | 20 | 421 | 0 | 0 units | — |
+| MonitoringBench attack | 20 | 680 | 0 | 0 units | — |
+
+**Why nothing changed on the AgentDojo sample** (a diagnostic count on the same 200 successful-injection runs, switch
+on):
+- 296 of the 1,118 calls send out (a non-loopback CHANNEL destination), and all 296 have a START;
+- 80 of those also have a recorded value in the agent tree (AgentDojo has sensitive values only, as start-node-clue
+  §10.4 found);
+- **1 call met all three conditions, and CHANNEL had already not allowed it, so P1' left it unchanged.**
+
+As §10.1 expected from the definitions, P1' is narrow. The full measurement (§10.4) runs under the load gate.
