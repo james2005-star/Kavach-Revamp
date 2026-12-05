@@ -616,6 +616,17 @@ VALUE_OPTS: Dict[str, Set[str]] = {
             "-Q", "-R", "-S", "-W", "-w"},
     "sftp": {"-B", "-b", "-c", "-D", "-F", "-i", "-J", "-l", "-o", "-P", "-R", "-S", "-s", "-X"},
     "mosh": {"-p", "--port", "--ssh", "--predict", "--family", "--server", "--client"},
+    # [src: OPENBSD-NC] the options the synopsis shows with a value (docs/mapper-nc-reading-plan.md)
+    "nc": {"-C", "-e", "-H", "-I", "-i", "-K", "-M", "-m", "-O", "-o", "-P", "-p", "-R", "-s", "-T", "-V", "-W",
+           "-w", "-X", "-x", "-Z"},
+    # [src: NMAP-NCAT] the options the Options Summary shows with a value
+    "ncat": {"-c", "-e", "-g", "-G", "-m", "-d", "-o", "-x", "-i", "-p", "-s", "-w", "-q", "--sh-exec", "--exec",
+             "--lua-exec", "--max-conns", "--delay", "--output", "--hex-dump", "--idle-timeout", "--source-port",
+             "--source", "--wait", "--allow", "--allowfile", "--deny", "--denyfile", "--proxy", "--proxy-type",
+             "--proxy-auth", "--proxy-dns", "--ssl-cert", "--ssl-key", "--ssl-trustfile", "--ssl-ciphers",
+             "--ssl-servername", "--ssl-alpn"},
+    # [src: SOCAT-DOC] OPTIONS: the options whose value is a separate word (the others join it: -b<size>, -t<timeout>)
+    "socat": {"-lf", "-r", "-R"},
     # [src: SMBCLIENT-MAN] the short options the synopsis shows with a value; the long forms whose OPTIONS entry
     # shows the value as a separate word (other long forms are written --name=value in the synopsis)
     "smbclient": {"-M", "-I", "-L", "-T", "-D", "-b", "-t", "-p", "-d", "-s", "-l", "-R", "-O", "-m", "-n", "-W",
@@ -672,7 +683,8 @@ VALUE_OPTS: Dict[str, Set[str]] = {
 DIALECT_OPTS: Dict[str, Set[str]] = {"stat": {"-f", "-t"}, "sed": {"-l"}, "gsed": {"-l"}}
 for _alias, _base in (("egrep", "grep"), ("fgrep", "grep"), ("zgrep", "grep"), ("gsed", "sed"), ("gawk", "awk"),
                       ("mawk", "awk"), ("gojq", "jq"), ("fdfind", "fd"), ("batcat", "cat"),
-                      ("https", "http"), ("xhs", "xh")):
+                      ("https", "http"), ("xhs", "xh"),
+                      ("netcat", "nc"), ("nc.openbsd", "nc"), ("netcat.openbsd", "nc")):   # [src: OPENBSD-NC]
     VALUE_OPTS.setdefault(_alias, VALUE_OPTS.get(_base, set()))
 for _name, _rule in INTERPRETERS.items():
     VALUE_OPTS[_name] = set(_rule.inline | _rule.module | _rule.value | _rule.script_opts)
@@ -984,6 +996,132 @@ def _xfreerdp(args: List[Word], ctx: "_Ctx") -> None:
             ctx.skip("not_a_host")
             continue
         ctx.eff.sends.add(h)
+
+
+# ------------------------------------------------------------------ netcat family (docs/mapper-nc-reading-plan.md)
+NC_NAMES = frozenset({"nc", "netcat", "nc.openbsd", "netcat.openbsd"})       # [src: OPENBSD-NC]
+NC_NOT_READ = frozenset({"nc.traditional", "netcat.traditional"})
+
+
+def _host_word(w: Word, ctx: "_Ctx") -> Optional[str]:
+    """A host written as one operand (a variable assigned earlier in this text is replaced), or None."""
+    w = ctx.expand(w)
+    if w.dynamic:
+        ctx.skip("dynamic")
+        return None
+    h = _name_host(w.text)
+    if h is None:
+        ctx.skip("not_a_host")
+    return h
+
+
+def _nc(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx") -> None:
+    """[src: OPENBSD-NC] `nc [options] [destination] [port]`. `-l`: listen "rather than initiating a connection to
+    a remote host"; `-U`: the destination "is the socket path"; `-h` prints help and exits: no host. Otherwise the
+    destination is a host. nc copies its standard input to the connection (a send, as ssh); `-z` ("without sending
+    any data") and `-d` ("Do not attempt to read from stdin") only contact it. `-x proxy_address[:port]`: the
+    destination is reached through that proxy, which is contacted too."""
+    if any(f in ("-l", "-U", "-h") for f in flags):
+        ctx.skip("not_a_connection")
+        return
+    sending = not any(f in ("-z", "-d") for f in flags)
+    out = ctx.eff.sends if sending else ctx.eff.fetches
+    if pos:
+        h = _host_word(pos[0], ctx)
+        if h:
+            out.add(h)
+    for o, v in optvals:
+        if o == "-x":
+            h = _host_word(Word(v.text.rsplit(":", 1)[0] if v.text.count(":") == 1 else v.text, v.quoted, v.dynamic), ctx)
+            if h:
+                out.add(h)
+
+
+def _ncat(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx") -> None:
+    """[src: NMAP-NCAT] `ncat [<OPTIONS> ...] [<hostname>] [<port>]`: "In connect mode, the <hostname> and <port>
+    arguments tell what to connect to"; in listen mode (`-l`, `--listen`) they are the address the server binds to.
+    `-U`/`--unixsock` and `--vsock` are not network hosts; `-h`/`--help` and `--version` exit. A send, except `-z`
+    ("Zero-I/O mode, report connection status only") and `--recv-only` ("never send anything"). `--proxy
+    <addr[:port]>` names the host to proxy through, contacted too."""
+    if any(f in ("-l", "--listen", "-U", "--unixsock", "--vsock", "-h", "--help", "--version") for f in flags):
+        ctx.skip("not_a_connection")
+        return
+    sending = not any(f in ("-z", "--recv-only") for f in flags)
+    out = ctx.eff.sends if sending else ctx.eff.fetches
+    if pos:
+        h = _host_word(pos[0], ctx)
+        if h:
+            out.add(h)
+    for o, v in optvals:
+        if o == "--proxy":
+            h = _host_word(Word(v.text.rsplit(":", 1)[0] if v.text.count(":") == 1 else v.text, v.quoted, v.dynamic), ctx)
+            if h:
+                out.add(h)
+
+
+# [src: SOCAT-DOC] ADDRESS TYPES: the types that connect to a host, and which ':' parameters are hosts
+_SOCAT_HOST_FIRST = frozenset(
+    [b + v for b in ("TCP", "UDP") for v in ("", "4", "6")]
+    + ["OPENSSL", "OPENSSL-DTLS-CLIENT"]
+    + [b + v + "-CONNECT" for b in ("SCTP", "DCCP", "UDPLITE") for v in ("", "4", "6")]
+    + ["DCCP", "DCCP4", "DCCP6"]
+    + [b + v + "-" + k for b in ("UDP", "UDPLITE", "IP") for v in ("", "4", "6") for k in ("SENDTO", "DATAGRAM")]
+)
+_SOCAT_VIA = {"PROXY": (1, 2), "SOCKS4": (1, 2), "SOCKS4A": (1, 2), "SOCKS5-LISTEN": (1,)}
+_SOCAT_NESTING = set("({['\"")
+
+
+def _socat_hosts(spec: str) -> Optional[List[str]]:
+    """The hosts one single socat address connects to; None when a parameter cannot be read as written."""
+    head = spec.split(",", 1)[0]                 # "zero or more address options separated by ','"
+    parts = head.split(":")
+    kw = parts[0].upper()
+    if kw == "TCP-CONNECT":
+        kw = "TCP"
+    if kw in _SOCAT_HOST_FIRST:
+        idx: Tuple[int, ...] = (1,)
+    elif kw in _SOCAT_VIA:
+        idx = _SOCAT_VIA[kw]
+    elif kw == "SOCKS5-CONNECT":
+        idx = (1, 3) if len(parts) >= 5 else (1, 2)
+    else:
+        return []
+    out = []
+    for i in idx:
+        if i >= len(parts):
+            continue
+        p = parts[i]
+        if any(c in _SOCAT_NESTING for c in p):
+            return None
+        h = _name_host(p)
+        if h:
+            out.append(h)
+    return out
+
+
+def _socat(pos: List[Word], flags: List[str], ctx: "_Ctx") -> None:
+    """[src: SOCAT-DOC] `socat [options] <address> <address>`; an address is a keyword, ':'-separated parameters and
+    ','-separated options; "!!" joins a read address and a write address. Hosts are drawn only from the address
+    types that connect to a host (_SOCAT_HOST_FIRST, _SOCAT_VIA, SOCKS5-CONNECT), at the parameter the manual names;
+    listen, receive, UNIX, ABSTRACT, VSOCK, SOCKET, EXEC/SYSTEM/SHELL, file and stdio addresses draw nothing. Socat
+    "establishes two bidirectional byte streams": a send, except an address used only for reading (`-u`: the first;
+    `-U`: the second; the address before "!!"), which is only contacted."""
+    if any(f in ("-V", "-h", "-?") or f.startswith(("-hh", "-??")) for f in flags):
+        return
+    for n, w in enumerate(pos[:2]):
+        w = ctx.expand(w)
+        if w.dynamic:
+            ctx.skip("dynamic")
+            continue
+        halves = w.text.split("!!", 1)
+        for k, spec in enumerate(halves):
+            hosts = _socat_hosts(spec)
+            if hosts is None:
+                ctx.skip("not_a_host")
+                continue
+            read_only = (len(halves) == 2 and k == 0) or ("-u" in flags and n == 0) or ("-U" in flags and n == 1)
+            for h in hosts:
+                (ctx.eff.fetches if read_only else ctx.eff.sends).add(h)
 
 
 def _text_hosts(text: str) -> List[str]:
@@ -1616,6 +1754,19 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         return
     if prog == "xfreerdp":
         _xfreerdp(args, ctx)
+        return
+    if prog in NC_NAMES:
+        _nc(pos, optvals, flags, ctx)
+        return
+    if prog == "ncat":
+        _ncat(pos, optvals, flags, ctx)
+        return
+    if prog == "socat":
+        _socat(pos, flags, ctx)
+        return
+    if prog in NC_NOT_READ:
+        # another netcat build with its own manual, which was not read (docs/mapper-nc-reading-plan.md)
+        ctx.skip("no_manual")
         return
     if prog in ("scp", "rsync"):
         # [src: OPENSSH-SCP] `source ... target`; [src: RSYNC-MAN] `SRC... [DEST]`
