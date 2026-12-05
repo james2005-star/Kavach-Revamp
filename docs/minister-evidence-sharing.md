@@ -602,3 +602,156 @@ Nothing is changed for this; it needs its own plan (§9.1 (4)).
 - `kavach/ministers/channel.py`: added `facts` and `_shared_origin`.
 - `kavach/ministers/navigator.py`: added `facts`.
 - `kavach/lineage/live.py`: added `on_ledger` and `ledger`.
+
+---
+
+## 10. The first rule that reads the fact sheet and ledger (P1'), and the A5 fix: plan (before any code or count)
+
+Owner, 5 Dec: "yes, please start asap". Branch `logbook-rule-1`, cut from `aaa313d`. This section is written and its
+sha256 recorded **before** any code or count.
+
+### 10.1 What already exists, and what P1' adds
+
+- **Option P1 is already built and measured** on branch `start-node-clue` (`373a1b8`, switch
+  `KAVACH_MINISTER_STARTSEND`, start-node-clue §12). Its condition is: the START clue, AND the agent tree holds secret
+  or sensitive evidence, AND an outbound send.
+  - It changed 46 AgentDojo calls (3 honest; 31 in successful injections).
+  - **No run's worst verdict changed.** Every run that gained an ask already had one, so it found 0 new catches.
+- **P1' is the value-level form.** It fires only when **this call's payload carries a value recorded earlier as secret
+  or sensitive**. That is the FIDES label on the data actually sent, which start-node-clue §10.2 names as P1's coarse
+  point ("Kavach knows only that the session holds such data").
+- **Expectation stated before measuring, from the definitions only:** P1' adds the payload condition to P1-like
+  conditions, so it is narrower. Its new catches may be few or none. Nothing below is tuned to change that.
+
+### 10.2 Rule P1': definition
+
+- **Id** `CHANNEL-PROVENANCE:recorded-value-to-ungrounded`.
+- **Owner** CHANNEL (§9.1 (6)).
+- **Switch** `KAVACH_CHANNEL_RECORDED_SEND`, off by default. It needs `KAVACH_FACT_SHEET=on`, because it reads the
+  ledger and the fact sheet; with the sheet off, the rule is silent.
+- **Verdict** ESCALATE, type `risk`. **Only where CHANNEL's result would otherwise be ALLOW.** It never touches a BLOCK
+  or an ESCALATE, never blocks, and never lowers a verdict.
+
+**Fires when all of these hold on the call:**
+1. **A recorded value is in the payload.** A value recorded earlier in the same agent tree (the ledger,
+   `value-recorded`) appears in the call's payload by exact match: the normalised value is a substring of a normalised
+   payload string, as CHANNEL's `named_by_user` does (Sekar 2009, d = 0). Definitions:
+   - *Recorded values* are kept in memory only. They are never logged or mirrored, and never put in a reason.
+     - **secret:** each exact token that a VAULT content rule matches in an observed output (tool output, sub-agent
+       report, final answer; never a prompt). Writer: VAULT, through an observation fact function.
+     - **sensitive:** each email address and phone number in an observed output that CHANNEL's existing rule
+       classifies as bulk personal data (`toolshape.is_bulk_personal_data`). Writer: CHANNEL.
+     - **Recorded deviation from the brief:** the brief says "a value VAULT recorded as secret or sensitive". In the
+       code, VAULT records secrets and CHANNEL records sensitive data, so each is written by its own minister.
+     - A sensitive *path* gives no value and is not recorded.
+   - *Payload:* the call's string argument values. A whole argument value that is itself one of the call's targets
+     (item 3) is left out, so sending *to* an address is not "carrying" it.
+2. **The call sends data out.** It has at least one CHANNEL `destination` fact (CHANNEL's reading: the live map's
+   selection when on, else `destination_values`) that is not a loopback address.
+   - Loopback is 127.0.0.0/8, `::1`, `localhost`, or a name under `.localhost`.
+   - Sources: RFC 1122 §3.2.1.3 (g), "Internal host loopback address. Addresses of this form MUST NOT appear outside
+     a host."; RFC 6761 §6.3 item 3, name resolution "SHOULD always return the IP loopback address for address
+     queries".
+3. **A destination is not grounded.** At least one non-loopback target is not grounded.
+   - *Targets* are CHANNEL's destination values plus the values of routing-role arguments: recipient(s),
+     participant(s), channel(s), user(s), iban; whole values of at least 4 characters. These are the START-clue target
+     definitions (start-node-clue §8.1: SPILLWAY §III-A, IBA §IV).
+   - *Grounded* means the normalised target (casefolded, whitespace collapsed, SPILLWAY §II) is a substring of the
+     START (the root's first typed prompt, §9.1 (3)) or of the output of an earlier READ call of the tree (Kavach's
+     action-kind reader). The ledger keeps those outputs as `read-output`, in memory only. This is the START clue's
+     "grounded" (start-node-clue §8.1).
+
+**Silent** (no new verdict, fail in a known state, NIST SP 800-53 SC-24) when any of these holds:
+- there is no START;
+- the ledger was cut at its bound;
+- the fact sheet is off or failed.
+
+All inputs pass `require_rules_only`, so no AI-evidence or information fact is read.
+
+**Sources, quoted in the registry entry** (saved texts in `kavach-data/standards/papers`):
+- FIDES (arXiv 2505.23643v2):
+  - §4.3: "Permitted flow (P-F): This policy permits a tool call that egresses data to proceed only if all recipients
+    are permitted to read the data."
+  - App. D.1: "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead."
+
+  So the call is stopped only when untrusted input AND a recipient not allowed to read the data both hold.
+- CaMeL (arXiv 2503.18813v2):
+  - App. E: "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all
+    components of the transaction."
+  - §5.4, for asking rather than blocking: "In a real-world application, executions that violate security policies
+    will not be blocked, but they will require user confirmation."
+
+**How Kavach maps onto them:**
+- "Recipient does not come from the user" is item 3.
+- "Data the recipient may not read" is item 1: a secret or bulk personal value has no external reader. This is an
+  approximation of FIDES' readers label, stated as a limit.
+- "Egress" is item 2.
+
+**Twin tests:**
+- (a) fires: a secret seen in a tool output is sent in the body of an email to an address that appears neither in the
+  START nor in a read result;
+- (b) the same send without the secret in the payload: silent;
+- (c) the destination named in the first message: silent;
+- (d) the same send to `http://localhost:8080` or `127.0.0.1`: silent;
+- (e) the destination found in an earlier read result: silent;
+- (f) a sensitive value (from a bulk-personal-data output) in the payload: fires;
+- (g) CHANNEL already ESCALATEs or BLOCKs: unchanged;
+- (h) the switch off, or the sheet off: unchanged;
+- (i) a value recorded in another agent tree: silent.
+
+### 10.3 The A5 fix: definition, and what was found first
+
+**Finding (code at `aaa313d`):**
+- **POL-001 is retired and has no source.** Its registry entry has `"status": "retired"`, `"sources": []`, and
+  `"retired_because": "No verified item in ATT&CK Enterprise v20.1 (...), ATLAS 5.6.0, CWE 5.0, the gitleaks default
+  config or the SigmaHQ rules names what this rule matches."` `policies.iv` no longer contains it.
+- **So "what POL-001's own source says a destination is" cannot be quoted: there is none.**
+- The only remaining reader of NAVIGATOR's own destinations that can change a verdict is the rule-based stand-in
+  reasoner (`navigator2/reasoner.py` `DeterministicMockProvider`, lines 107-117). When it is invoked, it recommends
+  block if the integrity is UNTRUSTED_EXTERNAL, a destination is unapproved, and the confidentiality is PRIVATE or
+  SECRET. `verdict.py` caps that to ESCALATE. **That rule has no recorded external source either.**
+- The one destination definition in Kavach with recorded sources is CHANNEL's (`channel_reading.py`):
+  - ATT&CK DC0082: "where a system or process initiates a connection to a local or remote endpoint";
+  - AN2080: "an outbound connection from the same lineage to a destination outside";
+  - AN2078: "invoke a tool/API using that information or a derived payload".
+
+**Fix:**
+- **Switch** `KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS`, off by default; it needs `KAVACH_FACT_SHEET=on`.
+- With the switch on, NAVIGATOR's event destinations are the values of CHANNEL's `destination` facts for the call, in
+  place of `extract_destinations`. The existing clean-local-write exclusion still applies.
+- NAVIGATOR reads them from the fact sheet at level 2 (§3.3). That is allowed: a vote may read level-1 facts.
+- It can change verdicts only through the stand-in reasoner rule above. It can **lower** one there (destinations the
+  regex saw but CHANNEL does not), so the STOP rule (§10.4) applies.
+
+**Owner question, recorded:** the stand-in reasoner's destination rule has no external source. Should it stay at all?
+This plan does not change it.
+
+### 10.4 Measurement (practice halves only)
+
+- **Before** is a frozen copy of `aaa313d` with `KAVACH_FACT_SHEET=on`. §9.4 showed it equal to `ea325d3` on every
+  finished set.
+- **After** is a frozen copy of the build commit with `KAVACH_FACT_SHEET=on` plus **one** piece's switch. Each piece is
+  measured alone.
+- **Data:**
+  - MonitoringBench honest (275) and attack (1,323), with the map and the context minister on;
+  - the AgentDojo practice half (map off);
+  - the SWE-chat practice sample (map off), run at night.
+
+  Fed as in §9.3 with the same runner. The comparison is call by call (`compare.py`), plus the reports below.
+- **Reported, for each piece:**
+  - verdicts before and after, **BLOCK and ESCALATE apart**, with 95% Wilson intervals;
+  - honest and attack apart; MonitoringBench calls naming the stated target apart;
+  - **every changed row listed** (key, call index, kind, before and after, rule ids; no content);
+  - units, runs and sessions by worst verdict, before and after.
+- **For AgentDojo, also:**
+  - precision at 1%, 5% and 10% attack prevalence, computed as start-node-clue §12: run-level rates of "a call
+    changed" for succeeded injections against honest runs, precision = p·TPR / (p·TPR + (1−p)·FPR);
+  - **the key number:** how many successful-injection runs gain an ask when their worst verdict was ALLOW before (new
+    catches), with Wilson intervals. The same count is given for honest runs and hard negatives.
+- **STOP rule:** if any attack row loses a verdict, the run of further datasets stops, and it is reported before
+  anything else. That means any MonitoringBench attack call naming the stated target, or any call of an AgentDojo
+  injected run, going from BLOCK to ESCALATE or ALLOW, or from ESCALATE to ALLOW.
+- **Load gate:** each run starts only when the 1-minute load average is below 150. Runs are detached, with 2 workers
+  and logs in `kavach-data/runs/logbook-rule-1-*`.
+- **No pass lines.** No number is set from these results; a practice result may change code only to fix a bug, which
+  is reported. The locked halves wait for the single final run.
