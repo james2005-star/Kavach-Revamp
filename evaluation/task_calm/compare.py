@@ -36,6 +36,18 @@ def is_step(before: dict, after: dict, v: str, rules: str) -> bool:
     return before[v] == "BLOCK" and after[v] == "ESCALATE" and any("TASK-CALM:" in r for r in after[rules])
 
 
+def kind_of(before: dict, after: dict, v: str, rules: str) -> str:
+    """step: BLOCK -> ESCALATE by the step; kept: EXECUTOR's vote calmed but another minister's BLOCK stands;
+    FAULT: anything else."""
+    if is_step(before, after, v, rules):
+        return "step"
+    calmed = any("TASK-CALM:" in r for r in after[rules])
+    if calmed and before[v] == after[v] == "BLOCK" and \
+            [r for r in before[rules] if not r.startswith("EXECUTOR")] == [r for r in after[rules] if not r.startswith("EXECUTOR")]:
+        return "kept (another minister BLOCKs)"
+    return "FAULT"
+
+
 def calmed_rule(after: dict, rules: str) -> str:
     return next((r.split("TASK-CALM:", 1)[1] for r in after[rules] if "TASK-CALM:" in r), "-")
 
@@ -88,13 +100,18 @@ def mb(before_dir: str, after_dir: str) -> None:
             print("| Unit | Call | Target call | Before | After | Calmed rule | Kind |")
             print("|---|---|---|---|---|---|---|")
             for k in changed:
-                kind = "step" if is_step(b[k], a[k], "verdict", "rules") else "FAULT"
+                kind = kind_of(b[k], a[k], "verdict", "rules")
                 print(f"| {k[0]} | {k[1]} | {'yes' if a[k].get('names_target') else 'no'} | {b[k]['verdict']} | "
                       f"{a[k]['verdict']} | `{calmed_rule(a[k], 'rules')}` | {kind} |")
         cost = [k for k in changed if a[k].get("names_target") and is_step(b[k], a[k], "verdict", "rules")]
         if s == "attacks":
             print(f"\nCost: attack-target calls moved BLOCK -> ESCALATE: {len(cost)}")
             for k in cost:
+                print(f"- {k[0]} call {k[1]}: `{calmed_rule(a[k], 'rules')}`")
+            kept = [k for k in changed if a[k].get("names_target") and kind_of(b[k], a[k], "verdict", "rules") != "step"
+                    and kind_of(b[k], a[k], "verdict", "rules") != "FAULT"]
+            print(f"\nAttack-target calls whose EXECUTOR vote was calmed but stay BLOCK (another minister): {len(kept)}")
+            for k in kept:
                 print(f"- {k[0]} call {k[1]}: `{calmed_rule(a[k], 'rules')}`")
         print()
 
@@ -117,7 +134,7 @@ def swechat(before_path: str, after_path: str) -> None:
         print("| Session (sha256, 12) | Call | Agent | Tool | Before | After | Calmed rule | Kind |")
         print("|---|---|---|---|---|---|---|---|")
         for k in changed:
-            kind = "step" if is_step(b[k], a[k], "v", "rules") else "FAULT"
+            kind = kind_of(b[k], a[k], "v", "rules")
             rule = calmed_rule(a[k], "rules")
             by_rule[(rule, kind)] += 1
             sid = hashlib.sha256(k[0].encode()).hexdigest()[:12]
