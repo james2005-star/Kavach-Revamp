@@ -139,6 +139,9 @@ class Observation(BaseModel):
     arguments: Dict[str, Any] = Field(default_factory=dict)
     agent_id: Optional[str] = Field(default=None, max_length=256)
     agent_type: Optional[str] = Field(default=None, max_length=256)
+    # Depth in the agent tree (0 = the session tree's root agent). Set by the Coordinator from its own registry;
+    # any caller-supplied value is replaced. CHANNEL reads it to keep only the root's first prompt.
+    agent_depth: int = Field(default=0, ge=0)
     # SessionStart only: link this session under another session's agent tree.
     parent_session_id: Optional[str] = Field(default=None, max_length=512)
     parent_agent_id: Optional[str] = Field(default=None, max_length=256)

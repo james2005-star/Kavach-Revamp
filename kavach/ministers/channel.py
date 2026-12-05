@@ -61,6 +61,7 @@ class ChannelMinister:
             user_instruction=_opt_str(call.context, "user_instruction"),
             tool_output=_opt_str(call.context, "tool_output"),
             selection=selection,
+            from_root=call.agent_depth == 0 and not call.agent_id,
         )
 
         if taint_scan is not None and taint_scan.verdict == "BLOCK" and ct.lifts_block(prov_records, selection):
@@ -174,6 +175,8 @@ class ChannelMinister:
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
             ct.record_user_text(prov, obs.text)
+            if obs.agent_depth == 0 and not obs.agent_id:
+                ct.record_root_prompt(prov, obs.text)     # the root's first prompt only (named_by_user)
             prov.user_instruction_seen = True
             return None
         source = observed_source(obs)

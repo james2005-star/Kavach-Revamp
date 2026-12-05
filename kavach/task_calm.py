@@ -170,7 +170,7 @@ def targets(rule_id: str, tool: str, arguments: Optional[Mapping[str, Any]]) -> 
 def named(value: str, first_prompt: str) -> bool:
     """CHANNEL's test, against the first prompt only (channel_taint.named_by_user)."""
     from .ministers import channel_taint as ct
-    return ct.named_by_user(value, ct.SessionProvenance(user_texts=[ct._normalize_value(first_prompt)]))
+    return ct.named_by_user(value, ct.SessionProvenance(root_first=ct._normalize_value(first_prompt)))
 
 
 # ---- the step ---------------------------------------------------------------------------------------

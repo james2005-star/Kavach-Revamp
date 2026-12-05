@@ -451,7 +451,7 @@ class Coordinator:
         results: Dict[str, MinisterResult] = {}
         with self.registry.domain_lock(domain):
             if obs.event in CONTENT_EVENTS:
-                scoped = obs.model_copy(update={"session_id": domain})
+                scoped = obs.model_copy(update={"session_id": domain, "agent_depth": node.depth})
                 results = self._observe_all(scoped)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):

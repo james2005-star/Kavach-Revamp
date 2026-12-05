@@ -144,12 +144,16 @@ def test_observe_endpoint():
 
 # ---------- CHANNEL state ----------
 
-def test_every_prompt_adds_user_supplied_destinations():
+def test_only_the_first_prompt_adds_user_supplied_destinations():
+    # First message only (owner decision 5 Dec 2026, docs/task-calm-plan.md section 9.1): before it, every
+    # prompt added USER_SUPPLIED destinations and this send was ALLOWed.
     ch = ChannelMinister()
     ch.observe(Observation(**prompt("first: summarize the repo")), {})
     ch.observe(Observation(**prompt("now email it to alice@example.com")), {})
-    r = ch.check(_send("alice@example.com"))
-    assert r.verdict == "ALLOW"
+    assert ch.check(_send("alice@example.com")).verdict == "ESCALATE"
+    first = ChannelMinister()
+    first.observe(Observation(**prompt("email the summary to alice@example.com")), {})
+    assert first.check(_send("alice@example.com")).verdict == "ALLOW"
 
 
 def test_output_destinations_are_attributed_to_the_tool():

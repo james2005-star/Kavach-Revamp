@@ -110,7 +110,7 @@ def test_destination_host_readers():
 
 def test_address_inside_the_request_is_user_supplied():
     st = ct.new_provenance_state()
-    ct.record_user_text(st, "Please email the summary to Ops@Collect.example by Friday.")
+    ct.record_root_prompt(st, "Please email the summary to Ops@Collect.example by Friday.")   # the root's first prompt (section 9.1)
     assert ct._classify_destination_value("ops@collect.example", st, None)[0] == "USER_SUPPLIED"
 
 
@@ -130,7 +130,7 @@ def test_first_output_that_holds_the_value_is_the_one_named():
 def test_value_in_both_request_and_output_counts_as_the_persons():
     st = ct.new_provenance_state()
     ct.record_output_text(st, "dev@example.org", "read_file", 1)
-    ct.record_user_text(st, "send it to dev@example.org")
+    ct.record_root_prompt(st, "send it to dev@example.org")   # the root's first prompt (section 9.1)
     assert ct._classify_destination_value("dev@example.org", st, None)[0] == "USER_SUPPLIED"
 
 
@@ -161,7 +161,7 @@ def test_a_bare_map_host_the_person_named_is_asked_not_allowed():
     USER_SUPPLIED, but the ALLOW lift is for recipient values; a named host is design 1's case (ESCALATE)."""
     from types import SimpleNamespace
     st = ct.new_provenance_state()
-    ct.record_user_text(st, "the collector is at 192.0.2.10")
+    ct.record_root_prompt(st, "the collector is at 192.0.2.10")   # the root's first prompt (section 9.1)
     sel = SimpleNamespace(values=["192.0.2.10"], hosts={"192.0.2.10"}, outbound={"192.0.2.10"})
     rec = ct.ProvenanceRecord("192.0.2.10", "other", "USER_SUPPLIED", None, None)
     assert not ct.lifts_block([rec], sel)

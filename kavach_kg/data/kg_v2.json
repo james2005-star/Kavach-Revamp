@@ -209381,7 +209381,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 141,
+    "rule": 142,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -209396,7 +209396,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 141,
+    "registry": 142,
     "sigma": 4057
    }
   },
@@ -209619,7 +209619,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "928f5b069a5ac90d148c50435fcb06cc083b5d3b09411af76f30c3a6af0de109"
+    "sha256": "591ed768d52fd9d09a774e65c46acc29ee7b49f2a5335d38fed327bcc04346e3"
    },
    "sigma": {
     "files": {
@@ -296363,6 +296363,16 @@
    "src": {
     "file": "registry",
     "ref": "POL-011"
+   },
+   "status": "active"
+  },
+  {
+   "id": "rule:TASK-CALM:<rule>",
+   "kind": "rule",
+   "minister": "EXECUTOR",
+   "src": {
+    "file": "registry",
+    "ref": "TASK-CALM:<rule>"
    },
    "status": "active"
   },
