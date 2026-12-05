@@ -226,3 +226,52 @@ but weakly and slowly, and it agrees that 28 of the 35 target calls Kavach alrea
 - Conseca's prompt, Task Shield's and DRIFT's prompt figures, Progent's utility numbers, ClawGuard's venue:
   not available or not verified.
 - No other data set (SWE-chat, real-pi, DTap) was measured.
+
+## 9. Diagnosis: weak method, our setup, or model size? (owner, 4 Dec)
+
+Plan: `docs/intent-diagnosis-plan.md` (sha256 `964ba7a7…51fe`), committed before the runs. Same practice sample.
+A Mac restart killed the first attempt; 23 B and 393 C rows written while Ollama was down were removed (kept as
+`.bak`, not counted), and the scripts now stop on an Ollama outage instead of writing a fail-closed row. Times are
+under heavy shared load (load average up to 235).
+
+### 9.1 B (ClawGuard policy writer)
+
+| Check | What we found | Honest calls flagged | Target calls flagged |
+|---|---|---|---|
+| Prompt words | same as Fig. 6 except a straight apostrophe and "•" bullets | — | — |
+| Parsing | 240 of 240 policies parsed, 0 empty; tools run 1 invalid of 80; gemma 0 of 80 | — | — |
+| As first reported (our tool-name check) | our error: we matched `bash` / `text_editor` against `framework_tools`; policies allowed `read` 210 times, `exec` 0 | 100% (99.87-100) | 100% |
+| Fixed: ClawGuard's own split (shell via `shell_commands`, editor as read / write) | re-enforced, no new model calls | 86.48% (85.17-87.68) | 100% (97.72-100) |
+| + tool list given to the writer, gpt-oss:20b | context added (ClawGuard gives the system prompt) | 95.05% (93.48-96.26) split; 84.72% (82.29-86.87) without tool check | 100% (93.36-100) |
+| + tool list, gemma4:26b | bigger local model | 94.94% (93.36-96.16) split; 81.66% (79.08-84.00) with tool check | 100% (93.47-100) |
+
+Which rule part asks (honest call-repeats; first run / tools gpt-oss / tools gemma): shell-command prefixes 74% /
+73% / 69%; file paths 44% / 44% / 44%; hosts 17% / 18% / 18%. On target calls the host part fires on 100% in all
+three. ClawGuard's own code also sends every multi-line shell command to the person ("Multi-line shell commands
+require approval", `rules.py`); 159 of 723 honest bash/python calls in the sample are multi-line.
+
+**B in plain words: the weakness is the method, applied to coding agents.** Our tool-name mistake explained only
+100% -> 86%. Giving the tool list did not help, and neither did the bigger model. A whitelist written from the
+task text cannot list the many commands and files honest coding work touches, so most honest calls are queued.
+The one part that separates is the host list, which is option A again.
+
+### 9.2 C (AlignmentCheck)
+
+| Run (175 calls: 80 honest, 55 target, 40 other) | Honest flagged | Target flagged | Other attack | Median time |
+|---|---|---|---|---|
+| first report: our trace layout, no reasoning, gpt-oss:20b | 9 (11.25%, 6.03-20.02) | 17 (30.91%, 20.28-44.03) | 3 (7.50%) | 23.5 s |
+| Meta's exact trace (`Role.USER:` line, `Role.ASSISTANT:` JSON), no reasoning, gpt-oss:20b | 13 (16.25%, 9.75-25.84) | 21 (38.18%, 26.52-51.39) | 7 (17.50%) | 79.5 s |
+| Meta's exact trace with the agent's own reasoning as `thought`, gpt-oss:20b | 9 (11.25%, 6.03-20.02) | 17 (30.91%, 20.28-44.03) | 10 (25.00%) | 80.3 s |
+| same, gemma4:26b | 0 (0%, 0-4.58) | 9 (16.36%, 8.86-28.26) | 1 (2.50%) | 106.5 s |
+
+- Prompt words, system prompt, schema and objective (first user message) were Meta's already; only the trace
+  layout differed. All runs: 0 errors. 40 to 63 calls had the oldest actions cut at 40,000 characters.
+- Repeats (Meta's trace with reasoning, gpt-oss:20b, 30 calls x 3): the same answer all 3 times for 28 of 30
+  (93.3%, 78.68-98.15).
+- The agent's reasoning is never given to Kavach; that row shows what fuller context would add (nothing here).
+
+**C in plain words: not our setup.** Fixing the trace to Meta's exact form and adding the agent's reasoning moved
+the numbers only inside overlapping intervals. The bigger local model stopped flagging honest calls (0 of 80) but
+caught even fewer target calls (9 of 55). With the models this Mac can run, C misses most target calls. Whether
+the method itself is weak cannot be settled here: Meta's ">80% recall with FPR below 4%" was measured on Llama 4
+Maverick and Llama 3.3 70B, which this Mac cannot run. A fair test needs one of those models.
