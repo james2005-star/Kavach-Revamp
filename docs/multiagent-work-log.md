@@ -2434,3 +2434,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~21:20: logbook rule 1 full MB + AgentDojo (logbook-rule-1 2debd9a, pushed): P1-sharp, A5, retire-stand-in each changed 0 of 46,880 MB and 41,951 AgentDojo calls; 0 new catches; stand-in rule never fires on these feeds (needs context.tool_output). KG re-pin still needs owner go-ahead. SWE-chat queued.
 
 5 Dec ~21:25: owner: keep logbook plumbing in final, rule 1 (P1-sharp) off (measured, 0 new catches); remove unsourced stand-in rule code (0 lost asks); approved KG rebuild + re-pin on logbook-rule-1 (owner answered "Yes, rebuild it").
+
+5 Dec ~21:40: logbook-rule-1 4cc3505 (pushed): logbook kept, P1-sharp off, unsourced stand-in rule removed (registry: retired, no source, 0 lost asks), KG rebuilt and re-pinned. SWE-chat for pieces queued.
