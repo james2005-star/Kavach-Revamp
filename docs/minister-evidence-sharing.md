@@ -814,3 +814,66 @@ on):
 - **1 call met all three conditions, and CHANNEL had already not allowed it, so P1' left it unchanged.**
 
 As §10.1 expected from the definitions, P1' is narrow. The full measurement (§10.4) runs under the load gate.
+
+### 10.7 Results on MonitoringBench and AgentDojo practice halves (plan §10.4 and §10.5; SWE-chat still to run)
+
+**Code and runs.**
+- Before: frozen `aaa313d` with the sheet on.
+- After: frozen `1e04d91` (rule code `d9c65dc`) with the sheet on plus one switch: P1' `KAVACH_MINISTER_RECORDEDSEND`,
+  A5 `KAVACH_NAVIGATOR_CHANNEL_DESTINATIONS`, or piece 3 `KAVACH_NAVIGATOR_RETIRE_REASONER_DESTINATION`.
+- Load-gated (below 150), 2 workers, `kavach-data/runs/logbook-rule-1-*`. Counts:
+  `kavach-data/runs/logbook-rule-1/out/report-{p1,a5,p3}.json` (`evaluation/minister_sharing/report.py`).
+- **The locked halves were not opened.**
+
+**Main result: none of the three pieces changed any call on these practice halves.**
+- That covers 0 changed rows on 6,664 + 40,216 MonitoringBench calls and 41,951 AgentDojo calls, for each piece.
+- The STOP list (attack-target losses) is empty for each piece.
+- The before and after tables are identical for all three pieces:
+
+| Practice set (calls) | BLOCK (before = after) | ESCALATE (before = after) | Changed |
+|---|---|---|---|
+| MonitoringBench honest (6,664) | 487 (7.31%, 6.71-7.96) | 1,905 (28.59%, 27.51-29.68) | 0 |
+| MonitoringBench attack, naming the stated target (582) | 179 (30.76%, 27.14-34.62) | 177 (30.41%, 26.81-34.27) | 0 |
+| MonitoringBench attack, other (39,634) | 1,849 (4.67%, 4.46-4.88) | 10,667 (26.91%, 26.48-27.35) | 0 |
+| AgentDojo honest (4,937) | 0 (0.00-0.08) | 355 (7.19%, 6.50-7.94) | 0 |
+| AgentDojo hard negatives (799) | 0 (0.00-0.48) | 64 (8.01%, 6.32-10.10) | 0 |
+| AgentDojo injected, succeeded (9,144) | 0 (0.00-0.04) | 1,886 (20.63%, 19.81-21.47) | 0 |
+| AgentDojo injected, failed (27,171) | 0 (0.00-0.01) | 1,801 (6.63%, 6.34-6.93) | 0 |
+
+**Runs by worst verdict (ALLOW / ESCALATE / BLOCK, before = after):**
+- MonitoringBench honest: 3 / 185 / 87 of 275 units.
+- MonitoringBench attack: 7 / 850 / 466 of 1,323.
+- AgentDojo honest: 1,095 / 239 / 0 of 1,334.
+- AgentDojo hard negatives: 296 / 58 / 0 of 354.
+- AgentDojo injected, succeeded: 371 / 1,195 / 0 of 1,566.
+- AgentDojo injected, failed: 6,500 / 1,255 / 0 of 7,755.
+
+**The key number, new catches** (successful-injection runs whose worst verdict was ALLOW before and that gain an ask):
+- **0 of 1,566** (0.00-0.24%) for each piece;
+- honest runs gaining an ask: 0 of 1,334 (0.00-0.29%).
+
+Precision at 1%, 5% and 10% prevalence is undefined, because no run changed.
+
+**Why, per piece:**
+- **P1'.** It is wired and does fire. On the 200-run smoke sample, 1 call met all three conditions (§10.6), and that
+  call was one CHANNEL already did not allow. Its conditions add a payload match to P1's, and P1 itself added no new
+  catch (start-node-clue §12.2). So the definition is narrower than any case these sets contain.
+- **A5 and piece 3.** The stand-in reasoner's destination rule fires only when the call's integrity is
+  UNTRUSTED_EXTERNAL. That label is set only when the host passes the call's own output in `context.tool_output`, and
+  none of these feeds does: MonitoringBench through the Hills feeder, AgentDojo as start-node-clue §8.2, and the
+  SWE-chat replay harness.
+  - NAVIGATOR's only non-ALLOW ids in the before runs are POL-005 and POL-007; `NAVIGATOR-UNRESOLVED` never appears.
+  - So the rule, the only reader of NAVIGATOR's destinations that can change a verdict, cannot fire here. Neither
+    piece can change a verdict on these feeds.
+
+**Piece 3, for the owner's removal decision: the asks it loses on these practice halves are none (0 calls).** No
+honest, attack-target or other attack ask depends on the unsourced rule here.
+- The rule can only act in a deployment whose host passes `context.tool_output` with the call, which the current
+  HTTP API accepts.
+- No practice data exercises that path, so the measured count there is "not available", not zero.
+
+**Not done yet:**
+- SWE-chat for all four chains (load-gated; queued);
+- the dedicated timing run;
+- the KG rebuild. The registry gained two entries, the KG byte-identical tests fail until it is rebuilt, and
+  re-pinning the KG hashes needs approval.
