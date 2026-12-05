@@ -31,7 +31,12 @@ is covered when its semantics are fully determined by the text Kavach sees:
   `python3 - <<EOF`) it is a program and is analyzed in that language;
   otherwise it is input data for a visible command.
 
-Not covered: background jobs (`&`), `eval` of anything but a literal, shell
+* background jobs (`&`), only with KAVACH_READER_BACKGROUND on (docs/reader-python-plan.md 3.2):
+  POSIX Shell Command Language 2.9.3, "an '&' separator or terminator shall cause asynchronous
+  execution of the preceding AND-OR list". `&` changes when the list runs, not what runs, so its
+  commands are analyzed like any other list. With the switch off, `&` is not covered (as before).
+
+Not covered: background jobs (`&`) with KAVACH_READER_BACKGROUND off, `eval` of anything but a literal, shell
 constructs the parser does not model (`case`, `select`, arithmetic `for`), and
 a command name computed at runtime (`$(curl x)`, `$CMD args`), which runs code
 Kavach cannot see. For shells parsed by approximation (zsh and dash use
@@ -47,6 +52,7 @@ programs: a recognized interpreter makes coverage harder to get, never easier.
 from __future__ import annotations
 
 import ast
+import os
 import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
@@ -78,6 +84,12 @@ _ALLOWED_PIPES = frozenset({"|", "|&"})
 _CONTROL_FLOW = frozenset({"compound", "if", "for", "while", "until", "function"})
 _GLOB_CHARS = frozenset("*?[")
 _ZSH_PARAMETER_FLAGS = re.compile(r"\$\{\s*[(=~^]")
+_TRUE = ("1", "on", "true", "yes")
+
+
+def background_reading_enabled() -> bool:
+    """KAVACH_READER_BACKGROUND: on / 1 / true / yes. Off unless set."""
+    return os.environ.get("KAVACH_READER_BACKGROUND", "off").strip().lower() in _TRUE
 
 
 @dataclass
@@ -120,7 +132,8 @@ def _walk(node, source: str, cov: Coverage, approx: bool, depth: int) -> None:
         for part in node.parts:
             if part.kind == "operator":
                 if part.op == "&":
-                    cov.fail("background execution (&)")
+                    if not background_reading_enabled():
+                        cov.fail("background execution (&)")
                 elif part.op not in _ALLOWED_OPERATORS:
                     cov.fail(f"unsupported operator {part.op!r}")
             else:

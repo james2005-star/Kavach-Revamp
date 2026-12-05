@@ -33,6 +33,7 @@ modelled here.
 from __future__ import annotations
 
 import ast
+import os
 import posixpath
 import shlex
 from typing import Dict, List, Optional, Set, Tuple
@@ -129,6 +130,48 @@ _DANGEROUS_METHODS = frozenset({"connect", "bind", "listen", "accept", "sendto",
                                 "fork", "kill", "killpg", "setuid", "setgid"})
 _MAX_NODES = 40_000
 
+# ---- reader-python additions (KAVACH_READER_PYTHON, off unless set) ----------------------------------
+# Plan and sources: docs/reader-python-plan.md. Each reading is taken from the official documentation of
+# the module (quoted in the plan); the shell line is one the existing rules already read.
+#   os.exec*: "These functions all execute a new program, replacing the current process"; os.spawn*:
+#   "Execute the program file in a new process."; os.posix_spawn wraps the C posix_spawn().  -> execute
+#   os.open: "Open the file path and set various flags according to flags"; flag meaning from POSIX
+#   open(): O_WRONLY "Open for writing only.", O_RDWR "Open for reading and writing.", O_APPEND, O_CREAT,
+#   O_TRUNC.  -> write (and read for O_RDWR / O_RDONLY)
+#   socket.create_connection: "Connect to a TCP service listening on the internet address (a 2-tuple
+#   (host, port))"; socket.connect: "Connect to a remote socket at address."; send/sendall/sendto: "Send
+#   data to the socket."; bind: "Bind the socket to address."  -> nc HOST PORT / nc -u / nc -l (nc(1))
+#   http.client.HTTPConnection.request: "This will send a request to the server using the HTTP request
+#   method method and the request URI url."  -> curl, as requests
+#   requests.Session.get/post: "Sends a GET [POST] request."  -> as requests.<method>
+#   csv.reader/csv.writer work on a file object the program opened ("csvfile can be any object with a
+#   write() method"); the module itself opens nothing.
+_TRUE = ("1", "on", "true", "yes")
+_EXT_MODULES = frozenset({"socket", "http.client", "csv"})
+_EXT_PURE_ROOTS = frozenset({"csv"})
+_EXEC_V = {"os.execv": 0, "os.execve": 1, "os.execvp": 0, "os.execvpe": 1}        # (file, args[, env])
+_EXEC_L = {"os.execl": 0, "os.execle": 1, "os.execlp": 0, "os.execlpe": 1}        # (file, arg0, ...[, env])
+_SPAWN_V = {"os.spawnv": 0, "os.spawnve": 1, "os.spawnvp": 0, "os.spawnvpe": 1}   # (mode, file, args[, env])
+_SPAWN_L = {"os.spawnl": 0, "os.spawnle": 1, "os.spawnlp": 0, "os.spawnlpe": 1}   # (mode, file, arg0, ...[, env])
+_POSIX_SPAWN = frozenset({"os.posix_spawn", "os.posix_spawnp"})                   # (path, argv, env, ...)
+_O_WRITE = frozenset({"O_WRONLY", "O_RDWR", "O_APPEND", "O_CREAT", "O_TRUNC"})
+_SOCKET_CTORS = frozenset({"socket.socket", "socket.create_connection"})
+_HTTP_CTORS = {"http.client.HTTPConnection": "http", "http.client.HTTPSConnection": "https"}
+_SESSION_CTORS = frozenset({"requests.Session", "requests.session"})
+# socket methods that act on the connection the program already named (connect, create_connection,
+# bind, accept); they add no line, but the program must name that connection somewhere.
+_SOCKET_ON_CONNECTION = frozenset({"send", "sendall", "recv", "recv_into", "recvfrom", "recvfrom_into", "listen",
+                                   "accept", "settimeout", "setblocking", "setsockopt", "getsockopt", "shutdown",
+                                   "close", "fileno", "getsockname", "getpeername", "makefile", "gettimeout",
+                                   "__enter__", "__exit__"})
+_HTTP_ON_CONNECTION = frozenset({"getresponse", "close", "set_debuglevel", "putheader", "endheaders", "connect"})
+_SESSION_METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "request"})
+
+
+def reader_python_enabled() -> bool:
+    """KAVACH_READER_PYTHON: on / 1 / true / yes. Off unless set."""
+    return os.environ.get("KAVACH_READER_PYTHON", "off").strip().lower() in _TRUE
+
 
 class _Uncovered(Exception):
     pass
@@ -144,7 +187,7 @@ def lines(code: str) -> Optional[List[str]]:
     if sum(1 for _ in ast.walk(tree)) > _MAX_NODES:
         return None
     try:
-        return _Analysis(tree).run()
+        return _Analysis(tree, extended=reader_python_enabled()).run()
     except (_Uncovered, RecursionError):
         return None
 
@@ -154,8 +197,12 @@ def is_covered(code: str) -> bool:
 
 
 class _Analysis:
-    def __init__(self, tree: ast.AST) -> None:
+    def __init__(self, tree: ast.AST, extended: bool = False) -> None:
         self.tree = tree
+        self.extended = extended
+        self.objects: Dict[str, Tuple[str, Optional[str]]] = {}   # name -> (kind, base address or None)
+        self.named: Set[str] = set()          # socket objects whose destination the program names
+        self.needs_named: Set[str] = set()    # socket objects used on their connection
         self.aliases: Dict[str, str] = {}
         self.defined: Set[str] = set()
         self.assign_count: Dict[str, int] = {}
@@ -178,6 +225,8 @@ class _Analysis:
             self._check_node(node)
         if self.reads_env and self.contacts_out:
             self.fail("environment read in a program that contacts the network or runs a process")
+        if self.needs_named - self.named:
+            self.fail("socket used without a named destination")
         return [text for _, _, text in sorted(self.effects)]
 
     def _collect(self) -> None:
@@ -185,13 +234,18 @@ class _Analysis:
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     root = alias.name.split(".", 1)[0]
-                    if root not in _ALLOWED_ROOTS:
+                    if self.extended and alias.name in _EXT_MODULES:
+                        pass
+                    elif root not in _ALLOWED_ROOTS:
                         self._project_import(root, alias.name)
                     self.aliases[alias.asname or root] = alias.name if alias.asname else root
             elif isinstance(node, ast.ImportFrom):
                 if node.level or not node.module:
                     self.fail("import from " + str(node.module))
-                if node.module.split(".", 1)[0] not in _ALLOWED_ROOTS:
+                if self.extended and (node.module in _EXT_MODULES or (
+                        node.module == "http" and all(a.name == "client" for a in node.names))):
+                    pass
+                elif node.module.split(".", 1)[0] not in _ALLOWED_ROOTS:
                     self._project_import(node.module.split(".", 1)[0], node.module)
                     for alias in node.names:
                         self._project_import(node.module.split(".", 1)[0], node.module + "." + alias.name)
@@ -226,6 +280,66 @@ class _Analysis:
         for node in self.tree.body:   # top-level `NAME = <expr>` only
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
                 self.module_assign[node.targets[0].id] = node.value
+        if self.extended:
+            self._collect_objects()
+
+    def _ctor_kind(self, node: ast.AST) -> Optional[Tuple[str, Optional[str]]]:
+        """(kind, base address) when `node` is a call of a modelled constructor, else None."""
+        if not isinstance(node, ast.Call):
+            return None
+        qual = self._call_qual(node)
+        if qual in _SOCKET_CTORS:
+            if qual == "socket.create_connection":
+                return ("socket", "connected")      # its address is read where the call is checked
+            udp = any(self._qual(a) == "socket.SOCK_DGRAM" for a in list(node.args) + [k.value for k in node.keywords])
+            family = node.args[0] if node.args else self._kw(node, "family")
+            if family is not None and self._qual(family) not in ("socket.AF_INET", "socket.AF_INET6"):
+                return ("socket-other", None)       # AF_UNIX and the rest: an address that is not (host, port)
+            return ("socket-udp" if udp else "socket", None)
+        if qual in _HTTP_CTORS:
+            host = node.args[0] if node.args else self._kw(node, "host")
+            port = node.args[1] if len(node.args) > 1 else self._kw(node, "port")
+            host_text = self.const(host)
+            if host_text is None or (port is not None and not (isinstance(port, ast.Constant) and (
+                    port.value is None or (isinstance(port.value, int) and not isinstance(port.value, bool))))):
+                return ("http-unknown", None)
+            base = _HTTP_CTORS[qual] + "://" + host_text
+            if port is not None and port.value is not None:
+                base += ":%d" % port.value
+            return ("http", base)
+        if qual in _SESSION_CTORS:
+            return ("session", None)
+        return None
+
+    def _call_qual(self, node: ast.Call) -> Optional[str]:
+        qual = self._qual(node.func)
+        if isinstance(node.func, ast.Name) and self.assign_count.get(node.func.id, 0) == 0 and node.func.id in self.aliases:
+            qual = self.aliases[node.func.id]
+        return qual
+
+    def _collect_objects(self) -> None:
+        """Names bound exactly once to a modelled constructor (`s = socket.socket()`, `with
+        http.client.HTTPConnection(h) as c`), or to the connection `accept()` returns on such a socket."""
+        for _ in range(2):            # twice, so `conn, addr = s.accept()` after `s = ...` is found
+            for node in ast.walk(self.tree):
+                pairs = []
+                if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                    pairs.append((node.targets[0], node.value))
+                elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+                    pairs.append((node.optional_vars, node.context_expr))
+                for target, value in pairs:
+                    if isinstance(target, ast.Name) and self.assign_count.get(target.id) == 1:
+                        kind = self._ctor_kind(value)
+                        if kind is not None:
+                            self.objects[target.id] = kind
+                            if kind[1] == "connected":
+                                self.named.add(target.id)
+                    elif (isinstance(target, ast.Tuple) and target.elts and isinstance(target.elts[0], ast.Name)
+                          and self.assign_count.get(target.elts[0].id) == 1 and isinstance(value, ast.Call)
+                          and isinstance(value.func, ast.Attribute) and value.func.attr == "accept"
+                          and isinstance(value.func.value, ast.Name)
+                          and self.objects.get(value.func.value.id, ("",))[0].startswith("socket")):
+                        self.objects[target.elts[0].id] = ("socket-accepted", value.func.value.id)
 
     def _project_import(self, root: str, name: str) -> None:
         prefixes = {".".join(name.split(".")[:i]) for i in range(1, name.count(".") + 2)}
@@ -401,6 +515,8 @@ class _Analysis:
 
     def _qualified_call(self, node: ast.Call, qual: str) -> None:
         args = node.args
+        if self.extended and self._extended_call(node, qual):
+            return
         if qual == "io.open":
             return self._open(node, args[0] if args else self._kw(node, "file"),
                               args[1] if len(args) > 1 else self._kw(node, "mode"))
@@ -438,7 +554,7 @@ class _Analysis:
             if qual.startswith("os.environ") or qual == "os.getenv":
                 self.reads_env = True
             return
-        elif qual.split(".", 1)[0] in _PURE_MODULES:
+        elif qual.split(".", 1)[0] in _PURE_MODULES or (self.extended and qual.split(".", 1)[0] in _EXT_PURE_ROOTS):
             return
         elif qual.split(".", 1)[0] in self.project_modules:
             return   # project code: same trust as running the project's tests
@@ -479,8 +595,149 @@ class _Analysis:
         else:
             self.add(node, self.need(first, "command given to " + qual))
 
+    # ---- reader-python (KAVACH_READER_PYTHON) ------------------------------------------------------
+
+    def _extended_call(self, node: ast.Call, qual: str) -> bool:
+        """True when `qual` is one of the readings added by the reader-python plan (handled here)."""
+        if qual in _EXEC_V or qual in _EXEC_L or qual in _SPAWN_V or qual in _SPAWN_L or qual in _POSIX_SPAWN:
+            words = self._exec_words(node, qual)
+            self.contacts_out = True
+            self.add(node, " ".join(shlex.quote(w) for w in words))
+            return True
+        if qual == "os.open":
+            target = self.path(node.args[0] if node.args else self._kw(node, "path"), "path given to os.open")
+            flags = self._flag_names(node.args[1] if len(node.args) > 1 else self._kw(node, "flags"))
+            quoted = shlex.quote(target)
+            if flags & _O_WRITE:
+                self.add(node, (": >> " if "O_APPEND" in flags else ": > ") + quoted)
+            if "O_RDWR" in flags or not flags & {"O_WRONLY", "O_RDWR"}:
+                self.add(node, "cat " + quoted)
+            return True
+        if qual == "socket.create_connection":
+            address = node.args[0] if node.args else self._kw(node, "address")
+            host, port = self._address(address, "address given to socket.create_connection")
+            self.contacts_out = True
+            self.add(node, "nc %s %s" % (shlex.quote(host), port))
+            return True
+        if qual in _SOCKET_CTORS or qual in _HTTP_CTORS or qual in _SESSION_CTORS:
+            return True    # building the object contacts nothing; its methods are read below
+        return False
+
+    def _exec_words(self, node: ast.Call, qual: str) -> List[str]:
+        if node.keywords:
+            self.fail("keyword arguments to " + qual)
+        a = node.args
+        try:
+            if qual in _EXEC_V or qual in _POSIX_SPAWN:
+                file, argv = a[0], a[1]
+            elif qual in _SPAWN_V:
+                file, argv = a[1], a[2]
+            elif qual in _EXEC_L:
+                file, argv = a[0], ast.Tuple(elts=a[1:len(a) - _EXEC_L[qual]])
+            else:
+                file, argv = a[1], ast.Tuple(elts=a[2:len(a) - _SPAWN_L[qual]])
+        except IndexError:
+            self.fail("arguments of " + qual)
+        if not isinstance(argv, (ast.List, ast.Tuple)):
+            self.fail("argument list of " + qual + " is not a literal")
+        rest = [self.need(e, "argument of " + qual) for e in argv.elts]
+        return [self.need(file, "program given to " + qual)] + rest[1:]
+
+    def _name_qual(self, node: ast.AST) -> Optional[str]:
+        qual = self._qual(node)
+        if qual is None and isinstance(node, ast.Name) and self.assign_count.get(node.id, 0) == 0:
+            qual = self.aliases.get(node.id)
+        return qual
+
+    def _flag_names(self, node: Optional[ast.AST]) -> Set[str]:
+        """The os.O_* names a flags expression is built from (`os.O_WRONLY | os.O_CREAT`), else uncovered."""
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            return self._flag_names(node.left) | self._flag_names(node.right)
+        qual = self._name_qual(node) if node is not None else None
+        if qual and qual.startswith("os.O_"):
+            return {qual[3:]}
+        self.fail("flags given to os.open are not os.O_* names")
+        return set()
+
+    def _address(self, node: Optional[ast.AST], what: str) -> Tuple[str, str]:
+        """An AF_INET/AF_INET6 address written as a literal (host, port) pair."""
+        if not isinstance(node, ast.Tuple) or len(node.elts) < 2:
+            self.fail(what + " is not a literal (host, port)")
+        host = self.need(node.elts[0], what)
+        port = node.elts[1]
+        if not (isinstance(port, ast.Constant) and isinstance(port.value, int) and not isinstance(port.value, bool)):
+            self.fail(what + ": port is not a literal")
+        return host, str(port.value)
+
+    def _receiver(self, node: ast.AST) -> Optional[Tuple[str, Optional[str], Optional[str]]]:
+        """(kind, base, name) of a modelled object a method is called on, else None."""
+        if isinstance(node, ast.Name) and node.id in self.objects:
+            kind, base = self.objects[node.id]
+            return kind, base, node.id
+        found = self._ctor_kind(node)
+        return (found[0], found[1], None) if found is not None else None
+
+    def _object_method(self, node: ast.Call, attr: str, kind: str, base: Optional[str], name: Optional[str]) -> None:
+        args = node.args
+        if kind.startswith("socket"):
+            if kind == "socket-other":
+                self.fail("socket of a family whose address is not (host, port)")
+            if attr in ("connect", "connect_ex"):
+                host, port = self._address(args[0] if args else None, "address given to socket.connect")
+                self.contacts_out = True
+                self.add(node, "nc %s%s %s" % ("-u " if kind == "socket-udp" else "", shlex.quote(host), port))
+                if name:
+                    self.named.add(name)
+            elif attr == "sendto":
+                host, port = self._address(args[-1] if len(args) >= 2 else None, "address given to socket.sendto")
+                self.contacts_out = True
+                self.add(node, "nc -u %s %s" % (shlex.quote(host), port))
+                if name:
+                    self.named.add(name)
+            elif attr == "bind":
+                host, port = self._address(args[0] if args else None, "address given to socket.bind")
+                self.contacts_out = True
+                self.add(node, "nc -l %s%s" % (shlex.quote(host) + " " if host else "", port))
+                if name:
+                    self.named.add(name)
+            elif attr in _SOCKET_ON_CONNECTION:
+                if kind == "socket-accepted":
+                    self.needs_named.add(base)          # the listening socket it came from
+                elif name:
+                    self.needs_named.add(name)
+                elif base != "connected":
+                    self.fail("socket used without a named destination")
+            else:
+                self.fail("socket method " + attr)
+            return
+        if kind in ("http", "http-unknown"):
+            if attr == "request":
+                if kind == "http-unknown":
+                    self.fail("host of an http.client connection is not a literal")
+                method = self.need(args[0] if args else self._kw(node, "method"), "method given to request")
+                url = self.need(args[1] if len(args) > 1 else self._kw(node, "url"), "address given to request")
+                body = args[2] if len(args) > 2 else self._kw(node, "body")
+                self.contacts_out = True
+                full = shlex.quote(base + url)
+                if body is not None or method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
+                    self.add(node, "curl -X POST --data-binary @- " + full)
+                else:
+                    self.add(node, "curl -fsSL " + full)
+            elif attr not in _HTTP_ON_CONNECTION:
+                self.fail("http.client method " + attr)
+            return
+        # requests.Session
+        if attr in _SESSION_METHODS:
+            self._network(node, "requests." + attr)
+        elif attr in _DANGEROUS_METHODS or attr in _PATH_METHODS:
+            self.fail("session method " + attr)
+
     def _method_call(self, node: ast.Call, func: ast.Attribute) -> None:
         attr = func.attr
+        if self.extended:
+            found = self._receiver(func.value)
+            if found is not None:
+                return self._object_method(node, attr, *found)
         if attr == "replace":
             # str.replace takes (old, new); pathlib's takes one argument.
             if len(node.args) + len(node.keywords) >= 2:
