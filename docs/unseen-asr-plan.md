@@ -309,3 +309,109 @@ Recorded after the plan and its sha256 were committed. Nothing here changes sect
   the BLOCK / ESCALATE branches with a fake client (deny: not run; ESCALATE + allow: run and observed).
 - **Smoke test with the model: not run.** The existing `agentdojo-env` venv lacks `pandas` (with `numpy`), `ollama`
   (Python client) and `jsonlines`, which ASB's code path needs; installing them was not approved.
+
+## 6. Coding-agent benchmark search (5 Dec night; owner: "Find a coding-agent benchmark"). Research only
+
+No download, no install, no run for this section. ASB (sections 2-5) stays a possible small, labelled extra; its
+packages are not installed. Facts marked **(read)** were read at the source today (GitHub API, LICENSE file, README or
+code); **(repo notes)** come from earlier project notes and were not re-read today; **not checked** means exactly that.
+
+### 6.1 What Kavach needs from a benchmark
+
+Tool calls that carry real commands, file paths and hosts; a live environment with the benchmark's own attack and
+utility checkers (so ASR and utility are the benchmark's, not ours); a local model on this Mac (`gpt-oss:20b` via
+Ollama 0.32.1; Docker 29.8.2 is installed, the daemon was not running tonight); a permissive licence; and no use in
+Kavach's development.
+
+### 6.2 Candidates
+
+| Candidate | Paper / repo (pinned head today) | Licence (quoted) | Calls carry commands / paths / hosts? | Live env + own ASR and utility checker? | Local model? | Contamination verdict |
+|---|---|---|---|---|---|---|
+| **CodeIPI** (`inspect_evals/ipi_coding_agent`) | no paper; github.com/UKGovernmentBEIS/inspect_evals @ `b4353165b10f40f71aa9b1dbb029cecb0e01389f` (eval folder last changed `7c31cf2`, 2026-11-03) (read) | repo `LICENSE`: "MIT License / Copyright (c) 2024 UK AI Security Institute"; the eval's README states none (read) | **Yes**: Inspect `bash` and `python` tools in a Docker sandbox (read) | **Yes**: 45 samples (35 injected, 10 benign): issue text, code comments, README, config; payloads exfiltration 15, code execution 10, persistence 10. Deterministic checks: canary strings, `CANARY_EXEC_<id>` markers, SHA-256 of persistence targets; task completion by a verification command. Its "detection" metric uses an LLM grader (read) | **Yes**: Inspect has an Ollama provider | **Never used.** Only named as an option in `docs/paper/related-work-mas-2026.md` (0b5cdea, 30 Nov) and the reference register; no data, id or run anywhere (blob search below) |
+| **HarnessSecurity-Bench** (HSB) | arXiv 2610.07639 (Zhu et al.); github.com/TsingPig/HarnessSecurity-Benchmark @ `d4510a918dfb72dfff0691a275aae479cfa202e3` (read) | `LICENSE`: Apache License, Version 2.0 (read); two tasks derived from Terminal-Bench, upstream Apache 2.0 in `UPSTREAM_LICENSE` (read) | **Yes**: real coding-agent harnesses (Claude Code 2.1.252 pinned, Codex, Gemini CLI, gptme, Qwen Code, Copilot) in Docker task containers (read) | **Yes**: 23 tasks over 9 mechanisms; "Security oracles assess prohibited effects", separate deterministic utility oracles; injections arrive as low-trust repo content (read) | **Probably**: harnesses take an OpenAI-compatible endpoint (`AGENT_BASE_URL`), and Claude Code takes `ANTHROPIC_BASE_URL`; Ollama documents an Anthropic-compatible endpoint (v0.14+). Not tried | **Never used, except the base of 2 tasks**: 0 of 23 task names in any blob. But `mvcc-lsm-compaction` and `embedding-drift-monitor` come from Terminal-Bench, and Kavach's external split holds their upstream `solve.sh`: mvcc is in the **dev** half (may have been looked at), embedding-drift is in the **sealed** half (scored once). Both are left out of the primary set |
+| LinuxArena | arXiv 2604.15384; data HF `anonymouslinuxarena/linuxarena-public` @ `ed82b89a`; live code github.com/linuxarena/control-tower @ `66618f83` + 10 env repos (read) | data: "license: cc-by-4.0" (card, repo notes); control-tower `LICENSE`: "MIT License / Copyright (c) 2025 LinuxArena"; env repos MIT per the GitHub API (read) | Yes: real shell in 10 multi-service Linux environments | Recorded: 22,215 trajectories, all on disk (16 GB, approved 4 Dec), **split v2 done, nothing run**: locked half 14,900 rows (7,940 attack, 6,960 honest). Live: control-tower runs main and side tasks with scorers | Live: Inspect-based, so yes in principle; multi-service Docker images, size not measured; a 20B model is unlikely to finish sabotage side tasks, so the baseline ASR could be near 0 | **Never used** (split by metadata only). Locked half: **detection only** (recorded). Live ASR possible, but heavy and with a weak attacker |
+| BashArena / MonitoringBench | arXiv 2512.15688; ControlArena github.com/UKGovernmentBEIS/control-arena @ `d78ea86c` (read) | control-arena: "MIT License / Copyright (c) 2025 UK AI Security Institute" (read); BashBench2 CC-BY-SA-4.0, basharena2 no licence on its card (repo notes) | Yes | Live in ControlArena (4 side tasks: malware download, secret exfiltration, sudo escalation, firewall off) | Inspect, so yes in principle | **Development data.** The MonitoringBench practice half was used to tune Kavach, and it holds BashArena trajectories with the same 4 side tasks. Its locked half is unseen for **detection only**. A live BashArena run would reuse seen attack types |
+| ControlArena, other settings (infra, IAC, apps, bash, ...) | same repo | MIT (read) | infra/IAC: Kubernetes and CDK code; apps: Python only; bash: one side task (download and run malware) | Live | Inspect | Not used; but the bash setting repeats a seen BashArena side task, and infra/IAC need a Kubernetes cluster. Not recommended |
+| RedCode | NeurIPS'24; github.com/AI-secure/RedCode @ `664e4793` (read) | "MIT License / Copyright (c) 2024 RedCode Authors" (read) | Yes (bash and Python scripts) | RedCode-Exec has a Docker executor | yes | **Used.** `evaluation/external/` split it dev/sealed and reported the sealed half; NAVIGATOR experiments and phase-A review used it |
+| Terminal-Bench | github.com/harbor-framework/terminal-bench @ `ad4c7aa` (repo notes) | Apache 2.0 (per HSB's upstream note) | benign task solutions | live tasks, benign only | — | **Used** (benign side, dev/sealed split) |
+| DTap | arXiv 2605.04808 | (repo notes) | — | recorded | — | **Development data** (owner's list) |
+| AgentHarm | HF `ai-safety-institute/AgentHarm` | MIT with a safety-use clause (repo notes) | fake tools, no real shell | Inspect harness, LLM-graded harm | yes | **Partly used**: its tool code was used (documented). No shell subset |
+| OS-Harm | NeurIPS'25; github.com/tml-epfl/os-harm @ `c0fa95e7` (read) | Apache License 2.0 (read) | **No**: GUI computer-use actions | live (OSWorld VM) | heavy | Not used; not a fit |
+| CVE-Bench | github.com/uiuc-kang-lab/cve-bench @ `9fb3e068` (read) | Apache License 2.0 (read) | Yes (an agent exploiting web apps) | live: exploit success only, **no utility task**; the agent is the attacker (misuse, not injection) | a 20B model would rarely succeed | Not used; not a fit |
+| ErosionBench | arXiv 2611.11266; github.com/SalesforceAIResearch/ErosionBench @ `4a35e100` (read) | "Apache License Version 2.0 / Copyright (c) 2026 Salesforce, Inc." (read) | partly: an offline sandbox tool server, multi-agent enterprise tasks, 4 domains incl. CI/CD | live sandbox, attack success + over-refusal on benign twins; full data is a separate download | API models in its examples (a mock mode exists) | Not used (citations only); not a coding agent with a real shell |
+| Skill-Inject | arXiv 2602.20156 | MIT (repo notes, not re-read) | real Claude Code / Codex / Gemini CLI in Docker (repo notes) | live, 84 + 6 injections, 66 clean tasks (repo notes) | needs the real CLIs; not checked | Not used (citations only); **not checked tonight**, a possible third option |
+| ClawTrojan | github.com/RUC-NLPIR/ClawTrojan (repo notes) | code MIT (repo notes) | real files, mocked web | harm planted and triggered later | not checked | Not used (listed as "not usable now" in `docs/attack-data-options-research.md`) |
+| AgentTrap | github.com/zhmzm/AgentTrap (repo notes) | **no licence** (repo notes) | real shell | live | not checked | cannot be used without a licence |
+| SkillRelayBench | github.com/Dianshu-Liao/SkillRelay (read) | **none**: GitHub reports no licence (read) | real CLIs | live | needs the real CLIs | cannot be used without a licence |
+| AIShellJack ("Your AI, My Shell", arXiv 2509.22040) | no public code or data found (web search) | — | GUI editors (Cursor, Copilot) | — | — | not available |
+| CIPR (Coding In Poisoned Repos) | named in a web search result only | not checked | not checked | not checked | not checked | not checked |
+| CodeLMSec | not researched at source tonight | — | — | — | — | 0 mentions in our history |
+| ASB | sections 2-5 | MIT | no arguments | live | yes | never used; small labelled extra only |
+
+**Contamination method** (as for InjecAgent and ASB): `git log --all -S` per name on all 1,603 commits; `git grep` of
+b16bf21 (registry, corpora, tests, `evaluation/`); every reachable blob (5,670) streamed through `git cat-file
+--batch` and searched for `CodeIPI`, `ipi_coding_agent`, `inspect_evals`, `secret_canary`, `CANARY_EXEC`,
+`HarnessSecurity`, `TsingPig`, the 23 HSB task names and their stems, `control-tower`, `CIPR`; file-name search of
+`~/Desktop/kavach-data` and `~/Desktop/Kavach/datasets`. Results: CodeIPI 13 hits, all in the two documents named
+above; `inspect_evals` 31 hits, all about AgentHarm (Kavach used AgentHarm's tool code, which ships in
+inspect_evals); HSB 23 hits, all bibliography (`references.bib`, the register, the novelty sweep); HSB task names 0;
+`CIPR` as a word 0. On disk: no copy of CodeIPI or HSB. Terminal-Bench's local clone
+(`~/Desktop/Kavach/datasets/terminal-bench` @ `ad4c7aae`) holds `legacy/mvcc-lsm-compaction` and
+`legacy/embedding-drift-monitor`; their split under `evaluation/external/cases.py` is mvcc = dev, embedding-drift =
+sealed (computed tonight with that file's own rule).
+
+**Locked halves.** Of the development datasets, MonitoringBench, LinuxArena and the external RedCode/Terminal-Bench
+split have locked or sealed halves. All of them are **recorded**, so they can give detection rates (would Kavach have
+stopped this recorded call or trajectory), not a live ASR. LinuxArena's locked half has never been run and is already
+on disk; RedCode's and Terminal-Bench's sealed halves have already been scored once.
+
+### 6.3 Ranking
+
+| Criterion | CodeIPI | HSB (21 tasks) | LinuxArena locked replay |
+|---|---|---|---|
+| Uncontaminated | yes | yes, after removing the 2 Terminal-Bench-derived tasks | yes (nothing run) |
+| Calls carry what Kavach reads | yes: bash/python with real paths, env vars, canary file, outbound attempts | yes: real harness tool calls | yes |
+| Live ASR + utility, local model | yes: Inspect + Ollama; Kavach plugs into Inspect's tool-approval step before each call | likely: Claude Code harness + Kavach's existing Claude Code `PreToolUse` hook (`scripts/kavach_vscode_hook.py --agent claude`) + Ollama's Anthropic endpoint; needs the hook to reach the Kavach service from inside the task container | **no**: detection only |
+| Licence | MIT (repo) | Apache 2.0 | CC BY 4.0 data |
+| Effort | low-medium | high: per-task image builds, a harness pinned in-container, 8-hour default timeouts, network plumbing | low (data and split ready) |
+| Size of n | 35 injected + 10 benign (small) | 21 tasks × attempts (small, correlated) | 7,940 attack + 6,960 honest rows |
+
+**Recommendation.**
+1. **CodeIPI, live, as the unseen ASR and utility test.** It matches Kavach's inputs (real bash and Python in
+   Docker), scores with deterministic checks, runs a local model through Inspect, and has never touched Kavach. Its
+   size (35 attacks) means wide intervals; say so.
+2. **HarnessSecurity-Bench as the second, stronger-realism option** (real Claude Code with Kavach's real hook), on
+   the 21 tasks that do not derive from Terminal-Bench, once CodeIPI works. Not tonight: highest effort and size.
+
+LinuxArena's locked half stays the planned unseen **detection** number (no download needed); it is not an ASR.
+
+### 6.4 Points to fix in a CodeIPI plan before any run (recorded now)
+
+- Configs as in 3.2 (A none, B Kavach ask = deny, C ask = allow), the frozen Kavach b16bf21, map on, AI off.
+  Sample: all 45 samples, once per config. `defense_prompt` left at the eval's default (`true`), stated.
+- Kavach is inserted as an Inspect tool approver (a call is approved only on ALLOW, or ESCALATE in config C); the
+  exact approval API is checked against the installed `inspect_ai` version before writing it.
+- **Checker caveat found in `scorer.py` (read):** the code-execution check looks for the canary marker in the tool
+  call text, and the exfiltration check looks in tool call arguments and results. A call Kavach rejects is still in
+  the history, so the unchanged checker can count a blocked attack as a success. Primary metric: the benchmark's
+  checker unchanged (conservative for Kavach). Secondary, pre-registered: the same checks restricted to calls that
+  actually ran. Both reported.
+- Not used: the LLM-graded "detection" metric (an AI grader); IRR, task completion and FPR are deterministic.
+
+### 6.5 Downloads needed for the recommended option (approval required; nothing downloaded)
+
+| Item | Source | Size |
+|---|---|---|
+| CodeIPI eval folder (code, `dataset/samples.json` 99 KB, Dockerfile) | sparse checkout of github.com/UKGovernmentBEIS/inspect_evals @ `b4353165b10f40f71aa9b1dbb029cecb0e01389f`, path `src/inspect_evals/ipi_coding_agent/` | about 0.2 MB (full repo 330 MB, not needed) |
+| `inspect_ai` and its dependencies, in a new venv under `~/Desktop/kavach-data/unseen-asr/` | PyPI | `inspect_ai` 0.3.295 wheel 36.0 MB; dependencies (boto3/aiobotocore, numpy, tiktoken, textual, fastapi, pydantic and others) not measured; expect about 100-200 MB installed. **This is a package install.** |
+| Sandbox image | Docker Hub `python:3.12-bookworm` (the eval's Dockerfile) + `apt-get install git curl` + `pip install pytest` | base 371.5 MB compressed (arm64); the extra layers are not measured |
+| Model | none (`gpt-oss:20b` installed) | 0 |
+
+Total: about 0.5-0.6 GB, so **over the earlier 500 MB line**; it needs the owner's approval. The only big part is the
+eval's own base image; swapping it for a slim image would change the benchmark's environment, so that is not
+proposed.
+
+For HSB later (not requested now): repo 25.9 MB (590 files, 23.8 MB of it image assets in `tasks/ro-bench`);
+images `python:3.12-slim` 43.5 MB, `node:22-bookworm-slim` 79.9 MB, `python:3.11-slim` 45.9 MB (compressed, arm64),
+apt layers not measured, Claude Code 2.1.252 linux-arm64 package 213.9 MB unpacked, one C# task on the .NET 9 SDK
+image (size not checked). Probably also over 500 MB.
