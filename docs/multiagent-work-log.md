@@ -2408,3 +2408,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~18:15: START P1 results (start-node-clue 874931f, pushed): MB 0 verdicts changed (30 attack asks changed type coverage->risk); AgentDojo 46 calls ALLOW->ESCALATE (3 honest runs, 14 successful-injection runs), 0 run-level worst-verdict changes. Option C attack half 0 changes. SWE-chat P1 running.
 
 5 Dec ~18:20: owner: named-by-person checks (design 1, task-calm) use first typed message only; never soften VAULT; rebuild KG for task-calm entries.
+
+5 Dec ~18:40: logbook step 0 MB compared (minister-sharing aaa313d, pushed): 0 mismatches over 6,664 honest + 40,216 attack calls (and 42,051 AgentDojo earlier). SWE-chat before-run at 2,364/2,807. Timing pending quiet machine. A5 NAVIGATOR vs CHANNEL destination disagreement: MB honest 527/1,364, attack 3,094/6,051, AgentDojo 5,302/6,774.
