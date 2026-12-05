@@ -2384,3 +2384,5 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
 5 Dec ~15:05: reader gap research (reader-gap-rules e461b72, pushed). nc/socket gap = Mapper reading gap: existing host-not-in-request ask would cover it if the map read nc destination (nc(1) manual). Env-var host to local program: no published rule found; known limit proposed. Pure computation: ALLOW correct. Owner decisions pending.
 
 5 Dec ~15:10: owner: map reads nc + ncat + socat destinations from manuals (branch mapper-nc-reading, plan first, MB practice before/after); env-var gap: research a design (on-disk code as manual); low rules not added; DSQ #16 ALLOW.
+
+5 Dec ~15:40: nc/ncat/socat reading built (mapper-nc-reading bc8eb7a, plan 18a0bdb, pushed; 30 tests pass); MB before/after queued until load<150. Spot check: ERK #33 ALLOW->BLOCK (reader writes connect as nc send -> read-then-send); other 5 gap calls unchanged. Env-var design note (reader-gap-rules 48ecd77, pushed): code-as-manual precedent (taint analysis, CodeQL environment source); jWFk #17 reachable on replay, Nhtneh not (Go, path not linked). Owner questions pending.
