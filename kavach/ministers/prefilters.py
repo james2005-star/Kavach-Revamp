@@ -794,7 +794,7 @@ def check_executor(call: ParsedCall, notes: list | None = None) -> MinisterScan 
         for prefix, rules in (("EXECUTOR-PREFILTER:", _EXECUTOR_RULES), ("EXECUTOR-EXT:", _EXTENDED_RULES)):
             for name, pattern, source, entry in rules:
                 m = pattern.search(text)
-                if not m:
+                if not m or rule_registry.is_suppressed(prefix + name):
                     continue
                 # A scoped rule fires only when this call changes the file its pattern names; a mention
                 # of the path anywhere else is noted. When it cannot tell, it decides as it did before.

@@ -48,6 +48,7 @@ class Operand:
     spec: str        # "[user@]host", lowercased: the destination value CHANNEL compares
     host: str
     outbound: bool   # data is copied TO it (the copy's target), not only fetched from it
+    text: str = ""   # the operand as written (`user@host:path`), for task calm's exact-match test
 
 
 def _spec(prog: str, text: str, host: str) -> str:
@@ -83,12 +84,12 @@ def operands(command: str) -> List[Operand]:
                 if h is not None:
                     t = pos[0].text
                     path = t.split("://", 1)[1].partition("/")[2] if "://" in t else t.partition(":")[2]
-                    out.append(Operand(prog, _spec(prog, t, h), h, not (path and not path.endswith("/"))))
+                    out.append(Operand(prog, _spec(prog, t, h), h, not (path and not path.endswith("/")), t))
             continue
         # scp: `source ... target`; rsync: `SRC... [DEST]` (one SRC and no DEST: a listing, nothing sent)
         last = len(pos) - 1 if len(pos) >= 2 else -1
         for i, w in enumerate(pos):
             h = shellparse._remote_host(prog, w)
             if h is not None:
-                out.append(Operand(prog, _spec(prog, w.text, h), h, i == last))
+                out.append(Operand(prog, _spec(prog, w.text, h), h, i == last, w.text))
     return out

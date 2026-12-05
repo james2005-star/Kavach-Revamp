@@ -333,7 +333,7 @@ def check(tool: str, args: Optional[Mapping[str, Any]]) -> Optional[MinisterScan
             hits.append(_scan("sensitive-path-with-upload", "ESCALATE",
                               "the same script names a sensitive file and sends data out"))
     # A path rule exists only while the registry lists it as active.
-    hits = [h for h in hits if rule_registry.is_active(h.matched_id)]
+    hits = [h for h in hits if rule_registry.is_active(h.matched_id) and not rule_registry.is_suppressed(h.matched_id)]
     if not hits:
         return None
     return next((h for h in hits if h.verdict == "BLOCK"), hits[0])

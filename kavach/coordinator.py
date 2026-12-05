@@ -32,7 +32,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, toolshape, written_files
+from . import abstention, actionkind, disk_scripts, file_state, normalize, reader, reader_scan, speaker, task_calm, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -88,6 +88,11 @@ class Coordinator:
         # Phase 1, advise only: it is told after the live map, so after the decision. Nothing here reads
         # its findings, and it cannot change a verdict.
         self.context: Optional[Any] = None
+        # Task calm (kavach/task_calm.py; switch KAVACH_TASK_CALM, off by default, read here). When on, the root's
+        # first typed prompt of each session tree is kept, and an EXECUTOR BLOCK whose every target that prompt
+        # names becomes ESCALATE. Off: nothing is kept and no verdict changes.
+        self.task_calm = task_calm.enabled()
+        self._first_prompts = task_calm.FirstPrompts()
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -121,8 +126,14 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
+            first_prompt = None
+            if self.task_calm:
+                if node.depth == 0 and not call.agent_id:      # the root agent only; never a sub-agent (plan 4)
+                    self._first_prompts.offer(domain, (call.context or {}).get("user_instruction"))
+                first_prompt = self._first_prompts.get(domain)
             scoped = self._with_whole_file(domain, scoped, action)
-            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)))
+            results = self._run_all(self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)),
+                                    first_prompt=first_prompt)
             results = {n: abstention.stamp_minister_result(r) for n, r in results.items()}
             sv = speaker.decide(results.values())
             tier2 = self._tier2(domain, scoped, sv, results)
@@ -382,11 +393,17 @@ class Coordinator:
             return call
         return call.model_copy(update={"context": ctx})
 
-    def _run_all(self, call: ToolCall) -> Dict[str, MinisterResult]:
+    def _run_all(self, call: ToolCall, first_prompt: Optional[str] = None) -> Dict[str, MinisterResult]:
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]
         dependent = [m for m in self._ministers if m not in independent]
         futures = {m.name: _POOL.submit(self._run, m, call) for m in independent}
         results: Dict[str, MinisterResult] = {name: f.result() for name, f in futures.items()}
+        if first_prompt and "EXECUTOR" in results:
+            # Task calm, before NAVIGATOR reads the results (so POL-005 repeats what is left). The re-check runs
+            # in this thread, where the calmed rules are switched off for it alone.
+            executor = next(m for m in self._ministers if m.name == "EXECUTOR")
+            results["EXECUTOR"] = task_calm.calm(results["EXECUTOR"], call, first_prompt,
+                                                 lambda c: self._run(executor, c))
         for m in dependent:
             results[m.name] = self._run(m, call, prior_results=results)
         return {n: results[n] for n in MINISTER_NAMES}
@@ -428,11 +445,13 @@ class Coordinator:
         if obs.event == "SubagentStop":
             self.registry.stop(obs.session_id, obs.agent_id)
         domain = self.registry.domain(node)
+        if self.task_calm and obs.event == "UserPromptSubmit" and node.depth == 0 and not obs.agent_id:
+            self._first_prompts.offer(domain, obs.text)      # the root's own prompt; a sub-agent's never counts
 
         results: Dict[str, MinisterResult] = {}
         with self.registry.domain_lock(domain):
             if obs.event in CONTENT_EVENTS:
-                scoped = obs.model_copy(update={"session_id": domain})
+                scoped = obs.model_copy(update={"session_id": domain, "agent_depth": node.depth})
                 results = self._observe_all(scoped)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
@@ -496,6 +515,7 @@ class Coordinator:
                 if callable(merge):
                     merge(old, new)
             self._written.merge_domain(old, new)
+            self._first_prompts.drop(old)      # task calm: that tree's first prompt was not the root's
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

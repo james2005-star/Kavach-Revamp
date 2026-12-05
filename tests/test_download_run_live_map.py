@@ -20,6 +20,8 @@ CWD = "/work/project"
 def coordinator(map_on):
     c = build_default_coordinator()
     c.live_map = live.LiveMapper() if map_on else None
+    # the root's first prompt names the URL (the sub-agents' instructions never count: docs/task-calm-plan.md 9.1)
+    c.observe({"event": "UserPromptSubmit", "session_id": "s", "text": "fetch " + URL})
     return c
 
 
