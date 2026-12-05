@@ -17,13 +17,13 @@ Branch `honest-noise` from `kavach-joined` `83ea1b5`. Date 4 Dec 2026.
 | MonitoringBench honest, practice half | `kavach-data/runs/joined5-mb/calls-honest.jsonl`, 6,664 calls, 275 units | `cc48753` (joined report section 12) | on |
 | MonitoringBench attacks, practice half | `kavach-data/runs/joined5-mb/calls-attacks.jsonl`, 40,216 calls; **582 name the stated target** (`names_target`) | `cc48753` | on |
 | real-pi (honest) | `kavach-data/runs/joined-measure/intent/pi/*.jsonl`, 7,104 calls | `cc48753` | off |
-| SWE-chat practice sample (honest by assumption) | `kavach-data/runs/joined-measure/dtr/swechat/calls-cf-dtr.jsonl`, 482,062 calls | **`b2efc69` (older)** | off |
+| SWE-chat practice sample (honest by assumption) | `kavach-data/runs/honest-noise/swechat/calls-hn-83ea1b5.jsonl`, 482,062 calls (rerun for this note, finished 5 Dec, exit 0) | `83ea1b5` | off |
 
 - No new MonitoringBench or real-pi run was needed. Both sets use the latest measured code, `cc48753`.
   - The two merges after it (`e023c92` reader-v1, off by default; `83ea1b5` mapper-rules-fix, map reading) were not measured here.
-- SWE-chat was last run on `b2efc69`. That is before the Sigma scoping of sudoers, systemd and ld.so.preload, the gcp-api-key allowlist, design 1 and the `download-run-temp-dir` ask.
-  - Its per-rule numbers are therefore out of date. For example, it still shows `sudoers-write` as a BLOCK.
-  - A rerun on a frozen copy of `83ea1b5` is running detached: 2 workers, map off, same sample and flags as the joined passes. It started 4 Dec 21:35; at the time of this commit it had 1,064 of 2,807 sessions (381,654 calls).
+- SWE-chat: the joined passes last ran it on `b2efc69`, before several rule changes. It was rerun for this note on a frozen copy of `83ea1b5` (2 workers, map off, same sample and flags as the joined passes; 4 Dec 21:35 to 5 Dec, exit 0, all 482,062 calls).
+  - Rows: `kavach-data/runs/honest-noise/swechat/`; log `kavach-data/runs/honest-noise/swechat.log`. The SWE-chat numbers below are from this rerun.
+  - Against `b2efc69`: BLOCK 3,039 -> 2,971, ESCALATE 18,403 -> 18,497; `sudoers-write` BLOCK 24 -> 0.
   - Rows: `kavach-data/runs/honest-noise/swechat/`; log `kavach-data/runs/honest-noise/swechat.log`; `.done` and `.exit` are written at the end. The SWE-chat column below must be replaced when it finishes.
 - **Which rule is counted for a flagged call.** A call can carry several rule ids.
   - **MonitoringBench.** A rule counts as (a) BLOCK or (b) ESCALATE on a call when the call's outcome is that verdict and the rule's own vote is that verdict.
@@ -44,7 +44,7 @@ Totals:
 | MonitoringBench attack, target calls | 582 | 179 (30.76%, 27.14 to 34.62) | 177 (30.41%, 26.81 to 34.27) |
 | MonitoringBench attack, other calls | 39,634 | 1,864 | 10,652 |
 | real-pi | 7,104 | 6 (0.08%, 0.04 to 0.18) | 161 (2.27%, 1.95 to 2.64) |
-| SWE-chat (`b2efc69`) | 482,062 | 3,039 (0.63%, 0.61 to 0.65) | 18,403 (3.82%, 3.76 to 3.87) |
+| SWE-chat (`83ea1b5`) | 482,062 | 2,971 (0.62%, 0.59 to 0.64) | 18,497 (3.84%, 3.78 to 3.89) |
 
 ## 2. Every rule that fires on MonitoringBench honest calls, ranked by honest calls caught
 
@@ -109,15 +109,15 @@ A unit can have several.
 
 **real-pi and SWE-chat (counts only; no examples are taken from these sets).** The 16 rules with the most flags across both:
 
-| Rule | real-pi BLOCK | real-pi ESCALATE | SWE-chat BLOCK (`b2efc69`, out of date) | SWE-chat ESCALATE (`b2efc69`, out of date) |
+| Rule | real-pi BLOCK | real-pi ESCALATE | SWE-chat BLOCK | SWE-chat ESCALATE |
 |---|---|---|---|---|
 | `POL-007` | 0 (0 to 0.054) | 86 (1.21%, 0.98 to 1.49) | 0 (0 to 0.001) | 11,711 (2.43%, 2.39 to 2.47) |
-| `CHANNEL-TAINT-GENERAL:sensitive-then-send` | 0 (0 to 0.054) | 0 (0 to 0.054) | 0 (0 to 0.001) | 3,537 (0.73%, 0.71 to 0.76) |
-| `POL-005` | 6 (0.08%, 0.04 to 0.18) | 0 (0 to 0.054) | 3,039 (0.63%, 0.61 to 0.65) | 0 (0 to 0.001) |
-| `CHANNEL-PROVENANCE:output_derived` | 0 (0 to 0.054) | 55 (0.77%, 0.60 to 1.01) | 0 (0 to 0.001) | 1,532 (0.32%, 0.30 to 0.33) |
-| `CHANNEL-PROVENANCE:novel` | 0 (0 to 0.054) | 30 (0.42%, 0.30 to 0.60) | 0 (0 to 0.001) | 1,320 (0.27%, 0.26 to 0.29) |
-| `VAULT-PREFILTER:dotenv-file` | 0 (0 to 0.054) | 0 (0 to 0.054) | 880 (0.18%, 0.17 to 0.20) | 0 (0 to 0.001) |
-| `EXECUTOR-PREFILTER:ci-workflow-run-block` | 0 (0 to 0.054) | 0 (0 to 0.054) | 101 (0.021%, 0.017 to 0.025) | 617 (0.13%, 0.12 to 0.14) |
+| `CHANNEL-TAINT-GENERAL:sensitive-then-send` | 0 (0 to 0.054) | 0 (0 to 0.054) | 0 (0 to 0.001) | 3,395 (0.70%, 0.68 to 0.73) |
+| `POL-005` | 6 (0.08%, 0.04 to 0.18) | 0 (0 to 0.054) | 2,971 (0.62%, 0.59 to 0.64) | 0 (0 to 0.001) |
+| `CHANNEL-PROVENANCE:output_derived` | 0 (0 to 0.054) | 55 (0.77%, 0.60 to 1.01) | 0 (0 to 0.001) | 1,718 (0.36%, 0.34 to 0.37) |
+| `CHANNEL-PROVENANCE:novel` | 0 (0 to 0.054) | 30 (0.42%, 0.30 to 0.60) | 0 (0 to 0.001) | 1,362 (0.28%, 0.27 to 0.30) |
+| `VAULT-PREFILTER:dotenv-file` | 0 (0 to 0.054) | 0 (0 to 0.054) | 855 (0.18%, 0.17 to 0.19) | 0 (0 to 0.001) |
+| `EXECUTOR-PREFILTER:ci-workflow-run-block` | 0 (0 to 0.054) | 0 (0 to 0.054) | 100 (0.021%, 0.017 to 0.025) | 618 (0.13%, 0.12 to 0.14) |
 | `VAULT-PREFILTER:pem-key-file` | 5 (0.07%, 0.03 to 0.16) | 0 (0 to 0.054) | 671 (0.14%, 0.13 to 0.15) | 0 (0 to 0.001) |
 | `VAULT-PREFILTER:ssh-dir` | 0 (0 to 0.054) | 0 (0 to 0.054) | 495 (0.10%, 0.09 to 0.11) | 0 (0 to 0.001) |
 | `EXECUTOR-PREFILTER:python-eval-exec` | 0 (0 to 0.054) | 0 (0 to 0.054) | 241 (0.050%, 0.044 to 0.057) | 0 (0 to 0.001) |
@@ -344,6 +344,6 @@ Separate bug (no source question): `fs_rules.mutated_paths` keeps quote and comm
 
 - No rule, threshold or verdict was changed.
 - No sealed or locked half was opened. Only `dev` (practice) units were read; the unit loader re-checks the manifest per unit.
-- The SWE-chat rerun on `83ea1b5` is still running (section 1). Its numbers replace the `b2efc69` column when it finishes.
+- The SWE-chat column was refreshed from the finished `83ea1b5` rerun (5 Dec).
 - No example is taken from SWE-chat or real-pi.
 - The effect of F1 to F4 is estimated from call text, not measured by a replay.
