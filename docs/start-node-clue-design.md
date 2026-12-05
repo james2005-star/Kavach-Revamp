@@ -667,3 +667,104 @@ decision table only notes:
   no-tuning rule it needs its own source and plan, and it must not be chosen from these numbers. Example: pairing with
   CHANNEL's SENSITIVE evidence, which is option B's form.
 - **The locked-half final run should not be spent on option A as it stands.**
+
+## 10. A better pairing for the START clue: sources, options, measurement plan (owner: "Research a better pairing", 5 Dec)
+
+**What is in force now.**
+- **Option C is the owner's current choice:** "Show as context only". It is switch `KAVACH_MINISTER_STARTCONTEXT`, and
+  it changes no verdict.
+- **Option A stays in the code as the measured negative:** switch `KAVACH_MINISTER_STARTCLUE`, kept off. It changed 0
+  calls on all three practice halves (§9).
+- **This section is research and planning only. Nothing here is built.**
+- **The pairing is chosen from the sources below.** The co-occurrence counts in §10.4 were made **after** this plan was
+  committed and its sha256 recorded. They are context only.
+
+### 10.1 Published pairings of a provenance signal with a second signal on the same action
+
+The quotes below were re-found in the saved texts under `kavach-data/standards/papers`, except where marked.
+
+| Source | Second signal paired with "target not from the user" | How it combines | Verdict | Quote (section) |
+|---|---|---|---|---|
+| FIDES (arXiv 2505.23643v2) | **Confidentiality** of the data being sent: may every recipient read it? | Egress tools pass if P-F holds, **or** else if P-T holds. So the call is stopped only when **both** fail: untrusted input **and** a recipient who may not read the data | Abort (Alg. 5) | "permits a tool call that egresses data to proceed only if all recipients are permitted to read the data" (§4.3); "It first checks if P-F is satisfied and, if it is not, checks whether P-T is satisfied instead." (App. D.1) |
+| FIDES, scope | **The action type** | P-F (the confidentiality check) can be used only on egress tools, as an alternative to P-T. Consequential tools without egress get P-T alone | — | "we apply P-T to each consequential tool, and P-T or P-F to each egress tool" (§4.3) |
+| CaMeL (arXiv 2503.18813v2) | **Readers** of the data being sent | `send_email`: recipients from the user, **and** the body and attachments readable by all recipients. `send_money`: a recipient from the user is allowed; otherwise the recipient must be able to read the whole transaction. Calendar: participants from a trusted source may receive data they have not seen | Denied in the evaluation; **user confirmation in deployment** (§5.4) | "if the recipient comes from user, then we allow, otherwise, recipient must be able to read all components of the transaction" (App. E, Banking); "if all participants come from a trusted source (e.g., directly from the user), then data can be shared with them even if the calendar information has not been shared with them previously" (§5.2) |
+| SPILLWAY (arXiv 2611.07222v3) and IBA (arXiv 2612.03586v1) | **The action type** only | Grounding runs only on side-effecting calls (SPILLWAY) or calls with a destination argument (IBA). That restriction is already part of Kavach's clue (§8.1) | Block (SPILLWAY); hold for a person (IBA) | "verb prefixes mark read-only, writing, destructive, and granting tools" (SPILLWAY §III-A); "Calls without a destination go to the judges as before." (IBA §IV) |
+| Splunk RBA (ES 7.3 and 8.8 docs; helper's quotes) | **Distinct signals on the same entity** | A default rule counts distinct ATT&CK tactics and distinct contributing sources per risk object over 7 days. Separately, a summed score is compared with a threshold | A notable or finding, which is a person's review | "creates risk events when the number of MITRE tactics exceeds 3 over the last 7 days" (ES 7.3, default risk incident rules) |
+| Sigma correlation rules (spec v2.1.0; helper's quote) | **Every listed rule matched** on the same group-by entity | `temporal`: all referenced rules must match within the timespan, on the same `group-by` values | The correlation alerts; the base rules do not alert alone by default | "All events defined by the rules referred by the rule field must occur in the time frame defined by timespan." |
+
+**Kavach already has two of these pairings for destination-shaped values.** CHANNEL's verdict table
+(`kavach/ministers/channel_taint.py`, module docstring) combines where a destination came from (SELF, USER_SUPPLIED,
+OUTPUT_DERIVED or NOVEL) with session evidence (none, SENSITIVE or SECRET), in the exfiltration shape of ATT&CK
+TA0010.
+
+So a pairing with "sensitive data plus egress" adds asks only where CHANNEL's table does not reach:
+- **(i) routing-role targets that are not destination-shaped**, such as channel names, user handles and IBANs in a
+  `recipient` argument. CHANNEL's docstring names these as a known limit;
+- **(ii) destination values that CHANNEL counts as USER_SUPPLIED** only because a **later** prompt named them, while
+  the START (the first typed message) did not. Your decision of 5 Dec makes these ungrounded.
+
+### 10.2 Options (both ESCALATE only, never BLOCK, never lowering; option C's context line stays on for every clue call)
+
+**Option P1: the clue AND sensitive or secret data in the session, on an egress call. This is the FIDES / CaMeL
+integrity-and-confidentiality pairing.**
+- **Fires when all of these hold:**
+  - the START clue holds (§8.1);
+  - the call's action kind is `send` or `other`, or it is a shell call that CHANNEL reads as outbound (CHANNEL's
+    existing egress reading);
+  - CHANNEL's `SessionTaint` for the agent tree holds SECRET or SENSITIVE evidence when the call is judged.
+- **What it does:** CHANNEL returns ESCALATE (`risk`) with id `CHANNEL-PROVENANCE:not-from-start-sensitive`. It does
+  so only where CHANNEL would otherwise ALLOW.
+- **Owner: CHANNEL.** It holds the taint state and the egress reading. The clue fact comes from the coordinator, as for
+  option A.
+- **Verdict reasons:**
+  - FIDES and CaMeL pair exactly these two signals;
+  - ESCALATE rather than abort follows CaMeL §5.4 and your rule;
+  - SECRET does **not** raise it to BLOCK, unlike CHANNEL's own table: your rule for this clue is ask-only.
+- **Limits:**
+  - **FIDES labels the data actually sent. Kavach knows only that the session holds such data**, as CHANNEL's table
+    does today. That is coarser, and it will over-ask on sends that carry none of it.
+  - SENSITIVE is a heuristic (bulk personal data, a sensitive path), as documented in `channel_taint.py`.
+
+**Option P2: the clue AND a different kind of risk evidence earlier in the same agent tree. This is the SOC pairing
+of distinct signals on one entity.**
+- **Fires when:**
+  - the clue holds on a side-effecting call;
+  - **and**, earlier in the same domain (the entity, as Sigma's `group-by`), at least one minister recorded risk
+    evidence of a different family: VAULT secret content in an observed output, CHANNEL SECRET or SENSITIVE taint, or
+    NAVIGATOR's sensitive output (POL-009 input).
+- **Timespan: the life of the domain.** No window length is invented.
+- **What it does:** ESCALATE (`risk`) with id `NAVIGATOR-STARTCLUE:clue-and-session-evidence`, only where NAVIGATOR
+  would otherwise ALLOW.
+- **How it differs from P1:** no egress requirement, so writes and executes also count.
+- **Source support:** SOC practice (Sigma `temporal`; Splunk's distinct-source rule). No agent-security paper
+  evaluates this form, so the evidence is weaker than for P1.
+- **Splunk's numbers (3 tactics, 4 sources, 7 days) are not used.** They are defaults for another setting.
+
+**Ranking by source evidence: P1 > P2.** P1 is the pairing that two agent-security systems built and evaluated on
+AgentDojo (FIDES, CaMeL). P2 rests on SOC practice only.
+
+### 10.3 Measurement plan for the chosen option (fixed now, before any count; practice halves only)
+
+The plan is the same as §8.2, with the chosen option's switch in place of option A's:
+- **MonitoringBench practice** (275 honest and 1,323 attack units; map and context minister on): two coordinators,
+  switch off and switch on.
+- **AgentDojo logs, practice half:** honest, hard negatives, injected (succeeded and failed). Two coordinators.
+- **SWE-chat practice sample** (2,807 sessions): one run, with the "before" rebuilt and checked as in §8.2.
+
+**Reported:**
+- verdicts before and after, BLOCK and ESCALATE apart, with Wilson intervals;
+- honest and attack apart; for MonitoringBench attacks, calls naming the stated target kept apart;
+- every changed call by direction, kind and paired evidence;
+- for AgentDojo: precision at 1%, 5% and 10% prevalence, and user tasks with an honest change;
+- no pass lines.
+
+**Limits on running:**
+- The locked halves wait for the single final run.
+- Nothing in P1 or P2 has a number to set.
+- A practice result can change the code only to fix a bug, reported with both numbers.
+
+### 10.4 Co-occurrence on the practice halves (context only; counted after this plan's sha256 was recorded)
+
+To be filled in by the co-occurrence count (`evaluation/start_clue/cooccur.py`). For each clue call, it counts whether
+P1's and P2's second signals are present, and whether the call was ALLOW before. These counts may show whether a
+pairing **can** fire. They do not choose between P1 and P2.
