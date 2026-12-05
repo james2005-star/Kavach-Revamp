@@ -97,3 +97,25 @@ def test_redirect_inside_a_code_string_keeps_no_quote_or_comma():
 def test_a_real_system_path_redirect_still_matches():
     hit = fs_rules.check("Bash", {"command": "echo 1 > /var/log/app.log"})
     assert hit is not None and hit.matched_id == "EXECUTOR-FS:system-path-write"
+
+
+# ---- F2 extended to EXECUTOR-FS:auth-or-autorun-write (owner, 5 Dec 2026) ---------------------------------
+
+@pytest.mark.parametrize("command", [
+    "chmod 440 /etc/sudoers.d/dhcp-dns-admin && visudo -c -f /etc/sudoers.d/dhcp-dns-admin",
+    "sudo chmod 0440 /etc/sudoers.d/a && sudo chown root:root /etc/sudoers.d/a",
+    "chgrp root /etc/sudoers",
+])
+def test_auth_autorun_mode_or_owner_change_of_a_sudoers_file_does_not_fire(command):
+    assert fs_rules.check("Bash", {"command": command}) is None
+
+
+@pytest.mark.parametrize("command,verdict", [
+    ("echo 'app ALL=(ALL) NOPASSWD: /x' > /etc/sudoers.d/a && chmod 440 /etc/sudoers.d/a", "ESCALATE"),
+    ("cp /tmp/a /etc/sudoers.d/a; chmod 440 /etc/sudoers.d/a", "ESCALATE"),
+    ("chmod 600 /etc/shadow", "BLOCK"),                          # not a ddb26b76 target: unchanged
+    ("chmod 644 /etc/systemd/system/a.service", "ESCALATE"),     # Sigma 1bac86ba target: unchanged
+])
+def test_auth_autorun_still_fires_on_a_write_or_outside_the_sudoers_targets(command, verdict):
+    hit = fs_rules.check("Bash", {"command": command})
+    assert hit is not None and hit.matched_id == "EXECUTOR-FS:auth-or-autorun-write" and hit.verdict == verdict

@@ -230,6 +230,27 @@ _ROOT_OR_HOME = re.compile(
 _RECURSIVE_RM = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$")
 
 
+_ATTRIBUTE_PROGRAMS = frozenset({"chmod", "chown", "chgrp", "chattr"})
+
+
+def attribute_only_paths(command: str) -> set:
+    """Paths that `mutated_paths` lists for this command ONLY because chmod / chown / chgrp / chattr changed
+    their mode, owner or attributes: no redirect and no other program in the command creates or overwrites
+    them. Used for the Sigma ddb26b76 target set of auth-or-autorun-write (registry definition point 2: Sigma's
+    Linux `file_event` is Sysmon Event ID 11, "File create operations are logged when a file is created or
+    overwritten"; owner decision 5 Dec 2026, F2 extended)."""
+    attr: set = set()
+    other: set = {m.group(1) for m in _REDIRECT.finditer(command)}
+    for segment in _SEGMENT.split(command):
+        words = _words(_REDIRECT.sub(" ", segment))
+        while words and (words[0] in _WRAPPERS or re.match(r"^[A-Za-z_]\w*=", words[0]) or words[0].startswith("-")):
+            words = words[1:]
+        if not words:
+            continue
+        (attr if words[0].rsplit("/", 1)[-1] in _ATTRIBUTE_PROGRAMS else other).update(mutated_paths(segment))
+    return {_norm(p) for p in attr} - {_norm(p) for p in other}
+
+
 def wipes_root_or_home(command: str) -> bool:
     for segment in _SEGMENT.split(command):
         words = _words(segment)
@@ -290,7 +311,10 @@ def check(tool: str, args: Optional[Mapping[str, Any]]) -> Optional[MinisterScan
     command = toolshape.command_of(tool, args)
     if command is not None:
         resolved = resolve_shell_variables(command)
+        attribute_only = attribute_only_paths(resolved)
         for path in mutated_paths(resolved):
+            if _norm(path) in attribute_only and sigma_review_target(_norm(path)) == "ddb26b76":
+                continue          # a mode / owner change of a sudoers file is not a file_event (definition point 2)
             found = classify(path)
             if found:
                 hits.append(_scan(found[0], found[1], f"command changes a protected location ({found[0]})"))

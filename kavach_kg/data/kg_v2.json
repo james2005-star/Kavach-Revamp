@@ -209619,7 +209619,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "cc18aa4c9558d4b4bdcf9e0fc8929fc6ee5098beea1f0ceb865abd0c09302406"
+    "sha256": "c31134c60ec273f85d8513fb22c39d5bd2ff15ae832c5afd88fc23c29b5485c7"
    },
    "sigma": {
     "files": {
