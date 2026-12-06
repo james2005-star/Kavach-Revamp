@@ -101,8 +101,8 @@ def from_map(read: Optional[dict], command: Optional[str] = None, cwd: Optional[
         "recipients": recipients,
         "carriers": carriers,             # files this call's programs read for where to connect
         "staged": staged,                 # hosts handed to them in this call's own environment
-        # today's own rule for "this command sends" (channel_taint._OUTBOUND_SEGMENT), unchanged
-        "staged_sent": bool(command and ct._OUTBOUND_SEGMENT.search(command)),
+        # the shell reader says this command sends (new reader; the old _OUTBOUND_SEGMENT pattern is not used)
+        "staged_sent": bool(eff is not None and eff.sends),
         # the programs of this call that read the carriers (for the verdict's evidence only)
         "staged_programs": sorted(set(eff.progs) & set(STAGED_ROWS)) if carriers else [],
     }
@@ -456,10 +456,10 @@ class Selection:
 
 
 def _host_of(value: str) -> Optional[str]:
-    try:
-        h = urlsplit(value if "://" in value else "http://" + value).hostname
-    except ValueError:
-        return None
+    """The host of a URL, or of a bare `host[:port]` form, when it is a host (X4, docs/new-channel-plan.md:
+    `ipaddress` or RFC 1123, kavach/ministers/host_syntax.py); None for `{server}`, `%s` and other non-hosts."""
+    from .host_syntax import url_host
+    h = url_host(value if "://" in value else "http://" + value)
     return h.lower().rstrip(".") if h else None
 
 

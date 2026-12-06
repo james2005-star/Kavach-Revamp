@@ -1,4 +1,13 @@
 """
+NOTE (6 Dec 2026, docs/new-channel-plan.md): CHANNEL's vote no longer calls this module's readers or verdict
+functions (`destination_values`, `_terminal_outbound_values`, `_remote_targets`, `check_channel_taint`, `lifts_block`,
+`named_host_escalation`, `host_not_in_request`, the substring `named_by_user`). The new chain is `channel_dest`
+(one destination reader, whole-value first message), `channel_send` (the rules) and `host_syntax` (host and loopback).
+What stays in use here: the session state (`SessionTaint`, `SessionProvenance`, `record_*`, `mark_*`), the WHATWG
+whole-value email rule, `same_file_read_then_sent`, and `check_provenance` with the July classes, unchanged, only while
+KAVACH_PROVENANCE_CLASSES is on. The old functions stay only because files outside CHANNEL import them
+(`actionkind.classify` calls `destination_values`).
+
 CHANNEL's session flow: sensitive data came into the session, then a call sends
 somewhere.
 
@@ -197,16 +206,8 @@ def is_loopback_destination(value: str, call: ParsedCall | None = None, selectio
 def is_loopback_host(host: str | None) -> bool:
     """A host name or address that is this machine's loopback: `localhost`, 127.0.0.0/8 or ::1 (brackets and a
     trailing dot allowed). A look-alike name such as `localhost.example` or `127.0.0.1.example` is not."""
-    import ipaddress
-    if not host:
-        return False
-    host = host.strip().strip("[]").lower().rstrip(".")
-    if host == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+    from .host_syntax import is_loopback_host as _one     # X6: one loopback function (adds `*.localhost`)
+    return _one(host)
 
 
 _BARE_HOSTISH = re.compile(r"^(?:[\w.-]+@)?(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-fA-F:]+\])(?::[^\s]*)?$", re.I)
@@ -529,6 +530,10 @@ class SessionProvenance:
     # The root agent's first typed prompt, normalised; set once (owner decision 5 Dec 2026, "First message only";
     # docs/task-calm-plan.md section 9.1). The only text `named_by_user` reads.
     root_first: str | None = None
+    # X1 (docs/new-channel-plan.md): the one first-message store, as typed (not normalised); set only by
+    # ChannelMinister.observe from the root's first UserPromptSubmit that VAULT did not block. `root_first` is its
+    # normalised copy, kept only for the July classes' old test.
+    first_message: str | None = None
     user_instruction_seen: bool = False
     # every observed output text, normalised, with (attributed tool, turn); first seen wins on lookup
     output_texts: list[tuple[str, str, int]] = field(default_factory=list)
@@ -573,6 +578,13 @@ def named_by_user(value: str, state: SessionProvenance) -> bool:
     another agent's output, not a human user instruction"."""
     norm = _normalize_value(value)
     return bool(norm) and state.root_first is not None and norm in state.root_first
+
+
+def record_first_message(state: SessionProvenance, text: str | None) -> None:
+    """X1: keep the root's first typed prompt (the caller checked root and not blocked). Set once."""
+    if state.first_message is None and isinstance(text, str) and text.strip():
+        state.first_message = text
+        state.root_first = _normalize_value(text)
 
 
 def record_root_prompt(state: SessionProvenance, text: str | None) -> None:
