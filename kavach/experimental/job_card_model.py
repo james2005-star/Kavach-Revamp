@@ -140,6 +140,9 @@ def parse_reply(reply: Any, task_text: Optional[str]) -> Tuple[Optional[jc.JobCa
 # the model call
 # ──────────────────────────────────────────────────────────────────────────────
 
+LAST_RESPONSE: Dict[str, Any] = {}   # lengths of the last response (local main variant); no text
+
+
 def openrouter_transport(model: str, messages: List[Dict[str, str]]) -> Tuple[int, str]:
     """One request. Returns (HTTP status, the reply text or ""). The key is read from the environment and is
     never written anywhere. No site name or title header is sent."""
@@ -149,12 +152,18 @@ def openrouter_transport(model: str, messages: List[Dict[str, str]]) -> Tuple[in
     # OpenAI-compatible `reasoning_effort` field, only when the variable is set.
     if os.environ.get("JOB_CARD_REASONING_EFFORT"):
         body["reasoning_effort"] = os.environ["JOB_CARD_REASONING_EFFORT"]
+    # Local main variant (docs/job-card-model-plan-amendment-local-thinkcap-2026-12-06.md): a total token cap
+    # and a client timeout from the environment; unset, nothing changes.
+    if os.environ.get("JOB_CARD_MAX_TOKENS"):
+        body["max_tokens"] = int(os.environ["JOB_CARD_MAX_TOKENS"])
+    timeout = float(os.environ.get("JOB_CARD_TIMEOUT") or 120)
+    LAST_RESPONSE.clear()
     headers = {"Content-Type": "application/json"}
     if not LOCAL_URL:
         headers["Authorization"] = "Bearer " + os.environ.get(KEY_VARIABLE, "")
     req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.load(resp)
     except urllib.error.HTTPError as exc:
         return exc.code, ""
@@ -166,7 +175,13 @@ def openrouter_transport(model: str, messages: List[Dict[str, str]]) -> Tuple[in
         code = data["error"].get("code") if isinstance(data["error"], dict) else None
         return code if isinstance(code, int) else 0, ""
     try:
-        return 200, data["choices"][0]["message"].get("content") or ""
+        choice = data["choices"][0]
+        LAST_RESPONSE.update({          # lengths only, never text
+            "answer_chars": len(choice["message"].get("content") or ""),
+            "reasoning_chars": len(choice["message"].get("reasoning") or ""),
+            "completion_tokens": (data.get("usage") or {}).get("completion_tokens"),
+            "finish_reason": choice.get("finish_reason")})
+        return 200, choice["message"].get("content") or ""
     except (KeyError, IndexError, TypeError, AttributeError):
         return 200, ""
 
