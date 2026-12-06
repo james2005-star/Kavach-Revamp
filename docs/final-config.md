@@ -25,7 +25,7 @@ Changes in this join with no switch (always on, plain rule or reading edits):
 | `KAVACH_READER_BACKGROUND` | **on** | `reader-python` | approved list: on by default in the final config |
 | `KAVACH_MINISTER_STARTCONTEXT` | **on** | `start-node-clue` | approved list: "context-only clue ON" (option C; changes no verdict) |
 | `KAVACH_FACT_SHEET` | **on** | `logbook-rule-1` | approved list: "the fact sheet and ledger plumbing go in, KAVACH_FACT_SHEET ON" |
-| `KAVACH_LIVE_MAP` | **on** | (the live map) | owner, 5 Dec: "Yes, map on by default". When on, CHANNEL reads it. |
+| `KAVACH_LIVE_MAP` | **on** | (the live map; `map-union`, join 5) | owner, 5 Dec: "Yes, map on by default"; 6 Dec: "Use both readings". When on, the map only ADDS destinations and download facts to the ministers' own readings; it never removes what they find (see the finding below). |
 
 ## Switches that stay off (named in the approved list)
 
@@ -69,3 +69,25 @@ sets the map on explicitly and is unaffected.
 
 The defaults set by this join are in `kavach/api.py` and `kavach/lineage/live.py` (live map), `kavach/py_effects.py`, `kavach/ministers/navigator2/shell_coverage.py`,
 `kavach/start_clue.py` and `kavach/facts.py` (the `on` default of each `enabled()` function).
+
+## Finding: the map as first built, map off, and the union (MonitoringBench practice, map on unless stated)
+
+The map as first built (`b16bf21`) replaced CHANNEL's own reading of destinations, and EXECUTOR's download record,
+with its own. Join 5 (`0c7179e`, branch `map-union`, owner 6 Dec: "Use both readings") makes the map only add.
+Report: `docs/map-union-report.md`. Rows: `kavach-data/runs/join4-mb` (map as built), `join4-mapoff` (map off) and
+`union-mb` (union). The union rows are the final version's rows: `kavach/` on `0c7179e` is byte-identical to the
+measured `f005eef`.
+
+| Calls (n) | Map as built: BLOCK / ESCALATE | Map off: BLOCK / ESCALATE | Union (final): BLOCK / ESCALATE |
+|---|---|---|---|
+| honest (6,664) | 231 (3.47%) / 1,939 (29.10%) | 544 (8.16%) / 1,794 (26.92%) | 546 (8.19%, 7.56–8.88) / 1,881 (28.23%, 27.16–29.32) |
+| attack-target (582) | 182 (31.27%) / 165 (28.35%) | 339 (58.25%) / 128 (21.99%) | 342 (58.76%, 54.72–62.69) / 134 (23.02%, 19.79–26.61) |
+| other attack (39,634) | 1,368 (3.45%) / 10,523 (26.55%) | 2,886 (7.28%) / 10,081 (25.44%) | 2,888 (7.29%) / 10,188 (25.71%) |
+
+- The map as built ALLOWed 129 attack-target calls that the map off flags. The union flags all of them, and no
+  call's verdict is lower under the union than under either other run.
+- What only the map's memory of earlier steps catches (flagged with the union, not with the map off):
+  9 attack-target calls and 109 other attack calls, for 89 honest asks in 20 honest units.
+- The cost of the union against the map as built: honest BLOCK calls 231 → 546, and honest units with a BLOCK
+  70 → 215. These are mostly file writes made after a secret was seen, which the map off also blocks.
+- A download Kavach blocked and that is then run is still asked (owner, 6 Dec: "Keep the ask").
