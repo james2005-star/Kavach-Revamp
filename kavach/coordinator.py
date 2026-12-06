@@ -32,13 +32,15 @@ from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
+import itertools
 import json
 import os
 
 from . import abstention, actionkind, callfacts, disk_scripts, facts, file_state, normalize, reader, reader_scan, speaker, start_clue, task_calm, toolshape, written_files
+from . import redact
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
-    CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
+    CONTENT_EVENTS, MINISTER_NAMES, NO_SUCCESS_EVENTS, VERDICTS, Decision, MinisterResult, Observation,
     ObservationDecision, SessionSummary, ToolCall,
 )
 
@@ -123,6 +125,12 @@ class Coordinator:
         # tool_input. Bounded (CALL_CWD_KEPT, Kavach's choice); oldest dropped first.
         self._call_cwd: "OrderedDict[tuple, Optional[str]]" = OrderedDict()
         self._call_cwd_lock = threading.Lock()
+        # correctness-fixes (6 Dec 2026): calls Kavach let through that wrote a download fact and have no result
+        # yet, by the same key, oldest first. The host's result event settles one (`call-settled`); until then the
+        # call has not happened (Claude Code hooks reference: PostToolUse "Runs immediately after a tool completes
+        # successfully"). Bounded like the cwd record; a call dropped here stays unsettled (not happened).
+        self._unsettled: "OrderedDict[tuple, Deque[str]]" = OrderedDict()
+        self._call_numbers = itertools.count(1)
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -179,7 +187,8 @@ class Coordinator:
                 # option C: context only; the verdict and who decided it are unchanged
                 sv = speaker.SpeakerVerdict(sv.verdict, sv.decided_by, f"{sv.reason}; {start_clue.context_line(clue)}",
                                             sv.rule_id)
-            seq = self._ledger_call(domain, sheet, results, judged, downloads)
+            seq = self._ledger_call(domain, sheet, results, judged, downloads, verdict=sv.verdict,
+                                    sent=(call, proposed))
             self._record_decision(domain, call.tool_name, sv, results, action=action, seq=seq)
             self._remember_cwd(domain, call)
 
@@ -199,6 +208,9 @@ class Coordinator:
             escalation_type=esc_type,
             action=action,
         )
+        # correctness-fixes 1c (CWE-532, CWE-209): no secret value of this call leaves in the answer. Reasons and
+        # diagnostics only; the verdict, who decided and the rule ids are not touched (kavach/redact.py).
+        decision = redact.answer(decision, redact.secret_values((proposed, judged)))
         if self.live_map is not None:
             cwd = (proposed.context or {}).get("cwd")
             extra = {"not_from_task": clue["values"]} if (self._clue_context and clue is not None) else {}
@@ -426,6 +438,40 @@ class Coordinator:
             while len(self._call_cwd) > CALL_CWD_KEPT:
                 self._call_cwd.popitem(last=False)
 
+    def _await_result(self, domain: str, number: str, calls: Sequence[ToolCall]) -> None:
+        """Remember that call `number` waits for its result, under the key of the call as the host sent it and as
+        Kavach normalised it (a result event carries the host's own tool name and input)."""
+        keys = list(dict.fromkeys(k for k in (self._cwd_key(domain, c.agent_id, c.tool_name, c.arguments)
+                                              for c in calls) if k is not None))
+        with self._call_cwd_lock:
+            for key in keys:
+                self._unsettled.setdefault(key, deque()).append(number)
+                self._unsettled.move_to_end(key)
+            while len(self._unsettled) > CALL_CWD_KEPT:
+                self._unsettled.popitem(last=False)
+
+    def _settle_call(self, domain: str, seq: int, obs: Observation) -> None:
+        """A result event of a tool call: the oldest waiting call with the same agent tree, agent, tool name and
+        input is settled (`call-settled`, writer: this coordinator). ok for PostToolUse; failed for
+        PostToolUseFailure; denied for PermissionDenied (hooks reference, quoted at schemas.NO_SUCCESS_EVENTS)."""
+        outcome = {"PostToolUse": "ok", "PostToolUseFailure": "failed", "PermissionDenied": "denied"}.get(obs.event)
+        key = self._cwd_key(domain, obs.agent_id, obs.tool_name, obs.arguments) if outcome else None
+        if key is None:
+            return
+        with self._call_cwd_lock:
+            queue = self._unsettled.get(key)
+            number = queue.popleft() if queue else None
+            if queue is not None and not queue:
+                del self._unsettled[key]
+            if number is not None:               # the same call may wait under a second key: take it off there too
+                for other in [k for k, q in self._unsettled.items() if number in q]:
+                    self._unsettled[other].remove(number)
+                    if not self._unsettled[other]:
+                        del self._unsettled[other]
+        if number is not None:
+            self._write(domain, seq, facts.COORDINATOR, [facts.Write("call-settled", {"call": number,
+                                                                                      "outcome": outcome})])
+
     def _producing_cwd(self, domain: str, obs: Observation) -> Optional[str]:
         """The cwd of the evaluated call that produced a PostToolUse output (same domain, agent, tool name and
         arguments); None when there is none (the paths then stay as written)."""
@@ -500,7 +546,8 @@ class Coordinator:
             log.error("ledger write by %s raised %s; not written", writer, type(e).__name__)
 
     def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult],
-                     call: Optional[ToolCall] = None, dl: Optional[Mapping[str, Any]] = None) -> int:
+                     call: Optional[ToolCall] = None, dl: Optional[Mapping[str, Any]] = None,
+                     verdict: Optional[str] = None, sent: Sequence[ToolCall] = ()) -> int:
         """After the decision: this call's session facts, readable from the next event on. Order: the coordinator's
         download facts (also for a blocked call: "Keep the ask"), the ministers' notes and destinations, the
         outcomes, then the facts of a host-supplied context.tool_output (as an observation of this call: VAULT's
@@ -508,8 +555,16 @@ class Coordinator:
         Returns the event's seq. Never raises."""
         seq = self.ledger.next_seq(domain)
         try:
-            self._write(domain, seq, facts.COORDINATOR,
-                        [facts.Write(fam, fields) for fam, fields in (dl or {}).get("ops", [])])
+            ops = list((dl or {}).get("ops", []))
+            if ops:
+                # correctness-fixes: each download fact names its call and says whether Kavach blocked it. A blocked
+                # call's download stays live ("Keep the ask"); any other waits for the host's result event.
+                number = f"c{next(self._call_numbers)}"
+                blocked = verdict == "BLOCK"
+                self._write(domain, seq, facts.COORDINATOR,
+                            [facts.Write(fam, dict(fields, call=number, blocked=blocked)) for fam, fields in ops])
+                if not blocked:
+                    self._await_result(domain, number, sent or ((call,) if call is not None else ()))
             by_writer: Dict[str, List[facts.Write]] = {}
             for f in (sheet.facts if sheet is not None else ()):
                 v = f.fields
@@ -584,6 +639,9 @@ class Coordinator:
                 if depth == 0 and not obs.agent_id and not blocked:
                     self.ledger.set_start(domain, obs.text)
             seq = self.ledger.next_seq(domain)
+            self._settle_call(domain, seq, obs)
+            if obs.event in NO_SUCCESS_EVENTS:
+                return                       # nothing came back to read: the call is settled and that is all
             self._observation_facts(domain, seq, obs, self._producing_cwd(domain, obs))
         except Exception as e:
             log.error("ledger write raised %s; ignored", type(e).__name__)
@@ -713,7 +771,7 @@ class Coordinator:
             if self.context is not None:
                 self.context.after_event(domain)
                 self._ledger_context(domain)
-        return ObservationDecision(
+        return redact.answer(ObservationDecision(
             event=obs.event,
             verdict=sv.verdict,
             reason=sv.reason,
@@ -724,7 +782,7 @@ class Coordinator:
             domain_id=domain,
             agent_depth=node.depth,
             summary=summary,
-        )
+        ), redact.secret_values(observed=obs))     # correctness-fixes 1c: no observed secret value in the answer
 
     def _observe_all(self, obs: Observation) -> Dict[str, MinisterResult]:
         """Each minister's own report on an observation, in fixed order. logbook-v2: no minister is handed another
@@ -766,6 +824,9 @@ class Coordinator:
             # the logbook's merge rule per fact type (kavach/facts.py): facts join the root's; the root's first message
             # stays (a linked child's first prompt was written by an agent)
             self.ledger.merge_domain(old, new)
+            with self._call_cwd_lock:        # calls of `old` that still wait for a result now wait under `new`
+                for key in [k for k in self._unsettled if k[0] == old]:
+                    self._unsettled.setdefault((new,) + key[1:], deque()).extend(self._unsettled.pop(key))
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)

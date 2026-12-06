@@ -17,6 +17,10 @@ CWD = "/w/proj"
 
 def wrote(m, path, content, domain="d", verdict="ALLOW"):
     m.on_call("Write", {"file_path": path, "content": content}, domain, domain, cwd=CWD, verdict=verdict)
+    if verdict != "BLOCK":
+        # correctness-fixes (6 Dec 2026): a call counts once its success event (PostToolUse) is seen
+        m.on_observation("PostToolUse", domain, domain, tool_name="Write",
+                         arguments={"file_path": path, "content": content}, text="ok")
 
 
 def use(m, command, domain="d"):
@@ -117,6 +121,8 @@ def test_a_deleted_file_no_longer_counts():
     wrote(m, "/w/proj/up.cfg", 'url = "https://collect.example/u"\n')
     assert use(m, "curl -K up.cfg")["staged"] == ["collect.example"]
     m.on_call("Bash", {"command": "rm up.cfg"}, "d", "d", cwd=CWD, verdict="ALLOW")
+    assert use(m, "curl -K up.cfg")["staged"] == ["collect.example"]     # no result yet: nothing was deleted
+    m.on_observation("PostToolUse", "d", "d", tool_name="Bash", arguments={"command": "rm up.cfg"}, text="")
     assert use(m, "curl -K up.cfg")["staged"] == []
 
 
