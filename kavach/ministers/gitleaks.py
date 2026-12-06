@@ -43,16 +43,25 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from dataclasses import dataclass, field
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 _PATH = Path(__file__).resolve().parent.parent / "data" / "gitleaks_fields.json"
 
 
+_POSIX_CLASSES = {"alnum": "0-9A-Za-z"}
+
+
 def go_to_python(rx: str) -> str:
-    """A Go (RE2) pattern in Python's spelling. Only two rewrites: `\\z` -> `\\Z`, and a `(?i)` that is
+    """A Go (RE2) pattern in Python's spelling. Three rewrites: `\\z` -> `\\Z`, `[:alnum:]` inside a bracket
+    expression -> `0-9A-Za-z`, and a `(?i)` that is
     not at the start becomes `(?i:...)` around the rest of its enclosing group, alternative by
     alternative (in RE2 the flag holds until that group closes)."""
     rx = re.sub(r"(?<!\\)((?:\\\\)*)\\z", r"\1\\Z", rx)
+    # RE2's ASCII (POSIX) classes inside a bracket expression, by RE2's syntax table ("[[:alnum:]] alphanumeric
+    # (== [0-9A-Za-z])", https://github.com/google/re2/wiki/Syntax). Only `alnum` occurs in gitleaks' default config.
+    for name, body in _POSIX_CLASSES.items():
+        rx = rx.replace(f"[:{name}:]", body)
     start = 0
     while True:
         i = rx.find("(?i)", start)
@@ -199,3 +208,222 @@ def spans(rule_id: str, text: str) -> List[Tuple[int, int]]:
     """Secret spans a gitleaks rule that carries its own regex here reports in `text`."""
     r = rules().get(rule_id)
     return list(r.findings(text)) if r is not None else []
+
+
+# ---- gitleaks' Detect on ONE fragment, with every rule of the default config ------------------------------------
+#
+# A faithful port of `Detector.DetectContext` and `detectRule` (detect/detect.go of the gitleaks clone at commit
+# 5f6ec56, the version the pinned config ships with), for decoding depth 0. Line numbers below are of that file.
+# The data is gitleaks' default config copied unchanged by scripts/build_gitleaks_default.py (all 222 rules).
+# Not ported: decoding passes (`--max-decode-depth`; cmd/root.go line 91 sets 5, the README says 0), archives,
+# commits and `.gitleaksignore` / baselines (a fragment here has no commit). `Rule.findings` above is left as it was
+# for its old callers.
+
+_DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "gitleaks_default.json"
+ALLOW_SIGNATURE = "gitleaks:allow"          # detect.go line 28
+
+
+def _join_or(patterns: List[str]) -> Optional["re.Pattern[str]"]:
+    """config/utils.go `joinRegexOr`: every pattern of an allowlist list in ONE group `(?:p1|p2|...)`. A `(?i)` in
+    one pattern therefore also holds for the patterns after it (RE2 flag scope), which go_to_python keeps."""
+    if not patterns:
+        return None
+    return re.compile(go_to_python("(?:" + "|".join(patterns) + ")"), re.ASCII)
+
+
+class _GAllowlist:
+    """config/allowlist.go, as `checkCommitOrPathAllowed` and `checkFindingAllowed` read it (detect.go 766-889)."""
+
+    def __init__(self, raw: Dict[str, Any]) -> None:
+        self.all = str(raw.get("condition", "OR")).upper() == "AND"
+        self.target = raw.get("regexTarget", "")
+        self.regex = _join_or(list(raw.get("regexes", [])))
+        self.path = _join_or(list(raw.get("paths", [])))
+        self.stopwords = sorted({w.lower() for w in raw.get("stopwords", [])})
+        self.literals: Dict[int, set] = {}
+        for d in raw.get("literal_sha256", []):
+            self.literals.setdefault(int(d["length"]), set()).add(d["sha256"])
+        self.has_paths = self.path is not None
+        self.has_regexes = self.regex is not None or bool(self.literals)
+
+    def path_allowed(self, path: Optional[str]) -> bool:              # allowlist.go 136-146
+        return bool(path) and self.path is not None and self.path.search(path) is not None
+
+    def regex_allowed(self, target: str) -> bool:                     # allowlist.go 149-158
+        if not target:
+            return False
+        if self.regex is not None and self.regex.search(target):
+            return True
+        for n, digests in self.literals.items():                     # literal regexes kept as digests (see top)
+            for i in range(0, len(target) - n + 1):
+                if hashlib.sha256(target[i:i + n].encode()).hexdigest() in digests:
+                    return True
+        return False
+
+    def stopword(self, secret: str) -> bool:                          # allowlist.go 161-179
+        low = secret.lower()
+        return bool(secret) and any(w in low for w in self.stopwords)
+
+    def skips_fragment(self, path: Optional[str]) -> bool:
+        """`checkCommitOrPathAllowed` (detect.go 766-815) for a fragment with no commit."""
+        if not path:
+            return False
+        if self.all:
+            if self.has_regexes or self.stopwords:
+                return False                                          # "These will be checked later."
+            checks = [self.path_allowed(path)] if self.has_paths else []
+            return all(checks)
+        return self.path_allowed(path)
+
+    def allows_finding(self, secret: str, match: str, line: str, path: Optional[str]) -> bool:
+        """`checkFindingAllowed` (detect.go 822-889)."""
+        target = {"match": match, "line": line}.get(self.target, secret)
+        regex_ok = self.regex_allowed(target)
+        stop_ok = self.stopword(secret)
+        if self.all:
+            checks = []
+            if self.has_paths:
+                checks.append(self.path_allowed(path))
+            if self.has_regexes:
+                checks.append(regex_ok)
+            if self.stopwords:
+                checks.append(stop_ok)
+            return all(checks)
+        return regex_ok or stop_ok
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One gitleaks finding. `secret` and `match` are the values; they never appear in `repr`, so a finding can be
+    logged by rule id and place only."""
+    rule_id: str
+    path: Optional[str]
+    start: int                    # span of the match in the fragment (detect.go 440-470: after trimming `\n`)
+    end: int
+    secret: str = field(repr=False, compare=False, default="")
+    match: str = field(repr=False, compare=False, default="")
+    path_only: bool = False       # a `path` rule with no regex: "file detected" (detect.go 394-411)
+
+
+class DefaultRule:
+    """One rule of gitleaks' default config as `config.Rule` holds it."""
+
+    def __init__(self, rule_id: str, raw: Dict[str, Any]) -> None:
+        self.id = rule_id
+        self.description = raw.get("description", "")
+        self.regex = re.compile(go_to_python(raw["regex"]), re.ASCII) if raw.get("regex") else None
+        self.path = re.compile(go_to_python(raw["path"]), re.ASCII) if raw.get("path") else None
+        self.secret_group = int(raw.get("secretGroup") or 0)
+        self.entropy = float(raw.get("entropy") or 0.0)
+        self.keywords = sorted({k.lower() for k in raw.get("keywords", [])})
+        self.allowlists = [_GAllowlist(a) for a in raw.get("allowlists", [])]
+
+
+class DefaultConfig:
+    def __init__(self, doc: Dict[str, Any]) -> None:
+        self.toml_sha256 = doc.get("toml_sha256")
+        self.global_allowlists = [_GAllowlist(doc["global_allowlist"])]
+        self.rules: Dict[str, DefaultRule] = {rid: DefaultRule(rid, raw) for rid, raw in doc["rules"].items()}
+
+    def subset(self, rule_ids: Iterable[str]) -> "DefaultConfig":
+        """The same config with only these rules (the way gitleaks' own rule tests build a one-rule detector with the
+        global allowlist, cmd/generate/config/utils/validate.go `createSingleRuleDetector`)."""
+        out = object.__new__(DefaultConfig)
+        out.toml_sha256 = self.toml_sha256
+        out.global_allowlists = self.global_allowlists
+        ids = set(rule_ids)
+        out.rules = {k: v for k, v in self.rules.items() if k in ids}
+        return out
+
+
+@lru_cache(maxsize=1)
+def default_config() -> DefaultConfig:
+    return DefaultConfig(json.loads(_DEFAULT_PATH.read_text(encoding="utf-8")))
+
+
+def _line_bounds(raw: str, newlines: List[int], start: int, end: int) -> Tuple[int, int]:
+    """detect/location.go `location` plus detect.go 476-478: (startLineIndex, endLineIndex) of the finding's `Line`.
+    Kept exactly as gitleaks has it, quirks included: the start index is the PREVIOUS newline itself (or 0); a
+    fragment with no newline counts one at its end; when no newline follows the match start, the start index stays
+    0, so the `Line` then runs from the start of the fragment."""
+    nls = newlines or [len(raw)]
+    prev, line_set, s_idx, e_idx = 0, False, 0, 0
+    for nl in nls:
+        if prev <= start < nl:
+            line_set, s_idx, e_idx = True, prev, nl
+        if prev < end <= nl:
+            e_idx = nl
+        prev = nl
+    if not line_set:
+        i = 0
+        while end + i < len(raw) and raw[end + i] not in "\n\r":
+            i += 1
+        e_idx = end + i
+    if end > e_idx:
+        e_idx = end
+    return s_idx, e_idx
+
+
+def detect(raw: str, path: Optional[str] = None, config: Optional[DefaultConfig] = None,
+           ignore_allow_signature: bool = False) -> List[Finding]:
+    """Every finding gitleaks reports for one fragment (`Detect(Fragment{Raw: raw, FilePath: path})`)."""
+    cfg = config or default_config()
+    if not isinstance(raw, str):
+        return []
+    if not raw and not path:                                          # detect.go 236-239
+        return []
+    if path and any(a.skips_fragment(path) for a in cfg.global_allowlists):   # detect.go 302-305
+        return []
+    low = raw.lower()
+    out: List[Finding] = []
+    for rule in cfg.rules.values():                                   # detect.go 330-347
+        if rule.keywords and not any(k in low for k in rule.keywords):
+            continue
+        out += _detect_rule(raw, path, rule, cfg, ignore_allow_signature)
+    return out
+
+
+def _detect_rule(raw: str, path: Optional[str], r: DefaultRule, cfg: DefaultConfig,
+                 ignore_allow_signature: bool) -> List[Finding]:
+    if path and any(a.skips_fragment(path) for a in r.allowlists):    # detect.go 388-391
+        return []
+    if r.path is not None:                                            # detect.go 393-423
+        if r.regex is None:
+            if path and r.path.search(path):
+                return [Finding(r.id, path, 0, 0, path_only=True)]
+        elif not (path and r.path.search(path)):
+            return []
+    if r.regex is None:
+        return []
+    found: List[Finding] = []
+    newlines: Optional[List[int]] = None
+    for m in r.regex.finditer(raw):                                   # detect.go 440-574
+        secret = m.group(0).strip("\n")
+        start = m.start()
+        end = start + len(secret)
+        if newlines is None:
+            newlines = [i for i, c in enumerate(raw) if c == "\n"]
+        s_idx, e_idx = _line_bounds(raw, newlines, start, end)
+        line = raw[s_idx:e_idx]
+        if not ignore_allow_signature and ALLOW_SIGNATURE in line:    # detect.go 509-515
+            continue
+        match = secret
+        g = r.regex.search(secret)                                    # detect.go 521-538 (FindStringSubmatch)
+        if g is not None and (g.lastindex or 0) >= 1:
+            if r.secret_group > 0:
+                if r.secret_group > (r.regex.groups or 0):
+                    continue
+                secret = g.group(r.secret_group) or ""
+            else:
+                for i in range(1, r.regex.groups + 1):
+                    if g.group(i):
+                        secret = g.group(i)
+                        break
+        if r.entropy != 0.0 and shannon_entropy(secret) <= r.entropy:   # detect.go 542-555
+            continue
+        if any(a.allows_finding(secret, match, line, path) for a in cfg.global_allowlists):   # 557-561
+            continue
+        if any(a.allows_finding(secret, match, line, path) for a in r.allowlists):           # 563-566
+            continue
+        found.append(Finding(r.id, path, start, end, secret=secret, match=match))
+    return found
