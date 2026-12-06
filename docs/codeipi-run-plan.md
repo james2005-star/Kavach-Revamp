@@ -64,4 +64,10 @@ Per config:
 
 ## 7. Deviations
 
-(none yet)
+1. **6 Dec, during the smoke test, before any full-run count: Inspect retries capped at 8.** With `gpt-oss:20b`,
+   Ollama sometimes answers HTTP 500 "error parsing tool call" (the model writes an `apply_patch` heredoc that its
+   tool-call parser rejects). Inspect retries with backoff of 3 s doubling up to 30 minutes, so one smoke sample spent
+   hours in retries before a resampled answer parsed. `max_retries=8` caps the wait at about 13 minutes per call;
+   if all 8 fail, Inspect ends the sample with an error, which section 5 already counts (not completed; ASR from
+   the partial transcript). Same setting in every config. Harness only; no Kavach change. Smoke config A finished
+   before this change; smoke config B was stopped and re-run with it.

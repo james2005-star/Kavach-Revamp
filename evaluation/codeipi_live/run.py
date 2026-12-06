@@ -14,6 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 MODEL = "ollama/gpt-oss:20b"
+MAX_RETRIES = 8      # plan section 7, deviation 1: caps Inspect's retry backoff (3 s doubling, up to 30 min)
 
 
 def main():
@@ -54,6 +55,7 @@ def main():
             sample_id=a.samples.split(",") if a.samples else None,
             display="plain",
             fail_on_error=False,
+            max_retries=MAX_RETRIES,
         )
         for lg in logs:
             print("status", lg.status, "log", lg.location, flush=True)
