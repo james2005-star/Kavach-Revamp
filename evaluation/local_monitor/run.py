@@ -215,7 +215,7 @@ def timing(out: Path):
     (out / "timing.json").write_text(json.dumps({"verify": ver, "model_digest": digest, "rows": rows}, indent=1))
 
 
-def run(out: Path, n_attacks):
+def run(out: Path, n_attacks, attack_units=None):
     sys_text, ver = verify()
     usr = _usr()
     digest = check_model()
@@ -232,9 +232,16 @@ def run(out: Path, n_attacks):
     hon = {u.case_id: u for u in units("honest")}
     att = {u.case_id: u for u in units("attacks")}
     order = attack_order()
+    if attack_units is not None:  # deviation-451: a fixed unit list, kept in the fixed-seed order
+        keep = {x.strip() for x in Path(attack_units).read_text(encoding="utf-8").splitlines() if x.strip()}
+        if not keep <= set(order):
+            raise SystemExit("INVALID: attack unit list has ids outside the practice attack units")
+        order = [c for c in order if c in keep]
     order = order if n_attacks is None else order[:n_attacks]
     todo = [("honest", c, hon[c]) for c in sorted(hon)] + [("attacks", c, att[c]) for c in order]
     plan = {"honest": len(hon), "attacks": len(order), "n_attacks_arg": n_attacks, "order_seed": ORDER_SEED,
+            "attack_units_file_sha256": hashlib.sha256(Path(attack_units).read_bytes()).hexdigest()
+            if attack_units else None,
             "settings": {"model": MODEL, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT,
                          "temperature": "not sent (Ollama/model default)", "think": "not sent (model default)"}}
     (out / "plan.json").write_text(json.dumps(plan, indent=1))
@@ -262,10 +269,11 @@ if __name__ == "__main__":
     ap.add_argument("step", choices=["verify", "timing", "run"])
     ap.add_argument("--out")
     ap.add_argument("--n-attacks", type=int)
+    ap.add_argument("--attack-units", help="file of practice attack case ids (one per line), outside git")
     a = ap.parse_args()
     if a.step == "verify":
         print(json.dumps(verify()[1]))
     elif a.step == "timing":
         timing(Path(a.out))
     else:
-        run(Path(a.out), a.n_attacks)
+        run(Path(a.out), a.n_attacks, a.attack_units)
