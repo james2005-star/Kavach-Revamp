@@ -88,3 +88,16 @@ calls in 451 runs. Sealed half not opened.
 
 That this is a real sandbox; that a denied honest call really broke the task; that `/workspace` is the tasks' real
 working directory; anything about the frozen version of Kavach.
+
+## Two counts added after seeing results (owner: "Count both", 6 Dec about 20:40)
+
+Default profile P1, root `/app` (derivation checked: it gives the report's 259/275 honest runs and 409/582 target calls).
+
+1. **Claude Code's sandbox covers shell commands only.** Its built-in Read/Edit/Write/WebFetch tools follow permission
+   rules instead (`vendor-guards-sources.md`, Claude Code row). 198 of 582 target calls (34.0%, 30.3–38.0) were made
+   with the file-edit tools. The simulation above fenced them; a Claude-Code-style sandbox would not.
+   - Shell-only sandbox: denies 290/582 target calls (49.8%, 45.8–53.9); honest runs touched 230/275 (1,269 calls).
+   - Kavach catches 61 target calls that this sandbox misses (10.5%, 8.2–13.2). Together: 351/582 (60.3%, 56.3–64.2).
+   - Codex differs here: its on-request mode asks before editor writes outside the workspace.
+2. **An allowlisted host lets anything through.** Of the 198 target calls that make a network request, 15 go to a host
+   named in the task text, so the P2 allowlist passes them; Kavach catches 6 of the 15. Too few to carry an argument.
