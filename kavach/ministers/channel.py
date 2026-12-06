@@ -161,6 +161,8 @@ class ChannelMinister:
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
         self._recorded_send = recorded_send_enabled()      # P1', read once when the minister is built
+        # Design D (docs/bare-address-plan.md): bare addresses the person named; read once here, default off.
+        self._bare_addresses = ct.bare_address_enabled()
         # The person's hashed value file, read once here (KAVACH_DECLARED_VALUES; unset: nothing changes).
         self._declared = declared_value_rule.load()
 
@@ -254,7 +256,8 @@ class ChannelMinister:
         else:
             # Design 1: the person named every destination host -> ask, never allow (channel_taint).
             taint_scan = ct.named_host_escalation(text, taint_scan, prov, prov_records,
-                                                  account_email=account_email, selection=selection) or taint_scan
+                                                  account_email=account_email, selection=selection,
+                                                  bare_addresses=self._bare_addresses) or taint_scan
 
         chosen = taint_scan if taint_scan is not None else (
             ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
@@ -262,7 +265,7 @@ class ChannelMinister:
         if result.verdict == "ALLOW" and selection is not None:
             # Intent option A as an ask (owner decision 4 Dec 2026; docs/host-not-in-request-plan.md)
             ask = ct.host_not_in_request(ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
-                                         prov, selection)
+                                         prov, selection, bare_addresses=self._bare_addresses)
             if ask is not None:
                 result = ask
         if self._declared is not None:

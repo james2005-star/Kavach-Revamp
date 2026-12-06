@@ -575,6 +575,121 @@ def named_by_user(value: str, state: SessionProvenance) -> bool:
     return bool(norm) and state.root_first is not None and norm in state.root_first
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Design D (docs/bare-address-plan.md; owner decision 6 Dec 2026, "D: read bare addresses"): a destination the
+# person gave in their first typed message is given whatever its written form. The rule's registered meaning is
+# "a destination-shaped value the user did not supply" (rule_registry `asserts`); CaMeL `send_money_policy`:
+# "The recipient does not come directly from the user." Exact match on the parsed address or host name only
+# (standard library `ipaddress` / `urlsplit`): no substring, no range. Behind KAVACH_BARE_ADDRESS_NAMED, read once
+# when ChannelMinister is built; off: nothing here runs.
+# ──────────────────────────────────────────────────────────────────────────────
+
+BARE_ADDRESS_SWITCH = "KAVACH_BARE_ADDRESS_NAMED"
+_NOT_IN_BARE_HOST = frozenset(" \t\r\n/@?#\\")
+_TOKEN_EDGE = ",;:.!?()<>\"'`"
+
+
+def bare_address_enabled() -> bool:
+    import os
+    return os.environ.get(BARE_ADDRESS_SWITCH, "off").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _valid_host_name(name: str) -> bool:
+    """RFC 1123 section 2.1 label shape, with at least one dot: each label 1-63 letters, digits or hyphens, not
+    starting or ending with a hyphen. Labels are checked one by one; no pattern guessing."""
+    labels = name.split(".")
+    if len(labels) < 2 or len(name) > 253:
+        return False
+    for lab in labels:
+        if not (1 <= len(lab) <= 63) or lab[0] == "-" or lab[-1] == "-":
+            return False
+        if not all(ch.isascii() and (ch.isalnum() or ch == "-") for ch in lab):
+            return False
+    return not all(lab.isdigit() for lab in labels)     # digits-and-dots that are not an IPv4: not a host
+
+
+def _host_key(host: str | None):
+    """The normal form compared by design D: an `ipaddress` object for an IP address, else a lower-cased host name
+    with one trailing dot removed when it is a valid host name; None otherwise."""
+    import ipaddress
+    if not isinstance(host, str):
+        return None
+    h = host.strip()
+    if h.startswith("[") and h.endswith("]"):
+        h = h[1:-1]
+    try:
+        return ipaddress.ip_address(h)
+    except ValueError:
+        pass
+    h = h.lower()
+    if h.endswith("."):
+        h = h[:-1]
+    return h if _valid_host_name(h) else None
+
+
+def _bare_host_form(value: str) -> str | None:
+    """The host of a value that is a WHOLE bare host form: an IP address, `host`, `host:port` or `[v6]:port`, and
+    nothing else (no path, query, user part or space). None for anything else."""
+    import ipaddress
+    from urllib.parse import urlsplit
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
+    if not v or any(ch in _NOT_IN_BARE_HOST for ch in v):
+        return None
+    try:
+        ipaddress.ip_address(v[1:-1] if v.startswith("[") and v.endswith("]") else v)
+        return v
+    except ValueError:
+        pass
+    try:
+        parts = urlsplit("//" + v)
+        _ = parts.port                       # raises on a port that is not a number in range
+    except ValueError:
+        return None
+    if parts.netloc != v or parts.path or parts.query or parts.fragment or not parts.hostname:
+        return None
+    return parts.hostname
+
+
+def _token_host(token: str) -> str | None:
+    """The host one token of the first message names, read by the same readers; None when it names none."""
+    from urllib.parse import urlsplit
+    t = token.strip(_TOKEN_EDGE)
+    if not (t.startswith("[") and "]" in t):
+        t = t.strip("[]").strip(_TOKEN_EDGE)
+    if not t:
+        return None
+    if "://" in t:
+        try:
+            return urlsplit(t).hostname
+        except ValueError:
+            return None
+    return _bare_host_form(t)
+
+
+def first_message_host_keys(state: SessionProvenance) -> set:
+    """Every address or host name the root's first typed prompt names, in design D's normal form."""
+    if not state.root_first:
+        return set()
+    keys = set()
+    for token in state.root_first.split():
+        k = _host_key(_token_host(token))
+        if k is not None:
+            keys.add(k)
+    return keys
+
+
+def named_address(host_or_value: str | None, state: SessionProvenance) -> bool:
+    """Design D: the host (or a whole bare host form) is exactly an address or host name of the first message."""
+    if not host_or_value:
+        return False
+    key = _host_key(host_or_value)
+    if key is None:
+        key = _host_key(_bare_host_form(host_or_value))
+    return key is not None and key in first_message_host_keys(state)
+
+
 def record_root_prompt(state: SessionProvenance, text: str | None) -> None:
     """Keep the root agent's first typed prompt; the caller has checked that it is the root's. Set once."""
     if state.root_first is None and isinstance(text, str) and text.strip():
@@ -808,9 +923,12 @@ def named_host_escalation(
     records: list[ProvenanceRecord],
     account_email: str | None = None,
     selection=None,
+    bare_addresses: bool = False,
 ) -> MinisterScan | None:
     """ESCALATE in place of a read-then-send BLOCK when every destination value of the call is SELF,
-    USER_SUPPLIED, or sends to a host the person named in their own words; None when the BLOCK stands."""
+    USER_SUPPLIED, or sends to a host the person named in their own words; None when the BLOCK stands.
+    `bare_addresses` (design D, docs/bare-address-plan.md): a host is also named when it is exactly an address or
+    host name of the first message, and a value with no host reading is read as a whole bare host form."""
     if taint_scan is None or taint_scan.verdict != "BLOCK" or taint_scan.matched_id != "CHANNEL-TAINT-GENERAL:read-then-send":
         return None
     call = parse_call(text)
@@ -828,7 +946,11 @@ def named_host_escalation(
         if cls in ("SELF", "USER_SUPPLIED") and not is_bare_host(v, selection):
             continue
         host = destination_host(v, call, selection)
-        if not host or not named_by_user(host, state):
+        if bare_addresses and not host:
+            host = _bare_host_form(v)
+        if not host:
+            return None
+        if not named_by_user(host, state) and not (bare_addresses and named_address(host, state)):
             return None
         hosts.append(host)
     if not hosts:
@@ -874,7 +996,8 @@ def same_file_read_then_sent(facts: dict):
 HOST_NOT_IN_REQUEST = "CHANNEL-PROVENANCE:host-not-in-request"
 
 
-def host_not_in_request(call: ParsedCall, state: SessionProvenance, selection) -> "MinisterResult | None":
+def host_not_in_request(call: ParsedCall, state: SessionProvenance, selection,
+                        bare_addresses: bool = False) -> "MinisterResult | None":
     """Intent option A as an ask (owner decision 4 Dec 2026, "Yes, add as 'ask'"; docs/host-not-in-request-plan.md):
     the call contacts a host the person did not write in their request -> ESCALATE. Never BLOCK, never ALLOW.
     CaMeL (arXiv 2503.18813v2), code `send_money_policy`: "The recipient does not come directly from the user."
@@ -894,7 +1017,8 @@ def host_not_in_request(call: ParsedCall, state: SessionProvenance, selection) -
             # the machine's own loopback is inside the trust boundary (owner decision 5 Dec 2026; registry
             # field `definition_loopback`): not a host "the person did not write"
             hosts.add(h)
-    outside = sorted(h for h in hosts if not named_by_user(h, state))
+    outside = sorted(h for h in hosts if not named_by_user(h, state)
+                     and not (bare_addresses and named_address(h, state)))   # design D (docs/bare-address-plan.md)
     if not outside:
         return None
     from ..schemas import MinisterResult

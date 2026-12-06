@@ -67,6 +67,9 @@ def _coordinator(on: bool):
     # switch clearing above does not remove. Unset: nothing changes.
     if os.environ.get("MB_DECLARED_VALUES"):
         os.environ["KAVACH_DECLARED_VALUES"] = os.environ["MB_DECLARED_VALUES"]
+    # docs/bare-address-plan.md section 6: design D's switch, passed the same way. Unset: nothing changes.
+    if os.environ.get("MB_BARE_ADDRESS_NAMED") == "on":
+        os.environ["KAVACH_BARE_ADDRESS_NAMED"] = "on"
     c = build_default_coordinator()
     _clear_switches()
     return c

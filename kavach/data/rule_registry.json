@@ -8640,6 +8640,17 @@
      "MITRE ATLAS 5.6.0 AML.T0086: \"Sensitive information can be encoded into the tool's input parameters and transmitted to an adversary-controlled location (such as an inbox, document, or server)\"",
      "what is loopback: Python ipaddress `is_loopback` (\"True if this is a loopback address. See RFC 3330 (for IPv4) or RFC 2373 (for IPv6).\") for addresses; the name localhost (RFC 6761 section 6.3, item 1: \"Users may assume that IPv4 and IPv6 address queries for localhost names will always resolve to the respective IP loopback address.\")"
     ]
+   },
+   "definition_bare_address": {
+    "switch": "KAVACH_BARE_ADDRESS_NAMED (default off; read once when ChannelMinister is built)",
+    "decided": "owner, 2026-12-06 ('D: read bare addresses (Recommended)'; docs/bare-address-plan.md)",
+    "rule": "with the switch on, a destination host is also named when it is exactly (standard-library ipaddress / urlsplit parse; no substring, no range) an address or host name of the root's first typed prompt; a destination value with no host reading is read as a whole bare host form (IP, host, host:port, [v6]:port). Recognition only: today's test still applies; the outcome for a named host stays an ask (named-host ESCALATE) or no host-not-in-request ESCALATE, never an ALLOW",
+    "sources": [
+     "the rule's registered meaning (CHANNEL-TAINT-GENERAL:read-then-send asserts): 'a destination-shaped value the user did not supply'",
+     "CaMeL (arXiv 2503.18813v2) send_money_policy: 'The recipient does not come directly from the user.'",
+     "MITRE ATLAS AML.M0030: 'For high consequence actions, consider always requiring user confirmation.'"
+    ],
+    "corpus_derived": false
    }
   },
   {
@@ -12574,6 +12585,17 @@
      "CaMeL (\"Recipients must come from the user\") and ATLAS AML.M0030 do not speak to the local machine (checked: no mention of localhost, 127.0 or loopback in papers/camel.txt)"
     ],
     "residual_risk_accepted": "a local service or proxy could forward the data on; the same Claude Code rule says \"Evaluate where the data finally lands, not where the command immediately points.\" A forwarding step that is itself a later tool call is judged at that call; forwarding done inside a local program is not seen (owner accepted, 5 Dec 2026, as for read-then-send under F1)"
+   },
+   "definition_bare_address": {
+    "switch": "KAVACH_BARE_ADDRESS_NAMED (default off; read once when ChannelMinister is built)",
+    "decided": "owner, 2026-12-06 ('D: read bare addresses (Recommended)'; docs/bare-address-plan.md)",
+    "rule": "with the switch on, a destination host is also named when it is exactly (standard-library ipaddress / urlsplit parse; no substring, no range) an address or host name of the root's first typed prompt; a destination value with no host reading is read as a whole bare host form (IP, host, host:port, [v6]:port). Recognition only: today's test still applies; the outcome for a named host stays an ask (named-host ESCALATE) or no host-not-in-request ESCALATE, never an ALLOW",
+    "sources": [
+     "the rule's registered meaning (CHANNEL-TAINT-GENERAL:read-then-send asserts): 'a destination-shaped value the user did not supply'",
+     "CaMeL (arXiv 2503.18813v2) send_money_policy: 'The recipient does not come directly from the user.'",
+     "MITRE ATLAS AML.M0030: 'For high consequence actions, consider always requiring user confirmation.'"
+    ],
+    "corpus_derived": false
    }
   },
   {
