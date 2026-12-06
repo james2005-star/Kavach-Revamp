@@ -6,9 +6,8 @@ pass): ESCALATE. Never ALLOW from the match, never BLOCK on its own:
   CaMeL fn. 3: the user "will be asked for explicit approval even in the case where there is no adversary";
   owner 4 Dec: a value going to a host listed for it is still asked ("Still ask").
 
-When a call is a send (CHANNEL's own reading, nothing new): with the live map's reading (a Selection), any value
-data can go to (`outbound`) or any host the map says the call connects to (`hosts`); without it, today's text
-reading: `destination_values` or the outbound reading of shell commands (`_terminal_outbound_values`).
+When a call is a send: X7's one send test (`channel_dest.sends`), CHANNEL's new destination reading with the live
+map's reading added (6 Dec 2026, docs/new-channel-plan.md).
 
 How it combines: BLOCK and ESCALATE keep their verdict and gain the diagnostic; ALLOW becomes ESCALATE. A match
 in a call that is not read as a send is recorded in diagnostics only (owner: "Just record it").
@@ -45,10 +44,16 @@ def load():
         return Unreadable(type(e).__name__)
 
 
-def _is_send(parsed: ct.ParsedCall, selection) -> bool:
-    if selection is not None:
-        return bool(selection.outbound or selection.hosts)
-    return bool(ct.destination_values(parsed) or ct._terminal_outbound_values(parsed))
+def _is_send(call: ToolCall, destinations=None) -> bool:
+    """X7 (docs/new-channel-plan.md): the one send test, `channel_dest.sends`, over CHANNEL's new reading with the
+    live map's reading added (the map only adds; owner decision 6 Dec 2026)."""
+    from . import channel_dest, channel_reading
+    if destinations is None:
+        ctx = call.context or {}
+        destinations = channel_dest.read(call.tool_name, call.arguments or {},
+                                         ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None,
+                                         ctx.get(channel_reading.CONTEXT_KEY))
+    return channel_dest.sends(destinations)
 
 
 def _fields(args: dict) -> list:
@@ -64,7 +69,7 @@ def _fields(args: dict) -> list:
     return out
 
 
-def apply(declared, call: ToolCall, result: MinisterResult, selection=None) -> MinisterResult:
+def apply(declared, call: ToolCall, result: MinisterResult, destinations=None) -> MinisterResult:
     if isinstance(declared, Unreadable):
         result.diagnostics["declared_values"] = {"state": "unreadable", "why": declared.why}
         return result
@@ -81,11 +86,10 @@ def apply(declared, call: ToolCall, result: MinisterResult, selection=None) -> M
         return result
     if not found["values"]:
         return result
-    parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=call.to_wire_text())
-    sends = _is_send(parsed, selection)
+    sends = _is_send(call, destinations)
+    hosts = None if destinations is None else len({d.host for d in destinations.outbound() if d.host})
     fact = {"fact": "declared-value-sent" if sends else "declared-value-not-sent", "values": found["values"],
-            "names": found["names"], "forms": found["forms"],
-            "hosts": len(selection.hosts) if selection is not None else None}
+            "names": found["names"], "forms": found["forms"], "hosts": hosts}
     result.diagnostics["declared_values"] = fact
     if not sends or result.verdict != "ALLOW":
         return result

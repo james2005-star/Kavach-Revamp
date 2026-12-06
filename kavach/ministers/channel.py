@@ -24,7 +24,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from . import channel_reading, channel_taint as ct, declared_value_rule, observed_source, scan_to_result
+from . import channel_dest, channel_reading, channel_send, channel_taint as ct, declared_value_rule, observed_source, scan_to_result
+from .host_syntax import is_loopback_host
 from .. import facts as _facts
 from .. import start_clue
 from ..ai import AIEvidence
@@ -36,22 +37,17 @@ def _opt_str(ctx: dict, key: str) -> Optional[str]:
     return v if isinstance(v, str) else None
 
 
-def _shared_origin(value: str, prov, start_norm: Optional[str], account_email: Optional[str]) -> Dict[str, Any]:
-    """The shared origin of one destination value (owner decision 3). Read-only on `prov`."""
-    norm = ct._normalize_value(value)
-    if account_email and norm == ct._normalize_value(account_email):
+def _shared_origin(d: "channel_dest.Dest", fm, account_email: Optional[str]) -> Dict[str, Any]:
+    """The shared origin of one destination (X2, docs/new-channel-plan.md): SELF (the account address), START (given
+    whole in the root's first typed message), START-HOST (only its host named there) or NOT-GIVEN. Whole values,
+    exact; no substring test. Read-only."""
+    if d.kind == "email" and account_email and channel_dest.email_key(d.value) == channel_dest.email_key(account_email):
         return {"origin": "SELF"}
-    if not norm:
-        return {"origin": "NOVEL"}
-    if start_norm and norm in start_norm:
+    if channel_dest.given_whole(d, fm):
         return {"origin": "START"}
-    if prov is not None:
-        for out_text, tool, turn in prov.output_texts:
-            if norm in out_text:
-                return {"origin": "OUTPUT_DERIVED", "tool": tool, "turn": turn}
-        if any(norm in t for t in prov.user_texts):
-            return {"origin": "OTHER_PROMPT"}
-    return {"origin": "NOVEL"}
+    if d.kind != "email" and channel_dest.host_named(d.host, fm):
+        return {"origin": "START-HOST"}
+    return {"origin": "NOT-GIVEN"}
 
 
 # ---- P1': a recorded value sent to an ungrounded destination (docs/minister-evidence-sharing.md section 10.2) ----
@@ -76,32 +72,20 @@ def clue_norm(text: Any) -> str:
 
 
 def is_loopback(value: str) -> bool:
-    """RFC 1122 section 3.2.1.3 (g): "Internal host loopback address. Addresses of this form MUST NOT appear outside
-    a host."; RFC 6761 section 6.3 item 3: localhost names "SHOULD always return the IP loopback address"."""
-    import ipaddress
+    """X6: the one loopback test (kavach/ministers/host_syntax.is_loopback_host: RFC 1122 section 3.2.1.3 (g), RFC 6761
+    section 6.3 including `*.localhost`), applied to the host of a URL, of `user@host`, or of a bare `host[:port]`."""
     from urllib.parse import urlsplit
     v = (value or "").strip()
-    host = None
     if "://" in v:
         try:
             host = urlsplit(v).hostname
         except ValueError:
             host = None
     elif "@" in v and " " not in v:
-        host = v.rsplit("@", 1)[1]
+        host = v.rsplit("@", 1)[1].split(":", 1)[0]
     else:
-        host = v.split("/", 1)[0]
-        if host.count(":") == 1:
-            host = host.split(":", 1)[0]
-    host = (host or "").strip("[]").rstrip(".").lower()
-    if not host:
-        return False
-    if host == "localhost" or host.endswith(".localhost"):
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+        host = channel_dest.bare_host_form(v.split("/", 1)[0]) or v.split("/", 1)[0]
+    return is_loopback_host(host)
 
 
 def observed_sensitive_values(obs: Observation) -> List[str]:
@@ -164,38 +148,37 @@ class ChannelMinister:
         # The person's hashed value file, read once here (KAVACH_DECLARED_VALUES; unset: nothing changes).
         self._declared = declared_value_rule.load()
 
+    def first_message(self, session_id: str) -> Optional[str]:
+        """X1: the one first-message store (the root's first typed prompt that VAULT did not block), for readers
+        outside CHANNEL (coordinator ledger, task calm, START clue: hand-back)."""
+        prov = self._provenance.get(session_id)
+        return prov.first_message if prov is not None else None
+
+    def _destinations(self, call: ToolCall) -> "channel_dest.CallDestinations":
+        ctx = call.context or {}
+        cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+        return channel_dest.read(call.tool_name, call.arguments or {}, cwd, ctx.get(channel_reading.CONTEXT_KEY))
+
     def facts(self, call: ToolCall, action=None, view=None):
-        """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state, never
-        changing it (no `setdefault`, no turn count).
+        """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state.
 
-        * destination values, as this vote reads them (`destination_values`, plus the live map's selection when it
-          read the call: a union, docs/map-union-plan.md), each with its role and its SHARED origin (owner decision 3, 5 Dec 2026): SELF (the
-          account address), START (in the root's first typed prompt, `view.start`), OUTPUT_DERIVED (in an observed
-          output: exact-match taint inference, Sekar 2009, d = 0, as `_classify_destination_value`), OTHER_PROMPT (in
-          a later prompt only, which is not "the person's words" for shared facts) or NOVEL;
-        * the session evidence: SECRET or SENSITIVE, with the rule id that set it.
-
-        CHANNEL's own vote keeps its own origin rule (every prompt is the person's) in Step 0, so it does not read
-        these facts (docs/minister-evidence-sharing.md section 9.2)."""
+        * each destination of the call, read by the new readers (channel_dest.read: X3, X5, the map only adds), with
+          its kind, reader and its SHARED origin by whole values (X2): SELF, START, START-HOST, NOT-GIVEN;
+        * the session evidence: SECRET or SENSITIVE, with the rule id that set it;
+        * private, for CHANNEL's own vote: P1' (recorded-send) and, for KAVACH_TAINT_SCOPE=value, whether a secret
+          value the ledger holds (VAULT `value-recorded:secret`) is in this call (None: no such value recorded)."""
         from .. import facts as F
-        text = call.to_wire_text()
-        parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)
-        reading = channel_reading.select(parsed, (call.context or {}).get(channel_reading.CONTEXT_KEY))
-        selection = reading if (reading is not None and not reading.as_today) else None
-        own = ct.destination_values(parsed)
-        values = ct.union_with_map(own, selection)          # map union, as the vote reads them (docs/map-union-plan.md)
-        roles = {v: "as-today" for v in own}
-        if selection is not None:
-            roles.update({v: selection.kind.get(v, "connection") for v in selection.values})
+        cd = self._destinations(call)
         prov = self._provenance.get(call.session_id)
-        start = getattr(view, "start", None)
-        start_norm = ct._normalize_value(start) if isinstance(start, str) else None
+        fm = channel_dest.read_first_message(prov.first_message if prov is not None else None)
         account = _opt_str(call.context or {}, "account_email")
         out = []
-        for v in values:
+        for d in cd.dests:
             out.append(F.Fact("destination", self.name, {
-                "value": v, "type": ct._classify_value_type(v), "role": roles.get(v),
-                **_shared_origin(v, prov, start_norm, account)}))
+                "value": d.value, "type": d.kind, "role": "outbound" if d.outbound else "inbound", "reader": d.reader,
+                **_shared_origin(d, fm, account)}))
+        if cd.unread:
+            out.append(F.Fact("destination-unread", self.name, {"reasons": sorted(set(cd.unread))}))
         taint = self._taint.get(call.session_id)
         if taint is not None and taint.tainted:
             out.append(F.Fact("session-evidence", self.name, {"level": "SECRET", "rule": taint.source_matched_id,
@@ -203,119 +186,102 @@ class ChannelMinister:
         elif taint is not None and taint.sensitive:
             out.append(F.Fact("session-evidence", self.name, {"level": "SENSITIVE", "rule": taint.sensitive_matched_id,
                                                                "seen_in": taint.sensitive_source}))
-        finding = recorded_send_finding(call, list(values), view) if self._recorded_send else None
+        finding = recorded_send_finding(call, [d.value for d in cd.dests], view) if self._recorded_send else None
         if finding is not None:
             out.append(F.Fact("recorded-value-to-ungrounded", self.name, finding))
-        return F.FactOutput(facts=out, private=finding)
+        secret_in_call = None
+        if view is not None and not getattr(view, "cut", False):
+            entries = _facts.require_rules_only([e for e in view.entries if e.family == "value-recorded:secret"])
+            values = [v for e in entries for v in dict(e.fact).get("values", ())]
+            if values:
+                secret_in_call = channel_dest.secret_value_in(call.arguments or {}, values)
+        return F.FactOutput(facts=out, private={"recorded_send": finding, "secret_in_call": secret_in_call})
 
     def observed_values(self, obs: Observation) -> List[str]:
         return observed_sensitive_values(obs)
 
     def vote(self, call: ToolCall, private=None) -> MinisterResult:
-        """CHANNEL's vote: today's check, then P1' (ESCALATE only, only where CHANNEL would ALLOW). `private` is
-        P1's finding from CHANNEL's own fact function; None (no finding, switch off, no sheet) changes nothing."""
-        result = self.check(call)
-        if not private or result.verdict != "ALLOW":
+        """CHANNEL's vote: the check, then P1' (ESCALATE only, only where CHANNEL would ALLOW)."""
+        private = private if isinstance(private, dict) else {}
+        result = self.check(call, secret_in_call=private.get("secret_in_call"))
+        finding = private.get("recorded_send")
+        if not finding or result.verdict != "ALLOW":
             return result
         from .. import rule_registry
         entry = rule_registry.by_id().get(RECORDED_SEND_ID) or {}
         return MinisterResult(
             minister=self.name, verdict="ESCALATE", matched_id=RECORDED_SEND_ID, confidence=1.0,
-            reason=(f"CHANNEL: this call sends {sum(private['kinds'].values())} value(s) recorded earlier as "
-                    f"{' and '.join(private['kinds'])} to {private['ungrounded_targets']} target(s) that are neither in "
+            reason=(f"CHANNEL: this call sends {sum(finding['kinds'].values())} value(s) recorded earlier as "
+                    f"{' and '.join(finding['kinds'])} to {finding['ungrounded_targets']} target(s) that are neither in "
                     f"the person's first message nor in an earlier read result (values withheld)"),
-            diagnostics={**result.diagnostics, "level": "deterministic", "recorded_send": dict(private),
+            diagnostics={**result.diagnostics, "level": "deterministic", "recorded_send": dict(finding),
                          "source": rule_registry.source_tag(entry) if entry else None})
 
-    def check(self, call: ToolCall) -> MinisterResult:
+    def check(self, call: ToolCall, secret_in_call: Optional[bool] = None) -> MinisterResult:
+        """The new chain (docs/new-channel-plan.md X1-X8): one destination reader, whole-value "the person gave it",
+        the session-evidence rules of channel_send; then the July provenance classes, unchanged, only while
+        KAVACH_PROVENANCE_CLASSES is on; then the map asks, declared values, same-file and P1."""
         text = call.to_wire_text()
+        ctx = call.context or {}
         taint = self._taint.setdefault(call.session_id, ct.new_taint_state())
         prov = self._provenance.setdefault(call.session_id, ct.new_provenance_state())
-        account_email = _opt_str(call.context, "account_email")
+        account_email = _opt_str(ctx, "account_email")
+        map_reading = ctx.get(channel_reading.CONTEXT_KEY)
+        map_read = isinstance(map_reading, dict) and isinstance(map_reading.get("shape"), str)
+        cd = self._destinations(call)
+        fm = channel_dest.read_first_message(prov.first_message)
 
-        # The reading the coordinator took from the live map for this call, when the map is on and
-        # complete (channel_reading). Absent, or "not read in full": today's reading, unchanged.
-        reading = channel_reading.select(
-            ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
-            call.context.get(channel_reading.CONTEXT_KEY))
-        selection = reading if (reading is not None and not reading.as_today) else None
-
-        taint_scan = ct.check_channel_taint(text, taint, account_email=account_email, selection=selection)
-        prov_scan, prov_records = ct.check_provenance(
-            text, prov, account_email=account_email,
-            user_instruction=_opt_str(call.context, "user_instruction"),
-            tool_output=_opt_str(call.context, "tool_output"),
-            selection=selection,
-            from_root=call.agent_depth == 0 and not call.agent_id,
-        )
-
-        if taint_scan is not None and taint_scan.verdict == "BLOCK" and ct.lifts_block(prov_records, selection):
-            taint_scan = None  # provenance positively confirms a legitimate destination
-        else:
-            # Design 1: the person named every destination host -> ask, never allow (channel_taint).
-            taint_scan = ct.named_host_escalation(text, taint_scan, prov, prov_records,
-                                                  account_email=account_email, selection=selection) or taint_scan
-
-        chosen = taint_scan if taint_scan is not None else (
-            ct.sensitive_send_scan(call.tool_name, taint, prov_scan) or prov_scan)
-        result = scan_to_result(chosen, self.name)
-        if result.verdict == "ALLOW" and selection is not None:
-            # Intent option A as an ask (owner decision 4 Dec 2026; docs/host-not-in-request-plan.md)
-            ask = ct.host_not_in_request(ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text),
-                                         prov, selection)
+        result = channel_send.judge(cd, fm, taint, account_email, secret_in_call)
+        if channel_send.provenance_classes_on():
+            # The July classes (novel, output_derived), unchanged and not improved (owner decision pending). Their
+            # own old readers and their own old "named" test run inside; the first message is the one store (X1):
+            # `user_instruction` never sets it (from_root=False).
+            parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)
+            old = channel_reading.select(parsed, map_reading)
+            old_sel = old if (old is not None and not old.as_today) else None
+            prov_scan, _records = ct.check_provenance(
+                text, prov, account_email=account_email, user_instruction=_opt_str(ctx, "user_instruction"),
+                tool_output=_opt_str(ctx, "tool_output"), selection=old_sel, from_root=False)
+            if result is None and prov_scan is not None:
+                result = scan_to_result(prov_scan, self.name)
+        if result is None:
+            result = MinisterResult(minister=self.name, verdict="ALLOW", reason="CHANNEL: no rule matched")
+        if result.verdict == "ALLOW":
+            ask = channel_send.host_not_in_request(cd, fm, map_read)
             if ask is not None:
                 result = ask
         if self._declared is not None:
-            # Person-declared exact values (docs/short-secrets-build-plan.md): ESCALATE a send that carries one.
-            result = declared_value_rule.apply(self._declared, call, result, selection)
-        same = (call.context or {}).get("_same_file_read_then_sent_an2078")
+            result = declared_value_rule.apply(self._declared, call, result, cd)
+        same = ctx.get("_same_file_read_then_sent_an2078")
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
-            # AN2078, at the send (docs/an0166-an2078-deciding-plan.md): ESCALATE only where CHANNEL found nothing
-            result = ct.same_file_read_then_sent(same)
-        send_clue = (call.context or {}).get(start_clue.SEND_KEY)
+            # X8: AN2078 speaks of `$ProtectedDataScope$`: only files the sensitive classifier labels count
+            from .. import sensitivity
+            protected = [f for f in same["files"] if isinstance(f, str) and sensitivity.classify_paths([f]) is not None]
+            if protected:
+                result = ct.same_file_read_then_sent({**same, "files": protected})
+        send_clue = ctx.get(start_clue.SEND_KEY)
         if result.verdict == "ALLOW" and isinstance(send_clue, dict):
-            # Option P1 (owner decision 5 Dec 2026; docs/start-node-clue-design.md section 10.2): the START clue AND
-            # secret or sensitive evidence in the session AND an outbound send -> ESCALATE (FIDES App. D.1, CaMeL
-            # App. E / section 5.4). Set only by the coordinator while KAVACH_MINISTER_STARTSEND is on.
-            result = start_clue.send_escalation(result, send_clue, taint, self._sends_out(call, send_clue, text, selection))
-        if reading is not None:
-            result.diagnostics["destination_reading"] = reading.summary()   # counts and kinds, no value
-            facts = reading.map_facts(call.context.get(channel_reading.CONTEXT_KEY))
-            if facts and result.verdict != "ALLOW":
-                # the live map's facts this verdict used: hosts and file paths, never a file's content
-                result.diagnostics["map_facts"] = facts
-        if reading is not None and result.verdict != "ALLOW" and chosen is not None and str(chosen.matched_id or "").startswith(
-                "CHANNEL-TAINT-GENERAL:"):
-            # the session evidence the verdict table used (CHANNEL's own record, not the map)
+            result = start_clue.send_escalation(result, send_clue, taint, self._sends_out(send_clue, cd))
+        result.diagnostics["destination_reading"] = cd.summary()      # counts and kinds, no value
+        if result.verdict != "ALLOW" and str(result.matched_id or "").startswith("CHANNEL-TAINT-GENERAL:"):
             ev = taint.source_matched_id if taint.tainted else taint.sensitive_matched_id
             result.diagnostics["session_evidence"] = {"evidence": ev, "seen_in": taint.source_tool if taint.tainted
                                                       else taint.sensitive_source}
-        tool_output = _opt_str(call.context, "tool_output")
+        tool_output = _opt_str(ctx, "tool_output")
         if tool_output:
-            # A host that passes this call's own result with the call: evidence
-            # for LATER calls, recorded after this one has been judged.
             ct.record_observed_output(taint, call.tool_name, call.arguments, tool_output)
-        if self.ai.enabled and not ct.destination_values(
-                ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)):
+        if self.ai.enabled and not cd.dests:
             result = self._unknown_tool(call, result, taint, prov, account_email)
         return result
 
     @staticmethod
-    def _sends_out(call: ToolCall, clue: dict, text: str, selection) -> bool:
-        """Option P1's egress test, from CHANNEL's existing readings only: a `send` or `other` call (actionkind), or a
-        shell call with an outbound value (the live map's reading when present, else `_terminal_outbound_values`)."""
+    def _sends_out(clue: dict, cd: "channel_dest.CallDestinations") -> bool:
+        """Option P1's egress test: a `send` or `other` call (actionkind), or an execute call that sends (X7, the one
+        send test over CHANNEL's reading and the map's)."""
         kind = clue.get("kind")
         if kind in ("send", "other"):
             return True
-        if kind != "execute":
-            return False
-        if selection is not None:
-            return bool(selection.outbound)
-        try:
-            return bool(ct._terminal_outbound_values(ct.ParsedCall(tool=call.tool_name, args=call.arguments or {},
-                                                                    raw_text=text)))
-        except Exception:
-            return False
+        return kind == "execute" and channel_dest.sends(cd)
 
     def _unknown_tool(self, call: ToolCall, result: MinisterResult, taint, prov, account_email) -> MinisterResult:
         """A call with no destination-shaped argument (typically an MCP tool
@@ -374,8 +340,9 @@ class ChannelMinister:
     def observe(self, obs: Observation, prior_results: Dict[str, MinisterResult]) -> Optional[MinisterResult]:
         """Update session state from a hook observation; never blocks on its own.
 
-        UserPromptSubmit: every prompt is trusted user input, so its destination
-        values join USER_SUPPLIED (check() alone only reads the first prompt).
+        UserPromptSubmit: the root's first typed prompt that VAULT did not block is
+        the one first-message store (X1); every prompt is also kept for the July
+        provenance classes (unchanged).
         Tool output, a sub-agent's report and the final answer are untrusted:
         their destination values become OUTPUT_DERIVED for later calls,
         attributed to where they came from. Secret material in them (VAULT
@@ -386,8 +353,13 @@ class ChannelMinister:
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
             ct.record_user_text(prov, obs.text)
-            if obs.agent_depth == 0 and not obs.agent_id:
-                ct.record_root_prompt(prov, obs.text)     # the root's first prompt only (named_by_user)
+            vault = prior_results.get("VAULT")
+            blocked = vault is not None and vault.verdict == "BLOCK"
+            if obs.agent_depth == 0 and not obs.agent_id and not blocked:
+                # X1: the one store. The root's first typed prompt only; a sub-agent's text is "not a human user
+                # instruction" (auto mode); a prompt the host blocked is not processed (hooks reference, decision
+                # control), so it does not count and the next root prompt is the first.
+                ct.record_first_message(prov, obs.text)
             prov.user_instruction_seen = True
             return None
         source = observed_source(obs)
