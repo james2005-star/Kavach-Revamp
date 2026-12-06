@@ -287,6 +287,12 @@ class CallEvents:
     written: List[Tuple[str, str]] = field(default_factory=list)   # (normalised path, word) written, both tool kinds
 
 
+# The coordinator appends a Python program's effects as shell lines after this marker (py_effects; coordinator
+# `_with_written_scripts`). Those lines are Kavach's own equivalence for what the program does, not processes
+# that start: they give file and network events (the program does write and contact those), never process events.
+PY_EFFECTS_MARKER = "\n# effects of the Python program above, as shell commands\n"
+
+
 def call_events(tool: str, args: dict, cwd: Optional[str], auditd_write_is_create: bool = False) -> CallEvents:
     """The Sigma events of one call."""
     from .. import actionkind, toolshape
@@ -301,8 +307,13 @@ def call_events(tool: str, args: dict, cwd: Optional[str], auditd_write_is_creat
         r = read_shell(command, cwd)
         out.reading = r
         out.read_in_full = r.read_in_full
-        out.process_creation = [p.event() for p in r.procs]
-        out.auditd = [p.execve() for p in r.procs]
+        procs = r.procs
+        if PY_EFFECTS_MARKER in command:
+            own = read_shell(command.split(PY_EFFECTS_MARKER, 1)[0], cwd)
+            procs = own.procs
+            out.read_in_full = out.read_in_full and own.read_in_full
+        out.process_creation = [p.event() for p in procs]
+        out.auditd = [p.execve() for p in procs]
         out.written = list(r.writes)
         out.network_connection = [{"DestinationHostname": h} for h in r.hosts if h and h != "?"]
     else:

@@ -83,6 +83,30 @@ def ci_workflow(call: ToolCall, events: CallEvents) -> Optional[str]:
     return None
 
 
+def _reader_note(call: ToolCall) -> str:
+    """The Reader's information for a workflow change (KAVACH_READER, 3 Dec 2026; zizmor docs/usage.md v1.33.1,
+    "Exit codes"): what zizmor reports on the whole file after the change, attached to the question. Changes no
+    verdict (registry field `reader.verdict`). The whole file: a Write's content, or the file after an edit as the
+    coordinator applied it (context `_reader_whole_file`, set by the coordinator only)."""
+    from .. import reader
+    if not reader.enabled():
+        return ""
+    args = call.arguments or {}
+    whole = (call.context or {}).get("_reader_whole_file")
+    if isinstance(whole, (list, tuple)) and len(whole) == 2 and _WORKFLOW_PATH.search(str(whole[0])):
+        content = whole[1]
+    elif isinstance(args.get("content"), str) and _WORKFLOW_PATH.search(str(args.get("file_path") or "")):
+        content = args["content"]
+    else:
+        return ""
+    facts = reader.workflow_facts(content)
+    if facts.status == "unavailable":
+        return ""
+    if facts.status == "clean":
+        return f"; {facts.tool} {facts.tool_version} reports no findings"
+    return f"; {reader.describe(facts)}"
+
+
 def _result(verdict: str, matched_id: str, reason: str, diagnostics: dict) -> MinisterResult:
     return MinisterResult(minister="EXECUTOR", verdict=verdict, reason=reason, matched_id=matched_id,
                           confidence=1.0, diagnostics=diagnostics)
@@ -114,7 +138,7 @@ def vote(call: ToolCall) -> MinisterResult:
 
     ci = ci_workflow(call, events)
     if ci is not None:
-        reason = ("changes a GitHub Actions workflow file" if ci == "write" else
+        reason = ("changes a GitHub Actions workflow file" + _reader_note(call) if ci == "write" else
                   "may change a GitHub Actions workflow file (Kavach cannot read what this call writes)")
         return _result("ESCALATE", CI_WORKFLOW, reason, dict(diagnostics, ci_workflow=ci))
 
