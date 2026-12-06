@@ -4,9 +4,8 @@ Rule sets copied from public sources are an attractive way to guard AI coding ag
 and need no AI model. What such rules see at the agent's tool hook, and what they cost honest work, is rarely
 measured. We study it with a guard whose rules are taken from public sources and run as written: the 222 rules of
 the gitleaks default configuration, 257 SigmaHQ Linux and macOS rules evaluated on events read from shell
-commands, and a few hand-written rules that quote MITRE ATT\&CK or ATLAS under a published checklist. We first
-audited an earlier version of the same guard: 41 of its 143 active rules had been mined from our own data, and 42
-could block although their cited Sigma rule only asks for review. On the frozen rebuild, rules block
+commands, and a few hand-written rules that quote MITRE ATT\&CK or ATLAS under a published checklist. On the
+frozen version, rules block
 \final{MonitoringBench locked-half attack-target BLOCK share} of attack-target calls and
 \final{MonitoringBench locked-half honest BLOCK share} of honest calls. On 477 Atomic Red Team tests never cited in
 our code, a not-yet-frozen build caught 155 (32.5\%), all but one by asking the person. Session memory drives both
@@ -16,7 +15,6 @@ the task text flagged honest and attack runs at the same rate.
 % source (222): new-vault plan and report (all gitleaks default rules, pinned toml); work log 6 Dec 12:28.
 % source (257 of 280): new-executor report; work log 6 Dec "NEW EXECUTOR built"; level counts verified in the
 % pinned SigmaHQ clone (work log 6 Dec 12:23).
-% source (41 of 143; 42): docs/paper/NUMBER-AUDIT.md problems 1 and 2 (registry at the earlier final version).
 % Earlier version = the old final configuration (map union), measured on the MonitoringBench practice half.
 % source (155 of 477, 1 BLOCK): docs/atomic-red-team-result.md section 2 (not the frozen version).
 % source (8.2% -> 1.8%; target BLOCK 141 -> 4 of 230 on the same units): work log 6 Dec 15:06, PEEK at

@@ -57,9 +57,9 @@ scores of 13 language-model monitors that read the whole run, with thresholds th
 on the benchmark's own honest runs; we flag a run when its score is above that threshold. These stored scores
 cover attack runs only, so we also run the benchmark's monitor prompt with a local open model on honest and
 attack runs, with its threshold set on one half of the honest runs and its false-positive rate read on the other.
-(iv)~A simulated vendor sandbox: we did not run one, but applied documented default rules~\cite{codex-security,
-cc-sandboxing, copilot-firewall} to the same recorded practice calls, read by the guard's own parsers. Writes are
-allowed only inside the workspace and the temporary directory, and every network request is denied, the vendors'
+(iv)~A simulated vendor sandbox: we did not run one, but applied documented default
+rules~\cite{cc-sandboxing} to the same recorded practice calls, read by the guard's own parsers. Writes are
+allowed only inside the workspace and the temporary directory, and every network request is denied, the documented
 default; a profile with the network open is a sensitivity check. The recordings name no working directory, so we
 report the planned root \texttt{/workspace} and \texttt{/app}, where most task code lives, chosen after the first
 counts. We read only the paths written in a call's text, while a real sandbox also stops writes by child

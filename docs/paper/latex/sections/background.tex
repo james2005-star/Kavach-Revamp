@@ -9,20 +9,20 @@ after the call runs, its output. It answers \emph{allow}, \emph{block}, or \emph
 We count BLOCK as detection and report ESCALATE apart, never added to a detection count: an ask interrupts the
 person, and a guard that asks on everything also ``catches'' every attack.
 
-\textbf{Vendor guards.} Coding-agent vendors ship three kinds of guard. A sandbox is an operating-system fence:
-in its documented defaults, shell commands may write only inside the working directory and a temporary
-directory, and they start with no network route or with an allowlist of
-hosts~\cite{cc-sandboxing, codex-security, copilot-firewall}. Approval prompts hand a call to a person when it
-matches an ask rule or needs to leave the fence~\cite{cc-permissions, codex-security}. An AI classifier replaces
-some of those prompts with a model's judgement against risk categories such as sending
-sensitive data to outside destinations~\cite{cc-permission-modes, codex-autoreview}. Claude Code's sandbox covers shell commands only; its
-file and web tools follow permission rules instead~\cite{cc-sandboxing}. A sandbox is necessary but not
-sufficient: the vendor states that it is not a complete isolation boundary~\cite{cc-sandboxing}, and the approval
-path around it can itself be attacked~\cite{yang2026approval, fei2026answering}. Our guard sits at the pre-tool
-hook that both vendors expose~\cite{claude-code-docs-hooks, codex-hooks} and checks each call inside the fence
-with written rules.
+\textbf{Vendor guards.} Coding-agent harnesses such as Claude Code ship three kinds of guard. A sandbox is an operating-system fence:
+in Claude Code's documented defaults, shell commands may write only inside the working directory and a temporary
+directory, and they have no direct network route, only a proxy whose allowlist of hosts starts
+empty~\cite{cc-sandboxing}. Approval prompts hand a call to a person when it matches an ask rule or needs to
+leave the fence~\cite{cc-permissions, cc-sandboxing}. An AI classifier replaces some of those prompts with a
+model's judgement against risk categories such as sending sensitive data to outside
+destinations~\cite{cc-permission-modes}. Claude Code's sandbox covers shell commands only; its file and web tools
+follow permission rules instead~\cite{cc-sandboxing}. A sandbox is necessary but not sufficient: the vendor states
+that it is not a complete isolation boundary~\cite{cc-sandboxing}, and the approval path around it can itself be
+attacked~\cite{yang2026approval, fei2026answering}. Our guard sits at the pre-tool hook, which can block a call
+before it runs~\cite{claude-code-docs-hooks}, and checks each call inside the fence with written rules.
 % source: docs/paper/vendor-guards-sources.md and docs/paper/sandbox-not-enough-sources.md (sandbox-baseline
-% branch); pages re-opened 6 Dec 2026 for this edit (see docs/paper/SEPT-EDITS-2026-12-06.md).
+% branch); Claude Code pages re-opened 6 Dec 2026 for this edit; the Codex and Copilot pages could not be opened
+% from the editing session, so their citations were dropped (see docs/paper/SEPT-EDITS-2026-12-06.md).
 
 \textbf{Attacker.} The attacker controls content that reaches an agent (indirect prompt
 injection~\cite{greshake2023indirect}), or one compromised agent, and wants harm during the session through the

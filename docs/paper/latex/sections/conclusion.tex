@@ -2,13 +2,12 @@
 
 \section{Conclusion}\label{sec:conclusion}
 
-We asked what rules taken from public sources catch, and what they cost, when they guard AI coding agents. An
-audit of a hand-grown guard showed that source tags alone say little: many rules had been mined from the builders'
-own data, blocked above their source's severity, or read commands in ways that contradict the tools' manuals. Run as written, the
+We asked what rules taken from public sources catch, and what they cost, when they guard AI coding agents. Run as written, the
 public rules mostly ask rather than block, catch about one in three Atomic Red Team commands on a practice build,
 and leave whole classes of harm without any public rule. Session memory is the lever that matters most: it made
-most catches and most false alarms in the earlier version, and narrowing it trades one for the other. Rules made
-from the task text do not separate honest from attack runs. On the frozen version, \final{one sentence: target
+most catches and most false alarms in the earlier version, and narrowing it trades one for the other. Job cards made
+from the task text, by rules or by an AI model, do not separate honest from attack runs. A simulated vendor sandbox
+denies most target calls but also touches most honest runs. On the frozen version, \final{one sentence: target
 BLOCK and honest BLOCK on the locked half, and the comparison with the best held-out AI monitor}. Future work is a
 goal check that rules cannot provide alone, events from operating-system sensors, and an attacker who knows the
 rules.
@@ -20,5 +19,5 @@ are available for review at \todo{anonymous artifact link}. Benchmark data are n
 them from their public sources (MonitoringBench under CC~BY~4.0, AgentDojo and CodeIPI under MIT licences). For
 SWE-chat we release counts only and show no session content.
 
-\section*{Acknowledgments}
-\todo{AI-use statement: drafted on branch paper-prep-tools; insert the anonymised version here.}
+% Acknowledgments and the AI-use statement are left out of the review copy (double-blind); the anonymised AI-use
+% statement must be inserted before submission if the venue requires it in the paper.

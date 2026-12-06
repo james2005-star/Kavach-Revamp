@@ -17,8 +17,8 @@ agent, and we found no measurement of what they see at an agent's hook, or of wh
 We report such a measurement. Our instrument is Kavach, a rules-only guard at the tool hook of the agent
 harness~\cite{claude-code-docs-hooks}, which answers each proposed call with allow, block, or ask the person.
 Hand-written or hand-adapted rules are known to drift from what they claim~\cite{uetz2024evasion,
-virkud2024attack, dhananjeyan2026ratchet}. We observed the same tendency in early prototypes of our own system,
-which led us to run published rules exactly as written: source rules run \emph{as written}, a source's own
+dhananjeyan2026ratchet}. We observed the same tendency in early prototypes of our own system,
+which led us to run published rules exactly as written. Source rules run \emph{as written}, a source's own
 severity sets the verdict through one stated mapping, and the few hand-written rules quote the passage they
 implement under a published checklist drawn from~\cite{palantir-ads, sigma-spec}. The guard is the tool we
 measure with, and what did not work is reported as a result.
