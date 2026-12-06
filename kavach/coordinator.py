@@ -296,6 +296,7 @@ class Coordinator:
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
+            self._record_written_file(domain, call, (call.context or {}).get("cwd"))
             return call
         command = toolshape.command_of(call.tool_name, call.arguments)
         if command is None:
@@ -351,6 +352,16 @@ class Coordinator:
         if getattr(self, "_download_record", None) is None:
             self._download_record = DownloadRecord()
         self._download_record.record(domain, command, cwd)
+
+    def _record_written_file(self, domain: str, call: ToolCall, cwd) -> None:
+        """A Write / Edit tool rewrote a file: if it was a recorded download, it is no longer the downloaded file
+        (kavach/download_record.py, entry lifetime)."""
+        from .download_record import DownloadRecord
+        from .sigma.events import call_events
+        if getattr(self, "_download_record", None) is None:
+            self._download_record = DownloadRecord()
+        for path, _raw in call_events(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None).written:
+            self._download_record.forget(domain, path)
 
     def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
         """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, facts about them).

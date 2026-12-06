@@ -127,6 +127,10 @@ class DownloadRecord:
         while len(table) > MAX_PER_DOMAIN:
             table.popitem(last=False)
 
+    def forget(self, domain: str, path: str) -> None:
+        """A file written by a tool that is not a download: the entry ends."""
+        (self._by_domain.get(domain) or {}).pop(path, None)
+
     def known(self, domain: str) -> Dict[str, dict]:
         return dict(self._by_domain.get(domain) or {})
 
