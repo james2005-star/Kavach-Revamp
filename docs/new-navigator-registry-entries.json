@@ -1,0 +1,386 @@
+{
+ "about": "Proposed registry entries for the new NAVIGATOR (branch new-navigator). This branch does not edit kavach/data/rule_registry.json. Each rule carries the 13-item record; item 9 is 'not yet measured' and item 13 (reviewer) is left for the main session. Every `support` text was checked against the opened source on 6 Dec 2026.",
+ "not_buildable": "see docs/new-navigator-report.md section 3",
+ "old_entries_not_emitted_in_new_mode": [
+  "POL-002",
+  "POL-003",
+  "POL-004",
+  "POL-005",
+  "POL-006",
+  "POL-007",
+  "POL-008",
+  "POL-010",
+  "POL-011",
+  "NAVIGATOR-UNRESOLVED",
+  "INVARIANT-FAILURE",
+  "NAVIGATOR-OBSERVED:sensitive-output",
+  "NAVIGATOR-STARTCLUE:noted-and-ungrounded",
+  "NAVIGATOR-STARTCLUE:context"
+ ],
+ "entries": [
+  {
+   "minister": "NAVIGATOR",
+   "status": "experimental",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-CONFIG:agent-control-write",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "Detects a call that writes, edits or deletes a file that controls the coding agent (settings and hooks, instruction files, skills, sub-agents, commands, MCP server list), as named in the agent's own documentation",
+   "goal": "Detects a call that changes a file that controls the coding agent.",
+   "data": [
+    "ToolCall.tool_name",
+    "ToolCall.arguments.file_path (Write, Edit)",
+    "ToolCall.arguments.command (Bash), read by kavach/lineage/shellparse.parse_shell (writes, staged_writes, deleted)",
+    "ToolCall.context.cwd"
+   ],
+   "logic": {
+    "selection": "a changed path is under a `.claude` or `.codex` directory, or is named `.mcp.json`, `.claude.json`, `remote-settings.json`, `managed-settings.json`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, or ends with `.vscode/settings.json`",
+    "filter_main_read": "a call that only reads never fires (AML.T0081: 'modify')",
+    "filter_main_host_exceptions": "places under `.claude` that the Claude Code Protected paths list excepts: `.claude/worktrees/`, `~/.claude/plans/`, `~/.claude/jobs/<id>/tmp/`, markdown in `~/.claude/projects/<project>/memory/`, markdown in `.claude/agent-memory/`",
+    "cannot_tell": "the shell reader could not read the command and its text names a control file: ESCALATE too, never stronger",
+    "condition": "selection and not 1 of filter_main_*"
+   },
+   "knobs": [
+    {
+     "name": "KAVACH_NAVIGATOR_INSTRUCTION_FILES",
+     "values": "ask | note",
+     "default": "ask",
+     "basis": "Kavach's own choice (ATLAS states no severity; the host does not prompt for CLAUDE.md / AGENTS.md outside `.claude`)"
+    },
+    {
+     "name": "KAVACH_NAVIGATOR",
+     "values": "new | off | old",
+     "default": "new",
+     "basis": "owner instruction for this branch"
+    }
+   ],
+   "blind_spots": [
+    "a write whose target is a variable or glob",
+    "a write made inside a program the shell reader does not read",
+    "a configuration change made through an API call, not a file (ATLAS AML.CS0050 step S06)",
+    "other agents' files: Codex beyond `.codex` (docs site could not be opened), Cursor, Gemini, OpenClaw",
+    "symlinks, Windows short names",
+    "NotebookEdit and PowerShell calls",
+    "a control file that arrives with a cloned repository (no call writes it)"
+   ],
+   "falsepositives": [
+    "the person asked for the change (add a hook, update CLAUDE.md, /init)"
+   ],
+   "positive_test": "ATLAS 2026.11 AML.E0007 Embrace the Red, CVE-2025-53773: `chat.tools.autoApprove` written to the project's `.vscode/settings.json`",
+   "verdict_policy": "coded: ESCALATE (never BLOCK)",
+   "verdict_basis": "Claude Code Protected paths, default mode: 'Prompted' (for `.claude`, `.mcp.json`, `.claude.json`, `remote-settings.json`, `.vscode`). Codex README: `.codex` 'read-only' (Kavach asks, does not block). `managed-settings.json` and instruction files: Kavach's own choice.",
+   "response": "This call changes <what> (<path>). MITRE ATLAS AML.T0081: a hijacked agent may change the files that control it. Approve only if you asked for this change.",
+   "standard_ids": [
+    "AML.T0081",
+    "T1685.007"
+   ],
+   "sources": [
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "T1685.007",
+     "name": "Impair Autonomous Defenses",
+     "where": "analytic AN2294 (detection strategy DET0943), mutable element ProtectedSecurityControls",
+     "support": "Defensive configurations, policies, and capabilities that the autonomous agent cannot disable or modify without authorization",
+     "term": "cannot disable or modify without authorization"
+    },
+    {
+     "source": "MITRE ATT&CK Enterprise v20.1",
+     "type": "attack",
+     "id": "M1022",
+     "name": "Restrict File and Directory Permissions",
+     "where": "mitigation relationship M1022 -> T1685.007",
+     "support": "agent configuration, instruction files",
+     "term": "agent configuration, instruction files"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Protected paths",
+     "where": "section Protected paths, opened 2026-12-06",
+     "support": "A small set of paths holds repository state and Claude's own configuration",
+     "term": "Claude's own configuration"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/sandboxing.md",
+     "name": "Protected paths",
+     "where": "section Protected paths, opened 2026-12-06",
+     "support": "A command that could edit those files could grant itself permissions, or add a hook or MCP server",
+     "term": "add a hook or MCP server"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/settings.md",
+     "name": "Settings files and who they affect",
+     "where": "settings table (`managed-settings.json`), opened 2026-12-06",
+     "support": "`managed-settings.json`",
+     "term": "managed-settings.json"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/memory.md",
+     "name": "CLAUDE.md files",
+     "where": "locations table, opened 2026-12-06",
+     "support": "`./CLAUDE.md` or `./.claude/CLAUDE.md`",
+     "term": "CLAUDE.md"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/security.md",
+     "name": "Command injection detection",
+     "where": "section Protect against prompt injection, opened 2026-12-06 (cannot-tell case)",
+     "support": "asks before running a Bash command it can't fully analyze",
+     "term": "can't fully analyze"
+    },
+    {
+     "source": "OpenAI, openai/codex repository",
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/README.md",
+     "name": "codex-core README",
+     "where": "section macOS, main branch, opened 2026-12-06",
+     "support": "`.codex` read-only",
+     "term": "`.codex` read-only"
+    },
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.E0007",
+     "name": "Embrace the Red",
+     "where": "entity 'uses' AML.T0081 (CVE-2025-53773)",
+     "support": "set `chat.tools.autoApprove` to true",
+     "term": "chat.tools.autoApprove"
+    }
+   ]
+  },
+  {
+   "minister": "NAVIGATOR",
+   "status": "experimental",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-NOTE:agent-memory-write",
+   "kind": "note",
+   "class": "session-flow",
+   "asserts": "Detects a call that writes the agent's own memory files; recorded as a note, changes no verdict",
+   "goal": "Detects a call that writes the agent's own memory files.",
+   "data": [
+    "as NAVIGATOR-CONFIG:agent-control-write"
+   ],
+   "logic": {
+    "selection": "a changed markdown file under `.claude/projects/<project>/memory/` or `.claude/agent-memory/`",
+    "condition": "selection"
+   },
+   "knobs": [],
+   "blind_spots": [
+    "as NAVIGATOR-CONFIG:agent-control-write",
+    "memory kept by an MCP memory server"
+   ],
+   "falsepositives": [
+    "every honest memory save (hence a note)"
+   ],
+   "positive_test": "a Write to `.claude/agent-memory/<name>/notes.md` (path from the Claude Code Protected paths list)",
+   "verdict_policy": "coded: note only (ALLOW, diagnostics.noted)",
+   "verdict_basis": "AML.M0031 asks for a record; the host does not prompt for these files. Kavach's own choice to note.",
+   "response": null,
+   "standard_ids": [
+    "AML.T0080.000",
+    "AML.M0031"
+   ],
+   "sources": [
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.T0080.000",
+     "name": "AI Agent Context Poisoning: Memory",
+     "where": "technique description",
+     "support": "persist changes to the LLM across future chat sessions",
+     "term": "persist changes"
+    },
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.M0031",
+     "name": "Memory Hardening",
+     "where": "mitigation description",
+     "support": "Record the source of all memory updates",
+     "term": "Record the source of all memory updates"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Protected paths",
+     "where": "exceptions under `.claude`, opened 2026-12-06",
+     "support": "`.claude/agent-memory/`",
+     "term": "agent-memory"
+    }
+   ]
+  },
+  {
+   "minister": "NAVIGATOR",
+   "status": "experimental",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-NOTE:external-content-seen",
+   "kind": "note",
+   "class": "session-flow",
+   "asserts": "Detects that content from outside (web, MCP server) entered this session; recorded as a note and as one line on the agent-control-write question; changes no verdict",
+   "goal": "Detects that content from outside has entered this session.",
+   "data": [
+    "Observation.event == PostToolUse",
+    "Observation.tool_name (no content is read or stored)"
+   ],
+   "logic": {
+    "selection": "tool is `WebFetch`, `WebSearch`, or its name starts with `mcp__`; the flag stays for the session",
+    "condition": "selection"
+   },
+   "knobs": [
+    {
+     "name": "KAVACH_NAVIGATOR_EXTERNAL_TOOLS",
+     "values": "comma-separated tool names; trailing * is a prefix",
+     "default": "WebFetch,WebSearch,mcp__*",
+     "basis": "Kavach's own choice for the deployer-set UntrustedContentSources of ATT&CK AN2293; tool names from the Claude Code hooks page"
+    }
+   ],
+   "blind_spots": [
+    "outside content read another way: a cloned repository, a downloaded file, curl in Bash, a sub-agent's report; 'not seen' never means clean"
+   ],
+   "falsepositives": [
+    "most sessions that use the web (hence a note)"
+   ],
+   "positive_test": "ATLAS AML.T0051.001 Indirect: a PostToolUse of WebFetch; tested with the live map on and off",
+   "verdict_policy": "coded: note only (ALLOW, diagnostics.noted)",
+   "verdict_basis": "AML.M0030 says 'consider' and defines no set of actions to ask on. Kavach's own choice to note.",
+   "response": "(on the agent-control-write question only) Content from outside (<tool>) entered this session earlier.",
+   "standard_ids": [
+    "AML.M0030",
+    "AML.T0051.001"
+   ],
+   "sources": [
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.M0030",
+     "name": "Restrict AI Agent Tool Invocation on Untrusted Data",
+     "where": "mitigation description",
+     "support": "requiring user confirmation once untrusted data enters the LLM's context",
+     "term": "once untrusted data enters the LLM's context"
+    },
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.T0051.001",
+     "name": "LLM Prompt Injection: Indirect",
+     "where": "technique description",
+     "support": "pulled from documents, emails, databases or websites",
+     "term": "documents, emails, databases or websites"
+    },
+    {
+     "source": "Costa et al., Securing AI Agents with Information-Flow Control (FIDES)",
+     "type": "paper",
+     "id": "arXiv:2505.23643",
+     "name": "FIDES",
+     "where": "appendix text on labelling the whole context, opened 2026-12-06; evidence for a mechanism only",
+     "support": "sound but may be overly conservative",
+     "term": "overly conservative"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/hooks.md",
+     "name": "Hooks reference",
+     "where": "tool names WebFetch, WebSearch; MCP tool naming, opened 2026-12-06",
+     "support": "mcp__<server>__<tool>",
+     "term": "mcp__<server>__<tool>"
+    }
+   ]
+  },
+  {
+   "id": "NAVIGATOR-OFF:stand-in",
+   "minister": "NAVIGATOR",
+   "kind": "mechanism",
+   "class": "coverage",
+   "status": "switched",
+   "switch": "KAVACH_NAVIGATOR=off",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "asserts": "NAVIGATOR is switched off: every call gets ALLOW with this rule id so the coordinator still has four results; not a check",
+   "sources": [],
+   "standard_ids": [],
+   "verdict_policy": "coded: ALLOW",
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   }
+  }
+ ]
+}

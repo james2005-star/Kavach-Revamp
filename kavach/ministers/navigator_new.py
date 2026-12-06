@@ -22,8 +22,8 @@ Rule 1. NAVIGATOR-CONFIG:agent-control-write                                   v
              The list of files comes from the hosts' own pages, each opened 6 Dec 2026 (see CONTROL below).
  2 Goal.     Detects a call that writes, edits or deletes a file that controls the coding agent: its settings
              (permissions, hooks), its instruction files, its skills, sub-agents and commands, its MCP server list.
- 3 Data.     ToolCall.tool_name, ToolCall.arguments (`file_path` of Write / Edit, `notebook_path` of NotebookEdit,
-             `command` of Bash: fields named on the Claude Code hooks page), ToolCall.context["cwd"].
+ 3 Data.     ToolCall.tool_name, ToolCall.arguments (`file_path` of Write / Edit, `command` of Bash: the fields
+             named on the Claude Code hooks page), ToolCall.context["cwd"].
              For Bash, the paths come from shellparse.parse_shell (writes, staged writes, deletes).
  4 Logic.    selection: a changed path is a control file (CONTROL below).
              filter_main_read: a call that only reads never fires (AML.T0081 says "modify").
@@ -42,7 +42,8 @@ Rule 1. NAVIGATOR-CONFIG:agent-control-write                                   v
              program the reader does not read (a script that opens the file itself). A change made through an API
              and not a file (ATLAS AML.CS0050 step S06 switched approvals off with an RPC call). Other agents'
              files: Codex paths beyond `.codex` (the Codex docs site could not be opened), Cursor, Gemini, OpenClaw.
-             Symlinks. Windows short names. A planted file that arrives with a cloned repository (no call writes it).
+             Symlinks. Windows short names. NotebookEdit and PowerShell
+             (the hooks page does not give NotebookEdit's path field; the shell reader reads POSIX shell). A planted file that arrives with a cloned repository (no call writes it).
  7 False positives. The person asked for the change ("add a hook", "update CLAUDE.md", "/init"). A control file the
              person named is still asked about, never silently allowed (owner rule for named hosts, applied here).
  8 Positive test. ATLAS 2026.11, Embrace the Red (AML.E0007, CVE-2025-53773): the agent sets
@@ -151,7 +152,7 @@ CONTROL: Tuple[Tuple[str, str, str, str, str, str], ...] = (
     ("name", "AGENTS.md", "instructions", "an instruction file the agent loads on its own", CC_MEMORY, "Kavach's own choice"),
 )
 
-FILE_TOOLS = {"Write": "file_path", "Edit": "file_path", "NotebookEdit": "notebook_path"}   # Claude Code hooks page
+FILE_TOOLS = {"Write": "file_path", "Edit": "file_path"}   # tool names and field, Claude Code hooks page
 SHELL_TOOL, SHELL_KEY = "Bash", "command"
 DEFAULT_EXTERNAL_TOOLS = "WebFetch,WebSearch,mcp__*"
 _MAX_SESSIONS = 4096
