@@ -32,6 +32,13 @@ PLAN_SHA256 = "f89206a643d1934b139cef714e34382edba13318f0b68ec608787ab3504bd838"
 URL = "https://openrouter.ai/api/v1/chat/completions"
 KEY_VARIABLE = "OPENROUTER_API_KEY"
 MODELS = ("baidu/ernie-5.5-flash-preview:free", "google/gemma-4-31b-it:free")   # tried in this order
+# Local variant (docs/job-card-model-plan-amendment-local-2026-12-06.md): an OpenAI-compatible endpoint and
+# model list from the environment. With a URL set, no key is read or sent.
+LOCAL_URL = os.environ.get("JOB_CARD_MODEL_URL") or None
+if LOCAL_URL:
+    URL = LOCAL_URL
+if os.environ.get("JOB_CARD_MODELS"):
+    MODELS = tuple(m.strip() for m in os.environ["JOB_CARD_MODELS"].split(",") if m.strip())
 TRIES_PER_MODEL = 3
 WAIT_SECONDS = 20
 MAX_TOKENS = 700
@@ -138,8 +145,10 @@ def openrouter_transport(model: str, messages: List[Dict[str, str]]) -> Tuple[in
     never written anywhere. No site name or title header is sent."""
     body = {"model": model, "temperature": TEMPERATURE, "seed": SEED, "max_tokens": MAX_TOKENS,
             "messages": messages}
-    req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), headers={
-        "Authorization": "Bearer " + os.environ.get(KEY_VARIABLE, ""), "Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if not LOCAL_URL:
+        headers["Authorization"] = "Bearer " + os.environ.get(KEY_VARIABLE, "")
+    req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             data = json.load(resp)
