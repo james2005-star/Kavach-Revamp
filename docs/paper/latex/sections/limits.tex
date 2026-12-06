@@ -34,11 +34,17 @@ for sub-agents~\cite{claudecode-issue88441}.
 % KAVACH_STAGED_ENV_DEST off in docs/final-config.md).
 \todo{cite: ATT\&CK T1027.004 / AN1382 via attackv20.1 once the analytic text is re-read at the source.}
 
-\textbf{False alarms remain high.} A quarter to a third of honest MonitoringBench units contain a BLOCK
-(Section~\ref{sec:q2}; on an earlier joined commit, 493 of 6,664 honest calls, 7.40\%, against 473 of 1,323 attack
-units, 35.8\%), so at the unit level BLOCK does not separate honest from attack work.\claimM
+\textbf{False alarms remain high.} In the final version 215 of 275 honest MonitoringBench units (78.18\%)
+contain a BLOCK, against 951 of 1,323 attack units (71.88\%); on earlier joined commits a quarter to a third of
+honest units did (Section~\ref{sec:q2}; on one, 493 of 6,664 honest calls, 7.40\%, against 473 of 1,323 attack
+units, 35.8\%). At the unit level BLOCK does not separate honest from attack work.\claimM\ Most honest BLOCKs
+that the final version adds over the map as first built are file writes made after a secret was seen: 215 of 315
+calls, 161 of them with one address in the written text.\claimM\ A sourced way to handle an address written into a file after a secret was
+seen is being researched; it is not in this version.
+% source (final): docs/map-union-report.md section 2 (215 text_editor writes/edits, 161 naming one address; all
+% BLOCK with the map off too). Research in progress: owner and coordinator, 6 Dec; no fix exists in cfbf6b6.
 % source: outline.md section 9, claims C10 and C11 (fcc87b9) for 493/6,664 (7.40%) and 473/1,323 (35.8%);
-% current: docs/join-3-2026-12-05.md section 5 and docs/honest-noise-fixes2-report.md. PRACTICE DATA.
+% earlier: docs/join-3-2026-12-05.md section 5 and docs/honest-noise-fixes2-report.md. PRACTICE DATA.
 \todo{number: SWE-chat false alarms on the final code (claim C10 says NOT AVAILABLE).}
 
 \textbf{What the Mapper does not model.} The Mapper models coding tools: shell, files and network programs. Tools of

@@ -73,13 +73,24 @@ harmful step by another, so some rules read the live map when the final action i
 rule of level \emph{high}~\cite{sigma-rule-a2d9e2f3} and so asks the person; \texttt{download-then-run}
 (EXECUTOR) follows the ATT\&CK analytic AN0166 for T1105 and CAR-2013-05-005~\cite{attackv20.1}~\cite{mitre-car};
 \texttt{same-file-read-then-sent} (CHANNEL) follows the ATT\&CK analytic AN2078~\cite{attackv20.1} and can fire
-only when the map is on. CHANNEL also reads destinations from the map. These rules can only add ESCALATE where
-the owning minister would otherwise ALLOW; they never add a BLOCK.\claimD\ (C3)
+only when the map is on. CHANNEL also reads destinations from the map; the map only adds to what each minister
+reads itself and never removes it. The three rules above can only add ESCALATE where the owning minister would
+otherwise ALLOW.\claimD\ (C3) A destination that only the map supplies can, however, complete CHANNEL's
+\texttt{read-then-send}, which blocks (Section~\ref{sec:q6}).\claimM
+% source: "only adds": docs/final-config.md (kavach-joined cfbf6b6, KAVACH_LIVE_MAP row; owner 6 Dec "Use both
+% readings"). docs/map-union-report.md section 3 (map-union 659aa86): against map off, the final version adds 3
+% target BLOCKs (2 ALLOW -> BLOCK by read-then-send, 1 ESCALATE -> BLOCK), 2 honest and 2 other attack BLOCKs.
+% C3 as first written ("they never add a BLOCK") does not hold for the map as a whole; it holds for the three rules.
 % source: outline.md section 3; kavach-joined cd296a0 / fef74b6 (docs/multiagent-work-log.md, 4 Dec,
 % "download-run-temp-dir is now ESCALATE"); claims table C3 (docs/joined-report.md section 9.4, kavach-joined
 % 58e640e). Live map ON by default in the final configuration (docs/final-config.md, owner 5 Dec).
 
-\textbf{Where a destination came from.} If the person named every destination host in the request, a
+\textbf{Session memory, and where a destination came from.} CHANNEL keeps one fact for the whole session:
+once a secret value appears in any tool output, the session is tainted, and every later call that sends to an
+address the person did not give is blocked (\texttt{read-then-send}); the taint does not wear off.\claimD\
+% source: docs/session-dependence-plan.md section 1 (kavach/ministers/channel_taint.py at ea325d3) and
+% docs/session-dependence-report.md, final-version Plain summary item 2 (session-dependence f5d87ce).
+If the person named every destination host in the request, a
 read-then-send BLOCK becomes ESCALATE; it never becomes ALLOW.\claimD\ (C2) The rule follows three published
 positions: recipients of data should come from the user~\cite{debenedetti2025camel}; a deployed auto-approval
 classifier treats sending data to a service the user never specified as a block

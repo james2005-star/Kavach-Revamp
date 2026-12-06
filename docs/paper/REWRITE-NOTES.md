@@ -18,8 +18,8 @@ and answers it step by step.
 | IV Evaluation: A Method | `sections/evaluation.tex` | old 4.1; data table turned into prose |
 | IV-B Q1 What single steps show | same | old RQ1 + target-call part of RQ2 + honest-noise, reader, nc and Clerk results |
 | IV-C Q2 Do whole sessions separate? | same | old RQ2 units part; AgentDojo replay; `\todo{session-dependence result}` |
-| IV-D Q3 Why: most checks have no memory | same | old intro/negative MITRE-pattern sentence; rule-gaps; KG chain coverage (from design) |
-| IV-E Q4 The live session map as memory | same | old RQ3 (map reading); fidelity numbers from old intro |
+| IV-D Q3 Why: what the checks remember is coarse (was "most checks have no memory"; renamed 6 Dec, section 7) | same | old intro/negative MITRE-pattern sentence; rule-gaps; KG chain coverage (from design) |
+| IV-E Q4 The live session map as a shared record (was "as memory"; renamed 6 Dec, section 7) | same | old RQ3 (map reading); fidelity numbers from old intro |
 | IV-F Q5 Using the map for context | same | old Section 5 "What did not work" (`negative.tex`), START numbers from old design, P1, P1', intent B/C diagnosis, evidence sharing; new Table `tab:uses` |
 | IV-G Q6 Agent teams | same | old RQ2 "Split attacks" paragraph + demo from the work log; `\todo{map-on vs map-off count}` |
 | IV-H Time and ablations | same | old RQ4 and RQ5 (tables held, numbers in text) |
@@ -456,3 +456,78 @@ footnotesize bibliography: 0 errors, 0 undefined references, 0 undefined citatio
 Length in the stand-in: 11 pages with the red TODO text, 10 pages with `\todo` set to empty (references start in
 the second column of page 9). The old draft was 12 pages (with TODO text) and 11 pages (without) in the same stand-in. The real IEEEtran layout may differ by
 a fraction of a page.
+
+
+## 7. Storyline fix and final-version numbers (6 Dec 2026)
+
+Owner decisions, 6 Dec: "Rewrite to match (Recommended)" (say the checks already carry session memory, as a
+finding), "Use both readings" (the map only adds: the final version, `kavach-joined` `cfbf6b6`), and "Apply it
+after the redo (Recommended)". The wording, every changed sentence (old and new) and the reasons are in
+`docs/paper/STORYLINE-FIX-PROPOSAL.md`. Evidence files:
+
+| Short name | File (branch, commit) |
+|---|---|
+| SD | `docs/session-dependence-report.md` (session-dependence `f5d87ce`; final-version section; amendment 1 hashed in `59213c6`) |
+| MU | `docs/map-union-report.md` (map-union `659aa86`) |
+| FC | `docs/final-config.md`, `docs/join-4-2026-12-05.md`, `docs/final-version-practice.md` (kavach-joined `6ea2f92`) |
+| BL | `docs/baseline-report.md` (baselines `6431644`) and `~/Desktop/kavach-data/runs/baselines-union/summary.json` (Kavach final column) |
+| AB | `~/Desktop/kavach-data/agentdojo-live/ab/report.json` (development data; Kavach `ef2120e`, older than final) |
+
+### 7a. Numbers removed or replaced, and why
+
+No number that is still true was deleted from the paper. Where a sentence moved from an earlier version's number to
+the final version's, the earlier number stays elsewhere in the main text, labelled with its version.
+
+| Where | Old | New | Why | Old number still in the main text at |
+|---|---|---|---|---|
+| Abstract | 30.8% target blocked, 30.4% asked | 58.8%, 23.0% | final version (MU section 2) | Q1 (30.76%, 30.41%), Table P |
+| Abstract | 35.9% of honest calls flagged | 8.2% of honest calls blocked | final version; BLOCK stated apart | Q1 (35.9%) |
+| Abstract | 35.2% attack runs, 31.6% honest runs with a block | 78.2% honest, 71.9% attack | final version (MU section 2) | Q2 (35.22%, 31.64%), Table P |
+| Abstract | "public rule sources are almost all single-event rules with no memory" | removed from the abstract | contradicted by SD ("no memory"); length | single-event point kept in Intro, Q3, Conclusion |
+| Abstract | "the multi-agent cases that only the map links" | removed | length (abstract at about 200 words) | Q6 |
+| Intro | about 61% flagged (30.8% / 30.4%) vs 35.9% honest | 342 / 134 of 582 vs 546 / 1,881 of 6,664 | final version | Q1 |
+| Intro | 35.2% / 31.6% runs with a block | 215 of 275 / 951 of 1,323 | final version | Q2, Table P |
+| Intro | "The reason is that most checks have no memory"; "A live map can be that memory" | "even though the checks remember"; "What they remember is coarse"; "A live map adds a shared record" | SD final section; MU | — |
+| Intro, contributions (3) | "map as the team's memory" | "map as a shared record of the team's actions" | SD, MU | — |
+| Design, C3 | "they never add a BLOCK" | holds for the three named rules; the map can complete read-then-send, which blocks | MU section 3 (3 target, 2 honest, 2 other attack BLOCKs added over map off) | — |
+| Eval Q1 | target 179 / 177, honest 487 / 1,905 as the lead figures | final 342 / 134 / 476; 546 / 1,881 / 2,427 lead; join-3 figures follow, labelled | final version | same paragraph |
+| Eval Q1 | other attack calls BLOCK 4.67% | 7.29% (final) with 4.67% (join 3) | final version | same sentence |
+| Eval Q1 | honest units 87 / 185 / 3 | 215 / 59 / 1 (final) with 87 / 185 / 3 (join 3) | final version | same sentence |
+| Eval Q1 | `\todo{run: the joined final code (join 4) on MB and SWE-chat ...}` | MonitoringBench done (final version, Table F); todo kept for SWE-chat | done for MB | — |
+| Eval Method | baselines todo listed (ii) "a published mapping ... or the reason" | dropped from the todo; (i) and (ii) have practice results in Q1 | BL | — |
+| Table tab:results | 13 cells `\todo{locked-half}` (column L) | one `\todo` in the caption; new column F (final) | width for the F column; no number | — |
+| Eval Q2 | "rules barely separate" (466/1,323 vs 87/275 lead) | "do not separate" (951/1,323 vs 215/275 lead); 466 / 87, 430 / 70 and join 4's 432 / 70 follow | final version | same paragraph |
+| Eval Q2 | `\todo{session-dependence result}` | filled (SD final section; join-3 excess 11.13 / 2.81 kept as the earlier version) | SD | — |
+| Eval Q2 | AgentDojo replay sourced to intent-map 412b744 | same numbers (1,195 / 239) sourced to the final version (FC final-version-practice); map-as-built 892 / 163 added | FC | — |
+| Eval Q3 | title "most checks have no memory"; "A per-call rule with no memory fires as readily ..." | "what the checks remember is coarse"; what the memory is and why runs still do not separate | SD | — |
+| Eval Q4 | title "as memory" | "as a shared record" + one opening sentence | SD, FC | — |
+| Eval Q6 | "Three cases are visible only because the map remembers" | "Three cases link steps of different agents"; read-then-send is CHANNEL's own memory | MU (339 target BLOCKs with the map off) | — |
+| Eval Q6 | `\todo{map-on vs map-off count}` | filled (MU) | MU | — |
+| Eval time/ablations | "switching off the map removes asks but no block (C3)" | measured: removes mostly asks, and 3 target and 2 honest BLOCKs | MU section 3 | — |
+| Limits | "A quarter to a third of honest MonitoringBench units contain a BLOCK" (as current) | final 215/275 vs 951/1,323 first; the old phrase kept for earlier commits | final version | same paragraph (493, 7.40%, 473, 35.8% kept) |
+| Conclusion | "single-event rules with no memory. A live session map can be that memory" | checks remember, coarsely; map adds a shared record and a few verdicts | SD, MU | — |
+| Related | "Kavach's map-reading rules judge it against the state of the team" | session rules judge against earlier steps; map-reading rules against the team | SD | — |
+
+### 7b. Numbers added (each with a `% source:` comment beside it)
+
+Final version (MU, BL, SD, FC): 342 / 134 / 476 of 582 target calls; 546 / 1,881 / 2,427 of 6,664 honest calls;
+2,888 / 10,188 other attack calls; units 215 / 59 / 1 of 275 and 951 / 372 / 0 of 1,323; join 4 (map as built):
+231 honest BLOCK, 70 honest units, 182 target, 432 attack units; map off 544 honest, 339 target; 129 target catches
+hidden; 9 target / 109 other attack / 89 honest calls only the map adds; 315 honest calls gaining a BLOCK, 215 file
+writes, 161 naming one address; session dependence (final): excess +0.23 (p 0.63) / -0.98, after a secret +6.53 /
++6.44 (p 0.001); history rules on 411/546 and 2,441/3,230 BLOCKs, only reason for 221 and 1,233; 331/342 target;
+337/515 vs 5/67 (57.97 points); memoryless recompute 29/582, units 62/275 and 263/1,323; ESCALATE rise +15.11 /
++14.23; 5,416 of 6,389 and 32,779 of 38,893 calls after a secret; read-then-send on target calls 164 (join 3) and 329
+(final); AgentDojo replay map-as-built 892 / 163; baselines gitleaks 12/582 and 117/6,664, Sigma 0/582, 1 honest,
+could-fire 29.55% / 28.14%, 11 of 24 Sigma rules usable on command text; live AgentDojo A/B (Kavach ef2120e,
+development data) 26/96 vs 10/96, 50/96 vs 42/96, 16/24 vs 15/24.
+
+### 7c. Not available (stated as such or left as `\todo`)
+
+- SWE-chat on the final version (FC has AgentDojo only): Table F column "n.a."; `\todo{run: ...}` in Q1.
+- How much of the join-4 drop 487 -> 231 is the map itself: join 3 also ran with the map that hid CHANNEL's reading
+  (`docs/join-4-2026-12-05.md` section 2), and the join report traces the drop to F1. The paper says only that the
+  231 level was partly the map (map off 544, final 546).
+- Percentages and intervals for the final version's "ESC. only" and "neither" unit counts (59 / 1; 372 / 0): MU
+  prints counts only.
+- Live AgentDojo A/B on the final version: queued; `\todo{run: ...}` in Q2.

@@ -5,14 +5,18 @@
 
 We asked what rules at the agent's hook can see in a team of coding agents. On practice data the answer comes in
 steps. Single steps are often visible, at a real cost to honest work, and that cost falls when each rule follows
-its source exactly. Whole sessions barely separate, and the public rule sources are almost all single-event
-rules with no memory. A live session map can be that memory: it matched the map built afterwards in every real
-session we replayed, and code reads it exactly where the local models we tested did not.\claimM\ Using the map for
+its source exactly, though less than it first seemed, since part of the first drop was the map hiding blocks. Whole sessions do not separate, even though the checks remember: nearly every block on the
+attack target carries a rule that reads the session's past, but that memory is coarse and blocks honest work too,
+and the public rule sources are almost all single-event rules. A live session map adds a shared record: it
+matched the map built afterwards in every real session we replayed, code reads it exactly where the local models
+we tested did not, and beyond the rules' own memory it adds a small number of verdicts.\claimM\ Using the map for
 context is where the limits show: a published grounding rule separates hijacked from honest AgentDojo runs, but
 noisily, and most other uses we measured added nothing, missed most attacks, or flagged most honest work. In teams the map links steps
 taken by different agents; Kavach does not, today, catch split attacks in general.\claimM
 \todo{final locked-half number: one line each for single steps, sessions, map fidelity, ablations and latency.}
 % source: outline.md section 4 RQ3, 9,901/9,901 SWE-chat practice sessions (mapper-live 7288c16). PRACTICE DATA.
+% source: memory: docs/session-dependence-report.md F-Measure 3 (331 of 342; session-dependence f5d87ce); map adds:
+% docs/map-union-report.md section 3; "part of the first drop": section 2 and Section IV-B (Q1).
 % source: outline.md section 5 items 1 and 3; claim C13 NOT SUPPORTED (outline.md section 9). PRACTICE DATA.
 % Section IV gives every number; none is repeated here.
 

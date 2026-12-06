@@ -46,8 +46,8 @@ built, or how its privileges are set, so that some attacks cannot happen. Their 
 Kavach needs no change to the agent and gives weaker, rule-level ones.\claimD
 
 \textbf{Rule and policy languages.} AgentSpec enforces user-written rules at run time~\cite{wang2025agentspec};
-Kavach's NAVIGATOR runs on the Invariant guardrails engine~\cite{invariantlabs-guardrails}. Such rules usually judge one call; Kavach's map-reading rules
-judge it against the state of the team. ChainWatch proposes kill-chain-aligned detection of multi-step attacks on agents as a design
+Kavach's NAVIGATOR runs on the Invariant guardrails engine~\cite{invariantlabs-guardrails}. Such rules usually judge one call; Kavach's session rules judge it against what happened earlier in the
+session, and its map-reading rules against the state of the team. ChainWatch proposes kill-chain-aligned detection of multi-step attacks on agents as a design
 specification~\cite{narayan2026chainwatch}.
 % source: register row narayan2026chainwatch (quote: "The framework presented here is a design specification.").
 

@@ -1,21 +1,25 @@
 % Abstract: 150-200 words. To be \input inside \begin{abstract}...\end{abstract} in main.tex (coordinator).
 % Rewritten 5 Dec night to the agreed arc (question first; single steps, sessions, memory, the map, uses of the
 % map, multi-agent, limits). Practice-data numbers are labelled. Final numbers wait for the locked-half run.
-What can rules at the agent's hook see in a team of coding agents, and what can they not? We study this
-question with Kavach, a rules-only layer whose ministers judge each proposed tool call by rules traced to public
-sources such as MITRE ATT\&CK, Sigma and gitleaks. On practice data, single steps are often visible: 30.8\% of
-MonitoringBench attack-target calls are blocked and 30.4\% more are referred to the person, at a real cost,
-since 35.9\% of honest calls are flagged too. Whole runs barely separate (35.2\% of attack runs and 31.6\% of
-honest runs contain a block), and the public rule sources are almost all single-event rules with no memory. A
-live session map of every agent's actions can serve as that memory: it equals the map rebuilt afterwards, and
-code reads it exactly where the local models we tested did not. Using the map for context gives mixed results.
-On published AgentDojo logs, a published grounding rule fired on 69.03\% of successful injections and 12.07\%
-of honest runs; seven other uses added nothing, missed most attacks, or flagged most honest work. We report each result, the
-multi-agent cases that only the map links, and the limits. \todo{final locked-half number: one sentence.}
-% source: target calls 179/582 (30.76%) BLOCK and 177 (30.41%) ESCALATE; honest 487 + 1,905 of 6,664 = 2,392
-% (35.89%): docs/honest-noise-fixes2-report.md, "From the start of this work" table (branch honest-noise; code
-% 83ea1b5) and docs/join-3-2026-12-05.md section 5 (kavach-joined). PRACTICE DATA.
-% source: units 466/1,323 (35.22%) and 87/275 (31.64%): docs/join-3-2026-12-05.md section 5. PRACTICE DATA.
+What can rules at the agent's hook see in a team of coding agents, and what can they not? We study it with
+Kavach, a rules-only layer whose ministers judge each proposed tool call by rules traced to public
+sources such as MITRE ATT\&CK, Sigma and gitleaks. On practice data, single steps are often visible: the final
+version blocks 58.8\% of MonitoringBench attack-target calls and asks the person on 23.0\%, but blocks
+8.2\% of honest calls. Whole runs do not separate (78.2\% of honest and 71.9\% of attack runs contain a
+block), although the checks remember: 331 of 342 target blocks carry a rule that reads the session's past,
+mainly a secret seen earlier, and the same memory blocks honest work. A live session map of all agents'
+actions adds a shared record: it equals the map rebuilt afterwards, code reads it exactly where the local models
+we tested did not, and it adds few verdicts. Using the map for context is mixed: on published AgentDojo logs, a
+published grounding rule fired on 69.03\% of successful injections and 12.07\%
+of honest runs; seven other uses added nothing, missed most attacks, or flagged most honest work. We report each result and the
+limits. \todo{final locked-half number: one sentence.}
+% source (final version, kavach-joined cfbf6b6 = frozen f005eef, union rows kavach-data/runs/union-mb): target
+% BLOCK 342/582 (58.76%), ESCALATE 134 (23.02%); honest BLOCK 546/6,664 (8.19%): docs/map-union-report.md
+% section 2 (map-union 659aa86) and docs/final-config.md (kavach-joined). Units 215/275 (78.18%) and 951/1,323
+% (71.88%): same. 331 of 342: docs/session-dependence-report.md F-Measure 3 (session-dependence f5d87ce).
+% "few verdicts": 9 of 582 target calls, docs/map-union-report.md section 3. PRACTICE DATA.
+% Earlier numbers that were here (join 3: 30.8%, 30.4%, 35.9%, 35.2%, 31.6%) are in Section IV and Table
+% tab:results; see docs/paper/REWRITE-NOTES.md section 7.
 % source: 12.07% (161/1,334) and 69.03% (1,081/1,566): docs/intent-map-research.md section 7.2, branch
 % intent-map 412b744 (R-SPILL ref A). PRACTICE DATA, published AgentDojo logs, no Kavach code.
 % "seven other uses": fingerprints, the agent's plan, START design A, P1, P1', intent B, intent C (Section IV-E).
