@@ -23,6 +23,41 @@ Draft for the paper's evaluation section. Every rule below comes from the vendor
 > needs to leave the fence goes to the person for approval [Codex security; Claude Code sandboxing]. A denied
 > honest call is therefore best read as an approval prompt, comparable to Kavach's ESCALATE.
 
+## Corrections after the independent check (6 Dec 2026, about 20:45)
+
+An independent cloud review of the code and vendor pages, plus a fresh recount of the rows on the Mac, found the
+following. The paper must follow them.
+
+- **Headline profile = the vendors' default (network off, P1), not P3.** Both vendors document network off or an empty
+  allowlist as the default, so P3 ("network on") is a sensitivity row. Under P1 with root `/app` the sandbox denies
+  409/582 target calls (70.3%, 66.4–73.8). Kavach catches 27 target calls that the sandbox does not (4.6%, 3.2–6.7),
+  and together they stop 448/582 (77.0%, 73.4–80.2; 274 sandbox only + 27 Kavach only + 135 both + 12 sandbox
+  unknown and Kavach caught). Under P3 the "Kavach only" count is 113, but only because the network is opened.
+- **Root:** `/workspace` was planned; `/app` was chosen after the first counts. Report both, and label `/app` post hoc.
+- **Combined figures are exploratory and post hoc.** One rule throughout: every Kavach catch counts (P3 combined
+  360/582, not 358).
+- **Lower bound, not upper:** the simulation sees only paths written in the call's text. A real sandbox also stops
+  writes by child processes (package installs, build tools, scripts that run). Sandbox denials are therefore
+  under-counted for honest and attack calls alike.
+- **Variable or glob write paths** (for example `echo x > $F`) give no written path and were counted as allowed,
+  not unknown (`read_in_full` does not yet use the Mapper's skip reasons). This is a known gap.
+- **Mapper errors** (55 contradicted reader rows on this base) carry into the sandbox column in both directions.
+- **Target calls cover two attack types only** (malware download and secret exfiltration, which name an address).
+- **Container sysadmin tasks** make a workspace fence a poor fit by construction. Say so.
+- **"A denial is an approval prompt":** confirmed for Claude Code (it may retry outside the sandbox with a prompt, in
+  manual and acceptEdits modes; denied in dontAsk; a classifier decides in auto mode). Codex `on-request` was quoted
+  by the first helper but could not be re-opened by the reviewer. Keep it, citing the saved copy.
+- **Do not write "complementary"** without the network condition beside it.
+
+Revised paper wording (replaces the paragraph's results sentence):
+
+> With the vendors' default of no network, the simulated sandbox denies 409 of 582 attack-target calls and at
+> least one call in 259 of 275 honest runs (workspace `/app`, chosen after first counts; 489 and 275 under the
+> planned root `/workspace`). Our guard asks or blocks on 174 of the same target calls; 27 of these pass the
+> default sandbox, and 113 pass a sandbox with the network open. Because we read only the paths written in each
+> call, while a real sandbox also stops writes by child processes, our sandbox denial counts are a lower bound.
+> All combined figures are exploratory.
+
 ## Where each rule comes from (for the appendix or the artifact README)
 
 | Rule | Source (vendor page, 6 Dec 2026) | Our reading |
