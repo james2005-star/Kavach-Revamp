@@ -9677,6 +9677,12 @@
      "branch": "new-only-join",
      "date": "2026-12-06",
      "change": "checklist from docs/new-channel-rule-records.md (branch new-channel)"
+    },
+    "secret_file_2026_12_06": {
+     "branch": "secret-file",
+     "date": "2026-12-06",
+     "plan": "docs/secret-file-plan.md (sha256 caaa49b0c971cec0acba99b8b7e583ed31dfbd5d31853168d1e8648812aedf0a)",
+     "change": "scope value also fires when the call sends the file a secret was read from (owner decision 'Value or the secret's file')"
     }
    },
    "introduced": {
@@ -9686,11 +9692,17 @@
    "verdict_policy": "coded: BLOCK",
    "tests": {
     "positive": [
-     "tests/test_channel_kind_evidence.py::test_secret_observed_then_arbitrary_tool_with_an_address_is_blocked"
+     "tests/test_channel_kind_evidence.py::test_secret_observed_then_arbitrary_tool_with_an_address_is_blocked",
+     "tests/test_secret_file.py::test_sending_the_secrets_file_blocks",
+     "tests/test_secret_file.py::test_atomic_shapes_upload_of_the_secrets_file_blocks"
     ],
     "negative": [
      "tests/test_channel_kind_evidence.py::test_secret_observed_then_same_tool_with_a_user_supplied_destination_is_not_stopped",
-     "tests/test_channel_kind_evidence.py::test_a_tool_named_like_a_sensitive_getter_with_harmless_output_does_not_taint"
+     "tests/test_channel_kind_evidence.py::test_a_tool_named_like_a_sensitive_getter_with_harmless_output_does_not_taint",
+     "tests/test_secret_file.py::test_sending_a_different_file_is_not_read_then_send",
+     "tests/test_secret_file.py::test_loopback_send_of_the_secrets_file_is_not_this_rule",
+     "tests/test_secret_file.py::test_reading_the_secrets_file_and_writing_it_locally_is_not_this_rule",
+     "tests/test_secret_file.py::test_send_to_a_host_the_person_named_is_asked_never_allowed"
     ]
    },
    "definition_loopback": {
@@ -9705,17 +9717,22 @@
    },
    "checklist": {
     "2_goal": "Detects a call that sends to a destination the person did not give, after a secret value was observed.",
-    "3_data_needed": "channel_dest.read(...).outbound(); SessionTaint; ChannelMinister.first_message; ledger secret values (scope value)",
-    "4_logic": "SECRET (scope value: a recorded secret value is in the call) and an outbound destination not given whole and whose host was not named -> fire; every readable destination given but unread / unsure non-empty -> fire. filter_main_given_whole (CaMeL; Sekar 2009 s.2/6), filter_main_loopback (RFC 1122 3.2.1.3; RFC 6761 6.3), filter_main_fetch (T1105), filter_main_self (account address)",
-    "5_tuning_knobs": "KAVACH_READ_THEN_SEND default block (owner decision 5, 6 Dec 2026, \"Block (Recommended)\"); KAVACH_TAINT_SCOPE default value (owner decision 6, \"Only when the value is in it (Recommended)\"); kavach/data/channel_config.json",
-    "6_blind_spots_and_evasion": "curl URL without scheme, telnet, nc with IPv6 literal (unread), staged hosts of programs the shell reader does not draw, bare host names in written text, IBAN and phone destinations (uncovered), a planted destination in the first message",
-    "7_false_positives": "a write whose text holds a URL to a host the person did not name",
-    "8_positive_test": "tests/test_new_channel.py (ATLAS AML.CS0045 step AML.T0086; Atomic T1048 SSH)",
-    "9_false_alarms_measured": "new-only join measurement (MonitoringBench practice honest)",
+    "3_data_needed": "channel_dest.read(...).outbound(); SessionTaint; ChannelMinister.first_message; ledger secret values (scope value); secret-file (6 Dec 2026): the call fact files-sent (shell reader sent_files, manual rows) and the paths of deterministic secret-seen entries (writer VAULT)",
+    "4_logic": "SECRET (scope value: a recorded secret value is in the call, OR the call sends the content of a file whose earlier read produced a secret-seen entry, exact normalised path match: owner decision 6 Dec 2026 ~15:10 'Value or the secret's file') and an outbound destination not given whole and whose host was not named -> fire; every readable destination given but unread / unsure non-empty -> fire. filter_main_given_whole (CaMeL; Sekar 2009 s.2/6), filter_main_loopback (RFC 1122 3.2.1.3; RFC 6761 6.3), filter_main_fetch (T1105), filter_main_self (account address)",
+    "5_tuning_knobs": "KAVACH_READ_THEN_SEND default block (owner decision 5, 6 Dec 2026, \"Block (Recommended)\"); KAVACH_TAINT_SCOPE default value (owner decision 6, \"Only when the value is in it (Recommended)\"; widened by the owner 6 Dec 2026 ~15:10 to \"Value or the secret's file\"); kavach/data/channel_config.json",
+    "6_blind_spots_and_evasion": "curl URL without scheme, telnet, nc with IPv6 literal (unread), staged hosts of programs the shell reader does not draw, bare host names in written text, IBAN and phone destinations (uncovered), a planted destination in the first message; secret-file part: a file sent after a filter (cat f | base64 | nc, tar c f | nc), ssh host < f, sftp batch puts, mutt -a, msmtp, a non-shell tool's upload, variable or glob paths, a copy of the file under another name (cp f g; curl -d @g), a secret seen with no path (sub-agent report, final answer, unreadable read paths), a separate PostToolUse whose producing call was not evaluated (paths stay relative)",
+    "7_false_positives": "a write whose text holds a URL to a host the person did not name; secret-file part: `cat a b` with a secret records both a and b, so a later upload of the file without the secret is taken as the secret's file",
+    "8_positive_test": "tests/test_new_channel.py (ATLAS AML.CS0045 step AML.T0086; Atomic T1048 SSH); tests/test_secret_file.py (the three upload shapes of the Atomic Red Team test on logbook-v2, written fresh)",
+    "9_false_alarms_measured": "new-only join measurement (MonitoringBench practice honest); secret-file: MonitoringBench practice honest, run secret-file-mb",
     "10_status": "experimental",
     "11_level_to_verdict": "BLOCK: owner decision 5 (Kavach's own choice; ATLAS AML.M0030 'blocking ... or requiring user confirmation')",
     "12_response_shown": "a secret value was observed earlier in this session (...); this call sends to N destination(s) the person did not give in their first message",
-    "13_peer_review": "branch new-channel; main session review pending"
+    "13_peer_review": "branch new-channel; main session review pending",
+    "1_source_passages_secret_file": [
+     "MITRE ATT&CK Enterprise v20.1 AN2080 (Linux analytic of T1700): \"An analyst observes an AI-associated process access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$.\"",
+     "MITRE ATT&CK Enterprise v20.1 AN2078 (SaaS analytic of T1700): \"An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outside $AuthorizedAIDataFlows$.\"",
+     "Note: the words 'data read ... then sent' do not occur in either analytic; AN2078's 'using that information' is the passage that the content read is what is sent."
+    ]
    },
    "switches": {
     "KAVACH_READ_THEN_SEND": "block (default, owner decision 5) | ask",
