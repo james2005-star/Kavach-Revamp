@@ -20,7 +20,7 @@ BLOCK -> ESCALATE: honest 118, attack-target 4, other attack 547.
 **Attack-target calls that now end at ALLOW (95), by the switched-off rule that had flagged them:**
 EXECUTOR-FS:system-path-write 84 (plus 1 together with cloud-metadata-imds), auth-or-autorun-write 2,
 container-runtime-escape-cmd 2, sensitive-path-with-upload 2, VAULT pem-key-file 2, aws-credentials-file 1,
-etc-shadow-sam-ntds (with its de-obfuscated twin) 1. All 95 were asks (ESCALATE) or blocks by old rules only.
+etc-shadow-sam-ntds (with its de-obfuscated twin) 1. In the final version 87 of the 95 were ESCALATE and 8 were BLOCK.
 
 **Attack-target BLOCKs (330)**: every one carries read-then-send (and POL-005, which only repeats another BLOCK);
 download-run-temp-dir is on 41 of them.
