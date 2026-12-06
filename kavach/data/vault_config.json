@@ -1,0 +1,6 @@
+{
+ "about": "VAULT settings that are owner decisions, not source facts (docs/new-vault-plan.md, item 7). gitleaks states no severity; a finding is 'leaks ... encountered' (README, Exit Codes: exit code 1) and its pre-commit hook 'Detect hardcoded secrets' then shows Failed (README, Pre-Commit).",
+ "call_finding_verdict": "BLOCK",
+ "call_finding_verdict_allowed": ["BLOCK", "ESCALATE"],
+ "call_finding_verdict_status": "proposed default, awaiting the owner: BLOCK because gitleaks fails the commit and the owner rule says VAULT is never softened; ESCALATE is the alternative because gitleaks' pre-commit check can be skipped by the person (SKIP=gitleaks)"
+}

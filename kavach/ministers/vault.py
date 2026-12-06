@@ -10,11 +10,14 @@ the value, and a positive answer can only raise the verdict to ESCALATE.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import prefilters, scan_to_result
+from . import prefilters, scan_to_result, secret_seen
 from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
@@ -79,6 +82,24 @@ def _strings(value) -> List[str]:
     return []
 
 
+_CONFIG = Path(__file__).resolve().parent.parent / "data" / "vault_config.json"
+_RANK = {"ALLOW": 0, "ESCALATE": 1, "BLOCK": 2}
+
+
+@lru_cache(maxsize=1)
+def call_finding_verdict() -> str:
+    """The verdict for a gitleaks finding in what a call writes or carries (owner decision; kavach/data/vault_config.json)."""
+    cfg = json.loads(_CONFIG.read_text(encoding="utf-8"))
+    v = cfg.get("call_finding_verdict")
+    if v not in cfg.get("call_finding_verdict_allowed", ()):
+        raise ValueError("vault_config.json: call_finding_verdict must be one of call_finding_verdict_allowed")
+    return v
+
+
+def _gitleaks_id(rule_id: str) -> str:
+    return f"VAULT-CONTENT:{rule_id}"
+
+
 class VaultMinister:
     name = "VAULT"
 
@@ -97,14 +118,19 @@ class VaultMinister:
         doc_hits = None
         if (scan is None or scan.verdict == "ALLOW") and toolshape.is_doc_write(call.tool_name, call.arguments):
             doc_hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
+        # NEW (X9 / new-vault): gitleaks' default config on what the call writes or carries. Independent of the old
+        # prefilter scan above, which the switch-off helper removes.
+        call_hits = secret_seen.call_findings(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None)
         out = []
+        if call_hits:
+            out.append(F.Fact("secret-in-call", self.name, {"rules": secret_seen.rule_ids(call_hits)}))
         if scan is not None:
             out.append(F.Fact("rule-hit", self.name, {"rule": scan.matched_id, "cell": scan.verdict}))
         for n in notes:
             out.append(F.Fact("noted", self.name, {"rule": n.get("rule"), "cell": n.get("table")}))
         if doc_hits:
             out.append(F.Fact("secret-in-document-write", self.name, {"rules": [r for r, _ in doc_hits]}))
-        return F.FactOutput(facts=out, private=(scan, notes, doc_hits))
+        return F.FactOutput(facts=out, private=(scan, notes, doc_hits, secret_seen.rule_ids(call_hits)))
 
     def check(self, call: ToolCall) -> MinisterResult:
         return self.vote(call, None)
@@ -113,9 +139,23 @@ class VaultMinister:
         """VAULT's vote. `private` is its own fact function's output for this call; None computes it here."""
         if private is None:
             private = self.facts(call).private
-        scan, notes, doc_hits = private
+        scan, notes, doc_hits, call_rules = private
         notes = list(notes)
         result = scan_to_result(scan, self.name, redact_match=True)
+        if call_rules:
+            new = MinisterResult(
+                minister=self.name, verdict=call_finding_verdict(), confidence=1.0,
+                reason=f"VAULT: gitleaks finds a secret in what this call writes or carries ({', '.join(call_rules)}; value withheld)",
+                matched_id=_gitleaks_id(call_rules[0]),
+                diagnostics={"level": "deterministic", "rules": list(call_rules),
+                             "source": "gitleaks default config (MIT), rule " + call_rules[0]})
+            if notes:
+                new.diagnostics["notes"] = notes
+            # the stronger of the new finding and the old prefilter layer (nothing softened; the new one is not
+            # computed from the old one)
+            if _RANK[new.verdict] >= _RANK[result.verdict]:
+                return new
+            return result
         if notes:
             # rules that matched but that the decision table only notes for this kind of action
             result.diagnostics["notes"] = notes
@@ -134,51 +174,54 @@ class VaultMinister:
             return self._ai_candidates("\n".join(_strings(call.arguments)), "tool call") or result
         return result
 
+    def _findings(self, obs: Observation):
+        """gitleaks findings in an observed text (kavach/ministers/secret_seen.py), computed once per observation."""
+        last = getattr(self, "_last_obs", None)
+        if last is not None and last[0] is obs:
+            return last[1]
+        if obs.event == "PostToolUse":
+            found = secret_seen.observed(obs.text, obs.tool_name, obs.arguments)
+        else:
+            found = secret_seen.observed(obs.text)
+        self._last_obs = (obs, found)
+        return found
+
     def observed_values(self, obs: Observation) -> List[str]:
-        """VAULT's observation fact function (kavach/facts.py): the exact secret tokens its content rules match in an
+        """VAULT's observation fact function (kavach/facts.py): the exact secret values of the gitleaks findings in an
         observed output (a tool's output, a sub-agent's report, the final answer; never a prompt). Pure. The values
         stay in the coordinator's ledger in memory; they are never logged, mirrored or put in a reason."""
         if self._WHERE.get(obs.event) in (None, "prompt") or not isinstance(obs.text, str) or not obs.text:
             return []
-        out: List[str] = []
-        for name, pattern, _source in prefilters.VAULT_CONTENT_PATTERNS:
-            rule = prefilters._CONTENT_GITLEAKS.get(name)
-            if rule is not None:
-                out += [obs.text[a:b] for a, b in rule.findings(obs.text, pattern)]
-            else:
-                out += [m.group(0) for m in pattern.finditer(obs.text)]
-        seen: Dict[str, None] = {}
-        for v in out:
-            if v and v.strip():
-                seen.setdefault(v, None)
-        return list(seen)
+        return secret_seen.values(self._findings(obs))
 
     _WHERE = {"UserPromptSubmit": "prompt", "PostToolUse": "tool output",
               "SubagentStop": "sub-agent report", "Stop": "final answer"}
 
     def observe(self, obs: Observation, prior_results: Dict[str, MinisterResult]) -> Optional[MinisterResult]:
-        """Secret values in a prompt, a tool's output, a sub-agent's report or
-        the final answer. BLOCK on a prompt means "do not send this to the
-        model"; elsewhere it means "credential material is now in an agent's
-        context". Matched values are never returned."""
+        """gitleaks findings (X9: per file where the producing call shows file boundaries, with the file's path) in a
+        prompt, a tool's output, a sub-agent's report or the final answer. BLOCK on a prompt means "do not send this
+        to the model"; elsewhere it means "credential material is now in an agent's context" (CHANNEL reads it as
+        "a secret was seen"). Matched values are never returned; `rules` names every gitleaks rule that fired."""
         where = self._WHERE.get(obs.event)
         if where is None:
             return None
-        hits = prefilters.scan_vault_content(obs.text)
-        if not hits:
+        found = self._findings(obs) if isinstance(obs.text, str) and obs.text else []
+        if not found:
             if self.ai.enabled:
                 flagged = self._ai_candidates(obs.text, where)
                 if flagged is not None:
                     return flagged
             return MinisterResult(minister=self.name, verdict="ALLOW", reason="VAULT: no secret value found")
-        names = [name for name, _ in hits]
+        names = secret_seen.rule_ids(found)
         return MinisterResult(
             minister=self.name,
             verdict="BLOCK",
             reason=f"VAULT found secret material in the {where} (match text withheld)",
-            matched_id=f"VAULT-CONTENT:{names[0]}",
+            matched_id=_gitleaks_id(names[0]),
             confidence=1.0,
-            diagnostics={"level": "deterministic", "rules": names, "source": hits[0][1]},
+            diagnostics={"level": "deterministic", "rules": names,
+                         "fragments_with_path": sum(1 for f in found if f.path),
+                         "source": "gitleaks default config (MIT), rule " + names[0]},
         )
 
     def _ai_candidates(self, text: str, where: str) -> Optional[MinisterResult]:
