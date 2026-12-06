@@ -114,6 +114,10 @@ def _with_keywords(ev: Dict[str, Value]) -> Dict[str, Value]:
 
 def _word_value(w) -> Value:
     if not w.dynamic:
+        if not w.quoted and (w.text == "~" or w.text.startswith("~/")):
+            # tilde expansion (POSIX XCU 2.6.1): the shell replaces `~` with the home directory, which the
+            # readers never expand: an unknown gap
+            return Partial((None, w.text[1:])) if w.text != "~" else Partial((None,))
         return w.text
     parts: List[Optional[str]] = []
     pos = 0
