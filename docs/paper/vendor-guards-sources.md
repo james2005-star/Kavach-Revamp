@@ -61,7 +61,7 @@ measured catch or false-alarm rate for its classifier).
   together: Claude Code's deny / ask rules still apply whatever a hook returns, and a blocking hook beats allow
   rules.
 
-## 3. Draft paragraph for the paper (double-blind; 160 words)
+## 3. Draft paragraph for the paper (double-blind; 165 words without the source keys)
 
 > Coding-agent vendors already ship three kinds of guard. A sandbox is an operating-system fence: in its documented
 > defaults, shell commands may write only inside the working directory and a temporary directory, and they start
@@ -74,7 +74,7 @@ measured catch or false-alarm rate for its classifier).
 > call does, what the session did before it, which agent made it, and whether the person named its destination; it
 > records the rule behind every verdict. The layers compose rather than compete.
 
-Word count of the quoted paragraph (excluding the bracketed source keys): 147. With them: 163.
+Word count of the quoted paragraph (excluding the bracketed source keys): 165. With them: 179.
 Claims kept to the sources: "documented defaults" (section 1 tables); "allowlist of hosts" (Codex network
 policy, Copilot firewall, Claude Code allowed domains); "ask rule" (Claude Code permissions); "needs to leave the
 fence" (Codex on-request: edits outside the workspace and network commands ask); "data exfiltration" (Codex
