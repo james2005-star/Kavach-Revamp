@@ -307,7 +307,6 @@ class ChannelMinister:
         account_email = _opt_str(ctx, "account_email")
         cd, fm, evidence = private["cd"], private["fm"], private["evidence"]
         secret_in_call = private.get("secret_in_call")
-        map_read = bool(private.get("map_read"))
         facts_read: List[str] = []
 
         result = channel_send.judge(cd, fm, evidence, account_email, secret_in_call,
@@ -336,7 +335,7 @@ class ChannelMinister:
         if result is None:
             result = MinisterResult(minister=self.name, verdict="ALLOW", reason="CHANNEL: no rule matched")
         if result.verdict == "ALLOW":
-            ask = channel_send.host_not_in_request(cd, fm, map_read)
+            ask = channel_send.host_not_in_request(cd, fm)
             if ask is not None:
                 result = ask
                 facts_read = [i for i in (private.get("start_id"), private.get("map_id")) if i]

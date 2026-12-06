@@ -45,7 +45,8 @@ def test_no_request_text_no_ask():
     assert channel(d)[1] != HOST_NOT_IN_REQUEST
 
 
-def test_the_map_off_no_ask():
+def test_the_map_off_a_fetch_is_not_asked():
+    # host-rule-fix: the map is no longer a precondition; this call is a fetch (filter_main_fetch), so no ask
     d = bash(coordinator(False), "wget https://pkg.other.example/t.tgz",
              "download the tool from https://dl.example/tool.tar.gz")
     assert channel(d)[1] != HOST_NOT_IN_REQUEST
