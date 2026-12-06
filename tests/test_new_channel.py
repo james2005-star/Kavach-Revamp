@@ -338,3 +338,29 @@ def test_the_july_classes_switch(monkeypatch, value, expected):
     _c, call = _session(monkeypatch, False, f"pc-{value}", secret=False)
     r = ch(call("send_email", {"to": "eve@elsewhere.example", "body": "hi"}))
     assert (r[1] if r[0] != "ALLOW" else None) == expected
+
+
+# ── X7 in declared values: one send test, map on and off ────────────────────────────────────────────────────
+
+def _tc(tool, args, reading=None):
+    from kavach.schemas import ToolCall
+    ctx = {"cwd": "/w"}
+    if reading is not None:
+        ctx[channel_reading.CONTEXT_KEY] = reading
+    return ToolCall(tool_name=tool, arguments=args, context=ctx)
+
+
+def test_declared_values_send_test_map_off():
+    from kavach.ministers import declared_value_rule as dvr
+    assert dvr._is_send(_tc("Bash", {"command": "curl -d x https://a.example/u"}))
+    assert not dvr._is_send(_tc("Bash", {"command": "curl -o f https://a.example/u"}))      # a download
+    assert not dvr._is_send(_tc("Write", {"file_path": "/w/n.md", "content": "no link"}))
+
+
+def test_declared_values_send_test_map_on_only_adds():
+    from kavach.ministers import declared_value_rule as dvr
+    empty = {"shape": "Bash", "sends": [], "fetches": [], "unread": [], "recipients": [], "staged": []}
+    adds = dict(empty, sends=["reg.example"])
+    assert dvr._is_send(_tc("Bash", {"command": "curl -d x https://a.example/u"}, empty))   # the map removes nothing
+    assert dvr._is_send(_tc("Bash", {"command": "npm publish"}, adds))                       # the map adds
+    assert not dvr._is_send(_tc("Bash", {"command": "npm publish"}, empty))
