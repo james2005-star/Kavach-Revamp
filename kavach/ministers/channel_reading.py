@@ -456,10 +456,10 @@ class Selection:
 
 
 def _host_of(value: str) -> Optional[str]:
-    try:
-        h = urlsplit(value if "://" in value else "http://" + value).hostname
-    except ValueError:
-        return None
+    """The host of a URL, or of a bare `host[:port]` form, when it is a host (X4, docs/new-channel-plan.md:
+    `ipaddress` or RFC 1123, kavach/ministers/host_syntax.py); None for `{server}`, `%s` and other non-hosts."""
+    from .host_syntax import url_host
+    h = url_host(value if "://" in value else "http://" + value)
     return h.lower().rstrip(".") if h else None
 
 

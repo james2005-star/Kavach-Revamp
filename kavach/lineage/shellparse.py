@@ -1240,6 +1240,13 @@ def _program_text_hosts(prog: str, text: str) -> List[str]:
     return _python_literal_hosts(text) if _PYTHON.match(prog) else []
 
 
+def _url_host_ok(url: str) -> bool:
+    """X4 (docs/new-channel-plan.md, 6 Dec 2026): the URL's host is an IP address (`ipaddress`) or an RFC 1123 host
+    name (kavach/ministers/host_syntax.py). `http://{server}/api`, `http://%s/x` name no host."""
+    from ..ministers.host_syntax import url_host     # late: the ministers package imports this module's users
+    return url_host(url) is not None
+
+
 def _whole_urls(words: List[Word], ctx: "_Ctx") -> List[str]:
     """The URLs that are a whole argument (after variables with a written-out value are put in)."""
     out = []
@@ -1252,6 +1259,9 @@ def _whole_urls(words: List[Word], ctx: "_Ctx") -> List[str]:
             host_part = a.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if a else ""
             if "$" in host_part or "`" in host_part:
                 ctx.skip("dynamic_host")
+                continue
+            if not _url_host_ok(m.group(1)):
+                ctx.skip("invalid_url_host")  # X4: RFC 3986 3.2.2 / RFC 1123 2.1; a template is not a host
                 continue
             out.append(m.group(1))
     return out
@@ -1335,6 +1345,10 @@ def _urls(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[str]:
                 host_part = m.group(1).rsplit("@", 1)[-1].split(":", 1)[0] if m else ""
                 if ctx is not None and ("$" in host_part or "`" in host_part):
                     ctx.skip("dynamic_host")
+                    continue
+                if not _url_host_ok(u):
+                    if ctx is not None:
+                        ctx.skip("invalid_url_host")  # X4: RFC 3986 3.2.2 / RFC 1123 2.1; a template is not a host
                     continue
                 out.append(u)
     return out
