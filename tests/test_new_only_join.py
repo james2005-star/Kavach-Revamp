@@ -231,3 +231,15 @@ def test_old_provenance_switch_reaches_the_july_classes(monkeypatch, value, expe
                     "arguments": {"to": "eve@elsewhere.example", "body": "hi"}, "context": {"cwd": "/w"}})
     r = d.ministers["CHANNEL"]
     assert (r.matched_id if r.verdict != "ALLOW" else None) == expected
+
+
+def test_a_url_with_a_non_numeric_port_has_no_whole_value_key_and_does_not_crash():
+    """RFC 3986 3.2.3 (port = *DIGIT). Found by the join measurement: CHANNEL raised and failed closed."""
+    from kavach.ministers import channel_dest
+    assert channel_dest.url_key("http://api.example.com:port/x") is None
+    assert channel_dest.url_key("http://api.example.com:8080/x") is not None
+    c = build_default_coordinator()
+    c.observe({"session_id": "port", "event": "UserPromptSubmit", "text": "call http://api.example.com:port/x"})
+    d = c.evaluate({"session_id": "port", "tool_name": "Bash", "context": {"cwd": "/w"},
+                    "arguments": {"command": "curl -d @notes.txt http://api.example.com:port/x"}})
+    assert "FAILURE" not in str(d.ministers["CHANNEL"].matched_id)

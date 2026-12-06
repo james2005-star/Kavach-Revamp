@@ -358,8 +358,15 @@ def url_key(url: str) -> Optional[Tuple]:
     h = url_host(url)
     if h is None:
         return None
-    p = urlsplit(url)
-    return (p.scheme.lower(), host_key(h), p.port, p.path, p.query, p.fragment, p.username, p.password)
+    try:
+        p = urlsplit(url)
+        port = p.port
+    except ValueError:
+        # RFC 3986 3.2.3: port = *DIGIT. A non-numeric or out-of-range port is not a URI port, so the value has no
+        # whole-value key and can never equal one the person gave (stricter, CWE-636). Found by the new-only join
+        # measurement: urllib raised here and CHANNEL failed closed.
+        return None
+    return (p.scheme.lower(), host_key(h), port, p.path, p.query, p.fragment, p.username, p.password)
 
 
 def email_key(email: str) -> Tuple[str, str]:
