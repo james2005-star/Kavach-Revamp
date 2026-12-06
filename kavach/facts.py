@@ -82,10 +82,13 @@ FACT_TYPES: Dict[str, FactType] = {t.name: t for t in (
              "decision ('the person gave it' = the root's first typed message only); Claude Code auto mode: a "
              "teammate message 'is another agent's output, not a human user instruction'; hooks reference: a blocked "
              "prompt is not processed", True, merge="root-keeps"),
-    FactType("secret-seen", "session", "VAULT", ("CHANNEL", "summary"), ("where", "rules", "seen_in"),
+    FactType("secret-seen", "session", "VAULT", ("CHANNEL", "summary"),
+             ("where", "rules", "seen_in", "paths", "paths_how"),
              "gitleaks default config (MIT) through kavach/ministers/secret_seen.observed on an observed text "
-             "(a tool's output, a sub-agent's report, the final answer, or a host's context.tool_output)", True,
-             values="secret"),
+             "(a tool's output, a sub-agent's report, the final answer, or a host's context.tool_output); `paths` "
+             "(secret-file plan, 6 Dec 2026): the normalised file path(s) whose read produced it, `paths_how` "
+             "finding-file (the finding's own fragment path) | command-reads (every path the call reading says the "
+             "producing call read) | none", True, values="secret"),
     FactType("sensitive-seen", "session", "CHANNEL", ("CHANNEL",), ("where", "evidence", "seen_in"),
              "CHANNEL's sensitive-data evidence: bulk personal data in an observed output "
              "(toolshape.is_bulk_personal_data, OLD carry-over) or a sensitive path read (sensitivity.classify_paths "
@@ -126,6 +129,11 @@ FACT_TYPES: Dict[str, FactType] = {t.name: t for t in (
     FactType("map-reading", "call", COORDINATOR, ("CHANNEL",), ("shape",),
              "the live map's reading of the call (kavach/ministers/channel_reading.for_call); absent when the map is "
              "off or not complete (NIST SP 800-53 SC-24)", True),
+    FactType("files-sent", "call", COORDINATOR, ("CHANNEL",), ("paths",),
+             "the shell reader's sent_files (kavach/lineage/shellparse.py, secret-file plan): local files whose content "
+             "the call's sending commands upload, each row from the program's manual (curl(1), wget(1), HTTPie, "
+             "scp(1), rsync(1), nc(1), ncat(1), socat(1), mail(1), sendmail(1)); normalised against the call's cwd",
+             True),
     FactType("same-file-read-then-sent", "call", COORDINATOR, ("CHANNEL",), ("files", "hosts"),
              "AN2078: the call reads a file an earlier settled call of the tree read (live map read edges) and sends",
              True),

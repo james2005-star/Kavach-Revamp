@@ -191,19 +191,48 @@ class VaultMinister:
             return self._ai_candidates("\n".join(_strings(call.arguments)), "tool call") or result
         return result
 
-    def _findings(self, obs: Observation):
-        """gitleaks findings in an observed text (kavach/ministers/secret_seen.py), computed once per observation."""
+    def _by_fragment(self, obs: Observation):
+        """(fragment, its gitleaks findings) for an observed text (kavach/ministers/secret_seen.py), computed once per
+        observation. The fragments and findings are the ones `secret_seen.observed` gives (same call, no cwd)."""
         last = getattr(self, "_last_obs", None)
         if last is not None and last[0] is obs:
             return last[1]
         if obs.event == "PostToolUse":
-            found = secret_seen.observed(obs.text, obs.tool_name, obs.arguments)
+            pairs = secret_seen.observed_by_fragment(obs.text, obs.tool_name, obs.arguments)
         else:
-            found = secret_seen.observed(obs.text)
-        self._last_obs = (obs, found)
-        return found
+            pairs = secret_seen.observed_by_fragment(obs.text)
+        self._last_obs = (obs, pairs)
+        return pairs
 
-    def observation_facts(self, obs: Observation) -> List["object"]:
+    def _findings(self, obs: Observation):
+        """gitleaks findings in an observed text, computed once per observation."""
+        return [f for _fr, found in self._by_fragment(obs) for f in found]
+
+    @staticmethod
+    def secret_paths(obs: Observation, pairs, cwd: Optional[str] = None):
+        """(paths, how) of the file(s) whose read produced a secret-seen finding (secret-file plan, docs/secret-file-
+        plan.md section 2), normalised against the producing call's cwd (shellparse.norm_path; `~` stays the home
+        marker):
+          finding-file   the findings came from fragments with their own file path (a read tool naming one path, a
+                         command reading one file, a head/tail part): those paths;
+          command-reads  the findings came from the whole output: every path the call reading
+                         (kavach/callfacts.read) says the producing call read;
+          none           no path is known (not a tool's output, or no read path is readable)."""
+        from ..lineage import shellparse
+        if obs.event != "PostToolUse" or not obs.tool_name:
+            return [], "none"
+        pathed = sorted({fr.path for fr, found in pairs if found and fr.path})
+        if pathed:
+            return sorted({shellparse.norm_path(p, cwd) for p in pathed}), "finding-file"
+        try:
+            from .. import callfacts
+            reads = callfacts.read(obs.tool_name, dict(obs.arguments or {}), cwd).read
+        except Exception:
+            reads = ()
+        paths = sorted({p for p, _raw in reads})
+        return (paths, "command-reads") if paths else ([], "none")
+
+    def observation_facts(self, obs: Observation, cwd: Optional[str] = None) -> List["object"]:
         """VAULT's observation fact function (kavach/facts.py `secret-seen`, writer VAULT; logbook-v2): gitleaks
         findings in an observed output (a tool's output, a sub-agent's report, the final answer, or a host's
         context.tool_output; never a prompt). The values go to the ledger's private store; the entry keeps the rule
@@ -213,11 +242,14 @@ class VaultMinister:
         where = self._WHERE.get(obs.event)
         if where in (None, "prompt") or not isinstance(obs.text, str) or not obs.text:
             return []
-        found = self._findings(obs)
+        pairs = self._by_fragment(obs)
+        found = [f for _fr, fs in pairs for f in fs]
         if not found:
             return []
         names = secret_seen.rule_ids(found)
-        return [F.Write("secret-seen", {"where": where, "rules": names, "seen_in": str(obs.tool_name or where)[:128]},
+        paths, how = self.secret_paths(obs, pairs, cwd)
+        return [F.Write("secret-seen", {"where": where, "rules": names, "seen_in": str(obs.tool_name or where)[:128],
+                                        "paths": paths, "paths_how": how},
                         values=tuple(secret_seen.values(found)), rule_id=_gitleaks_id(names[0]))]
 
     _WHERE = {"UserPromptSubmit": "prompt", "PostToolUse": "tool output",

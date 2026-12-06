@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, List, Mapping, Optional
+from typing import Any, List, Mapping, Optional, Tuple
 
 from . import gitleaks
 from .. import actionkind, toolshape
@@ -135,6 +135,14 @@ def _scan(frags: List[Fragment], config: Optional[gitleaks.DefaultConfig]) -> Li
     for fr in frags:
         out += [f for f in gitleaks.detect(fr.text, fr.path, config) if _labels_match(f)]
     return out
+
+
+def observed_by_fragment(text: str, tool_name: Optional[str] = None, arguments: Optional[Mapping[str, Any]] = None,
+                         cwd: Optional[str] = None, config: Optional[gitleaks.DefaultConfig] = None
+                         ) -> List[Tuple[Fragment, List[gitleaks.Finding]]]:
+    """Each fragment of an observed text with its own gitleaks findings (secret-file plan: VAULT records the path of
+    the fragment a finding came from). `observed` is exactly the concatenation of these findings."""
+    return [(fr, _scan([fr], config)) for fr in fragments(text, tool_name, arguments, cwd)]
 
 
 def observed(text: str, tool_name: Optional[str] = None, arguments: Optional[Mapping[str, Any]] = None,

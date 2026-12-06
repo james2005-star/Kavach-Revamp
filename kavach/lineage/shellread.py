@@ -71,6 +71,11 @@ class SimpleCommand:
     stdin_text: Optional[str] = None  # the here-document body or here-string this command reads on standard input
     assigns: List[Tuple[str, Word]] = field(default_factory=list)  # NAME=value in front of (or instead of) the words
     loop: Optional[Tuple[str, List[Word]]] = None  # not a command: `for NAME in ITEMS` starts here
+    # The simple command on the left of the pipe whose output is this command's standard input (`a | b`: b's
+    # piped_from is a), when both sides are simple commands; None otherwise. [src: POSIX-SH-2.9.2] "the standard
+    # output of command1 shall be connected to the standard input of command2". Additive (secret-file, 6 Dec 2026):
+    # not compared and not shown, so every existing reading and comparison is unchanged.
+    piped_from: Optional["SimpleCommand"] = field(default=None, compare=False, repr=False)
 
 
 _EXPANSIONS = ("parameter", "commandsubstitution", "processsubstitution")
@@ -437,7 +442,19 @@ def _read(src: str, depth: int) -> Optional[Tuple[List[SimpleCommand], Set[str]]
             pending.clear()
             if sc.words or sc.redirects or sc.assigns:
                 out.append(sc)
-        elif k in ("list", "pipeline", "if", "while", "until"):
+        elif k == "pipeline":
+            prev = None
+            for p in n.parts:
+                before = len(out)
+                walk(p)
+                if p.kind == "command":
+                    cur = out[-1] if len(out) > before and out[-1].words else None
+                    if cur is not None and prev is not None:
+                        cur.piped_from = prev
+                    prev = cur
+                elif p.kind not in ("pipe", "operator"):
+                    prev = None             # a compound command in the pipeline: its output is not one command's
+        elif k in ("list", "if", "while", "until"):
             for p in n.parts:
                 walk(p)
         elif k == "compound":

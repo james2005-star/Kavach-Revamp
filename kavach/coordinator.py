@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from collections import deque
+from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
@@ -48,6 +48,8 @@ log = logging.getLogger("kavach.coordinator")
 decision_log = logging.getLogger("kavach.decisions")
 DECISION_LOG_SWITCH = "KAVACH_DECISION_LOG"
 DECISION_RECORDS_KEPT = 1000
+# How many recent calls keep their cwd for pairing a later PostToolUse (secret-file plan; Kavach's choice).
+CALL_CWD_KEPT = 4096
 # logbook-v2: the context-dict hand-offs of before (`_downloaded_temp_runs`, `_downloaded_temp_runs_map`,
 # `_download_then_run_an0166`, `_same_file_read_then_sent_an2078`, the channel map-reading key, `_reader_whole_file`,
 # `_start_clue`, `_start_clue_send`, `_write_history_incomplete`) are gone: those facts are written on the call's fact
@@ -115,6 +117,12 @@ class Coordinator:
         self.last_fact_sheet: Optional[facts.FactSheet] = None
         # The decision record (gate 5): one JSON-able dict per decision, ids only, never a value.
         self.decision_records: Deque[Dict[str, Any]] = deque(maxlen=DECISION_RECORDS_KEPT)
+        # The cwd of recent evaluated calls, keyed by (domain, agent id, tool name, arguments), so that a separate
+        # PostToolUse of the same tool use gets its producing call's cwd for VAULT's secret-seen paths (secret-file
+        # plan). Claude Code sends PreToolUse and PostToolUse for one tool use with the same tool_name and
+        # tool_input. Bounded (CALL_CWD_KEPT, Kavach's choice); oldest dropped first.
+        self._call_cwd: "OrderedDict[tuple, Optional[str]]" = OrderedDict()
+        self._call_cwd_lock = threading.Lock()
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -173,6 +181,7 @@ class Coordinator:
                                             sv.rule_id)
             seq = self._ledger_call(domain, sheet, results, judged, downloads)
             self._record_decision(domain, call.tool_name, sv, results, action=action, seq=seq)
+            self._remember_cwd(domain, call)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -363,6 +372,9 @@ class Coordinator:
             reading = callfacts.read(call.tool_name, call.arguments or {}, cwd)
             out["call-reading"] = facts.call_fact("call-reading", reading.fields(), reading)
             out["sigma-hits"] = facts.call_fact("sigma-hits", reading.hit_fields(), reading)
+            sent = callfacts.files_sent(reading)
+            if sent:
+                out["files-sent"] = facts.call_fact("files-sent", {"paths": sent})
         except Exception as e:
             log.error("call reading raised %s; the ministers read the call themselves", type(e).__name__)
         if dl.get("runs"):
@@ -394,6 +406,36 @@ class Coordinator:
         if whole is not None:
             out["whole-file"] = facts.call_fact("whole-file", {"path": whole[0]}, whole)
         return out, clue
+
+    @staticmethod
+    def _cwd_key(domain: str, agent_id: Optional[str], tool_name: Optional[str], arguments: Any) -> Optional[tuple]:
+        try:
+            return (domain, agent_id or None, str(tool_name or ""), json.dumps(arguments or {}, sort_keys=True,
+                                                                               default=str))
+        except (TypeError, ValueError):
+            return None
+
+    def _remember_cwd(self, domain: str, call: ToolCall) -> None:
+        ctx = call.context or {}
+        key = self._cwd_key(domain, call.agent_id, call.tool_name, call.arguments)
+        if key is None:
+            return
+        with self._call_cwd_lock:
+            self._call_cwd.pop(key, None)
+            self._call_cwd[key] = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+            while len(self._call_cwd) > CALL_CWD_KEPT:
+                self._call_cwd.popitem(last=False)
+
+    def _producing_cwd(self, domain: str, obs: Observation) -> Optional[str]:
+        """The cwd of the evaluated call that produced a PostToolUse output (same domain, agent, tool name and
+        arguments); None when there is none (the paths then stay as written)."""
+        if obs.event != "PostToolUse":
+            return None
+        key = self._cwd_key(domain, obs.agent_id, obs.tool_name, obs.arguments)
+        if key is None:
+            return None
+        with self._call_cwd_lock:
+            return self._call_cwd.get(key)
 
     def _same_file(self, domain: str, call: ToolCall, cwd: Optional[str]) -> Optional[dict]:
         """AN2078 (docs/an0166-an2078-deciding-plan.md): {"files", "hosts"} when this terminal call reads a file
@@ -519,7 +561,8 @@ class Coordinator:
             if not callable(fn):
                 continue
             try:
-                writes = fn(obs)
+                # VAULT records the file paths of a secret-seen finding against the producing call's cwd
+                writes = fn(obs, cwd=cwd) if name == "VAULT" else fn(obs)
             except Exception as e:
                 log.error("%s observation facts raised %s; nothing written", name, type(e).__name__)
                 continue
@@ -541,7 +584,7 @@ class Coordinator:
                 if depth == 0 and not obs.agent_id and not blocked:
                     self.ledger.set_start(domain, obs.text)
             seq = self.ledger.next_seq(domain)
-            self._observation_facts(domain, seq, obs)
+            self._observation_facts(domain, seq, obs, self._producing_cwd(domain, obs))
         except Exception as e:
             log.error("ledger write raised %s; ignored", type(e).__name__)
 

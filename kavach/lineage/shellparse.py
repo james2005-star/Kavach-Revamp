@@ -73,6 +73,12 @@ class Effects:
     # them); rules that follow Sigma's Linux `file_event` (Sysmon Event ID 11, "File create operations are
     # logged when a file is created or overwritten") read `writes - attribute_only_writes`.
     attribute_only_writes: Set[Tuple[str, str]] = field(default_factory=set)
+    # (normalised path, raw word) of local files whose CONTENT a sending command uploads (secret-file plan, 6 Dec
+    # 2026; docs/secret-file-plan.md section 2): the data-file options of curl and wget, HTTPie / xh `@` items,
+    # scp / rsync local sources with a remote target, and the files on standard input of nc, ncat, socat, mail,
+    # mailx, sendmail, curl `@-` / `-T -` and HTTPie. Each row cites its manual where it is read. Not compared, so
+    # no existing reading changes; every file here is also in `reads`.
+    sent_files: Set[Tuple[str, str]] = field(default_factory=set, compare=False)
 
 
 # ------------------------------------------------------------------ helpers
@@ -935,6 +941,33 @@ class _Ctx:
                 self.eff.attribute_only_writes.discard(entry)
 
 
+def _add_sent(ctx: "_Ctx", w: Word) -> None:
+    """A file whose content the command uploads: drawn with the same tests as `_Ctx.add` (a concrete path-shaped
+    word; no variable, device, URL or glob), without counting skips a second time (`add` counts them for `reads`)."""
+    t = w.text
+    if w.dynamic or t in NULL_DEVICES or t.startswith("/dev/fd/") or URL_RE.match(t) or any(c in t for c in "*?[]{}"):
+        return
+    if not is_pathish(t):
+        return
+    ctx.eff.sent_files.add((norm_path(t, ctx.cwd), t))
+
+
+def _stdin_files(sc: SimpleCommand) -> List[Word]:
+    """The files whose content is this command's standard input: a `<` redirect [src: BASH-REDIRECTING-INPUT], or the
+    file operands of a `cat` on the left of the pipe [src: POSIX-SH-2.9.2] [src: GNU-CAT] (`-` there is cat's own
+    standard input, not followed). A filter between (`cat f | base64 | nc`) is not followed."""
+    out = [tgt for op, tgt in sc.redirects if op == "<" and tgt is not None]
+    left = getattr(sc, "piped_from", None)
+    words = _strip_wrappers(left.words) if left is not None else []
+    if words and not words[0].dynamic and _base_prog(words[0].text) == "cat":
+        files = [w for w in words[1:] if not w.text.startswith("-")]
+        if files:
+            out += files
+        else:                                   # `cat < f | ...`: cat copies its standard input
+            out += [tgt for op, tgt in left.redirects if op == "<" and tgt is not None]
+    return out
+
+
 def _login_host(w: Word) -> Optional[str]:
     """The host of an ssh-style target: `host`, `user@host`, `ssh://user@host:port`, `user@host:path`."""
     t = w.text
@@ -1032,7 +1065,8 @@ def _host_word(w: Word, ctx: "_Ctx") -> Optional[str]:
     return h
 
 
-def _nc(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx") -> None:
+def _nc(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx",
+        sc: Optional[SimpleCommand] = None) -> None:
     """[src: OPENBSD-NC] `nc [options] [destination] [port]`. `-l`: listen "rather than initiating a connection to
     a remote host"; `-U`: the destination "is the socket path"; `-h` prints help and exits: no host. Otherwise the
     destination is a host. nc copies its standard input to the connection (a send, as ssh); `-z` ("without sending
@@ -1047,6 +1081,11 @@ def _nc(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx:
         h = _host_word(pos[0], ctx)
         if h:
             out.add(h)
+    if sending and sc is not None:
+        # [src: OPENBSD-NC] DATA TRANSFER: "Any information input into one end of the connection will be output to
+        # the other end": the files on standard input are sent
+        for w in _stdin_files(sc):
+            _add_sent(ctx, w)
     for o, v in optvals:
         if o == "-x":
             h = _host_word(Word(v.text.rsplit(":", 1)[0] if v.text.count(":") == 1 else v.text, v.quoted, v.dynamic), ctx)
@@ -1054,7 +1093,8 @@ def _nc(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx:
                 out.add(h)
 
 
-def _ncat(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx") -> None:
+def _ncat(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ctx: "_Ctx",
+          sc: Optional[SimpleCommand] = None) -> None:
     """[src: NMAP-NCAT] `ncat [<OPTIONS> ...] [<hostname>] [<port>]`: "In connect mode, the <hostname> and <port>
     arguments tell what to connect to"; in listen mode (`-l`, `--listen`) they are the address the server binds to.
     `-U`/`--unixsock` and `--vsock` are not network hosts; `-h`/`--help` and `--version` exit. A send, except `-z`
@@ -1069,6 +1109,10 @@ def _ncat(pos: List[Word], optvals: List[Tuple[str, Word]], flags: List[str], ct
         h = _host_word(pos[0], ctx)
         if h:
             out.add(h)
+    if sending and sc is not None:
+        # [src: NMAP-NCAT] in connect mode ncat sends what it reads on standard input (not with --recv-only, -z)
+        for w in _stdin_files(sc):
+            _add_sent(ctx, w)
     for o, v in optvals:
         if o == "--proxy":
             h = _host_word(Word(v.text.rsplit(":", 1)[0] if v.text.count(":") == 1 else v.text, v.quoted, v.dynamic), ctx)
@@ -1116,7 +1160,7 @@ def _socat_hosts(spec: str) -> Optional[List[str]]:
     return out
 
 
-def _socat(pos: List[Word], flags: List[str], ctx: "_Ctx") -> None:
+def _socat(pos: List[Word], flags: List[str], ctx: "_Ctx", sc: Optional[SimpleCommand] = None) -> None:
     """[src: SOCAT-DOC] `socat [options] <address> <address>`; an address is a keyword, ':'-separated parameters and
     ','-separated options; "!!" joins a read address and a write address. Hosts are drawn only from the address
     types that connect to a host (_SOCAT_HOST_FIRST, _SOCAT_VIA, SOCKS5-CONNECT), at the parameter the manual names;
@@ -1139,6 +1183,42 @@ def _socat(pos: List[Word], flags: List[str], ctx: "_Ctx") -> None:
             read_only = (len(halves) == 2 and k == 0) or ("-u" in flags and n == 0) or ("-U" in flags and n == 1)
             for h in hosts:
                 (ctx.eff.fetches if read_only else ctx.eff.sends).add(h)
+    _socat_sent(pos, flags, ctx, sc)
+
+
+_SOCAT_STDIN = frozenset({"-", "STDIO", "STDIN"})
+_SOCAT_FILE = frozenset({"GOPEN", "OPEN"})
+
+
+def _socat_sent(pos: List[Word], flags: List[str], ctx: "_Ctx", sc: Optional[SimpleCommand]) -> None:
+    """[src: SOCAT-DOC] The files whose content socat sends to a host: an address that socat READS (not the second
+    address under -u, not the first under -U, the first half of a dual "!!" address) when the other address connects
+    to a host and is written. A read address is standard input ("'-' for STDIO"; "STDIN Uses file descriptor 0";
+    "STDIO Uses file descriptor 0 for reading") or a file ("GOPEN:<filename>", "OPEN:<filename>", and "if a '/' is
+    found before the first ':' or ',', GOPEN (generic file open) is assumed")."""
+    addrs = [ctx.expand(w) for w in pos[:2]]
+    if len(addrs) != 2 or any(a.dynamic for a in addrs):
+        return
+    for n, a in enumerate(addrs):
+        if ("-u" in flags and n == 1) or ("-U" in flags and n == 0):
+            continue                                  # written only
+        other = addrs[1 - n].text.split("!!", 1)
+        other_written = other[-1]                     # of a dual address, the second half is the one written
+        if ("-u" in flags and 1 - n == 0) or ("-U" in flags and 1 - n == 1):
+            continue                                  # the other address is only read: nothing is sent to it
+        if not _socat_hosts(other_written):
+            continue
+        spec = a.text.split("!!", 1)[0]               # of a dual address, the first half is the one read
+        head = spec.split(",", 1)[0]
+        kw, _, param = head.partition(":")
+        if kw.upper() in _SOCAT_STDIN and not param:
+            if sc is not None:
+                for w in _stdin_files(sc):
+                    _add_sent(ctx, w)
+        elif kw.upper() in _SOCAT_FILE and param:
+            _add_sent(ctx, Word(param, a.quoted, False))
+        elif "/" in head.split(":", 1)[0]:
+            _add_sent(ctx, Word(head, a.quoted, False))
 
 
 def _text_hosts(text: str) -> List[str]:
@@ -1606,6 +1686,14 @@ def _httpie(prog: str, pos: List[Word], optvals, flags: List[str], sc: SimpleCom
             content = "yes"
         if sep is not None and sep.endswith("@") and value:
             ctx.add("reads", Word(value.split(";", 1)[0], it.quoted, it.dynamic))   # `;type=mime` may follow
+            # [src: HTTPIE-DOCS-ITEMS] "File based separators": the `@` suffix takes the value from the file and
+            # sends it (header, URL parameter, data field, JSON field, file field); [src: HTTPIE-DOCS-RAW] a lone
+            # `@/path/to/file` "whose content is used as if it came from `stdin`"
+            _add_sent(ctx, Word(value.split(";", 1)[0], it.quoted, it.dynamic))
+    if "-I" not in names and "--ignore-stdin" not in names and "--offline" not in names:
+        # [src: HTTPIE-DOCS-RAW] "The universal method for passing request data is through redirected `stdin`"
+        for w in _stdin_files(sc):
+            _add_sent(ctx, w)
     if method is None:
         method = {"yes": "POST", "no": "GET"}.get(content, "?")
     default = "https" if prog in ("https", "xhs") else "http"
@@ -1632,6 +1720,49 @@ def _httpie(prog: str, pos: List[Word], optvals, flags: List[str], sc: SimpleCom
             ctx.eff.fetches.add(h)
             if content == "no" and method in HTTP_SAFE_METHODS:
                 ctx.eff.fetched_known.add(h)
+
+
+# ------------------------------------------------------------------ files a sending command uploads (secret-file)
+_CURL_AT_DATA = ("-d", "--data", "--data-binary", "--data-ascii", "--json")
+
+
+def _curl_wget_sent(prog: str, optvals) -> List[Word]:
+    """The file operands whose content curl or wget sends (a word `-` or `.` stands for standard input).
+
+      curl -d/--data, --data-ascii, --data-binary, --json: "If you start the data with the letter @, the rest should
+           be a file name to read the data from, or - if you want curl to read the data from stdin"   [src: CURL-MAN]
+      curl --data-urlencode `@filename` and `name@filename` "load data from the given file"; a word with `=` is
+           the `=content` / `name=content` form (content, no file)                                     [src: CURL-MAN]
+      curl -F/--form name=@file (attached) and name=<file (field content from the file); `;type=` etc. cut;
+           --form-string never reads a file                                                             [src: CURL-MAN]
+      curl -T/--upload-file file: "This transfers the specified local file to the remote URL"           [src: CURL-MAN]
+      --data-raw: "without the special interpretation of the @ character": no file                     [src: CURL-MAN]
+      wget --post-file=file, --body-file=file: "sends the contents of file"                             [src: WGET-MAN]
+    """
+    out: List[Word] = []
+    for o, v in optvals:
+        t = v.text
+        if prog == "curl":
+            if o in _CURL_AT_DATA and t.startswith("@") and len(t) > 1:
+                out.append(Word(t[1:], v.quoted, v.dynamic))
+            elif o == "--data-urlencode" and "=" not in t and "@" in t:
+                f = t.split("@", 1)[1]
+                if f:
+                    out.append(Word(f, v.quoted, v.dynamic))
+            elif o in ("-F", "--form"):
+                m = re.search(r"=[@<]", t)
+                if m:
+                    f = t[m.end():].split(";", 1)[0]
+                    if f:
+                        out.append(Word(f, v.quoted, v.dynamic))
+            elif o in ("-T", "--upload-file") and t:
+                out.append(v)
+        elif prog == "wget" and o in ("--post-file", "--body-file") and t:
+            out.append(v)
+    return out
+
+
+_MAIL_STDIN = frozenset({"mail", "mailx", "sendmail"})
 
 
 # ------------------------------------------------------------------ copy programs: remote operands
@@ -1797,6 +1928,12 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             if o in ("-F", "--form") and "=@" in v.text or (o in ("-F", "--form") and "=<" in v.text):
                 f = re.split(r"=[@<]", v.text, 1)[1].split(";", 1)[0]
                 ctx.add("reads", Word(f, v.quoted, v.dynamic))
+        for f in _curl_wget_sent(prog, optvals):
+            if f.text in ("-", ".") and not f.dynamic:
+                for w in _stdin_files(sc):            # [src: CURL-MAN] "-" (and "." for -T): standard input
+                    _add_sent(ctx, w)
+            else:
+                _add_sent(ctx, f)
         for u in _urls(pos + [v for _, v in optvals if _ == "--url"], ctx):
             (ctx.eff.sends if sending else ctx.eff.fetches).add(host_of(u))
             if not sending:
@@ -1842,14 +1979,20 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     if prog == "xfreerdp":
         _xfreerdp(args, ctx)
         return
+    if prog in _MAIL_STDIN:
+        # [src: MAIL-BSD] invoked with recipients, "You are then expected to type in your message"; [src:
+        # SENDMAIL-POSTFIX] "reads a message from standard input": the files on standard input are the message sent.
+        # Whether this is a send at all (recipients, not a reading mode) is CHANNEL's destination reader's question.
+        for w in _stdin_files(sc):
+            _add_sent(ctx, w)
     if prog in NC_NAMES:
-        _nc(pos, optvals, flags, ctx)
+        _nc(pos, optvals, flags, ctx, sc)
         return
     if prog == "ncat":
-        _ncat(pos, optvals, flags, ctx)
+        _ncat(pos, optvals, flags, ctx, sc)
         return
     if prog == "socat":
-        _socat(pos, flags, ctx)
+        _socat(pos, flags, ctx, sc)
         return
     if prog in NC_NOT_READ:
         # another netcat build with its own manual, which was not read (docs/mapper-nc-reading-plan.md)
@@ -1869,6 +2012,11 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             h = _remote_host(prog, dst)
             if h is not None:
                 ctx.eff.sends.add(h)
+                # [src: OPENSSH-SCP] `source ... target`; [src: RSYNC-MAN] push: local SRC to a remote DEST. The
+                # local sources are the files whose content is sent.
+                for s in srcs:
+                    if _remote_host(prog, s) is None:
+                        _add_sent(ctx, s)
             else:
                 ctx.add("writes", dst)
         elif prog == "rsync" and len(pos) == 1:

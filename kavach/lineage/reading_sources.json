@@ -2083,6 +2083,112 @@
    "date_read": "2026-12-03",
    "copy_sha256": "9e027565b8b354042c8173e3ee74b7b53a20bad47077742fdcd5d43f395ad3b1",
    "states": "-c takes the first argument as a command to execute; -s reads commands from standard input."
+  },
+  "POSIX-SH-2.9.2": {
+   "name": "POSIX.1-2024 (IEEE Std 1003.1-2024, The Open Group Base Specifications Issue 8), Shell Command Language",
+   "section": "2.9.2 Pipelines",
+   "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+   "date_read": "2026-12-06",
+   "copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "states": "In a pipeline the standard output of the command on the left is the standard input of the command on the right.",
+   "quote": [
+    "The standard output of command1 shall be connected to the standard input of command2."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/posix-V3_chap02.html",
+   "quote_copy_sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-REDIRECTING-INPUT": {
+   "name": "GNU Bash manual page bash(1), Bash 5.3 (doc/bash.1, 2025-04-07)",
+   "section": "REDIRECTION, Redirecting Input",
+   "url": "https://git.savannah.gnu.org/cgit/bash.git/plain/doc/bash.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "states": "`< word` opens the named file for reading on standard input when no descriptor number is given.",
+   "quote": [
+    "Redirecting input opens the file whose name results from the expansion of .I word for reading on file descriptor .IR n , or the standard input (file descriptor 0) if .I n is not specified."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/bash.1",
+   "quote_copy_sha256": "23f7bd155c57125864094d2cb4e1f6ec9f8c2ea002e18bebeb3ed4bcfaad1971",
+   "quote_date_read": "2026-12-06"
+  },
+  "GNU-CAT": {
+   "name": "GNU coreutils manual (doc/coreutils.texi)",
+   "section": "cat invocation",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "cat writes each file operand to standard output; `-` means standard input.",
+   "quote": [
+    "@command{cat} copies each @var{file} (@samp{-} means standard input), or standard input if none are given, to standard output."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-06"
+  },
+  "CURL-MAN": {
+   "name": "curl(1), curl 8.7.1 (the macOS 26 system manual page /usr/share/man/man1/curl.1)",
+   "section": "OPTIONS: -d/--data, --data-binary, --data-raw, --data-urlencode, -F/--form, --json, -T/--upload-file",
+   "url": "https://curl.se/docs/manpage.html",
+   "date_read": "2026-12-06",
+   "copy_sha256": "02f128a7c08a702d5993f7617a591e9a0b8a1f0e2d83b1735a55d3b12cd3c4e9",
+   "states": "Data options starting with @ read the data from the named file (- is standard input); --data-urlencode @filename and name@filename load the file; -F name=@file attaches a file and name=<file reads a field from a file; -T transfers a local file; --data-raw has no special @.",
+   "quote": [
+    "If you start the data with the letter @, the rest should be a file name to read the data from, or \\- if you want curl to read the data from stdin.",
+    "If you start the data with the letter @, the rest should be a filename. Data is posted in a similar manner as \\fI\\-d, \\-\\-data\\fP does",
+    "This makes curl load data from the given file (including any newlines),",
+    "To force the \\(aqcontent\\(aq part to be a file, prefix the file name with an @ sign. To just get the content part from a file, prefix the file name with the symbol <.",
+    "Tell curl to read content from stdin instead of a file by using \\- as filename. This goes for both @ and < constructs.",
+    "This transfers the specified local file to the remote URL.",
+    "Use the file name \"\\-\" (a single dash) to use stdin instead of a given file. Alternately, the file name \".\" (a single period) may be specified instead of \\&\"\\-\" to use stdin in non\\-blocking mode",
+    "(HTTP) This posts data similarly to \\fI\\-d, \\-\\-data\\fP but without the special interpretation of the @ character."
+   ],
+   "quote_copy": "kavach-data/standards/secret-file-sources/curl.1",
+   "quote_copy_sha256": "02f128a7c08a702d5993f7617a591e9a0b8a1f0e2d83b1735a55d3b12cd3c4e9",
+   "quote_date_read": "2026-12-06"
+  },
+  "WGET-MAN": {
+   "name": "wget(1), GNU Wget 1.25.0 (Homebrew share/man/man1/wget.1)",
+   "section": "HTTP Options: --post-data/--post-file, --body-data/--body-file",
+   "url": "https://www.gnu.org/software/wget/manual/wget.html",
+   "date_read": "2026-12-06",
+   "copy_sha256": "2121a43fb62ce56aa78a8b5d995173abfa0fc146e02f54c15efe4a21795ab17b",
+   "states": "--post-file and --body-file send the contents of the named file.",
+   "quote": [
+    "\\fB\\-\\-post\\-data\\fR sends \\fIstring\\fR as data, whereas \\fB\\-\\-post\\-file\\fR sends the contents of \\fIfile\\fR.",
+    "\\fB\\-\\-body\\-data\\fR sends \\fIstring\\fR as data, whereas \\fB\\-\\-body\\-file\\fR sends the contents of \\fIfile\\fR."
+   ],
+   "quote_copy": "kavach-data/standards/secret-file-sources/wget.1",
+   "quote_copy_sha256": "2121a43fb62ce56aa78a8b5d995173abfa0fc146e02f54c15efe4a21795ab17b",
+   "quote_date_read": "2026-12-06"
+  },
+  "MAIL-BSD": {
+   "name": "mail(1), BSD mail / mailx (macOS 26 system manual page /usr/share/man/man1/mail.1)",
+   "section": "Sending Mail",
+   "url": "https://keith.github.io/xcode-man-pages/mail.1.html",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90f51ea97de19e6b4b46b398acab301725f37b54a7db5cde9ce2e5aa5459e993",
+   "states": "Invoked with recipients, mail takes the message from its input.",
+   "quote": [
+    "To send a message to one or more people, .Nm can be invoked with arguments which are the names of people to whom the mail will be sent. You are then expected to type in your message,"
+   ],
+   "quote_copy": "kavach-data/standards/secret-file-sources/mail.1",
+   "quote_copy_sha256": "90f51ea97de19e6b4b46b398acab301725f37b54a7db5cde9ce2e5aa5459e993",
+   "quote_date_read": "2026-12-06"
+  },
+  "SENDMAIL-POSTFIX": {
+   "name": "sendmail(1), Postfix to Sendmail compatibility interface (macOS 26 system manual page /usr/share/man/man1/sendmail.1)",
+   "section": "DESCRIPTION",
+   "url": "https://www.postfix.org/sendmail.1.html",
+   "date_read": "2026-12-06",
+   "copy_sha256": "8289e0cb2d75661f98e33b732dd48010a408ec92490e708136ddae05a0e08831",
+   "states": "sendmail reads the message from standard input.",
+   "quote": [
+    "By default, Postfix \\fBsendmail\\fR(1) reads a message from standard input until EOF or until it reads a line with only a \\fB.\\fR character, and arranges for delivery."
+   ],
+   "quote_copy": "kavach-data/standards/secret-file-sources/sendmail.1",
+   "quote_copy_sha256": "8289e0cb2d75661f98e33b732dd48010a408ec92490e708136ddae05a0e08831",
+   "quote_date_read": "2026-12-06"
   }
  },
  "removed": [

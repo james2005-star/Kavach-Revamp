@@ -81,6 +81,16 @@ def read(tool: str, args: Optional[Mapping[str, Any]], cwd: Optional[str]) -> Ca
                        read=reads, parsed=parsed, read_in_full=bool(events.read_in_full), kind=events.kind)
 
 
+def files_sent(reading: CallReading) -> List[str]:
+    """The `files-sent` fact's paths (secret-file plan): the shell reader's `sent_files` of an execute call, normalised
+    against the call's cwd as the reader tracks it. Empty for any other call (no manual row reads a non-shell tool's
+    upload: uncovered)."""
+    if reading.kind != "execute" or reading.events.reading is None:
+        return []
+    eff = getattr(reading.events.reading, "effects", None)
+    return sorted({p for p, _raw in getattr(eff, "sent_files", ()) or ()})
+
+
 def from_view(view: Any, call: Any) -> CallReading:
     """The call's reading from the logbook when the coordinator wrote it (`view.call_object("call-reading")`), else
     computed here by the same `read` (a minister used on its own)."""

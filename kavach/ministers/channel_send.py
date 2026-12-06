@@ -29,7 +29,7 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterable, List, Optional
+from typing import Any, Iterable, List, Optional, Sequence
 
 from ..schemas import MinisterResult
 from .channel_dest import CallDestinations, FirstMessage, given_whole, host_named
@@ -99,24 +99,41 @@ def _named(d, fm) -> bool:
     return d.kind != "email" and host_named(d.host, fm)
 
 
-def secret_applies(taint: Any, secret_in_call: Optional[bool]) -> bool:
+def secret_applies(taint: Any, secret_in_call: Optional[bool], secret_file_sent: Sequence[str] = ()) -> bool:
     """Is the SECRET row of the verdict table in force for this call? `value` (default since owner decision 6, 6 Dec
-    2026, "Only when the value is in it"): only when a secret value the ledger holds is in the call (AML.T0086); when
-    that cannot be told (no ledger values: `secret_in_call` None), session scope. `session`: whenever a secret was
-    observed (FIDES: "sound but may be overly conservative")."""
+    2026, "Only when the value is in it"): only when a secret value the ledger holds is in the call (AML.T0086), OR
+    (owner decision 6 Dec 2026 ~15:10, "Value or the secret's file") the call sends the content of a file whose
+    earlier read produced a secret-seen entry (`secret_file_sent`: exact normalised paths; AN2078 "invoke a tool/API
+    using that information"; AN2080 "access data ... followed ... by transfer-capable execution and an outbound
+    connection"). When the value cannot be told (no ledger values: `secret_in_call` None), session scope.
+    `session`: whenever a secret was observed (FIDES: "sound but may be overly conservative")."""
     if not getattr(taint, "tainted", False):
         return False
+    if secret_file_sent:
+        return True
     if taint_scope() == "value" and secret_in_call is not None:
         return bool(secret_in_call)
     return True
 
 
+def _via(secret_in_call: Optional[bool], secret_file_sent: Sequence[str]) -> str:
+    """Which part put the SECRET row in force: the value in the call, the secret's file sent, or session scope."""
+    if secret_in_call:
+        return "value"
+    if secret_file_sent:
+        return "file"
+    return "session"
+
+
 def judge(cd: CallDestinations, fm: Optional[FirstMessage], taint: Any, account_email: Optional[str] = None,
-          secret_in_call: Optional[bool] = None) -> Optional[MinisterResult]:
+          secret_in_call: Optional[bool] = None, secret_file_sent: Sequence[str] = ()) -> Optional[MinisterResult]:
     """The session-evidence rules for one call; None when none applies."""
     outs = cd.outbound()
     evidence = getattr(taint, "source_matched_id", None)
-    if secret_applies(taint, secret_in_call) and outs:
+    via = _via(secret_in_call, secret_file_sent)
+    if via == "file":
+        evidence = f"{evidence}; this call sends the content of {len(secret_file_sent)} file(s) whose read showed it"
+    if secret_applies(taint, secret_in_call, secret_file_sent) and outs:
         named = [d for d in outs if not given_whole(d, fm, account_email) and _named(d, fm)]
         not_given = [d for d in outs if not given_whole(d, fm, account_email) and not _named(d, fm)]
         unsure_open = [h for h in cd.unsure if not host_named(h, fm)]
@@ -125,18 +142,18 @@ def judge(cd: CallDestinations, fm: Optional[FirstMessage], taint: Any, account_
             return _result(verdict, READ_THEN_SEND,
                            f"a secret value was observed earlier in this session ({evidence}); this call sends to "
                            f"{len(not_given)} destination(s) the person did not give in their first message",
-                           destinations=cd.summary())
+                           destinations=cd.summary(), via=via, files=len(secret_file_sent))
         if cd.unread or unsure_open:
             return _result(verdict, READ_THEN_SEND,
                            f"a secret value was observed earlier in this session ({evidence}); the destinations this "
                            f"call shows were given, but {len(set(cd.unread)) + len(unsure_open)} other destination(s) "
                            f"could not be read, so the person's words cannot lift the rule",
-                           destinations=cd.summary())
+                           destinations=cd.summary(), via=via, files=len(secret_file_sent))
         if named or [h for h in cd.unsure if host_named(h, fm)]:
             return _result("ESCALATE", NAMED_HOST,
                            f"a secret value was observed earlier in this session ({evidence}); every destination host "
                            f"was named in the person's first message, but not every destination was given whole, so "
-                           f"the person is asked", destinations=cd.summary())
+                           f"the person is asked", destinations=cd.summary(), via=via, files=len(secret_file_sent))
         return None                      # every destination given whole: lifted (CaMeL)
     if cd.unread and unread_mode() == "ask":
         return _result("ESCALATE", UNREAD_RULE,

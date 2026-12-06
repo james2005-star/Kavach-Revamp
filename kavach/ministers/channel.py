@@ -212,12 +212,28 @@ class ChannelMinister:
         if view is not None and not getattr(view, "cut", False):
             # KAVACH_TAINT_SCOPE=value: is a secret value the ledger holds in this call? (None: no value recorded)
             secret_in_call = view.value_in("secret", channel_dest.string_leaves(call.arguments or {}))
+        # secret-file plan: the files this call sends whose earlier read produced a secret-seen entry (exact
+        # normalised path match; deterministic entries only, through the logbook)
+        secret_file_sent: List[str] = []
+        sent_fact = view.call_fact("files-sent") if view is not None else None
+        secret_file_ids: List[str] = []
+        if sent_fact is not None:
+            sent = set(sent_fact.fields.get("paths") or ())
+            for e in view.for_verdict("secret-seen"):
+                hit = sent & set(e.fields.get("paths") or ())
+                if hit:
+                    secret_file_sent.extend(hit)
+                    secret_file_ids.append(e.id)
+            secret_file_sent = sorted(set(secret_file_sent))
+            if secret_file_sent:
+                secret_file_ids.append(sent_fact.id)
         same = view.call_fact("same-file-read-then-sent") if view is not None else None
         clue = view.call_fact("start-clue") if view is not None else None
         sigma_fact = view.call_fact("sigma-hits") if view is not None else None
         from .. import callfacts
         private = {"cd": cd, "fm": fm, "start": start, "start_id": view.start_id if view is not None else None,
                    "evidence": evidence, "secret_in_call": secret_in_call, "recorded_send": finding,
+                   "secret_file_sent": secret_file_sent, "secret_file_ids": secret_file_ids,
                    "map_read": isinstance(map_reading, dict) and isinstance(map_reading.get("shape"), str),
                    "map_id": map_fact.id if map_fact is not None else None,
                    "same_file": same.fields if same is not None else None, "same_id": same.id if same else None,
@@ -294,7 +310,8 @@ class ChannelMinister:
         map_read = bool(private.get("map_read"))
         facts_read: List[str] = []
 
-        result = channel_send.judge(cd, fm, evidence, account_email, secret_in_call)
+        result = channel_send.judge(cd, fm, evidence, account_email, secret_in_call,
+                                    secret_file_sent=private.get("secret_file_sent") or ())
         if result is not None:
             facts_read = _evidence_ids(result, evidence, private)
         if channel_send.provenance_classes_on():
@@ -455,7 +472,10 @@ def _evidence_ids(result: MinisterResult, evidence: Evidence, private: Dict[str,
     rid = str(result.matched_id or "")
     ids: List[str] = []
     if rid in (channel_send.READ_THEN_SEND, channel_send.NAMED_HOST):
-        ids += evidence.secret_ids[:1]
+        if (result.diagnostics or {}).get("via") == "file":
+            ids += list(private.get("secret_file_ids") or [])
+        else:
+            ids += evidence.secret_ids[:1]
     elif rid == channel_send.SENSITIVE_THEN_SEND:
         ids += evidence.sensitive_ids[:1]
     if private.get("start_id") and rid != channel_send.UNREAD_RULE:
@@ -473,7 +493,8 @@ def _lifts(result: MinisterResult, evidence: Evidence, secret_in_call: Optional[
         out.append("named-host: the person named the host only, so asked instead of blocked (owner decision 3 Dec)")
     if rid == channel_send.READ_THEN_SEND and channel_send.read_then_send_mode() == "ask":
         out.append("KAVACH_READ_THEN_SEND=ask: asked instead of blocked")
-    if evidence.tainted and secret_in_call is False and rid != channel_send.READ_THEN_SEND:
+    if evidence.tainted and secret_in_call is False and rid != channel_send.READ_THEN_SEND \
+            and (result.diagnostics or {}).get("via") != "file":
         out.append("KAVACH_TAINT_SCOPE=value: a secret was seen but no recorded secret value is in this call "
                    "(owner decision 6)")
     return out
