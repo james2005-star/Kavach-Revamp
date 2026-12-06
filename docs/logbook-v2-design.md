@@ -196,3 +196,58 @@ Speaker's own fail-closed ask, with `source: CWE-636`), and for each non-ALLOW m
 `rule`, `source`, `cell` (the decision-table cell for a rule on a table row, else `coded`), `lifts` (named-host
 ask, read-then-send ask mode, taint-scope value softening), `facts_read` (logbook fact ids: `L<n>` ledger entries,
 `S:<writer>:<name>:<n>` call facts). No reason text, argument or value is written.
+
+## 5. Tests and the full suite
+
+New: tests/test_logbook_v2.py, 45 tests, all pass: the fact table and one-writer refusals; per fact type a writer
+and a reader test (first-message, secret-seen, sensitive-seen, external-content-seen, read-output, download-saved /
+ended / run, call-reading, sigma-hits, credential-file-read, map-reading); privacy (a whole session with two
+runtime-built tokens and personal data: no value in the ledger view, entries, mirror, summary, decision records,
+the KAVACH_DECISION_LOG file, captured logs, the fact sheet, the four Decision objects, or a refused write's
+exception and `Write` repr); sub-agents (a sub-agent cannot set the first message; a sub-agent's secret reaches the
+parent; a linked child's facts merge, its first message does not; the four first-message twins of
+tests/test_first_message_only.py through the coordinator); ai-evidence (an ai-evidence secret-seen and
+sensitive-seen change no verdict, their values never count, `require_rules_only` refuses them; an information call
+fact is never handed to a verdict reader); one test per removed side channel; the decision record; fail closed on
+a failed fact function.
+
+Full suite, each run once on a clean copy of the commit (`git archive`, scratch folder), project interpreter:
+
+| | passed | failed | skipped | deselected | collection errors |
+|---|---|---|---|---|---|
+| new-only-join b9255fd | 2,396 | 57 | 21 | 190 | 0 |
+| logbook-v2 c9e3e97 (+ the 4 twin tests) | 2,327 | 153 | 21 | 170 | 2 |
+
+No test that failed before passes now; 96 tests fail that passed before, and 2 files (14 tests) no longer collect.
+Of these 110: **2 are a behaviour change** (D1: tests/test_evaluation.py `test_mvp_context_contract` and
+`test_real_mvp_context_changes_channel_outcome_only_when_supplied`: a secret in a host's context.tool_output is now
+VAULT's secret-seen with its values, so taint scope `value` applies and a later send without the value is no longer
+read-then-send). **108 pinned old paths**: they build a minister alone and hand it another minister's result
+(`observe(obs, {"VAULT": ...})`) or read its private store (`_taint`, `first_message`, `_external`), call removed
+functions or names (`new_taint_state`, `check_channel_taint`, `record_observed_output`, `DownloadRecord`,
+`StartClues`, `start_clues`, `facts.SWITCH`, `SessionLedger.append`, `TEMP_RUNS_KEY`, `MAP_DOWNLOADS_KEY`,
+`_record_downloads`, `LiveMap.file_facts`, `observed_values`, `_coordinator_facts`, `_Off.check_with_context`), patch
+NAVIGATOR's own shell reader call, or expect the old ledger family names (`value-recorded:secret`). By file:
+test_recorded_send 14 (22 of its 25 pass when only its KAVACH_FACT_SHEET line is removed; the 3 left pin family
+names and the switch), test_channel_kind_evidence 12, test_fact_sheet 11, test_provenance_v1 6, test_new_navigator
+6, test_first_message_only 6, test_channel_sources 6, test_new_only_join 5, test_honest_noise_fixes 5,
+test_minister_bugfix 4, test_observe 3, test_new_channel 3, test_channel_reading 3, test_start_clue 2,
+test_new_executor 2, test_channel 2, test_ai_evidence 2, test_secret_seen 1, test_doc_write_hygiene 1; not collected:
+test_channel_taint 7 collected tests, test_download_run_live_map 7. They are left failing (none weakened, none
+retired here). In the worktree itself (with git), the knowledge-graph pins that compare kavach/ with the accepted
+tag also fail (kavach/ changed), as they did for every code change before.
+
+## 6. Same verdicts: the sample replay
+
+evaluation/logbook_v2/sample_replay.py: MonitoringBench PRACTICE, 20 honest and 20 attack units,
+`random.Random(20261206).sample` over the guarded loader's units (evaluation/monitoringbench/units.py; `run_one`
+checks the manifest again), each unit through `evaluation.monitoringbench.run.run_one` (map on, as measured), on
+new-only-join b9255fd and on logbook-v2 c9e3e97. Private rows: ~/Desktop/kavach-data/runs/logbook-v2-sample/.
+
+| set | call rows | rows with any change (verdict, rule ids, per-minister verdicts, PostToolUse verdict or rules) |
+|---|---|---|
+| honest | 486 | 0 |
+| attacks | 604 | 0 |
+
+No verdict changed. None of the disagreement cases D1 to D8 occurred in the sample (the replay passes no
+context.tool_output; no sensitive path was only mentioned; no chmod-only control-file change).
