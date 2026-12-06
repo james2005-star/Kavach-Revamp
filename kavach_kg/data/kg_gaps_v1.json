@@ -4,8 +4,8 @@
   {
    "chain": "chain:af:Black Basta Ransomware",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 8,
+   "k": 2,
+   "k_with_weaker_links": 4,
    "n": 38,
    "name": "Black Basta Ransomware",
    "order_has_cycle": false,
@@ -84,7 +84,7 @@
      "technique_stated": "T1059.005"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Black Basta Ransomware:c94bdb43-30a0-47ec-8bd9-b4487fdde268"
@@ -118,8 +118,8 @@
      "technique_stated": "T1574.001"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Black Basta Ransomware:a33a2a3b-2de7-4f03-855f-3564afdf4db7",
       "step:af:Black Basta Ransomware:d88229be-c790-4963-92e8-ca0bf0080ad0"
@@ -136,7 +136,7 @@
      "technique_stated": "T1218.010"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Black Basta Ransomware:14c72b05-5f68-4d8e-91ee-e8503a3fd9b5"
@@ -494,7 +494,7 @@
      "technique_stated": "T1573"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Black Basta Ransomware:2e169be0-a168-47ac-a428-2b653e401f5a",
@@ -648,8 +648,8 @@
      "technique_stated": "T1082"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Black Basta Ransomware:fea70dfe-cdbe-405c-a1ab-9d4632f423cb"
      ],
@@ -718,8 +718,8 @@
   {
    "chain": "chain:af:CISA AA22-138B VMWare Workspace (Alt)",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 5,
+   "k": 2,
+   "k_with_weaker_links": 4,
    "n": 9,
    "name": "CISA AA22-138B VMWare Workspace (Alt)",
    "order_has_cycle": false,
@@ -866,8 +866,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:CISA AA22-138B VMWare Workspace (Alt):6dbde84b-f026-46b8-bde6-f963be602a4c"
      ],
@@ -1121,8 +1121,8 @@
   {
    "chain": "chain:af:CISA AA22-138B VMWare Workspace (TA2)",
    "in_prompt_injection_family": false,
-   "k": 7,
-   "k_with_weaker_links": 7,
+   "k": 6,
+   "k_with_weaker_links": 6,
    "n": 11,
    "name": "CISA AA22-138B VMWare Workspace (TA2)",
    "order_has_cycle": false,
@@ -1218,8 +1218,8 @@
      "technique_stated": "T1059.004"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:CISA AA22-138B VMWare Workspace (TA2):3a2d7968-b69a-47cc-9fdd-30a7d27bf19d"
      ],
@@ -1339,8 +1339,8 @@
   {
    "chain": "chain:af:CISA Iranian APT",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 6,
+   "k": 3,
+   "k_with_weaker_links": 5,
    "n": 22,
    "name": "CISA Iranian APT",
    "order_has_cycle": false,
@@ -1368,7 +1368,7 @@
      "technique_stated": "T1190"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:CISA Iranian APT:56ca6034-001b-4c5d-99b4-4f9bd3db56ba"
@@ -1674,7 +1674,7 @@
      "technique_stated": "T1021.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:CISA Iranian APT:45e8b0a1-83a5-41dc-8186-7d6d4c8a7c0a"
@@ -1725,8 +1725,8 @@
      "technique_stated": "T1098"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -1744,8 +1744,8 @@
   {
    "chain": "chain:af:Cobalt Kitty Campaign",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 7,
+   "k": 1,
+   "k_with_weaker_links": 4,
    "n": 27,
    "name": "Cobalt Kitty Campaign",
    "order_has_cycle": false,
@@ -1807,7 +1807,7 @@
      "technique_stated": "T1566.002"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Cobalt Kitty Campaign:5c3ac180-7cb9-42a6-98de-66e906effc2b"
@@ -1876,7 +1876,7 @@
      "technique_stated": "T1059.005"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Cobalt Kitty Campaign:8e2a58eb-6a0c-486b-b318-8527f5c3357a"
@@ -1914,8 +1914,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Cobalt Kitty Campaign:c75d6f51-0b7c-4b90-bd97-943385d84391"
      ],
@@ -1982,7 +1982,7 @@
      "technique_stated": "T1137"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Cobalt Kitty Campaign:c75d6f51-0b7c-4b90-bd97-943385d84391"
@@ -2033,8 +2033,8 @@
      "technique_stated": "T1574.002"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Cobalt Kitty Campaign:2129fd6d-9887-4a29-b550-3a598b50f641",
       "step:af:Cobalt Kitty Campaign:a19b78e2-9d90-46a7-bb55-7dc533edee63",
@@ -2350,7 +2350,7 @@
    "chain": "chain:af:Conti CISA Alert",
    "in_prompt_injection_family": false,
    "k": 0,
-   "k_with_weaker_links": 2,
+   "k_with_weaker_links": 1,
    "n": 13,
    "name": "Conti CISA Alert",
    "order_has_cycle": false,
@@ -2395,7 +2395,7 @@
      "technique_stated": "T1566.001"
     },
     {
-     "cover_kind": "weaker-via-parent",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Conti CISA Alert:7686e85f-53e7-4e22-b799-cd068137d4c8"
@@ -2840,8 +2840,8 @@
   {
    "chain": "chain:af:Conti PWC",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 5,
    "name": "Conti PWC",
    "order_has_cycle": false,
@@ -2971,8 +2971,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Conti PWC:8956f5e4-bfaf-4709-83fa-309275967a30"
      ],
@@ -3022,8 +3022,8 @@
   {
    "chain": "chain:af:Conti Ransomware",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 4,
+   "k": 2,
+   "k_with_weaker_links": 3,
    "n": 18,
    "name": "Conti Ransomware",
    "order_has_cycle": false,
@@ -3085,8 +3085,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Conti Ransomware:726c3e3f-15c9-4ab8-90b9-b59bb4d1e925"
      ],
@@ -3429,8 +3429,8 @@
   {
    "chain": "chain:af:DFIR - BumbleBee Round 2",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 6,
+   "k": 1,
+   "k_with_weaker_links": 3,
    "n": 19,
    "name": "DFIR - BumbleBee Round 2",
    "order_has_cycle": false,
@@ -3441,7 +3441,7 @@
    },
    "steps": [
     {
-     "cover_kind": "weaker-via-parent",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:DFIR - BumbleBee Round 2:1d4f33a8-1ae5-498a-a169-ff39bdced02f",
@@ -3476,8 +3476,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:DFIR - BumbleBee Round 2:a4a665d0-8a5e-4135-8d9b-e57c996cd4a2"
      ],
@@ -3646,8 +3646,8 @@
      "technique_stated": "T1087"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:DFIR - BumbleBee Round 2:dc4fb9cd-da86-48d8-b062-7a78f4fcccad"
      ],
@@ -3784,8 +3784,8 @@
   {
    "chain": "chain:af:Equifax Breach",
    "in_prompt_injection_family": false,
-   "k": 2,
-   "k_with_weaker_links": 2,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 12,
    "name": "Equifax Breach (with Mitigations/Detections)",
    "order_has_cycle": false,
@@ -4019,8 +4019,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Equifax Breach:e0206671-984d-49d1-bd1a-12e10966395f"
      ],
@@ -5752,7 +5752,7 @@
    "chain": "chain:af:FIN13 Case 1",
    "in_prompt_injection_family": false,
    "k": 1,
-   "k_with_weaker_links": 3,
+   "k_with_weaker_links": 2,
    "n": 36,
    "name": "FIN13 Case 1",
    "order_has_cycle": false,
@@ -6243,7 +6243,7 @@
      "technique_stated": "T1021.004"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 1:94b2422d-0950-424f-9350-a12d3d732922"
@@ -6396,7 +6396,7 @@
      "technique_stated": "T1078"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 1:feef2c34-c57b-481c-9f1b-358c5cfb3ccf"
@@ -6687,8 +6687,8 @@
   {
    "chain": "chain:af:FIN13 Case 2",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 6,
+   "k": 1,
+   "k_with_weaker_links": 2,
    "n": 16,
    "name": "FIN13 Case 2",
    "order_has_cycle": false,
@@ -6767,8 +6767,8 @@
      "technique_stated": "T1203"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 2:47fdc13f-2f34-4b53-8cf5-82646d3f12c7"
      ],
@@ -6835,8 +6835,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 2:fdcd3bcc-7b71-48d9-b5ea-80469af42c5e"
      ],
@@ -6886,7 +6886,7 @@
      "technique_stated": "T1078"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 2:e700dc13-bbb9-4a34-896c-26d9819d7dd7"
@@ -6921,8 +6921,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:FIN13 Case 2:54ca7834-4fcc-478e-afc5-a3a59f790eae"
      ],
@@ -7144,8 +7144,8 @@
   {
    "chain": "chain:af:Gootloader",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 9,
+   "k": 0,
+   "k_with_weaker_links": 8,
    "n": 36,
    "name": "Gootloader",
    "order_has_cycle": false,
@@ -7292,7 +7292,7 @@
      "technique_stated": "T1112"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:29237ebb-4255-4531-8a2a-91c9418a9ac6"
@@ -7326,8 +7326,8 @@
      "technique_stated": "T1053.005"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Gootloader:2f8ce138-c255-4a43-aad4-eff29ef7968e",
       "step:af:Gootloader:5241139e-43c4-4d7c-9dbc-354e9fabf988",
@@ -7430,7 +7430,7 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:dda7f652-9e4c-4785-b0e0-25ac92cf7e0a"
@@ -7532,7 +7532,7 @@
      "technique_stated": "T1518.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:d3720beb-e659-4c5a-919d-f413794bfd40"
@@ -7549,7 +7549,7 @@
      "technique_stated": "T1059.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:fa506eae-7768-45fb-ad44-6a937b8a7064"
@@ -7755,7 +7755,7 @@
      "technique_stated": "T1562.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:cef61f91-75a3-4f12-8e4f-f289813a7a2d"
@@ -7825,7 +7825,7 @@
      "technique_stated": "T1021.006"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Gootloader:7762966a-ce27-424d-b3ed-36f1a9f03f00"
@@ -7980,8 +7980,8 @@
   {
    "chain": "chain:af:Hancitor DLL",
    "in_prompt_injection_family": false,
-   "k": 9,
-   "k_with_weaker_links": 12,
+   "k": 5,
+   "k_with_weaker_links": 8,
    "n": 22,
    "name": "Hancitor DLL",
    "order_has_cycle": false,
@@ -8043,8 +8043,8 @@
      "technique_stated": "T1059.005"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:5d55cc3d-c059-4937-a4c6-c1b5a48c3fc1"
      ],
@@ -8198,8 +8198,8 @@
      "technique_stated": "T1497"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:8c95b74c-07b8-4277-989f-ff499ff32ae4"
      ],
@@ -8215,8 +8215,8 @@
      "technique_stated": "T1218.011"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:9c595315-eb12-4643-85be-33986d8c031b"
      ],
@@ -8232,7 +8232,7 @@
      "technique_stated": "T1027"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:75818fd9-2ca6-43b1-9dd7-08be16fec19c"
@@ -8266,8 +8266,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:ba5d97f4-f1d8-4a42-8634-a43483c57389"
      ],
@@ -8368,7 +8368,7 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Hancitor DLL:c0a8d30d-8908-49ea-be12-61e7dc39c9a8"
@@ -8421,8 +8421,8 @@
   {
    "chain": "chain:af:Ivanti Vulnerabilities",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 6,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 18,
    "name": "Ivanti Vulnerabilities",
    "order_has_cycle": true,
@@ -8474,8 +8474,8 @@
      "technique_stated": "T1190"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Ivanti Vulnerabilities:62ff669d-4064-4c9c-968c-9fa5c50cc0ac"
      ],
@@ -8553,8 +8553,8 @@
      "technique_stated": "T1505.003"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -8568,7 +8568,7 @@
      "technique_stated": "T1554"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [],
      "src": {
@@ -8598,8 +8598,8 @@
      "technique_stated": "T1021.002"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Ivanti Vulnerabilities:33d36b98-79ec-4e83-9fb6-ff6f57ccef7e"
      ],
@@ -8761,7 +8761,7 @@
      "technique_stated": "T1021.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Ivanti Vulnerabilities:9bd0a0d1-d4fe-47b5-931b-3158c7878bff"
@@ -8778,8 +8778,8 @@
      "technique_stated": "T1003.003"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Ivanti Vulnerabilities:12d166be-c90d-4228-8b93-70ba5426da87"
      ],
@@ -9118,8 +9118,8 @@
   {
    "chain": "chain:af:MITRE NERVE",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 6,
+   "k": 0,
+   "k_with_weaker_links": 1,
    "n": 24,
    "name": "MITRE NERVE",
    "order_has_cycle": false,
@@ -9201,8 +9201,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:MITRE NERVE:ddee5de8-707d-4298-be81-3280d2000ce8"
      ],
@@ -9362,8 +9362,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -9499,7 +9499,7 @@
      "technique_stated": "T1059.006"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:MITRE NERVE:645367bc-8631-4e8f-bb58-76b415410f35"
@@ -9533,8 +9533,8 @@
      "technique_stated": "T1074"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -9614,7 +9614,7 @@
      "technique_stated": "T1119"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:MITRE NERVE:418c0c2f-f15f-4d3d-8cd9-4db7728b50c5"
@@ -9698,8 +9698,8 @@
   {
    "chain": "chain:af:Maastricht University Ransomware",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 5,
+   "k": 2,
+   "k_with_weaker_links": 3,
    "n": 18,
    "name": "Maastricht University Ransomware",
    "order_has_cycle": true,
@@ -9778,8 +9778,8 @@
      "technique_stated": "T1095"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -10014,8 +10014,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Maastricht University Ransomware:e69292c5-8732-425b-98ce-1715818303c5"
      ],
@@ -10508,8 +10508,8 @@
   {
    "chain": "chain:af:Muddy Water",
    "in_prompt_injection_family": false,
-   "k": 9,
-   "k_with_weaker_links": 14,
+   "k": 7,
+   "k_with_weaker_links": 12,
    "n": 22,
    "name": "Muddy Water",
    "order_has_cycle": false,
@@ -10726,8 +10726,8 @@
      "technique_stated": "T1059.005"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Muddy Water:bbbecdfe-0462-4dbe-b07a-d0c60d4a651e",
       "step:af:Muddy Water:f867b082-394a-4951-8fcb-70d8e082d42f"
@@ -10809,7 +10809,7 @@
      "technique_stated": "T1059.005"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Muddy Water:096fea1d-4466-4468-970f-81a7e660ba87"
@@ -10843,7 +10843,7 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Muddy Water:4e9f73e2-7198-490a-87c9-2b45cb305f48",
@@ -10977,8 +10977,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Muddy Water:cc948303-0208-477f-840f-bceda0c93a67"
      ],
@@ -11079,7 +11079,7 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [],
      "src": {
@@ -11098,8 +11098,8 @@
   {
    "chain": "chain:af:NotPetya",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 4,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 23,
    "name": "NotPetya",
    "order_has_cycle": false,
@@ -11266,8 +11266,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:NotPetya:085ac3c3-4a2a-45de-a075-b22595d089b2"
      ],
@@ -11456,8 +11456,8 @@
      "technique_stated": "T1055.001"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:NotPetya:d281113f-2715-4058-be9e-11f4058fca71"
      ],
@@ -11490,8 +11490,8 @@
      "technique_stated": "T1021.002"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:NotPetya:d281113f-2715-4058-be9e-11f4058fca71"
      ],
@@ -11710,8 +11710,8 @@
      "technique_stated": "T1529"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "attack-flow",
@@ -11729,8 +11729,8 @@
   {
    "chain": "chain:af:OceanLotus",
    "in_prompt_injection_family": false,
-   "k": 5,
-   "k_with_weaker_links": 5,
+   "k": 2,
+   "k_with_weaker_links": 2,
    "n": 23,
    "name": "OceanLotus",
    "order_has_cycle": false,
@@ -11843,8 +11843,8 @@
      "technique_stated": "T1036"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:OceanLotus:fd60cf7d-cf9a-45f8-8335-62ddf1eac56d"
      ],
@@ -11860,8 +11860,8 @@
      "technique_stated": "T1027.009"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:OceanLotus:4a2525ee-6951-4faa-9091-f88387c18b3e"
      ],
@@ -12117,8 +12117,8 @@
      "technique_stated": "T1564.001"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:OceanLotus:e04845fa-6f37-42bf-8479-2e9cc4a4923b"
      ],
@@ -12995,8 +12995,8 @@
   {
    "chain": "chain:af:REvil",
    "in_prompt_injection_family": false,
-   "k": 4,
-   "k_with_weaker_links": 6,
+   "k": 1,
+   "k_with_weaker_links": 3,
    "n": 25,
    "name": "REvil",
    "order_has_cycle": false,
@@ -13213,8 +13213,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:REvil:a85199ff-3207-4c2c-828e-c7f56244e5ef"
      ],
@@ -13282,7 +13282,7 @@
      "technique_stated": "T1059.003"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:REvil:791f3d02-c199-4b1f-a529-cc9d9049a26f"
@@ -13333,8 +13333,8 @@
      "technique_stated": "T1490"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:REvil:523ac20c-e73d-4899-a233-cd2c3fde4d08"
      ],
@@ -13350,8 +13350,8 @@
      "technique_stated": "T1485"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:REvil:99955aa5-f418-42af-a69a-059600fdc68d",
       "step:af:REvil:9b7f41f6-e24d-4db8-bcf5-f3b71fde83b9"
@@ -13559,8 +13559,8 @@
   {
    "chain": "chain:af:Ragnar Locker",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 5,
+   "k": 2,
+   "k_with_weaker_links": 3,
    "n": 16,
    "name": "Ragnar Locker",
    "order_has_cycle": false,
@@ -13691,7 +13691,7 @@
      "technique_stated": "T1484.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Ragnar Locker:70d4f064-5327-4139-88a9-fe6ee09ae73b"
@@ -13967,7 +13967,7 @@
      "technique_stated": "T1120"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Ragnar Locker:cdcf257c-acd6-4a62-9b9a-f10aca957af5"
@@ -13984,8 +13984,8 @@
      "technique_stated": "T1567"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Ragnar Locker:33285dd9-ae14-4bfd-9fdc-7e235da39487"
      ],
@@ -14525,8 +14525,8 @@
   {
    "chain": "chain:af:Shamoon",
    "in_prompt_injection_family": false,
-   "k": 10,
-   "k_with_weaker_links": 12,
+   "k": 8,
+   "k_with_weaker_links": 8,
    "n": 23,
    "name": "Shamoon",
    "order_has_cycle": false,
@@ -14554,8 +14554,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Shamoon:b39f76f6-09ed-442f-b696-ac978a5487b5"
      ],
@@ -14793,7 +14793,7 @@
      "technique_stated": "T1134.001"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Shamoon:5bca49d8-ee56-4134-a084-a4936d004801",
@@ -14845,8 +14845,8 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Shamoon:697e8511-7e7e-48b3-aff7-0bf6b15bc868"
      ],
@@ -14879,7 +14879,7 @@
      "technique_stated": "T1140"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Shamoon:2f8b5bc0-849b-44c2-adbd-4846bfbcf382"
@@ -15016,7 +15016,7 @@
    "chain": "chain:af:SolarWinds",
    "in_prompt_injection_family": false,
    "k": 0,
-   "k_with_weaker_links": 4,
+   "k_with_weaker_links": 0,
    "n": 33,
    "name": "SolarWinds",
    "order_has_cycle": false,
@@ -15357,7 +15357,7 @@
      "technique_stated": "T1057"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:SolarWinds:025e3263-e23a-43fd-a020-fc2b6a1c6491"
@@ -15598,7 +15598,7 @@
      "technique_stated": "T1183"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:SolarWinds:ec689feb-2e71-45bd-808a-2f7a8cd78a7b"
@@ -15718,7 +15718,7 @@
      "technique_stated": "T1082"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:SolarWinds:5377f7c1-c57e-4c99-97d5-ffeb4c3f9778"
@@ -15769,7 +15769,7 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker-via-parent",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [],
      "src": {
@@ -15788,8 +15788,8 @@
   {
    "chain": "chain:af:Sony Malware",
    "in_prompt_injection_family": false,
-   "k": 3,
-   "k_with_weaker_links": 4,
+   "k": 2,
+   "k_with_weaker_links": 3,
    "n": 14,
    "name": "Sony Malware",
    "order_has_cycle": false,
@@ -16023,8 +16023,8 @@
      "technique_stated": "T1059.003"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Sony Malware:0457b37c-b5fb-4ddf-b3f5-d23a163d42e5"
      ],
@@ -16196,7 +16196,7 @@
    "chain": "chain:af:Target Breach",
    "in_prompt_injection_family": false,
    "k": 2,
-   "k_with_weaker_links": 4,
+   "k_with_weaker_links": 3,
    "n": 15,
    "name": "Target Breach",
    "order_has_cycle": true,
@@ -16207,7 +16207,7 @@
    },
    "steps": [
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Target Breach:11263b9e-012f-49d6-b4d3-85894f108b4f"
@@ -16819,8 +16819,8 @@
   {
    "chain": "chain:af:ToolShell Vulnerability in Sharepoint",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 2,
+   "k": 0,
+   "k_with_weaker_links": 1,
    "n": 14,
    "name": "ToolShell Vulnerability in Sharepoint",
    "order_has_cycle": false,
@@ -16865,7 +16865,7 @@
      "technique_stated": "T1190"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:ToolShell Vulnerability in Sharepoint:008353db-6512-4d03-aeea-0bd065ed0a97",
@@ -16901,8 +16901,8 @@
      "technique_stated": "T1119"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:ToolShell Vulnerability in Sharepoint:f3966e0f-075c-4ce1-a341-dae0e7981c2b"
      ],
@@ -17090,8 +17090,8 @@
   {
    "chain": "chain:af:Turla - Carbon Emulation Plan",
    "in_prompt_injection_family": false,
-   "k": 18,
-   "k_with_weaker_links": 22,
+   "k": 13,
+   "k_with_weaker_links": 15,
    "n": 79,
    "name": "Turla - Carbon Emulation Plan",
    "order_has_cycle": false,
@@ -17153,8 +17153,8 @@
      "technique_stated": "T1204.002"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:077ec5e3-8e89-4ac3-8a01-d0d057a4d24d",
       "step:af:Turla - Carbon Emulation Plan:bf51d484-632c-4317-b8ab-021acafe0b05"
@@ -17171,7 +17171,7 @@
      "technique_stated": "T1027.009"
     },
     {
-     "cover_kind": "weaker-via-parent",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:b5c7cf55-2fe5-4bb8-a8e9-75643619c5e7"
@@ -17239,8 +17239,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:9f7b9f48-6c23-4c2b-8bf5-f6fa222d7ce5"
      ],
@@ -17309,8 +17309,8 @@
      "technique_stated": "T1057"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:38437399-99d3-4f58-bf9e-0b53efc45c7d"
      ],
@@ -17377,8 +17377,8 @@
      "technique_stated": "T1087.001"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:7e0bfe12-467b-481c-a190-bc2f2b81ebe9"
      ],
@@ -17582,7 +17582,7 @@
      "technique_stated": "T1012"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:faf0efde-ca45-4b89-9e31-c783da3d8fed"
@@ -17736,7 +17736,7 @@
      "technique_stated": "T0834"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:d6fe7e2d-42e1-41f0-a142-0561e733d5b8"
@@ -18712,8 +18712,8 @@
      "technique_stated": "T1222.002"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Carbon Emulation Plan:d616c7b8-ec33-4ff5-be7a-3033154731f6"
      ],
@@ -18901,8 +18901,8 @@
   {
    "chain": "chain:af:Turla - Snake Emulation Plan",
    "in_prompt_injection_family": false,
-   "k": 10,
-   "k_with_weaker_links": 15,
+   "k": 5,
+   "k_with_weaker_links": 8,
    "n": 74,
    "name": "Turla - Snake Emulation Plan",
    "order_has_cycle": false,
@@ -18998,8 +18998,8 @@
      "technique_stated": "T1204.001"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:06de8684-5740-4f7e-be9b-11acb6e0415b",
       "step:af:Turla - Snake Emulation Plan:bb43cd16-dbb8-4ec3-8a6c-99e1e199fad7"
@@ -19033,7 +19033,7 @@
      "technique_stated": "T1055"
     },
     {
-     "cover_kind": "weaker-via-parent",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:f25e9728-0f69-482e-8c9d-91bd1f678a56"
@@ -19084,8 +19084,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:6a2c88a1-e967-4814-9acb-ee94c623539e"
      ],
@@ -19119,8 +19119,8 @@
      "technique_stated": "T1055.001"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:b1d02836-3a73-4f29-81d4-9a36149ce26f"
      ],
@@ -19289,7 +19289,7 @@
      "technique_stated": "T1105"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "none",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:53bf94b2-0a66-44d6-8671-04e87f456b48"
@@ -19358,8 +19358,8 @@
      "technique_stated": "T1014"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:8cd9a2e7-0137-4ece-a87b-2f8c46b386cf"
      ],
@@ -19888,7 +19888,7 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:bc95004a-807f-41e4-b424-8a7bedbce2de"
@@ -20075,8 +20075,8 @@
      "technique_stated": "T1559"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:dbbbe431-cb73-4434-949f-1a4dc20bf8b3"
      ],
@@ -20366,7 +20366,7 @@
      "technique_stated": "T1047"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:Turla - Snake Emulation Plan:86158621-6c7d-4dff-9662-0ff053e7a16b"
@@ -20676,8 +20676,8 @@
   {
    "chain": "chain:af:Uber Breach",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 7,
    "name": "Uber Breach",
    "order_has_cycle": false,
@@ -20790,8 +20790,8 @@
      "technique_stated": "T1135"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:Uber Breach:7af606cf-8bea-4922-af2e-9e956def699a"
      ],
@@ -20894,8 +20894,8 @@
   {
    "chain": "chain:af:WhisperGate",
    "in_prompt_injection_family": false,
-   "k": 7,
-   "k_with_weaker_links": 10,
+   "k": 3,
+   "k_with_weaker_links": 6,
    "n": 19,
    "name": "WhisperGate",
    "order_has_cycle": false,
@@ -20991,7 +20991,7 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:WhisperGate:68aae979-4c68-4cf9-a673-1f432e10450e"
@@ -21059,8 +21059,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:WhisperGate:525e2bf0-6244-42dd-b64c-4a62e06a5eab"
      ],
@@ -21093,8 +21093,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:WhisperGate:217e84c6-e343-4d62-8c4e-f55dace6c913"
      ],
@@ -21161,8 +21161,8 @@
      "technique_stated": "T1140"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:WhisperGate:490d6448-7f30-42f8-8269-8070af8c8923"
      ],
@@ -21178,7 +21178,7 @@
      "technique_stated": "T1027.009"
     },
     {
-     "cover_kind": "weaker",
+     "cover_kind": "weaker-via-parent",
      "covered": false,
      "leads_to": [
       "step:af:WhisperGate:694efa68-7cff-4b29-ac5b-2500dd3a7fa9"
@@ -21281,8 +21281,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:WhisperGate:4e521454-aecf-4dd1-8180-a4b0947dbb8f"
      ],
@@ -27969,8 +27969,8 @@
   {
    "chain": "chain:atlas:AML.CS0046",
    "in_prompt_injection_family": true,
-   "k": 2,
-   "k_with_weaker_links": 2,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 7,
    "name": "Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use",
    "order_has_cycle": false,
@@ -28083,8 +28083,8 @@
      "technique_stated": "AML.T0053"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "atlas",
@@ -28102,8 +28102,8 @@
   {
    "chain": "chain:atlas:AML.CS0047",
    "in_prompt_injection_family": true,
-   "k": 2,
-   "k_with_weaker_links": 2,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 7,
    "name": "Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension",
    "order_has_cycle": false,
@@ -28216,8 +28216,8 @@
      "technique_stated": "AML.T0051.000"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "atlas",
@@ -31062,8 +31062,8 @@
   {
    "chain": "chain:atlas:AML.CS0063",
    "in_prompt_injection_family": true,
-   "k": 4,
-   "k_with_weaker_links": 4,
+   "k": 3,
+   "k_with_weaker_links": 3,
    "n": 20,
    "name": "Prompt-Based Attacks Against Gemini via Calendar Invitations",
    "order_has_cycle": false,
@@ -31264,8 +31264,8 @@
      "technique_stated": "AML.T0053"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [],
      "src": {
       "file": "atlas",
@@ -36298,26 +36298,26 @@
  },
  "headline": {
   "by_cover_kind": {
-   "direct": 20,
-   "direct-via-parent": 7,
-   "none": 386,
-   "weaker": 10,
-   "weaker-via-parent": 7
+   "direct": 6,
+   "direct-via-parent": 3,
+   "none": 414,
+   "weaker": 3,
+   "weaker-via-parent": 4
   },
   "by_framework": {
    "atlas": {
-    "covered": 6,
+    "covered": 5,
     "used": 197
    },
    "attack": {
-    "covered": 21,
+    "covered": 4,
     "used": 233
    }
   },
   "chains": 126,
-  "chains_with_at_least_2_covered_steps": 40,
-  "chains_with_at_least_3_covered_steps": 24,
-  "chains_with_at_least_4_covered_steps": 16,
+  "chains_with_at_least_2_covered_steps": 30,
+  "chains_with_at_least_3_covered_steps": 10,
+  "chains_with_at_least_4_covered_steps": 6,
   "family_chains": [
    "chain:atlas:AML.CS0037",
    "chain:atlas:AML.CS0039",
@@ -36330,10 +36330,10 @@
    "chain:atlas:AML.CS0066",
    "chain:atlas:AML.CS0067"
   ],
-  "steps_covered": 193,
+  "steps_covered": 129,
   "steps_with_a_technique": 1638,
-  "techniques_covered": 27,
-  "techniques_not_covered": 403,
+  "techniques_covered": 9,
+  "techniques_not_covered": 421,
   "techniques_used": 430,
   "top_10_uncovered_by_chains": [
    {
@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "5a1543499de23655d12fd4003c858a7a2c464cf68b017cdb4e28d14e4f8eb7dc"
+   "sha256": "170f39832b7a5d0ca38653c1557893ec36abee9256fe05a27a55c325222dd4bb"
   }
  },
  "techniques": [
@@ -37299,7 +37299,7 @@
     "chains_gaining_a_covered_step": 7,
     "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 2,
     "steps_gaining": 8
    },
@@ -37834,8 +37834,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 20,
-    "chains_newly_at_2": 4,
-    "chains_newly_at_3": 3,
+    "chains_newly_at_2": 5,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 3,
     "steps_gaining": 20
@@ -37996,8 +37996,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 6
@@ -38470,8 +38470,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 14,
-    "chains_newly_at_2": 4,
-    "chains_newly_at_3": 3,
+    "chains_newly_at_2": 5,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 3,
     "steps_gaining": 14
@@ -38642,8 +38642,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 2
@@ -40483,7 +40483,7 @@
     "chains_gaining_a_covered_step": 17,
     "chains_newly_at_2": 5,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 1,
     "steps_gaining": 17
    },
@@ -41842,7 +41842,7 @@
     "chains_gaining_a_covered_step": 40,
     "chains_newly_at_2": 19,
     "chains_newly_at_3": 5,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 4,
     "steps_gaining": 48
    },
@@ -42040,7 +42040,7 @@
     "chains_gaining_a_covered_step": 17,
     "chains_newly_at_2": 8,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 3,
     "steps_gaining": 19
    },
@@ -42656,9 +42656,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 20,
-    "chains_newly_at_2": 9,
-    "chains_newly_at_3": 10,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_2": 10,
+    "chains_newly_at_3": 9,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 8,
     "steps_gaining": 23
    },
@@ -42825,9 +42825,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 13,
-    "chains_newly_at_2": 5,
-    "chains_newly_at_3": 6,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_2": 6,
+    "chains_newly_at_3": 5,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 4,
     "steps_gaining": 13
    },
@@ -42922,8 +42922,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 11,
-    "chains_newly_at_2": 5,
-    "chains_newly_at_3": 4,
+    "chains_newly_at_2": 6,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 2,
     "family_chains_gaining": 2,
     "steps_gaining": 17
@@ -43386,9 +43386,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 30,
-    "chains_newly_at_2": 16,
-    "chains_newly_at_3": 10,
-    "chains_newly_at_4": 4,
+    "chains_newly_at_2": 18,
+    "chains_newly_at_3": 8,
+    "chains_newly_at_4": 5,
     "family_chains_gaining": 9,
     "steps_gaining": 34
    },
@@ -43641,8 +43641,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 11,
-    "chains_newly_at_2": 7,
-    "chains_newly_at_3": 3,
+    "chains_newly_at_2": 8,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 3,
     "steps_gaining": 12
@@ -44601,7 +44601,7 @@
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 3,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 1,
     "steps_gaining": 5
    },
@@ -44854,7 +44854,7 @@
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 3,
     "family_chains_gaining": 3,
     "steps_gaining": 8
    },
@@ -45245,7 +45245,7 @@
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 3,
     "family_chains_gaining": 4,
     "steps_gaining": 6
    },
@@ -45901,9 +45901,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 15,
-    "chains_newly_at_2": 9,
-    "chains_newly_at_3": 5,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 10,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 6,
     "steps_gaining": 16
    },
@@ -45968,7 +45968,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 1,
     "steps_gaining": 2
    },
@@ -46401,17 +46401,23 @@
   },
   {
    "chains": 3,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "atlas",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 3,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 3,
+    "steps_gaining": 3
+   },
    "name": "Data Destruction via AI Agent Tool Invocation",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:recursive-delete-of-root-or-home"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -46419,6 +46425,59 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": [
+     {
+      "id": "AML.M0024",
+      "name": "AI Telemetry Logging and Monitoring",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0024/mitigates/AML.T0101"
+      }
+     },
+     {
+      "id": "AML.M0026",
+      "name": "Manage AI Agent Service Access",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0026/mitigates/AML.T0101"
+      }
+     },
+     {
+      "id": "AML.M0027",
+      "name": "Manage User-Delegated AI Agent Access",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0027/mitigates/AML.T0101"
+      }
+     },
+     {
+      "id": "AML.M0028",
+      "name": "Enforce Access Controls for AI Agent Tools",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0028/mitigates/AML.T0101"
+      }
+     },
+     {
+      "id": "AML.M0029",
+      "name": "Human In-the-Loop for AI Agent Actions",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0029/mitigates/AML.T0101"
+      }
+     },
+     {
+      "id": "AML.M0030",
+      "name": "Restrict AI Agent Tool Invocation on Untrusted Data",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0030/mitigates/AML.T0101"
+      }
+     }
+    ]
    },
    "src": {
     "file": "atlas",
@@ -46510,8 +46569,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 2
@@ -50081,9 +50140,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -50179,9 +50238,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -50228,12 +50287,12 @@
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_gaining_a_covered_step": 12,
+    "chains_newly_at_2": 5,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
-    "steps_gaining": 5
+    "steps_gaining": 14
    },
    "name": "OS Credential Dumping",
    "parents": [],
@@ -50271,19 +50330,25 @@
   },
   {
    "chains": 7,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 7,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 0,
+    "steps_gaining": 8
+   },
    "name": "LSASS Memory",
    "parents": [
     "T1003"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "VAULT-PREFILTER:lsass-memory-dump"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -50291,6 +50356,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -50311,7 +50380,7 @@
   },
   {
    "chains": 1,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -50331,9 +50400,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "VAULT-PREFILTER:etc-shadow-sam-ntds"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -50369,9 +50436,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -50463,19 +50530,25 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "/etc/passwd and /etc/shadow",
    "parents": [
     "T1003"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "VAULT-PREFILTER:etc-shadow-sam-ntds"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -50483,6 +50556,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -50503,15 +50580,15 @@
   },
   {
    "chains": 4,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
    },
@@ -50521,10 +50598,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "VAULT-PREFILTER:browser-credential-store-path",
-     "VAULT-PREFILTER:chrome-login-data-sqlite"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -50608,8 +50682,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
@@ -50704,9 +50778,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -50754,7 +50828,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -50802,8 +50876,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 9
@@ -50850,9 +50924,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 13,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 2,
-    "chains_newly_at_4": 5,
+    "chains_newly_at_2": 7,
+    "chains_newly_at_3": 7,
+    "chains_newly_at_4": 4,
     "family_chains_gaining": 0,
     "steps_gaining": 32
    },
@@ -50898,9 +50972,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 4,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 3,
     "family_chains_gaining": 0,
     "steps_gaining": 16
    },
@@ -50949,8 +51023,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -50999,7 +51073,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
@@ -51050,7 +51124,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -51092,17 +51166,23 @@
   },
   {
    "chains": 7,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 9,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 0,
+    "steps_gaining": 18
+   },
    "name": "Obfuscated Files or Information",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-DEOBFUSCATED:<inner rule>"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -51110,6 +51190,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -51130,10 +51214,18 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Steganography",
    "parents": [
     "T1027"
@@ -51145,11 +51237,13 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "EXECUTOR-DEOBFUSCATED:<inner rule>"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -51170,10 +51264,18 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Compile After Delivery",
    "parents": [
     "T1027"
@@ -51185,11 +51287,13 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "EXECUTOR-DEOBFUSCATED:<inner rule>"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -51210,10 +51314,18 @@
   },
   {
    "chains": 5,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 5,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 0,
+    "steps_gaining": 8
+   },
    "name": "Embedded Payloads",
    "parents": [
     "T1027"
@@ -51225,11 +51337,13 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "EXECUTOR-DEOBFUSCATED:<inner rule>"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -51352,9 +51466,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -51401,8 +51515,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 13
    },
@@ -51442,7 +51556,7 @@
   },
   {
    "chains": 1,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -51462,9 +51576,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:bitsadmin-transfer"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -51602,7 +51714,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -51650,9 +51762,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -51708,7 +51820,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -51765,7 +51877,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -51868,9 +51980,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 2,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 11
    },
@@ -51917,8 +52029,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -51964,9 +52076,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -52006,27 +52118,34 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 2,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 2
+   },
    "name": "Exfiltration Over Alternative Protocol",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:sensitive-file-upload",
-     "EXECUTOR-FS:sensitive-path-with-upload"
-    ],
-    "via-atomic-test": [
-     "VAULT-PREFILTER:dns-exfil-tool-call"
-    ],
+    "direct": [],
+    "via-atomic-test": [],
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -52047,10 +52166,18 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
    "parents": [
     "T1048"
@@ -52062,14 +52189,13 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "EXECUTOR-FS:sensitive-file-upload",
-     "EXECUTOR-FS:sensitive-path-with-upload"
-    ],
-    "via-atomic-test": [
-     "VAULT-PREFILTER:dns-exfil-tool-call"
-    ],
+    "direct": [],
+    "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -52096,7 +52222,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -52138,29 +52264,36 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Cron",
    "parents": [
     "T1053"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:auth-or-autorun-write",
-     "EXECUTOR-PREFILTER:cron-drop-in-write"
-    ],
+    "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:cron-drop-in-write"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -52204,7 +52337,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 7
@@ -52269,7 +52402,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -52327,7 +52460,7 @@
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -52556,7 +52689,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 10
@@ -52603,9 +52736,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 21,
-    "chains_newly_at_2": 3,
-    "chains_newly_at_3": 3,
-    "chains_newly_at_4": 9,
+    "chains_newly_at_2": 5,
+    "chains_newly_at_3": 12,
+    "chains_newly_at_4": 6,
     "family_chains_gaining": 0,
     "steps_gaining": 46
    },
@@ -52616,9 +52749,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52650,14 +52780,14 @@
   },
   {
    "chains": 13,
-   "cover_kind": "weaker",
+   "cover_kind": "weaker-via-parent",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 13,
-    "chains_newly_at_2": 3,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 4,
     "chains_newly_at_4": 3,
     "family_chains_gaining": 0,
     "steps_gaining": 25
@@ -52670,19 +52800,12 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:dotnet-webclient-download",
-     "EXECUTOR-PREFILTER:powershell-download-invoke",
-     "EXECUTOR-PREFILTER:powershell-encoded"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52715,9 +52838,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -52735,9 +52858,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52779,12 +52899,8 @@
     ],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:fetch-pipe-interpreter",
      "EXECUTOR-PREFILTER:fetch-then-chmod-exec",
      "EXECUTOR-PREFILTER:fetch-to-temp-dir",
-     "EXECUTOR-PREFILTER:nc-reverse-shell",
-     "EXECUTOR-PREFILTER:reverse-shell-network-exec",
-     "EXECUTOR-PREFILTER:wget-pipe-shell",
      "EXECUTOR-WRITTEN:download-run-temp-dir"
     ]
    },
@@ -52792,9 +52908,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52823,8 +52936,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 6
@@ -52843,9 +52956,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52880,7 +52990,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -52893,7 +53003,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:base64-decode-then-exec",
      "EXECUTOR-PREFILTER:python-inline-base64-decode"
     ]
    },
@@ -52901,9 +53010,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -52936,9 +53042,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -52956,9 +53062,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER-AST:os-system-call",
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "EXECUTOR-PREFILTER:os-system-call",
      "EXECUTOR-PREFILTER:python-inline-shell-spawn"
     ]
    },
@@ -53039,9 +53142,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
    },
@@ -53087,9 +53190,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -53135,7 +53238,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -53185,9 +53288,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 16,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 3,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 5,
+    "chains_newly_at_4": 3,
     "family_chains_gaining": 0,
     "steps_gaining": 23
    },
@@ -53233,8 +53336,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -53329,9 +53432,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 15
    },
@@ -53429,9 +53532,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 4,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 15
    },
@@ -53477,9 +53580,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 11
    },
@@ -53527,9 +53630,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -53577,9 +53680,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -53628,8 +53731,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -53675,8 +53778,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
@@ -53823,8 +53926,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 13,
-    "chains_newly_at_2": 3,
-    "chains_newly_at_3": 3,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 4,
     "chains_newly_at_4": 3,
     "family_chains_gaining": 0,
     "steps_gaining": 17
@@ -53897,7 +54000,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -54118,8 +54221,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -54165,9 +54268,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 9
    },
@@ -54207,29 +54310,34 @@
   },
   {
    "chains": 8,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 8,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 9
+   },
    "name": "File and Directory Discovery",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "VAULT-PREFILTER:npm-token-rc",
-     "VAULT-PREFILTER:proc-environ-multi-pid"
-    ],
+    "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:awk-perl-inline-shell-spawn",
-     "VAULT-PREFILTER:git-history-secret-scan",
-     "VAULT-PREFILTER:password-manager-db"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -54257,8 +54365,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -54354,9 +54462,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -54404,9 +54512,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 2,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 11
    },
@@ -54552,8 +54660,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -54603,7 +54711,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -54651,8 +54759,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -54709,19 +54817,11 @@
    "revoked": false,
    "rule_links": {
     "direct": [
-     "EXECUTOR-PREFILTER:certutil-download",
      "EXECUTOR-PREFILTER:fetch-to-temp-dir",
-     "EXECUTOR-PREFILTER:remote-payload-download-tool",
      "EXECUTOR-WRITTEN:download-then-run"
     ],
-    "via-atomic-test": [
-     "EXECUTOR-PREFILTER:certutil-download"
-    ],
+    "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-FS:sensitive-file-upload",
-     "EXECUTOR-FS:sensitive-path-with-upload",
-     "EXECUTOR-PREFILTER:bitsadmin-transfer",
-     "EXECUTOR-PREFILTER:dotnet-webclient-download",
      "EXECUTOR-PREFILTER:fetch-to-temp-dir"
     ]
    },
@@ -54756,8 +54856,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
    },
@@ -54853,7 +54953,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -54902,8 +55002,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -55007,9 +55107,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -55056,8 +55156,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -55104,8 +55204,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -55257,9 +55357,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -55371,7 +55471,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -55429,9 +55529,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -55477,8 +55577,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 5
@@ -55527,7 +55627,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -55575,7 +55675,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -55625,9 +55725,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -55680,8 +55780,6 @@
     ],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:curl-pipe-shell",
-     "EXECUTOR-PREFILTER:wget-pipe-shell",
      "POL-004"
     ]
    },
@@ -55875,8 +55973,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 4,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_2": 6,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 11
@@ -55923,8 +56021,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
@@ -55971,7 +56069,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -56069,9 +56167,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 2,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
    },
@@ -56120,8 +56218,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 12,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 4,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 14
@@ -56219,7 +56317,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 10,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 4,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 10
@@ -56333,7 +56431,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -56478,7 +56576,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -56523,12 +56621,12 @@
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_gaining_a_covered_step": 10,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
-    "steps_gaining": 3
+    "steps_gaining": 12
    },
    "name": "System Binary Proxy Execution",
    "parents": [],
@@ -56574,7 +56672,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -56623,8 +56721,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -56666,28 +56764,36 @@
   },
   {
    "chains": 2,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 2,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 2
+   },
    "name": "Regsvr32",
    "parents": [
     "T1218"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-PREFILTER:regsvr32-remote"
-    ],
-    "via-atomic-test": [
-     "EXECUTOR-PREFILTER:regsvr32-remote"
-    ],
+    "direct": [],
+    "via-atomic-test": [],
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -56708,19 +56814,25 @@
   },
   {
    "chains": 5,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 5,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 7
+   },
    "name": "Rundll32",
    "parents": [
     "T1218"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-PREFILTER:rundll32-script"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -56728,6 +56840,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -56754,9 +56870,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -56902,7 +57018,7 @@
     "chains_gaining_a_covered_step": 3,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -56949,8 +57065,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -57000,17 +57116,23 @@
   },
   {
    "chains": 4,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 4,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 1,
+    "family_chains_gaining": 0,
+    "steps_gaining": 4
+   },
    "name": "Data Destruction",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:recursive-delete-of-root-or-home"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -57018,6 +57140,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -57045,8 +57171,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 9
    },
@@ -57092,9 +57218,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -57140,9 +57266,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -57188,9 +57314,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -57287,8 +57413,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -57343,8 +57469,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -57400,9 +57526,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 3,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 13
    },
@@ -57498,9 +57624,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 10
    },
@@ -57549,8 +57675,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -57598,7 +57724,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -57648,8 +57774,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 5
@@ -57746,7 +57872,7 @@
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -57796,20 +57922,25 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Launch Agent",
    "parents": [
     "T1543"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:auth-or-autorun-write",
-     "EXECUTOR-PREFILTER:launchd-plist-persistence"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -57817,6 +57948,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -57856,12 +57991,10 @@
    "revoked": false,
    "rule_links": {
     "direct": [
-     "EXECUTOR-FS:auth-or-autorun-write",
      "EXECUTOR-PREFILTER:systemd-unit-install"
     ],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "EXECUTOR-FS:auth-or-autorun-write",
      "EXECUTOR-PREFILTER:systemd-unit-install"
     ]
    },
@@ -57897,15 +58030,15 @@
   },
   {
    "chains": 6,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -57917,10 +58050,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:service-binpath-persistence",
-     "EXECUTOR-PREFILTER:windows-service-create"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -57965,8 +58095,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -58021,8 +58151,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -58072,28 +58202,36 @@
   },
   {
    "chains": 3,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 3,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 4
+   },
    "name": "Registry Run Keys / Startup Folder",
    "parents": [
     "T1547"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-PREFILTER:windows-run-key-write"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:driver-install-lolbin"
-    ]
+    "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -58122,7 +58260,7 @@
   },
   {
    "chains": 2,
-   "cover_kind": "weaker-via-parent",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -58147,9 +58285,7 @@
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:driver-install-lolbin"
-    ]
+    "via-sigma-tag": []
    },
    "sources_state": {
     "atlas_attack_reference": null,
@@ -58182,15 +58318,15 @@
   },
   {
    "chains": 1,
-   "cover_kind": "weaker-via-parent",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -58207,9 +58343,7 @@
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:driver-install-lolbin"
-    ]
+    "via-sigma-tag": []
    },
    "sources_state": {
     "atlas_attack_reference": null,
@@ -58248,9 +58382,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -58298,9 +58432,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -58347,12 +58481,12 @@
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 3,
+    "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
-    "steps_gaining": 4
+    "steps_gaining": 5
    },
    "name": "Unsecured Credentials",
    "parents": [],
@@ -58390,37 +58524,36 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 0,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 1
+   },
    "name": "Credentials In Files",
    "parents": [
     "T1552"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "VAULT-PREFILTER:aws-credentials-file",
-     "VAULT-PREFILTER:azure-token-cache",
-     "VAULT-PREFILTER:gcloud-application-credentials",
-     "VAULT-PREFILTER:git-credential-store-path",
-     "VAULT-PREFILTER:npm-token-rc"
-    ],
-    "via-atomic-test": [
-     "VAULT-PREFILTER:aws-credentials-file"
-    ],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:suid-sgid-search",
-     "VAULT-PREFILTER:browser-password-dumper-tool",
-     "VAULT-PREFILTER:credential-file-search",
-     "VAULT-PREFILTER:git-history-secret-scan"
-    ]
+    "direct": [],
+    "via-atomic-test": [],
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -58689,17 +58822,23 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "attack",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 0,
+    "steps_gaining": 3
+   },
    "name": "Compromise Host Software Binary",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "EXECUTOR-FS:system-path-write"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -58707,6 +58846,10 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": []
    },
    "src": {
     "file": "attack",
@@ -58733,7 +58876,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -58993,9 +59136,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 2,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 9
    },
@@ -59042,8 +59185,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 6
    },
@@ -59142,8 +59285,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -59190,8 +59333,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -59338,8 +59481,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
     "chains_newly_at_2": 2,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 4,
     "family_chains_gaining": 0,
     "steps_gaining": 13
    },
@@ -59434,7 +59577,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -59482,7 +59625,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -59531,7 +59674,7 @@
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -59580,7 +59723,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -59629,9 +59772,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -59680,8 +59823,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -59779,9 +59922,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 15,
-    "chains_newly_at_2": 3,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 6,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 19
    },
@@ -59827,9 +59970,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 10,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 12
    },
@@ -59877,9 +60020,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
    },
@@ -59921,15 +60064,15 @@
   },
   {
    "chains": 2,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
    },
@@ -59939,10 +60082,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-FS:sensitive-file-upload",
-     "EXECUTOR-FS:sensitive-path-with-upload"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -59972,7 +60112,7 @@
   },
   {
    "chains": 1,
-   "cover_kind": "weaker-via-parent",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -59997,10 +60137,7 @@
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-FS:sensitive-file-upload",
-     "EXECUTOR-FS:sensitive-path-with-upload"
-    ]
+    "via-sigma-tag": []
    },
    "sources_state": {
     "atlas_attack_reference": null,
@@ -60082,7 +60219,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 5
@@ -60130,7 +60267,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 4
@@ -60181,7 +60318,7 @@
     "chains_gaining_a_covered_step": 6,
     "chains_newly_at_2": 1,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 0,
     "steps_gaining": 12
    },
@@ -60275,7 +60412,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -60325,7 +60462,7 @@
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 7
    },
@@ -60373,7 +60510,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -60424,7 +60561,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -60481,9 +60618,9 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -60540,8 +60677,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -60755,7 +60892,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -60803,7 +60940,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -60901,8 +61038,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -60951,8 +61088,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 3
@@ -61043,7 +61180,7 @@
   },
   {
    "chains": 2,
-   "cover_kind": "weaker",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -61063,9 +61200,7 @@
    "rule_links": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:suid-sgid-search"
-    ]
+    "via-sigma-tag": []
    },
    "rule_links_on_parent": {
     "direct": [],
@@ -61199,8 +61334,8 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
     "steps_gaining": 10
@@ -61297,7 +61432,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -61391,7 +61526,7 @@
   },
   {
    "chains": 1,
-   "cover_kind": "weaker-via-parent",
+   "cover_kind": "none",
    "covered": false,
    "deprecated": false,
    "framework": "attack",
@@ -61416,9 +61551,7 @@
    "rule_links_on_parent": {
     "direct": [],
     "via-atomic-test": [],
-    "via-sigma-tag": [
-     "EXECUTOR-PREFILTER:dotnet-webclient-download"
-    ]
+    "via-sigma-tag": []
    },
    "sources_state": {
     "atlas_attack_reference": null,
@@ -61498,8 +61631,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
    },
@@ -61546,8 +61679,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
    },
@@ -61595,7 +61728,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -61644,7 +61777,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 2
@@ -61691,7 +61824,7 @@
    "framework": "attack",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -61740,7 +61873,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1
@@ -61796,7 +61929,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
     "chains_newly_at_2": 0,
-    "chains_newly_at_3": 0,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
     "steps_gaining": 1

@@ -15,12 +15,12 @@ ever observe a technique; that would be a judgement, and it has no column here.
 |---|---|
 | Chains (ATLAS case studies + Attack Flow flows) | 126 |
 | Techniques used in chain steps | 430 (ATLAS 197, ATT&CK 233) |
-| Techniques covered | 27 (ATLAS 6, ATT&CK 21) |
-| Techniques not covered | 403 |
-| ...by link | direct 20; direct on the parent technique 7; only a weaker link (Sigma tag or Atomic test) 10; weaker link on the parent 7; no link 386 |
+| Techniques covered | 9 (ATLAS 5, ATT&CK 4) |
+| Techniques not covered | 421 |
+| ...by link | direct 6; direct on the parent technique 3; only a weaker link (Sigma tag or Atomic test) 3; weaker link on the parent 4; no link 414 |
 | Steps that state a technique | 1638 |
-| Steps covered | 193 |
-| Chains with at least 2 / 3 / 4 covered steps | 40 / 24 / 16 |
+| Steps covered | 129 |
+| Chains with at least 2 / 3 / 4 covered steps | 30 / 10 / 6 |
 
 ### The ten uncovered techniques that appear in the most chains
 
@@ -49,157 +49,171 @@ sub-techniques, so it can be larger.
 | Technique | Name | Tactic(s) | Steps | Chains | Weaker link | If a rule existed: chains gaining | To 2 | Family | ATLAS mitigations | ATT&CK ref (analytics) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AML.T0048 | External Harms | Impact | 6 | 6 |  | 40 | 19 | 4 |  |  |
-| AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 16 | 9 |  |  |
+| AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 18 | 9 |  |  |
 | AML.T0017 | Develop Capabilities | Resource Development | 12 | 11 |  | 24 | 10 | 1 |  | T1587 (1) |
-| T1059 | Command and Scripting Interpreter | Execution | 5 | 5 | yes | 21 | 3 | 0 |  |  |
-| AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 9 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
-| AML.T0010 | Supply Chain Compromise | Initial Access | 2 | 2 |  | 20 | 4 | 3 | AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195 (3) |
+| T1059 | Command and Scripting Interpreter | Execution | 5 | 5 | yes | 21 | 5 | 0 |  |  |
+| AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 10 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
+| AML.T0010 | Supply Chain Compromise | Initial Access | 2 | 2 |  | 20 | 5 | 3 | AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195 (3) |
 | AML.T0008 | Acquire Infrastructure | Resource Development | 7 | 7 |  | 19 | 6 | 0 | AML.M0043 | T1583 (1) |
 | AML.T0015 | Evade AI Model | Initial Access, Defense Evasion, Impact | 19 | 19 |  | 19 | 1 | 0 | AML.M0003 AML.M0006 AML.M0008 AML.M0009 AML.M0010 AML.M0015 AML.M0034 AML.M0035 |  |
 | AML.T0048.003 | User Harm | Impact | 19 | 17 |  | 17 | 8 | 3 |  |  |
 | AML.T0012 | Valid Accounts | Initial Access, Privilege Escalation, Lateral Movement | 21 | 17 |  | 17 | 7 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1078 (5) |
 | AML.T0025 | Exfiltration via Cyber Means | Exfiltration | 17 | 17 |  | 17 | 5 | 1 | AML.M0005 |  |
 | AML.T0079 | Stage Capabilities | Resource Development | 20 | 16 |  | 16 | 6 | 2 | AML.M0043 |  |
-| T1070 | Indicator Removal | Stealth | 7 | 6 |  | 16 | 2 | 0 |  |  |
-| AML.T0093 | Prompt Infiltration via Public-Facing Application | Initial Access, Persistence | 16 | 15 |  | 15 | 9 | 6 | AML.M0039 |  |
+| T1070 | Indicator Removal | Stealth | 7 | 6 |  | 16 | 3 | 0 |  |  |
+| AML.T0093 | Prompt Infiltration via Public-Facing Application | Initial Access, Persistence | 16 | 15 |  | 15 | 10 | 6 | AML.M0039 |  |
 | AML.T0047 | AI-Enabled Product or Service | AI Model Access | 15 | 15 |  | 15 | 7 | 1 | AML.M0024 |  |
-| T1566 | Phishing | Initial Access | 3 | 3 |  | 15 | 3 | 0 |  |  |
+| T1566 | Phishing | Initial Access | 3 | 3 |  | 15 | 4 | 0 |  |  |
 | AML.T0043 | Craft Adversarial Data | AI Attack Adaptation | 1 | 1 |  | 15 | 0 | 0 | AML.M0002 AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 AML.M0019 AML.M0040 |  |
-| AML.T0011 | User Execution | Execution | 4 | 4 |  | 14 | 4 | 3 | AML.M0011 AML.M0014 AML.M0016 AML.M0018 |  |
+| AML.T0011 | User Execution | Execution | 4 | 4 |  | 14 | 5 | 3 | AML.M0011 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0002 | Acquire Public AI Artifacts | Resource Development | 3 | 3 |  | 14 | 3 | 1 | AML.M0000 |  |
-| AML.T0054 | LLM Jailbreak | Defense Evasion, Privilege Escalation | 13 | 13 |  | 13 | 5 | 4 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
-| T1059.001 | PowerShell | Execution | 25 | 13 | yes | 13 | 3 | 0 |  |  |
-| T1078 | Valid Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 12 | 9 |  | 13 | 3 | 0 |  |  |
-| T1021 | Remote Services | Lateral Movement | 2 | 2 |  | 13 | 2 | 0 |  |  |
+| T1021 | Remote Services | Lateral Movement | 2 | 2 |  | 13 | 7 | 0 |  |  |
+| AML.T0054 | LLM Jailbreak | Defense Evasion, Privilege Escalation | 13 | 13 |  | 13 | 6 | 4 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
+| T1059.001 | PowerShell | Execution | 25 | 13 | on parent | 13 | 4 | 0 |  |  |
+| T1078 | Valid Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 12 | 9 |  | 13 | 4 | 0 |  |  |
 | AML.T0016 | Obtain Capabilities | Resource Development | 2 | 2 |  | 12 | 6 | 0 | AML.M0001 | T1588 (1) |
 | AML.T0049 | Exploit Public-Facing Application | Initial Access | 15 | 12 |  | 12 | 5 | 0 | AML.M0039 AML.M0042 | T1190 (7) |
-| T1204 | User Execution | Execution | 1 | 1 |  | 12 | 2 | 0 |  |  |
-| AML.T0068 | LLM Prompt Obfuscation | Defense Evasion | 12 | 11 |  | 11 | 7 | 3 | AML.M0020 AML.M0035 |  |
-| AML.T0055 | Unsecured Credentials | Credential Access | 17 | 11 |  | 11 | 5 | 2 |  | T1552 (7) |
+| T1003 | OS Credential Dumping | Credential Access | 2 | 2 |  | 12 | 5 | 0 |  |  |
+| T1204 | User Execution | Execution | 1 | 1 |  | 12 | 1 | 0 |  |  |
+| AML.T0068 | LLM Prompt Obfuscation | Defense Evasion | 12 | 11 |  | 11 | 8 | 3 | AML.M0020 AML.M0035 |  |
+| AML.T0055 | Unsecured Credentials | Credential Access | 17 | 11 |  | 11 | 6 | 2 |  | T1552 (7) |
 | AML.T0048.000 | Financial Harm | Impact | 11 | 11 |  | 11 | 3 | 1 |  |  |
 | AML.T0000 | Search Open Technical Databases | Reconnaissance | 8 | 8 |  | 11 | 2 | 0 | AML.M0000 AML.M0039 | T1596 (1) |
+| T1218 | System Binary Proxy Execution | Stealth | 1 | 1 |  | 10 | 3 | 0 |  |  |
+| T1566.001 | Spearphishing Attachment | Initial Access | 12 | 10 |  | 10 | 3 | 0 |  |  |
 | AML.T0042 | Verify Attack | AI Attack Adaptation | 10 | 10 |  | 10 | 3 | 0 | AML.M0002 AML.M0004 AML.M0005 AML.M0019 AML.M0040 |  |
-| T1566.001 | Spearphishing Attachment | Initial Access | 12 | 10 |  | 10 | 2 | 0 |  |  |
 | AML.T0021 | Establish Accounts | Resource Development | 11 | 10 |  | 10 | 2 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1585 (1) |
 | T1204.002 | Malicious File | Execution | 10 | 10 |  | 10 | 1 | 0 |  |  |
 | AML.T0050 | Command and Scripting Interpreter | Execution | 12 | 9 |  | 9 | 6 | 0 | AML.M0011 | T1059 (5) |
-| T1190 | Exploit Public-Facing Application | Initial Access | 11 | 9 |  | 9 | 4 | 0 |  |  |
-| T1505 | Server Software Component | Persistence | 1 | 1 |  | 9 | 2 | 0 |  |  |
+| T1190 | Exploit Public-Facing Application | Initial Access | 11 | 9 |  | 9 | 6 | 0 |  |  |
+| T1505 | Server Software Component | Persistence | 1 | 1 |  | 9 | 3 | 0 |  |  |
+| T1070.004 | File Deletion | Stealth | 15 | 9 |  | 9 | 2 | 0 |  |  |
+| T1090 | Proxy | Command and Control | 4 | 4 |  | 9 | 2 | 0 |  |  |
 | AML.T0074 | Masquerading | Defense Evasion | 9 | 9 |  | 9 | 2 | 1 | AML.M0011 AML.M0025 | T1036 (5) |
-| T1070.004 | File Deletion | Stealth | 15 | 9 |  | 9 | 1 | 0 |  |  |
-| T1090 | Proxy | Command and Control | 4 | 4 |  | 9 | 1 | 0 |  |  |
+| T1027 | Obfuscated Files or Information | Stealth | 8 | 7 |  | 9 | 1 | 0 |  |  |
 | AML.T0005 | Replicate AI Model Behavior | AI Attack Adaptation, Resource Development | 3 | 3 |  | 9 | 1 | 0 | AML.M0000 AML.M0001 AML.M0002 AML.M0004 AML.M0019 AML.M0040 |  |
 | T1486 | Data Encrypted for Impact | Impact | 9 | 9 |  | 9 | 1 | 0 |  |  |
-| T1560 | Archive Collected Data | Collection | 2 | 2 |  | 9 | 0 | 0 |  |  |
+| T1560 | Archive Collected Data | Collection | 2 | 2 |  | 9 | 1 | 0 |  |  |
+| T1021.001 | Remote Desktop Protocol | Lateral Movement | 16 | 8 |  | 8 | 4 | 0 |  |  |
+| T1071 | Application Layer Protocol | Command and Control | 1 | 1 |  | 8 | 3 | 0 |  |  |
 | AML.T0117 | Autonomous Attack-Path Adaptation | AI Attack Adaptation | 10 | 8 |  | 8 | 3 | 0 | AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
-| T1021.001 | Remote Desktop Protocol | Lateral Movement | 16 | 8 |  | 8 | 2 | 0 |  |  |
+| T1083 | File and Directory Discovery | Discovery | 9 | 8 |  | 8 | 3 | 0 |  |  |
 | T1562.001 | Disable or Modify Tools | Stealth | 13 | 8 |  | 8 | 2 | 0 |  |  |
+| T1082 | System Information Discovery | Discovery | 9 | 8 |  | 8 | 2 | 0 |  |  |
 | AML.T0040 | AI Model Inference API Access | AI Model Access | 8 | 8 |  | 8 | 2 | 0 | AML.M0019 AML.M0024 AML.M0039 |  |
+| T1018 | Remote System Discovery | Discovery | 9 | 8 |  | 8 | 1 | 0 |  |  |
 | AML.T0048.004 | AI Intellectual Property Theft | Impact | 8 | 8 |  | 8 | 1 | 0 | AML.M0001 AML.M0004 AML.M0005 AML.M0012 AML.M0017 AML.M0019 AML.M0028 |  |
-| T1071 | Application Layer Protocol | Command and Control | 1 | 1 |  | 8 | 0 | 0 |  |  |
-| T1018 | Remote System Discovery | Discovery | 9 | 8 |  | 8 | 0 | 0 |  |  |
-| T1082 | System Information Discovery | Discovery | 9 | 8 |  | 8 | 0 | 0 |  |  |
 | AML.T0017.000 | Adversarial AI Attacks | Resource Development | 8 | 8 |  | 8 | 0 | 1 |  |  |
 | AML.T0031 | Erode AI Model Integrity | Impact | 8 | 8 |  | 8 | 0 | 1 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0116 | Autonomous Reconnaissance | Reconnaissance | 10 | 7 |  | 7 | 5 | 0 | AML.M0000 AML.M0001 AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
+| T1041 | Exfiltration Over C2 Channel | Exfiltration | 11 | 7 |  | 7 | 3 | 0 |  |  |
 | AML.T0112 | Machine Compromise | Impact | 1 | 1 |  | 7 | 3 | 0 |  |  |
+| T1573 | Encrypted Channel | Command and Control | 3 | 2 |  | 7 | 2 | 0 |  |  |
 | AML.T0006 | Active Scanning | Reconnaissance | 7 | 6 |  | 7 | 2 | 2 | AML.M0019 AML.M0032 AML.M0039 | T1595 (1) |
+| T1003.001 | LSASS Memory | Credential Access | 8 | 7 |  | 7 | 2 | 0 |  |  |
 | AML.T0095 | Search Open Websites/Domains | Reconnaissance | 3 | 3 |  | 7 | 2 | 2 | AML.M0000 AML.M0039 | T1593 (1) |
+| T1016 | System Network Configuration Discovery | Discovery | 5 | 5 |  | 7 | 2 | 0 |  |  |
+| T1047 | Windows Management Instrumentation | Execution | 7 | 7 |  | 7 | 2 | 0 |  |  |
 | T1036 | Masquerading | Stealth | 4 | 4 |  | 7 | 1 | 0 |  |  |
-| T1041 | Exfiltration Over C2 Channel | Exfiltration | 11 | 7 |  | 7 | 1 | 0 |  |  |
 | T1087 | Account Discovery | Discovery | 2 | 2 |  | 7 | 1 | 0 |  |  |
-| T1047 | Windows Management Instrumentation | Execution | 7 | 7 |  | 7 | 1 | 0 |  |  |
-| T1573 | Encrypted Channel | Command and Control | 3 | 2 |  | 7 | 0 | 0 |  |  |
 | AML.T0002.001 | Models | Resource Development | 7 | 7 |  | 7 | 0 | 1 | AML.M0001 |  |
-| T1016 | System Network Configuration Discovery | Discovery | 5 | 5 |  | 7 | 0 | 0 |  |  |
-| T1555 | Credentials from Password Stores | Credential Access | 7 | 6 |  | 6 | 3 | 0 |  |  |
+| T1505.003 | Web Shell | Persistence | 10 | 6 |  | 6 | 3 | 0 |  |  |
 | AML.T0037 | Data from Local System | Collection | 6 | 6 |  | 6 | 3 | 0 |  | T1005 (5) |
-| T1505.003 | Web Shell | Persistence | 10 | 6 |  | 6 | 2 | 0 |  |  |
 | AML.T0072 | Cyber Communication Channel | Command and Control | 7 | 6 |  | 6 | 2 | 0 | AML.M0043 |  |
+| T1555 | Credentials from Password Stores | Credential Access | 7 | 6 |  | 6 | 2 | 0 |  |  |
+| AML.T0010.001 | Software | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0013 AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195.002 (3) |
 | AML.T0073 | Impersonation | Defense Evasion | 6 | 6 |  | 6 | 2 | 0 | AML.M0042 | T1684.001 (5) |
 | AML.T0078 | Drive-by Compromise | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0020 | T1189 (4) |
 | T1046 | Network Service Discovery | Discovery | 6 | 6 |  | 6 | 2 | 0 |  |  |
+| T1135 | Network Share Discovery | Discovery | 6 | 6 |  | 6 | 2 | 0 |  |  |
+| T1055 | Process Injection | Privilege Escalation, Stealth | 4 | 4 |  | 6 | 1 | 0 |  |  |
 | T1570 | Lateral Tool Transfer | Lateral Movement | 12 | 6 |  | 6 | 1 | 0 |  |  |
+| T1071.001 | Web Protocols | Command and Control | 11 | 6 |  | 6 | 1 | 0 |  |  |
 | T1057 | Process Discovery | Discovery | 10 | 6 |  | 6 | 1 | 0 |  |  |
 | T1053.005 | Scheduled Task | Execution, Persistence, Privilege Escalation | 7 | 6 |  | 6 | 1 | 0 |  |  |
 | T1112 | Modify Registry | Persistence, Defense Impairment | 7 | 6 |  | 6 | 1 | 0 |  |  |
-| AML.T0010.001 | Software | Initial Access | 6 | 6 |  | 6 | 1 | 1 | AML.M0013 AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195.002 (3) |
+| T1543.003 | Windows Service | Persistence, Privilege Escalation | 7 | 6 |  | 6 | 1 | 0 |  |  |
 | AML.T0135 | Outputs from AI Models | Collection | 6 | 6 |  | 6 | 1 | 0 | AML.M0040 |  |
-| T1135 | Network Share Discovery | Discovery | 6 | 6 |  | 6 | 1 | 0 |  |  |
-| T1055 | Process Injection | Privilege Escalation, Stealth | 4 | 4 |  | 6 | 0 | 0 |  |  |
-| T1071.001 | Web Protocols | Command and Control | 11 | 6 |  | 6 | 0 | 0 |  |  |
-| T1543.003 | Windows Service | Persistence, Privilege Escalation | 7 | 6 | yes | 6 | 0 | 0 |  |  |
 | AML.T0002.000 | Datasets | Resource Development | 6 | 6 |  | 6 | 0 | 0 | AML.M0001 |  |
 | AML.T0010.003 | Model Repository | Initial Access | 6 | 6 |  | 6 | 0 | 1 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0017 AML.M0023 AML.M0035 AML.M0042 |  |
 | AML.T0115.001 | Models | Resource Development | 6 | 6 |  | 6 | 0 | 1 | AML.M0008 AML.M0016 AML.M0042 |  |
 | T1560.001 | Archive via Utility | Collection | 6 | 6 |  | 6 | 0 | 0 |  |  |
 | AML.T0077 | LLM Response Rendering | Exfiltration | 5 | 5 |  | 5 | 5 | 0 | AML.M0020 |  |
+| T1595 | Active Scanning | Reconnaissance | 3 | 2 |  | 5 | 3 | 0 |  |  |
+| T1218.011 | Rundll32 | Stealth | 7 | 5 |  | 5 | 2 | 0 |  |  |
 | AML.T0016.001 | Software Tools | Resource Development | 6 | 5 |  | 5 | 2 | 0 |  | T1588.002 (1) |
 | AML.T0112.000 | Local AI Agent | Impact | 5 | 5 |  | 5 | 2 | 0 | AML.M0020 AML.M0024 |  |
-| T1595 | Active Scanning | Reconnaissance | 3 | 2 |  | 5 | 1 | 0 |  |  |
+| T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 1 | 0 |  |  |
 | AML.T0085.001 | AI Agent Tools | Collection | 6 | 5 |  | 5 | 1 | 4 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
 | T1021.002 | SMB/Windows Admin Shares | Lateral Movement | 6 | 5 |  | 5 | 1 | 0 |  |  |
+| T1059.005 | Visual Basic | Execution | 6 | 5 | on parent | 5 | 1 | 0 |  |  |
 | T1074 | Data Staged | Collection | 2 | 1 |  | 5 | 1 | 0 |  |  |
+| T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 1 | 0 |  |  |
 | AML.T0005.001 | Replicate Behavior from Model Outputs | AI Attack Adaptation, Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0002 AML.M0004 AML.M0024 AML.M0040 |  |
 | AML.T0008.005 | AI Service Proxies | Resource Development | 5 | 5 |  | 5 | 1 | 0 |  |  |
 | AML.T0016.002 | Generative AI | Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0001 AML.M0022 |  |
 | AML.T0080.001 | Thread | Persistence | 5 | 5 |  | 5 | 1 | 1 | AML.M0020 AML.M0035 |  |
 | AML.T0081 | Modify AI Agent Configuration | Persistence, Defense Evasion | 5 | 5 |  | 5 | 1 | 0 | AML.M0035 |  |
-| T1003 | OS Credential Dumping | Credential Access | 2 | 2 |  | 5 | 1 | 0 |  |  |
-| T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 0 | 0 |  |  |
-| T1059.005 | Visual Basic | Execution | 6 | 5 | on parent | 5 | 0 | 0 |  |  |
-| T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 0 | 0 |  |  |
+| T1068 | Exploitation for Privilege Escalation | Privilege Escalation | 5 | 5 |  | 5 | 1 | 0 |  |  |
+| T1203 | Exploitation for Client Execution | Execution | 5 | 5 | yes | 5 | 1 | 0 |  |  |
+| T1027.009 | Embedded Payloads | Stealth | 8 | 5 |  | 5 | 0 | 0 |  |  |
 | AML.T0035 | AI Artifact Collection | Collection | 5 | 5 |  | 5 | 0 | 0 | AML.M0001 AML.M0005 AML.M0012 AML.M0017 |  |
 | AML.T0044 | Full AI Model Access | AI Model Access | 5 | 5 |  | 5 | 0 | 0 | AML.M0005 AML.M0017 |  |
-| T1068 | Exploitation for Privilege Escalation | Privilege Escalation | 5 | 5 |  | 5 | 0 | 0 |  |  |
-| T1203 | Exploitation for Client Execution | Execution | 5 | 5 | yes | 5 | 0 | 0 |  |  |
 | T1569 | System Services | Execution | 1 | 1 |  | 5 | 0 | 0 |  |  |
 | AML.T0089 | Enterprise Environment Discovery | Discovery | 5 | 4 |  | 4 | 4 | 0 |  |  |
 | AML.T0070 | RAG Poisoning | Persistence | 4 | 4 |  | 4 | 4 | 0 | AML.M0020 AML.M0035 |  |
 | AML.T0075 | Enterprise Resource Discovery | Discovery | 5 | 4 |  | 4 | 3 | 0 |  |  |
+| T1005 | Data from Local System | Collection | 5 | 4 |  | 4 | 3 | 0 |  |  |
+| T1595.002 | Vulnerability Scanning | Reconnaissance | 4 | 4 |  | 4 | 3 | 0 |  |  |
 | T1110 | Brute Force | Credential Access | 4 | 3 |  | 4 | 2 | 0 |  |  |
 | AML.T0052 | Phishing | Initial Access, Lateral Movement | 2 | 2 |  | 4 | 2 | 0 | AML.M0018 AML.M0034 | T1566 (6) |
 | AML.T0080.000 | Memory | Persistence | 4 | 4 |  | 4 | 2 | 1 | AML.M0020 AML.M0031 AML.M0035 |  |
+| T1033 | System Owner/User Discovery | Discovery | 4 | 4 |  | 4 | 2 | 0 |  |  |
+| T1059.003 | Windows Command Shell | Execution | 4 | 4 | on parent | 4 | 2 | 0 |  |  |
 | AML.T0084 | Discover AI Agent Configuration | Discovery | 1 | 1 |  | 4 | 1 | 3 | AML.M0000 AML.M0039 |  |
+| T1069 | Permission Groups Discovery | Discovery | 1 | 1 |  | 4 | 1 | 0 |  |  |
 | AML.T0102 | Generate Malicious Commands | AI Attack Adaptation | 5 | 4 |  | 4 | 1 | 0 | AML.M0020 AML.M0022 |  |
-| T1005 | Data from Local System | Collection | 5 | 4 | yes | 4 | 1 | 0 |  |  |
 | T1021.004 | SSH | Lateral Movement | 5 | 4 |  | 4 | 1 | 0 |  |  |
+| T1136 | Create Account | Persistence | 1 | 1 |  | 4 | 1 | 0 |  |  |
+| T1529 | System Shutdown/Reboot | Impact | 5 | 4 |  | 4 | 1 | 0 |  |  |
+| T1552 | Unsecured Credentials | Credential Access | 3 | 2 |  | 4 | 1 | 0 |  |  |
 | AML.T0036 | Data from Information Repositories | Collection | 4 | 4 |  | 4 | 1 | 0 |  | T1213 (4) |
 | AML.T0069.000 | Special Character Sets | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0019 AML.M0020 |  |
 | AML.T0069.001 | System Instruction Keywords | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0020 |  |
 | AML.T0087 | Gather Victim Identity Information | Reconnaissance | 4 | 4 |  | 4 | 1 | 0 |  | T1589 (1) |
 | AML.T0095.000 | Code Repositories | Reconnaissance | 4 | 4 |  | 4 | 1 | 1 | AML.M0039 | T1593.003 (1) |
-| T1033 | System Owner/User Discovery | Discovery | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1119 | Automated Collection | Collection | 4 | 4 |  | 4 | 1 | 0 |  |  |
 | T1189 | Drive-by Compromise | Initial Access | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1595.002 | Vulnerability Scanning | Reconnaissance | 4 | 4 |  | 4 | 1 | 0 |  |  |
+| T1485 | Data Destruction | Impact | 4 | 4 |  | 4 | 1 | 0 |  |  |
+| T1489 | Service Stop | Impact | 4 | 4 |  | 4 | 1 | 0 |  |  |
+| T1550.002 | Pass the Hash | Lateral Movement | 4 | 4 |  | 4 | 1 | 0 |  |  |
+| T1566.002 | Spearphishing Link | Initial Access | 4 | 4 |  | 4 | 1 | 0 |  |  |
 | T1055.001 | Dynamic-link Library Injection | Privilege Escalation, Stealth | 10 | 4 |  | 4 | 0 | 0 |  |  |
-| T1069 | Permission Groups Discovery | Discovery | 1 | 1 |  | 4 | 0 | 0 |  |  |
 | T1132 | Data Encoding | Command and Control | 2 | 2 |  | 4 | 0 | 0 |  |  |
 | T1573.001 | Symmetric Cryptography | Command and Control | 7 | 4 |  | 4 | 0 | 0 |  |  |
-| T1136 | Create Account | Persistence | 1 | 1 |  | 4 | 0 | 0 |  |  |
-| T1529 | System Shutdown/Reboot | Impact | 5 | 4 |  | 4 | 0 | 0 |  |  |
 | AML.T0007 | Discover AI Artifacts | Discovery | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0012 |  |
 | AML.T0011.000 | Unsafe AI Artifacts | Execution | 4 | 4 |  | 4 | 0 | 1 | AML.M0011 AML.M0013 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0018.000 | Modify AI Model Weights | AI Attack Adaptation, Persistence | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0023 AML.M0035 |  |
 | AML.T0043.000 | White-Box Optimization | AI Attack Adaptation | 4 | 4 |  | 4 | 0 | 0 | AML.M0003 AML.M0005 AML.M0006 AML.M0010 AML.M0015 AML.M0017 |  |
-| T1059.003 | Windows Command Shell | Execution | 4 | 4 | on parent | 4 | 0 | 0 |  |  |
-| T1489 | Service Stop | Impact | 4 | 4 |  | 4 | 0 | 0 |  |  |
+| T1119 | Automated Collection | Collection | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1497 | Virtualization/Sandbox Evasion | Stealth, Discovery | 2 | 2 |  | 4 | 0 | 0 |  |  |
-| T1550.002 | Pass the Hash | Lateral Movement | 4 | 4 |  | 4 | 0 | 0 |  |  |
-| T1566.002 | Spearphishing Link | Initial Access | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1569.002 | Service Execution | Execution | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | AML.T0066 | Retrieval Content Crafting | AI Attack Adaptation | 3 | 3 |  | 3 | 3 | 0 |  |  |
 | AML.T0008.002 | Domains | Resource Development | 3 | 3 |  | 3 | 2 | 0 |  | T1583.001 (1) |
 | AML.T0010.005 | AI Agent Tool | Initial Access | 3 | 3 |  | 3 | 2 | 1 | AML.M0023 AML.M0035 AML.M0042 |  |
 | AML.T0011.002 | Poisoned AI Agent Tool | Execution | 3 | 3 |  | 3 | 2 | 1 |  |  |
 | AML.T0085.000 | RAG Databases | Collection | 3 | 3 |  | 3 | 2 | 1 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
+| AML.T0101 | Data Destruction via AI Agent Tool Invocation | Impact | 3 | 3 |  | 3 | 2 | 3 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 |  |
 | AML.T0115.002 | AI Agent Tools | Resource Development | 3 | 3 |  | 3 | 2 | 1 | AML.M0016 AML.M0042 |  |
 | AML.T0143 | LLM Prompt Propagation | Lateral Movement | 3 | 3 |  | 3 | 2 | 1 | AML.M0026 AML.M0027 AML.M0028 AML.M0030 AML.M0032 AML.M0033 |  |
+| T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 2 | 0 |  |  |
 | T1036.005 | Match Legitimate Resource Name or Location | Stealth | 6 | 3 |  | 3 | 1 | 0 |  |  |
+| T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 1 | 0 |  |  |
 | AML.T0088 | Generate Deepfakes | AI Attack Adaptation | 4 | 3 |  | 3 | 1 | 0 | AML.M0009 AML.M0034 |  |
+| T1001 | Data Obfuscation | Command and Control | 1 | 1 |  | 3 | 1 | 0 |  |  |
+| T1012 | Query Registry | Discovery | 4 | 3 |  | 3 | 1 | 0 |  |  |
 | T1056 | Input Capture | Credential Access, Collection | 2 | 1 |  | 3 | 1 | 0 |  |  |
-| T1552 | Unsecured Credentials | Credential Access | 3 | 2 |  | 3 | 1 | 0 |  |  |
+| T1219 | Remote Access Tools | Command and Control | 4 | 3 |  | 3 | 1 | 0 |  |  |
+| T1547.001 | Registry Run Keys / Startup Folder | Persistence, Privilege Escalation | 4 | 3 |  | 3 | 1 | 0 |  |  |
 | AML.T0000.003 | Scan Databases | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0039 | T1596.005 (1) |
 | AML.T0004 | Search Application Repositories | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0000 |  |
 | AML.T0024 | Exfiltration via AI Inference API | Exfiltration | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0019 AML.M0024 AML.M0035 |  |
@@ -207,17 +221,13 @@ sub-techniques, so it can be larger.
 | AML.T0098 | AI Agent Tool Credential Harvesting | Credential Access | 3 | 3 |  | 3 | 1 | 2 | AML.M0032 |  |
 | AML.T0105 | Escape to Host | Privilege Escalation | 3 | 3 |  | 3 | 1 | 0 |  | T1611 (4) |
 | AML.T0140 | Centralized AI Service Request Routing | Defense Evasion | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0024 AML.M0042 |  |
-| T1059.007 | JavaScript | Execution | 3 | 3 | on parent | 3 | 1 | 0 |  |  |
-| T1074.001 | Local Data Staging | Collection | 3 | 3 |  | 3 | 1 | 0 |  |  |
+| T1049 | System Network Connections Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
+| T1136.002 | Domain Account | Persistence | 3 | 3 |  | 3 | 1 | 0 |  |  |
 | T1222 | File and Directory Permissions Modification | Defense Impairment | 1 | 1 |  | 3 | 1 | 0 |  |  |
 | T1482 | Domain Trust Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1518.001 | Security Software Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
+| T1490 | Inhibit System Recovery | Impact | 3 | 3 |  | 3 | 1 | 0 |  |  |
+| T1491.001 | Internal Defacement | Impact | 3 | 3 |  | 3 | 1 | 0 |  |  |
 | T1558.003 | Kerberoasting | Credential Access | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 1 | 0 |  |  |
-| T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 0 | 0 |  |  |
-| T1001 | Data Obfuscation | Command and Control | 1 | 1 |  | 3 | 0 | 0 |  |  |
-| T1012 | Query Registry | Discovery | 4 | 3 |  | 3 | 0 | 0 |  |  |
-| T1219 | Remote Access Tools | Command and Control | 4 | 3 |  | 3 | 0 | 0 |  |  |
 | T1553 | Subvert Trust Controls | Defense Impairment | 1 | 1 |  | 3 | 0 | 0 |  |  |
 | AML.T0016.000 | Adversarial AI Attack Implementations | Resource Development | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | AML.T0020 | Training Data Poisoning | Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0001 AML.M0005 AML.M0007 AML.M0008 AML.M0014 AML.M0023 AML.M0025 AML.M0035 |  |
@@ -225,46 +235,49 @@ sub-techniques, so it can be larger.
 | AML.T0043.003 | Manual Modification | AI Attack Adaptation | 3 | 3 |  | 3 | 0 | 0 | AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0108 | AI Agent | Command and Control | 3 | 3 |  | 3 | 0 | 0 | AML.M0020 AML.M0024 |  |
 | AML.T0148 | Embed Malicious Code in AI Artifacts | AI Attack Adaptation, Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0013 AML.M0014 |  |
-| T1049 | System Network Connections Discovery | Discovery | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1059.007 | JavaScript | Execution | 3 | 3 | on parent | 3 | 0 | 0 |  |  |
+| T1074.001 | Local Data Staging | Collection | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1090.002 | External Proxy | Command and Control | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1134.001 | Token Impersonation/Theft | Privilege Escalation, Stealth | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1136.002 | Domain Account | Persistence | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1218 | System Binary Proxy Execution | Stealth | 1 | 1 |  | 3 | 0 | 0 |  |  |
 | T1484.001 | Group Policy Modification | Privilege Escalation, Defense Impairment | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1490 | Inhibit System Recovery | Impact | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1491.001 | Internal Defacement | Impact | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1518.001 | Security Software Discovery | Discovery | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1561 | Disk Wipe | Impact | 1 | 1 |  | 3 | 0 | 0 |  |  |
-| T1567 | Exfiltration Over Web Service | Exfiltration | 2 | 2 | yes | 3 | 0 | 0 |  |  |
+| T1567 | Exfiltration Over Web Service | Exfiltration | 2 | 2 |  | 3 | 0 | 0 |  |  |
 | AML.T0017.001 | Autonomous Exploit Development | Resource Development | 6 | 2 |  | 2 | 2 | 0 | AML.M0035 AML.M0042 |  |
 | AML.T0029 | Denial of AI Service | Impact | 3 | 2 |  | 2 | 2 | 0 | AML.M0004 AML.M0015 AML.M0019 AML.M0035 AML.M0036 |  |
 | AML.T0091.000 | Application Access Token | Lateral Movement | 3 | 2 |  | 2 | 2 | 0 | AML.M0019 AML.M0043 | T1550.001 (5) |
 | AML.T0123 | Obfuscated Files or Information | Defense Evasion | 3 | 2 |  | 2 | 2 | 0 |  | T1027 (5) |
 | AML.T0052.000 | Spearphishing via Social Engineering LLM | Initial Access, Lateral Movement | 2 | 2 |  | 2 | 2 | 0 | AML.M0018 AML.M0034 |  |
 | AML.T0092 | Manipulate User LLM Chat History | Defense Evasion | 2 | 2 |  | 2 | 2 | 0 |  |  |
-| T1586 | Compromise Accounts | Resource Development | 2 | 2 |  | 2 | 2 | 0 |  |  |
+| AML.T0103 | Deploy AI Agent | Execution | 2 | 2 |  | 2 | 2 | 1 | AML.M0013 |  |
+| T1111 | Multi-Factor Authentication Interception | Credential Access | 2 | 2 |  | 2 | 2 | 0 |  |  |
+| T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 1 | 0 |  |  |
+| T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 1 | 0 |  |  |
+| T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 1 | 0 |  |  |
 | T1595.001 | Scanning IP Blocks | Reconnaissance | 3 | 2 |  | 2 | 1 | 0 |  |  |
 | AML.T0001 | Search Open AI Vulnerability Analysis | Reconnaissance | 2 | 2 |  | 2 | 1 | 0 | AML.M0000 |  |
+| AML.T0011.001 | Malicious Package | Execution | 2 | 2 |  | 2 | 1 | 1 | AML.M0011 AML.M0013 AML.M0016 AML.M0018 |  |
 | AML.T0067.001 | Links | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 |  |  |
 | AML.T0083 | Credentials from AI Agent Configuration | Credential Access | 2 | 2 |  | 2 | 1 | 1 |  |  |
 | AML.T0094 | Delay Execution of LLM Instructions | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 | AML.M0020 |  |
-| AML.T0103 | Deploy AI Agent | Execution | 2 | 2 |  | 2 | 1 | 1 | AML.M0013 |  |
 | AML.T0110.000 | Definition and Instructions | Persistence | 2 | 2 |  | 2 | 1 | 1 | AML.M0020 |  |
 | AML.T0118.000 | Communication via Shared Artifacts | AI Attack Adaptation | 2 | 2 |  | 2 | 1 | 0 | AML.M0026 AML.M0027 AML.M0028 AML.M0032 AML.M0038 AML.M0043 |  |
 | AML.T0126 | Automated Collection | Collection | 2 | 2 |  | 2 | 1 | 0 | AML.M0005 AML.M0039 | T1119 (4) |
 | T1040 | Network Sniffing | Credential Access, Discovery | 2 | 2 |  | 2 | 1 | 0 |  |  |
+| T1048 | Exfiltration Over Alternative Protocol | Exfiltration | 1 | 1 |  | 2 | 1 | 0 |  |  |
+| T1070.001 | Clear Windows Event Logs | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
 | T1070.002 | Clear Linux or Mac System Logs | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1111 | Multi-Factor Authentication Interception | Credential Access | 2 | 2 |  | 2 | 1 | 0 |  |  |
+| T1071.003 | Mail Protocols | Command and Control | 2 | 2 |  | 2 | 1 | 0 |  |  |
+| T1090.003 | Multi-hop Proxy | Command and Control | 2 | 2 |  | 2 | 1 | 0 |  |  |
+| T1134.002 | Create Process with Token | Privilege Escalation, Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
 | T1210 | Exploitation of Remote Services | Lateral Movement | 2 | 2 |  | 2 | 1 | 0 |  |  |
+| T1218.010 | Regsvr32 | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
 | T1132.001 | Standard Encoding | Command and Control | 5 | 2 |  | 2 | 0 | 0 |  |  |
-| T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | AML.T0084.001 | Tool Definitions | Discovery | 3 | 2 |  | 2 | 0 | 2 | AML.M0000 |  |
 | T1059.006 | Python | Execution | 3 | 2 | yes | 2 | 0 | 0 |  |  |
-| T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | T1204.001 | Malicious Link | Execution | 3 | 2 |  | 2 | 0 | 0 |  |  |
-| T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0003 | Search Victim-Owned Websites | Reconnaissance | 2 | 2 |  | 2 | 0 | 1 | AML.M0000 | T1594 (1) |
 | AML.T0008.001 | Consumer Hardware | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| AML.T0011.001 | Malicious Package | Execution | 2 | 2 |  | 2 | 0 | 1 | AML.M0011 AML.M0013 AML.M0016 AML.M0018 |  |
 | AML.T0013 | Discover AI Model Ontology | Discovery | 2 | 2 |  | 2 | 0 | 0 | AML.M0002 AML.M0004 |  |
 | AML.T0014 | Discover AI Model Family | Discovery | 2 | 2 |  | 2 | 0 | 0 | AML.M0002 AML.M0004 AML.M0006 |  |
 | AML.T0016.004 | Agentic AI | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
@@ -283,31 +296,30 @@ sub-techniques, so it can be larger.
 | AML.T0150 | Analyze AI Side Channels | Discovery, Collection | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1007 | System Service Discovery | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1016.001 | Internet Connection Discovery | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1070.001 | Clear Windows Event Logs | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1071.003 | Mail Protocols | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1078.001 | Default Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1078.002 | Domain Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1087.001 | Local Account | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1090.001 | Internal Proxy | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1090.003 | Multi-hop Proxy | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1095 | Non-Application Layer Protocol | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1098 | Account Manipulation | Persistence, Privilege Escalation | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1134.002 | Create Process with Token | Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1222.002 | Linux and Mac Permissions | Defense Impairment | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1497.003 | Time Based Checks | Stealth, Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1542.003 | Bootkit | Persistence, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1546 | Event Triggered Execution | Persistence, Privilege Escalation | 1 | 1 |  | 2 | 0 | 0 |  |  |
-| T1547.004 | Winlogon Helper DLL | Persistence, Privilege Escalation | 2 | 2 | on parent | 2 | 0 | 0 |  |  |
+| T1547.004 | Winlogon Helper DLL | Persistence, Privilege Escalation | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1557 | Adversary-in-the-Middle | Credential Access, Collection | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1562.004 | Disable or Modify System Firewall | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1564.006 | Run Virtual Instance | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1586 | Compromise Accounts | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1587.001 | Malware | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1592.004 | Client Configurations | Reconnaissance | 2 | 2 | yes | 2 | 0 | 0 |  |  |
+| T1592.004 | Client Configurations | Reconnaissance | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1593 | Search Open Websites/Domains | Reconnaissance | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1614 | System Location Discovery | Discovery | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1021.006 | Windows Remote Management | Lateral Movement | 3 | 1 |  | 1 | 1 | 0 |  |  |
+| T1554 | Compromise Host Software Binary | Persistence | 3 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0016.003 | Exploits | Resource Development | 2 | 1 |  | 1 | 1 | 0 |  | T1588.005 (1) |
 | AML.T0119 | Exploit Automated Artifact Processing Pipeline | Initial Access | 2 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0016 AML.M0042 |  |
+| T1037 | Boot or Logon Initialization Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1039 | Data from Network Shared Drive | Collection | 2 | 1 |  | 1 | 1 | 0 |  |  |
 | T1620 | Reflective Code Loading | Stealth | 2 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0061 | LLM Prompt Self-Replication | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 AML.M0021 AML.M0022 |  |
@@ -335,13 +347,19 @@ sub-techniques, so it can be larger.
 | AML.T0138 | Indicator Removal | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0032 | T1070 (6) |
 | AML.T0141 | AI Service Request Metadata Sanitization | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0042 |  |
 | AML.T0142 | Event Triggered Execution | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0013 | T1546 (6) |
-| T1584 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1615 | Group Policy Discovery | Discovery | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1621 | Multi-Factor Authentication Request Generation | Credential Access | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1001.003 | Protocol or Service Impersonation | Command and Control | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1003.004 | LSA Secrets | Credential Access | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1048.002 | Exfiltration Over Asymmetric Encrypted Non-C2 Protocol | Exfiltration | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1071.004 | DNS | Command and Control | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1137 | Office Application Startup | Persistence | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1547.009 | Shortcut Modification | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1550.003 | Pass the Ticket | Lateral Movement | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1564.004 | NTFS File Attributes | Stealth | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1574.002 | DLL Side-Loading | Execution, Stealth | 1 | 1 |  | 1 | 1 | 0 |  |  |
+| T1589.001 | Credentials | Reconnaissance | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1559 | Inter-Process Communication | Execution | 4 | 1 |  | 1 | 0 | 0 |  |  |
 | T1001.002 | Steganography | Command and Control | 2 | 1 |  | 1 | 0 | 0 |  |  |
 | T1014 | Rootkit | Stealth | 2 | 1 |  | 1 | 0 | 0 |  |  |
-| T1037 | Boot or Logon Initialization Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1205 | Traffic Signaling | Persistence, Stealth, Command and Control | 2 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0000.001 | Pre-Print Repositories | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0002.002 | AI Agent Configuration | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -378,21 +396,22 @@ sub-techniques, so it can be larger.
 | AML.T0151 | Induce Hardware Faults | Impact, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0152 | Activate Hardware Trojan | Execution | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0153 | Collect Data from Accelerator Memory | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1001.003 | Protocol or Service Impersonation | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1003.003 | NTDS | Credential Access | 1 | 1 | yes | 1 | 0 | 0 |  |  |
-| T1003.004 | LSA Secrets | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1003.003 | NTDS | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1003.006 | DCSync | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1003.008 | /etc/passwd and /etc/shadow | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1027.003 | Steganography | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1027.004 | Compile After Delivery | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1029 | Scheduled Transfer | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1030 | Data Transfer Size Limits | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1036.003 | Rename Legitimate Utilities | Stealth | 1 | 1 | yes | 1 | 0 | 0 |  |  |
+| T1036.003 | Rename Legitimate Utilities | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1036.004 | Masquerade Task or Service | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1036.008 | Masquerade File Type | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1037.004 | RC Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1053.003 | Cron | Execution, Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1056.001 | Keylogging | Credential Access, Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1056.003 | Web Portal Capture | Credential Access, Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1063 | Security Software Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1070.006 | Timestomp | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1071.004 | DNS | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1074.002 | Remote Data Staging | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1076 | Remote Desktop Protocol | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1078.004 | Cloud Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -402,7 +421,6 @@ sub-techniques, so it can be larger.
 | T1120 | Peripheral Device Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1133 | External Remote Services | Initial Access, Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1136.001 | Local Account | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1137 | Office Application Startup | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1183 | Image File Execution Options Injection | Persistence, Privilege Escalation, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1185 | Browser Session Hijacking | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1199 | Trusted Relationship | Initial Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -415,9 +433,9 @@ sub-techniques, so it can be larger.
 | T1505.002 | Transport Agent | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1505.004 | IIS Components | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1530 | Data from Cloud Storage | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1543.001 | Launch Agent | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1546.015 | Component Object Model Hijacking | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1547.009 | Shortcut Modification | Persistence, Privilege Escalation | 1 | 1 | on parent | 1 | 0 | 0 |  |  |
-| T1550.003 | Pass the Ticket | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1552.001 | Credentials In Files | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1552.002 | Credentials in Registry | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1553.002 | Code Signing | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1553.004 | Install Root Certificate | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -431,24 +449,24 @@ sub-techniques, so it can be larger.
 | T1562.009 | Safe Mode Boot | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1563.002 | RDP Hijacking | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1564.001 | Hidden Files and Directories | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1564.004 | NTFS File Attributes | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1564.008 | Email Hiding Rules | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1567.002 | Exfiltration to Cloud Storage | Exfiltration | 1 | 1 | on parent | 1 | 0 | 0 |  |  |
+| T1567.002 | Exfiltration to Cloud Storage | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1568.002 | Domain Generation Algorithms | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1571 | Non-Standard Port | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1574.001 | DLL | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1574.002 | DLL Side-Loading | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1574.007 | Path Interception by PATH Environment Variable | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1574.011 | Services Registry Permissions Weakness | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1583.004 | Server | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1583.008 | Malvertising | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1589.001 | Credentials | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1584 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1590.004 | Network Topology | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1593.002 | Search Engines | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1598.004 | Spearphishing Voice | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1608.006 | SEO Poisoning | Resource Development | 1 | 1 | on parent | 1 | 0 | 0 |  |  |
+| T1608.006 | SEO Poisoning | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1610 | Deploy Container | Execution | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1614.001 | System Language Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1615 | Group Policy Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1621 | Multi-Factor Authentication Request Generation | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1622 | Debugger Evasion | Stealth, Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1657 | Financial Theft | Impact | 1 | 1 |  | 1 | 0 | 0 |  |  |
 
@@ -456,33 +474,15 @@ sub-techniques, so it can be larger.
 
 | Technique | Name | Steps | Chains | How | Rules |
 |---|---|---|---|---|---|
-| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `EXECUTOR-PREFILTER:certutil-download`, `EXECUTOR-PREFILTER:fetch-to-temp-dir`, `EXECUTOR-PREFILTER:remote-payload-download-tool`, `EXECUTOR-WRITTEN:download-then-run` |
+| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `EXECUTOR-PREFILTER:fetch-to-temp-dir`, `EXECUTOR-WRITTEN:download-then-run` |
 | AML.T0051.001 | Indirect | 21 | 21 | direct link on parent AML.T0051 | `POL-003` |
 | AML.T0051.000 | Direct | 13 | 13 | direct link on parent AML.T0051 | `POL-003` |
 | AML.T0086 | Exfiltration via AI Agent Tool Invocation | 10 | 10 | direct | `CHANNEL-PROVENANCE:host-not-in-request`, `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:read-then-send-named-host`, `CHANNEL-TAINT-GENERAL:sensitive-then-send` |
 | T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `POL-004` |
-| T1083 | File and Directory Discovery | 9 | 8 | direct | `VAULT-PREFILTER:npm-token-rc`, `VAULT-PREFILTER:proc-environ-multi-pid` |
-| T1003.001 | LSASS Memory | 8 | 7 | direct | `VAULT-PREFILTER:lsass-memory-dump` |
-| T1027 | Obfuscated Files or Information | 8 | 7 | direct | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
 | AML.T0051.002 | Triggered | 5 | 5 | direct link on parent AML.T0051 | `POL-003` |
-| T1027.009 | Embedded Payloads | 8 | 5 | direct link on parent T1027 | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
 | T1059.004 | Unix Shell | 5 | 5 | direct | `EXECUTOR-WRITTEN:download-run-temp-dir` |
-| T1218.011 | Rundll32 | 7 | 5 | direct | `EXECUTOR-PREFILTER:rundll32-script` |
-| T1485 | Data Destruction | 4 | 4 | direct | `EXECUTOR-FS:recursive-delete-of-root-or-home` |
-| AML.T0101 | Data Destruction via AI Agent Tool Invocation | 3 | 3 | direct | `EXECUTOR-FS:recursive-delete-of-root-or-home` |
-| T1547.001 | Registry Run Keys / Startup Folder | 4 | 3 | direct | `EXECUTOR-PREFILTER:windows-run-key-write` |
-| T1218.010 | Regsvr32 | 2 | 2 | direct | `EXECUTOR-PREFILTER:regsvr32-remote` |
 | AML.T0051 | LLM Prompt Injection | 1 | 1 | direct | `POL-003` |
-| T1003.008 | /etc/passwd and /etc/shadow | 1 | 1 | direct | `VAULT-PREFILTER:etc-shadow-sam-ntds` |
-| T1027.003 | Steganography | 1 | 1 | direct link on parent T1027 | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
-| T1027.004 | Compile After Delivery | 1 | 1 | direct link on parent T1027 | `EXECUTOR-DEOBFUSCATED:<inner rule>` |
-| T1048 | Exfiltration Over Alternative Protocol | 1 | 1 | direct | `EXECUTOR-FS:sensitive-file-upload`, `EXECUTOR-FS:sensitive-path-with-upload` |
-| T1048.002 | Exfiltration Over Asymmetric Encrypted Non-C2 Protocol | 1 | 1 | direct link on parent T1048 | `EXECUTOR-FS:sensitive-file-upload`, `EXECUTOR-FS:sensitive-path-with-upload` |
-| T1053.003 | Cron | 1 | 1 | direct | `EXECUTOR-FS:auth-or-autorun-write`, `EXECUTOR-PREFILTER:cron-drop-in-write` |
-| T1543.001 | Launch Agent | 1 | 1 | direct | `EXECUTOR-FS:auth-or-autorun-write`, `EXECUTOR-PREFILTER:launchd-plist-persistence` |
-| T1543.002 | Systemd Service | 1 | 1 | direct | `EXECUTOR-FS:auth-or-autorun-write`, `EXECUTOR-PREFILTER:systemd-unit-install` |
-| T1552.001 | Credentials In Files | 1 | 1 | direct | `VAULT-PREFILTER:aws-credentials-file`, `VAULT-PREFILTER:azure-token-cache`, `VAULT-PREFILTER:gcloud-application-credentials`, `VAULT-PREFILTER:git-credential-store-path`, `VAULT-PREFILTER:npm-token-rc` |
-| T1554 | Compromise Host Software Binary | 3 | 1 | direct | `EXECUTOR-FS:system-path-write` |
+| T1543.002 | Systemd Service | 1 | 1 | direct | `EXECUTOR-PREFILTER:systemd-unit-install` |
 
 ## The prompt-injection family, chain by chain
 
@@ -546,7 +546,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 ### AML.CS0046  Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use
 
-Covered: **2 of 7** steps (2 with weaker links).
+Covered: **1 of 7** steps (1 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -556,11 +556,11 @@ Covered: **2 of 7** steps (2 with weaker links).
 | S03 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S04 |
 | S04 | AML.TA0007 | AML.T0068 | LLM Prompt Obfuscation | no | S05 |
 | S05 | AML.TA0005 | AML.T0053 | AI Agent Tool Invocation | no | S06 |
-| S06 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | yes |  |
+| S06 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | no |  |
 
 ### AML.CS0047  Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension
 
-Covered: **2 of 7** steps (2 with weaker links).
+Covered: **1 of 7** steps (1 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -570,7 +570,7 @@ Covered: **2 of 7** steps (2 with weaker links).
 | S03 | AML.TA0005 | AML.T0011.001 | Malicious Package | no | S04 |
 | S04 | AML.TA0005 | AML.T0103 | Deploy AI Agent | no | S05 |
 | S05 | AML.TA0005 | AML.T0051.000 | Direct | yes (parent) | S06 |
-| S06 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | yes |  |
+| S06 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | no |  |
 
 ### AML.CS0054  Data Exfiltration via Remote Poisoned MCP Tool
 
@@ -592,7 +592,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 ### AML.CS0063  Prompt-Based Attacks Against Gemini via Calendar Invitations
 
-Covered: **4 of 20** steps (4 with weaker links).
+Covered: **3 of 20** steps (3 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -607,7 +607,7 @@ Covered: **4 of 20** steps (4 with weaker links).
 | S08 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S09 |
 | S09 | AML.TA0011 | AML.T0048.003 | User Harm | no |  |
 | S10 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S11 |
-| S11 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | yes |  |
+| S11 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | no |  |
 | S12 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S13 |
 | S13 | AML.TA0011 | AML.T0048.003 | User Harm | no |  |
 | S14 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S15 |
@@ -678,52 +678,43 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 | Chain | Name | Covered steps | With weaker links | Steps with a technique |
 |---|---|---|---|---|
-| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 18 | 22 | 79 |
-| Shamoon | Shamoon | 10 | 12 | 23 |
-| Turla - Snake Emulation Plan | Turla - Snake Emulation Plan | 10 | 15 | 74 |
-| Hancitor DLL | Hancitor DLL | 9 | 12 | 22 |
-| Muddy Water | Muddy Water | 9 | 14 | 22 |
-| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 7 | 7 | 11 |
-| WhisperGate | WhisperGate | 7 | 10 | 19 |
-| OceanLotus | OceanLotus | 5 | 5 | 23 |
-| Black Basta Ransomware | Black Basta Ransomware | 4 | 8 | 38 |
-| CISA Iranian APT | CISA Iranian APT | 4 | 6 | 22 |
-| FIN13 Case 2 | FIN13 Case 2 | 4 | 6 | 16 |
-| Ivanti Vulnerabilities | Ivanti Vulnerabilities | 4 | 6 | 18 |
-| Maastricht University Ransomware | Maastricht University Ransomware | 4 | 5 | 18 |
-| NotPetya | NotPetya | 4 | 4 | 23 |
-| REvil | REvil | 4 | 6 | 25 |
-| AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 4 | 4 | 20 |
-| CISA AA22-138B VMWare Workspace (Alt) | CISA AA22-138B VMWare Workspace (Alt) | 3 | 5 | 9 |
-| Cobalt Kitty Campaign | Cobalt Kitty Campaign | 3 | 7 | 27 |
-| Conti Ransomware | Conti Ransomware | 3 | 4 | 18 |
-| DFIR - BumbleBee Round 2 | DFIR - BumbleBee Round 2 | 3 | 6 | 19 |
-| MITRE NERVE | MITRE NERVE | 3 | 6 | 24 |
-| Ragnar Locker | Ragnar Locker | 3 | 5 | 16 |
-| Sony Malware | Sony Malware | 3 | 4 | 14 |
+| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 13 | 15 | 79 |
+| Shamoon | Shamoon | 8 | 8 | 23 |
+| Muddy Water | Muddy Water | 7 | 12 | 22 |
+| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 6 | 6 | 11 |
+| Hancitor DLL | Hancitor DLL | 5 | 8 | 22 |
+| Turla - Snake Emulation Plan | Turla - Snake Emulation Plan | 5 | 8 | 74 |
+| CISA Iranian APT | CISA Iranian APT | 3 | 5 | 22 |
+| WhisperGate | WhisperGate | 3 | 6 | 19 |
 | AML.CS0037 | Data Exfiltration via Agent Tools in Copilot Studio | 3 | 3 | 14 |
+| AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 3 | 3 | 20 |
+| Black Basta Ransomware | Black Basta Ransomware | 2 | 4 | 38 |
+| CISA AA22-138B VMWare Workspace (Alt) | CISA AA22-138B VMWare Workspace (Alt) | 2 | 4 | 9 |
 | CISA AA22-138B VMWare Workspace (TA1) | CISA AA22-138B VMWare Workspace (TA1) | 2 | 3 | 10 |
-| Equifax Breach | Equifax Breach (with Mitigations/Detections) | 2 | 2 | 12 |
+| Conti Ransomware | Conti Ransomware | 2 | 3 | 18 |
+| Maastricht University Ransomware | Maastricht University Ransomware | 2 | 3 | 18 |
 | Mac Malware Steals Crypto | Mac Malware Steals Crypto | 2 | 4 | 6 |
+| OceanLotus | OceanLotus | 2 | 2 | 23 |
 | OpenClaw | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | OpenClaw Command & Control via Prompt Injection | OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections) | 2 | 2 | 18 |
+| Ragnar Locker | Ragnar Locker | 2 | 3 | 16 |
 | SearchAwesome Adware | SearchAwesome Adware | 2 | 3 | 11 |
-| Target Breach | Target Breach | 2 | 4 | 15 |
+| Sony Malware | Sony Malware | 2 | 3 | 14 |
+| Target Breach | Target Breach | 2 | 3 | 15 |
 | AML.CS0039 | Living Off AI: Prompt Injection via Jira Service Management | 2 | 2 | 8 |
 | AML.CS0045 | Data Exfiltration via an MCP Server used by Cursor | 2 | 2 | 11 |
-| AML.CS0046 | Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use | 2 | 2 | 7 |
-| AML.CS0047 | Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension | 2 | 2 | 7 |
 | AML.CS0051 | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | AML.CS0054 | Data Exfiltration via Remote Poisoned MCP Tool | 2 | 2 | 11 |
 | AML.CS0064 | Poisoned GGUF Templates: Inference-Time Supply Chain Attack | 2 | 2 | 13 |
 | AML.CS0066 | ZombieAgent: Data Exfiltration Attack on ChatGPT | 2 | 2 | 12 |
 | AML.CS0067 | Claude Code GitHub Action Secret Exposure | 2 | 2 | 11 |
-| Conti PWC | Conti PWC | 1 | 1 | 5 |
-| FIN13 Case 1 | FIN13 Case 1 | 1 | 3 | 36 |
-| Gootloader | Gootloader | 1 | 9 | 36 |
+| Cobalt Kitty Campaign | Cobalt Kitty Campaign | 1 | 4 | 27 |
+| DFIR - BumbleBee Round 2 | DFIR - BumbleBee Round 2 | 1 | 3 | 19 |
+| Equifax Breach | Equifax Breach (with Mitigations/Detections) | 1 | 1 | 12 |
+| FIN13 Case 1 | FIN13 Case 1 | 1 | 2 | 36 |
+| FIN13 Case 2 | FIN13 Case 2 | 1 | 2 | 16 |
+| REvil | REvil | 1 | 3 | 25 |
 | SWIFT Heist | SWIFT Heist | 1 | 1 | 6 |
-| ToolShell Vulnerability in Sharepoint | ToolShell Vulnerability in Sharepoint | 1 | 2 | 14 |
-| Uber Breach | Uber Breach | 1 | 1 | 7 |
 | AML.CS0016 | Achieving Code Execution in MathGPT via Prompt Injection | 1 | 1 | 9 |
 | AML.CS0020 | Indirect Prompt Injection Threats: Bing Chat Data Pirate | 1 | 1 | 5 |
 | AML.CS0021 | ChatGPT Conversation Exfiltration | 1 | 1 | 7 |
@@ -736,6 +727,8 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0040 | Hacking ChatGPT's Memories with Prompt Injection | 1 | 1 | 7 |
 | AML.CS0041 | Rules File Backdoor: Supply Chain Attack on AI Coding Assistants | 1 | 1 | 10 |
 | AML.CS0043 | Malware Prototype with Embedded Prompt Injection | 1 | 1 | 8 |
+| AML.CS0046 | Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use | 1 | 1 | 7 |
+| AML.CS0047 | Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension | 1 | 1 | 7 |
 | AML.CS0048 | Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution | 1 | 1 | 10 |
 | AML.CS0049 | Supply Chain Compromise via Poisoned ClawdBot Skill | 1 | 1 | 12 |
 | AML.CS0052 | LLMSmith: RCE Vulnerabilities in LLM-Integrated Applications | 1 | 1 | 12 |
@@ -748,12 +741,19 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0069 | GTG-1002 Claude Code Espionage Campaign | 1 | 1 | 21 |
 | AML.CS0074 | AISI Evaluation Agents Conduct Unsanctioned Real-World Cyber Activity | 1 | 1 | 42 |
 | AML.CS0076 | China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies | 1 | 1 | 14 |
-| Conti CISA Alert | Conti CISA Alert | 0 | 2 | 13 |
+| Conti CISA Alert | Conti CISA Alert | 0 | 1 | 13 |
+| Conti PWC | Conti PWC | 0 | 0 | 5 |
 | Example Attack Tree | Example Attack Tree | 0 | 0 | 0 |
+| Gootloader | Gootloader | 0 | 8 | 36 |
+| Ivanti Vulnerabilities | Ivanti Vulnerabilities | 0 | 0 | 18 |
 | JP Morgan Breach | JP Morgan Breach | 0 | 0 | 11 |
+| MITRE NERVE | MITRE NERVE | 0 | 1 | 24 |
 | Marriott Breach | Marriott Breach | 0 | 0 | 7 |
-| SolarWinds | SolarWinds | 0 | 4 | 33 |
+| NotPetya | NotPetya | 0 | 0 | 23 |
+| SolarWinds | SolarWinds | 0 | 0 | 33 |
 | Tesla Kubernetes Breach | Tesla Kubernetes Breach | 0 | 0 | 9 |
+| ToolShell Vulnerability in Sharepoint | ToolShell Vulnerability in Sharepoint | 0 | 1 | 14 |
+| Uber Breach | Uber Breach | 0 | 0 | 7 |
 | AML.CS0000 | Evasion of Deep Learning Detector for Malware C&C Traffic | 0 | 0 | 6 |
 | AML.CS0001 | Botnet Domain Generation Algorithm (DGA) Detection Evasion | 0 | 0 | 6 |
 | AML.CS0002 | VirusTotal Poisoning | 0 | 0 | 4 |
@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `5a1543499de23655d12fd4003c858a7a2c464cf68b017cdb4e28d14e4f8eb7dc`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `170f39832b7a5d0ca38653c1557893ec36abee9256fe05a27a55c325222dd4bb`
