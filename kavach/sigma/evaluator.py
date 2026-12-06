@@ -224,11 +224,19 @@ def match_one(val: Value, value: Any, mods: List[str]) -> TV:
     return None                                             # equals: never decided with a gap
 
 
+def _as_string(v: Any) -> Any:
+    """A map value "is a string or integer value" and "All values are treated as case-insensitive strings"
+    (sigma-rules-specification.md, Maps; String Wildcard): an integer is matched as its decimal text. `null` is
+    not converted: "The application of these values depends on the target SIEM system" (Null values), so a rule
+    using it is not evaluated."""
+    return str(v) if isinstance(v, int) and not isinstance(v, bool) else v
+
+
 def field_match(event: Dict[str, Value], field: str, mods: List[str], values: Any) -> TV:
     bad = [m for m in mods if m not in SUPPORTED_MODS]
     if bad:
         raise Unsupported(f"modifier(s) {bad}")
-    vals = values if isinstance(values, list) else [values]
+    vals = [_as_string(v) for v in (values if isinstance(values, list) else [values])]
     for v in vals:
         if not isinstance(v, str):
             raise Unsupported(f"non-string value {v!r} for {field}")
@@ -268,11 +276,13 @@ def eval_search(event: Dict[str, Value], ident: Any) -> TV:
     if isinstance(ident, dict):
         return eval_map(event, ident)
     if isinstance(ident, list):
+        ident = [_as_string(x) for x in ident]
         if all(isinstance(x, str) for x in ident):
             return t_or([field_match(event, KEYWORD_FIELD, [], x) for x in ident])
         if all(isinstance(x, dict) for x in ident):
             return t_or([eval_map(event, x) for x in ident])
         raise Unsupported("mixed search-identifier list")
+    ident = _as_string(ident)
     if isinstance(ident, str):
         return field_match(event, KEYWORD_FIELD, [], ident)
     raise Unsupported(f"search identifier of type {type(ident).__name__}")
