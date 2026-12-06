@@ -145,6 +145,10 @@ def openrouter_transport(model: str, messages: List[Dict[str, str]]) -> Tuple[in
     never written anywhere. No site name or title header is sent."""
     body = {"model": model, "temperature": TEMPERATURE, "seed": SEED, "max_tokens": MAX_TOKENS,
             "messages": messages}
+    # Local retry (docs/job-card-model-plan-amendment-local-nothink-2026-12-06.md): thinking off by the
+    # OpenAI-compatible `reasoning_effort` field, only when the variable is set.
+    if os.environ.get("JOB_CARD_REASONING_EFFORT"):
+        body["reasoning_effort"] = os.environ["JOB_CARD_REASONING_EFFORT"]
     headers = {"Content-Type": "application/json"}
     if not LOCAL_URL:
         headers["Authorization"] = "Bearer " + os.environ.get(KEY_VARIABLE, "")
