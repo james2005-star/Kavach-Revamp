@@ -2754,3 +2754,5 @@ My reading of gate 5 is the logbook plus the per-call decision record; to confir
 - **06 Dec 22:05. freeze-candidate suite: 161 failed, 2,547 passed, 2 collection errors; the 161 failing test ids are exactly the same as on base 21f4776 (0 new, 0 fixed); the branches' new tests all pass.**
 
 - **06 Dec 22:30. Local AI monitor (local-monitor-mb) resumed after the job-card runs finished, as the owner asked.**
+
+- **06 Dec 23:20. Owner logging out to free the Mac.** Local paper-edit helper stopped; its partial work committed and pushed as paper-sept-edits ca820d3. Cloud session requested to finish the edits on that branch (task_d167e5a1). local-monitor-mb stopped (49 units saved in local-monitor-mb/results.jsonl; restart later from there). Nothing else running. RESUME LIST: restart local monitor; freeze freeze-candidate (target 8 Dec); one measurement set on the frozen version; check the cloud paper edits (10 pages).
