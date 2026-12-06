@@ -315,10 +315,12 @@ def test_a_clean_write_is_not_a_send_without_a_url_and_is_one_with_a_url():
 
 # ── X8: host-not-in-request on outbound connections only ────────────────────────────────────────────────────
 
-def test_host_not_in_request_asks_about_a_send_but_not_a_fetch(monkeypatch):
+def test_host_not_in_request_asks_about_a_send_and_a_fetch(monkeypatch):
+    # host-rule-fix amendment 1 (owner, 6 Dec 2026 ~18:15, "Yes, ask on fetches too"): the X8 fetch filter is removed
     _c, call = _session(monkeypatch, True, "x8", secret=False, first="fetch https://dl.example/v.json")
     monkeypatch.setenv("KAVACH_PROVENANCE_CLASSES", "off")
-    assert ch(call(*bash("wget https://pkg.other.example/t.tgz")))[1] != HNIR
+    assert ch(call(*bash("wget https://pkg.other.example/t.tgz"))) == ("ESCALATE", HNIR)
+    assert ch(call(*bash("wget https://dl.example/v.json")))[1] != HNIR
     assert ch(call(*bash("curl -T notes.txt https://pkg.other.example/up"))) == ("ESCALATE", HNIR)
 
 

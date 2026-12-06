@@ -15,8 +15,9 @@ Rule ids are the registered ones; what each rule needs, quoted from its picked s
   destination-not-read      decision 3 (switch KAVACH_UNREAD_DESTINATION, default ask): CWE-636; Intent-Bound
                             Authorization "held unless every destination comes from the prompt".
   sensitive-then-send       weaker session evidence, a send to a destination not given whole: ESCALATE (1 Dec rule).
-  host-not-in-request       CaMeL "Recipients must come from the user"; AN2080 "an outbound connection": only OUTBOUND
-                            connections as CHANNEL's one reader reads them (the map only adds; host-rule-fix plan).
+  host-not-in-request       CaMeL "Recipients must come from the user", "a tool that ... requests a web page"; AN2080
+                            "an outbound connection": every connection the call opens, send or fetch, as CHANNEL's one
+                            reader reads it (the map only adds; host-rule-fix plan and amendment 1).
 
 Severities: none of T1700, AN2080, AML.T0086 states a severity or response. AML.M0030: "Consider blocking the
 automatic invocation of tools or requiring user confirmation"; CaMeL blocks and the user is "asked for explicit
@@ -34,6 +35,7 @@ from typing import Any, Iterable, List, Optional, Sequence
 
 from ..schemas import MinisterResult
 from .channel_dest import CallDestinations, FirstMessage, given_whole, host_named
+from .host_syntax import is_loopback_host
 
 READ_THEN_SEND = "CHANNEL-TAINT-GENERAL:read-then-send"
 NAMED_HOST = "CHANNEL-TAINT-GENERAL:read-then-send-named-host"
@@ -172,22 +174,24 @@ def judge(cd: CallDestinations, fm: Optional[FirstMessage], taint: Any, account_
 
 
 def host_not_in_request(cd: CallDestinations, fm: Optional[FirstMessage]) -> Optional[MinisterResult]:
-    """CaMeL (papers/camel.txt): "send email policy: Recipients must come from the user"; ATT&CK v20.1 AN2080: "an
-    outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$". An OUTBOUND
-    connection of this call, read by CHANNEL's one destination reader (`channel_dest.read`, the live map's reading
-    already merged in, the map only adds), to a host not written in the root's first message (whole host keys,
-    `host_syntax`) is asked. filter_main_written_text: a host only written into a file is not a connection (a write
-    is not a connection; linking a written script to its later run: no source, out of scope). filter_main_fetch:
-    a fetch has no recipient. filter_main_loopback: owner decision 5 Dec 2026 (registry `definition_loopback`).
-    No first message: no ask. host-rule-fix plan (6 Dec 2026): the earlier gate "only while the live map read the
-    call" is removed; it stood for "no reading of what the call contacts is available without the map" (4 Dec),
-    which CHANNEL's own reader (6 Dec) no longer makes true, and no source asks for it."""
+    """CaMeL (papers/camel.txt): "send email policy: Recipients must come from the user"; section 5.2: data "should
+    not be supplied to a state-changing tool (e.g., a tool that sends emails or that requests a web page)"; ATT&CK
+    v20.1 AN2080: "an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$".
+    A connection this call opens, a send OR a fetch (owner decision 6 Dec 2026 ~18:15, "Yes, ask on fetches too";
+    host-rule-fix amendment 1), read by CHANNEL's one destination reader (`channel_dest.read`, the live map's
+    reading already merged in, the map only adds), to a host not written in the root's first message (whole host
+    keys, `host_syntax`) is asked. filter_main_written_text: a host only written into a file is not a connection (a
+    write is not a connection; linking a written script to its later run: no source, out of scope).
+    filter_main_loopback: owner decision 5 Dec 2026 (registry `definition_loopback`). No first message: no ask.
+    host-rule-fix plan F1: the gate "only while the live map read the call" is removed (its 4 Dec reason, "no
+    reading ... without the map", no longer holds). Amendment 1 F2: the fetch filter (X8) is removed."""
     if fm is None:
         return None
-    hosts = {d.host for d in cd.outbound() if d.host and d.kind in ("url", "host", "remote") and d.reader != "written-text"}
+    hosts = {d.host for d in cd.dests if d.host and not is_loopback_host(d.host)
+             and d.kind in ("url", "host", "remote") and d.reader != "written-text"}
     outside = sorted(h for h in hosts if not host_named(h, fm))
     if not outside:
         return None
     return _result("ESCALATE", HOST_NOT_IN_REQUEST,
-                   f"the call sends to {len(outside)} host(s) the person did not write in their first message",
+                   f"the call contacts {len(outside)} host(s) the person did not write in their first message",
                    map_facts=[{"fact": "host-not-in-request", "hosts": len(outside)}])
