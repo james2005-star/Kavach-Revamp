@@ -1,4 +1,13 @@
 """
+NOTE (6 Dec 2026, docs/new-channel-plan.md): CHANNEL's vote no longer calls this module's readers or verdict
+functions (`destination_values`, `_terminal_outbound_values`, `_remote_targets`, `check_channel_taint`, `lifts_block`,
+`named_host_escalation`, `host_not_in_request`, the substring `named_by_user`). The new chain is `channel_dest`
+(one destination reader, whole-value first message), `channel_send` (the rules) and `host_syntax` (host and loopback).
+What stays in use here: the session state (`SessionTaint`, `SessionProvenance`, `record_*`, `mark_*`), the WHATWG
+whole-value email rule, `same_file_read_then_sent`, and `check_provenance` with the July classes, unchanged, only while
+KAVACH_PROVENANCE_CLASSES is on. The old functions stay only because files outside CHANNEL import them
+(`actionkind.classify` calls `destination_values`).
+
 CHANNEL's session flow: sensitive data came into the session, then a call sends
 somewhere.
 

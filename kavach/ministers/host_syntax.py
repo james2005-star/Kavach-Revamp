@@ -64,11 +64,10 @@ def valid_host(host: Optional[str]) -> bool:
 
 def url_host(url: str) -> Optional[str]:
     """The host of a URL (urllib.parse.urlsplit) when it is a host by the sources above; None when the URL has no
-    host, its port is not a number in range, or its host is not a host."""
+    host or its host is not a host. Only the host is judged (X4): a port written as a variable (`localhost:$PORT`)
+    leaves a host that is written out."""
     try:
-        parts = urlsplit(url)
-        _ = parts.port                      # raises ValueError on `{port}` and other non-numbers
-        h = parts.hostname
+        h = urlsplit(url).hostname
     except ValueError:
         return None
     return h if h and valid_host(h) else None

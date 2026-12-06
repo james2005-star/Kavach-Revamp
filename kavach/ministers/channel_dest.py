@@ -315,6 +315,11 @@ def read(tool_name: str, arguments: Any, cwd: Optional[str] = None, map_reading:
     cd = CallDestinations(action=action)
     try:
         command = toolshape.command_of(tool_name, args)
+        if command is None:
+            # a terminal tool the Mapper knows by its host tool tables (live.read_call asks the same two functions)
+            from ..lineage import agentmap
+            if agentmap._mapper_terminal(tool_name):
+                command = agentmap._mapper_command(tool_name, args)
         if command is not None:
             _read_terminal(cd, command, cwd)
         elif action in ("write", "edit"):
