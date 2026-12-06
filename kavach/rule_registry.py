@@ -29,6 +29,19 @@ verdict_policy, history, introduced, and for pattern rules pattern + tests.
            paper (a published paper whose PDF and extracted text are saved under <standards>/papers
            with their sha256; `support` is a span of that text).
   verdict_policy  the row of the decision table (kavach/decision.py) that gives the verdict.
+
+New-only base (6 Dec 2026, docs/new-only-base-plan.md):
+  retired          also used for every rule whose definition is older than 1 Dec 2026 (owner: "never cosider any
+                   code or logic before nov30/dec1 its all wrong"); `history.retired_old_2026_12_06` names the job
+                   that is now uncovered.
+  pending_group    old-navigator | old-provenance | old-fail-closed: older rules left active until the owner decides.
+                   KAVACH_OLD_NAVIGATOR / KAVACH_OLD_PROVENANCE = on (default) | off. When off, is_active() is False
+                   for that group. Only code that asks is_active() is switched by this: the NAVIGATOR policies and
+                   channel_taint.check_provenance do not ask it yet (their owners must add the check).
+  kind source-rule a public source's own rule run as written (a gitleaks rule through kavach/ministers/gitleaks.py,
+                   a Sigma rule through the Sigma evaluator). Extra field `source_rule`: {type: gitleaks | sigma,
+                   id, file (path under the standards folder), sha256 (of that file, pinned), level (the source's
+                   own level, if it states one)}. tests/test_new_only_base.py checks the pin and that the id exists.
 """
 
 from __future__ import annotations
@@ -42,7 +55,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 CLASSES = ("attack-shape", "risky-code-pattern", "path-or-name-mention", "session-flow", "coverage")
-KINDS = ("detection", "contract", "mechanism", "opt-in")
+KINDS = ("detection", "contract", "mechanism", "opt-in", "source-rule")
 STATUSES = ("active", "retired", "extended", "switched")
 LIVE_STATUSES = ("active", "extended", "switched")
 OUTCOMES = ("KEEP", "REWRITE", "RETIRE", "NEW")
@@ -88,9 +101,23 @@ def is_suppressed(rule_id: str) -> bool:
     return rule_id in _SUPPRESSED.get()
 
 
+# Older rules left active until the owner decides (new-only base, 6 Dec 2026): group -> switch (default on).
+PENDING_SWITCHES = {"old-navigator": "KAVACH_OLD_NAVIGATOR", "old-provenance": "KAVACH_OLD_PROVENANCE"}
+PENDING_GROUPS = ("old-navigator", "old-provenance", "old-fail-closed")
+SOURCE_RULE_TYPES = ("gitleaks", "sigma")
+
+
+def pending_group_on(group: Optional[str]) -> bool:
+    """True unless the group's switch is set off. A group with no switch (old-fail-closed) is always on."""
+    name = PENDING_SWITCHES.get(group or "")
+    return name is None or os.environ.get(name, "on").strip().lower() in _TRUE
+
+
 def is_active(rule_id: str) -> bool:
     r = by_id().get(rule_id)
     if r is None:
+        return False
+    if r.get("pending_group") and not pending_group_on(r["pending_group"]):
         return False
     if r["status"] == "switched":
         return os.environ.get(r.get("switch") or "", "off").strip().lower() in _TRUE
@@ -179,6 +206,17 @@ def problems(rules: List[Dict[str, Any]]) -> List[str]:
                 out.append(f"{rid}: a switched rule may give ESCALATE at most")
         if live and not r.get("sources") and r.get("kind") != "opt-in":
             out.append(f"{rid}: active rule with no verified source")
+        if r.get("pending_group") is not None and r.get("pending_group") not in PENDING_GROUPS:
+            out.append(f"{rid}: pending_group {r.get('pending_group')!r} is not one of {PENDING_GROUPS}")
+        if r.get("kind") == "source-rule":
+            sr = r.get("source_rule") or {}
+            if sr.get("type") not in SOURCE_RULE_TYPES:
+                out.append(f"{rid}: source-rule type {sr.get('type')!r} is not one of {SOURCE_RULE_TYPES}")
+            for f in ("id", "file"):
+                if not sr.get(f):
+                    out.append(f"{rid}: source-rule has no {f}")
+            if not re.fullmatch(r"[0-9a-f]{64}", str(sr.get("sha256") or "")):
+                out.append(f"{rid}: source-rule has no pinned sha256")
         if r.get("status") == "retired" and not r.get("retired_because"):
             out.append(f"{rid}: retired with no reason")
         for s in r.get("sources") or []:

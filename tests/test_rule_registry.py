@@ -32,21 +32,33 @@ LIVE = [r for r in RULES if r["status"] in rule_registry.LIVE_STATUSES]
 _AVAILABLE = standards.available()
 
 
-def coded_rule_ids():
-    """Rule ids produced by code rather than loaded from the registry."""
-    ids = {"VAULT-PREFILTER:bearer-token-high-entropy", "VAULT-CONTENT:bearer-token-high-entropy"}
+def gated_coded_rule_ids():
+    """Rule ids produced by code that asks rule_registry.is_active() before emitting them (prefilters bearer and
+    AST checks, fs_rules.check). A retired entry makes them unreachable (new-only base, 6 Dec 2026)."""
+    ids = {"VAULT-PREFILTER:bearer-token-high-entropy", "VAULT-CONTENT:bearer-token-high-entropy",
+           "EXECUTOR-PREFILTER-AST:python-eval-exec", "EXECUTOR-PREFILTER-AST:os-system-call"}
     ids |= {f"EXECUTOR-PREFILTER-AST:{n}" for n in set(prefilters._AST_DANGEROUS_CALLS.values())}
     fs_source = Path(fs_rules.__file__).read_text()
     names = set(re.findall(r'return "([a-z-]+)", "(?:BLOCK|ESCALATE)"', fs_source))
     names |= set(re.findall(r'_scan\("([a-z-]+)"', fs_source)) | set(re.findall(r'return "([a-z-]+)"\n', fs_source))
     ids |= {f"EXECUTOR-FS:{n}" for n in names}
-    ids |= set(invariant_policy._RULES)
     return ids
+
+
+def coded_rule_ids():
+    """Rule ids produced by code that does NOT ask the registry before emitting them."""
+    return set(invariant_policy._RULES)
 
 
 def test_every_rule_the_code_can_emit_is_an_active_registry_entry():
     missing = sorted(i for i in coded_rule_ids() if not rule_registry.is_active(i))
     assert not missing, f"code can emit rules that are not active in the registry: {missing}"
+
+
+def test_every_gated_coded_rule_has_a_registry_entry():
+    """A gated id may be retired (then it cannot fire), but it must be declared."""
+    missing = sorted(i for i in gated_coded_rule_ids() if i not in BY_ID)
+    assert not missing, f"code names rules that have no registry entry: {missing}"
 
 
 def test_pattern_tables_are_exactly_the_registrys_runnable_pattern_rules():
@@ -128,7 +140,7 @@ def test_the_source_check_rejects_a_bad_id_or_a_missing_sentence(bad):
 
 def test_a_broken_entry_is_reported():
     """The checker itself: a missing field, an unknown class, a live rule with no source, a bad id."""
-    good = dict(BY_ID["VAULT-PREFILTER:ssh-dir"])
+    good = dict(BY_ID["EXECUTOR-PREFILTER:fetch-to-temp-dir"])   # was ssh-dir, retired 6 Dec (new-only base)
     assert rule_registry.problems([good]) == []
     for broken in ({k: v for k, v in good.items() if k != "asserts"},
                    dict(good, **{"class": "something-else"}),
