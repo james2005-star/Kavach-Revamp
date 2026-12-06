@@ -22,8 +22,10 @@ So, with the live map on, a value is a destination of a call only when one of th
                where to connect, by that program's own manual (section "Staged values" below).
 
 Text that is only written, printed or stored (a link in a file being written, in a commit message,
-in a prompt, in a search query) is NOTED: counted by type in the diagnostics, and it gives no
-verdict. It is still remembered as "seen in the user's words" or "seen in tool output" by
+in a prompt, in a search query) is NOTED here: counted by type in the diagnostics. Since the map
+union (owner decision 6 Dec 2026, "Fix: use both readings"; docs/map-union-plan.md) this selection
+only ADDS to CHANNEL's own reading (`channel_taint.union_with_map`): a noted value still enters
+CHANNEL through its own `destination_values`, exactly as with the map off. It is still remembered as "seen in the user's words" or "seen in tool output" by
 `channel_taint`, so a later real contact with it is classified correctly.
 
 Two cases keep today's reading, because nothing sourced could be built for them:
