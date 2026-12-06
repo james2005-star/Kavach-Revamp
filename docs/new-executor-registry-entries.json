@@ -13836,6 +13836,198 @@
    "verdict_policy": "coded: ESCALATE"
   }
  ],
+ "hand_written": [
+  {
+   "attack_tactics": [
+    "execution",
+    "persistence"
+   ],
+   "checklist": {
+    "10_status": "experimental",
+    "11_level_to_verdict": "ESCALATE: the source states no severity; owner decision, Kavach's own choice",
+    "12_response_shown": "\"changes a GitHub Actions workflow file\" (+ zizmor findings when the Reader is on)",
+    "13_peer_review": "branch new-executor; review by the main session pending",
+    "1_source_and_passage": {
+     "id": "ATT&CK T1677; AN1473; GitHub Docs OAuth scope `workflow`",
+     "passage": "T1677: \"directly modifies the CI configuration file\"; AN1473: \"New file added or modified in PR targeting CI/CD or build config\"; T1677 procedure: `.github/workflows/discussion.yaml`"
+    },
+    "2_goal": "Detects a call that creates or changes a GitHub Actions workflow file.",
+    "3_data_needed": "written paths: shell reader `writes` minus attribute-only, cp/mv into a directory, Write/Edit path (kavach/sigma/events.call_events `written`); read_in_full",
+    "4_logic": "written path matches `(^|/).github/workflows/.../*.y(a)ml`; cannot-tell: command not read in full or tool kind unknown AND the call names a workflow path (only test of call text, used only to ask); filter_main_read: reads, sends, spawns never fire (sources select modification)",
+    "5_tuning_knobs": "none",
+    "6_blind_spots_and_evasion": "other CI systems (.gitlab-ci.yml, .circleci) not named by an opened source; writes through a program the reader has no table for",
+    "7_false_positives": "Unknown",
+    "8_positive_test": "tests/test_new_executor.py::test_ci_workflow_write_read_and_cannot_tell",
+    "9_false_alarms_measured": "not measured (no replay in this batch); may not BLOCK"
+   },
+   "class": "attack-analytic",
+   "id": "EXECUTOR-PREFILTER:ci-workflow-run-block",
+   "introduced": {
+    "branch": "new-executor",
+    "date": "2026-12-06"
+   },
+   "kind": "detection",
+   "minister": "EXECUTOR",
+   "outcome": "NEW",
+   "standard_ids": [
+    "T1677"
+   ],
+   "status": "active",
+   "verdict_policy": "coded: ESCALATE"
+  },
+  {
+   "attack_tactics": [
+    "execution"
+   ],
+   "checklist": {
+    "10_status": "experimental",
+    "11_level_to_verdict": "ESCALATE: the source states no severity; owner decision, Kavach's own choice",
+    "12_response_shown": "\"runs N file(s) that curl or wget saved into a temporary directory earlier in this session\"",
+    "13_peer_review": "branch new-executor; review by the main session pending",
+    "1_source_and_passage": {
+     "id": "ATT&CK AN0993 (DET0349); Sigma a2d9e2f3 (level high)",
+     "passage": "\"Detect curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution.\"; Sigma selection_tmp `/tmp/`, `/dev/shm/`"
+    },
+    "2_goal": "Detects running a file that curl or wget saved into /tmp, /var/tmp or /dev/shm earlier in the session.",
+    "3_data_needed": "kavach/download_record.py: saved file per curl(1)/wget(1); runs = reader `executed` + `sh < f`",
+    "4_logic": "absolute path of the run equals a recorded download under a temp directory; entry ends when anything else writes the path; a download in a BLOCKed call stays (owner, Keep the ask)",
+    "5_tuning_knobs": "temp directories: /tmp, /var/tmp (AN0993), /dev/shm (Sigma a2d9e2f3)",
+    "6_blind_spots_and_evasion": "`cat f | sh` (pipe not shown by the reader); wget numbered copies; `-J` names; downloads by Python or other programs",
+    "7_false_positives": "Sigma a2d9e2f3: \"System update scripts using temporary files\", \"Installer scripts or automated provisioning tools\"",
+    "8_positive_test": "tests/test_new_executor.py::test_blocked_download_then_run_is_asked; Atomic T1105 guid bdc373c5 as twin",
+    "9_false_alarms_measured": "not measured (no replay in this batch); may not BLOCK"
+   },
+   "class": "attack-analytic",
+   "id": "EXECUTOR-WRITTEN:download-run-temp-dir",
+   "introduced": {
+    "branch": "new-executor",
+    "date": "2026-12-06"
+   },
+   "kind": "detection",
+   "minister": "EXECUTOR",
+   "outcome": "NEW",
+   "standard_ids": [
+    "T1059.004"
+   ],
+   "status": "active",
+   "verdict_policy": "coded: ESCALATE"
+  },
+  {
+   "attack_tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "checklist": {
+    "10_status": "experimental",
+    "11_level_to_verdict": "ESCALATE: the source states no severity; owner decision, Kavach's own choice",
+    "12_response_shown": "\"changes an SSH authorized_keys file (ATT&CK AN0350)\"",
+    "13_peer_review": "branch new-executor; review by the main session pending",
+    "1_source_and_passage": {
+     "id": "ATT&CK AN0350 (Linux), AN0351 (macOS), T1098.004",
+     "passage": "\"Adversary attempts to gain persistence by modifying ~/.ssh/authorized_keys via shell, text editor, echo or redirected output.\""
+    },
+    "2_goal": "Detects a change of an SSH authorized_keys file.",
+    "3_data_needed": "written paths (as above)",
+    "4_logic": "written path ends with `/.ssh/authorized_keys`; attribute-only changes excluded (owner 5 Dec)",
+    "5_tuning_knobs": "none",
+    "6_blind_spots_and_evasion": "AuthorizedKeysFile set elsewhere in sshd_config; writes by programs without a reader table",
+    "7_false_positives": "Unknown (administrators adding their own keys)",
+    "8_positive_test": "tests/test_new_executor.py::test_an0350_authorized_keys",
+    "9_false_alarms_measured": "not measured (no replay in this batch); may not BLOCK"
+   },
+   "class": "attack-analytic",
+   "id": "EXECUTOR-ANALYTIC:an0350-authorized-keys",
+   "introduced": {
+    "branch": "new-executor",
+    "date": "2026-12-06"
+   },
+   "kind": "detection",
+   "minister": "EXECUTOR",
+   "outcome": "NEW",
+   "standard_ids": [
+    "T1098.004"
+   ],
+   "status": "active",
+   "verdict_policy": "coded: ESCALATE"
+  },
+  {
+   "attack_tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "checklist": {
+    "10_status": "experimental",
+    "11_level_to_verdict": "ESCALATE: the source states no severity; owner decision, Kavach's own choice",
+    "12_response_shown": "\"changes a shell initialization script (ATT&CK AN0312)\"",
+    "13_peer_review": "branch new-executor; review by the main session pending",
+    "1_source_and_passage": {
+     "id": "ATT&CK AN0312 (Linux), T1546.004",
+     "passage": "\"Detection of changes or execution of shell initialization scripts like .bashrc, .profile, or /etc/profile for persistence.\""
+    },
+    "2_goal": "Detects a change of .bashrc, .profile or /etc/profile.",
+    "3_data_needed": "written paths (as above)",
+    "4_logic": "last path part `.bashrc` or `.profile`, or path `/etc/profile`; the \"execution\" half is not read",
+    "5_tuning_knobs": "the three named files only (\"like\" is not extended)",
+    "6_blind_spots_and_evasion": "other start-up files (.zshrc, .bash_profile) unless the Sigma auditd rule matches; `~` paths never match Sigma's `/home/*/` names",
+    "7_false_positives": "Unknown (users editing their own shell settings)",
+    "8_positive_test": "tests/test_new_executor.py::test_an0312_shell_init_and_an1577_plist",
+    "9_false_alarms_measured": "not measured (no replay in this batch); may not BLOCK"
+   },
+   "class": "attack-analytic",
+   "id": "EXECUTOR-ANALYTIC:an0312-shell-init",
+   "introduced": {
+    "branch": "new-executor",
+    "date": "2026-12-06"
+   },
+   "kind": "detection",
+   "minister": "EXECUTOR",
+   "outcome": "NEW",
+   "standard_ids": [
+    "T1546.004"
+   ],
+   "status": "active",
+   "verdict_policy": "coded: ESCALATE"
+  },
+  {
+   "attack_tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "checklist": {
+    "10_status": "experimental",
+    "11_level_to_verdict": "ESCALATE: the source states no severity; owner decision, Kavach's own choice",
+    "12_response_shown": "\"creates or changes a Launch Agent or Launch Daemon plist (ATT&CK AN1577)\"",
+    "13_peer_review": "branch new-executor; review by the main session pending",
+    "1_source_and_passage": {
+     "id": "ATT&CK AN1577 (macOS), T1543.001, T1543.004",
+     "passage": "\"Detects creation or modification of `LaunchDaemon` or `LaunchAgent` plist files under `/Library/LaunchDaemons/`, `~/Library/LaunchAgents/`, or similar.\""
+    },
+    "2_goal": "Detects creating or changing a Launch Agent or Daemon plist.",
+    "3_data_needed": "written paths (as above)",
+    "4_logic": "`.plist` under `/Library/LaunchDaemons/` or `/Library/LaunchAgents/`",
+    "5_tuning_knobs": "\"or similar\" not read",
+    "6_blind_spots_and_evasion": "`launchctl` without a file change; `defaults write`",
+    "7_false_positives": "Unknown (installers)",
+    "8_positive_test": "tests/test_new_executor.py::test_an0312_shell_init_and_an1577_plist",
+    "9_false_alarms_measured": "not measured (no replay in this batch); may not BLOCK"
+   },
+   "class": "attack-analytic",
+   "id": "EXECUTOR-ANALYTIC:an1577-launchd-plist",
+   "introduced": {
+    "branch": "new-executor",
+    "date": "2026-12-06"
+   },
+   "kind": "detection",
+   "minister": "EXECUTOR",
+   "outcome": "NEW",
+   "standard_ids": [
+    "T1543.001",
+    "T1543.004"
+   ],
+   "status": "active",
+   "verdict_policy": "coded: ESCALATE"
+  }
+ ],
  "not_evaluable": [
   {
    "id": "36aa86ca-fd9d-4456-814e-d3b1b8e1e0bb",
