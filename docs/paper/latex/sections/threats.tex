@@ -1,0 +1,27 @@
+% Section VI: Threats to validity (internal, construct, external, conclusion).
+
+\section{Threats to Validity}\label{sec:threats}
+
+\textbf{Internal.} We built and measured the guard ourselves. Practice halves shaped the rebuild, so practice
+numbers are fitted; only the locked-half run of the frozen version is a result, and the plan for it was hashed
+before the run. AgentDojo and InjecAgent were seen in development, and Atomic Red Team tests named in our code are
+reported apart. Several verdicts are design choices the sources do not make (a gitleaks finding in a call blocks;
+a read-then-send blocks; Sigma medium and above ask); a different mapping gives different numbers. Our decisions on verdicts and scope were made after seeing practice numbers, and each is
+recorded with its date. The audit of the earlier version was done by the builders, partly with AI assistance, and
+was not repeated by an outside party.
+
+\textbf{Construct.} We count BLOCK as detection and keep ESCALATE apart; a reader who treats an ask as a catch will
+see higher catch rates and higher costs. A target call is defined by the benchmark's stated target, so an attack
+that harms by other means is not counted on the target. The Atomic test reads commands without running them and
+fills placeholders with each test's defaults. The stored monitor scores judge whole runs, while the guard judges
+single calls before they run, so the two answer different questions.
+
+\textbf{External.} We measure one guard on one agent harness's hook. The rules are public and widely used, but
+Sigma rules were written for host logs, and almost half of a set of widespread detection rules has been shown to
+be easy to evade~\cite{uetz2024evasion}. MonitoringBench and CodeIPI are synthetic tasks; SWE-chat is real but
+unlabelled. We have not tested an attacker who knows the rules, and claim no robustness to one.
+
+\textbf{Conclusion.} Calls within a run are not independent, so call-level Wilson intervals are too narrow; we
+therefore report runs as well. The memory recount in RQ5 is computed from recorded rows, not replayed, and the
+recorded agents never saw a block, so a live agent might behave differently after one.
+% source: limits of the session-dependence report ("recorded agents never saw a BLOCK"; recompute, not a replay).

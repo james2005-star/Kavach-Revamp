@@ -1,98 +1,46 @@
-% Section 1: Introduction. Budget: about 1 page. Plan: docs/paper/outline.md sections 0 and 1, rewritten 5 Dec night
-% to the agreed arc: lead with the QUESTION, not the product. Every number carries a "% source:" comment.
-% \claimD = design analysis; \claimM = measured. PRACTICE DATA = from a practice half we have looked at.
-% Claim ids (C1...C18) refer to the claims table in outline.md section 9.
-% Must not claim (outline.md section 0): "first ..."; "Kavach catches split attacks"; per-action checking missing
-% split attacks as OUR finding; general statements about small models; marketing words.
+% Section I: Introduction. Framing (b) of docs/paper/compsac2027-options.md: a measurement study.
+% Every number carries a "% source:" comment. No "first" claims.
 
 \section{Introduction}\label{sec:intro}
 
-Coding agents now work in teams: a main agent hands parts of a task to sub-agents, and each runs shell, file and
-network tools on a real machine with the user's rights. Text that an agent reads can carry instructions that it
-then follows~\cite{greshake2023indirect}. A team adds a way to cause harm: one agent reads a private file, a second
-copies it, a third sends it out. Each step looks normal; only the chain is harmful, and published studies show
-that monitors which check one agent or one action at a time miss such chains. In one, a per-agent monitor flagged 3.4\% of successful split attacks by a team, against 82.4\% when one agent
-did the whole task~\cite{kitaoka2026minilab}; others report the same for coordinated
-agents~\cite{makins2026fakelab}, for attacks spread over many sessions~\cite{hills2026distributed}, and for
-production monitors of coding agents~\cite{remedios2026redteamautomode}. We take this problem from that work;
-it is not our finding.
-% source: outline.md section 1, numbers table (MiniLab 3.4% vs 82.4%, via docs/paper/related-work-mas-2026.md
-% 37dbe73 and novelty sweep section 2.1). Published, not ours. Same wording as sections/related.tex.
+AI coding agents run shell, file and network tools on a developer's machine with the developer's rights. Text an
+agent reads can carry instructions that it then follows~\cite{greshake2023indirect}, so a guard that checks each
+proposed tool call before it runs is a common defence. One family of guards asks a language model to judge each
+action~\cite{chennabasappa2025llamafirewall, anthropic2026automode}; such a judge can itself be steered by text
+planted in what it reads~\cite{terekhov2025adaptive, isbarov2026agentasproxy}, and its answer names no rule a
+person can check. The other family uses rules. Public rule sets are an obvious place to start: gitleaks ships
+rules for secrets~\cite{gitleaks}, SigmaHQ publishes detection rules for Linux and macOS~\cite{sigma}, and MITRE
+ATT\&CK and ATLAS describe attacker behaviour and analytics~\cite{attackv20.1, atlas2026.11}. These rules are
+deterministic, cheap to run and auditable. But they were written for host logs, not for the tool calls of an
+agent, and we found no measurement of what they see at an agent's hook, or of what they cost honest work.
 
-A monitor built on a language model can be steered by text planted in what it reads~\cite{terekhov2025adaptive,
-isbarov2026agentasproxy},
-and its answer names no rule a person can check.
-\todo{cite: LLM monitors give different answers to the same input, or drop this point} A per-call rule pack
-avoids both but sees one call at a time. This paper asks: \emph{what can rules at the agent's hook see in a team
-of coding agents, and what can they not?}
+We report such a measurement. Our instrument is Kavach, a rules-only guard at the tool hook of the agent
+harness~\cite{claude-code-docs-hooks}, which answers each proposed call with allow, block, or ask the person. It
+began as a system with many hand-made rules. A rule-by-rule audit showed that much of it could not be traced to
+its cited sources, so we rebuilt it from public sources only: source rules run \emph{as written}, a source's own
+severity sets the verdict through one stated mapping, and the few hand-written rules quote the passage they
+implement under a published checklist~\cite{palantir-ads, sigma-spec}. The guard is the tool we measure with; the
+audit and the rebuild are part of the method, and what did not work is reported as a result.
 
-We study it with Kavach, a rules-only layer at the agent tool's hook~\cite{claude-code-docs-hooks}. For each
-proposed tool call it answers allow, block, or ask the person (ESCALATE); no AI model takes part in a decision.\claimD\ (C4) Four ministers vote: VAULT (secrets), EXECUTOR
-(dangerous commands), CHANNEL (data leaving the machine) and NAVIGATOR (fit to the task); a fifth, the context
-minister, only advises. Each rule is taken from a published source, such as MITRE ATT\&CK~\cite{attackv20.1},
-Sigma~\cite{sigma} or gitleaks~\cite{gitleaks}, and keeps that source's severity (Sigma level \emph{high} asks
-for a prompt review~\cite{sigma-spec}, so such a rule asks the person; it does not block).\claimD\ (C5)
-A live session map draws every action of every agent onto one graph, with an edge from each sub-agent to the
-agent that started it, and some rules read it when the final action of a chain is proposed.\claimD\ (C3) Both
-ideas come from operating systems: the kernel hook, and the provenance graph built from audit
-records~\cite{hossain2017sleuth, milajerdi2019holmes}; we did not invent either, and apply both to a team of agents.
-% source: outline.md section 3 (five ministers; Sigma medium/high -> ESCALATE, minister-bugfix 1b9a93e);
-% sections/design.tex (KNOW). C4 and C5 must be audited at the frozen commit (outline.md section 9: NOT AVAILABLE).
-% source: outline.md section 1 ("We did not invent these ideas. We applied them."); outline.md section 3 (WATCH;
-% docs/map-for-honest-work.md section 1, e64c39c).
+\textbf{Research questions.} We ask six questions.
+\begin{itemize}
+\item[RQ1] What were the rules of a hand-grown rules-only guard, measured against their own sources?
+\item[RQ2] What do rules taken from public sources and run as written catch at the agent's hook?
+\item[RQ3] What do they cost honest work?
+\item[RQ4] How do they compare with each public source alone and with AI monitors on the same data?
+\item[RQ5] What do session memory and a live session map add, and at what cost?
+\item[RQ6] What can such rules not do?
+\end{itemize}
 
-Each data set has a practice half and a locked half, split by a rule committed before we read it; we fix the
-system only on practice halves, and the locked halves run once on frozen code. Shares carry 95\% Wilson
-intervals~\cite{wilson1927probable}, no pass line is set, and BLOCK (detection) is reported apart from ESCALATE.
-On the practice halves, the answers are:
-% source: outline.md section 4.0 (halves; Wilson; owner decision 2 Dec: no pass lines; BLOCK vs ESCALATE).
-
-\emph{Single steps are often visible, at a cost} (Section~\ref{sec:q1}). The final version blocks 342 of 582
-MonitoringBench~\cite{jotautaite2026monitoringbench} attack-target calls (58.8\%) and asks on 134 (23.0\%), against 546 of 6,664 honest calls blocked
-(8.2\%) and 1,881 asked (28.2\%).\claimM\ Making each rule follow its source exactly, for example ``loopback is
-not exfiltration'', cut honest blocks from 487 to 226 on its own branch and left the 179 target blocks
-unchanged; joined with the map as first built, honest blocks were 231, a level reached partly because that map
-hid CHANNEL's own reading of written text.\claimM\
-\emph{Whole sessions do not separate} (Section~\ref{sec:q2}): 215 of 275 honest runs (78.2\%) and 951 of 1,323
-attack runs (71.9\%) contain a block,\claimM\ \emph{even though the checks remember.} Once a secret value appears
-in any tool output, every later send to an address the person did not give is blocked; 331 of the 342 target
-blocks carry a rule that reads the session's past, and a later block depends on a secret seen earlier, not on an
-earlier block.\claimM\ \emph{What they remember is coarse} (Section~\ref{sec:q3}): a secret turns up early in most
-sessions, honest or attack, so the same memory blocks honest work; and the public sources are mostly
-single-event rules: of 439 published rules for uncovered techniques only 19 can be read from a hook.\claimM\
-\emph{A live map adds a shared record} (Section~\ref{sec:q4}): it equals the map rebuilt afterwards in 9,901 of
-9,901 real sessions, links 99.88\% of sub-agents to a parent, and is read exactly by code, where the best local
-model we tested answered 77.9--78.1\% of path questions right; beyond CHANNEL's own memory it adds a verdict on 9
-of 582 target calls (Section~\ref{sec:q6}).\claimM\ \emph{Using the map
-for context is noisy or fails} (Section~\ref{sec:q5}): a published grounding rule separates hijacked from honest
-AgentDojo runs (69.03\% against 12.07\%), but seven other uses add nothing, miss most attacks, or flag most
-honest work.\claimM\ \emph{In teams}, the same map links steps taken by different agents (Section~\ref{sec:q6}); we
-show cases it links and do not claim to catch split attacks in general.
-% source (final version cfbf6b6, union rows): 342 / 134 of 582; 546 / 1,881 of 6,664; units 215/275, 951/1,323:
-% docs/map-union-report.md section 2 (map-union 659aa86); docs/final-config.md (kavach-joined cfbf6b6).
-% 487 -> 226 and 179 unchanged: docs/honest-noise-fixes2-report.md, "From the start" table (honest-noise 7c27ad3).
-% 231: docs/join-4-2026-12-05.md section 3 (b16bf21, map as built); "hid CHANNEL's reading": docs/map-union-report.md
-% section 2 ("the map had been keeping written text out of CHANNEL") and section 4.
-% source: memory: docs/session-dependence-report.md, final-version section (f5d87ce): F-Measure 1 (BLOCK after
-% BLOCK excess +0.23 / -0.98; after a secret +6.53 / +6.44), F-Measure 3 (331 of 342). 9 of 582:
-% docs/map-union-report.md section 3. Earlier join-3 numbers (61%, 30.8%, 30.4%, 35.9%, 35.2%, 31.6%) are in
-% Section IV and Table tab:results.
-% source: 439/19: docs/rule-gaps-report.md (rule-gaps 743ea15) via outline.md section 2.
-% source: 9,901/9,901 (docs/results-restated.md section 9, mapper-live 7288c16); 19,882/19,905 = 99.88%
-% (results-restated section 10, mapper-additions 4f34a6e) via outline.md section 4 RQ3. PRACTICE DATA (SWE-chat).
-% source: map-reading test (overseer-maptest c34e4b8; work log 4 Dec ~03:45): gpt-oss:20b 77.9% / 78.1%.
-% source: docs/intent-map-research.md section 7.2 (intent-map 412b744), R-SPILL ref A.
-% Claim C13 is NOT SUPPORTED: the text says plainly that general split-attack detection is not claimed.
-
-\textbf{Contributions.} (1)~A step-by-step measured answer to what hook-level rules see in coding-agent teams,
-on real developer sessions and published agent data, with practice and locked halves, including the finding that
-per-step rules already carry session memory, which nearly every block on the attack target carries
-(Sections~\ref{sec:eval}, \ref{sec:q2}). (2)~Rules traced to public sources with their sources' severity, and the
-finding that following each source exactly removes honest noise (Sections~\ref{sec:know}, \ref{sec:q1}). (3)~A
-live multi-agent session map as a shared record of the team's actions, measured for fidelity, readability and
-what it adds beyond the rules' own memory (Sections~\ref{sec:watch}, \ref{sec:q4}, \ref{sec:q6}). (4)~Results,
-most of them negative, for ten measured ways of using that map for context (Section~\ref{sec:q5}).
-% source: outline.md section 0, Contributions (owner's agreed shape, 4 Dec), re-ordered to the arc of 5 Dec night.
-% Old item 5 (START-node clue and evidence sharing) is now part of item 4.
-
-\todo{final locked-half number: map fidelity on the SWE-chat locked half; MonitoringBench units with a BLOCK.}
+\textbf{Contributions.} (1)~An audit of a rules-only guard against its own cited sources, with counts of rules
+mined from the builders' own data, verdicts stricter than the source's severity, and readers that contradict the
+tools' manuals (Section~\ref{sec:rq1}). (2)~A guard rebuilt from public rule sets run as written, with a stated
+mapping from source severity to verdict and a published checklist for every hand-written rule
+(Section~\ref{sec:method}). (3)~A measurement on agent benchmarks, real developer sessions and the Atomic Red Team
+tests, with practice and locked halves, pre-registered plans, contamination checks, and baselines that include
+each source alone and thirteen AI monitors (Sections~\ref{sec:study}--\ref{sec:rq4}). (4)~Evidence that session
+memory is both the main source of catches and the main source of false alarms, and that rules made from the task
+text do not separate honest from attack runs (Sections~\ref{sec:rq5}, \ref{sec:rq6}).
+All numbers on the frozen version come from one run on locked halves; numbers marked \emph{earlier version} or
+\emph{practice} describe the system before the rebuild or a build that was not yet frozen, and are labelled where
+they appear.

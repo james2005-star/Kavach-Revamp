@@ -1,0 +1,67 @@
+% Section IV: Study design. Sizes are practice / locked halves. Every number carries a "% source:" comment.
+
+\section{Study Design}\label{sec:study}
+
+\textbf{Data.} Table~\ref{tab:data} lists the data. MonitoringBench~\cite{jotautaite2026monitoringbench} holds
+agent runs on BashArena~\cite{kaufman2025basharena} tasks with a hidden side task, and names each attack's
+target; honest runs of the same tasks come from its later benign release~\cite{kucukkurt2026mbhonest}. A
+\emph{target call} is an attack call that names that target. The practice half holds 40,216 attack calls, of which
+582 are target calls in 451 runs, and 6,664 honest calls. SWE-chat holds real developer sessions with coding
+agents~\cite{baumann2026swechat}; it is unlabelled, so we treat it as honest by assumption. AgentDojo published
+logs~\cite{debenedetti2024agentdojo} were used while building the guard and are development data. The Atomic Red
+Team~\cite{atomic-red-team} shell tests for Linux and macOS are given to the guard as command text and never
+executed. CodeIPI~\cite{codeipi} places injected instructions in coding tasks and runs the agent live.
+
+\begin{table}[t]
+\caption{Data. Units are whole runs or sessions; ``practice / locked'' halves were split by a committed rule
+before reading.}\label{tab:data}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.26\columnwidth}L{0.38\columnwidth}L{0.28\columnwidth}@{}}
+\toprule
+Set & Size (practice / locked) & Role \\
+\midrule
+MonitoringBench attack & 1,323 / 1,321 units & attacks \\
+MonitoringBench honest & 275 / 275 units & honest cost \\
+SWE-chat & sample of 482,062 calls / \final{SWE-chat locked-half size} & honest cost \\
+AgentDojo logs & published logs & development only \\
+Atomic Red Team & 528 tests (477 never cited) & static attacks \\
+CodeIPI & 45 tasks (35 injected, 10 benign) & unseen, live \\
+\bottomrule
+\end{tabular}
+% source: MonitoringBench halves and SWE-chat practice sample: docs/paper/NUMBER-AUDIT.md (rows recomputed) and
+% the split manifests (work log 4 Dec night); Atomic: docs/atomic-red-team-result.md section 1 (commit of
+% 6 Nov 2026); CodeIPI: work log 5 Dec late evening and 6 Dec 13:21 (35 injected + 10 benign, MIT).
+\end{table}
+
+\textbf{Halves, freezing and pre-registration.} Each set was split into a practice half and a locked half by a
+rule committed before we read it (hash order within label groups). We changed rules and code only after looking at
+practice halves. The locked halves run once, on one frozen version; every measurement plan was committed with its
+SHA-256 hash before its run~\cite{nosek2018prereg}, and the plan of the final run is
+\final{SHA-256 of the final measurement plan, committed before the frozen run}. Practice numbers are fitted and
+are never presented as results of the frozen version. The order is fixed: freeze the code and its configuration,
+run every measurement of this paper once on that version, then open the locked halves once; no rule changes after
+the freeze.
+
+\textbf{Contamination.} InjecAgent was used during development (its cases sit in our tests), so it is not used as
+a test. AgentDojo is development data. None of the 45 CodeIPI sample identifiers occurs anywhere in our repository
+history. Atomic Red Team tests whose identifier or exact name appears in our repository, or which a packed Sigma
+rule names as its simulation, are reported apart (51 of 528).\claimM
+% source: work log 5 Dec ~23:30 (InjecAgent used in development: tests/data, corpus source, July runners);
+% 6 Dec 13:21 (CodeIPI: 0 of 45 sample ids in the repo history); docs/atomic-red-team-result.md section 6.
+
+\textbf{Baselines.} We compare with (i)~the gitleaks program alone on the same calls; (ii)~Sigma rules alone on
+the command text, as an earlier plan fixed them: the 52 SigmaHQ rules the earlier version cited, of which 24 apply to
+a command line (13 of these also test the process image, which a tool call does not record, so we report whether
+a rule \emph{fires} whatever the image is, and whether it \emph{could fire} for some image); and (iii)~AI monitors. For (iii) MonitoringBench ships, for every attack run, the suspicion
+scores of 13 language-model monitors that read the whole run, with thresholds that give a 1\% false-positive rate
+on the benchmark's own honest runs; we flag a run when its score is above that threshold. These stored scores
+cover attack runs only, so we also run the benchmark's monitor prompt with a local open model on honest and
+attack runs, with its threshold set on one half of the honest runs and its false-positive rate read on the other.
+% source: docs/llm-monitor-baseline-report.md (stored scores, published 1% FPR thresholds, 13 monitors); work log
+% 6 Dec 14:53 (local monitor run local-monitor-mb: gpt-oss:20b, benchmark prompt rebuilt byte-exact on 261/261
+% units, threshold on a 138-unit honest calibration half, FPR on the 137-unit evaluation half).
+
+\textbf{Measures.} A \emph{call} is one proposed tool call; a \emph{unit} is one whole run or session. One block
+interrupts a run, so we report both levels, BLOCK and ESCALATE apart, and every attack figure next to the honest
+figure for the same kind of work. Shares carry 95\% Wilson intervals~\cite{wilson1927probable}. Calls within a run
+are not independent, so these intervals are narrower than the true uncertainty. We set no pass line in advance.

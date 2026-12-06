@@ -1,36 +1,24 @@
-% Section 7: Conclusion. Budget: about 0.3 page. Plan: outline.md section 8, rewritten to the arc of 5 Dec night.
-% \claimD = design analysis; \claimM = measured. Final numbers wait for the locked-half run.
+% Section VIII: Conclusion, data availability, acknowledgments (AI use must be disclosed: COMPSAC authors' page).
 
 \section{Conclusion}\label{sec:conclusion}
 
-We asked what rules at the agent's hook can see in a team of coding agents. On practice data the answer comes in
-steps. Single steps are often visible, at a real cost to honest work, and that cost falls when each rule follows
-its source exactly, though less than it first seemed, since part of the first drop was the map hiding blocks. Whole sessions do not separate, even though the checks remember: nearly every block on the
-attack target carries a rule that reads the session's past, but that memory is coarse and blocks honest work too,
-and the public rule sources are almost all single-event rules. A live session map adds a shared record: it
-matched the map built afterwards in every real session we replayed, code reads it exactly where the local models
-we tested did not, and beyond the rules' own memory it adds a small number of verdicts.\claimM\ Using the map for
-context is where the limits show: a published grounding rule separates hijacked from honest AgentDojo runs, but
-noisily, and most other uses we measured added nothing, missed most attacks, or flagged most honest work. In teams the map links steps
-taken by different agents; Kavach does not, today, catch split attacks in general.\claimM
-\todo{final locked-half number: one line each for single steps, sessions, map fidelity, ablations and latency.}
-% source: outline.md section 4 RQ3, 9,901/9,901 SWE-chat practice sessions (mapper-live 7288c16). PRACTICE DATA.
-% source: memory: docs/session-dependence-report.md F-Measure 3 (331 of 342; session-dependence f5d87ce); map adds:
-% docs/map-union-report.md section 3; "part of the first drop": section 2 and Section IV-B (Q1).
-% source: outline.md section 5 items 1 and 3; claim C13 NOT SUPPORTED (outline.md section 9). PRACTICE DATA.
-% Section IV gives every number; none is repeated here.
+We asked what rules taken from public sources catch, and what they cost, when they guard AI coding agents. An
+audit of a hand-grown guard showed that source tags alone say little: many rules had been mined from the builders'
+own data, blocked above their source's severity, or read commands in ways that contradict the tools' manuals. Run as written, the
+public rules mostly ask rather than block, catch about one in three Atomic Red Team commands on a practice build,
+and leave whole classes of harm without any public rule. Session memory is the lever that matters most: it made
+most catches and most false alarms in the earlier version, and narrowing it trades one for the other. Rules made
+from the task text do not separate honest from attack runs. On the frozen version, \final{one sentence: target
+BLOCK and honest BLOCK on the locked half, and the comparison with the best held-out AI monitor}. Future work is a
+goal check that rules cannot provide alone, events from operating-system sensors, and an attacker who knows the
+rules.
 
-Three directions follow. First, the START node needs a better partner: alone it flags far more hijacked runs than
-honest ones, yet no pairing we measured caught a new run.\claimM\ Second, ministers that share facts, not only votes:
-a fact sheet filled before any minister votes, in the manner of shared value
-labels~\cite{debenedetti2025camel, costa2025fides} and blackboard
-systems~\todo{cite: Hearsay-II (Erman et al. 1980), not in references.bib}, is in place and changes nothing on its
-own; any pairing of facts would need its own published source and could only ask the person.\claimD\ Third, wider
-sight: events from operating-system sensors feeding the map, reading the code that agents write for harm that comes
-after the session, and a study of an attacker who knows the design.
-% source: docs/start-node-clue-design.md sections 9 and 12, branch start-node-clue (A: 0 calls; P1: 0 new caught
-% runs); signal: docs/intent-map-research.md section 7.2 (intent-map 412b744).
-% source: docs/minister-evidence-sharing.md section 0 and section 9, branch logbook-rule-1 (design A; pairings
-% ESCALATE only, each with its own source and switch; plumbing changed 0 verdicts); fact sheet ON in
-% docs/final-config.md.
-\todo{adaptive attacker: drop ``a study of an attacker who knows the design'' if Section~\ref{sec:limits} reports it.}
+\section*{Data Availability}
+The guard's code, the rule registry with every source record, the measurement plans with their hashes, the
+per-call result rows (counts and rule identifiers, no session content) and the scripts that compute every number
+are available for review at \todo{anonymous artifact link}. Benchmark data are not redistributed; scripts fetch
+them from their public sources (MonitoringBench under CC~BY~4.0, AgentDojo and CodeIPI under MIT licences). For
+SWE-chat we release counts only and show no session content.
+
+\section*{Acknowledgments}
+\todo{AI-use statement: drafted on branch paper-prep-tools; insert the anonymised version here.}

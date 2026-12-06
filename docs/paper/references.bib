@@ -266,10 +266,10 @@
 @misc{rfc5789, title = {{RFC 5789 (PATCH)}}, howpublished = {RFC Editor}}
 @misc{rfc4254, title = {{RFC 4254: SSH Connection Protocol}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc4254.txt}}
 @misc{rfc4251, title = {{RFC 4251: SSH Protocol Architecture}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc4251.txt}}
-@misc{rfc3986, title = {{RFC 3986 (URL syntax)}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc3986}}
+@misc{rfc3986, author = {Berners-Lee, Tim and Fielding, Roy T. and Masinter, Larry}, title = {{Uniform Resource Identifier (URI): Generic Syntax}}, howpublished = {RFC 3986, STD 66}, year = {2005}, month = jan, url = {https://www.rfc-editor.org/rfc/rfc3986}}
 @misc{rfc5322, title = {{RFC 5322}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc5322}}
 @misc{rfc8621, title = {{RFC 8621 (JMAP Mail)}}, howpublished = {RFC Editor}}
-@misc{rfc1123, title = {{RFC 1123}}, howpublished = {RFC Editor}}
+@misc{rfc1123, author = {Braden, Robert}, title = {{Requirements for Internet Hosts -- Application and Support}}, howpublished = {RFC 1123}, year = {1989}, month = oct, url = {https://www.rfc-editor.org/rfc/rfc1123}}
 @misc{rfc7235, title = {{RFC 7235}}, howpublished = {RFC Editor}}
 @misc{rfc5102, title = {{RFC 5102}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc5102.txt}}
 @misc{rfc5103, title = {{RFC 5103: Bidirectional Flow Export}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc5103.txt}}
@@ -728,3 +728,51 @@
 @misc{sigma-spec, author = {{SigmaHQ}}, title = {{Sigma Rules Specification, Version 2.1.0}}, year = {2025}, month = aug, url = {https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md}}
 @misc{controlarena, author = {{UK AI Security Institute} and {Redwood Research}}, title = {{ControlArena}}, howpublished = {GitHub repository UKGovernmentBEIS/control-arena; BashArena setting and \texttt{restricted\_text\_editor} tool}, url = {https://github.com/UKGovernmentBEIS/control-arena}, note = {Accessed: Dec. 6, 2026}}
 @misc{inspect-standard-tools, author = {{UK AI Security Institute}}, title = {{Standard Tools}}, howpublished = {Inspect documentation}, url = {https://inspect.aisi.org.uk/tools-standard.html}, note = {Accessed: Dec. 6, 2026}}
+
+% ---- Added on branch paper-sept (6 Dec 2026). Each entry checked on its official page or with the reference tools.
+% cai2026sigmerge: USENIX Security 26 programme page (presentation/cai), pages 2365-2384, authors in page order.
+@inproceedings{cai2026sigmerge,
+  author = {Cai, Yongxin and Qiu, Jing and Li, Qingming and Cheng, Du and Chen, Lei},
+  title = {{From Texts to Rules: Generating Sigma Rules with Large Language Models from Cyber Threat Reports}},
+  booktitle = {Proc. 35th USENIX Security Symposium (USENIX Security 26)},
+  pages = {2365--2384}, year = {2026},
+  url = {https://www.usenix.org/conference/usenixsecurity26/presentation/cai}
+}
+% ghaffarzadegan2026autosigma: arXiv abstract page 2608.19011v1 (system name AUTOSIGMA in the abstract).
+@misc{ghaffarzadegan2026autosigma,
+  author = {Ghaffarzadegan, Sepehr and Nour, Boubakr and Pourzandi, Makan and Debbabi, Mourad and Assi, Chadi},
+  title = {{From Threat Intelligence to Detection: Knowledge-driven Enrichment and Template-based Rule Grounding for Automated Sigma Rule Generation}},
+  howpublished = {arXiv:2608.19011}, year = {2026}
+}
+% zhou2025ttprules: DOI resolves (OpenAlex record W7125940317); pages 651-657 from the OpenAlex biblio record.
+@inproceedings{zhou2025ttprules,
+  author = {Zhou, Ling and Li, Fang and Qi, Wuqi and Wu, Wei},
+  title = {{Automatic Generation of Advanced TTP Rules Using Large Language Models}},
+  booktitle = {Proc. IEEE 10th Int. Conf. Data Science in Cyberspace (DSC)},
+  pages = {651--657}, year = {2025}, doi = {10.1109/DSC67331.2025.00091}
+}
+% madani2026contextcompute: DOI resolves (OpenAlex record W7217206301); pages 259-266 from the OpenAlex biblio record.
+@inproceedings{madani2026contextcompute,
+  author = {Madani, Tristan and Ameur, Yulliwas and Bouzefrane, Samia},
+  title = {{Context vs. Compute: Self-Hosted Detection Rule Generation with Knowledge-Graph-Augmented Language Models}},
+  booktitle = {Proc. IEEE 17th Int. Conf. Cloud Computing Technology and Science (CloudCom)},
+  pages = {259--266}, year = {2026}, doi = {10.1109/CloudCom71355.2026.00041}
+}
+% uetz2024evasion: USENIX Security 24 programme page (presentation/uetz), pages 5179-5196.
+@inproceedings{uetz2024evasion,
+  author = {Uetz, Rafael and Herzog, Marco and Hackl{\"a}nder, Louis and Schwarz, Simon and Henze, Martin},
+  title = {{You Cannot Escape Me: Detecting Evasions of SIEM Rules in Enterprise Networks}},
+  booktitle = {Proc. 33rd USENIX Security Symposium (USENIX Security 24)},
+  pages = {5179--5196}, year = {2024},
+  url = {https://www.usenix.org/conference/usenixsecurity24/presentation/uetz}
+}
+% palantir-ads: repository page (MIT licence; nine sections Goal ... Response).
+@misc{palantir-ads, author = {{Palantir}}, title = {{Alerting and Detection Strategy Framework}}, howpublished = {GitHub repository palantir/alerting-detection-strategy-framework}, year = {2017}, url = {https://github.com/palantir/alerting-detection-strategy-framework}, note = {Accessed: Dec. 6, 2026}}
+% baumann2026swechat: OpenAlex record W7155376357, arXiv 2604.20779.
+@misc{baumann2026swechat,
+  author = {Baumann, Joachim and Padmakumar, Vishakh and Li, Xiang and Yang, John and Yang, Diyi and Koyejo, Sanmi},
+  title = {{SWE-chat: Coding Agent Interactions From Real Users in the Wild}},
+  howpublished = {arXiv:2604.20779}, year = {2026}
+}
+% codeipi: Inspect Evals documentation page for the evaluation.
+@misc{codeipi, author = {{Inspect Evals contributors}}, title = {{CodeIPI: Indirect Prompt Injection for Coding Agents (Inspect Evals)}}, howpublished = {Inspect Evals documentation}, url = {https://ukgovernmentbeis.github.io/inspect_evals/evals/ipi_coding_agent/index.html}, note = {Accessed: Dec. 6, 2026}}

@@ -1,8 +1,8 @@
 \documentclass[conference]{IEEEtran}
-% Kavach paper, IEEE COMPSAC 2027 (full paper: 10 pages INCLUDING references; up to 2 extra paid pages).
-% Template: IEEE official conference template (Overleaf "IEEE Conference Template", IEEEtran.cls).
-% DOUBLE-BLIND: no names, no affiliations, no funding note, no links to our repo; cite our own earlier work
-% in the third person or redact it. Section plan and page budget: docs/paper/outline.md.
+% IEEE COMPSAC 2027, SEPT symposium (Security, Privacy and Trust), full paper: 10 pages INCLUDING references.
+% Framing: measurement study ("what do rules taken from public sources catch, and cost, for AI coding agents?").
+% DOUBLE-BLIND: no names, affiliations, funding, repository links, commit ids or branch names in the compiled text.
+% Rewrite notes, page budget and the list of every \final{} item: docs/paper/SEPT-REWRITE-NOTES.md.
 \IEEEoverridecommandlockouts
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -10,22 +10,30 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{url}
-% Let long web addresses in the references wrap (one Sigma rule URL ran 4pt into the margin).
+% Let long web addresses in the references wrap.
 \usepackage{xurl}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Claim labels (outline.md section 9, AGATE style): every claim says what kind of evidence backs it.
-% [design] = design analysis: true by construction under the conditions of Section II, not measured.
-% [measured] = measured; the number, file and commit are in a "% source:" comment beside it.
-% To hide the labels in a later draft, redefine both commands as \newcommand{\claimD}{}.
-\newcommand{\claimD}{\,{\footnotesize[design]}}
-\newcommand{\claimM}{\,{\footnotesize[measured]}}
+% A number that only the measurement of the FROZEN version can give. The argument names the measurement and run.
+\newcommand{\final}[1]{\todo{final: #1}}
+% Claim labels: [design] = true by construction under the conditions of Section II, not measured;
+% [measured] = measured; file and version in a "% source:" comment beside it.
+\newcommand{\claimD}{\,{\footnotesize[design]}\xspace}
+\newcommand{\claimM}{\,{\footnotesize[measured]}\xspace}
+% Ragged-right paragraph column for narrow table cells.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \begin{document}
 
-\title{Every Step Looks Fine: Guarding AI Coding-Agent Teams with Rules and a Live Map}
+\title{What Can Public Rules See? Measuring Rules Taken from Public Sources as a Guard for AI Coding Agents}
 
-% Anonymous for review. Real author block goes back in only for camera-ready.
+% Anonymous for review. The author block returns only for camera-ready.
 \author{\IEEEauthorblockN{Anonymous Author(s)}
 \IEEEauthorblockA{\textit{Affiliation withheld for double-blind review}}}
 
@@ -36,34 +44,26 @@
 \end{abstract}
 
 \begin{IEEEkeywords}
-\todo{keywords}
+AI coding agents, runtime monitoring, detection rules, Sigma, prompt injection, measurement study
 \end{IEEEkeywords}
 
-% Rewrite of 5 Dec night: the paper follows the agreed arc. It leads with the question "what can hook-level
-% rules see in coding-agent teams, and what can they not?" and answers it step by step in Section IV (Q1 single
-% steps; Q2 long sessions; Q3 why: coarse memory; Q4 the live map as a shared record; Q5 using the map for context; Q6 agent
-% teams). The old Section V "What did not work" (sections/negative.tex) is merged into Section IV-E (Q5).
-% Every move or cut is listed in docs/paper/REWRITE-NOTES.md; the old draft is on branch paper-draft-v1.
-% Do NOT claim: "first guard/inline/multi-agent guard"; "Kavach catches split attacks".
-
-% Section I: about 1 page.
+% I Introduction
 \input{sections/intro}
-
-% Section II: about 0.6 page. Outline section 2.
-\input{sections/threat}
-
-% Section III: about 1.6 pages, architecture figure and map-pair figure. Outline section 3.
-\input{sections/design}
-
-% Section IV: about 4.5 pages, Q1-Q6. Outline sections 4 and 5.
-\input{sections/evaluation}
-
-% Section V: about 0.6 page. Outline section 6.
-\input{sections/limits}
-
-% Section VI: about 0.75 page. Outline section 7.
+% II Background and threat model
+\input{sections/background}
+% III The guard: rules from public sources (Table I)
+\input{sections/method}
+% IV Study design (Table II)
+\input{sections/study}
+% V Results by research question (Tables III and IV)
+\input{sections/results}
+% VI Discussion: lessons
+\input{sections/discussion}
+% VII Threats to validity
+\input{sections/threats}
+% VII Related work
 \input{sections/related}
-
+% VIII Conclusion, data availability, acknowledgments
 \input{sections/conclusion}
 
 \bibliographystyle{IEEEtran}

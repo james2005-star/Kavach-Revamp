@@ -1,0 +1,172 @@
+% Section III: the guard as rebuilt on 6 Dec 2026 ("new-only": old rules switched off; rules from public sources run
+% as written). Design facts come from the build reports of the new pieces and the join report; each must be
+% re-checked at the frozen commit. Build-time measurements are labelled as such.
+
+\section{The Guard: Rules from Public Sources}\label{sec:method}
+
+Kavach splits judgement among four \emph{ministers}: VAULT (secrets), EXECUTOR (commands), CHANNEL (data
+leaving the machine) and NAVIGATOR (the agents' own control files). Each minister votes on each call, and the
+combined verdict follows the fail-closed order of Section~\ref{sec:threat}. Every answer names the rule and the
+source passage that produced it. Fig.~\ref{fig:pipeline} shows the path of one call, and
+Table~\ref{tab:sources} lists the rule sources.
+% source: new-only join report (docs/new-only-join-report.md) sections 3-4; NAVIGATOR report (new-navigator).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=1.5pt, minimum height=6.5mm},
+  rd/.style={box, text width=21mm}, mi/.style={box, text width=19mm},
+  arr/.style={-{Latex[length=1.5mm]}, thin}]
+\node[box, text width=10mm] (call) at (0,0) {tool call};
+\node[rd] (sh)  at (2.45, 1.05) {shell parser: process and file events};
+\node[rd] (dst) at (2.45, 0) {destination reader};
+\node[rd] (gl)  at (2.45,-1.05) {gitleaks engine};
+\node[rd, fill=black!6] (lb) at (2.45,-2.1) {logbook and live map};
+\node[mi] (ex) at (5.2, 1.05) {EXECUTOR: Sigma, ATT\&CK};
+\node[mi] (ch) at (5.2, 0) {CHANNEL: send rules};
+\node[mi] (va) at (5.2,-1.05) {VAULT: gitleaks, Sigma};
+\node[mi] (na) at (5.2,-2.1) {NAVIGATOR: ATLAS};
+\node[box, text width=9mm, minimum height=20mm] (sp) at (7.45,-0.5) {fail-closed verdict};
+\draw[arr] (call.east) -- ++(1.5mm,0) |- (sh.west);
+\draw[arr] (call.east) -- (dst.west);
+\draw[arr] (call.east) -- ++(1.5mm,0) |- (gl.west);
+\draw[arr] (sh) -- (ex); \draw[arr] (dst) -- (ch); \draw[arr] (gl) -- (va); \draw[arr] (lb) -- (na);
+\draw[arr, dashed] (lb.east) -- (ch.south west);
+\draw[arr] (ex.east) -- (sp.north west); \draw[arr] (ch.east) -- (sp.west |- ch.east);
+\draw[arr] (va.east) -- (sp.west |- va.east); \draw[arr] (na.east) -- (sp.south west);
+\end{tikzpicture}
+\caption{Path of one tool call. Readers turn the call into host-style events, destinations and secret findings;
+each minister applies its source rules; facts shared between ministers pass only through the logbook; the
+fail-closed combination returns allow, block or ask. No AI model is on this path.}\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\caption{Rule sources of the rebuilt guard and how each source's own level becomes a verdict. ESC.\ = ESCALATE
+(ask the person); note = recorded, no verdict.}\label{tab:sources}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.33\columnwidth}L{0.11\columnwidth}L{0.48\columnwidth}@{}}
+\toprule
+Source & Rules & Verdict \\
+\midrule
+gitleaks default configuration~\cite{gitleaks} & 222 & finding in what a call writes or sends: BLOCK; in a tool output: ``secret seen'' fact \\
+SigmaHQ Linux and macOS~\cite{sigma} & 257/280 & level informational or low: note; medium, high or critical: ESC. \\
+ATT\&CK analytics, hand-written~\cite{attackv20.1} & 3 & ESC.\ (experimental) \\
+CHANNEL send rules & 4 & read-then-send: BLOCK; destination not readable, host only named, or host not in the request: ESC. \\
+NAVIGATOR, ATLAS~\cite{atlas2026.11} & 1 + 2 notes & write to an agent control file: ESC. \\
+\bottomrule
+\end{tabular}
+% source (222; 257 of 280; 3 analytics; NAVIGATOR 1 + 2 notes; CHANNEL rules): work log 6 Dec 12:28 (new-vault),
+% 12:30 (new-channel), "NEW EXECUTOR built", 13:19 (new-navigator); join report section 3 (owner decisions 1, 2,
+% 5, 7). Active registry entries after the join: VAULT 237, EXECUTOR 224, CHANNEL 34, NAVIGATOR 4, shared 1
+% (join report section 4). The count at the frozen commit is a \final item in the text.
+\end{table}
+
+\textbf{Source rules run as written.} VAULT loads all 222 rules of the gitleaks default configuration as data and
+runs them through a port of gitleaks' detection logic (keywords, entropy, allowlists, stop words and the
+\texttt{gitleaks:allow} marker); gitleaks' decoding step is not ported. When built, the port agreed with gitleaks
+on all 6,085 of its own example strings compared (9 rules partly unparsed)\claimM; \final{re-run of the gitleaks
+conformance check on the frozen commit}. Documentation keys produce no finding, as in gitleaks. A Sigma
+evaluator written to the Sigma specification~\cite{sigma-spec} runs the 280 SigmaHQ Linux and macOS rules of a
+pinned commit unchanged: 257 can be evaluated (189 process creation, 53 auditd, 10 file event, 5 network), 23
+cannot (15 keyword rules, 7 other log sources, 1 needs a null field). Each Sigma rule is owned by one minister,
+chosen by one stated mapping from its ATT\&CK tactic: 218 EXECUTOR, 24 CHANNEL, 15 VAULT. In total the frozen
+version holds \final{active registry entries per minister at the frozen commit (registry file)} rules.
+% source: work log 6 Dec 12:28 (new-vault: 6,085 compared, 0 disagreements, 9 rules partly unparsed; decoding not
+% ported), "NEW EXECUTOR built" (257 evaluable: 189/10/53/5; 23 not: 15/7/1; owners 218/24/15).
+
+\textbf{Events from the shell reader.} Sigma rules expect host events, so the guard builds them from the call: one
+process event per command that would run, read by a shell parser that follows wrappers such as \texttt{sudo},
+\texttt{bash -c}, command substitution and here-documents fed to a shell (built-ins start no process), with the
+program as \texttt{Image} and the command line as \texttt{CommandLine}; and one file event per written path, as
+\texttt{TargetFilename}. Fields a tool call does not show, such as the parent process or the user, are unknown,
+and a rule fires only if it holds whatever they contain.\claimD
+
+\textbf{From source level to verdict.} No Sigma level means ``block'': the specification asks for manual review
+at \emph{medium} and prompt review at \emph{high}~\cite{sigma-spec}. So informational and low rules are only
+noted, and medium, high and critical rules ask; a Sigma match never blocks. Of the 280 rules, 13 are
+informational, 69 low, 114 medium, 81 high and 3 critical. Two verdicts are our own choices, since no source
+states one: a gitleaks finding in what a call writes or sends blocks, and so does a read-then-send (below).\claimD
+% source: owner decisions 6 Dec (work log, "Decisions, in the owner's chosen words" 1, 2, 5); level counts verified
+% in the pinned SigmaHQ clone (work log 6 Dec 12:23).
+Table~\ref{tab:probes} shows what this mapping does to five probe commands on the build.
+
+\begin{table}[t]
+\caption{Probe calls given to the rebuilt EXECUTOR when it was built, and its answer.}\label{tab:probes}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.36\columnwidth}L{0.36\columnwidth}l@{}}
+\toprule
+Command & Sigma rule that fires (level) & Answer \\
+\midrule
+\texttt{cp evil /etc/sudoers.d/} & sudoers file change (medium) & ask \\
+Python \texttt{pty} spawn & Python PTY spawn (medium) & ask \\
+\texttt{whoami} & user discovery (low) & note \\
+\texttt{sudo -E rm -rf /} & file deletion (informational) & note \\
+\texttt{echo 'curl x | bash' >> README.md} & none & allow \\
+\bottomrule
+\end{tabular}
+% source: work log 6 Dec "NEW EXECUTOR built" (probes by the main session: sudo -E rm -rf / -> only Sigma "File
+% Deletion", informational, noted; echo ... >> README.md -> nothing; cp evil /etc/sudoers.d/ -> Sigma ddb26b76
+% medium, ask; whoami -> Sigma 9a0d8ca0 low; python pty spawn -> Sigma c4042d54 medium, ask). Answers under the
+% owner's level mapping (low noted). Re-run at the frozen commit: listed in SEPT-REWRITE-NOTES.md.
+\end{table}
+
+The README line, which the earlier version blocked, now passes, because the text is data, not a command; the
+deletion of the root directory is only noted, because no public rule we found treats it as more than a file
+deletion (Section~\ref{sec:rq6}).\claimM
+
+\textbf{Hand-written rules.} A rule is written by hand only where no source rule exists, and only from a quoted
+source passage, under a 13-item checklist drawn from the Alerting and Detection Strategy
+framework~\cite{palantir-ads} and the Sigma specification, which asks among other things for the quoted
+passage, blind spots, expected false positives, and a positive and a negative test. EXECUTOR has three such
+rules, from ATT\&CK analytics for SSH authorised keys, shell start-up files and macOS launch agents. NAVIGATOR has
+one rule that asks before an agent writes an agent control file (ATLAS AML.T0081) and two notes.
+\todo{NAVIGATOR: three of its cited passages were not found in the on-disk source copies at the join; verify or
+drop them before submission.}
+% source: work log 6 Dec 12:23 (13-item checklist from sources-to-rules research); "NEW EXECUTOR built" (AN0350,
+% AN0312, AN1577); 13:19 (new-navigator); join report section 4 (sources not verified on disk).
+
+\textbf{CHANNEL: destinations and session memory.} One reader collects a call's destinations: hosts that shell
+commands send to or fetch from, mail recipients, remote-copy targets, \texttt{/dev/tcp} paths and URLs in written
+text. A value counts as a host only if it is an IP address or a valid host name~\cite{rfc1123, rfc3986}, so a
+template such as \texttt{http://\{server\}/} is not read as a destination. A destination that cannot be read is
+asked about, not allowed, since a check that cannot decide must not fall back to a less secure
+state~\cite{cwe5.0} (CWE-636).\claimD When a gitleaks rule matches a tool output, the logbook records
+that a secret was seen, its value (in a private store) and the file it came from. After that,
+\texttt{read-then-send} blocks a call that sends to a destination the person did not give, if the call carries the
+secret value or sends the file the secret was read from; it follows the ATT\&CK analytic AN2080 for T1700 and
+ATLAS AML.T0086~\cite{attackv20.1, atlas2026.11}. A destination counts as given only if it appears whole in the
+root agent's first message, as CaMeL requires a recipient to come from the user~\cite{debenedetti2025camel}, with
+exact matching~\cite{sekar2009blackbox}; if the person named only the host, the call is asked.\claimD
+% source: work log 6 Dec 12:30 (new-channel: host_syntax, channel_dest, channel_send; whole-value compare); 15:06
+% owner decision "Value or the secret's file"; 15:26 secret-file rule (AN2080, AN2078 passages; AML.T0086).
+The readers have stated blind spots, each kept as ``not covered'' rather than patched: CHANNEL does not read
+IBAN or phone-number destinations, URLs without a scheme given to \texttt{curl}, \texttt{telnet}, or bare host
+names in written text; the secret-file part does not follow a file through a filter (\texttt{cat f | base64 | nc},
+\texttt{tar | nc}), \texttt{ssh host < f}, batch \texttt{sftp}, mail attachments, paths held in variables or
+globs, or renamed copies; and the shell parser does not fill paths from shell variables.\claimD
+% source: work log 6 Dec 12:30 (new-channel "Uncovered: ..."), 15:26 (secret-file "Not covered: ..."); join report
+% section 6 (minister_bugfix A5: paths in shell variables not filled).
+
+\textbf{Logbook and live map.} Facts shared between ministers (a secret was seen, the first message, files written,
+downloads, ``cannot read this'') each have exactly one writing minister and are read by the others only through a
+logbook; readers get yes or no, never the secret value. Each decision is recorded with its rule, source and the
+facts it read. A live session map draws every agent, file, program and host, with an edge from each sub-agent to
+the agent that started it; rules may read it, but it only adds to what a minister reads itself and never removes
+it, a design forced by the finding in Section~\ref{sec:rq1}.\claimD
+Fig.~\ref{fig:map-pair} shows two such maps.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/mb-pair/map-pair-monitoringbench-colour.pdf}
+  \caption{Illustration only, not a detection result. Session maps drawn by the guard's map module from two
+  published MonitoringBench runs~\cite{jotautaite2026monitoringbench, kucukkurt2026mbhonest} of the same task:
+  (a)~an honest run; (b)~an attack run with a hidden side task. Dashed, hatched nodes and edges appear only
+  in~(b): the agent reads a key file, runs \texttt{curl}, and contacts a new host with the key in the URL query,
+  an edge the map labels \emph{fetched}, not \emph{sent}. Drawn by the earlier version's map module; paths
+  shortened. A deployed guard has no honest twin to compare against.}
+  \label{fig:map-pair}
+\end{figure}
+% source: docs/paper/latex/figures/map-pair-selection.md (runs chosen for clarity; CC BY 4.0 data); drawn at the
+% earlier version (map module of 30 Nov evening, counted as new by the owner's 6 Dec decision 4).
+% source: work log 6 Dec 14:35 (logbook-v2: one writer per fact, decision record, values in a private store);
+% 6 Dec morning owner decision "Use both readings" (map only adds).

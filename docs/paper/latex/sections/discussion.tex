@@ -1,0 +1,32 @@
+% Section VI: Discussion. Lessons drawn only from the results above; no new numbers.
+
+\section{Discussion: Lessons for Rule-Based Agent Guards}\label{sec:discussion}
+
+\textbf{Record how each rule was derived, not only what it cites.} In the earlier version almost every rule cited
+a public item, yet for 55 of 143 the citation had been attached after the pattern was mined from the builders' own
+data or added after a miss in their own runs (RQ1). A citation is a claim about meaning; a derivation record (``run as written'', ``quoted passage,
+written by hand'', ``mined from data'') is what lets a reader tell the cases apart. We keep it for every rule.
+
+\textbf{State the mapping from source level to verdict.} Sigma levels describe how urgently a person should look,
+and none says ``block''~\cite{sigma-spec}. A guard that blocks on such a rule makes its own choice, and should say
+so. Our mapping means that public rules alone almost never block (RQ2); the blocks that remain come from two
+stated choices, a secret written into a call and a read-then-send, which readers can disagree with and re-run.
+
+\textbf{Compute each shared fact once.} Disagreeing copies of one fact were behind several of the worst defects:
+a ``given by the person'' test that matched substrings, a secret trigger that ignored file boundaries, and readers
+that disagreed on which file a command writes (RQ1). One writer per fact, with every reader going through the
+logbook, removes that class of defect by construction, at the cost of a single point that must be right.
+
+\textbf{Check the memory trigger on honest data first.} One weak trigger, a key-shaped string in a configuration
+file the tasks themselves read, put almost every honest run under suspicion and then decided most of the blocks
+(RQ1, RQ5). Session memory is where rules gain sight beyond one call, and also where they lose precision fastest;
+its trigger and its scope deserve the same audit as any rule, and its scope is a measured trade-off, not a free
+improvement (RQ5).
+
+\textbf{Let shared views only add.} A map that replaced a minister's own reading hid 129 target calls that the
+minister alone would have flagged (RQ1). Any shared view of the session, however accurate, should be able to add
+evidence but never remove what a check sees on its own.
+
+\textbf{Report asks apart from blocks.} Nearly all catches by public rules are asks (RQ2). Counted together with
+blocks they would look like detection; counted apart they show a cost that falls on the person at the keyboard.
+% Each lesson points back to the result section that supports it; no new measurement.

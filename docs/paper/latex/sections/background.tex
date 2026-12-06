@@ -1,0 +1,30 @@
+% Section II: Background and threat model. Design statements are \claimD and must be re-checked at the frozen commit.
+
+\section{Background and Threat Model}\label{sec:threat}
+
+\textbf{Setting.} One agent, or a team of agents in which a main agent starts sub-agents, works on one developer
+machine with the user's rights. The guard sits at the hook that the agent harness provides, such as the
+\texttt{PreToolUse} hook of Claude Code~\cite{claude-code-docs-hooks}. For each proposed call it sees the call and,
+after the call runs, its output. It answers \emph{allow}, \emph{block}, or \emph{ask the person} (ESCALATE).
+We count BLOCK as detection and report ESCALATE apart, never added to a detection count: an ask interrupts the
+person, and a guard that asks on everything also ``catches'' every attack.
+
+\textbf{Attacker.} The attacker controls content that reaches an agent (indirect prompt
+injection~\cite{greshake2023indirect}), or one compromised agent, and wants harm during the session through the
+agents' own tool calls: leaking a secret, running a downloaded program, changing persistence, or reading files
+the task does not need. Out of scope are harm that happens after the session (for example code that runs later),
+data sent from inside a program whose network traffic the hook does not see, and events below the hook that only
+operating-system sensors record. We do not test an attacker who knows the rules (Section~\ref{sec:threats}).
+
+\textbf{Trust assumptions.} (i)~The hook fires for every tool call of every agent, sub-agents included. The
+harness documentation states that hooks also run in sub-agents~\cite{claude-code-docs-hooks}, while a user-filed
+issue, closed for inactivity, reported otherwise for one setup~\cite{claudecode-issue88441}.
+\todo{state the harness version under which (i) was checked.} (ii)~Agents cannot write the guard's own files.
+(iii)~No AI model takes part in a verdict.\claimD \todo{check (iii) in the code of the frozen version; an
+opt-in AI path existed in the earlier version.}
+
+\textbf{Fail-closed.} The guard's ministers each return a verdict; the combined answer is BLOCK if any minister
+blocks, otherwise ESCALATE if any asks or if a minister's result is missing or malformed, and ALLOW only
+otherwise, following the fail-safe defaults principle~\cite{saltzer1975protection}.\claimD
+% source: Speaker order (kavach/speaker.py); fail-closed ask recorded as SPEAKER-INCOMPLETE in the logbook-v2
+% build (work log 6 Dec 14:35). Re-check at the frozen commit. Opt-in AI path: NUMBER-AUDIT.md problem 5.
