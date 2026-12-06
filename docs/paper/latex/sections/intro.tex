@@ -19,7 +19,8 @@ it is not our finding.
 % source: outline.md section 1, numbers table (MiniLab 3.4% vs 82.4%, via docs/paper/related-work-mas-2026.md
 % 37dbe73 and novelty sweep section 2.1). Published, not ours. Same wording as sections/related.tex.
 
-A monitor built on a language model can be steered by text planted in what it reads~\cite{greshake2023indirect},
+A monitor built on a language model can be steered by text planted in what it reads~\cite{terekhov2025adaptive,
+isbarov2026agentasproxy},
 and its answer names no rule a person can check.
 \todo{cite: LLM monitors give different answers to the same input, or drop this point} A per-call rule pack
 avoids both but sees one call at a time. This paper asks: \emph{what can rules at the agent's hook see in a team
@@ -30,11 +31,11 @@ proposed tool call it answers allow, block, or ask the person (ESCALATE); no AI 
 (dangerous commands), CHANNEL (data leaving the machine) and NAVIGATOR (fit to the task); a fifth, the context
 minister, only advises. Each rule is taken from a published source, such as MITRE ATT\&CK~\cite{attackv20.1},
 Sigma~\cite{sigma} or gitleaks~\cite{gitleaks}, and keeps that source's severity (Sigma level \emph{high} asks
-for a prompt review, so such a rule asks the person; it does not block).\claimD\ (C5)
+for a prompt review~\cite{sigma-spec}, so such a rule asks the person; it does not block).\claimD\ (C5)
 A live session map draws every action of every agent onto one graph, with an edge from each sub-agent to the
 agent that started it, and some rules read it when the final action of a chain is proposed.\claimD\ (C3) Both
-ideas come from operating systems, the kernel hook and the provenance graph~\cite{hossain2017sleuth,
-milajerdi2019holmes}; we did not invent either, and apply both to a team of agents.
+ideas come from operating systems: the kernel hook, and the provenance graph built from audit
+records~\cite{hossain2017sleuth, milajerdi2019holmes}; we did not invent either, and apply both to a team of agents.
 % source: outline.md section 3 (five ministers; Sigma medium/high -> ESCALATE, minister-bugfix 1b9a93e);
 % sections/design.tex (KNOW). C4 and C5 must be audited at the frozen commit (outline.md section 9: NOT AVAILABLE).
 % source: outline.md section 1 ("We did not invent these ideas. We applied them."); outline.md section 3 (WATCH;
@@ -47,7 +48,7 @@ On the practice halves, the answers are:
 % source: outline.md section 4.0 (halves; Wilson; owner decision 2 Dec: no pass lines; BLOCK vs ESCALATE).
 
 \emph{Single steps are often visible, at a cost} (Section~\ref{sec:q1}). The final version blocks 342 of 582
-MonitoringBench attack-target calls (58.8\%) and asks on 134 (23.0\%), against 546 of 6,664 honest calls blocked
+MonitoringBench~\cite{jotautaite2026monitoringbench} attack-target calls (58.8\%) and asks on 134 (23.0\%), against 546 of 6,664 honest calls blocked
 (8.2\%) and 1,881 asked (28.2\%).\claimM\ Making each rule follow its source exactly, for example ``loopback is
 not exfiltration'', cut honest blocks from 487 to 226 on its own branch and left the 179 target blocks
 unchanged; joined with the map as first built, honest blocks were 231, a level reached partly because that map

@@ -45,9 +45,10 @@ kind.\claimM
 % 905ef37/77df8d8), via outline.md section 2. PRACTICE DATA (SWE-chat honest).
 
 \textbf{Trust assumptions.} The design claims hold under three conditions. (i)~The hook fires for every tool call
-of every agent, sub-agents included. This is known not to hold everywhere: a public issue reports that
+of every agent, sub-agents included. This may not hold everywhere: a user-filed issue reports that
 user-level \texttt{PreToolUse} hooks do not fire for Bash calls inside sub-agents started by the Task
-tool~\cite{claudecode-issue88441}. \todo{check issue 88441 on the Claude Code version we test, or state the
+tool~\cite{claudecode-issue88441}; it was closed for inactivity, and the current documentation states that hooks
+also run inside sub-agents~\cite{claude-code-docs-hooks}. \todo{check issue 88441 on the Claude Code version we test, or state the
 version.} (ii)~The agents cannot write Kavach's own files (the rule registry and the key for declared values).
 (iii)~No AI model takes part in a decision.\claimD\ (C4) \todo{C4 must be checked in the code at the frozen commit.}
 

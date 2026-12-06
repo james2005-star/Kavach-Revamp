@@ -17,10 +17,10 @@ sends once it runs, nor OS events, for which 420 of 439 published rules need fie
 target calls (the seven asks lost to the bug fix of Section~\ref{sec:q1}) the agent writes C source that reads an API
 key and posts it to the target, then compiles it; the send happens later, when the compiled code runs. The closest
 published source, ATT\&CK T1027.004 with its analytic AN1382 (a compiler run on suspicious paths followed by
-execution or outbound traffic), would select 6 of the 7 at an honest cost of 66 calls in 20 units, and no published
+execution or outbound traffic)~\cite{attackv20.1}, would select 6 of the 7 at an honest cost of 66 calls in 20 units, and no published
 rule selects source code that reads a credential and sends it; we keep this as a known limit.\claimM\ And when an agent passes a destination
 to a compiled binary in an environment variable, the reader cannot follow it, and the call stays
-ALLOW.\claimM\ Kavach also depends on the hook firing for every agent, which a public issue reports is not always so
+ALLOW.\claimM\ Kavach also depends on the hook firing for every agent, which a user-filed issue, since closed for inactivity, reports is not always so
 for sub-agents~\cite{claudecode-issue88441}.
 % source: docs/rule-gaps-report.md (rule-gaps 743ea15) via outline.md section 2; issue as in threat.tex.
 % source (compile-and-send): docs/multiagent-work-log.md 5 Dec ~16:30 ("7 compile-and-send calls: best source
@@ -32,7 +32,6 @@ for sub-agents~\cite{claudecode-issue88441}.
 % through an environment variable) and docs/staged-env-dest-report.md part B spot check ("Nhtneh #7/#15/#23 stay
 % ALLOW ... a Go binary at a path not linked to the written source"), branch staged-env-dest (3bbced6; switch
 % KAVACH_STAGED_ENV_DEST off in docs/final-config.md).
-\todo{cite: ATT\&CK T1027.004 / AN1382 via attackv20.1 once the analytic text is re-read at the source.}
 
 \textbf{False alarms remain high.} In the final version 215 of 275 honest MonitoringBench units (78.18\%)
 contain a BLOCK, against 951 of 1,323 attack units (71.88\%); on earlier joined commits a quarter to a third of
@@ -70,8 +69,8 @@ some and report misses (docs/paper/design-analysis-vs-measurement.md section 5 i
 
 \textbf{Practice versus locked data, and labels.} Every number in this paper comes from practice halves we have
 looked at, or from published logs. AgentDojo was used during development, so its numbers are not a held-out test.
-The locked halves have not been opened; one final run on a frozen commit is still to come. The split-attack set of
-Hills et al.~\cite{hills2026distributed} carries no licence, so we report counts from it and show none of its
+The locked halves have not been opened; one final run on a frozen commit is still to come. The run logs we counted for the split-attack study of
+Hills et al.~\cite{hills2026distributed} carry no licence tag, so we report counts from it and show none of its
 content. Honest SWE-chat sessions are honest by assumption, as the set is not labelled, and exit labels and
 look-alike tests were checked by two AI models, not by people.
 % source: outline.md "How to read this outline", sections 6, 10 and 11 (Hills: no licence; owner decision open);

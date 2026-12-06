@@ -10,8 +10,8 @@
 Kavach has three parts (Fig.~\ref{fig:arch}): DECIDE judges each proposed action before it runs, WATCH keeps a
 live map of what every agent has done, and KNOW holds the rules, their sources and a knowledge graph built from
 published attack data. A kernel hook stops one call in time but sees only that call, while provenance
-graphs see the whole machine but usually report
-afterwards~\todo{cite: SLEUTH (hossain2017sleuth) and HOLMES (milajerdi2019holmes)}; Kavach applies both ideas,
+graphs see the whole machine but detect from audit records of events that have already
+run~\cite{hossain2017sleuth, milajerdi2019holmes}; Kavach applies both ideas,
 together, to a team of agents.
 % CHECK: SLEUTH (hossain2017sleuth) and HOLMES (milajerdi2019holmes) are verified and in references.bib, but both
 % titles say "real-time" (SLEUTH: "Real-time Attack Scenario Reconstruction"; HOLMES: "Real-Time APT Detection").
@@ -63,7 +63,7 @@ every call.\claimD\ (C1)
 % 9f56c55) and outline.md section 9, C1.
 
 \textbf{No AI model in a decision.} The same input always gives the same answer, every block traces to a
-published source, and no judge can be steered by planted text~\cite{greshake2023indirect}.\claimD\ (C4)
+published source, and no judge can be steered by planted text~\cite{greshake2023indirect, terekhov2025adaptive, isbarov2026agentasproxy}.\claimD\ (C4)
 % source: outline.md section 3 ("No AI model in any decision") and claims C4, C14. C4 must be checked in the code
 % at the frozen commit (NOT AVAILABLE until freeze).
 
@@ -71,8 +71,11 @@ published source, and no judge can be steered by planted text~\cite{greshake2023
 harmful step by another, so some rules read the live map when the final action is proposed:
 \texttt{download-run-temp-dir} (EXECUTOR), a file fetched into a temporary folder and then run, follows a Sigma
 rule of level \emph{high}~\cite{sigma-rule-a2d9e2f3} and so asks the person; \texttt{download-then-run}
-(EXECUTOR) follows the ATT\&CK analytic AN0166 for T1105 and CAR-2013-05-005~\cite{attackv20.1}~\cite{mitre-car};
-\texttt{same-file-read-then-sent} (CHANNEL) follows the ATT\&CK analytic AN2078~\cite{attackv20.1} and can fire
+(EXECUTOR) follows the ATT\&CK analytics AN0993 (T1659: a \texttt{curl} or \texttt{wget} download to a temporary
+folder followed by execution) and AN0166 (T1105: a fetch followed by an executable file written to
+disk)~\cite{attackv20.1};
+\texttt{same-file-read-then-sent} (CHANNEL) follows the ATT\&CK analytic AN2078 (T1700, written for SaaS audit
+logs: data read by an agent and then sent out through a tool)~\cite{attackv20.1} and can fire
 only when the map is on. CHANNEL also reads destinations from the map; the map only adds to what each minister
 reads itself and never removes it. The three rules above can only add ESCALATE where the owning minister would
 otherwise ALLOW.\claimD\ (C3) A destination that only the map supplies can, however, complete CHANNEL's
@@ -92,9 +95,11 @@ address the person did not give is blocked (\texttt{read-then-send}); the taint 
 % docs/session-dependence-report.md, final-version Plain summary item 2 (session-dependence f5d87ce).
 If the person named every destination host in the request, a
 read-then-send BLOCK becomes ESCALATE; it never becomes ALLOW.\claimD\ (C2) The rule follows three published
-positions: recipients of data should come from the user~\cite{debenedetti2025camel}; a deployed auto-approval
+positions: CaMeL's policy for sending money requires the recipient to come from the
+user~\cite{debenedetti2025camel}; a deployed auto-approval
 classifier treats sending data to a service the user never specified as a block
-case~\cite{anthropic2026automode}; and the ATLAS mitigation AML.M0030~\cite{atlas2026.11}. Whether a value came
+case~\cite{anthropic2026automode}; and the ATLAS mitigation AML.M0037, which lists target allowlists and destination
+restrictions~\cite{atlas2026.11}. Whether a value came
 from the request is decided by exact-match black-box taint inference with threshold
 $d=0$~\cite{sekar2009blackbox}, on the first typed message only. A related ESCALATE-only rule
 (\texttt{host-not-in-request}) asks when the map shows a contacted host that the request does not contain.
@@ -106,8 +111,8 @@ $d=0$~\cite{sekar2009blackbox}, on the first typed message only. A related ESCAL
 % docs/final-config.md ("first-message-only reading of 'named by the person'", ON).
 
 \textbf{Declared short secrets (opt-in).} The person may declare exact short values, such as passwords. A send that carries one, raw or after one decoding pass taken from
-gitleaks~\cite{gitleaks}, turns ALLOW into ESCALATE. Values are kept only as HMAC-SHA256 digests under a 32-byte
-key~\cite{rfc2104, nistsp800-107r1}; values shorter than eight characters are refused, following a published
+gitleaks~\cite{gitleaks}, turns ALLOW into ESCALATE. Values are kept only as HMAC-SHA256 digests~\cite{rfc2104, nistsp800-107r1} under a 32-byte
+key; values shorter than eight characters are refused, following a published
 password rule~\cite{gitlab-password-length}.
 % source: outline.md section 3; docs/multiagent-work-log.md 4 Dec "short secrets round 2" (short-secrets
 % 4aa61b7). Key store: a locked 0600 file outside the project, no Keychain (work log, "Owner (4 Dec evening): no
@@ -131,7 +136,7 @@ one connected path. The ministers read the map by code lookups.
 
 Each reading rule cites the program's manual or the tool's
 documentation; for example, the \texttt{text\_editor} tool of BashArena is read from its published
-definition~\cite{kaufman2025basharena, anthropic-text-editor-tool}, and \texttt{sshpass}, \texttt{smbclient} and
+definition in the ControlArena code and the Inspect documentation~\cite{controlarena, inspect-standard-tools}, and \texttt{sshpass}, \texttt{smbclient} and
 \texttt{xfreerdp} from their manuals. In an audit of 598 reading rules against manuals, 290 were supported, 163
 partly supported, 91 had no source and 34 contradicted the manual; contradicted readings were then fixed or
 removed.\claimM\ The same code draws the live map and the offline map of a recorded session.
@@ -154,7 +159,7 @@ measurements the registry held 140 active rules.
 
 \textbf{The verdict follows the source's severity.} A rule takes the severity its own source gives, not one of
 ours.\claimD\ (C5) Sigma defines level \emph{medium} as an event to review by hand and \emph{high} as one
-needing a prompt review; neither says block, so rules that follow them ask the person, as do rules that follow
+needing a prompt review~\cite{sigma-spec}; neither says block, so rules that follow them ask the person, as do rules that follow
 ATT\&CK analytics, while a gitleaks true positive blocks. This was not always so: three rules first mined from our
 own corpus fired on any mention of a sensitive path, at BLOCK, and now fire only on the change their cited Sigma
 rule names, at ESCALATE; one older rule was written at BLOCK before any source was attached.

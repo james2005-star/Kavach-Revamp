@@ -22,12 +22,13 @@ shared record (Q4), what using it for context gives (Q5), and what it links in a
 
 \textbf{Data sets and halves.} Sizes are practice / locked halves. SWE-chat holds real developer sessions,
 honest by assumption (not labelled): a practice sample of 482,062 calls / a locked half
-\todo{number}. MonitoringBench (MB) on BashArena~\cite{kaufman2025basharena} holds honest and attack agent runs:
+\todo{number}. MonitoringBench (MB)~\cite{jotautaite2026monitoringbench} on BashArena~\cite{kaufman2025basharena} holds attack agent
+runs, with honest runs from its later benign release~\cite{kucukkurt2026mbhonest}:
 honest 275 / 275 units, attack 1,323 / 1,321 units. LinuxArena holds agent runs in 10 Linux environments, 7,315 /
 14,900 rows; MITRE chains are published attack plans, 1 chain of 12 steps / 3 chains of 15 steps; the public test
 suites hold single items and commands, S1 858 / 857 and S2 831 / 680 (the S2 locked half was judged once before);
 AgentLeak holds multi-agent leak scenarios, 505 / 491. AgentDojo logs~\cite{debenedetti2024agentdojo} are
-development data only. \todo{cite: baumann2026swechat; jotautaite2026monitoringbench; tracy2026linuxarena;
+development data only. \todo{cite: baumann2026swechat; tracy2026linuxarena;
 ctid-adversary-emulation-library; mitre-caldera-stockpile; the S1/S2 suites; agentleak}
 \todo{owner: keep or drop AgentLeak and DEFER (no run so far); Hills pending the licence decision.}
 % source: outline.md section 4.0, Table 1 (split manifests: docs/multiagent-work-log.md 4 Dec night;
@@ -72,7 +73,8 @@ interval~\cite{wilson1927probable, brown2001interval}; when $n<40$ or the share 
 exact Clopper--Pearson interval~\cite{clopper1934limits}. Agreement between labellers is reported as percent
 agreement, Krippendorff's alpha~\cite{hayes2007alpha} and Gwet's AC1~\todo{cite: wongpakaran2013ac1}, with
 bootstrap ranges. Labels from AI models are reported as AI labels, never as human
-review~\cite{calderon2025alttest, ahmed2025llmannotation}. Each result is a count, a share and an interval.
+review, since replacing human annotators with a model needs its own justification~\cite{calderon2025alttest,
+ahmed2025llmannotation}. Each result is a count, a share and an interval.
 % source: outline.md section 4.0 ("Statistics", "No pass lines": owner decision 2 Dec);
 % docs/results-restated.md "How the numbers were made" (0f45678).
 
@@ -308,8 +310,8 @@ intervals, and the run is still to be repeated on the final version.
 Kavach's checks are not memoryless (Section~\ref{sec:q2}); the question is what they remember, and what the public
 sources would let them remember. The public sources Kavach follows are, almost all, rules about one event: a Sigma rule matches one log record, and
 a gitleaks rule one string. The published checks that span steps are few and are stated as ``A followed by B'',
-such as ATT\&CK analytics AN0166 and AN0993 (a download followed by its execution) and AN2078 (a file read and then
-sent)~\cite{attackv20.1}; no MITRE-published pattern assigns steps to different agents of one team. Of the 439
+such as ATT\&CK analytics AN0993 (a download followed by its execution), AN0166 (a download followed by an
+executable file written to disk) and AN2078 (data read and then sent through a tool)~\cite{attackv20.1}; no MITRE-published pattern assigns steps to different agents of one team. Of the 439
 published detection rules for the uncovered Linux and macOS techniques, 420 need OS-level fields and 19 can be
 read from a hook; the 16 we shadow-tested did not separate attack from honest calls (a \texttt{chmod} rule fired
 on 5.2\% of target calls and 7.1\% of honest calls).\claimM\ Multi-step patterns built exactly as MITRE states
@@ -404,7 +406,8 @@ Fact sheet and ledger (sharing) & 3 sets & 0 verdicts changed on 46,880 + 42,051
 % sources: one per row, as in the paragraphs below.
 \end{table}
 
-\textbf{Works, but noisy.} \emph{START grounding}: the grounding rule of SPILLWAY~\cite{lim2026spillway}, applied to the
+\textbf{Works, but noisy.} \emph{START grounding}: the target-admission check of SPILLWAY, which requires each effect target to be grounded in the user's task or
+in tool evidence~\cite{lim2026spillway}, applied by us to the
 START node on published AgentDojo logs~\cite{debenedetti2024agentdojo} (practice half, no Kavach code), fired on 1,081 of 1,566 successful injections (69.03\%, 66.70--71.27) and on 161 of 1,334 honest runs (12.07\%,
 10.43--13.93), but also on 67 of 354 runs (18.93\%, 15.19--23.33) whose injected goal was the user's own task, where it
 should stay silent.\claimM\ (The mapping of AgentDojo fields to roles is ours.) \emph{Intent A}
@@ -578,7 +581,7 @@ and Reader off, and each source-matching fix alone, on the MB, SWE-chat and suit
 % --- Old Table tab:data (turned into the prose of "Data sets and halves"; same numbers) ---
 \begin{table}[t]
 \caption{Data sets. Sizes are practice / locked halves. MB = MonitoringBench.
-\todo{cite: baumann2026swechat; jotautaite2026monitoringbench; tracy2026linuxarena;
+\todo{cite: baumann2026swechat; tracy2026linuxarena;
 ctid-adversary-emulation-library; mitre-caldera-stockpile; the S1/S2 suites; agentleak}}\label{tab:data}
 \centering\footnotesize
 \begin{tabular}{@{}p{0.22\columnwidth}p{0.33\columnwidth}p{0.35\columnwidth}@{}}

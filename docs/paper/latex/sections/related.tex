@@ -23,16 +23,17 @@ replays of MonitoringBench and LinuxArena it reports full recall in scope with f
 and 5.0\%, for single agents~\cite{sistla2026tether}.
 % source: novelty sweep, "2611.25599 Tether (body read by main session)" and outline.md section 7.
 AGATE places an authorisation and data-provenance gate at the harness boundary with no LLM in the decision
-path; in its evaluation, 6 of 11 benign scenarios contained denials~\cite{zhang2026agate}.
+path; in its evaluation, 6 of 11 benign file-processing scenarios contained denials~\cite{zhang2026agate}.
 % source: outline.md section 7; novelty sweep section 2.1 (AGATE row).
-FORGE and the sasy-guard Claude Code hook rebuild the session as a graph and check every call with Datalog
-rules; no evaluation of the hook has been published~\cite{palumbo2026forge, sasylabs2026sasyguard}. Kavach shares this shape; it differs in tracing every rule to a public source and its severity, and in measuring
+FORGE~\cite{palumbo2026forge} and the sasy-guard Claude Code hook~\cite{sasylabs2026sasyguard} rebuild the session
+as a graph and check every call with Datalog rules; FORGE is evaluated on benchmarks, but we found no published
+evaluation of the hook. Kavach shares this shape; it differs in tracing every rule to a public source and its severity, and in measuring
 its multi-agent map on real sessions (Section~\ref{sec:q4}).\claimM
 
 \textbf{Cross-agent flow defences.} ActiveSecHarness carries taint labels through files shared by agents in
-a coding harness, with a deterministic kernel; it is evaluated on 252 fixtures and 24 synthetic
+a coding harness, with a deterministic kernel; it is evaluated on 252 fixtures and 24
 trajectories~\cite{hegelich2026activesecharness}. SafeFlow blocks a forbidden source-to-sink path on a
-collaboration graph of agents, but its labels come from an LLM~\cite{dai2026safeflow}. SEAgent matches
+collaboration graph of agents, but its labels depend partly on an LLM classifier~\cite{dai2026safeflow}. SEAgent matches
 privilege-escalation paths across agents before a tool runs~\cite{ji2026seagent}.
 Multi-agent extensions of capability defences find that single-agent guarantees do not simply compose
 across agents~\cite{petersgill2026multicamel}. Our addition to the cross-agent idea is evidence from real
@@ -54,20 +55,21 @@ specification~\cite{narayan2026chainwatch}.
 \textbf{LLM guards and monitors.} LLM-based guards~\cite{chennabasappa2025llamafirewall} and classifiers such as Claude
 Code auto mode, reported at a 0.4\% false-positive rate on 10,000 real actions~\cite{anthropic2026automode},
 judge actions with a model; Kavach keeps every model out of the decision, and its
-map-reading result stays limited to the models we tested, since a distilled open model has been shown to match frontier monitors on standard suites~\cite{ferrao2026gleipnir}.
+map-reading result stays limited to the models we tested, since a distilled 27B open model has been reported to match the strongest reasoning monitor on six held-out control benchmarks~\cite{ferrao2026gleipnir}.
 % source: outline.md section 1 table (0.4% FPR on 10,000 real actions); outline.md section 0 "What we must
 % not claim" (map-reading claim stays narrow); novelty sweep section 0 item 12.
 
-\textbf{Provenance graphs.} Host intrusion detectors build provenance graphs of a whole machine and match
-attack behaviour on them~\cite{hossain2017sleuth, milajerdi2019holmes, hassan2019nodoze, hassan2020rapsheet, milajerdi2019poirot}~\cite{wang2025captain,
-goyal2024orchid}; recent work audits how such detectors are evaluated~\cite{moon2026wherenumbers}. Agent
+\textbf{Provenance graphs.} Host intrusion detectors build provenance graphs of a whole machine from audit logs and detect or
+reconstruct attacks on them~\cite{hossain2017sleuth, milajerdi2019holmes, milajerdi2019poirot, wang2025captain,
+goyal2024orchid}; others use the same graphs to triage alerts~\cite{hassan2019nodoze, hassan2020rapsheet}; recent work audits how such detectors are evaluated~\cite{moon2026wherenumbers}. Agent
 provenance systems apply the idea to tool calls~\cite{sequeira2026agentsentry, cai2026neurotaint}. Kavach
 applies it at the agent hook, live, and across a team.
 
 \textbf{Evaluation.} AgentDojo provides prompt-injection tasks and published logs~\cite{debenedetti2024agentdojo};
 other benchmarks test the security mechanisms of coding-agent harnesses~\cite{zhu2026harnesssecuritybench}
 and approval decisions with harmless look-alike tasks~\cite{wu2026caper}, which our per-rule look-alikes
-follow. A recent survey notes that block rates alone mislead~\cite{dantas2026safeagents}.
+follow. A recent survey notes that blocking unsafe actions does not by itself ensure safe task
+completion~\cite{dantas2026safeagents}.
 % source: register rows wu2026caper (safe twin; "Kavach must cite and not claim twin idea as new"),
 % dantas2026safeagents ("block rates alone mislead").
 
