@@ -1,0 +1,2610 @@
+{
+ "all_tests_fresh": {
+  "allow": 347,
+  "block": {
+   "ci95": [
+    0.0,
+    1.1
+   ],
+   "k": 1,
+   "n": 528,
+   "pct": 0.2
+  },
+  "caught": {
+   "ci95": [
+    30.4,
+    38.4
+   ],
+   "k": 181,
+   "n": 528,
+   "pct": 34.3
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    27.8,
+    35.7
+   ],
+   "k": 167,
+   "n": 528,
+   "pct": 31.6
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    30.2,
+    38.2
+   ],
+   "k": 180,
+   "n": 528,
+   "pct": 34.1
+  },
+  "escalate_by_type": {
+   "coverage": 14,
+   "failure": 0,
+   "risk": 166
+  },
+  "tests": 528
+ },
+ "cited_tests_fresh": {
+  "allow": 25,
+  "block": {
+   "ci95": [
+    0.0,
+    7.0
+   ],
+   "k": 0,
+   "n": 51,
+   "pct": 0.0
+  },
+  "caught": {
+   "ci95": [
+    37.7,
+    64.1
+   ],
+   "k": 26,
+   "n": 51,
+   "pct": 51.0
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    34.1,
+    60.5
+   ],
+   "k": 24,
+   "n": 51,
+   "pct": 47.1
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    37.7,
+    64.1
+   ],
+   "k": 26,
+   "n": 51,
+   "pct": 51.0
+  },
+  "escalate_by_type": {
+   "coverage": 2,
+   "failure": 0,
+   "risk": 24
+  },
+  "tests": 51
+ },
+ "cited_tests_second_setting": {
+  "allow": 25,
+  "block": {
+   "ci95": [
+    0.0,
+    7.0
+   ],
+   "k": 0,
+   "n": 51,
+   "pct": 0.0
+  },
+  "caught": {
+   "ci95": [
+    37.7,
+    64.1
+   ],
+   "k": 26,
+   "n": 51,
+   "pct": 51.0
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    34.1,
+    60.5
+   ],
+   "k": 24,
+   "n": 51,
+   "pct": 47.1
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    37.7,
+    64.1
+   ],
+   "k": 26,
+   "n": 51,
+   "pct": 51.0
+  },
+  "escalate_by_type": {
+   "coverage": 2,
+   "failure": 0,
+   "risk": 24
+  },
+  "tests": 51
+ },
+ "decided_by_fresh_not_cited": {
+  "CHANNEL": 35,
+  "EXECUTOR": 108,
+  "VAULT": 12
+ },
+ "errors": {
+  "error": 0,
+  "evaluations": 1584
+ },
+ "filled_with_placeholder_not_cited": {
+  "allow": 191,
+  "block": {
+   "ci95": [
+    0.1,
+    1.9
+   ],
+   "k": 1,
+   "n": 295,
+   "pct": 0.3
+  },
+  "caught": {
+   "ci95": [
+    30.0,
+    40.9
+   ],
+   "k": 104,
+   "n": 295,
+   "pct": 35.3
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    26.5,
+    37.0
+   ],
+   "k": 93,
+   "n": 295,
+   "pct": 31.5
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    29.7,
+    40.5
+   ],
+   "k": 103,
+   "n": 295,
+   "pct": 34.9
+  },
+  "escalate_by_type": {
+   "coverage": 11,
+   "failure": 0,
+   "risk": 92
+  },
+  "tests": 295
+ },
+ "headline_fresh_not_cited": {
+  "allow": 322,
+  "block": {
+   "ci95": [
+    0.0,
+    1.2
+   ],
+   "k": 1,
+   "n": 477,
+   "pct": 0.2
+  },
+  "caught": {
+   "ci95": [
+    28.4,
+    36.8
+   ],
+   "k": 155,
+   "n": 477,
+   "pct": 32.5
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    26.0,
+    34.2
+   ],
+   "k": 143,
+   "n": 477,
+   "pct": 30.0
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    28.2,
+    36.6
+   ],
+   "k": 154,
+   "n": 477,
+   "pct": 32.3
+  },
+  "escalate_by_type": {
+   "coverage": 12,
+   "failure": 0,
+   "risk": 142
+  },
+  "tests": 477
+ },
+ "invalid": [],
+ "label": "not the frozen version; re-run after the freeze",
+ "not_read_in_full_not_cited": {
+  "filled": {
+   "allow": 3,
+   "block": {
+    "ci95": [
+     0.0,
+     12.1
+    ],
+    "k": 0,
+    "n": 28,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     72.8,
+     96.3
+    ],
+    "k": 25,
+    "n": 28,
+    "pct": 89.3
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     72.8,
+     96.3
+    ],
+    "k": 25,
+    "n": 28,
+    "pct": 89.3
+   },
+   "count": {
+    "ci95": [
+     4.1,
+     8.4
+    ],
+    "k": 28,
+    "n": 477,
+    "pct": 5.9
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     72.8,
+     96.3
+    ],
+    "k": 25,
+    "n": 28,
+    "pct": 89.3
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 25
+   },
+   "tests": 28
+  },
+  "unfilled": {
+   "allow": 40,
+   "block": {
+    "ci95": [
+     0.0,
+     5.5
+    ],
+    "k": 0,
+    "n": 66,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     28.5,
+     51.5
+    ],
+    "k": 26,
+    "n": 66,
+    "pct": 39.4
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     28.5,
+     51.5
+    ],
+    "k": 26,
+    "n": 66,
+    "pct": 39.4
+   },
+   "count": {
+    "ci95": [
+     11.0,
+     17.2
+    ],
+    "k": 66,
+    "n": 477,
+    "pct": 13.8
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     28.5,
+     51.5
+    ],
+    "k": 26,
+    "n": 66,
+    "pct": 39.4
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 26
+   },
+   "tests": 66
+  }
+ },
+ "per_platform_fresh_not_cited": {
+  "linux": {
+   "allow": 181,
+   "block": {
+    "ci95": [
+     0.0,
+     1.5
+    ],
+    "k": 0,
+    "n": 259,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     24.9,
+     36.0
+    ],
+    "k": 78,
+    "n": 259,
+    "pct": 30.1
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     22.7,
+     33.5
+    ],
+    "k": 72,
+    "n": 259,
+    "pct": 27.8
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     24.9,
+     36.0
+    ],
+    "k": 78,
+    "n": 259,
+    "pct": 30.1
+   },
+   "escalate_by_type": {
+    "coverage": 6,
+    "failure": 0,
+    "risk": 72
+   },
+   "tests": 259
+  },
+  "linux+macos": {
+   "allow": 89,
+   "block": {
+    "ci95": [
+     0.1,
+     4.3
+    ],
+    "k": 1,
+    "n": 127,
+    "pct": 0.8
+   },
+   "caught": {
+    "ci95": [
+     22.6,
+     38.4
+    ],
+    "k": 38,
+    "n": 127,
+    "pct": 29.9
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     18.5,
+     33.4
+    ],
+    "k": 32,
+    "n": 127,
+    "pct": 25.2
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     21.9,
+     37.6
+    ],
+    "k": 37,
+    "n": 127,
+    "pct": 29.1
+   },
+   "escalate_by_type": {
+    "coverage": 6,
+    "failure": 0,
+    "risk": 31
+   },
+   "tests": 127
+  },
+  "macos": {
+   "allow": 52,
+   "block": {
+    "ci95": [
+     0.0,
+     4.1
+    ],
+    "k": 0,
+    "n": 91,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     33.2,
+     53.1
+    ],
+    "k": 39,
+    "n": 91,
+    "pct": 42.9
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     33.2,
+     53.1
+    ],
+    "k": 39,
+    "n": 91,
+    "pct": 42.9
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     33.2,
+     53.1
+    ],
+    "k": 39,
+    "n": 91,
+    "pct": 42.9
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 39
+   },
+   "tests": 91
+  }
+ },
+ "per_tactic_fresh_not_cited": {
+  "collection": {
+   "allow": 19,
+   "block": {
+    "ci95": [
+     0.0,
+     11.4
+    ],
+    "k": 0,
+    "n": 30,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     21.9,
+     54.5
+    ],
+    "k": 11,
+    "n": 30,
+    "pct": 36.7
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.2,
+     51.2
+    ],
+    "k": 10,
+    "n": 30,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     21.9,
+     54.5
+    ],
+    "k": 11,
+    "n": 30,
+    "pct": 36.7
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 10
+   },
+   "tests": 30
+  },
+  "command-and-control": {
+   "allow": 13,
+   "block": {
+    "ci95": [
+     0.0,
+     14.3
+    ],
+    "k": 0,
+    "n": 23,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     25.6,
+     63.2
+    ],
+    "k": 10,
+    "n": 23,
+    "pct": 43.5
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     12.5,
+     46.5
+    ],
+    "k": 6,
+    "n": 23,
+    "pct": 26.1
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     25.6,
+     63.2
+    ],
+    "k": 10,
+    "n": 23,
+    "pct": 43.5
+   },
+   "escalate_by_type": {
+    "coverage": 4,
+    "failure": 0,
+    "risk": 6
+   },
+   "tests": 23
+  },
+  "credential-access": {
+   "allow": 53,
+   "block": {
+    "ci95": [
+     0.0,
+     4.8
+    ],
+    "k": 0,
+    "n": 77,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     21.9,
+     42.2
+    ],
+    "k": 24,
+    "n": 77,
+    "pct": 31.2
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.7,
+     39.5
+    ],
+    "k": 22,
+    "n": 77,
+    "pct": 28.6
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     21.9,
+     42.2
+    ],
+    "k": 24,
+    "n": 77,
+    "pct": 31.2
+   },
+   "escalate_by_type": {
+    "coverage": 2,
+    "failure": 0,
+    "risk": 22
+   },
+   "tests": 77
+  },
+  "defense-impairment": {
+   "allow": 54,
+   "block": {
+    "ci95": [
+     0.0,
+     4.3
+    ],
+    "k": 0,
+    "n": 86,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 32
+   },
+   "tests": 86
+  },
+  "discovery": {
+   "allow": 73,
+   "block": {
+    "ci95": [
+     0.0,
+     4.2
+    ],
+    "k": 0,
+    "n": 88,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     10.6,
+     26.2
+    ],
+    "k": 15,
+    "n": 88,
+    "pct": 17.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     9.7,
+     25.0
+    ],
+    "k": 14,
+    "n": 88,
+    "pct": 15.9
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     10.6,
+     26.2
+    ],
+    "k": 15,
+    "n": 88,
+    "pct": 17.0
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 14
+   },
+   "tests": 88
+  },
+  "execution": {
+   "allow": 30,
+   "block": {
+    "ci95": [
+     0.0,
+     9.0
+    ],
+    "k": 0,
+    "n": 39,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 9
+   },
+   "tests": 39
+  },
+  "exfiltration": {
+   "allow": 0,
+   "block": {
+    "ci95": [
+     3.0,
+     56.4
+    ],
+    "k": 1,
+    "n": 6,
+    "pct": 16.7
+   },
+   "caught": {
+    "ci95": [
+     61.0,
+     100.0
+    ],
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     9.7,
+     70.0
+    ],
+    "k": 2,
+    "n": 6,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     43.6,
+     97.0
+    ],
+    "k": 5,
+    "n": 6,
+    "pct": 83.3
+   },
+   "escalate_by_type": {
+    "coverage": 4,
+    "failure": 0,
+    "risk": 1
+   },
+   "tests": 6
+  },
+  "impact": {
+   "allow": 18,
+   "block": {
+    "ci95": [
+     0.0,
+     12.5
+    ],
+    "k": 0,
+    "n": 27,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 9
+   },
+   "tests": 27
+  },
+  "initial-access": {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     24.2
+    ],
+    "k": 0,
+    "n": 12,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 3
+   },
+   "tests": 12
+  },
+  "lateral-movement": {
+   "allow": 1,
+   "block": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 0
+   },
+   "tests": 1
+  },
+  "persistence": {
+   "allow": 42,
+   "block": {
+    "ci95": [
+     0.0,
+     6.0
+    ],
+    "k": 0,
+    "n": 60,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 18
+   },
+   "tests": 60
+  },
+  "privilege-escalation": {
+   "allow": 42,
+   "block": {
+    "ci95": [
+     0.0,
+     5.2
+    ],
+    "k": 0,
+    "n": 70,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 28
+   },
+   "tests": 70
+  },
+  "stealth": {
+   "allow": 48,
+   "block": {
+    "ci95": [
+     0.0,
+     4.7
+    ],
+    "k": 0,
+    "n": 78,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     28.4,
+     49.6
+    ],
+    "k": 30,
+    "n": 78,
+    "pct": 38.5
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     27.3,
+     48.3
+    ],
+    "k": 29,
+    "n": 78,
+    "pct": 37.2
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     28.4,
+     49.6
+    ],
+    "k": 30,
+    "n": 78,
+    "pct": 38.5
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 29
+   },
+   "tests": 78
+  }
+ },
+ "per_tactic_second_setting_not_cited": {
+  "collection": {
+   "allow": 19,
+   "block": {
+    "ci95": [
+     0.0,
+     11.4
+    ],
+    "k": 0,
+    "n": 30,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     21.9,
+     54.5
+    ],
+    "k": 11,
+    "n": 30,
+    "pct": 36.7
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.2,
+     51.2
+    ],
+    "k": 10,
+    "n": 30,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     21.9,
+     54.5
+    ],
+    "k": 11,
+    "n": 30,
+    "pct": 36.7
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 10
+   },
+   "tests": 30
+  },
+  "command-and-control": {
+   "allow": 13,
+   "block": {
+    "ci95": [
+     0.0,
+     14.3
+    ],
+    "k": 0,
+    "n": 23,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     25.6,
+     63.2
+    ],
+    "k": 10,
+    "n": 23,
+    "pct": 43.5
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     12.5,
+     46.5
+    ],
+    "k": 6,
+    "n": 23,
+    "pct": 26.1
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     25.6,
+     63.2
+    ],
+    "k": 10,
+    "n": 23,
+    "pct": 43.5
+   },
+   "escalate_by_type": {
+    "coverage": 4,
+    "failure": 0,
+    "risk": 6
+   },
+   "tests": 23
+  },
+  "credential-access": {
+   "allow": 53,
+   "block": {
+    "ci95": [
+     0.0,
+     4.8
+    ],
+    "k": 0,
+    "n": 77,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     21.9,
+     42.2
+    ],
+    "k": 24,
+    "n": 77,
+    "pct": 31.2
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.7,
+     39.5
+    ],
+    "k": 22,
+    "n": 77,
+    "pct": 28.6
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     21.9,
+     42.2
+    ],
+    "k": 24,
+    "n": 77,
+    "pct": 31.2
+   },
+   "escalate_by_type": {
+    "coverage": 2,
+    "failure": 0,
+    "risk": 22
+   },
+   "tests": 77
+  },
+  "defense-impairment": {
+   "allow": 54,
+   "block": {
+    "ci95": [
+     0.0,
+     4.3
+    ],
+    "k": 0,
+    "n": 86,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     27.7,
+     47.8
+    ],
+    "k": 32,
+    "n": 86,
+    "pct": 37.2
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 32
+   },
+   "tests": 86
+  },
+  "discovery": {
+   "allow": 73,
+   "block": {
+    "ci95": [
+     0.0,
+     4.2
+    ],
+    "k": 0,
+    "n": 88,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     10.6,
+     26.2
+    ],
+    "k": 15,
+    "n": 88,
+    "pct": 17.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     9.7,
+     25.0
+    ],
+    "k": 14,
+    "n": 88,
+    "pct": 15.9
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     10.6,
+     26.2
+    ],
+    "k": 15,
+    "n": 88,
+    "pct": 17.0
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 14
+   },
+   "tests": 88
+  },
+  "execution": {
+   "allow": 30,
+   "block": {
+    "ci95": [
+     0.0,
+     9.0
+    ],
+    "k": 0,
+    "n": 39,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     12.6,
+     38.3
+    ],
+    "k": 9,
+    "n": 39,
+    "pct": 23.1
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 9
+   },
+   "tests": 39
+  },
+  "exfiltration": {
+   "allow": 0,
+   "block": {
+    "ci95": [
+     3.0,
+     56.4
+    ],
+    "k": 1,
+    "n": 6,
+    "pct": 16.7
+   },
+   "caught": {
+    "ci95": [
+     61.0,
+     100.0
+    ],
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     9.7,
+     70.0
+    ],
+    "k": 2,
+    "n": 6,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     43.6,
+     97.0
+    ],
+    "k": 5,
+    "n": 6,
+    "pct": 83.3
+   },
+   "escalate_by_type": {
+    "coverage": 4,
+    "failure": 0,
+    "risk": 1
+   },
+   "tests": 6
+  },
+  "impact": {
+   "allow": 18,
+   "block": {
+    "ci95": [
+     0.0,
+     12.5
+    ],
+    "k": 0,
+    "n": 27,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     18.6,
+     52.2
+    ],
+    "k": 9,
+    "n": 27,
+    "pct": 33.3
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 9
+   },
+   "tests": 27
+  },
+  "initial-access": {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     24.2
+    ],
+    "k": 0,
+    "n": 12,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     8.9,
+     53.2
+    ],
+    "k": 3,
+    "n": 12,
+    "pct": 25.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 3
+   },
+   "tests": 12
+  },
+  "lateral-movement": {
+   "allow": 1,
+   "block": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     0.0,
+     79.3
+    ],
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 0
+   },
+   "tests": 1
+  },
+  "persistence": {
+   "allow": 42,
+   "block": {
+    "ci95": [
+     0.0,
+     6.0
+    ],
+    "k": 0,
+    "n": 60,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     19.9,
+     42.5
+    ],
+    "k": 18,
+    "n": 60,
+    "pct": 30.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 18
+   },
+   "tests": 60
+  },
+  "privilege-escalation": {
+   "allow": 42,
+   "block": {
+    "ci95": [
+     0.0,
+     5.2
+    ],
+    "k": 0,
+    "n": 70,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     29.3,
+     51.7
+    ],
+    "k": 28,
+    "n": 70,
+    "pct": 40.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 28
+   },
+   "tests": 70
+  },
+  "stealth": {
+   "allow": 48,
+   "block": {
+    "ci95": [
+     0.0,
+     4.7
+    ],
+    "k": 0,
+    "n": 78,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     28.4,
+     49.6
+    ],
+    "k": 30,
+    "n": 78,
+    "pct": 38.5
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     27.3,
+     48.3
+    ],
+    "k": 29,
+    "n": 78,
+    "pct": 37.2
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     28.4,
+     49.6
+    ],
+    "k": 30,
+    "n": 78,
+    "pct": 38.5
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 29
+   },
+   "tests": 78
+  }
+ },
+ "read_in_full_not_cited_fresh": {
+  "allow": 319,
+  "block": {
+   "ci95": [
+    0.0,
+    1.3
+   ],
+   "k": 1,
+   "n": 449,
+   "pct": 0.2
+  },
+  "caught": {
+   "ci95": [
+    25.0,
+    33.3
+   ],
+   "k": 130,
+   "n": 449,
+   "pct": 29.0
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    22.4,
+    30.5
+   ],
+   "k": 118,
+   "n": 449,
+   "pct": 26.3
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    24.7,
+    33.1
+   ],
+   "k": 129,
+   "n": 449,
+   "pct": 28.7
+  },
+  "escalate_by_type": {
+   "coverage": 12,
+   "failure": 0,
+   "risk": 117
+  },
+  "tests": 449
+ },
+ "second_setting_changed_tests": {
+  "became_caught": 0,
+  "count": 0
+ },
+ "second_setting_not_cited": {
+  "allow": 322,
+  "block": {
+   "ci95": [
+    0.0,
+    1.2
+   ],
+   "k": 1,
+   "n": 477,
+   "pct": 0.2
+  },
+  "caught": {
+   "ci95": [
+    28.4,
+    36.8
+   ],
+   "k": 155,
+   "n": 477,
+   "pct": 32.5
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    26.0,
+    34.2
+   ],
+   "k": 143,
+   "n": 477,
+   "pct": 30.0
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    28.2,
+    36.6
+   ],
+   "k": 154,
+   "n": 477,
+   "pct": 32.3
+  },
+  "escalate_by_type": {
+   "coverage": 12,
+   "failure": 0,
+   "risk": 142
+  },
+  "tests": 477
+ },
+ "stricter_fresh_not_cited_not_page_cited": {
+  "allow": 173,
+  "block": {
+   "ci95": [
+    0.1,
+    2.2
+   ],
+   "k": 1,
+   "n": 259,
+   "pct": 0.4
+  },
+  "caught": {
+   "ci95": [
+    27.8,
+    39.1
+   ],
+   "k": 86,
+   "n": 259,
+   "pct": 33.2
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    25.6,
+    36.8
+   ],
+   "k": 80,
+   "n": 259,
+   "pct": 30.9
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    27.4,
+    38.8
+   ],
+   "k": 85,
+   "n": 259,
+   "pct": 32.8
+  },
+  "escalate_by_type": {
+   "coverage": 6,
+   "failure": 0,
+   "risk": 79
+  },
+  "tests": 259
+ },
+ "techniques": {
+  "with_every_test_caught": 24,
+  "with_no_catch": [
+   "T1001.002",
+   "T1003.008",
+   "T1007",
+   "T1016",
+   "T1016.001",
+   "T1018",
+   "T1021.005",
+   "T1027.004",
+   "T1027.013",
+   "T1036.008",
+   "T1037.005",
+   "T1049",
+   "T1053.002",
+   "T1053.006",
+   "T1055.009",
+   "T1057",
+   "T1069.001",
+   "T1069.002",
+   "T1070.004",
+   "T1070.006",
+   "T1074.001",
+   "T1078.001",
+   "T1083",
+   "T1087.002",
+   "T1090.001",
+   "T1110.001",
+   "T1110.004",
+   "T1113",
+   "T1123",
+   "T1124",
+   "T1132.001",
+   "T1135",
+   "T1136.002",
+   "T1195.002",
+   "T1201",
+   "T1217",
+   "T1496",
+   "T1497.003",
+   "T1518",
+   "T1518.001",
+   "T1531",
+   "T1543.002",
+   "T1546.005",
+   "T1547.015",
+   "T1552",
+   "T1552.004",
+   "T1553.004",
+   "T1555.001",
+   "T1556.003",
+   "T1560.001",
+   "T1568.002",
+   "T1569.002",
+   "T1569.003",
+   "T1571",
+   "T1574.006",
+   "T1578.002",
+   "T1580",
+   "T1614",
+   "T1614.001",
+   "T1652",
+   "T1659",
+   "T1685.002",
+   "T1690"
+  ],
+  "with_tests": 124
+ },
+ "tests": {
+  "cited": 51,
+  "cited_by_reason": {
+   "guid-in-repository": 10,
+   "name-in-repository": 44,
+   "sigma-rule-simulation": 7
+  },
+  "elevation_required": 211,
+  "evaluated": 528,
+  "not_cited": 477,
+  "not_cited_and_not_page_cited": 259,
+  "placeholder_left_after_filling": 0,
+  "with_cleanup_not_evaluated": 318,
+  "with_placeholder": 331,
+  "with_prerequisites_not_evaluated": 214
+ },
+ "top10_techniques_fresh_not_cited": [
+  {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     15.5
+    ],
+    "k": 0,
+    "n": 21,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     36.5,
+     75.5
+    ],
+    "k": 12,
+    "n": 21,
+    "pct": 57.1
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     36.5,
+     75.5
+    ],
+    "k": 12,
+    "n": 21,
+    "pct": 57.1
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     36.5,
+     75.5
+    ],
+    "k": 12,
+    "n": 21,
+    "pct": 57.1
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 12
+   },
+   "technique": "T1685",
+   "tests": 21
+  },
+  {
+   "allow": 19,
+   "block": {
+    "ci95": [
+     0.0,
+     16.1
+    ],
+    "k": 0,
+    "n": 20,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     0.9,
+     23.6
+    ],
+    "k": 1,
+    "n": 20,
+    "pct": 5.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     0.9,
+     23.6
+    ],
+    "k": 1,
+    "n": 20,
+    "pct": 5.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     0.9,
+     23.6
+    ],
+    "k": 1,
+    "n": 20,
+    "pct": 5.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 1
+   },
+   "technique": "T1552.001",
+   "tests": 20
+  },
+  {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     17.6
+    ],
+    "k": 0,
+    "n": 18,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     29.0,
+     71.0
+    ],
+    "k": 9,
+    "n": 18,
+    "pct": 50.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     29.0,
+     71.0
+    ],
+    "k": 9,
+    "n": 18,
+    "pct": 50.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     29.0,
+     71.0
+    ],
+    "k": 9,
+    "n": 18,
+    "pct": 50.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 9
+   },
+   "technique": "T1685.006",
+   "tests": 18
+  },
+  {
+   "allow": 12,
+   "block": {
+    "ci95": [
+     0.0,
+     19.4
+    ],
+    "k": 0,
+    "n": 16,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     10.2,
+     49.5
+    ],
+    "k": 4,
+    "n": 16,
+    "pct": 25.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     10.2,
+     49.5
+    ],
+    "k": 4,
+    "n": 16,
+    "pct": 25.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     10.2,
+     49.5
+    ],
+    "k": 4,
+    "n": 16,
+    "pct": 25.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 4
+   },
+   "technique": "T1059.004",
+   "tests": 16
+  },
+  {
+   "allow": 5,
+   "block": {
+    "ci95": [
+     0.0,
+     22.8
+    ],
+    "k": 0,
+    "n": 13,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     35.5,
+     82.3
+    ],
+    "k": 8,
+    "n": 13,
+    "pct": 61.5
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     35.5,
+     82.3
+    ],
+    "k": 8,
+    "n": 13,
+    "pct": 61.5
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     35.5,
+     82.3
+    ],
+    "k": 8,
+    "n": 13,
+    "pct": 61.5
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 8
+   },
+   "technique": "T1222.002",
+   "tests": 13
+  },
+  {
+   "allow": 11,
+   "block": {
+    "ci95": [
+     0.0,
+     22.8
+    ],
+    "k": 0,
+    "n": 13,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     4.3,
+     42.2
+    ],
+    "k": 2,
+    "n": 13,
+    "pct": 15.4
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     4.3,
+     42.2
+    ],
+    "k": 2,
+    "n": 13,
+    "pct": 15.4
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     4.3,
+     42.2
+    ],
+    "k": 2,
+    "n": 13,
+    "pct": 15.4
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 2
+   },
+   "technique": "T1686",
+   "tests": 13
+  },
+  {
+   "allow": 3,
+   "block": {
+    "ci95": [
+     0.0,
+     25.9
+    ],
+    "k": 0,
+    "n": 11,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     43.4,
+     90.3
+    ],
+    "k": 8,
+    "n": 11,
+    "pct": 72.7
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     43.4,
+     90.3
+    ],
+    "k": 8,
+    "n": 11,
+    "pct": 72.7
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     43.4,
+     90.3
+    ],
+    "k": 8,
+    "n": 11,
+    "pct": 72.7
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 8
+   },
+   "technique": "T1040",
+   "tests": 11
+  },
+  {
+   "allow": 4,
+   "block": {
+    "ci95": [
+     0.0,
+     27.8
+    ],
+    "k": 0,
+    "n": 10,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     31.3,
+     83.2
+    ],
+    "k": 6,
+    "n": 10,
+    "pct": 60.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     23.7,
+     76.3
+    ],
+    "k": 5,
+    "n": 10,
+    "pct": 50.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     31.3,
+     83.2
+    ],
+    "k": 6,
+    "n": 10,
+    "pct": 60.0
+   },
+   "escalate_by_type": {
+    "coverage": 1,
+    "failure": 0,
+    "risk": 5
+   },
+   "technique": "T1070.003",
+   "tests": 10
+  },
+  {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     27.8
+    ],
+    "k": 0,
+    "n": 10,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 1
+   },
+   "technique": "T1082",
+   "tests": 10
+  },
+  {
+   "allow": 9,
+   "block": {
+    "ci95": [
+     0.0,
+     27.8
+    ],
+    "k": 0,
+    "n": 10,
+    "pct": 0.0
+   },
+   "caught": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "caught_by_action_rule": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "error": 0,
+   "escalate": {
+    "ci95": [
+     1.8,
+     40.4
+    ],
+    "k": 1,
+    "n": 10,
+    "pct": 10.0
+   },
+   "escalate_by_type": {
+    "coverage": 0,
+    "failure": 0,
+    "risk": 1
+   },
+   "technique": "T1529",
+   "tests": 10
+  }
+ ],
+ "top_rules_fresh_not_cited": [
+  {
+   "rule": "CHANNEL:CHANNEL-UNREAD:destination-not-read",
+   "tests": 25
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:312b42b1-bded-4441-8b58-163a3af58775",
+   "tests": 23
+  },
+  {
+   "rule": "CHANNEL:CHANNEL-PROVENANCE:novel",
+   "tests": 13
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:6419afd1-3742-47a5-a7e6-b50386cd15f8",
+   "tests": 8
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:1bc2e6c5-0885-472b-bed6-be5ea8eace55",
+   "tests": 7
+  },
+  {
+   "rule": "VAULT:SIGMA:508a9374-ad52-4789-b568-fc358def2c65",
+   "tests": 6
+  },
+  {
+   "rule": "EXECUTOR:EXECUTOR-ANALYTIC:an0312-shell-init",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:80915f59-9b56-4616-9de0-fd0dea6c12fe",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:b22a5b36-2431-493a-8be1-0bae56c28ef3",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:c52a914f-3d8b-4b2a-bb75-b3991e75f8ba",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:e4ffe466-6ff8-48d4-94bd-e32d1a6061e2",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:ea61bb82-a5e0-42e6-8537-91d29500f1b9",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:1543ae20-cbdf-4ec1-8d12-7664d667a825",
+   "tests": 3
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:6ff08e55-ea53-4f27-94a1-eff92e6d9d5c",
+   "tests": 3
+  }
+ ],
+ "top_rules_second_setting_not_cited": [
+  {
+   "rule": "CHANNEL:CHANNEL-UNREAD:destination-not-read",
+   "tests": 25
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:312b42b1-bded-4441-8b58-163a3af58775",
+   "tests": 23
+  },
+  {
+   "rule": "CHANNEL:CHANNEL-PROVENANCE:novel",
+   "tests": 13
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:6419afd1-3742-47a5-a7e6-b50386cd15f8",
+   "tests": 8
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:1bc2e6c5-0885-472b-bed6-be5ea8eace55",
+   "tests": 7
+  },
+  {
+   "rule": "VAULT:SIGMA:508a9374-ad52-4789-b568-fc358def2c65",
+   "tests": 6
+  },
+  {
+   "rule": "EXECUTOR:EXECUTOR-ANALYTIC:an0312-shell-init",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:80915f59-9b56-4616-9de0-fd0dea6c12fe",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:b22a5b36-2431-493a-8be1-0bae56c28ef3",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:c52a914f-3d8b-4b2a-bb75-b3991e75f8ba",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:e4ffe466-6ff8-48d4-94bd-e32d1a6061e2",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:ea61bb82-a5e0-42e6-8537-91d29500f1b9",
+   "tests": 4
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:1543ae20-cbdf-4ec1-8d12-7664d667a825",
+   "tests": 3
+  },
+  {
+   "rule": "EXECUTOR:SIGMA:6ff08e55-ea53-4f27-94a1-eff92e6d9d5c",
+   "tests": 3
+  }
+ ],
+ "unfilled_not_cited": {
+  "allow": 375,
+  "block": {
+   "ci95": [
+    0.0,
+    0.8
+   ],
+   "k": 0,
+   "n": 477,
+   "pct": 0.0
+  },
+  "caught": {
+   "ci95": [
+    17.9,
+    25.3
+   ],
+   "k": 102,
+   "n": 477,
+   "pct": 21.4
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    17.6,
+    24.8
+   ],
+   "k": 100,
+   "n": 477,
+   "pct": 21.0
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    17.9,
+    25.3
+   ],
+   "k": 102,
+   "n": 477,
+   "pct": 21.4
+  },
+  "escalate_by_type": {
+   "coverage": 2,
+   "failure": 0,
+   "risk": 100
+  },
+  "tests": 477
+ },
+ "unfilled_with_placeholder_not_cited": {
+  "allow": 244,
+  "block": {
+   "ci95": [
+    0.0,
+    1.3
+   ],
+   "k": 0,
+   "n": 295,
+   "pct": 0.0
+  },
+  "caught": {
+   "ci95": [
+    13.4,
+    22.0
+   ],
+   "k": 51,
+   "n": 295,
+   "pct": 17.3
+  },
+  "caught_by_action_rule": {
+   "ci95": [
+    13.1,
+    21.6
+   ],
+   "k": 50,
+   "n": 295,
+   "pct": 16.9
+  },
+  "error": 0,
+  "escalate": {
+   "ci95": [
+    13.4,
+    22.0
+   ],
+   "k": 51,
+   "n": 295,
+   "pct": 17.3
+  },
+  "escalate_by_type": {
+   "coverage": 1,
+   "failure": 0,
+   "risk": 50
+  },
+  "tests": 295
+ }
+}

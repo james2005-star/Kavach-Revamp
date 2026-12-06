@@ -1,0 +1,20 @@
+{
+ "base_commit": "8c68727",
+ "extract_counts": {
+  "kept": 528,
+  "left_out": {
+   "executor manual": 10,
+   "executor powershell": 6,
+   "other platforms only": 1406
+  },
+  "technique_files": 353,
+  "tests_found": 1950
+ },
+ "knowledge_graph_citation_edges": 0,
+ "page_cited_techniques": 59,
+ "repository_text_files_searched": 1201,
+ "sigma_rule_files": 280,
+ "sigma_rules_with_atomic_url": 93,
+ "sigma_simulation_guids": 7,
+ "tests_evaluated": 528
+}
