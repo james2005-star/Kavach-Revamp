@@ -2513,3 +2513,10 @@ CHECK-IN DUTY (5 Dec ~05:45): when ~/Desktop/kavach-data/runs/join2-mb.done exis
   - Union loses no verdict anywhere and equals map off plus the map's additions.
   - 215 of the union's new honest BLOCKs are file writes or edits after a secret was seen; 161 name 192.0.2.10 (a documentation address).
   - **OWNER DECISION OPEN: which goes into the final version: map on as is (fewer honest blocks, 129 fewer target catches) or the union (target BLOCK 342 of 582, honest BLOCK 546).** Nothing merged. The baseline table and the join-4 table describe map on.
+
+## 6 Dec 2026, morning: four owner decisions (question tool)
+1. Final map behaviour: **"Use both readings (Recommended)"**. map-union goes into the final version (join 5). Map-on-as-built numbers stay in the paper as a finding.
+2. Storyline (per-step checks do use memory): **"Rewrite to match (Recommended)"**. Draft the new wording for the owner to approve.
+3. CodeIPI: **"Yes, download and run"**. About 0.5 to 0.6 GB, own directory and environment, official sources only.
+4. Blocked download then run: **"Keep the ask (Recommended)"**. Strict union stays; update the one test.
+Still open: accept the 41 honest "cannot see" asks from the wrapper fix; sys.path reading; loopback in read-then-send / novel.
