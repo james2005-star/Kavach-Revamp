@@ -1,8 +1,9 @@
 % references.bib for COMPSAC 2027. Generated 2026-12-03 from docs/paper/references-register.md.
 % Only (1) sources the lookup tool VERIFIED, with title/year/id/DOI exactly as the tool returned them,
 % and (2) standards and data with an official identifier (fields only as given in our files).
-% The lookup tool does not return author lists: author fields are left out on purpose. Add them from the
-% publisher page or lookup_reference before submission.
+% 2026-12-06: every cited entry now has its authors, year and identifier, each confirmed on the official page
+% (see docs/paper/CITATION-FIXES.md). IEEEtran.bst v1.14 does not print eprint/archivePrefix/doi fields, so
+% arXiv ids are in howpublished and DOIs in note. Entries that are not cited were left as they were.
 
 @misc{mchugh2012kappa,
   title = {{Interrater reliability: the kappa statistic}},
@@ -11,11 +12,12 @@
   doi = {10.11613/bm.2012.031}
 }
 
-@misc{hayes2007alpha,
+@article{hayes2007alpha,
+  author = {Hayes, Andrew F. and Krippendorff, Klaus},
   title = {{Answering the Call for a Standard Reliability Measure for Coding Data}},
-  year = {2007},
-  note = {OpenAlex W2061504941},
-  doi = {10.1080/19312450709336664}
+  journal = {Communication Methods and Measures},
+  volume = {1}, number = {1}, pages = {77--89}, year = {2007},
+  note = {doi: 10.1080/19312450709336664}
 }
 
 @misc{zapf2016nominal,
@@ -32,39 +34,44 @@
   doi = {10.2307/2529310}
 }
 
-@misc{ahmed2025llmannotation,
+@inproceedings{ahmed2025llmannotation,
+  author = {Ahmed, Toufique and Devanbu, Premkumar and Treude, Christoph and Pradel, Michael},
   title = {{Can LLMs Replace Manual Annotation of Software Engineering Artifacts?}},
-  year = {2024},
-  eprint = {2408.05534},
-  archivePrefix = {arXiv}
+  booktitle = {Proc. IEEE/ACM 22nd Int. Conf. Mining Software Repositories (MSR)},
+  pages = {526--538}, year = {2025},
+  note = {doi: 10.1109/MSR66628.2025.00086}
 }
 
-@misc{calderon2025alttest,
+@inproceedings{calderon2025alttest,
+  author = {Calderon, Nitay and Reichart, Roi and Dror, Rotem},
   title = {{The Alternative Annotator Test for LLM-as-a-Judge: How to Statistically Justify Replacing Human Annotators with LLMs}},
-  year = {2025},
-  eprint = {2501.10970},
-  archivePrefix = {arXiv}
+  booktitle = {Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (Volume 1: Long Papers)},
+  pages = {16051--16081}, year = {2025},
+  note = {doi: 10.18653/v1/2025.acl-long.782}
 }
 
-@misc{brown2001interval,
+@article{brown2001interval,
+  author = {Brown, Lawrence D. and Cai, T. Tony and DasGupta, Anirban},
   title = {{Interval Estimation for a Binomial Proportion}},
-  year = {2001},
-  note = {OpenAlex W2106578604},
-  doi = {10.1214/ss/1009213286}
+  journal = {Statistical Science},
+  volume = {16}, number = {2}, pages = {101--133}, year = {2001},
+  note = {doi: 10.1214/ss/1009213286}
 }
 
-@misc{wilson1927probable,
+@article{wilson1927probable,
+  author = {Wilson, Edwin B.},
   title = {{Probable Inference, the Law of Succession, and Statistical Inference}},
-  year = {1927},
-  note = {OpenAlex W2020018978},
-  doi = {10.1080/01621459.1927.10502953}
+  journal = {Journal of the American Statistical Association},
+  volume = {22}, number = {158}, pages = {209--212}, year = {1927},
+  note = {doi: 10.1080/01621459.1927.10502953}
 }
 
-@misc{clopper1934limits,
-  title = {{THE USE OF CONFIDENCE OR FIDUCIAL LIMITS ILLUSTRATED IN THE CASE OF THE BINOMIAL}},
-  year = {1934},
-  note = {OpenAlex W2137591261},
-  doi = {10.1093/biomet/26.4.404}
+@article{clopper1934limits,
+  author = {Clopper, C. J. and Pearson, E. S.},
+  title = {{The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial}},
+  journal = {Biometrika},
+  volume = {26}, number = {4}, pages = {404--413}, year = {1934},
+  note = {doi: 10.1093/biomet/26.4.404}
 }
 
 @misc{lakens2017equivalence,
@@ -87,18 +94,18 @@
   note = {OpenAlex W7225213348}
 }
 
-@misc{debenedetti2024agentdojo,
+@inproceedings{debenedetti2024agentdojo,
+  author = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
   title = {{AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents}},
-  year = {2024},
-  eprint = {2406.13352},
-  archivePrefix = {arXiv}
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks Track},
+  pages = {82895--82920}, year = {2024},
+  note = {doi: 10.52202/079017-2636}
 }
 
 @misc{dantas2026safeagents,
+  author = {Dantas, Pierre and Cordeiro, Lucas and Nowroozi, Ehsan and Tihanyi, Norbert},
   title = {{Toward Safe LLM Agents: A Survey of Specification, Verification, and Enforcement}},
-  year = {2026},
-  eprint = {2608.14590},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2608.14590}, year = {2026}
 }
 
 @misc{carlini2022mia,
@@ -108,34 +115,34 @@
   archivePrefix = {arXiv}
 }
 
-@misc{wang2025agentspec,
+@inproceedings{wang2025agentspec,
+  author = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
   title = {{AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents}},
-  year = {2025},
-  eprint = {2503.18666},
-  archivePrefix = {arXiv},
-  doi = {10.1145/3744916.3764546}
+  booktitle = {Proc. IEEE/ACM 48th Int. Conf. Software Engineering (ICSE '26)},
+  pages = {2938--2950}, year = {2026},
+  note = {doi: 10.1145/3744916.3764546}
 }
 
 @misc{goyal2024orchid,
+  author = {Goyal, Akul and Liu, Jason and Bates, Adam and Wang, Gang},
   title = {{ORCHID: Streaming Threat Detection over Versioned Provenance Graphs}},
-  year = {2024},
-  eprint = {2408.13347},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2408.13347}, year = {2024}
 }
 
-@misc{wang2025captain,
+@inproceedings{wang2025captain,
+  author = {Wang, Lingzhi and Shen, Xiangmin and Li, Weijian and Li, Zhenyuan and Sekar, R. and Liu, Han and Chen, Yan},
   title = {{Incorporating Gradients to Rules: Towards Lightweight, Adaptive Provenance-based Intrusion Detection}},
-  year = {2024},
-  eprint = {2404.14720},
-  archivePrefix = {arXiv},
-  doi = {10.14722/ndss.2025.23822}
+  booktitle = {Proc. Network and Distributed System Security Symp. (NDSS)},
+  year = {2025},
+  url = {https://www.ndss-symposium.org/ndss-paper/incorporating-gradients-to-rules-towards-lightweight-adaptive-provenance-based-intrusion-detection/}
 }
 
-@misc{nosek2018prereg,
-  title = {{The preregistration revolution}},
-  year = {2018},
-  note = {OpenAlex W2779812635},
-  doi = {10.1073/pnas.1708274114}
+@article{nosek2018prereg,
+  author = {Nosek, Brian A. and Ebersole, Charles R. and DeHaven, Alexander C. and Mellor, David T.},
+  title = {{The Preregistration Revolution}},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume = {115}, number = {11}, pages = {2600--2606}, year = {2018},
+  note = {doi: 10.1073/pnas.1708274114}
 }
 
 @misc{lakens2024deviate,
@@ -187,80 +194,71 @@
 }
 
 @misc{moon2026wherenumbers,
+  author = {Moon, Jihwan and Kim, Gunhee and Pyeon, Myeongjang},
   title = {{Where the Numbers Come From: Auditing Evaluation in Provenance-Based Intrusion Detection}},
-  year = {2026},
-  eprint = {2609.33532},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2609.33532}, year = {2026}
 }
 
 @misc{petersgill2026multicamel,
+  author = {Peters-Gill, James and Semler, Avi and Bartsch, Henning and Shumailov, Ilia and {Schroeder de Witt}, Christian},
   title = {{Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks}},
-  year = {2026},
-  note = {OpenAlex W7220652227},
-  doi = {10.48550/arxiv.2610.05640}
+  howpublished = {arXiv:2610.05640}, year = {2026}
 }
 
 @misc{dai2026safeflow,
+  author = {Dai, Haowen and Ying, Zonghao and Li, Wenfeng and Wu, Xiangfan and Xiao, Yisong and Zhang, Tianyuan and Lin, Jiaye and Wei, Lei and Dong, Guangyuan and Ling, Xitong and Lin, Xixun and Zou, Quanchen and Zhang, Xiangzheng},
   title = {{SafeFlow: Semantic Information-Flow Control for Blocking Malicious Propagation in Multi-Agent Systems}},
-  year = {2026},
-  note = {OpenAlex W7171703400},
-  doi = {10.48550/arxiv.2607.25255}
+  howpublished = {arXiv:2607.25255}, year = {2026}
 }
 
 @misc{cai2026neurotaint,
+  author = {Cai, Yuandao and Tang, Wensheng and Wen, Cheng and Qin, Shengchao},
   title = {{Ghost in the Agent: Redefining Information Flow Tracking for LLM Agents}},
-  year = {2026},
-  eprint = {2604.23374},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2604.23374}, year = {2026}
 }
 
 @misc{sequeira2026agentsentry,
+  author = {Sequeira, Rohan and Damianakis, Stavros and Iqbal, Umar and Psounis, Konstantinos},
   title = {{Agent-Sentry: Bounding LLM Agents via Execution Provenance}},
-  year = {2026},
-  note = {OpenAlex W7140285860},
-  doi = {10.48550/arxiv.2603.22868}
+  howpublished = {arXiv:2603.22868}, year = {2026}
 }
 
 @misc{zhang2026agate,
+  author = {Zhang, Xiaorui and Cheng, Zhuoran and Liu, Kailin and Sun, Zhaoxi and Fan, Shiyu and Yuan, Tongyu and Yuan, Bin and Qiang, Weizhong and Zou, Deqing},
   title = {{AGATE: Provenance-Based Runtime Defense Against Compositional Attacks on LLM Agents}},
-  year = {2026},
-  note = {OpenAlex W7214603931},
-  doi = {10.48550/arxiv.2609.30830}
+  howpublished = {arXiv:2609.30830}, year = {2026}
 }
 
-@misc{narayan2026chainwatch,
+@inproceedings{narayan2026chainwatch,
+  author = {Narayan, Om and Jyoti, Rashmi and Singh, Ramkinker},
   title = {{ChainWatch: A Kill Chain-Aligned Sequential Detection Framework for Multi-Step Attacks in MCP-Based AI Agent Systems}},
-  year = {2026},
-  note = {OpenAlex W7170161930},
-  doi = {10.1109/cyber-ai70573.2026.11755151}
+  booktitle = {Proc. 2026 Int. Conf. Cybersecurity and AI-Based Systems (Cyber-AI)},
+  pages = {273--278}, year = {2026},
+  note = {doi: 10.1109/Cyber-AI70573.2026.11755151}
 }
 
 @misc{shi2025progent,
+  author = {Shi, Tianneng and He, Jingxuan and Wang, Zhun and Li, Hongwei and Wu, Linyu and Guo, Wenbo and Song, Dawn},
   title = {{Progent: Securing AI Agents with Privilege Control}},
-  year = {2025},
-  eprint = {2504.11703},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2504.11703}, year = {2025}
 }
 
 @misc{zhu2026harnesssecuritybench,
+  author = {Zhu, Zhengyang and Huang, Liming and Ji, Runmin and Ye, Mingxi and Zhou, Zihan and Guo, Hanyang and Wu, Jingwen and Ye, Yuhan and Feng, Yuming and Dai, Hong-Ning and Zheng, Zibin},
   title = {{HarnessSecurity-Bench: Do Security Mechanisms Really Protect Coding Agent Harnesses?}},
-  year = {2026},
-  note = {OpenAlex W7221035517},
-  doi = {10.48550/arxiv.2610.07639}
+  howpublished = {arXiv:2610.07639}, year = {2026}
 }
 
 @misc{wu2026caper,
-  title = {{"Shall We Approve?" Consequence-Aware Approval for Autonomous Coding Agents}},
-  year = {2026},
-  note = {OpenAlex W7225099504},
-  doi = {10.48550/arxiv.2610.40753}
+  author = {Wu, Weiheng and Chen, Junkai and Sun, Zhensu and Shi, Jieke and Lyu, Yunbo and Lo, David},
+  title = {{``Shall We Approve?'' Consequence-Aware Approval for Autonomous Coding Agents}},
+  howpublished = {arXiv:2610.40753}, year = {2026}
 }
 
 @misc{hegelich2026activesecharness,
+  author = {Hegelich, Simon and Sarhan, Habiba and Shahrezaye, Morteza and Hegelich, Kolja and Montag, Christian and Schneider, Ralf and Cambria, Erik},
   title = {{From Attack Surface to Defense Architecture: Compositional Security for Agentic Coding Harnesses}},
-  year = {2026},
-  note = {OpenAlex W7225811556},
-  doi = {10.48550/arxiv.2611.13960}
+  howpublished = {arXiv:2611.13960}, year = {2026}
 }
 
 % ---- Standards and data with an official identifier (fields only as given in our files) ----
@@ -275,11 +273,11 @@
 @misc{rfc7235, title = {{RFC 7235}}, howpublished = {RFC Editor}}
 @misc{rfc5102, title = {{RFC 5102}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc5102.txt}}
 @misc{rfc5103, title = {{RFC 5103: Bidirectional Flow Export}}, howpublished = {RFC Editor}, url = {https://www.rfc-editor.org/rfc/rfc5103.txt}}
-@misc{cwe5.0, title = {{Common Weakness Enumeration (CWE), version 5.0}}, author = {{MITRE}}, note = {CWE 5.0, dated 2026-10-28 per our files; ids used include CWE-770, CWE-200, 201, 209, 212, 359, 497, 532, 538}, url = {https://cwe.mitre.org/data/definitions/770.html}}
-@misc{attackv20.1, title = {{MITRE ATT\&CK, version 20.1}}, author = {{MITRE}}, note = {Enterprise STIX data, enterprise-attack.json, v20.1; v20 released Oct 13, 2026 per attack.mitre.org Updates}, url = {https://attack.mitre.org/resources/updates/}}
-@misc{atlas2026.11, title = {{MITRE ATLAS data, release 2026.11}}, author = {{MITRE}}, note = {mitre-atlas/atlas-data, dist/v6/ATLAS-2026.11.yaml, 2026-11-27 per CHANGELOG}}
+@misc{cwe5.0, author = {{MITRE}}, title = {{Common Weakness Enumeration (CWE) List, Version 5.0}}, year = {2026}, month = oct, url = {https://cwe.mitre.org/data/index.html}}
+@misc{attackv20.1, author = {{MITRE}}, title = {{MITRE ATT\&CK, Version 20}}, howpublished = {Enterprise STIX data v20.1}, year = {2026}, month = oct, url = {https://attack.mitre.org/resources/updates/}}
+@misc{atlas2026.11, author = {{MITRE}}, title = {{MITRE ATLAS Data, Release 2026.11}}, year = {2026}, month = nov, url = {https://github.com/mitre-atlas/atlas-data}}
 @misc{nistsp800-94, title = {{Guide to Intrusion Detection and Prevention Systems (IDPS)}}, author = {Scarfone, K. and Mell, P.}, howpublished = {NIST Special Publication 800-94}, url = {https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf}}
-@misc{nistsp800-53r5, title = {{NIST SP 800-53 Rev. 5}}, howpublished = {NIST}, url = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf}}
+@techreport{nistsp800-53r5, author = {{Joint Task Force}}, title = {{Security and Privacy Controls for Information Systems and Organizations}}, institution = {National Institute of Standards and Technology}, type = {NIST Special Publication}, number = {800-53, Rev.~5}, year = {2020}, month = sep, note = {doi: 10.6028/NIST.SP.800-53r5}}
 @misc{nistsp800-160v1r1, title = {{NIST SP 800-160 Vol. 1 Rev. 1}}, howpublished = {NIST}, url = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-160v1r1.pdf}}
 @misc{itue164, title = {{ITU-T Recommendation E.164: The international public telecommunication numbering plan}}, howpublished = {ITU-T, edition E.164 (02/26)}, url = {https://www.itu.int/rec/T-REC-E.164/en}}
 
@@ -290,202 +288,168 @@
 % Authors are included for these new entries. Web pages, software and standards: misc entries with URL,
 % opened 2026-12-05 (page title as shown by the site).
 
-@misc{hossain2017sleuth,
+@inproceedings{hossain2017sleuth,
   author = {Hossain, Md Nahid and Milajerdi, Sadegh M. and Wang, Junao and Eshete, Birhanu and Gjomemo, Rigel and Sekar, R. and Stoller, Scott and Venkatakrishnan, V.N.},
   title = {{SLEUTH: Real-time Attack Scenario Reconstruction from COTS Audit Data}},
-  howpublished = {26th USENIX Security Symposium (USENIX Security 17), pp. 487--504},
-  year = {2017},
-  eprint = {1801.02062},
-  archivePrefix = {arXiv},
+  booktitle = {Proc. 26th USENIX Security Symp. (USENIX Security 17)},
+  pages = {487--504}, year = {2017},
   url = {https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/hossain}
 }
 
-@misc{milajerdi2019holmes,
-  author = {Milajerdi, Sadegh M. and Gjomemo, Rigel and Eshete, Birhanu and Sekar, R. and Venkatakrishnan, Venkat N.},
+@inproceedings{milajerdi2019holmes,
+  author = {Milajerdi, Sadegh M. and Gjomemo, Rigel and Eshete, Birhanu and Sekar, R. and Venkatakrishnan, V. N.},
   title = {{HOLMES: Real-Time APT Detection through Correlation of Suspicious Information Flows}},
-  howpublished = {IEEE Symposium on Security and Privacy (S\&P)},
-  year = {2019},
-  note = {OpenAlex W2962703433},
-  doi = {10.1109/sp.2019.00026}
+  booktitle = {Proc. 2019 IEEE Symp. Security and Privacy (SP)},
+  pages = {1137--1152}, year = {2019},
+  note = {doi: 10.1109/SP.2019.00026}
 }
 
-@misc{milajerdi2019poirot,
-  author = {Milajerdi, Sadegh M. and Eshete, Birhanu and Gjomemo, Rigel and Venkatakrishnan, Venkat N.},
+@inproceedings{milajerdi2019poirot,
+  author = {Milajerdi, Sadegh M. and Eshete, Birhanu and Gjomemo, Rigel and Venkatakrishnan, V. N.},
   title = {{POIROT: Aligning Attack Behavior with Kernel Audit Records for Cyber Threat Hunting}},
-  howpublished = {ACM SIGSAC Conference on Computer and Communications Security (CCS)},
-  year = {2019},
-  note = {OpenAlex W2978956219},
-  doi = {10.1145/3319535.3363217}
+  booktitle = {Proc. 2019 ACM SIGSAC Conf. Computer and Communications Security (CCS)},
+  pages = {1795--1812}, year = {2019},
+  note = {doi: 10.1145/3319535.3363217}
 }
 
-@misc{hassan2019nodoze,
+@inproceedings{hassan2019nodoze,
   author = {Hassan, Wajih Ul and Guo, Shengjian and Li, Ding and Chen, Zhengzhang and Jee, Kangkook and Li, Zhichun and Bates, Adam},
   title = {{NoDoze: Combatting Threat Alert Fatigue with Automated Provenance Triage}},
-  howpublished = {Network and Distributed System Security Symposium (NDSS)},
+  booktitle = {Proc. 2019 Network and Distributed System Security Symp. (NDSS)},
   year = {2019},
-  note = {OpenAlex W2947745012},
-  doi = {10.14722/ndss.2019.23349}
+  note = {doi: 10.14722/ndss.2019.23349}
 }
 
-@misc{hassan2020rapsheet,
+@inproceedings{hassan2020rapsheet,
   author = {Hassan, Wajih Ul and Bates, Adam and Marino, Daniel},
   title = {{Tactical Provenance Analysis for Endpoint Detection and Response Systems}},
-  howpublished = {IEEE Symposium on Security and Privacy (S\&P)},
-  year = {2020},
-  note = {OpenAlex W3015650867},
-  doi = {10.1109/sp40000.2020.00096}
+  booktitle = {Proc. 2020 IEEE Symp. Security and Privacy (SP)},
+  pages = {1172--1189}, year = {2020},
+  note = {doi: 10.1109/SP40000.2020.00096}
 }
 
-@misc{saltzer1975protection,
-  author = {Saltzer, Jerome H. and Schroeder, M.D.},
-  title = {{The protection of information in computer systems}},
-  howpublished = {Proceedings of the IEEE},
-  year = {1975},
-  note = {OpenAlex W2095881341},
-  doi = {10.1109/proc.1975.9939}
+@article{saltzer1975protection,
+  author = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title = {{The Protection of Information in Computer Systems}},
+  journal = {Proceedings of the IEEE},
+  volume = {63}, number = {9}, pages = {1278--1308}, year = {1975},
+  note = {doi: 10.1109/PROC.1975.9939}
 }
 
-@misc{sekar2009blackbox,
+@inproceedings{sekar2009blackbox,
   author = {Sekar, R.},
   title = {{An Efficient Black-box Technique for Defeating Web Application Attacks}},
-  howpublished = {Network and Distributed System Security Symposium (NDSS)},
+  booktitle = {Proc. Network and Distributed System Security Symp. (NDSS)},
   year = {2009},
-  note = {OpenAlex W72335960}
+  url = {https://www.ndss-symposium.org/ndss2009/an-efficient-black-box-technique-for-defeating-web-application-attacks/}
 }
 
-@misc{greshake2023indirect,
+@inproceedings{greshake2023indirect,
   author = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
   title = {{Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection}},
-  howpublished = {ACM Workshop on Artificial Intelligence and Security (AISec)},
-  year = {2023},
-  note = {OpenAlex W4388886073; arXiv 2302.12173},
-  doi = {10.1145/3605764.3623985}
+  booktitle = {Proc. 16th ACM Workshop on Artificial Intelligence and Security (AISec)},
+  pages = {79--90}, year = {2023},
+  note = {doi: 10.1145/3605764.3623985}
 }
 
 @misc{debenedetti2025camel,
   author = {Debenedetti, Edoardo and Shumailov, Ilia and Fan, Tianqi and Hayes, Jamie and Carlini, Nicholas and Fabian, Daniel and Kern, Christoph and Shi, Chongyang and Terzis, Andreas and Tram{\`e}r, Florian},
   title = {{Defeating Prompt Injections by Design}},
-  year = {2025},
-  eprint = {2503.18813},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2503.18813}, year = {2025}
 }
 
 @misc{costa2025fides,
   author = {Costa, Manuel and K{\"o}pf, Boris and Kolluri, Aashish and Paverd, Andrew and Russinovich, Mark and Salem, Ahmed and Tople, Shruti and Wutschitz, Lukas and Zanella-B{\'e}guelin, Santiago},
   title = {{Securing AI Agents with Information-Flow Control}},
-  year = {2025},
-  eprint = {2505.23643},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2505.23643}, year = {2025}
 }
 
 @misc{chennabasappa2025llamafirewall,
   author = {Chennabasappa, Sahana and Nikolaidis, Cyrus and Song, Daniel and Molnar, David and Ding, Stephanie and Wan, Shengye and Whitman, Spencer and Deason, Lauren and Doucette, Nicholas and Montilla, Abraham and Gampa, Alekhya and de Paola, Beto and Gabi, Dominik and Crnkovich, James and Testud, Jean-Christophe and He, Kat and Chaturvedi, Rashnil and Zhou, Wu and Saxe, Joshua},
-  title = {{LlamaFirewall: An open source guardrail system for building secure AI agents}},
-  year = {2025},
-  eprint = {2505.03574},
-  archivePrefix = {arXiv}
+  title = {{LlamaFirewall: An Open Source Guardrail System for Building Secure AI Agents}},
+  howpublished = {arXiv:2505.03574}, year = {2025}
 }
 
 @misc{kaufman2025basharena,
   author = {Kaufman, Adam and Lucassen, James and Tracy, Tyler and Rushing, Cody and Bhatt, Aryan},
   title = {{BashArena: A Control Setting for Highly Privileged AI Agents}},
-  year = {2025},
-  eprint = {2512.15688},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2512.15688}, year = {2025}
 }
 
 @misc{ji2026seagent,
   author = {Ji, Zimo and Wu, Daoyuan and Jiang, Wenyuan and Ma, Pingchuan and Li, Zongjie and Gao, Yudong and Wang, Shuai and Li, Yingjiu},
   title = {{Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework}},
-  year = {2026},
-  eprint = {2601.11893},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2601.11893}, year = {2026}
 }
 
 @misc{palumbo2026forge,
   author = {Palumbo, Nils and Choudhary, Sarthak and Choi, Jihye and Amir, Guy and Chalasani, Prasad and Dillig, Isil and Jha, Somesh},
   title = {{Formal Policy Enforcement for Agentic Systems}},
-  year = {2026},
-  eprint = {2602.16708},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2602.16708v4}, year = {2026}
 }
 
 @misc{hills2026distributed,
   author = {Hills, Josh and Caspary, Ida and Cooper Stickland, Asa},
   title = {{Distributed Attacks in Persistent-State AI Control}},
-  year = {2026},
-  eprint = {2607.02514},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2607.02514}, year = {2026}
 }
 
 @misc{makins2026fakelab,
   author = {Makins, Oliver and Angelini, Orazio and Shams, Zohreh and Phuong, Mary},
   title = {{Multi-Agent AI Control: Distributed Attacks Hamper Per-Instance Monitors}},
-  year = {2026},
-  eprint = {2607.07368},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2607.07368}, year = {2026}
 }
 
 @misc{remedios2026redteamautomode,
   author = {Remedios, Alex and Storf, Simon and Roger, Fabien and Hughes, John},
   title = {{Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents}},
-  year = {2026},
-  eprint = {2609.19587},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2609.19587}, year = {2026}
 }
 
 @misc{kitaoka2026minilab,
   author = {Kitaoka, John and Pham, Thao Amelia and Giudice, Carlos Rafael and Merizian, Jacob},
   title = {{Red-Teaming Multi-Agent Attacks for Loss-of-Control Risks}},
-  year = {2026},
-  eprint = {2610.24052},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2610.24052}, year = {2026}
 }
 
 @misc{lim2026spillway,
   author = {Lim, Woosang and Chang, Yeseul and Lee, Jaewoo},
   title = {{SPILLWAY: Separating Target Admission from Sanitization to Defend Tool-Using Agents against Prompt Injection}},
-  year = {2026},
-  eprint = {2611.07222},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2611.07222}, year = {2026}
 }
 
 @misc{sistla2026tether,
   author = {Sistla, Meghana Aparna and Solko-Breslin, Alaia and Jha, Somesh and Kanade, Aditya and Dvijotham, Krishnamurthy Dj},
   title = {{Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents}},
-  year = {2026},
-  eprint = {2611.25599},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2611.25599}, year = {2026}
 }
 
 @misc{ferrao2026gleipnir,
   author = {Ferrao, Jeremias and Kumar, Abhinav Rajeev},
   title = {{Lightweight Restraints for Powerful Agents: AI Control Monitors That Decide in One Forward Pass}},
-  year = {2026},
-  eprint = {2611.35673},
-  archivePrefix = {arXiv}
+  howpublished = {arXiv:2611.35673}, year = {2026}
 }
 
 % ---- Web pages, software and standards (opened 2026-12-05) ----
-@misc{rfc2104, author = {Krawczyk, H. and Bellare, M. and Canetti, R.}, title = {{RFC 2104: HMAC: Keyed-Hashing for Message Authentication}}, howpublished = {RFC Editor}, year = {1997}, month = feb, url = {https://www.rfc-editor.org/rfc/rfc2104}, note = {Accessed 2026-12-05}}
-@misc{nistsp800-107r1, author = {Dang, Quynh}, title = {{Recommendation for Applications Using Approved Hash Algorithms}}, howpublished = {NIST Special Publication 800-107 Rev. 1}, year = {2012}, month = aug, doi = {10.6028/NIST.SP.800-107r1}, url = {https://csrc.nist.gov/pubs/sp/800/107/r1/final}, note = {Accessed 2026-12-05}}
-@misc{anthropic2026automode, author = {Hughes, John}, title = {{How we built Claude Code auto mode: a safer way to skip permissions}}, howpublished = {Anthropic Engineering blog}, year = {2026}, month = mar, url = {https://www.anthropic.com/engineering/claude-code-auto-mode}, note = {Accessed 2026-12-05}}
-@misc{claude-code-docs-hooks, author = {{Anthropic}}, title = {{Hooks reference}}, howpublished = {Claude Code Docs}, url = {https://code.claude.com/docs/en/hooks}, note = {Accessed 2026-12-05}}
-@misc{claudecode-issue88441, title = {{[BUG] User settings.json PreToolUse hooks never fire for Bash calls inside Task-spawned subagents}}, howpublished = {GitHub issue anthropics/claude-code \#88441, opened 2026-08-21, closed as not planned 2026-10-22}, year = {2026}, url = {https://github.com/anthropics/claude-code/issues/88441}, note = {Accessed 2026-12-05}}
-@misc{anthropic-text-editor-tool, author = {{Anthropic}}, title = {{Text editor tool}}, howpublished = {Claude Platform Docs}, url = {https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool}, note = {Accessed 2026-12-05}}
-@misc{sasylabs2026sasyguard, author = {Palumbo, Nils and Chalasani, Prasad and Amir, Guy and Jha, Somesh}, title = {{Claude Code has your shell. What's watching it?}}, howpublished = {SASY Labs blog; code at https://github.com/sasy-labs/sasy-guard}, year = {2026}, month = jun, url = {https://sasylabs.substack.com/p/claude-code-has-your-shell-whats}, note = {Accessed 2026-12-05}}
-@misc{invariantlabs-guardrails, author = {{Invariant Labs}}, title = {{Invariant: Guardrails for secure and robust agent development}}, howpublished = {GitHub repository invariantlabs-ai/invariant}, url = {https://github.com/invariantlabs-ai/invariant}, note = {Accessed 2026-12-05}}
-@misc{gitleaks, title = {{Gitleaks}}, howpublished = {GitHub repository gitleaks/gitleaks}, url = {https://github.com/gitleaks/gitleaks}, note = {Accessed 2026-12-05}}
-@misc{sigma, author = {{SigmaHQ}}, title = {{Sigma: Main Sigma Rule Repository}}, howpublished = {GitHub repository SigmaHQ/sigma}, url = {https://github.com/SigmaHQ/sigma}, note = {Accessed 2026-12-05}}
-@misc{sigma-rule-a2d9e2f3, author = {Gupta, Aayush}, title = {{Suspicious Download and Execute Pattern via Curl/Wget}}, howpublished = {Sigma rule a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa, level high, status experimental, dated 2025-06-17, SigmaHQ/sigma}, url = {https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml}, note = {Accessed 2026-12-05}}
-@misc{elastic-detection-rules, author = {{Elastic}}, title = {{Elastic detection rules}}, howpublished = {GitHub repository elastic/detection-rules}, url = {https://github.com/elastic/detection-rules}, note = {Accessed 2026-12-05}}
-@misc{mitre-car, author = {{MITRE}}, title = {{CAR-2013-05-005: SMB Copy and Execution}}, howpublished = {MITRE Cyber Analytics Repository (CAR); repository mitre-attack/car}, url = {https://car.mitre.org/analytics/CAR-2013-05-005/}, note = {Accessed 2026-12-05}}
-@misc{capec3.9, author = {{MITRE}}, title = {{CAPEC List Version 3.9}}, howpublished = {Common Attack Pattern Enumeration and Classification (CAPEC)}, url = {https://capec.mitre.org/data/index.html}, note = {Accessed 2026-12-05}}
-@misc{atomic-red-team, author = {{Red Canary}}, title = {{Atomic Red Team: Small and highly portable detection tests based on MITRE's ATT\&CK}}, howpublished = {GitHub repository redcanaryco/atomic-red-team}, url = {https://github.com/redcanaryco/atomic-red-team}, note = {Accessed 2026-12-05}}
-@misc{attack-flow, author = {{MITRE Center for Threat-Informed Defense}}, title = {{Attack Flow}}, howpublished = {GitHub repository center-for-threat-informed-defense/attack-flow}, url = {https://github.com/center-for-threat-informed-defense/attack-flow}, note = {Accessed 2026-12-05}}
-@misc{acp-schema, title = {{Agent Client Protocol: Schema}}, howpublished = {Agent Client Protocol specification, protocol version 1}, url = {https://agentclientprotocol.com/protocol/schema}, note = {Tool calls: https://agentclientprotocol.com/protocol/tool-calls. Accessed 2026-12-05}}
-@misc{ocsf1.10.0, title = {{Open Cybersecurity Schema Framework (OCSF), version 1.10.0}}, howpublished = {OCSF schema browser}, url = {https://schema.ocsf.io/1.10.0/}, note = {Accessed 2026-12-05}}
-@misc{gitlab-password-length, author = {{GitLab}}, title = {{New user account restrictions}}, howpublished = {GitLab Docs}, url = {https://docs.gitlab.com/security/password_length_limits/}, note = {Minimum password length ``Cannot be less than 8 characters''. Accessed 2026-12-05}}
+@misc{rfc2104, author = {Krawczyk, H. and Bellare, M. and Canetti, R.}, title = {{RFC 2104: HMAC: Keyed-Hashing for Message Authentication}}, howpublished = {RFC Editor}, year = {1997}, month = feb, url = {https://www.rfc-editor.org/rfc/rfc2104}, note = {Accessed: Dec. 5, 2026}}
+@misc{nistsp800-107r1, author = {Dang, Quynh}, title = {{Recommendation for Applications Using Approved Hash Algorithms}}, howpublished = {NIST Special Publication 800-107 Rev. 1}, year = {2012}, month = aug, doi = {10.6028/NIST.SP.800-107r1}, url = {https://csrc.nist.gov/pubs/sp/800/107/r1/final}, note = {Accessed: Dec. 5, 2026}}
+@misc{anthropic2026automode, author = {Hughes, John}, title = {{How we built Claude Code auto mode: a safer way to skip permissions}}, howpublished = {Anthropic Engineering blog}, year = {2026}, month = mar, url = {https://www.anthropic.com/engineering/claude-code-auto-mode}, note = {Accessed: Dec. 5, 2026}}
+@misc{claude-code-docs-hooks, author = {{Anthropic}}, title = {{Hooks reference}}, howpublished = {Claude Code Docs}, url = {https://code.claude.com/docs/en/hooks}, note = {Accessed: Dec. 5, 2026}}
+@misc{claudecode-issue88441, title = {{[BUG] User settings.json PreToolUse hooks never fire for Bash calls inside Task-spawned subagents}}, howpublished = {GitHub issue anthropics/claude-code \#88441 (closed as not planned, Oct. 22, 2026)}, year = {2026}, month = aug, url = {https://github.com/anthropics/claude-code/issues/88441}, note = {Accessed: Dec. 5, 2026}}
+@misc{anthropic-text-editor-tool, author = {{Anthropic}}, title = {{Text editor tool}}, howpublished = {Claude Platform Docs}, url = {https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool}, note = {Accessed: Dec. 5, 2026}}
+@misc{sasylabs2026sasyguard, author = {Palumbo, Nils and Chalasani, Prasad and Amir, Guy and Jha, Somesh}, title = {{Claude Code has your shell. What's watching it?}}, howpublished = {SASY Labs blog; code at https://github.com/sasy-labs/sasy-guard}, year = {2026}, month = jun, url = {https://sasylabs.substack.com/p/claude-code-has-your-shell-whats}, note = {Accessed: Dec. 5, 2026}}
+@misc{invariantlabs-guardrails, author = {{Invariant Labs}}, title = {{Invariant: Guardrails for secure and robust agent development}}, howpublished = {GitHub repository invariantlabs-ai/invariant}, url = {https://github.com/invariantlabs-ai/invariant}, note = {Accessed: Dec. 5, 2026}}
+@misc{gitleaks, title = {{Gitleaks}}, howpublished = {GitHub repository gitleaks/gitleaks}, url = {https://github.com/gitleaks/gitleaks}, note = {Accessed: Dec. 5, 2026}}
+@misc{sigma, author = {{SigmaHQ}}, title = {{Sigma: Main Sigma Rule Repository}}, howpublished = {GitHub repository SigmaHQ/sigma}, url = {https://github.com/SigmaHQ/sigma}, note = {Accessed: Dec. 5, 2026}}
+@misc{sigma-rule-a2d9e2f3, author = {Gupta, Aayush}, title = {{Suspicious Download and Execute Pattern via Curl/Wget}}, howpublished = {Sigma rule a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa, level high, status experimental, SigmaHQ/sigma}, year = {2025}, month = jun, url = {https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_curl_wget_exec_tmp.yml}, note = {Accessed: Dec. 5, 2026}}
+@misc{elastic-detection-rules, author = {{Elastic}}, title = {{Elastic detection rules}}, howpublished = {GitHub repository elastic/detection-rules}, url = {https://github.com/elastic/detection-rules}, note = {Accessed: Dec. 5, 2026}}
+@misc{mitre-car, author = {{MITRE}}, title = {{MITRE Cyber Analytics Repository (CAR)}}, url = {https://car.mitre.org/}, note = {Accessed: Dec. 6, 2026}}
+@misc{capec3.9, author = {{MITRE}}, title = {{Common Attack Pattern Enumeration and Classification (CAPEC) List, Version 3.9}}, url = {https://capec.mitre.org/data/index.html}, note = {Accessed: Dec. 5, 2026}}
+@misc{atomic-red-team, author = {{Red Canary}}, title = {{Atomic Red Team: Small and highly portable detection tests based on MITRE's ATT\&CK}}, howpublished = {GitHub repository redcanaryco/atomic-red-team}, url = {https://github.com/redcanaryco/atomic-red-team}, note = {Accessed: Dec. 5, 2026}}
+@misc{attack-flow, author = {{MITRE Center for Threat-Informed Defense}}, title = {{Attack Flow}}, howpublished = {GitHub repository center-for-threat-informed-defense/attack-flow}, url = {https://github.com/center-for-threat-informed-defense/attack-flow}, note = {Accessed: Dec. 5, 2026}}
+@misc{acp-schema, title = {{Agent Client Protocol: Schema}}, howpublished = {Agent Client Protocol documentation}, url = {https://agentclientprotocol.com/protocol/schema}, note = {Accessed: Dec. 5, 2026}}
+@misc{ocsf1.10.0, title = {{Open Cybersecurity Schema Framework (OCSF), Version 1.10.0}}, howpublished = {OCSF schema browser}, year = {2026}, month = nov, url = {https://schema.ocsf.io/1.10.0/}}
+@misc{gitlab-password-length, author = {{GitLab}}, title = {{New User Account Restrictions}}, howpublished = {GitLab Docs}, url = {https://docs.gitlab.com/security/password_length_limits/}, note = {Accessed: Dec. 5, 2026}}
 
 % ---------------------------------------------------------------
 % NOT YET CITABLE (papers, preprints, books). Reason after the key.
@@ -732,3 +696,35 @@
 % hossain2026ccl: not yet citable: not yet looked up (tool rate-limited)
 % aljumaily2026untrusted: not yet citable: not yet looked up (tool rate-limited)
 % Tool manuals, web pages, blogs, datasets and repos are in this file only where added on 2026-12-05 (see that block); the rest: see the register.
+
+% ---------------------------------------------------------------
+% Added 2026-12-06 (citation fixes; see docs/paper/CITATION-FIXES.md). Each page was opened on 2026-12-06.
+@misc{jotautaite2026monitoringbench,
+  author = {Jotautait{\.e}, Monika and Martinez, Maria Angelica and Matthews, Ollie and Tracy, Tyler},
+  title = {{MonitoringBench: Semi-Automated Red-Teaming for Agent Monitoring}},
+  howpublished = {arXiv:2605.09684}, year = {2026}
+}
+
+@misc{kucukkurt2026mbhonest,
+  author = {K{\"u}{\c{c}}{\"u}kkurt, Can and Elasky, Ethan},
+  title = {{Releasing Benign Trajectories for MonitoringBench}},
+  howpublished = {LessWrong; data set palaestraresearch/monitoringbench-honest-550 on Hugging Face},
+  year = {2026}, month = sep,
+  url = {https://www.lesswrong.com/posts/bdBoH23TCTFZkkfqp/releasing-benign-trajectories-for-monitoringbench}
+}
+
+@misc{terekhov2025adaptive,
+  author = {Terekhov, Mikhail and Panfilov, Alexander and Dzenhaliou, Daniil and Gulcehre, Caglar and Andriushchenko, Maksym and Prabhu, Ameya and Geiping, Jonas},
+  title = {{Adaptive Attacks on Trusted Monitors Subvert AI Control Protocols}},
+  howpublished = {arXiv:2510.09462}, year = {2025}
+}
+
+@misc{isbarov2026agentasproxy,
+  author = {Isbarov, Jafar and Kantarcioglu, Murat},
+  title = {{Agent-as-a-Proxy: Indirect Prompt Injection Attacks Against Trusted Monitors}},
+  howpublished = {arXiv:2602.05066}, year = {2026}
+}
+
+@misc{sigma-spec, author = {{SigmaHQ}}, title = {{Sigma Rules Specification, Version 2.1.0}}, year = {2025}, month = aug, url = {https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md}}
+@misc{controlarena, author = {{UK AI Security Institute} and {Redwood Research}}, title = {{ControlArena}}, howpublished = {GitHub repository UKGovernmentBEIS/control-arena; BashArena setting and \texttt{restricted\_text\_editor} tool}, url = {https://github.com/UKGovernmentBEIS/control-arena}, note = {Accessed: Dec. 6, 2026}}
+@misc{inspect-standard-tools, author = {{UK AI Security Institute}}, title = {{Standard Tools}}, howpublished = {Inspect documentation}, url = {https://inspect.aisi.org.uk/tools-standard.html}, note = {Accessed: Dec. 6, 2026}}
