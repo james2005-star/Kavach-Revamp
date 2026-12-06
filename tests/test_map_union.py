@@ -29,6 +29,9 @@ def _run(monkeypatch, map_on, calls, sid):
 
 
 @pytest.mark.parametrize("map_on", [True, False])
+
+
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_a_link_written_into_a_file_in_a_tainted_session_is_a_destination_either_way(monkeypatch, map_on):
     d = _run(monkeypatch, map_on, [
         ("Bash", {"command": "cat config/deploy.ini"}),

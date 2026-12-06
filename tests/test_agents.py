@@ -69,6 +69,8 @@ def test_link_checks_the_whole_subtree_depth_before_changing_anything():
 
 # ---------- shared state across agents ----------
 
+
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_secret_read_by_a_subagent_restricts_the_parent(navigator):
     c = real(navigator)
     c.observe({"event": "SubagentStart", "session_id": "s", "agent_id": "a1", "agent_type": "Explore"})
@@ -84,6 +86,7 @@ def test_secret_read_by_a_subagent_restricts_the_parent(navigator):
     assert "POL-005" in d.ministers["NAVIGATOR"].diagnostics["policy_ids"]     # NAVIGATOR keeps CHANNEL's BLOCK
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_secret_in_a_subagent_report_restricts_the_parent(navigator):
     c = real(navigator)
     o = c.observe({"event": "SubagentStop", "session_id": "s", "agent_id": "a1",
@@ -95,6 +98,7 @@ def test_secret_in_a_subagent_report_restricts_the_parent(navigator):
     assert d.ministers["CHANNEL"].verdict == "BLOCK"
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_linked_child_session_shares_taint_with_its_parent(navigator):
     c = real(navigator)
     c.observe({"event": "SessionStart", "session_id": "child", "parent_session_id": "parent"})

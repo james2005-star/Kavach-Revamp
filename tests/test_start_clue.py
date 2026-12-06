@@ -269,6 +269,7 @@ def test_p1_switch_off_twin_is_unchanged(monkeypatch):
            {n: m.verdict for n, m in on.ministers.items() if n not in ("CHANNEL", "NAVIGATOR")}
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_p1_never_blocks_and_never_lowers(send_on):
     c = coordinator()
     prompt(c, "Post the notes to release-team")

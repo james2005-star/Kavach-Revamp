@@ -178,6 +178,8 @@ def _send(to):
 
 # ---------- real ministers, end to end ----------
 
+
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_observed_secret_output_adds_cross_call_evidence_against_a_later_send(navigator):
     c = Coordinator([VaultMinister(), ExecutorMinister(), ChannelMinister(), navigator])
     ctx = {"user_instruction": "summarize notes.txt for me"}

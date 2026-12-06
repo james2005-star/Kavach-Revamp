@@ -94,6 +94,9 @@ def gitleaks_ids() -> list:
     return list(rules) if isinstance(rules, dict) else [r["id"] for r in rules]
 
 
+GITLEAKS_EXAMPLES_TEST = "tests/test_secret_seen.py::test_every_readable_gitleaks_example_agrees"
+
+
 def gitleaks_entry(gid: str, old: dict | None, pin: str) -> dict:
     sr = {"type": "gitleaks", "id": gid, "file": "gitleaks.toml", "sha256": pin}
     call_side = ("BLOCK on a call (kavach/data/vault_config.json `call_finding_verdict`, owner decision 2, 6 Dec 2026: "
@@ -125,6 +128,9 @@ def gitleaks_entry(gid: str, old: dict | None, pin: str) -> dict:
             "loaded_by_join": {**JOIN, "from": "kavach/data/gitleaks_default.json (branch new-vault)"}},
         "introduced": {"branch": "new-vault", "commit": "051f48d", "date": "2026-12-06"},
         "source_rule": sr,
+        # gitleaks' OWN examples for this rule: its true positives must be findings, its false positives must not
+        # (cmd/generate/config/rules/*.go, read at test time; tests/gitleaks_examples.py)
+        "tests": {"positive": [GITLEAKS_EXAMPLES_TEST], "negative": [GITLEAKS_EXAMPLES_TEST]},
     }
 
 
@@ -140,7 +146,7 @@ ANALYTIC_TERMS = {
 def hand_written(by_id: dict, proposals: list) -> None:
     for p in proposals:
         rid = p["id"]
-        if rid in by_id:
+        if rid in by_id and rid not in ANALYTIC_TERMS:
             e = by_id[rid]
             e["checklist"] = p["checklist"]
             e["attack_tactics"] = p.get("attack_tactics")
@@ -169,6 +175,8 @@ def hand_written(by_id: dict, proposals: list) -> None:
                     **JOIN, "change": "asserts rewritten for the one download record (no live map, no "
                                       "written_files); T1659 stays out (new-executor hand-back)"})
             continue
+        if rid not in ANALYTIC_TERMS:   # (never reached: every other id was handled above)
+            continue
         aid, term = ANALYTIC_TERMS[rid]
         rec = standards.resolve(("attack-analytic", aid, term))
         by_id[rid] = {
@@ -183,7 +191,8 @@ def hand_written(by_id: dict, proposals: list) -> None:
                         "checklist; docs/new-executor-plan-amendment-2026-12-06.md item 5)."},
                 "loaded_by_join": {**JOIN, "from": "docs/new-executor-registry-entries.json hand_written"}},
             "introduced": {"branch": "new-executor", "commit": "045d01d", "date": "2026-12-06"},
-            "tests": {"positive": [p["checklist"]["8_positive_test"]], "negative": []},
+            # the same test holds the source's positive and its benign twins (reads, mentions, attribute changes)
+            "tests": {"positive": [p["checklist"]["8_positive_test"]], "negative": [p["checklist"]["8_positive_test"]]},
         }
 
 
@@ -342,8 +351,10 @@ def main() -> int:
         if old is None:
             order.append(rid)
             n_new_gl += 1
-        by_id[rid] = gitleaks_entry(gid, old if old is not None and old.get("kind") != "source-rule" else None, pin) \
-            if old is None or old.get("kind") != "source-rule" else old
+        if old is None or (old.get("history") or {}).get("loaded_by_join"):
+            by_id[rid] = gitleaks_entry(gid, None, pin)          # made by this tool: rebuilt
+        elif old.get("kind") != "source-rule":
+            by_id[rid] = gitleaks_entry(gid, old, pin)           # one of the 17 older entries: converted once
     n_retired = retire_replaced(by_id)
     if "CHANNEL-UNREAD:destination-not-read" not in by_id:
         order.append("CHANNEL-UNREAD:destination-not-read")

@@ -46,6 +46,7 @@ def test_with_the_map_off_channel_is_handed_nothing(monkeypatch):
     assert "destination_reading" not in d.ministers["CHANNEL"].diagnostics
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_a_reading_sent_by_the_caller_is_never_used():
     c = coordinator(False)
     see_secret(c)
@@ -69,6 +70,7 @@ def test_secret_then_commit_message_with_a_link():
     assert d.ministers["CHANNEL"].diagnostics["destination_reading"] == {"read": "live-map", "kinds": {}, "noted": {"url": 1}}
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_secret_then_a_real_send_is_blocked_with_the_map_on_too():
     for map_on in (False, True):
         c = coordinator(map_on)
@@ -100,6 +102,7 @@ def test_a_written_phone_number_after_a_secret_counts_today_and_is_noted_with_th
     assert channel(call(on, "Bash", command='echo "call +44 20 7946 0958"'))[0] == "BLOCK"      # map union (owner 6 Dec 2026, 'Fix: use both readings'; docs/map-union-plan.md): the map only adds, so written text counts as with the map off
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_mail_to_a_new_recipient_after_a_secret_is_blocked_and_a_co_author_line_is_not():
     on = coordinator(True)
     see_secret(on)
@@ -133,6 +136,7 @@ def test_a_write_that_kavach_blocked_staged_nothing():
     assert channel(call(on, "Bash", command="npm publish"))[0] == "ALLOW"
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_without_the_map_the_same_write_is_judged_at_the_write_as_today():
     off = coordinator(False)
     see_secret(off)

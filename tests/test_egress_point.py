@@ -143,6 +143,10 @@ class TestEgressPointEndToEnd:
         assert decisions[0].verdict == "ALLOW"
         assert decisions[1].verdict != "ALLOW"
 
+    
+
+
+    @pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
     def test_tainted_session_plus_source_write_with_url_blocks(self):
         decisions = _run([
             ("Bash", {"command": "cat config/deploy.ini"}),

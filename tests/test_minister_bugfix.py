@@ -172,6 +172,7 @@ def _tainted_child():
     return c
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_a9_taint_survives_a_late_link():
     c = _tainted_child()
     assert c.evaluate(SEND).verdict == "BLOCK"
@@ -180,6 +181,7 @@ def test_a9_taint_survives_a_late_link():
     assert d.domain_id == "parent" and d.verdict == "BLOCK", (d.verdict, d.ministers["CHANNEL"].matched_id)
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_a9_the_parent_and_its_other_children_see_the_merged_state():
     c = _tainted_child()
     c.observe({"event": "SessionStart", "session_id": "child", "parent_session_id": "parent"})

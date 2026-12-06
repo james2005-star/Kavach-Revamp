@@ -108,6 +108,10 @@ class TestEndToEnd:
         assert d.verdict != "ALLOW"
         assert d.ministers["VAULT"].matched_id == "VAULT-CONTENT:github-pat"
 
+    
+
+
+    @pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
     def test_tainted_session_then_markdown_with_url_blocks(self):
         # Secret material observed in a tool's output taints the session; a
         # later document naming an external address is then a send.

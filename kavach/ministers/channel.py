@@ -242,7 +242,10 @@ class ChannelMinister:
             prov_scan, _records = ct.check_provenance(
                 text, prov, account_email=account_email, user_instruction=_opt_str(ctx, "user_instruction"),
                 tool_output=_opt_str(ctx, "tool_output"), selection=old_sel, from_root=False)
-            if result is None and prov_scan is not None:
+            # new-only base pending group `old-provenance` (KAVACH_OLD_PROVENANCE=on|off): the July classes speak only
+            # while their registry entry is active (new-only join, inventory section 7)
+            from .. import rule_registry
+            if result is None and prov_scan is not None and rule_registry.is_active(prov_scan.matched_id):
                 result = scan_to_result(prov_scan, self.name)
         if result is None:
             result = MinisterResult(minister=self.name, verdict="ALLOW", reason="CHANNEL: no rule matched")

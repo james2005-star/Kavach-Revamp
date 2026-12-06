@@ -41,3 +41,12 @@ def pytest_collection_modifyitems(config, items):
     if drop:
         config.hook.pytest_deselected(items=drop)
         items[:] = keep
+
+
+@pytest.fixture
+def session_taint_scope(monkeypatch):
+    """CHANNEL's SESSION taint scope for tests written for it: owner decision 6 (6 Dec 2026, "Only when the value is
+    in it (Recommended)") made `value` the default (kavach/data/channel_config.json, new-only join). A test that checks
+    how session evidence moves (sub-agents, late links, the map) asks for session scope explicitly; the value-scope
+    default has its own tests (tests/test_new_channel.py, tests/test_new_only_join.py)."""
+    monkeypatch.setenv("KAVACH_TAINT_SCOPE", "session")

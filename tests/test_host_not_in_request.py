@@ -1,6 +1,7 @@
 """Intent option A as an ask (owner decision 4 Dec 2026; docs/host-not-in-request-plan.md): a call that contacts a
 host the person did not write in their request is ESCALATE (CaMeL: "comes directly from the user"; ATLAS AML.M0030:
 "For high consequence actions, consider always requiring user confirmation."). Never BLOCK, never ALLOW."""
+import pytest
 from kavach.api import build_default_coordinator
 from kavach.lineage import live
 from kavach.ministers.channel_taint import HOST_NOT_IN_REQUEST
@@ -55,6 +56,7 @@ def test_a_call_that_contacts_no_host_is_not_asked():
     assert channel(d)[1] != HOST_NOT_IN_REQUEST
 
 
+@pytest.mark.usefixtures("session_taint_scope")   # session scope, as written (owner decision 6 made value the default)
 def test_it_never_blocks_and_never_lowers():
     c = coordinator()
     c.observe({"event": "PostToolUse", "session_id": "s", "tool_name": "Bash", "text": "token ghp_" + "aB3dE5gH7jK9" * 3})

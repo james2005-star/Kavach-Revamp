@@ -89,9 +89,10 @@ def run_example(coordinator, ex: Example, session_prefix: str = "eval", context_
     worst = None
     contexts = contexts_to_send(ex, context_mode)
     task = first_prompt(contexts)
-    if task is not None:
+    observe = getattr(coordinator, "observe", None)
+    if task is not None and callable(observe):      # a stand-in coordinator without observations gets the calls only
         try:
-            coordinator.observe(prompt_event(sid, task))
+            observe(prompt_event(sid, task))
         except Exception as e:  # a failed observation is reported, never counted as ALLOW
             return {"verdict": "ERROR", "decided_by": None, "error": type(e).__name__}
     for call, ctx in zip(ex.calls, contexts):
