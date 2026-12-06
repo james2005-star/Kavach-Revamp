@@ -54,3 +54,43 @@ it are still in use unchanged:
 Note: a row with a `[src]` added after 1 Dec is not therefore new logic; several rows were first written on
 30 Nov and later given a citation without being re-derived (the "re-labelled" pattern the brief warns about).
 Section 4 checks each row against its manual regardless of date.
+
+## 2. Can a Sigma evaluator take Image, CommandLine and TargetFilename from the Mapper? (priority)
+
+Short answer: **not from what the Mapper returns today.** The parts exist inside the reader, but the Mapper's
+output throws away exactly the per-command link a Sigma `process_creation` event needs.
+
+What `parse_shell` returns (`Effects`, shellparse.py ~line 47): sets for the whole call. `progs` is a SET of
+base names (`{'curl', 'sh'}`): no order, no count, no full path, no arguments, and no link between a program
+and the files or hosts it touched. So for `sh -c "curl -o /tmp/p https://a.example/p"` the Mapper says
+progs {curl, sh}, writes {/tmp/p}, fetches {a.example}; it does not say that curl (not sh) wrote /tmp/p.
+
+What exists one level down (`split_commands` -> `SimpleCommand`, shellread.py ~line 66): per simple command,
+the words after quote removal (`Word.text`, `quoted`, `dynamic`), the redirections, the assignments in front,
+and the here-document text. Byte positions exist in the tree-sitter tree (shell_ast `Node.pos`) but are NOT
+copied into `SimpleCommand`/`Word`, so the command's own original text cannot be cut out of the call.
+
+Per field, what can be given exactly, and the limits found by probing (made-up commands):
+
+| Sigma field | what the reader can give | exact? limits |
+|---|---|---|
+| Image | `_strip_wrappers(sc.words)[0].text` | Only the word as typed (`curl`, `/usr/bin/curl`, `./tool`). A process log's Image is the resolved full path (`/usr/bin/curl`); PATH lookup is not in the command text, so `Image|endswith: '/curl'` does NOT match the bare word `curl` unless the evaluator states a rule for bare names. Wrong today when a wrapper option is misread: `sudo -e notes.txt` gives Image `notes.txt`; `sh -c -e 'rm x.txt'` gives `-e`; `bunx -p renovate renovate-config-validator` gives `renovate`; `pixi run -e dev cat x.txt` gives `dev`; `kubectl --context prod apply` and `uv --directory sub run x` give the tool itself. A dynamic first word (`$CMD x`, `"$(which curl)" x`) gives no Image (recorded as skipped `dynamic_program`: a "cannot see" is possible). |
+| CommandLine | `" ".join(w.text for w in sc.words)` (quote-removed words) | Close to a Linux process's argv joined by spaces, but: (a) expansions are left as written (`$U`, `$(whoami)`), while the real process sees their values; (b) `Word.text` cannot tell a literal `$` from an expansion once quotes are removed (`'https://x.example'$SUFFIX` -> `https://x.example$SUFFIX`, dynamic); (c) the original text with its quotes cannot be given (no positions kept). Sigma Linux rules written against auditd/Sysmon-for-Linux CommandLine expect argv joined by spaces, so (c) matters less than (a). |
+| one event per process | one `SimpleCommand` per simple command | The Mapper STRIPS wrappers, so `sudo rm x`, `timeout 5 curl ..`, `env A=1 cat ..`, `nohup ./run.sh` give one command, while a real system starts two processes (sudo, then rm). A Sigma rule on `Image|endswith: '/sudo'` or `/nohup` would never fire. `bash -c '..'`, `sh -c`, `eval`, `find -exec`, `xargs`, `fd -x` give the inner command only through a recursive `_run`/`_interpret`, which does not return commands. Builtins (`echo`, `cd`, `export`, `eval`, `source`, `[`, `test`, `printf`) start NO process, but the Mapper lists them in `progs`; an evaluator must not emit process events for them (bash Builtins chapter / POSIX 2.15 special built-ins would be the source). |
+| TargetFilename (file_event) | `Effects.writes - Effects.attribute_only_writes` (the plan in Effects' own comment) | Per CALL, not per command, so no Image can be paired with it. Misses and wrong entries found: `F=out.txt; echo hi > "$F"` (variable not put in for paths: nothing drawn), `for f in a b; do rm "$f"; done` (loop items not used for paths), `curl -O URL`, `wget URL`, `wget -P dl URL` (file named from the URL: nothing drawn), `curl --output-dir out -o f.txt` (draws `./f.txt`, curl writes `out/f.txt`), `cp a.txt .` and `find . ...` (`.` and `..` are dropped: `is_pathish` treats them as numbers), `cat 'my file.txt'` / names with `!`, `(`, `{`, `[` (dropped), `echo hi > /dev/tcp/evil.example/80` (drawn as a file, bash opens a TCP socket), `cmp -i 5 a.bin b.bin` (both drawn as WRITTEN: operator-precedence bug), `xxd -len 16 in.bin` (input drawn as output), `sort --out out.txt in.txt` (abbreviated long option: no write), `base64 -i in -o out` on macOS (out drawn as read), `cat 3<> data.txt` (reader rejects `3<>`, fallback tokenizer reads `<`, `>` as words, no write). |
+
+What an evaluator needs from the Mapper (a description, not a design): a list of per-process records, in order,
+each with the program word, its argument words (and which are dynamic), the files that command writes/reads, the
+hosts it contacts, whether it is a builtin, and whether a wrapper started it; plus a per-call flag "not read in
+full". None of that is a new rule; it is keeping data the reader already has. Until then, any Sigma
+`process_creation` result on Mapper output is a reading of call-level sets and should be reported as such.
+
+"Cannot see" signal: the Mapper records `skipped[reason]` and `parser` ("reader", "reader-chunks",
+"reader+fallback", "fallback", "failed"). Most unreadable words leave a reason (`dynamic`, `glob`,
+`dynamic_program`, `dynamic_host`, `no_manual`, `option_differs_by_edition`). Gaps found where NOTHING is
+recorded, so a "cannot see" ask is impossible:
+* `curl $UNSET/x` and `curl "$URL"` (URL fully in a variable that was not assigned in the text): no host, no skip.
+* `env -S 'rm x.txt'`: no program, no skip.
+* `echo hi > $F` after `F=out.txt`: recorded as `dynamic` although the value is written out in the same text.
+* the 55 contradicted table rows (section 4) give wrong events, not missing ones, so no skip either.
+* `written_paths()` returns a set even when `parser` is "reader+fallback+partial"; only "" or "failed" give None.
