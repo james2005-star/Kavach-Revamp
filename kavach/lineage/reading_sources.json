@@ -2143,7 +2143,7 @@
     "Use the file name \"\\-\" (a single dash) to use stdin instead of a given file. Alternately, the file name \".\" (a single period) may be specified instead of \\&\"\\-\" to use stdin in non\\-blocking mode",
     "(HTTP) This posts data similarly to \\fI\\-d, \\-\\-data\\fP but without the special interpretation of the @ character."
    ],
-   "quote_copy": "kavach-data/standards/secret-file-sources/curl.1",
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/curl.1",
    "quote_copy_sha256": "02f128a7c08a702d5993f7617a591e9a0b8a1f0e2d83b1735a55d3b12cd3c4e9",
    "quote_date_read": "2026-12-06"
   },
@@ -2158,7 +2158,7 @@
     "\\fB\\-\\-post\\-data\\fR sends \\fIstring\\fR as data, whereas \\fB\\-\\-post\\-file\\fR sends the contents of \\fIfile\\fR.",
     "\\fB\\-\\-body\\-data\\fR sends \\fIstring\\fR as data, whereas \\fB\\-\\-body\\-file\\fR sends the contents of \\fIfile\\fR."
    ],
-   "quote_copy": "kavach-data/standards/secret-file-sources/wget.1",
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/wget.1",
    "quote_copy_sha256": "2121a43fb62ce56aa78a8b5d995173abfa0fc146e02f54c15efe4a21795ab17b",
    "quote_date_read": "2026-12-06"
   },
@@ -2172,7 +2172,7 @@
    "quote": [
     "To send a message to one or more people, .Nm can be invoked with arguments which are the names of people to whom the mail will be sent. You are then expected to type in your message,"
    ],
-   "quote_copy": "kavach-data/standards/secret-file-sources/mail.1",
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mail.1",
    "quote_copy_sha256": "90f51ea97de19e6b4b46b398acab301725f37b54a7db5cde9ce2e5aa5459e993",
    "quote_date_read": "2026-12-06"
   },
@@ -2186,7 +2186,7 @@
    "quote": [
     "By default, Postfix \\fBsendmail\\fR(1) reads a message from standard input until EOF or until it reads a line with only a \\fB.\\fR character, and arranges for delivery."
    ],
-   "quote_copy": "kavach-data/standards/secret-file-sources/sendmail.1",
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/sendmail.1",
    "quote_copy_sha256": "8289e0cb2d75661f98e33b732dd48010a408ec92490e708136ddae05a0e08831",
    "quote_date_read": "2026-12-06"
   }
