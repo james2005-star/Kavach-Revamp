@@ -390,10 +390,12 @@ class LiveMap:
         self._settle(akey, call)
 
     def _file_facts(self, akey: str, call: dict, st: MapState) -> None:
-        """Note the files this call saves with curl or wget (the rule's own reader,
-        `written_files.downloads`, so what counts as a download is unchanged) and the other files it
-        writes (the map's own `writes_by_path` for this call). A blocked call is never noted."""
-        from .. import toolshape, written_files
+        """Note the files this call saves with curl or wget (the one download record's reader,
+        `download_record.saved_files`, from the curl(1) and wget(1) manuals; new-only join W5 replaces the old
+        `written_files.downloads` of 30 Nov) and the other files it writes (the map's own `writes_by_path` for
+        this call). A blocked call is never noted."""
+        import os
+        from .. import download_record, toolshape, written_files
         raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
         command = toolshape.command_of(str(call.get("raw_name") or ""), raw if isinstance(raw, dict) else {})
         cwd = call.get("cwd") if isinstance(call.get("cwd"), str) else None
@@ -401,12 +403,11 @@ class LiveMap:
         self._fact_no += 1
         call["_fact_no"] = no
         saved = set()
-        for path, url in (written_files.downloads(command) if isinstance(command, str) else []):
-            absolute = written_files._absolute(path, cwd)
-            if absolute is None:                # cannot be told: the rule could never match it either
-                continue
+        for absolute, host in (download_record.saved_files(command, cwd) if isinstance(command, str) else []):
+            if not isinstance(absolute, str) or not os.path.isabs(absolute) or absolute.startswith("/~"):
+                continue                        # cannot be told: the rule could never match it either
             saved.add(absolute)
-            self.file_facts.append((no, "download", absolute, akey, shellparse.host_of(url)))
+            self.file_facts.append((no, "download", absolute, akey, host or None))
         known = {f[2] for f in self.file_facts if f[1] == "download"}
         for p in sorted(st.writes_by_path):
             for absolute in {p, "/private" + p if p.startswith("/tmp/") else p}:

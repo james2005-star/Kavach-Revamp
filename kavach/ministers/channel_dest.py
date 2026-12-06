@@ -276,6 +276,15 @@ def _read_arguments(cd: CallDestinations, args: Any, outbound: bool) -> None:
             cd.add(Dest(e, "email", _email_host(e), True, "argument"))
 
 
+def argument_destinations(args: Any) -> bool:
+    """Does a call of no known kind (not a write, command, read or spawn) carry a destination in its arguments?
+    The same argument reader `read` uses for such calls (X3); an unreadable argument URL counts (CWE-636: not
+    knowing is not "no destination"). Used by `actionkind.classify` (new-only join W4)."""
+    cd = CallDestinations()
+    _read_arguments(cd, args if isinstance(args, dict) else {}, outbound=True)
+    return bool(cd.dests or cd.unread)
+
+
 def _add_map(cd: CallDestinations, reading: Any) -> None:
     """X7: the live map's reading of this call only adds (owner decision 6 Dec 2026)."""
     if not isinstance(reading, dict) or not isinstance(reading.get("shape"), str):

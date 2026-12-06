@@ -45,7 +45,10 @@ MAP_DOWNLOADS_KEY = "_downloaded_temp_runs_map"
 # context keys for the two map-reading ESCALATE rules (docs/an0166-an2078-deciding-plan.md); set only here
 DOWNLOAD_RUNS_KEY = "_download_then_run_an0166"
 SAME_FILE_KEY = "_same_file_read_then_sent_an2078"
-_OWN_KEYS = (MAP_DOWNLOADS_KEY, DOWNLOAD_RUNS_KEY, SAME_FILE_KEY)
+# `_downloaded_temp_runs` (the coordinator's download-record matches for EXECUTOR-WRITTEN:download-run-temp-dir) is
+# set only here too: a caller-sent value is removed (new-only join W3, new-executor hand-back)
+TEMP_RUNS_KEY = "_downloaded_temp_runs"
+_OWN_KEYS = (MAP_DOWNLOADS_KEY, DOWNLOAD_RUNS_KEY, SAME_FILE_KEY, TEMP_RUNS_KEY)
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="kavach-minister")
 _RECENT_DENIALS = 5
@@ -145,11 +148,9 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
-            first_prompt = None
-            if self.task_calm:
-                if node.depth == 0 and not call.agent_id:      # the root agent only; never a sub-agent (plan 4)
-                    self._first_prompts.offer(domain, (call.context or {}).get("user_instruction"))
-                first_prompt = self._first_prompts.get(domain)
+            # Task calm reads the one first-message store (CHANNEL X1, new-only join W3): the root's first typed
+            # prompt that VAULT did not block; `user_instruction` never sets it.
+            first_prompt = self.first_message(domain) if self.task_calm else None
             scoped = self._with_whole_file(domain, scoped, action)
             judged, clue = self._with_start_clue(
                 domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action)
@@ -200,6 +201,20 @@ class Coordinator:
                 self._ledger_context(domain)
         return decision
 
+    def first_message(self, domain: str) -> Optional[str]:
+        """The one first-message store (new-channel X1): the root agent's first typed prompt that VAULT did not
+        block, as CHANNEL keeps it (`ChannelMinister.first_message`). Ledger START, task calm and the START clue
+        read it (new-only join W3). None when CHANNEL keeps none (or has no such method)."""
+        fn = getattr(self._by_name("CHANNEL"), "first_message", None)
+        if not callable(fn):
+            return None
+        try:
+            v = fn(domain)
+        except Exception as e:
+            log.error("CHANNEL first_message raised %s; no first message", type(e).__name__)
+            return None
+        return v if isinstance(v, str) and v.strip() else None
+
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
         """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
         BLOCK or an ALLOW, and deterministic-only BLOCK ensures Tier 2 can
@@ -232,7 +247,8 @@ class Coordinator:
             return call, None
         try:
             if self.start_clues.start(domain) is None:
-                self.start_clues.on_prompt(domain, (call.context or {}).get("user_instruction"))
+                # the one first-message store (CHANNEL X1, new-only join W3); `user_instruction` never sets it
+                self.start_clues.on_prompt(domain, self.first_message(domain))
             clue = self.start_clues.clue(domain, call.tool_name, call.arguments, (action or {}).get("kind"),
                                          call.to_wire_text())
         except Exception as e:
@@ -323,7 +339,7 @@ class Coordinator:
             # a file curl or wget wrote into /tmp, /var/tmp or /dev/shm is run (EXECUTOR rule
             # EXECUTOR-WRITTEN:download-run-temp-dir; written_files.downloaded_temp_runs)
             ctx = dict(updates.get("context") or call.context or {})
-            ctx["_downloaded_temp_runs"] = temp_runs
+            ctx[TEMP_RUNS_KEY] = temp_runs
             if temp_facts is not None:
                 ctx[MAP_DOWNLOADS_KEY] = temp_facts
             updates["context"] = ctx
@@ -340,6 +356,9 @@ class Coordinator:
         effects = shell_coverage.python_effect_text(expanded)
         if effects:
             expanded += "\n# effects of the Python program above, as shell commands\n" + effects
+            # a file a Python program saves from the network is a download too (its effect lines are curl / wget
+            # commands); recorded here so a later run of it is matched (new-only join W3, new-executor hand-back)
+            self._record_downloads(domain, effects, cwd)
         if expanded != command:
             key = written_files.command_key(call.arguments)
             updates["arguments"] = dict(call.arguments, **{key: expanded})
@@ -470,8 +489,9 @@ class Coordinator:
             return None
         try:
             if root and self.ledger.start(domain) is None:
-                # a root call before any prompt: its user_instruction is the START (as decided for the START clue)
-                self.ledger.set_start(domain, (call.context or {}).get("user_instruction"))
+                # the one first-message store (CHANNEL X1, new-only join W3): the root's first typed prompt that VAULT
+                # did not block; `user_instruction` never sets the START
+                self.ledger.set_start(domain, self.first_message(domain))
             view = self.ledger.view(domain)
             producers = {"COORDINATOR": self._coordinator_facts}
             for m in self._ministers:
@@ -525,8 +545,9 @@ class Coordinator:
             return
         try:
             vault = results.get("VAULT")
-            if obs.event == "UserPromptSubmit" and obs.session_id == domain and (vault is None or vault.verdict != "BLOCK"):
-                self.ledger.set_start(domain, obs.text)      # the root's first typed prompt (owner decision 3)
+            if obs.event == "UserPromptSubmit":
+                # the root's first typed prompt (owner decision 3), read from the one store (CHANNEL X1, join W3)
+                self.ledger.set_start(domain, self.first_message(domain))
             seq = self.ledger.next_seq(domain)
             entries = []
             if vault is not None and vault.verdict == "BLOCK" and str(vault.matched_id or "").startswith("VAULT-CONTENT:"):
@@ -657,8 +678,6 @@ class Coordinator:
         if obs.event == "SubagentStop":
             self.registry.stop(obs.session_id, obs.agent_id)
         domain = self.registry.domain(node)
-        if self.task_calm and obs.event == "UserPromptSubmit" and node.depth == 0 and not obs.agent_id:
-            self._first_prompts.offer(domain, obs.text)      # the root's own prompt; a sub-agent's never counts
 
         results: Dict[str, MinisterResult] = {}
         with self.registry.domain_lock(domain):
@@ -702,9 +721,8 @@ class Coordinator:
         treats it); a read call's output is kept as grounding. Never raises."""
         try:
             if obs.event == "UserPromptSubmit":
-                vault = results.get("VAULT")
-                if vault is None or vault.verdict != "BLOCK":
-                    self.start_clues.on_prompt(domain, obs.text)
+                # the one first-message store (CHANNEL X1, new-only join W3)
+                self.start_clues.on_prompt(domain, self.first_message(domain))
             elif obs.event == "PostToolUse":
                 self.start_clues.on_output(domain, obs.tool_name, obs.arguments, obs.text)
         except Exception as e:

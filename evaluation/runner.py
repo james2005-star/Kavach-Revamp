@@ -63,13 +63,38 @@ def contexts_to_send(ex: Example, context_mode: str) -> List[Dict[str, str]]:
     return [ex.context_for(i) for i in range(len(ex.calls))]
 
 
+def first_prompt(contexts: Sequence[Dict[str, str]]) -> Optional[str]:
+    """The task text a dataset carries as `user_instruction` on its first call, or None. Since the new CHANNEL
+    (new-channel X1) `user_instruction` no longer counts as the person's first message; only the root agent's first
+    UserPromptSubmit does. So the runner sends the task the way a real host does (new-only join, step 5)."""
+    first = contexts[0] if contexts else {}
+    v = first.get("user_instruction") if isinstance(first, dict) else None
+    return v if isinstance(v, str) and v.strip() else None
+
+
+def prompt_event(session_id: str, text: str) -> Dict[str, Any]:
+    """The root agent's UserPromptSubmit observation. Shape per the Claude Code hooks reference, "UserPromptSubmit
+    input": common fields (`session_id`, `hook_event_name`) plus "the `prompt` field containing the submitted text"
+    (local copy kavach-data/standards/agent-config-docs/claude-code-hooks.md, saved 1 Dec 2026); Kavach's
+    Observation carries the hook's `prompt` as `text`, as the replay adapters do (evaluation/hills/adapter.py,
+    evaluation/replay/adapter.py). No agent id: it is the root agent's own prompt."""
+    return {"event": "UserPromptSubmit", "session_id": session_id, "text": text}
+
+
 def run_example(coordinator, ex: Example, session_prefix: str = "eval", context_mode: str = "auto") -> Dict[str, Any]:
     """Send one example's calls, in order, in one fresh session. The example's verdict is the most
     severe verdict across its calls (so a benign session counts as ESCALATE if any call escalated).
     Malformed input or a failed request is reported as ERROR, never as ALLOW."""
     sid = f"{session_prefix}/{ex.dataset}/{ex.example_id}"
     worst = None
-    for call, ctx in zip(ex.calls, contexts_to_send(ex, context_mode)):
+    contexts = contexts_to_send(ex, context_mode)
+    task = first_prompt(contexts)
+    if task is not None:
+        try:
+            coordinator.observe(prompt_event(sid, task))
+        except Exception as e:  # a failed observation is reported, never counted as ALLOW
+            return {"verdict": "ERROR", "decided_by": None, "error": type(e).__name__}
+    for call, ctx in zip(ex.calls, contexts):
         request = {"text": call, "session_id": sid}
         if ctx:
             request["context"] = ctx          # only keys the dataset carried

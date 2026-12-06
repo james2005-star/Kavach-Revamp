@@ -17,6 +17,8 @@ technique tag's tactics from enterprise-attack.json v20.1), through `tactic_mini
 from __future__ import annotations
 
 import json
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -156,9 +158,54 @@ def hits_for_events(events: CallEvents, minister: Optional[str] = None) -> List[
     return out
 
 
+_EVENTS_CACHE: "OrderedDict[str, CallEvents]" = OrderedDict()
+_EVENTS_LOCK = threading.Lock()
+_EVENTS_CACHE_SIZE = 64
+
+
+def _events(tool: str, args: dict, cwd: Optional[str]) -> CallEvents:
+    """The call's events, built once per call: VAULT, CHANNEL and EXECUTOR each ask for their own hits on the
+    same call (new-only join W2), so the events are kept for the last few calls (same inputs, same events)."""
+    create = bool(config().get("auditd_write_is_create"))
+    try:
+        key = json.dumps([tool, args, cwd, create], sort_keys=True, default=str)
+    except (TypeError, ValueError):
+        return call_events(tool, args, cwd, create)
+    with _EVENTS_LOCK:
+        got = _EVENTS_CACHE.get(key)
+        if got is not None:
+            _EVENTS_CACHE.move_to_end(key)
+            return got
+    got = call_events(tool, args, cwd, create)
+    with _EVENTS_LOCK:
+        _EVENTS_CACHE[key] = got
+        while len(_EVENTS_CACHE) > _EVENTS_CACHE_SIZE:
+            _EVENTS_CACHE.popitem(last=False)
+    return got
+
+
 def hits(tool: str, args: dict, cwd: Optional[str], minister: Optional[str] = None) -> Tuple[List[Hit], CallEvents]:
-    events = call_events(tool, args, cwd, bool(config().get("auditd_write_is_create")))
+    """Hits of the rules that `minister` owns (None: every rule). Each rule has exactly ONE owner (`owner_of`,
+    tactic mapping with a tie order), so the three ministers' hit sets never overlap: no hit is counted twice."""
+    events = _events(tool, args, cwd)
     return hits_for_events(events, minister), events
+
+
+_LEVEL_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+
+
+def deciding(found: List[Hit]) -> List[Hit]:
+    """The hits that give a verdict (BLOCK or ESCALATE by the config's level mapping), strongest first: BLOCK
+    before ESCALATE, then by the rule's own level, then by id (the order EXECUTOR has used since 6 Dec)."""
+    out = [h for h in found if h.verdict in ("BLOCK", "ESCALATE")]
+    out.sort(key=lambda h: (h.verdict != "BLOCK", _LEVEL_ORDER.get(h.rule.level, 9), h.rule.id))
+    return out
+
+
+def shown_hits(found: List[Hit]) -> List[dict]:
+    """Diagnostics form of hits (rule, title, level, verdict, matched event)."""
+    return [{"rule": h.matched_id, "title": h.rule.title, "level": h.rule.level, "verdict": h.verdict,
+             "event": h.event} for h in found]
 
 
 def summary() -> dict:

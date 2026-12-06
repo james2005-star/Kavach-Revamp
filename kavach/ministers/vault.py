@@ -17,7 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import prefilters, scan_to_result, secret_seen
+from . import prefilters, scan_to_result, secret_seen, sigma_vote
 from .. import toolshape
 from ..ai import AIEvidence
 from ..schemas import MinisterResult, Observation, ToolCall
@@ -115,22 +115,28 @@ class VaultMinister:
                                        cwd=cwd if isinstance(cwd, str) else None)
         notes: list = []
         scan = prefilters.check_vault(parsed, notes)
+        # The old doc-write path (`prefilters.scan_vault_content` on README writes, ESCALATE; 17 Oct core) is switched
+        # off (new-vault hand-back; new-only join): a gitleaks finding in what a call writes is the call side below,
+        # and owner decision 2 (6 Dec, "Block (Recommended)") gives it BLOCK.
         doc_hits = None
-        if (scan is None or scan.verdict == "ALLOW") and toolshape.is_doc_write(call.tool_name, call.arguments):
-            doc_hits = prefilters.scan_vault_content(toolshape.write_of(call.tool_name, call.arguments)[1])
         # NEW (X9 / new-vault): gitleaks' default config on what the call writes or carries. Independent of the old
         # prefilter scan above, which the switch-off helper removes.
         call_hits = secret_seen.call_findings(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None)
+        # new-only join W2: the Sigma rules VAULT owns by tactic (credential-access), run as written
+        sigma = sigma_vote.hits(self.name, call)
         out = []
         if call_hits:
             out.append(F.Fact("secret-in-call", self.name, {"rules": secret_seen.rule_ids(call_hits)}))
+        for h in sigma:
+            out.append(F.Fact("noted" if h.verdict == "NOTE" else "rule-hit", self.name,
+                              {"rule": h.matched_id, "cell": h.verdict}))
         if scan is not None:
             out.append(F.Fact("rule-hit", self.name, {"rule": scan.matched_id, "cell": scan.verdict}))
         for n in notes:
             out.append(F.Fact("noted", self.name, {"rule": n.get("rule"), "cell": n.get("table")}))
         if doc_hits:
             out.append(F.Fact("secret-in-document-write", self.name, {"rules": [r for r, _ in doc_hits]}))
-        return F.FactOutput(facts=out, private=(scan, notes, doc_hits, secret_seen.rule_ids(call_hits)))
+        return F.FactOutput(facts=out, private=(scan, notes, doc_hits, secret_seen.rule_ids(call_hits), sigma))
 
     def check(self, call: ToolCall) -> MinisterResult:
         return self.vote(call, None)
@@ -139,7 +145,10 @@ class VaultMinister:
         """VAULT's vote. `private` is its own fact function's output for this call; None computes it here."""
         if private is None:
             private = self.facts(call).private
-        scan, notes, doc_hits, call_rules = private
+        scan, notes, doc_hits, call_rules, sigma = private
+        return sigma_vote.apply(self.name, call, self._vote(call, scan, notes, doc_hits, call_rules), sigma)
+
+    def _vote(self, call: ToolCall, scan, notes, doc_hits, call_rules) -> MinisterResult:
         notes = list(notes)
         result = scan_to_result(scan, self.name, redact_match=True)
         if call_rules:

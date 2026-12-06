@@ -19,11 +19,16 @@ Rule ids are the registered ones; what each rule needs, quoted from its picked s
 
 Severities: none of T1700, AN2080, AML.T0086 states a severity or response. AML.M0030: "Consider blocking the
 automatic invocation of tools or requiring user confirmation"; CaMeL blocks and the user is "asked for explicit
-approval". So read-then-send's BLOCK is the owner's choice (switch KAVACH_READ_THEN_SEND=block|ask, default block).
+approval". So read-then-send's BLOCK is the owner's choice (switch KAVACH_READ_THEN_SEND=block|ask, default block:
+owner decision 5, 6 Dec 2026, "Block (Recommended)"). Switch defaults live in kavach/data/channel_config.json with the
+owner's decisions quoted (KAVACH_TAINT_SCOPE default `value`, decision 6; KAVACH_UNREAD_DESTINATION default `ask`, 7).
 """
 from __future__ import annotations
 
+import json
 import os
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Iterable, List, Optional
 
 from ..schemas import MinisterResult
@@ -41,25 +46,40 @@ TAINT_SCOPE_SWITCH = "KAVACH_TAINT_SCOPE"
 PROVENANCE_CLASSES_SWITCH = "KAVACH_PROVENANCE_CLASSES"
 
 
-def _env(name: str, allowed: Iterable[str], default: str) -> str:
+_CONFIG = Path(__file__).resolve().parent.parent / "data" / "channel_config.json"
+
+
+@lru_cache(maxsize=1)
+def _config() -> dict:
+    """The switch defaults that are owner decisions (kavach/data/channel_config.json, each with the decision quoted;
+    new-only join, 6 Dec 2026)."""
+    return json.loads(_CONFIG.read_text(encoding="utf-8"))
+
+
+def _env(name: str, allowed: Iterable[str], default: Optional[str] = None) -> str:
+    """The switch's value: the environment variable when it holds an allowed value, else the config default."""
+    cfg = _config()
+    if default is None:
+        default = cfg[name]
+    allowed = tuple(cfg.get(f"{name}_allowed") or allowed)
     v = os.environ.get(name, default).strip().lower()
     return v if v in allowed else default
 
 
 def unread_mode() -> str:
-    return _env(UNREAD_SWITCH, ("ask", "none"), "ask")
+    return _env(UNREAD_SWITCH, ("ask", "none"))
 
 
 def read_then_send_mode() -> str:
-    return _env(READ_THEN_SEND_SWITCH, ("block", "ask"), "block")
+    return _env(READ_THEN_SEND_SWITCH, ("block", "ask"))
 
 
 def taint_scope() -> str:
-    return _env(TAINT_SCOPE_SWITCH, ("session", "value"), "session")
+    return _env(TAINT_SCOPE_SWITCH, ("session", "value"))
 
 
 def provenance_classes_on() -> bool:
-    return _env(PROVENANCE_CLASSES_SWITCH, ("on", "off"), "on") == "on"
+    return _env(PROVENANCE_CLASSES_SWITCH, ("on", "off")) == "on"
 
 
 def _source(rule_id: str):
@@ -80,9 +100,10 @@ def _named(d, fm) -> bool:
 
 
 def secret_applies(taint: Any, secret_in_call: Optional[bool]) -> bool:
-    """Is the SECRET row of the verdict table in force for this call? `session` (default): whenever a secret was
-    observed (FIDES: "sound but may be overly conservative"). `value`: only when a secret value the ledger holds is
-    in the call (AML.T0086); when that cannot be told (no ledger values: `secret_in_call` None), session scope."""
+    """Is the SECRET row of the verdict table in force for this call? `value` (default since owner decision 6, 6 Dec
+    2026, "Only when the value is in it"): only when a secret value the ledger holds is in the call (AML.T0086); when
+    that cannot be told (no ledger values: `secret_in_call` None), session scope. `session`: whenever a secret was
+    observed (FIDES: "sound but may be overly conservative")."""
     if not getattr(taint, "tainted", False):
         return False
     if taint_scope() == "value" and secret_in_call is not None:

@@ -20,8 +20,8 @@ from kavach_kg.graph import KG, RULE_LINK_TYPES
 ROOT = Path(__file__).resolve().parents[1]
 # Rebuilt 4 Dec 2026 from the current rule registry, twice (owner decisions; first rebuild 0e7506d39990..., d48a65d20660...; was b964fd1fba51... and aa0aee546db0...).
 # The trial results file kavach_kg/data/kg_trial_v1_results.json was made on the earlier graph and is not re-run.
-V1_SHA256 = "170f39832b7a5d0ca38653c1557893ec36abee9256fe05a27a55c325222dd4bb"   # new-only base 6 Dec 2026: rebuilt after 90 old rules retired (was 5a1543499de2...)   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
-GAPS_SHA256 = "7875e98c8fbb87ddc7096cd838f7eef6db01a7a3742801f059daa7b9ccf54ea7"   # new-only base 6 Dec 2026 (was 4f1bc4e94d62...)   # map-union (was a20e96a87e91...)   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
+V1_SHA256 = "db8b65c3930edecfd3460a9d7d8e45aa8af78f876043aa4551ec2395ee91d8ac"   # new-only join 6 Dec 2026: rebuilt after the Sigma, gitleaks and CHANNEL entries were loaded (was 170f39832b7a...)   # new-only base 6 Dec 2026: rebuilt after 90 old rules retired (was 5a1543499de2...)   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
+GAPS_SHA256 = "aa6cb7449af39ed530b4fabe4187ac15674fa500791f5e4d9661dd7aa6353dde"   # new-only join 6 Dec 2026 (was 7875e98c8fbb...)   # new-only base 6 Dec 2026 (was 4f1bc4e94d62...)   # map-union (was a20e96a87e91...)   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
 
 
 @pytest.fixture(scope="module")

@@ -140,7 +140,8 @@ def test_the_source_check_rejects_a_bad_id_or_a_missing_sentence(bad):
 
 def test_a_broken_entry_is_reported():
     """The checker itself: a missing field, an unknown class, a live rule with no source, a bad id."""
-    good = dict(BY_ID["EXECUTOR-PREFILTER:fetch-to-temp-dir"])   # was ssh-dir, retired 6 Dec (new-only base)
+    # was ssh-dir (retired 6 Dec, new-only base), then fetch-to-temp-dir (replaced by Sigma, new-only join)
+    good = dict(BY_ID["EXECUTOR-PREFILTER:ci-workflow-run-block"])
     assert rule_registry.problems([good]) == []
     for broken in ({k: v for k, v in good.items() if k != "asserts"},
                    dict(good, **{"class": "something-else"}),

@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAP_JSON = ROOT / "kavach_kg" / "data" / "kg_gaps_v1.json"
 GAP_MD = ROOT / "docs" / "knowledge-graph-gaps.md"
 V1_GRAPH = ROOT / "kavach_kg" / "data" / "kg_v1.json"
-V1_SHA256 = "170f39832b7a5d0ca38653c1557893ec36abee9256fe05a27a55c325222dd4bb"   # new-only base 6 Dec 2026: rebuilt after 90 old rules retired (was 5a1543499de2...)   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)   # rebuilt 4 Dec 2026 from the current registry, again after joining (owner decisions); accepted on kg-v1 (a199ef7): b964fd1fba51...
+V1_SHA256 = "db8b65c3930edecfd3460a9d7d8e45aa8af78f876043aa4551ec2395ee91d8ac"   # new-only join 6 Dec 2026: rebuilt after the Sigma, gitleaks and CHANNEL entries were loaded (was 170f39832b7a...)   # new-only base 6 Dec 2026: rebuilt after 90 old rules retired (was 5a1543499de2...)   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)   # rebuilt 4 Dec 2026 from the current registry, again after joining (owner decisions); accepted on kg-v1 (a199ef7): b964fd1fba51...
 FLOW_KINDS = {"action", "condition", "AND_operator", "OR_operator"}
 
 

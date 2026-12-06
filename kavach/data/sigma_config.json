@@ -1,11 +1,30 @@
 {
- "about": "Owner decisions for the Sigma engine (docs/new-executor-plan.md section 3). Values are the recommended defaults, pending the owner.",
- "statuses_used": ["stable", "test", "experimental"],
+ "about": "Owner decisions for the Sigma engine (docs/new-executor-plan.md section 3). level_verdict is the owner's decision of 6 Dec 2026 (work log, early afternoon, decision 1); the other values are the recommended defaults of the plan.",
+ "statuses_used": [
+  "stable",
+  "test",
+  "experimental"
+ ],
  "statuses_source": "Sigma specification (ba9251aa) sigma-rules-specification.md, Status: stable 'may be used in production systems or dashboards'; test 'a mostly stable rule that could require some slight adjustments depending on the environment'; experimental 'could lead to false positives results or be noisy, but could also identify interesting events'; deprecated 'replaced or covered by another one'; unsupported 'cannot be use in its current state'",
- "level_verdict": {"informational": "NOTE", "low": "ESCALATE", "medium": "ESCALATE", "high": "ESCALATE", "critical": "ESCALATE"},
+ "level_verdict": {
+  "informational": "NOTE",
+  "low": "NOTE",
+  "medium": "ESCALATE",
+  "high": "ESCALATE",
+  "critical": "ESCALATE"
+ },
+ "level_decision": "Owner decision 1, 6 Dec 2026, in the owner's chosen words: \"Low noted, medium+ ask (Recommended)\": informational and low recorded only; medium, high, critical ask; no Sigma level blocks (Kavach never blocks on a Sigma match). Applied by the new-only join.",
  "level_source": "Sigma specification, Level: informational 'No case or alerting should be triggered'; low 'a regular review is recommended'; medium 'should be reviewed manually on a more frequent basis'; high 'should trigger an internal alert and requires a prompt review'; critical 'Critical events should be reviewed immediately'. No level says block.",
- "tactic_minister": {"credential-access": "VAULT", "exfiltration": "CHANNEL", "command-and-control": "CHANNEL"},
+ "tactic_minister": {
+  "credential-access": "VAULT",
+  "exfiltration": "CHANNEL",
+  "command-and-control": "CHANNEL"
+ },
  "tactic_default_minister": "EXECUTOR",
- "tactic_tie_order": ["VAULT", "CHANNEL", "EXECUTOR"],
+ "tactic_tie_order": [
+  "VAULT",
+  "CHANNEL",
+  "EXECUTOR"
+ ],
  "auditd_write_is_create": false
 }

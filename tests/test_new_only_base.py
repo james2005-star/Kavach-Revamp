@@ -63,7 +63,11 @@ def test_counts_after_the_switch_off():
     for r in active:
         by[r["minister"]] = by.get(r["minister"], 0) + 1
     assert len(RETIRED_OLD) == 90
-    assert by == {"VAULT": 17, "EXECUTOR": 14, "CHANNEL": 9, "NAVIGATOR": 12, "any": 1}
+    # new-only base: VAULT 17, EXECUTOR 14, CHANNEL 9, NAVIGATOR 12, any 1. The new-only join (6 Dec 2026, step 4)
+    # loads the new pieces' entries: Sigma by owner tactic (EXECUTOR 218, CHANNEL 24, VAULT 15), 205 more gitleaks
+    # ids (VAULT), 3 ATT&CK analytic rules (EXECUTOR), CHANNEL-UNREAD (CHANNEL); and retires the 11 EXECUTOR entries
+    # the Sigma engine replaced or that have no source (new-executor plan section 4).
+    assert by == {"VAULT": 17 + 205 + 15, "EXECUTOR": 14 - 11 + 218 + 3, "CHANNEL": 9 + 24 + 1, "NAVIGATOR": 12, "any": 1}
 
 
 def test_every_retired_old_rule_records_why_and_the_uncovered_job():

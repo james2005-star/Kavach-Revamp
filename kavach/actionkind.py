@@ -117,8 +117,12 @@ def classify(tool_name: str, arguments: Optional[Mapping[str, Any]], cwd: Option
         return Action("read", False, workspace, tuple(paths))
     if any(k in args for k in _SPAWN_KEYS):
         return Action("spawn", False, workspace, tuple(paths))
-    from .ministers import channel_taint as ct      # late: channel_taint imports toolshape
-    if ct.destination_values(ct.ParsedCall(tool=tool_name, args=dict(args), raw_text="")):
+    # A call with a destination is a send. Read by CHANNEL's one destination reader for arguments (new-channel X3 /
+    # X5: a whole argument value that is one URL with a valid host, or one whole email address; a URL whose host is not
+    # a host is an unread destination and still makes the call a send). Replaces the old July reader
+    # `channel_taint.destination_values` (new-only join W4).
+    from .ministers import channel_dest      # late: channel_dest imports this module
+    if channel_dest.argument_destinations(args):
         return Action("send", False, workspace, tuple(paths))
     if any(isinstance(args.get(k), str) and args[k].strip() for k in _PROMPT_KEYS):
         return Action("spawn", False, workspace, tuple(paths))

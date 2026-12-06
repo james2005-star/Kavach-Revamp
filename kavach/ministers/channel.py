@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from . import channel_dest, channel_reading, channel_send, channel_taint as ct, declared_value_rule, observed_source, scan_to_result
+from . import channel_dest, channel_reading, channel_send, channel_taint as ct, declared_value_rule, observed_source, scan_to_result, sigma_vote
 from .host_syntax import is_loopback_host
 from .. import facts as _facts
 from .. import start_clue
@@ -262,6 +262,9 @@ class ChannelMinister:
         send_clue = ctx.get(start_clue.SEND_KEY)
         if result.verdict == "ALLOW" and isinstance(send_clue, dict):
             result = start_clue.send_escalation(result, send_clue, taint, self._sends_out(send_clue, cd))
+        # new-only join W2: the Sigma rules CHANNEL owns by tactic (exfiltration, command-and-control), as written,
+        # with the owner's level mapping; only when stronger than the verdict above (never softens).
+        result = sigma_vote.apply(self.name, call, result)
         result.diagnostics["destination_reading"] = cd.summary()      # counts and kinds, no value
         if result.verdict != "ALLOW" and str(result.matched_id or "").startswith("CHANNEL-TAINT-GENERAL:"):
             ev = taint.source_matched_id if taint.tainted else taint.sensitive_matched_id

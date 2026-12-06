@@ -268,10 +268,13 @@ def record_observed_output(state: SessionTaint, source: str, arguments: dict | N
     arguments: the call's arguments, when the host reports them; used for path
         evidence only.
     secret_in_text: pass VAULT's content verdict when it is already known,
-        otherwise the content rules are run here.
+        otherwise the new trigger is run here: gitleaks' default config through
+        kavach/ministers/secret_seen.py (new-vault X9; new-only join W1). The old
+        `prefilters.scan_vault_content` (17 Oct core) is no longer called.
     Returns the evidence id that was newly recorded, or None."""
     if secret_in_text is None:
-        secret_in_text = bool(prefilters.scan_vault_content(text))
+        from . import secret_seen      # late: secret_seen imports actionkind, which imports this module
+        secret_in_text = secret_seen.secret_in_output(text, source, arguments)
     if secret_in_text:
         return state.source_matched_id if mark_secret(state, source, "secret-in-output") else None
     recorded = None

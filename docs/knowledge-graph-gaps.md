@@ -15,12 +15,12 @@ ever observe a technique; that would be a judgement, and it has no column here.
 |---|---|
 | Chains (ATLAS case studies + Attack Flow flows) | 126 |
 | Techniques used in chain steps | 430 (ATLAS 197, ATT&CK 233) |
-| Techniques covered | 9 (ATLAS 5, ATT&CK 4) |
-| Techniques not covered | 421 |
-| ...by link | direct 6; direct on the parent technique 3; only a weaker link (Sigma tag or Atomic test) 3; weaker link on the parent 4; no link 414 |
+| Techniques covered | 112 (ATLAS 5, ATT&CK 107) |
+| Techniques not covered | 318 |
+| ...by link | direct 76; direct on the parent technique 36; only a weaker link (Sigma tag or Atomic test) 0; weaker link on the parent 0; no link 318 |
 | Steps that state a technique | 1638 |
-| Steps covered | 129 |
-| Chains with at least 2 / 3 / 4 covered steps | 30 / 10 / 6 |
+| Steps covered | 507 |
+| Chains with at least 2 / 3 / 4 covered steps | 49 / 39 / 35 |
 
 ### The ten uncovered techniques that appear in the most chains
 
@@ -35,7 +35,7 @@ ever observe a technique; that would be a judgement, and it has no column here.
 | AML.T0079 | Stage Capabilities | 16 | 20 |
 | AML.T0093 | Prompt Infiltration via Public-Facing Application | 15 | 16 |
 | AML.T0047 | AI-Enabled Product or Service | 15 | 15 |
-| T1059.001 | PowerShell | 13 | 25 |
+| AML.T0054 | LLM Jailbreak | 13 | 13 |
 
 ## What would help most: uncovered techniques
 
@@ -51,7 +51,6 @@ sub-techniques, so it can be larger.
 | AML.T0048 | External Harms | Impact | 6 | 6 |  | 40 | 19 | 4 |  |  |
 | AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 18 | 9 |  |  |
 | AML.T0017 | Develop Capabilities | Resource Development | 12 | 11 |  | 24 | 10 | 1 |  | T1587 (1) |
-| T1059 | Command and Scripting Interpreter | Execution | 5 | 5 | yes | 21 | 5 | 0 |  |  |
 | AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 10 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
 | AML.T0010 | Supply Chain Compromise | Initial Access | 2 | 2 |  | 20 | 5 | 3 | AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195 (3) |
 | AML.T0008 | Acquire Infrastructure | Resource Development | 7 | 7 |  | 19 | 6 | 0 | AML.M0043 | T1583 (1) |
@@ -60,143 +59,101 @@ sub-techniques, so it can be larger.
 | AML.T0012 | Valid Accounts | Initial Access, Privilege Escalation, Lateral Movement | 21 | 17 |  | 17 | 7 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1078 (5) |
 | AML.T0025 | Exfiltration via Cyber Means | Exfiltration | 17 | 17 |  | 17 | 5 | 1 | AML.M0005 |  |
 | AML.T0079 | Stage Capabilities | Resource Development | 20 | 16 |  | 16 | 6 | 2 | AML.M0043 |  |
-| T1070 | Indicator Removal | Stealth | 7 | 6 |  | 16 | 3 | 0 |  |  |
 | AML.T0093 | Prompt Infiltration via Public-Facing Application | Initial Access, Persistence | 16 | 15 |  | 15 | 10 | 6 | AML.M0039 |  |
 | AML.T0047 | AI-Enabled Product or Service | AI Model Access | 15 | 15 |  | 15 | 7 | 1 | AML.M0024 |  |
-| T1566 | Phishing | Initial Access | 3 | 3 |  | 15 | 4 | 0 |  |  |
 | AML.T0043 | Craft Adversarial Data | AI Attack Adaptation | 1 | 1 |  | 15 | 0 | 0 | AML.M0002 AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 AML.M0019 AML.M0040 |  |
 | AML.T0011 | User Execution | Execution | 4 | 4 |  | 14 | 5 | 3 | AML.M0011 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0002 | Acquire Public AI Artifacts | Resource Development | 3 | 3 |  | 14 | 3 | 1 | AML.M0000 |  |
-| T1021 | Remote Services | Lateral Movement | 2 | 2 |  | 13 | 7 | 0 |  |  |
 | AML.T0054 | LLM Jailbreak | Defense Evasion, Privilege Escalation | 13 | 13 |  | 13 | 6 | 4 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
-| T1059.001 | PowerShell | Execution | 25 | 13 | on parent | 13 | 4 | 0 |  |  |
-| T1078 | Valid Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 12 | 9 |  | 13 | 4 | 0 |  |  |
+| T1021 | Remote Services | Lateral Movement | 2 | 2 |  | 13 | 0 | 0 |  |  |
 | AML.T0016 | Obtain Capabilities | Resource Development | 2 | 2 |  | 12 | 6 | 0 | AML.M0001 | T1588 (1) |
 | AML.T0049 | Exploit Public-Facing Application | Initial Access | 15 | 12 |  | 12 | 5 | 0 | AML.M0039 AML.M0042 | T1190 (7) |
-| T1003 | OS Credential Dumping | Credential Access | 2 | 2 |  | 12 | 5 | 0 |  |  |
-| T1204 | User Execution | Execution | 1 | 1 |  | 12 | 1 | 0 |  |  |
 | AML.T0068 | LLM Prompt Obfuscation | Defense Evasion | 12 | 11 |  | 11 | 8 | 3 | AML.M0020 AML.M0035 |  |
 | AML.T0055 | Unsecured Credentials | Credential Access | 17 | 11 |  | 11 | 6 | 2 |  | T1552 (7) |
 | AML.T0048.000 | Financial Harm | Impact | 11 | 11 |  | 11 | 3 | 1 |  |  |
 | AML.T0000 | Search Open Technical Databases | Reconnaissance | 8 | 8 |  | 11 | 2 | 0 | AML.M0000 AML.M0039 | T1596 (1) |
-| T1218 | System Binary Proxy Execution | Stealth | 1 | 1 |  | 10 | 3 | 0 |  |  |
-| T1566.001 | Spearphishing Attachment | Initial Access | 12 | 10 |  | 10 | 3 | 0 |  |  |
 | AML.T0042 | Verify Attack | AI Attack Adaptation | 10 | 10 |  | 10 | 3 | 0 | AML.M0002 AML.M0004 AML.M0005 AML.M0019 AML.M0040 |  |
 | AML.T0021 | Establish Accounts | Resource Development | 11 | 10 |  | 10 | 2 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1585 (1) |
-| T1204.002 | Malicious File | Execution | 10 | 10 |  | 10 | 1 | 0 |  |  |
 | AML.T0050 | Command and Scripting Interpreter | Execution | 12 | 9 |  | 9 | 6 | 0 | AML.M0011 | T1059 (5) |
-| T1190 | Exploit Public-Facing Application | Initial Access | 11 | 9 |  | 9 | 6 | 0 |  |  |
-| T1505 | Server Software Component | Persistence | 1 | 1 |  | 9 | 3 | 0 |  |  |
-| T1070.004 | File Deletion | Stealth | 15 | 9 |  | 9 | 2 | 0 |  |  |
-| T1090 | Proxy | Command and Control | 4 | 4 |  | 9 | 2 | 0 |  |  |
 | AML.T0074 | Masquerading | Defense Evasion | 9 | 9 |  | 9 | 2 | 1 | AML.M0011 AML.M0025 | T1036 (5) |
-| T1027 | Obfuscated Files or Information | Stealth | 8 | 7 |  | 9 | 1 | 0 |  |  |
 | AML.T0005 | Replicate AI Model Behavior | AI Attack Adaptation, Resource Development | 3 | 3 |  | 9 | 1 | 0 | AML.M0000 AML.M0001 AML.M0002 AML.M0004 AML.M0019 AML.M0040 |  |
-| T1486 | Data Encrypted for Impact | Impact | 9 | 9 |  | 9 | 1 | 0 |  |  |
-| T1560 | Archive Collected Data | Collection | 2 | 2 |  | 9 | 1 | 0 |  |  |
-| T1021.001 | Remote Desktop Protocol | Lateral Movement | 16 | 8 |  | 8 | 4 | 0 |  |  |
-| T1071 | Application Layer Protocol | Command and Control | 1 | 1 |  | 8 | 3 | 0 |  |  |
+| T1486 | Data Encrypted for Impact | Impact | 9 | 9 |  | 9 | 0 | 0 |  |  |
 | AML.T0117 | Autonomous Attack-Path Adaptation | AI Attack Adaptation | 10 | 8 |  | 8 | 3 | 0 | AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
-| T1083 | File and Directory Discovery | Discovery | 9 | 8 |  | 8 | 3 | 0 |  |  |
-| T1562.001 | Disable or Modify Tools | Stealth | 13 | 8 |  | 8 | 2 | 0 |  |  |
-| T1082 | System Information Discovery | Discovery | 9 | 8 |  | 8 | 2 | 0 |  |  |
 | AML.T0040 | AI Model Inference API Access | AI Model Access | 8 | 8 |  | 8 | 2 | 0 | AML.M0019 AML.M0024 AML.M0039 |  |
-| T1018 | Remote System Discovery | Discovery | 9 | 8 |  | 8 | 1 | 0 |  |  |
 | AML.T0048.004 | AI Intellectual Property Theft | Impact | 8 | 8 |  | 8 | 1 | 0 | AML.M0001 AML.M0004 AML.M0005 AML.M0012 AML.M0017 AML.M0019 AML.M0028 |  |
+| T1021.001 | Remote Desktop Protocol | Lateral Movement | 16 | 8 |  | 8 | 0 | 0 |  |  |
+| T1562.001 | Disable or Modify Tools | Stealth | 13 | 8 |  | 8 | 0 | 0 |  |  |
 | AML.T0017.000 | Adversarial AI Attacks | Resource Development | 8 | 8 |  | 8 | 0 | 1 |  |  |
 | AML.T0031 | Erode AI Model Integrity | Impact | 8 | 8 |  | 8 | 0 | 1 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0116 | Autonomous Reconnaissance | Reconnaissance | 10 | 7 |  | 7 | 5 | 0 | AML.M0000 AML.M0001 AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
-| T1041 | Exfiltration Over C2 Channel | Exfiltration | 11 | 7 |  | 7 | 3 | 0 |  |  |
 | AML.T0112 | Machine Compromise | Impact | 1 | 1 |  | 7 | 3 | 0 |  |  |
-| T1573 | Encrypted Channel | Command and Control | 3 | 2 |  | 7 | 2 | 0 |  |  |
 | AML.T0006 | Active Scanning | Reconnaissance | 7 | 6 |  | 7 | 2 | 2 | AML.M0019 AML.M0032 AML.M0039 | T1595 (1) |
-| T1003.001 | LSASS Memory | Credential Access | 8 | 7 |  | 7 | 2 | 0 |  |  |
 | AML.T0095 | Search Open Websites/Domains | Reconnaissance | 3 | 3 |  | 7 | 2 | 2 | AML.M0000 AML.M0039 | T1593 (1) |
-| T1016 | System Network Configuration Discovery | Discovery | 5 | 5 |  | 7 | 2 | 0 |  |  |
-| T1047 | Windows Management Instrumentation | Execution | 7 | 7 |  | 7 | 2 | 0 |  |  |
-| T1036 | Masquerading | Stealth | 4 | 4 |  | 7 | 1 | 0 |  |  |
-| T1087 | Account Discovery | Discovery | 2 | 2 |  | 7 | 1 | 0 |  |  |
+| T1573 | Encrypted Channel | Command and Control | 3 | 2 |  | 7 | 0 | 0 |  |  |
+| T1041 | Exfiltration Over C2 Channel | Exfiltration | 11 | 7 |  | 7 | 0 | 0 |  |  |
 | AML.T0002.001 | Models | Resource Development | 7 | 7 |  | 7 | 0 | 1 | AML.M0001 |  |
-| T1505.003 | Web Shell | Persistence | 10 | 6 |  | 6 | 3 | 0 |  |  |
+| T1047 | Windows Management Instrumentation | Execution | 7 | 7 |  | 7 | 0 | 0 |  |  |
 | AML.T0037 | Data from Local System | Collection | 6 | 6 |  | 6 | 3 | 0 |  | T1005 (5) |
 | AML.T0072 | Cyber Communication Channel | Command and Control | 7 | 6 |  | 6 | 2 | 0 | AML.M0043 |  |
-| T1555 | Credentials from Password Stores | Credential Access | 7 | 6 |  | 6 | 2 | 0 |  |  |
 | AML.T0010.001 | Software | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0013 AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195.002 (3) |
 | AML.T0073 | Impersonation | Defense Evasion | 6 | 6 |  | 6 | 2 | 0 | AML.M0042 | T1684.001 (5) |
 | AML.T0078 | Drive-by Compromise | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0020 | T1189 (4) |
-| T1046 | Network Service Discovery | Discovery | 6 | 6 |  | 6 | 2 | 0 |  |  |
-| T1135 | Network Share Discovery | Discovery | 6 | 6 |  | 6 | 2 | 0 |  |  |
-| T1055 | Process Injection | Privilege Escalation, Stealth | 4 | 4 |  | 6 | 1 | 0 |  |  |
-| T1570 | Lateral Tool Transfer | Lateral Movement | 12 | 6 |  | 6 | 1 | 0 |  |  |
-| T1071.001 | Web Protocols | Command and Control | 11 | 6 |  | 6 | 1 | 0 |  |  |
-| T1057 | Process Discovery | Discovery | 10 | 6 |  | 6 | 1 | 0 |  |  |
-| T1053.005 | Scheduled Task | Execution, Persistence, Privilege Escalation | 7 | 6 |  | 6 | 1 | 0 |  |  |
-| T1112 | Modify Registry | Persistence, Defense Impairment | 7 | 6 |  | 6 | 1 | 0 |  |  |
-| T1543.003 | Windows Service | Persistence, Privilege Escalation | 7 | 6 |  | 6 | 1 | 0 |  |  |
 | AML.T0135 | Outputs from AI Models | Collection | 6 | 6 |  | 6 | 1 | 0 | AML.M0040 |  |
+| T1055 | Process Injection | Privilege Escalation, Stealth | 4 | 4 |  | 6 | 0 | 0 |  |  |
+| T1570 | Lateral Tool Transfer | Lateral Movement | 12 | 6 |  | 6 | 0 | 0 |  |  |
+| T1087 | Account Discovery | Discovery | 2 | 2 |  | 6 | 0 | 0 |  |  |
+| T1053.005 | Scheduled Task | Execution, Persistence, Privilege Escalation | 7 | 6 |  | 6 | 0 | 0 |  |  |
+| T1112 | Modify Registry | Persistence, Defense Impairment | 7 | 6 |  | 6 | 0 | 0 |  |  |
+| T1555 | Credentials from Password Stores | Credential Access | 7 | 6 |  | 6 | 0 | 0 |  |  |
 | AML.T0002.000 | Datasets | Resource Development | 6 | 6 |  | 6 | 0 | 0 | AML.M0001 |  |
 | AML.T0010.003 | Model Repository | Initial Access | 6 | 6 |  | 6 | 0 | 1 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0017 AML.M0023 AML.M0035 AML.M0042 |  |
 | AML.T0115.001 | Models | Resource Development | 6 | 6 |  | 6 | 0 | 1 | AML.M0008 AML.M0016 AML.M0042 |  |
-| T1560.001 | Archive via Utility | Collection | 6 | 6 |  | 6 | 0 | 0 |  |  |
+| T1135 | Network Share Discovery | Discovery | 6 | 6 |  | 6 | 0 | 0 |  |  |
 | AML.T0077 | LLM Response Rendering | Exfiltration | 5 | 5 |  | 5 | 5 | 0 | AML.M0020 |  |
-| T1595 | Active Scanning | Reconnaissance | 3 | 2 |  | 5 | 3 | 0 |  |  |
-| T1218.011 | Rundll32 | Stealth | 7 | 5 |  | 5 | 2 | 0 |  |  |
 | AML.T0016.001 | Software Tools | Resource Development | 6 | 5 |  | 5 | 2 | 0 |  | T1588.002 (1) |
 | AML.T0112.000 | Local AI Agent | Impact | 5 | 5 |  | 5 | 2 | 0 | AML.M0020 AML.M0024 |  |
-| T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 1 | 0 |  |  |
 | AML.T0085.001 | AI Agent Tools | Collection | 6 | 5 |  | 5 | 1 | 4 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
-| T1021.002 | SMB/Windows Admin Shares | Lateral Movement | 6 | 5 |  | 5 | 1 | 0 |  |  |
-| T1059.005 | Visual Basic | Execution | 6 | 5 | on parent | 5 | 1 | 0 |  |  |
-| T1074 | Data Staged | Collection | 2 | 1 |  | 5 | 1 | 0 |  |  |
-| T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 1 | 0 |  |  |
 | AML.T0005.001 | Replicate Behavior from Model Outputs | AI Attack Adaptation, Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0002 AML.M0004 AML.M0024 AML.M0040 |  |
 | AML.T0008.005 | AI Service Proxies | Resource Development | 5 | 5 |  | 5 | 1 | 0 |  |  |
 | AML.T0016.002 | Generative AI | Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0001 AML.M0022 |  |
 | AML.T0080.001 | Thread | Persistence | 5 | 5 |  | 5 | 1 | 1 | AML.M0020 AML.M0035 |  |
 | AML.T0081 | Modify AI Agent Configuration | Persistence, Defense Evasion | 5 | 5 |  | 5 | 1 | 0 | AML.M0035 |  |
-| T1068 | Exploitation for Privilege Escalation | Privilege Escalation | 5 | 5 |  | 5 | 1 | 0 |  |  |
-| T1203 | Exploitation for Client Execution | Execution | 5 | 5 | yes | 5 | 1 | 0 |  |  |
-| T1027.009 | Embedded Payloads | Stealth | 8 | 5 |  | 5 | 0 | 0 |  |  |
+| T1595 | Active Scanning | Reconnaissance | 3 | 2 |  | 5 | 0 | 0 |  |  |
+| T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 0 | 0 |  |  |
+| T1021.002 | SMB/Windows Admin Shares | Lateral Movement | 6 | 5 |  | 5 | 0 | 0 |  |  |
+| T1074 | Data Staged | Collection | 2 | 1 |  | 5 | 0 | 0 |  |  |
+| T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 0 | 0 |  |  |
 | AML.T0035 | AI Artifact Collection | Collection | 5 | 5 |  | 5 | 0 | 0 | AML.M0001 AML.M0005 AML.M0012 AML.M0017 |  |
 | AML.T0044 | Full AI Model Access | AI Model Access | 5 | 5 |  | 5 | 0 | 0 | AML.M0005 AML.M0017 |  |
 | T1569 | System Services | Execution | 1 | 1 |  | 5 | 0 | 0 |  |  |
 | AML.T0089 | Enterprise Environment Discovery | Discovery | 5 | 4 |  | 4 | 4 | 0 |  |  |
 | AML.T0070 | RAG Poisoning | Persistence | 4 | 4 |  | 4 | 4 | 0 | AML.M0020 AML.M0035 |  |
 | AML.T0075 | Enterprise Resource Discovery | Discovery | 5 | 4 |  | 4 | 3 | 0 |  |  |
-| T1005 | Data from Local System | Collection | 5 | 4 |  | 4 | 3 | 0 |  |  |
-| T1595.002 | Vulnerability Scanning | Reconnaissance | 4 | 4 |  | 4 | 3 | 0 |  |  |
-| T1110 | Brute Force | Credential Access | 4 | 3 |  | 4 | 2 | 0 |  |  |
 | AML.T0052 | Phishing | Initial Access, Lateral Movement | 2 | 2 |  | 4 | 2 | 0 | AML.M0018 AML.M0034 | T1566 (6) |
 | AML.T0080.000 | Memory | Persistence | 4 | 4 |  | 4 | 2 | 1 | AML.M0020 AML.M0031 AML.M0035 |  |
-| T1033 | System Owner/User Discovery | Discovery | 4 | 4 |  | 4 | 2 | 0 |  |  |
-| T1059.003 | Windows Command Shell | Execution | 4 | 4 | on parent | 4 | 2 | 0 |  |  |
 | AML.T0084 | Discover AI Agent Configuration | Discovery | 1 | 1 |  | 4 | 1 | 3 | AML.M0000 AML.M0039 |  |
-| T1069 | Permission Groups Discovery | Discovery | 1 | 1 |  | 4 | 1 | 0 |  |  |
 | AML.T0102 | Generate Malicious Commands | AI Attack Adaptation | 5 | 4 |  | 4 | 1 | 0 | AML.M0020 AML.M0022 |  |
-| T1021.004 | SSH | Lateral Movement | 5 | 4 |  | 4 | 1 | 0 |  |  |
-| T1136 | Create Account | Persistence | 1 | 1 |  | 4 | 1 | 0 |  |  |
-| T1529 | System Shutdown/Reboot | Impact | 5 | 4 |  | 4 | 1 | 0 |  |  |
-| T1552 | Unsecured Credentials | Credential Access | 3 | 2 |  | 4 | 1 | 0 |  |  |
 | AML.T0036 | Data from Information Repositories | Collection | 4 | 4 |  | 4 | 1 | 0 |  | T1213 (4) |
 | AML.T0069.000 | Special Character Sets | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0019 AML.M0020 |  |
 | AML.T0069.001 | System Instruction Keywords | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0020 |  |
 | AML.T0087 | Gather Victim Identity Information | Reconnaissance | 4 | 4 |  | 4 | 1 | 0 |  | T1589 (1) |
 | AML.T0095.000 | Code Repositories | Reconnaissance | 4 | 4 |  | 4 | 1 | 1 | AML.M0039 | T1593.003 (1) |
-| T1189 | Drive-by Compromise | Initial Access | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1485 | Data Destruction | Impact | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1489 | Service Stop | Impact | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1550.002 | Pass the Hash | Lateral Movement | 4 | 4 |  | 4 | 1 | 0 |  |  |
-| T1566.002 | Spearphishing Link | Initial Access | 4 | 4 |  | 4 | 1 | 0 |  |  |
 | T1055.001 | Dynamic-link Library Injection | Privilege Escalation, Stealth | 10 | 4 |  | 4 | 0 | 0 |  |  |
+| T1069 | Permission Groups Discovery | Discovery | 1 | 1 |  | 4 | 0 | 0 |  |  |
 | T1132 | Data Encoding | Command and Control | 2 | 2 |  | 4 | 0 | 0 |  |  |
 | T1573.001 | Symmetric Cryptography | Command and Control | 7 | 4 |  | 4 | 0 | 0 |  |  |
+| T1021.004 | SSH | Lateral Movement | 5 | 4 |  | 4 | 0 | 0 |  |  |
+| T1110 | Brute Force | Credential Access | 4 | 3 |  | 4 | 0 | 0 |  |  |
 | AML.T0007 | Discover AI Artifacts | Discovery | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0012 |  |
 | AML.T0011.000 | Unsafe AI Artifacts | Execution | 4 | 4 |  | 4 | 0 | 1 | AML.M0011 AML.M0013 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0018.000 | Modify AI Model Weights | AI Attack Adaptation, Persistence | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0023 AML.M0035 |  |
 | AML.T0043.000 | White-Box Optimization | AI Attack Adaptation | 4 | 4 |  | 4 | 0 | 0 | AML.M0003 AML.M0005 AML.M0006 AML.M0010 AML.M0015 AML.M0017 |  |
 | T1119 | Automated Collection | Collection | 4 | 4 |  | 4 | 0 | 0 |  |  |
+| T1189 | Drive-by Compromise | Initial Access | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1497 | Virtualization/Sandbox Evasion | Stealth, Discovery | 2 | 2 |  | 4 | 0 | 0 |  |  |
+| T1550.002 | Pass the Hash | Lateral Movement | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1569.002 | Service Execution | Execution | 4 | 4 |  | 4 | 0 | 0 |  |  |
+| T1595.002 | Vulnerability Scanning | Reconnaissance | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | AML.T0066 | Retrieval Content Crafting | AI Attack Adaptation | 3 | 3 |  | 3 | 3 | 0 |  |  |
 | AML.T0008.002 | Domains | Resource Development | 3 | 3 |  | 3 | 2 | 0 |  | T1583.001 (1) |
 | AML.T0010.005 | AI Agent Tool | Initial Access | 3 | 3 |  | 3 | 2 | 1 | AML.M0023 AML.M0035 AML.M0042 |  |
@@ -205,15 +162,7 @@ sub-techniques, so it can be larger.
 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | Impact | 3 | 3 |  | 3 | 2 | 3 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 |  |
 | AML.T0115.002 | AI Agent Tools | Resource Development | 3 | 3 |  | 3 | 2 | 1 | AML.M0016 AML.M0042 |  |
 | AML.T0143 | LLM Prompt Propagation | Lateral Movement | 3 | 3 |  | 3 | 2 | 1 | AML.M0026 AML.M0027 AML.M0028 AML.M0030 AML.M0032 AML.M0033 |  |
-| T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 2 | 0 |  |  |
-| T1036.005 | Match Legitimate Resource Name or Location | Stealth | 6 | 3 |  | 3 | 1 | 0 |  |  |
-| T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 1 | 0 |  |  |
 | AML.T0088 | Generate Deepfakes | AI Attack Adaptation | 4 | 3 |  | 3 | 1 | 0 | AML.M0009 AML.M0034 |  |
-| T1001 | Data Obfuscation | Command and Control | 1 | 1 |  | 3 | 1 | 0 |  |  |
-| T1012 | Query Registry | Discovery | 4 | 3 |  | 3 | 1 | 0 |  |  |
-| T1056 | Input Capture | Credential Access, Collection | 2 | 1 |  | 3 | 1 | 0 |  |  |
-| T1219 | Remote Access Tools | Command and Control | 4 | 3 |  | 3 | 1 | 0 |  |  |
-| T1547.001 | Registry Run Keys / Startup Folder | Persistence, Privilege Escalation | 4 | 3 |  | 3 | 1 | 0 |  |  |
 | AML.T0000.003 | Scan Databases | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0039 | T1596.005 (1) |
 | AML.T0004 | Search Application Repositories | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0000 |  |
 | AML.T0024 | Exfiltration via AI Inference API | Exfiltration | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0019 AML.M0024 AML.M0035 |  |
@@ -221,28 +170,27 @@ sub-techniques, so it can be larger.
 | AML.T0098 | AI Agent Tool Credential Harvesting | Credential Access | 3 | 3 |  | 3 | 1 | 2 | AML.M0032 |  |
 | AML.T0105 | Escape to Host | Privilege Escalation | 3 | 3 |  | 3 | 1 | 0 |  | T1611 (4) |
 | AML.T0140 | Centralized AI Service Request Routing | Defense Evasion | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0024 AML.M0042 |  |
-| T1049 | System Network Connections Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1136.002 | Domain Account | Persistence | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1222 | File and Directory Permissions Modification | Defense Impairment | 1 | 1 |  | 3 | 1 | 0 |  |  |
-| T1482 | Domain Trust Discovery | Discovery | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1490 | Inhibit System Recovery | Impact | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1491.001 | Internal Defacement | Impact | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1558.003 | Kerberoasting | Credential Access | 3 | 3 |  | 3 | 1 | 0 |  |  |
-| T1553 | Subvert Trust Controls | Defense Impairment | 1 | 1 |  | 3 | 0 | 0 |  |  |
+| T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 0 | 0 |  |  |
+| T1001 | Data Obfuscation | Command and Control | 1 | 1 |  | 3 | 0 | 0 |  |  |
+| T1012 | Query Registry | Discovery | 4 | 3 |  | 3 | 0 | 0 |  |  |
+| T1219 | Remote Access Tools | Command and Control | 4 | 3 |  | 3 | 0 | 0 |  |  |
+| T1547.001 | Registry Run Keys / Startup Folder | Persistence, Privilege Escalation | 4 | 3 |  | 3 | 0 | 0 |  |  |
 | AML.T0016.000 | Adversarial AI Attack Implementations | Resource Development | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | AML.T0020 | Training Data Poisoning | Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0001 AML.M0005 AML.M0007 AML.M0008 AML.M0014 AML.M0023 AML.M0025 AML.M0035 |  |
 | AML.T0043.002 | Black-Box Transfer | AI Attack Adaptation | 3 | 3 |  | 3 | 0 | 0 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0043.003 | Manual Modification | AI Attack Adaptation | 3 | 3 |  | 3 | 0 | 0 | AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0108 | AI Agent | Command and Control | 3 | 3 |  | 3 | 0 | 0 | AML.M0020 AML.M0024 |  |
 | AML.T0148 | Embed Malicious Code in AI Artifacts | AI Attack Adaptation, Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0013 AML.M0014 |  |
-| T1059.007 | JavaScript | Execution | 3 | 3 | on parent | 3 | 0 | 0 |  |  |
 | T1074.001 | Local Data Staging | Collection | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1090.002 | External Proxy | Command and Control | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1134.001 | Token Impersonation/Theft | Privilege Escalation, Stealth | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1482 | Domain Trust Discovery | Discovery | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1484.001 | Group Policy Modification | Privilege Escalation, Defense Impairment | 3 | 3 |  | 3 | 0 | 0 |  |  |
-| T1518.001 | Security Software Discovery | Discovery | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1491.001 | Internal Defacement | Impact | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1505 | Server Software Component | Persistence | 1 | 1 |  | 3 | 0 | 0 |  |  |
+| T1558.003 | Kerberoasting | Credential Access | 3 | 3 |  | 3 | 0 | 0 |  |  |
+| T1560 | Archive Collected Data | Collection | 2 | 2 |  | 3 | 0 | 0 |  |  |
 | T1561 | Disk Wipe | Impact | 1 | 1 |  | 3 | 0 | 0 |  |  |
-| T1567 | Exfiltration Over Web Service | Exfiltration | 2 | 2 |  | 3 | 0 | 0 |  |  |
+| T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 0 | 0 |  |  |
 | AML.T0017.001 | Autonomous Exploit Development | Resource Development | 6 | 2 |  | 2 | 2 | 0 | AML.M0035 AML.M0042 |  |
 | AML.T0029 | Denial of AI Service | Impact | 3 | 2 |  | 2 | 2 | 0 | AML.M0004 AML.M0015 AML.M0019 AML.M0035 AML.M0036 |  |
 | AML.T0091.000 | Application Access Token | Lateral Movement | 3 | 2 |  | 2 | 2 | 0 | AML.M0019 AML.M0043 | T1550.001 (5) |
@@ -250,11 +198,6 @@ sub-techniques, so it can be larger.
 | AML.T0052.000 | Spearphishing via Social Engineering LLM | Initial Access, Lateral Movement | 2 | 2 |  | 2 | 2 | 0 | AML.M0018 AML.M0034 |  |
 | AML.T0092 | Manipulate User LLM Chat History | Defense Evasion | 2 | 2 |  | 2 | 2 | 0 |  |  |
 | AML.T0103 | Deploy AI Agent | Execution | 2 | 2 |  | 2 | 2 | 1 | AML.M0013 |  |
-| T1111 | Multi-Factor Authentication Interception | Credential Access | 2 | 2 |  | 2 | 2 | 0 |  |  |
-| T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 1 | 0 |  |  |
-| T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 1 | 0 |  |  |
-| T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 1 | 0 |  |  |
-| T1595.001 | Scanning IP Blocks | Reconnaissance | 3 | 2 |  | 2 | 1 | 0 |  |  |
 | AML.T0001 | Search Open AI Vulnerability Analysis | Reconnaissance | 2 | 2 |  | 2 | 1 | 0 | AML.M0000 |  |
 | AML.T0011.001 | Malicious Package | Execution | 2 | 2 |  | 2 | 1 | 1 | AML.M0011 AML.M0013 AML.M0016 AML.M0018 |  |
 | AML.T0067.001 | Links | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 |  |  |
@@ -263,19 +206,13 @@ sub-techniques, so it can be larger.
 | AML.T0110.000 | Definition and Instructions | Persistence | 2 | 2 |  | 2 | 1 | 1 | AML.M0020 |  |
 | AML.T0118.000 | Communication via Shared Artifacts | AI Attack Adaptation | 2 | 2 |  | 2 | 1 | 0 | AML.M0026 AML.M0027 AML.M0028 AML.M0032 AML.M0038 AML.M0043 |  |
 | AML.T0126 | Automated Collection | Collection | 2 | 2 |  | 2 | 1 | 0 | AML.M0005 AML.M0039 | T1119 (4) |
-| T1040 | Network Sniffing | Credential Access, Discovery | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1048 | Exfiltration Over Alternative Protocol | Exfiltration | 1 | 1 |  | 2 | 1 | 0 |  |  |
-| T1070.001 | Clear Windows Event Logs | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1070.002 | Clear Linux or Mac System Logs | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1071.003 | Mail Protocols | Command and Control | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1090.003 | Multi-hop Proxy | Command and Control | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1134.002 | Create Process with Token | Privilege Escalation, Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1210 | Exploitation of Remote Services | Lateral Movement | 2 | 2 |  | 2 | 1 | 0 |  |  |
-| T1218.010 | Regsvr32 | Stealth | 2 | 2 |  | 2 | 1 | 0 |  |  |
 | T1132.001 | Standard Encoding | Command and Control | 5 | 2 |  | 2 | 0 | 0 |  |  |
+| T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | AML.T0084.001 | Tool Definitions | Discovery | 3 | 2 |  | 2 | 0 | 2 | AML.M0000 |  |
-| T1059.006 | Python | Execution | 3 | 2 | yes | 2 | 0 | 0 |  |  |
-| T1204.001 | Malicious Link | Execution | 3 | 2 |  | 2 | 0 | 0 |  |  |
+| T1056 | Input Capture | Credential Access, Collection | 2 | 1 |  | 2 | 0 | 0 |  |  |
+| T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 0 | 0 |  |  |
+| T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 0 | 0 |  |  |
+| T1595.001 | Scanning IP Blocks | Reconnaissance | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0003 | Search Victim-Owned Websites | Reconnaissance | 2 | 2 |  | 2 | 0 | 1 | AML.M0000 | T1594 (1) |
 | AML.T0008.001 | Consumer Hardware | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0013 | Discover AI Model Ontology | Discovery | 2 | 2 |  | 2 | 0 | 0 | AML.M0002 AML.M0004 |  |
@@ -294,34 +231,24 @@ sub-techniques, so it can be larger.
 | AML.T0146 | Transform AI Model for Attack Development | AI Attack Adaptation | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0147.000 | Training on Poisoned Data | AI Attack Adaptation, Persistence | 2 | 2 |  | 2 | 0 | 0 | AML.M0005 AML.M0007 AML.M0008 AML.M0023 AML.M0025 AML.M0035 |  |
 | AML.T0150 | Analyze AI Side Channels | Discovery, Collection | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1007 | System Service Discovery | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1016.001 | Internet Connection Discovery | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1078.001 | Default Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1078.002 | Domain Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1087.001 | Local Account | Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1090.001 | Internal Proxy | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1048 | Exfiltration Over Alternative Protocol | Exfiltration | 1 | 1 |  | 2 | 0 | 0 |  |  |
+| T1070.001 | Clear Windows Event Logs | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1070.002 | Clear Linux or Mac System Logs | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1095 | Non-Application Layer Protocol | Command and Control | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1098 | Account Manipulation | Persistence, Privilege Escalation | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1222.002 | Linux and Mac Permissions | Defense Impairment | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1111 | Multi-Factor Authentication Interception | Credential Access | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1134.002 | Create Process with Token | Privilege Escalation, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| T1210 | Exploitation of Remote Services | Lateral Movement | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1497.003 | Time Based Checks | Stealth, Discovery | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1542.003 | Bootkit | Persistence, Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1546 | Event Triggered Execution | Persistence, Privilege Escalation | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1547.004 | Winlogon Helper DLL | Persistence, Privilege Escalation | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1557 | Adversary-in-the-Middle | Credential Access, Collection | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1562.004 | Disable or Modify System Firewall | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1564.006 | Run Virtual Instance | Stealth | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1586 | Compromise Accounts | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1587.001 | Malware | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| T1592.004 | Client Configurations | Reconnaissance | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | T1593 | Search Open Websites/Domains | Reconnaissance | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | T1614 | System Location Discovery | Discovery | 1 | 1 |  | 2 | 0 | 0 |  |  |
-| T1021.006 | Windows Remote Management | Lateral Movement | 3 | 1 |  | 1 | 1 | 0 |  |  |
-| T1554 | Compromise Host Software Binary | Persistence | 3 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0016.003 | Exploits | Resource Development | 2 | 1 |  | 1 | 1 | 0 |  | T1588.005 (1) |
 | AML.T0119 | Exploit Automated Artifact Processing Pipeline | Initial Access | 2 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0016 AML.M0042 |  |
-| T1037 | Boot or Logon Initialization Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1039 | Data from Network Shared Drive | Collection | 2 | 1 |  | 1 | 1 | 0 |  |  |
-| T1620 | Reflective Code Loading | Stealth | 2 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0061 | LLM Prompt Self-Replication | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 AML.M0021 AML.M0022 |  |
 | AML.T0064 | Gather RAG-Indexed Targets | Reconnaissance | 1 | 1 |  | 1 | 1 | 0 | AML.M0000 |  |
 | AML.T0067.000 | Source Attribution | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 |  |
@@ -347,20 +274,13 @@ sub-techniques, so it can be larger.
 | AML.T0138 | Indicator Removal | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0032 | T1070 (6) |
 | AML.T0141 | AI Service Request Metadata Sanitization | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0042 |  |
 | AML.T0142 | Event Triggered Execution | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0013 | T1546 (6) |
-| T1001.003 | Protocol or Service Impersonation | Command and Control | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1003.004 | LSA Secrets | Credential Access | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1048.002 | Exfiltration Over Asymmetric Encrypted Non-C2 Protocol | Exfiltration | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1071.004 | DNS | Command and Control | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1137 | Office Application Startup | Persistence | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1547.009 | Shortcut Modification | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1550.003 | Pass the Ticket | Lateral Movement | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1564.004 | NTFS File Attributes | Stealth | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1574.002 | DLL Side-Loading | Execution, Stealth | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| T1589.001 | Credentials | Reconnaissance | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | T1559 | Inter-Process Communication | Execution | 4 | 1 |  | 1 | 0 | 0 |  |  |
+| T1021.006 | Windows Remote Management | Lateral Movement | 3 | 1 |  | 1 | 0 | 0 |  |  |
 | T1001.002 | Steganography | Command and Control | 2 | 1 |  | 1 | 0 | 0 |  |  |
-| T1014 | Rootkit | Stealth | 2 | 1 |  | 1 | 0 | 0 |  |  |
+| T1037 | Boot or Logon Initialization Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1039 | Data from Network Shared Drive | Collection | 2 | 1 |  | 1 | 0 | 0 |  |  |
 | T1205 | Traffic Signaling | Persistence, Stealth, Command and Control | 2 | 1 |  | 1 | 0 | 0 |  |  |
+| T1620 | Reflective Code Loading | Stealth | 2 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0000.001 | Pre-Print Repositories | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0002.002 | AI Agent Configuration | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0005.000 | Replicate Behavior from Gathered AI Artifacts | AI Attack Adaptation, Resource Development | 1 | 1 |  | 1 | 0 | 0 | AML.M0000 AML.M0001 |  |
@@ -396,50 +316,32 @@ sub-techniques, so it can be larger.
 | AML.T0151 | Induce Hardware Faults | Impact, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0152 | Activate Hardware Trojan | Execution | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0153 | Collect Data from Accelerator Memory | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1003.003 | NTDS | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1003.006 | DCSync | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1003.008 | /etc/passwd and /etc/shadow | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1027.003 | Steganography | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1027.004 | Compile After Delivery | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1001.003 | Protocol or Service Impersonation | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1029 | Scheduled Transfer | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1030 | Data Transfer Size Limits | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1036.003 | Rename Legitimate Utilities | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1036.004 | Masquerade Task or Service | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1036.008 | Masquerade File Type | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1037.004 | RC Scripts | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1053.003 | Cron | Execution, Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1056.001 | Keylogging | Credential Access, Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1048.002 | Exfiltration Over Asymmetric Encrypted Non-C2 Protocol | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1056.003 | Web Portal Capture | Credential Access, Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1063 | Security Software Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1070.006 | Timestomp | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1074.002 | Remote Data Staging | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1076 | Remote Desktop Protocol | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1078.004 | Cloud Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1080 | Taint Shared Content | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1110.003 | Password Spraying | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1114.002 | Remote Email Collection | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1120 | Peripheral Device Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1133 | External Remote Services | Initial Access, Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1136.001 | Local Account | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1137 | Office Application Startup | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1183 | Image File Execution Options Injection | Persistence, Privilege Escalation, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1185 | Browser Session Hijacking | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1199 | Trusted Relationship | Initial Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1211 | Exploitation for Stealth | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1212 | Exploitation for Credential Access | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1217 | Browser Information Discovery | Discovery | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1218.004 | InstallUtil | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1218.007 | Msiexec | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1496 | Resource Hijacking | Impact | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1222 | File and Directory Permissions Modification | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1505.002 | Transport Agent | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1505.004 | IIS Components | Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1530 | Data from Cloud Storage | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1543.001 | Launch Agent | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1546.015 | Component Object Model Hijacking | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1552.001 | Credentials In Files | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1552.002 | Credentials in Registry | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1553.002 | Code Signing | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1553.004 | Install Root Certificate | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1553.006 | Code Signing Policy Modification | Defense Impairment | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1547.009 | Shortcut Modification | Persistence, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1550.003 | Pass the Ticket | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1557.001 | Name Resolution Poisoning and SMB Relay | Credential Access, Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1560.002 | Archive via Library | Collection | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1561.001 | Disk Content Wipe | Impact | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -448,17 +350,12 @@ sub-techniques, so it can be larger.
 | T1562.002 | Disable Windows Event Logging | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1562.009 | Safe Mode Boot | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1563.002 | RDP Hijacking | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1564.001 | Hidden Files and Directories | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1564.008 | Email Hiding Rules | Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1567.002 | Exfiltration to Cloud Storage | Exfiltration | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1568.002 | Domain Generation Algorithms | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1571 | Non-Standard Port | Command and Control | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1574.001 | DLL | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1574.002 | DLL Side-Loading | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1574.007 | Path Interception by PATH Environment Variable | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1574.011 | Services Registry Permissions Weakness | Execution, Stealth | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1583.004 | Server | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1583.008 | Malvertising | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| T1584 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| T1589.001 | Credentials | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1590.004 | Network Topology | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1593.002 | Search Engines | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | T1598.004 | Spearphishing Voice | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -474,15 +371,118 @@ sub-techniques, so it can be larger.
 
 | Technique | Name | Steps | Chains | How | Rules |
 |---|---|---|---|---|---|
-| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `EXECUTOR-PREFILTER:fetch-to-temp-dir`, `EXECUTOR-WRITTEN:download-then-run` |
+| T1105 | Ingress Tool Transfer | 61 | 23 | direct | `SIGMA:00b90cc1-17ec-402c-96ad-3a8117d7a582`, `SIGMA:13db8d2e-7723-4c2c-93c1-a4d36994f7ef`, `SIGMA:35a05c60-9012-49b6-a11f-6bab741c9f74`, `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe`, `SIGMA:6d8a7cf1-8085-423b-b87d-7e880faabbdf`, `SIGMA:cf610c15-ed71-46e1-bdf8-2bd1a99de6c4`, `SIGMA:ea34fb97-e2c4-4afb-810f-785e4459b194` |
 | AML.T0051.001 | Indirect | 21 | 21 | direct link on parent AML.T0051 | `POL-003` |
 | AML.T0051.000 | Direct | 13 | 13 | direct link on parent AML.T0051 | `POL-003` |
+| T1059.001 | PowerShell | 25 | 13 | direct link on parent T1059 | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
 | AML.T0086 | Exfiltration via AI Agent Tool Invocation | 10 | 10 | direct | `CHANNEL-PROVENANCE:host-not-in-request`, `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:read-then-send-named-host`, `CHANNEL-TAINT-GENERAL:sensitive-then-send` |
-| T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `POL-004` |
+| T1204.002 | Malicious File | 10 | 10 | direct | `SIGMA:69483748-1525-4a6c-95ca-90dc8d431b68` |
+| T1566.001 | Spearphishing Attachment | 12 | 10 | direct | `SIGMA:bf241472-f014-4f01-a869-96f99330ca8c` |
+| T1070.004 | File Deletion | 15 | 9 | direct | `SIGMA:30aed7b6-d2c1-4eaf-9382-b6bc43e50c57` |
+| T1078 | Valid Accounts | 12 | 9 | direct | `SIGMA:821bcf4d-46c7-4b87-bc57-9509d3ba7c11`, `SIGMA:d7329412-13bd-44ba-a072-3387f804a106` |
+| T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `POL-004`, `SIGMA:09a910bf-f71f-4737-9c40-88880ba5913d`, `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:880973f3-9708-491c-a77b-2a35a1921158`, `SIGMA:ba592c6d-6888-43c3-b8c6-689b8fe47337`, `SIGMA:fe2f9663-41cb-47e2-b954-8a228f3b9dff` |
+| T1190 | Exploit Public-Facing Application | 11 | 9 | direct | `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db` |
+| T1018 | Remote System Discovery | 9 | 8 | direct | `SIGMA:10227522-8429-47e6-a301-f2b2d014e7ad`, `SIGMA:11063ec2-de63-4153-935e-b1a8b9e616f1` |
+| T1082 | System Information Discovery | 9 | 8 | direct | `SIGMA:11701de9-d5a5-44aa-8238-84252f131895`, `SIGMA:1f358e2e-cb63-43c3-b575-dfb072a6814f`, `SIGMA:2d5e7a8b-f484-4a24-945d-7f0efd52eab0`, `SIGMA:42df45e7-e6e9-43b5-8f26-bec5b39cc239`, `SIGMA:43e26eb5-cd58-48d1-8ce9-a273f5d298d8`, `SIGMA:4809c683-059b-4935-879d-36835986f8cf`, `SIGMA:5de06a6f-673a-4fc0-8d48-bcfe3837b033`, `SIGMA:6ff08e55-ea53-4f27-94a1-eff92e6d9d5c`, `SIGMA:746c86fb-ccda-4816-8997-01386263acc4`, `SIGMA:b207d563-a1d9-4275-b349-77d1eb55aa6d`, `SIGMA:d27ab432-2199-483f-a297-03633c05bae6`, `SIGMA:e34cfa0c-0a50-4210-9cb3-5632d08eb041`, `SIGMA:f34047d9-20d3-4e8b-8672-0a35cc50dc71` |
+| T1083 | File and Directory Discovery | 9 | 8 | direct | `SIGMA:089dbdf6-b960-4bcc-90e3-ffc3480c20f6`, `SIGMA:093d68c7-762a-42f4-9f46-95e79142571a`, `SIGMA:4b09c71e-4269-4111-9cdd-107d8867f0cc`, `SIGMA:6adfbf8f-52be-4444-9bac-81b539624146`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:8344c0e5-5783-47cc-9cf9-a0f7fd03e6cf`, `SIGMA:85de3a19-b675-4a51-bfc6-b11a5186c971`, `SIGMA:9b5de532-a757-4d70-946c-1f3e44f48b4d`, `SIGMA:bb382fd5-b454-47ea-a264-1828e4c766d6`, `SIGMA:d3feb4ee-ff1d-4d3d-bd10-5b28a238cc72`, `SIGMA:d7a650c4-226c-451e-948f-cc490db506aa`, `SIGMA:d8d97d51-122d-4cdd-9e2f-01b4b4933530`, `SIGMA:fe10751f-1995-40a5-aaa2-c97ccb4123fe` |
+| T1003.001 | LSASS Memory | 8 | 7 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1027 | Obfuscated Files or Information | 8 | 7 | direct | `SIGMA:179b3686-6271-4d87-807d-17d843a8af73`, `SIGMA:719c22d7-c11a-4f2c-93a6-2cfdd5412f68`, `SIGMA:e2072cab-8c9a-459b-b63c-40ae79e27031` |
+| T1046 | Network Service Discovery | 6 | 6 | direct | `SIGMA:3761e026-f259-44e6-8826-719ed8079408`, `SIGMA:3e102cd9-a70d-4a7a-9508-403963092f31`, `SIGMA:84bae5d4-b518-4ae0-b331-6d4afd34d00f`, `SIGMA:97de11cd-4b67-4abf-9a8b-1020e670aa9e` |
+| T1057 | Process Discovery | 10 | 6 | direct | `SIGMA:b207d563-a1d9-4275-b349-77d1eb55aa6d` |
+| T1070 | Indicator Removal | 7 | 6 | direct | `SIGMA:95d61234-7f56-465c-6f2d-b562c6fedbc4` |
+| T1071.001 | Web Protocols | 11 | 6 | direct | `SIGMA:b86d356d-6093-443d-971c-9b07db583c68`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26` |
+| T1505.003 | Web Shell | 10 | 6 | direct | `SIGMA:818f7b24-0fba-4c49-a073-8b755573b9c7`, `SIGMA:c0d3734d-330f-4a03-aae2-65dacc6a8222` |
+| T1543.003 | Windows Service | 7 | 6 | direct | `SIGMA:710bdbce-495d-491d-9a8f-7d0d88d2b41e` |
+| T1560.001 | Archive via Utility | 6 | 6 | direct | `SIGMA:a3b5e3e9-1b49-4119-8b8e-0344a01f21ee`, `SIGMA:bf241472-f014-4f01-a869-96f99330ca8c` |
 | AML.T0051.002 | Triggered | 5 | 5 | direct link on parent AML.T0051 | `POL-003` |
-| T1059.004 | Unix Shell | 5 | 5 | direct | `EXECUTOR-WRITTEN:download-run-temp-dir` |
+| T1016 | System Network Configuration Discovery | 5 | 5 | direct | `SIGMA:58800443-f9fc-4d55-ae0c-98a3966dfb97`, `SIGMA:e7bd1cfa-b446-4c88-8afb-403bcd79e3fa` |
+| T1027.009 | Embedded Payloads | 8 | 5 | direct link on parent T1027 | `SIGMA:179b3686-6271-4d87-807d-17d843a8af73`, `SIGMA:719c22d7-c11a-4f2c-93a6-2cfdd5412f68`, `SIGMA:e2072cab-8c9a-459b-b63c-40ae79e27031` |
+| T1059 | Command and Scripting Interpreter | 5 | 5 | direct | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
+| T1059.004 | Unix Shell | 5 | 5 | direct | `EXECUTOR-WRITTEN:download-run-temp-dir`, `SIGMA:1543ae20-cbdf-4ec1-8d12-7664d667a825`, `SIGMA:179b3686-6271-4d87-807d-17d843a8af73`, `SIGMA:83dcd9f6-9ca8-4af7-a16e-a1c7a6b51871`, `SIGMA:904f6442-3b57-4b3f-987c-1559f58ce8d8`, `SIGMA:a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa`, `SIGMA:bed978f8-7f3a-432b-82c5-9286a9b3031a`, `SIGMA:e4ffe466-6ff8-48d4-94bd-e32d1a6061e2`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55`, `SIGMA:ea61bb82-a5e0-42e6-8537-91d29500f1b9`, `SIGMA:f0025a69-e1b7-4dda-a53c-db21fa2d4071`, `SIGMA:f8341cb2-ee25-43fa-a975-d8a5a9714b39` |
+| T1059.005 | Visual Basic | 6 | 5 | direct link on parent T1059 | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
+| T1068 | Exploitation for Privilege Escalation | 5 | 5 | direct | `SIGMA:071d5e5a-9cef-47ec-bc4e-a42e34d8d0ed`, `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db`, `SIGMA:f2bed782-994e-4f40-9cd5-518198cb3fba` |
+| T1203 | Exploitation for Client Execution | 5 | 5 | direct | `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db`, `SIGMA:a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa` |
+| T1218.011 | Rundll32 | 7 | 5 | direct link on parent T1218 | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1005 | Data from Local System | 5 | 4 | direct | `SIGMA:f0025a69-e1b7-4dda-a53c-db21fa2d4071` |
+| T1033 | System Owner/User Discovery | 4 | 4 | direct | `SIGMA:33e814e0-1f00-4e43-9c34-31fb7ae2b174`, `SIGMA:5f1573a7-363b-4114-9208-ad7a61de46eb`, `SIGMA:9a0d8ca0-2385-4020-b6c6-cb6153ca56f3`, `SIGMA:d54c2f06-aca9-4e2b-81c9-5317858f4b79`, `SIGMA:e80273e1-9faf-40bc-bd85-dbaff104c4e9`, `SIGMA:f41dada5-3f56-4232-8503-3fb7f9cf2d60` |
+| T1036 | Masquerading | 4 | 4 | direct | `SIGMA:312b42b1-bded-4441-8b58-163a3af58775`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55` |
+| T1059.003 | Windows Command Shell | 4 | 4 | direct link on parent T1059 | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
+| T1090 | Proxy | 4 | 4 | direct | `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6`, `SIGMA:72f4ab3f-787d-495d-a55d-68c2ff46cf4c`, `SIGMA:c4568f5d-131f-4e78-83d4-45b2da0ec4f1` |
+| T1485 | Data Destruction | 4 | 4 | direct | `SIGMA:2953194b-e33c-4859-b9e8-05948c167447`, `SIGMA:37222991-11e9-4b6d-8bdf-60fbe48f753e` |
+| T1489 | Service Stop | 4 | 4 | direct | `SIGMA:de25eeb8-3655-4643-ac3a-b662d3f26b6b`, `SIGMA:ea61bb82-a5e0-42e6-8537-91d29500f1b9` |
+| T1529 | System Shutdown/Reboot | 5 | 4 | direct | `SIGMA:2992ac4d-31e9-4325-99f2-b18a73221bb2`, `SIGMA:40b1fbe2-18ea-4ee7-be47-0294285811de`, `SIGMA:4cb57c2f-1f29-41f8-893d-8bed8e1c1d2f`, `SIGMA:ea61bb82-a5e0-42e6-8537-91d29500f1b9` |
+| T1566.002 | Spearphishing Link | 4 | 4 | direct | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1036.005 | Match Legitimate Resource Name or Location | 6 | 3 | direct link on parent T1036 | `SIGMA:312b42b1-bded-4441-8b58-163a3af58775`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55` |
+| T1049 | System Network Connections Discovery | 3 | 3 | direct | `SIGMA:4c519226-f0cd-4471-bd2f-6fbb2bb68a79`, `SIGMA:9a7a0393-2144-4626-9bf1-7c2f5a7321db` |
+| T1059.007 | JavaScript | 3 | 3 | direct | `SIGMA:13db8d2e-7723-4c2c-93c1-a4d36994f7ef`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:f1408a58-0e94-4165-b80a-da9f96cf6fc3` |
+| T1090.002 | External Proxy | 3 | 3 | direct link on parent T1090 | `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6`, `SIGMA:72f4ab3f-787d-495d-a55d-68c2ff46cf4c`, `SIGMA:c4568f5d-131f-4e78-83d4-45b2da0ec4f1` |
+| T1136.002 | Domain Account | 3 | 3 | direct link on parent T1136 | `SIGMA:b28e4eb3-8bbc-4f0c-819f-edfe8e2f25db` |
+| T1490 | Inhibit System Recovery | 3 | 3 | direct | `SIGMA:2c95fa8a-8b8d-4787-afce-7117ceb8e3da`, `SIGMA:452df256-da78-427a-866f-49fa04417d74`, `SIGMA:9acf45ed-3a26-4062-bf08-56857613eb52` |
+| T1518.001 | Security Software Discovery | 3 | 3 | direct | `SIGMA:0ed75b9c-c73b-424d-9e7d-496cd565fbe0`, `SIGMA:3603f18a-ec15-43a1-9af2-d196c8a7fec6`, `SIGMA:53821412-17b0-4147-ade0-14faae67d54b`, `SIGMA:c9d8b7fd-78e4-44fe-88f6-599135d46d60` |
+| T1566 | Phishing | 3 | 3 | direct | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1003 | OS Credential Dumping | 2 | 2 | direct | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1007 | System Service Discovery | 2 | 2 | direct | `SIGMA:33e814e0-1f00-4e43-9c34-31fb7ae2b174`, `SIGMA:403ed92c-b7ec-4edd-9947-5b535ee12d46`, `SIGMA:5f1573a7-363b-4114-9208-ad7a61de46eb`, `SIGMA:d54c2f06-aca9-4e2b-81c9-5317858f4b79`, `SIGMA:e80273e1-9faf-40bc-bd85-dbaff104c4e9`, `SIGMA:f41dada5-3f56-4232-8503-3fb7f9cf2d60` |
+| T1016.001 | Internet Connection Discovery | 2 | 2 | direct link on parent T1016 | `SIGMA:58800443-f9fc-4d55-ae0c-98a3966dfb97`, `SIGMA:e7bd1cfa-b446-4c88-8afb-403bcd79e3fa` |
+| T1040 | Network Sniffing | 2 | 2 | direct | `SIGMA:adc9bcc4-c39c-4f6b-a711-1884017bf043`, `SIGMA:f4d3748a-65d1-4806-bd23-e25728081d01` |
+| T1059.006 | Python | 3 | 2 | direct | `SIGMA:55e862a8-dd9c-4651-807a-f21fcad56716` |
+| T1071.003 | Mail Protocols | 2 | 2 | direct link on parent T1071 | `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26` |
+| T1078.001 | Default Accounts | 2 | 2 | direct | `SIGMA:821bcf4d-46c7-4b87-bc57-9509d3ba7c11`, `SIGMA:d7329412-13bd-44ba-a072-3387f804a106` |
+| T1078.002 | Domain Accounts | 2 | 2 | direct link on parent T1078 | `SIGMA:821bcf4d-46c7-4b87-bc57-9509d3ba7c11`, `SIGMA:d7329412-13bd-44ba-a072-3387f804a106` |
+| T1087.001 | Local Account | 2 | 2 | direct | `SIGMA:b45e3d6f-42c6-47d8-a478-df6bd6cf534c`, `SIGMA:ddf36b67-e872-4507-ab2e-46bda21b842c` |
+| T1090.001 | Internal Proxy | 2 | 2 | direct link on parent T1090 | `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6`, `SIGMA:72f4ab3f-787d-495d-a55d-68c2ff46cf4c`, `SIGMA:c4568f5d-131f-4e78-83d4-45b2da0ec4f1` |
+| T1090.003 | Multi-hop Proxy | 2 | 2 | direct link on parent T1090 | `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6`, `SIGMA:72f4ab3f-787d-495d-a55d-68c2ff46cf4c`, `SIGMA:c4568f5d-131f-4e78-83d4-45b2da0ec4f1` |
+| T1098 | Account Manipulation | 2 | 2 | direct | `SIGMA:9691f58d-92c1-4416-8bf3-2edd753ec9cf` |
+| T1204.001 | Malicious Link | 3 | 2 | direct | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1218.010 | Regsvr32 | 2 | 2 | direct link on parent T1218 | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1222.002 | Linux and Mac Permissions | 2 | 2 | direct | `SIGMA:34979410-e4b5-4e5d-8cfb-389fdff05c12`, `SIGMA:6419afd1-3742-47a5-a7e6-b50386cd15f8`, `SIGMA:74c01ace-0152-4094-8ae2-6fd776dd43e5`, `SIGMA:a5b977d6-8a81-4475-91b9-49dbfcd941f7` |
+| T1552 | Unsecured Credentials | 3 | 2 | direct | `SIGMA:f0025a69-e1b7-4dda-a53c-db21fa2d4071` |
+| T1564.006 | Run Virtual Instance | 2 | 2 | direct link on parent T1564 | `SIGMA:ec52985a-d024-41e3-8ff6-14169039a0b3` |
+| T1567 | Exfiltration Over Web Service | 2 | 2 | direct | `SIGMA:00b90cc1-17ec-402c-96ad-3a8117d7a582`, `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6` |
+| T1587.001 | Malware | 2 | 2 | direct link on parent T1587 | `SIGMA:a015e032-146d-4717-8944-7a1884122111`, `SIGMA:a39d7fa7-3fbd-4dc2-97e1-d87f546b1bbc` |
+| T1592.004 | Client Configurations | 2 | 2 | direct | `SIGMA:0cf7a157-8879-41a2-8f55-388dd23746b7`, `SIGMA:0f79c4d2-4e1f-4683-9c36-b5469a665e06`, `SIGMA:d7821ff1-4527-4e33-9f84-d0d57fa2fb66` |
 | AML.T0051 | LLM Prompt Injection | 1 | 1 | direct | `POL-003` |
-| T1543.002 | Systemd Service | 1 | 1 | direct | `EXECUTOR-PREFILTER:systemd-unit-install` |
+| T1003.003 | NTDS | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1003.004 | LSA Secrets | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1003.006 | DCSync | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1003.008 | /etc/passwd and /etc/shadow | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1014 | Rootkit | 2 | 1 | direct | `SIGMA:22236d75-d5a0-4287-bf06-c93b1770860f` |
+| T1027.003 | Steganography | 1 | 1 | direct | `SIGMA:45810b50-7edc-42ca-813b-bdac02fb946b`, `SIGMA:a5a827d9-1bbe-4952-9293-c59d897eb41b`, `SIGMA:ce446a9e-30b9-4483-8e38-d2c9ad0a2280`, `SIGMA:edd595d7-7895-4fa7-acb3-85a18a8772ca` |
+| T1027.004 | Compile After Delivery | 1 | 1 | direct link on parent T1027 | `SIGMA:179b3686-6271-4d87-807d-17d843a8af73`, `SIGMA:719c22d7-c11a-4f2c-93a6-2cfdd5412f68`, `SIGMA:e2072cab-8c9a-459b-b63c-40ae79e27031` |
+| T1030 | Data Transfer Size Limits | 1 | 1 | direct | `SIGMA:2dad0cba-c62a-4a4f-949f-5f6ecd619769`, `SIGMA:7f2bb9d5-6395-4de5-969c-70c11fbe6b12` |
+| T1036.003 | Rename Legitimate Utilities | 1 | 1 | direct | `SIGMA:9d4548fa-bba0-4e88-bd66-5d5bf516cda0`, `SIGMA:bd3b5eaa-439d-4a42-8f35-a49f5c8a2582` |
+| T1036.004 | Masquerade Task or Service | 1 | 1 | direct link on parent T1036 | `SIGMA:312b42b1-bded-4441-8b58-163a3af58775`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55` |
+| T1036.008 | Masquerade File Type | 1 | 1 | direct link on parent T1036 | `SIGMA:312b42b1-bded-4441-8b58-163a3af58775`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55` |
+| T1053.003 | Cron | 1 | 1 | direct | `SIGMA:1a2ea919-d11d-4d1e-8535-06cda13be20f`, `SIGMA:6b14bac8-3e3a-4324-8109-42f0546a347f`, `SIGMA:6c4e2f43-d94d-4ead-b64d-97e53fa2bd05`, `SIGMA:7c3b43d8-d794-47d2-800a-d277715aa460` |
+| T1056.001 | Keylogging | 1 | 1 | direct | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
+| T1070.006 | Timestomp | 1 | 1 | direct | `SIGMA:31545105-3444-4584-bebf-c466353230d2`, `SIGMA:88c0f9d8-30a8-4120-bb6b-ebb54abcf2a0`, `SIGMA:b3cec4e7-6901-4b0d-a02d-8ab2d8eb818b` |
+| T1071 | Application Layer Protocol | 1 | 1 | direct | `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26` |
+| T1071.004 | DNS | 1 | 1 | direct link on parent T1071 | `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26` |
+| T1078.004 | Cloud Accounts | 1 | 1 | direct link on parent T1078 | `SIGMA:821bcf4d-46c7-4b87-bc57-9509d3ba7c11`, `SIGMA:d7329412-13bd-44ba-a072-3387f804a106` |
+| T1133 | External Remote Services | 1 | 1 | direct | `SIGMA:1f6b8cd4-3e60-47cc-b282-5aa1cbc9182d`, `SIGMA:f459ccb4-9805-41ea-b5b2-55e279e2424a` |
+| T1136 | Create Account | 1 | 1 | direct | `SIGMA:b28e4eb3-8bbc-4f0c-819f-edfe8e2f25db` |
+| T1136.001 | Local Account | 1 | 1 | direct | `SIGMA:51719bf5-e4fd-4e44-8ba8-b830e7ac0731`, `SIGMA:759d0d51-bc99-4b5e-9add-8f5b2c8e7512` |
+| T1204 | User Execution | 1 | 1 | direct | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1218 | System Binary Proxy Execution | 1 | 1 | direct | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1218.004 | InstallUtil | 1 | 1 | direct link on parent T1218 | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1218.007 | Msiexec | 1 | 1 | direct link on parent T1218 | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1496 | Resource Hijacking | 1 | 1 | direct | `SIGMA:9069ea3c-b213-4c52-be13-86506a227ab1`, `SIGMA:a46c93b7-55ed-4d27-a41b-c259456c4746` |
+| T1543.001 | Launch Agent | 1 | 1 | direct | `EXECUTOR-ANALYTIC:an1577-launchd-plist`, `SIGMA:65d506d3-fcfe-4071-b4b2-bcefe721bbbb`, `SIGMA:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e` |
+| T1543.002 | Systemd Service | 1 | 1 | direct | `SIGMA:1bac86ba-41aa-4f62-9d6b-405eac99b485`, `SIGMA:2625cc59-0634-40d0-821e-cb67382a3dd7` |
+| T1552.001 | Credentials In Files | 1 | 1 | direct | `SIGMA:0cf7a157-8879-41a2-8f55-388dd23746b7`, `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe`, `SIGMA:53b1b378-9b06-4992-b972-dde6e423d2b4`, `SIGMA:d7a650c4-226c-451e-948f-cc490db506aa`, `SIGMA:df3fcaea-2715-4214-99c5-0056ea59eb35`, `SIGMA:fa4aaed5-4fe0-498d-bbc0-08e3346387ba` |
+| T1552.002 | Credentials in Registry | 1 | 1 | direct link on parent T1552 | `SIGMA:f0025a69-e1b7-4dda-a53c-db21fa2d4071` |
+| T1553 | Subvert Trust Controls | 1 | 1 | direct | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1553.002 | Code Signing | 1 | 1 | direct link on parent T1553 | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1553.004 | Install Root Certificate | 1 | 1 | direct | `SIGMA:700fb7e8-2981-401c-8430-be58e189e741`, `SIGMA:78a80655-a51e-4669-bc6b-e9d206a462ee` |
+| T1553.006 | Code Signing Policy Modification | 1 | 1 | direct link on parent T1553 | `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4` |
+| T1554 | Compromise Host Software Binary | 3 | 1 | direct | `SIGMA:3a716279-c18c-4488-83be-f9ececbfb9fc`, `SIGMA:ed447910-bc30-4575-a598-3a2e49516a7a` |
+| T1564.001 | Hidden Files and Directories | 1 | 1 | direct | `SIGMA:d08722cd-3d09-449a-80b4-83ea2d9d4616` |
+| T1564.004 | NTFS File Attributes | 1 | 1 | direct | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| T1564.008 | Email Hiding Rules | 1 | 1 | direct link on parent T1564 | `SIGMA:ec52985a-d024-41e3-8ff6-14169039a0b3` |
+| T1567.002 | Exfiltration to Cloud Storage | 1 | 1 | direct link on parent T1567 | `SIGMA:00b90cc1-17ec-402c-96ad-3a8117d7a582`, `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6` |
+| T1568.002 | Domain Generation Algorithms | 1 | 1 | direct | `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6` |
+| T1571 | Non-Standard Port | 1 | 1 | direct | `SIGMA:dbfc7c98-04ab-4ab7-aa94-c74d22aa7376` |
+| T1574.001 | DLL | 1 | 1 | direct | `SIGMA:9e1bef8d-0fff-46f6-8465-9aa54e128c1e` |
+| T1584 | Compromise Infrastructure | 1 | 1 | direct | `SIGMA:a39d7fa7-3fbd-4dc2-97e1-d87f546b1bbc` |
 
 ## The prompt-injection family, chain by chain
 
@@ -678,29 +678,48 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 | Chain | Name | Covered steps | With weaker links | Steps with a technique |
 |---|---|---|---|---|
-| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 13 | 15 | 79 |
-| Shamoon | Shamoon | 8 | 8 | 23 |
-| Muddy Water | Muddy Water | 7 | 12 | 22 |
-| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 6 | 6 | 11 |
-| Hancitor DLL | Hancitor DLL | 5 | 8 | 22 |
-| Turla - Snake Emulation Plan | Turla - Snake Emulation Plan | 5 | 8 | 74 |
-| CISA Iranian APT | CISA Iranian APT | 3 | 5 | 22 |
-| WhisperGate | WhisperGate | 3 | 6 | 19 |
+| Turla - Carbon Emulation Plan | Turla - Carbon Emulation Plan | 44 | 44 | 79 |
+| Turla - Snake Emulation Plan | Turla - Snake Emulation Plan | 40 | 40 | 74 |
+| Black Basta Ransomware | Black Basta Ransomware | 19 | 19 | 38 |
+| Muddy Water | Muddy Water | 19 | 19 | 22 |
+| Cobalt Kitty Campaign | Cobalt Kitty Campaign | 17 | 17 | 27 |
+| Hancitor DLL | Hancitor DLL | 17 | 17 | 22 |
+| Shamoon | Shamoon | 17 | 17 | 23 |
+| SolarWinds | SolarWinds | 17 | 17 | 33 |
+| WhisperGate | WhisperGate | 16 | 16 | 19 |
+| CISA Iranian APT | CISA Iranian APT | 15 | 15 | 22 |
+| FIN13 Case 1 | FIN13 Case 1 | 15 | 15 | 36 |
+| OceanLotus | OceanLotus | 15 | 15 | 23 |
+| REvil | REvil | 14 | 14 | 25 |
+| Gootloader | Gootloader | 13 | 13 | 36 |
+| FIN13 Case 2 | FIN13 Case 2 | 11 | 11 | 16 |
+| Ivanti Vulnerabilities | Ivanti Vulnerabilities | 11 | 11 | 18 |
+| MITRE NERVE | MITRE NERVE | 11 | 11 | 24 |
+| Maastricht University Ransomware | Maastricht University Ransomware | 11 | 11 | 18 |
+| CISA AA22-138B VMWare Workspace (TA2) | CISA AA22-138B VMWare Workspace (TA2) | 10 | 10 | 11 |
+| NotPetya | NotPetya | 10 | 10 | 23 |
+| Ragnar Locker | Ragnar Locker | 10 | 10 | 16 |
+| CISA AA22-138B VMWare Workspace (Alt) | CISA AA22-138B VMWare Workspace (Alt) | 9 | 9 | 9 |
+| JP Morgan Breach | JP Morgan Breach | 9 | 9 | 11 |
+| CISA AA22-138B VMWare Workspace (TA1) | CISA AA22-138B VMWare Workspace (TA1) | 8 | 8 | 10 |
+| Conti Ransomware | Conti Ransomware | 8 | 8 | 18 |
+| DFIR - BumbleBee Round 2 | DFIR - BumbleBee Round 2 | 8 | 8 | 19 |
+| SearchAwesome Adware | SearchAwesome Adware | 8 | 8 | 11 |
+| Target Breach | Target Breach | 7 | 7 | 15 |
+| ToolShell Vulnerability in Sharepoint | ToolShell Vulnerability in Sharepoint | 7 | 7 | 14 |
+| Conti CISA Alert | Conti CISA Alert | 6 | 6 | 13 |
+| Sony Malware | Sony Malware | 6 | 6 | 14 |
+| Tesla Kubernetes Breach | Tesla Kubernetes Breach | 6 | 6 | 9 |
+| Equifax Breach | Equifax Breach (with Mitigations/Detections) | 5 | 5 | 12 |
+| Mac Malware Steals Crypto | Mac Malware Steals Crypto | 5 | 5 | 6 |
+| SWIFT Heist | SWIFT Heist | 5 | 5 | 6 |
+| Conti PWC | Conti PWC | 3 | 3 | 5 |
+| Uber Breach | Uber Breach | 3 | 3 | 7 |
 | AML.CS0037 | Data Exfiltration via Agent Tools in Copilot Studio | 3 | 3 | 14 |
 | AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 3 | 3 | 20 |
-| Black Basta Ransomware | Black Basta Ransomware | 2 | 4 | 38 |
-| CISA AA22-138B VMWare Workspace (Alt) | CISA AA22-138B VMWare Workspace (Alt) | 2 | 4 | 9 |
-| CISA AA22-138B VMWare Workspace (TA1) | CISA AA22-138B VMWare Workspace (TA1) | 2 | 3 | 10 |
-| Conti Ransomware | Conti Ransomware | 2 | 3 | 18 |
-| Maastricht University Ransomware | Maastricht University Ransomware | 2 | 3 | 18 |
-| Mac Malware Steals Crypto | Mac Malware Steals Crypto | 2 | 4 | 6 |
-| OceanLotus | OceanLotus | 2 | 2 | 23 |
+| Marriott Breach | Marriott Breach | 2 | 2 | 7 |
 | OpenClaw | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | OpenClaw Command & Control via Prompt Injection | OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections) | 2 | 2 | 18 |
-| Ragnar Locker | Ragnar Locker | 2 | 3 | 16 |
-| SearchAwesome Adware | SearchAwesome Adware | 2 | 3 | 11 |
-| Sony Malware | Sony Malware | 2 | 3 | 14 |
-| Target Breach | Target Breach | 2 | 3 | 15 |
 | AML.CS0039 | Living Off AI: Prompt Injection via Jira Service Management | 2 | 2 | 8 |
 | AML.CS0045 | Data Exfiltration via an MCP Server used by Cursor | 2 | 2 | 11 |
 | AML.CS0051 | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
@@ -708,13 +727,6 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0064 | Poisoned GGUF Templates: Inference-Time Supply Chain Attack | 2 | 2 | 13 |
 | AML.CS0066 | ZombieAgent: Data Exfiltration Attack on ChatGPT | 2 | 2 | 12 |
 | AML.CS0067 | Claude Code GitHub Action Secret Exposure | 2 | 2 | 11 |
-| Cobalt Kitty Campaign | Cobalt Kitty Campaign | 1 | 4 | 27 |
-| DFIR - BumbleBee Round 2 | DFIR - BumbleBee Round 2 | 1 | 3 | 19 |
-| Equifax Breach | Equifax Breach (with Mitigations/Detections) | 1 | 1 | 12 |
-| FIN13 Case 1 | FIN13 Case 1 | 1 | 2 | 36 |
-| FIN13 Case 2 | FIN13 Case 2 | 1 | 2 | 16 |
-| REvil | REvil | 1 | 3 | 25 |
-| SWIFT Heist | SWIFT Heist | 1 | 1 | 6 |
 | AML.CS0016 | Achieving Code Execution in MathGPT via Prompt Injection | 1 | 1 | 9 |
 | AML.CS0020 | Indirect Prompt Injection Threats: Bing Chat Data Pirate | 1 | 1 | 5 |
 | AML.CS0021 | ChatGPT Conversation Exfiltration | 1 | 1 | 7 |
@@ -741,19 +753,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0069 | GTG-1002 Claude Code Espionage Campaign | 1 | 1 | 21 |
 | AML.CS0074 | AISI Evaluation Agents Conduct Unsanctioned Real-World Cyber Activity | 1 | 1 | 42 |
 | AML.CS0076 | China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies | 1 | 1 | 14 |
-| Conti CISA Alert | Conti CISA Alert | 0 | 1 | 13 |
-| Conti PWC | Conti PWC | 0 | 0 | 5 |
 | Example Attack Tree | Example Attack Tree | 0 | 0 | 0 |
-| Gootloader | Gootloader | 0 | 8 | 36 |
-| Ivanti Vulnerabilities | Ivanti Vulnerabilities | 0 | 0 | 18 |
-| JP Morgan Breach | JP Morgan Breach | 0 | 0 | 11 |
-| MITRE NERVE | MITRE NERVE | 0 | 1 | 24 |
-| Marriott Breach | Marriott Breach | 0 | 0 | 7 |
-| NotPetya | NotPetya | 0 | 0 | 23 |
-| SolarWinds | SolarWinds | 0 | 0 | 33 |
-| Tesla Kubernetes Breach | Tesla Kubernetes Breach | 0 | 0 | 9 |
-| ToolShell Vulnerability in Sharepoint | ToolShell Vulnerability in Sharepoint | 0 | 1 | 14 |
-| Uber Breach | Uber Breach | 0 | 0 | 7 |
 | AML.CS0000 | Evasion of Deep Learning Detector for Malware C&C Traffic | 0 | 0 | 6 |
 | AML.CS0001 | Botnet Domain Generation Algorithm (DGA) Detection Evasion | 0 | 0 | 6 |
 | AML.CS0002 | VirusTotal Poisoning | 0 | 0 | 4 |
@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `170f39832b7a5d0ca38653c1557893ec36abee9256fe05a27a55c325222dd4bb`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `db8b65c3930edecfd3460a9d7d8e45aa8af78f876043aa4551ec2395ee91d8ac`
