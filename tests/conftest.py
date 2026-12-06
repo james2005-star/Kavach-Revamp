@@ -21,3 +21,23 @@ def navigator():
     from kavach.ministers.navigator import NavigatorMinister
 
     return NavigatorMinister()
+
+
+# New-only base (6 Dec 2026): tests of rules switched off because their definition is older than 1 Dec 2026 are
+# retired, not rewritten (fix-batch-plan X16; tests/retired_old/README.md). Whole files live in tests/retired_old/
+# (not collected); single tests in mixed files are listed by node id in tests/retired_old/deselected.txt.
+_RETIRED_OLD = Path(__file__).resolve().parent / "retired_old"
+collect_ignore_glob = ["retired_old/*"]
+
+
+def pytest_collection_modifyitems(config, items):
+    listed = _RETIRED_OLD / "deselected.txt"
+    if not listed.is_file():
+        return
+    ids = {line.strip() for line in listed.read_text().splitlines() if line.strip() and not line.startswith("#")}
+    keep, drop = [], []
+    for item in items:
+        (drop if item.nodeid in ids else keep).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep
