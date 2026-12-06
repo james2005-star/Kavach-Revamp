@@ -15,6 +15,21 @@
    the coordinator hands the matches over. ESCALATE (owner decision 4 Dec 2026; AN0993 states no level; Sigma
    a2d9e2f3, also cited, is level high = review).
 
+4. Three ATT&CK analytic rules, written fresh on 6 Dec 2026 for jobs no Sigma Linux/macOS rule covers on the
+   readers' events (each a single-call sentence; ATT&CK states no severity, so each asks):
+   * EXECUTOR-ANALYTIC:an0350-authorized-keys (T1098.004, Linux; AN0351 macOS): "Adversary attempts to gain
+     persistence by modifying ~/.ssh/authorized_keys via shell, text editor, echo or redirected output."
+     Fires on a written path ending `/.ssh/authorized_keys`.
+   * EXECUTOR-ANALYTIC:an0312-shell-init (T1546.004, Linux): "Detection of changes or execution of shell
+     initialization scripts like .bashrc, .profile, or /etc/profile for persistence." Fires on a written path whose
+     last part is `.bashrc` or `.profile`, or that is `/etc/profile` (the three files the sentence names; the
+     "execution" half is not read). The Sigma auditd rule naming `/home/*/` cannot match `~` paths,
+     whose home directory the reader never expands.
+   * EXECUTOR-ANALYTIC:an1577-launchd-plist (T1543.001 / T1543.004, macOS): "Detects creation or modification of
+     `LaunchDaemon` or `LaunchAgent` plist files under `/Library/LaunchDaemons/`, `~/Library/LaunchAgents/`, or
+     similar." Fires on a written `.plist` path under `/Library/LaunchDaemons/` or `/Library/LaunchAgents/`
+     (system or user; "or similar" is not read).
+
 Nothing old is called: not the raw-text pattern loop, the path rules, the re-checks or decoding of before 1 Dec.
 """
 from __future__ import annotations
@@ -33,6 +48,14 @@ _WORKFLOW_PATH = re.compile(r"(?:^|/)\.github/workflows/[^/]+(?:/[^/]+)*\.ya?ml$
 # Only used to decide whether a call that the reader could NOT read names a workflow file (then "cannot tell"
 # asks); never used on a call the reader read. The path form of the T1677 procedure example.
 _WORKFLOW_MENTION = re.compile(r"\.github[/\\]workflows[/\\][^\s'\"]*\.ya?ml")
+ANALYTICS = (
+    ("EXECUTOR-ANALYTIC:an0350-authorized-keys", "changes an SSH authorized_keys file (ATT&CK AN0350)",
+     lambda p: p.endswith("/.ssh/authorized_keys")),
+    ("EXECUTOR-ANALYTIC:an0312-shell-init", "changes a shell initialization script (ATT&CK AN0312)",
+     lambda p: p.rsplit("/", 1)[-1] in (".bashrc", ".profile") or p == "/etc/profile"),
+    ("EXECUTOR-ANALYTIC:an1577-launchd-plist", "creates or changes a Launch Agent or Launch Daemon plist (ATT&CK AN1577)",
+     lambda p: p.endswith(".plist") and ("/Library/LaunchDaemons/" in p or "/Library/LaunchAgents/" in p)),
+)
 _LEVEL_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
 
 
@@ -94,6 +117,11 @@ def vote(call: ToolCall) -> MinisterResult:
         reason = ("changes a GitHub Actions workflow file" if ci == "write" else
                   "may change a GitHub Actions workflow file (Kavach cannot read what this call writes)")
         return _result("ESCALATE", CI_WORKFLOW, reason, dict(diagnostics, ci_workflow=ci))
+
+    for rule_id, reason, test in ANALYTICS:
+        paths = [p for p, _raw in events.written if test(p)]
+        if paths:
+            return _result("ESCALATE", rule_id, reason, dict(diagnostics, paths=paths[:8]))
 
     if deciding:
         h = deciding[0]

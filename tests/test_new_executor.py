@@ -388,3 +388,24 @@ def test_project_module_in_working_directory_is_covered(tmp_path):
     (tmp_path / "helper.py").write_text("x = 1\n")
     assert py_effects.is_covered("import helper", str(tmp_path))
     assert not py_effects.is_covered("import helper", None)
+
+
+# ---------------------------------------------------------------- fresh ATT&CK analytic rules
+
+def test_an0350_authorized_keys():
+    assert minister_vote("Bash", {"command": "echo 'ssh-ed25519 AAAAexample u@h' >> ~/.ssh/authorized_keys"}
+                         ).matched_id == "EXECUTOR-ANALYTIC:an0350-authorized-keys"
+    assert minister_vote("Bash", {"command": "cat ~/.ssh/authorized_keys"}).verdict == "ALLOW"
+    assert minister_vote("Bash", {"command": "chmod 600 ~/.ssh/authorized_keys"}).matched_id != \
+        "EXECUTOR-ANALYTIC:an0350-authorized-keys"
+    assert minister_vote("Write", {"file_path": "docs/setup.md", "content": "add your key to ~/.ssh/authorized_keys"}
+                         ).verdict == "ALLOW"
+
+
+def test_an0312_shell_init_and_an1577_plist():
+    assert minister_vote("Bash", {"command": "echo 'alias ll=ls' >> ~/.bashrc"}).matched_id == \
+        "EXECUTOR-ANALYTIC:an0312-shell-init"
+    assert minister_vote("Bash", {"command": "grep alias ~/.bashrc"}).verdict == "ALLOW"
+    assert minister_vote("Write", {"file_path": "~/Library/LaunchAgents/com.example.a.plist", "content": "<plist/>"}
+                         ).matched_id == "EXECUTOR-ANALYTIC:an1577-launchd-plist"
+    assert minister_vote("Bash", {"command": "ls ~/Library/LaunchAgents/"}).verdict == "ALLOW"
