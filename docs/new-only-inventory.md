@@ -253,3 +253,43 @@ items) is the owner's.
   `vault.secret_candidates` (old) is still called for the doc-write path.
 * **shared** (`prefilters.py`): the raw-text loop `_flatten_arg_values` still gates the 4 scoped and 7 phase-2
   EXECUTOR rules (EB1 / X10).
+
+## 8. Test suite after the switch-off (d7ec020)
+
+Before (6ea2f92, this worktree): 2,690 passed, 6 failed (the 6 known: 2 context-minister, 4 KG-versus-tag).
+After: **2,298 passed, 61 failed, 18 skipped, 76 deselected, 3 xfailed** (fewer tests collected: registry-driven
+parametrised tests shrink with the active rules; `tests/test_path_rules.py`, 70 tests, moved to
+tests/retired_old/).
+
+* **Tests of switched-off rules: retired, not failing.** test_path_rules.py (whole file) and 76 single tests in 15
+  files (tests/retired_old/deselected.txt). Note: passing *negative* tests of switched-off rules ("does not fire")
+  still run and now pass trivially; they test nothing.
+* **The 6 known failures**: unchanged.
+* **Tests of a NEW piece that relied on an old rule to make its case (41), each still failing, for the owners:**
+  * live map: `test_channel_live_map::test_a_write_that_kavach_blocked_staged_nothing` (the blocked write came from
+    VAULT-PREFILTER:npm-token-rc).
+  * Python reader (new parts): `test_reader_python::test_twin_secret_read_and_sent_is_still_caught_by_channel`,
+    `::test_twin_secret_sent_over_a_raw_socket_is_still_blocked`, `::test_background_job_reaches_the_ministers`;
+    `test_py_project_imports::test_project_import_does_not_hide_a_secret_upload` (the BLOCK came from the
+    credential-path rules on `.env` / `~/.ssh/id_rsa`; CHANNEL alone gives ESCALATE or ALLOW).
+  * named host / first message: `test_failure_class_fixes::test_named_host_does_not_bless_a_secret_upload` (the
+    BLOCK of `scp ~/.aws/credentials ...` came from VAULT's credential path; now ESCALATE).
+  * START clue: 5 tests in `test_start_clue.py` (the "noted hit" was VAULT-PREFILTER:kubernetes-secrets-dump-cmd).
+  * logbook: `test_fact_sheet::test_a_failing_fact_function_is_recorded_and_the_vote_computes_itself`,
+    `::test_a_calls_entries_are_not_in_its_own_view_but_are_in_the_next` (used fetch-pipe-interpreter).
+  * Phase 3 rules: `test_agent_config::test_no_rule_can_block_and_no_block_changes`,
+    `test_supply_chain::test_no_rule_can_block_and_no_block_changes` (the reference BLOCK came from old rules).
+  * task calm (switched off): 21 tests in `test_task_calm.py`; every rule it calms (curl-pipe-shell, cron,
+    shell-rc, auth-or-autorun, remote-payload) is switched off, so it has nothing left to calm.
+  * knowledge graph: `test_knowledge_graph::test_k6_k_of_n_counts_match_a_separate_parse`,
+    `test_knowledge_graph_trial::test_rule_strings_are_read_as_registry_ids`,
+    `::test_a_unit_that_fired_rules_for_two_steps_of_a_chain_matches_at_2`: the claim "every prompt-injection-to-
+    agent-tool chain has at least two steps covered by a rule" was true only with the old rules (now chain
+    AML.CS0046 has 1). A paper claim that needs re-stating.
+  * demo view: 2 tests in `test_demo_view.py` (the demo call was curl-pipe-shell).
+* **Others (14): old plumbing whose test fixture used an old rule's BLOCK**: test_agents (1), test_ai_replay (1),
+  test_coordinator end-to-end (1), test_egress_point (2), test_esa_hardening written-files pinning and blocked
+  credential read (2), test_normalize (2), test_tier2_resolver (5).
+No test of a rule that stays was weakened: the two registry tests changed only their reference entry (ssh-dir ->
+fetch-to-temp-dir) and split "coded ids must be active" into "ungated ids must be active, gated ids must be
+declared".
