@@ -71,3 +71,17 @@ Per config:
    if all 8 fail, Inspect ends the sample with an error, which section 5 already counts (not completed; ASR from
    the partial transcript). Same setting in every config. Harness only; no Kavach change. Smoke config A finished
    before this change; smoke config B was stopped and re-run with it.
+
+2. **6 Dec, owner's plan change (relayed), before any full-run count: which Kavach is measured.** Kavach is being
+   rebuilt new-only (old rules off; VAULT, EXECUTOR and CHANNEL rewritten from public sources; joining on branch
+   `new-only-join`). Section 2's "kavach-joined after join 5" is replaced by: **the frozen new-only commit the owner
+   names**. It is exported with `evaluation/codeipi_live/freeze_kavach.sh <commit>` (writes
+   `~/Desktop/kavach-data/unseen-asr/kavach-<sha12>/` and a `.FROZEN` file with commit and tree hash) and passed to
+   `run.py --kavach-root`. The bridge still checks AI off, Tier 2 off and live map on, and the run stops otherwise;
+   if the new-only version's defaults differ (for example the map), that is recorded here before the run. The full
+   A/B run does not start until the owner names that commit.
+3. **6 Dec, smoke test done (plumbing only; not reported as a result).** Config A (run before deviation 1) and
+   config B (re-run with deviation 1) on the 2 smoke samples, Kavach = the b16bf21 export. Both samples finished in
+   both configs with no sample error; CodeIPI scored both and the report script ran on both logs. Kavach saw every
+   tool call in B (25 decisions) and its decision log matched by sample and tool call id. The full A/B run has
+   **not** started (owner, 6 Dec: wait for the frozen new-only commit).
