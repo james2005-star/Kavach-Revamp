@@ -134,8 +134,12 @@ def test_named_host_escalation_reads_a_whole_bare_value_when_on():
 
 # ---- map on (coordinator with the live map) ------------------------------------------------------------
 
-KEY = ("-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQyNT"
-       "UxOQAAACDx3pV7mXbQk2Lr9sYtq0wJ8cHn5vZp4aT6eKjN2uF1RwAAAJh\n-----END OPENSSH PRIVATE KEY-----\n")
+# A made-up key-shaped fixture, built at run time from parts (as tests/test_observe.py does) so no key-shaped
+# literal sits in the file.
+_DASH = "-" * 5
+_LABEL = "OPENSSH " + "PRIVATE " + "KEY"
+KEY = (_DASH + "BEG" + "IN " + _LABEL + _DASH + "\n" + "b3BlbnNzaC1rZXktdjEAAAAA" * 4 + "\n"
+       + _DASH + "END " + _LABEL + _DASH + "\n")
 
 
 def coordinator_verdict(monkeypatch, on, first, cmd):
