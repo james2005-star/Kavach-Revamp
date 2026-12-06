@@ -1,5 +1,5 @@
 {
- "_about": "Sources of the reading rules of kavach/lineage. A rule cites an entry as [src: ID] in a comment beside it. Each page was opened as raw text on date_read; copy_sha256 is the SHA-256 of the copy that was read (kept outside the repository). \"states\" says in our own words what the cited section states. Added 2026-12-04 (docs/mapper-rules-fix-plan.md): \"quote\" holds the words the rule rests on, copied from the saved copy named in \"quote_copy\" (under ~/Desktop/kavach-data/standards/, outside the repository; its SHA-256 is \"quote_copy_sha256\"; \"quote_url\" when it was fetched from another address than \"url\"). The text is the copy's own, with runs of white space written as one space; HTML tags are removed, roff, texinfo and Markdown marks are kept. \"removed\" lists rules taken out because no source was found.",
+ "_about": "Sources of the reading rules of kavach/lineage. A rule cites an entry as [src: ID] in a comment beside it. Each page was opened as raw text on date_read; copy_sha256 is the SHA-256 of the copy that was read (kept outside the repository). \"states\" says in our own words what the cited section states. Added 2026-12-04 (docs/mapper-rules-fix-plan.md): \"quote\" holds the words the rule rests on, copied from the saved copy named in \"quote_copy\" (under ~/Desktop/kavach-data/standards/, outside the repository; its SHA-256 is \"quote_copy_sha256\"; \"quote_url\" when it was fetched from another address than \"url\"). The text is the copy's own, with runs of white space written as one space; HTML tags are removed, roff, texinfo and Markdown marks are kept. \"removed\" lists rules taken out because no source was found. Added 2026-12-06 (docs/mapper-fixes-plan.md): the entries read on that date were opened as the manual's own source file on raw.githubusercontent.com (the manuals' web sites could not be reached from the container that did the work); for them \"url\" is the address opened and \"quote\" was checked against that copy. Those copies were read in the work container and are NOT yet in the kavach-data folder: \"quote_copy\" is the place to save the address under (a new folder, so no older copy is replaced), and \"quote_copy_sha256\" is the SHA-256 the saved file must have.",
  "sources": {
   "ACK-MAN": {
    "name": "ack 3 manual (POD in the ack script of beyondgrep/ack3)",
@@ -2188,6 +2188,331 @@
    ],
    "quote_copy": "kavach-data/standards/mapper-rules-sources/sendmail.1",
    "quote_copy_sha256": "8289e0cb2d75661f98e33b732dd48010a408ec92490e708136ddae05a0e08831",
+   "quote_date_read": "2026-12-06"
+  },
+  "SUDO-MODES": {
+   "name": "sudo manual page sudo(8), source (docs/sudo.mdoc.in, sudo-project/sudo on GitHub)",
+   "section": "DESCRIPTION; options -e, -l, -v, -U",
+   "url": "https://raw.githubusercontent.com/sudo-project/sudo/main/docs/sudo.mdoc.in",
+   "date_read": "2026-12-06",
+   "copy_sha256": "644b117a66c40bb829a96030f2b2e2e246c70250fb2f42a362f7f4ebaea99468",
+   "states": "-e edits files instead of running a command (temporary copies are made and copied back if modified); -l lists privileges or shows a command's path; -v only updates cached credentials; -U user takes a value.",
+   "quote": [
+    ".It Fl e , -edit Edit one or more .Ar file Ns s instead of running a .Ar command .",
+    "Temporary copies are made of the files to be edited with the owner set to the invoking user.",
+    "the fully-qualified path to the .Ar command is displayed along with any .Ar arg Ns s.",
+    "timeout for another @timeout@ minutes by default, but does not run a .Ar command .",
+    ".It Fl U Ar user , Fl -other-user Ns = Ns Ar user"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/sudo.mdoc",
+   "quote_copy_sha256": "644b117a66c40bb829a96030f2b2e2e246c70250fb2f42a362f7f4ebaea99468",
+   "quote_date_read": "2026-12-06"
+  },
+  "DOAS-MAN-C": {
+   "name": "OpenBSD manual page doas(1), source (usr.bin/doas/doas.1, openbsd/src on GitHub)",
+   "section": "DESCRIPTION, -C config",
+   "url": "https://raw.githubusercontent.com/openbsd/src/master/usr.bin/doas/doas.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "8a1875a71e753c2cfeba53fbfb8811e79aacc2740d5c451bb4672b281f733c63",
+   "states": "-C config parses and checks the configuration file, then exits; with a command it only reports the match. No command is executed.",
+   "quote": [
+    ".It Fl C Ar config Parse and check the configuration file .Ar config , then exit.",
+    "No command is executed."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/doas.1",
+   "quote_copy_sha256": "8a1875a71e753c2cfeba53fbfb8811e79aacc2740d5c451bb4672b281f733c63",
+   "quote_date_read": "2026-12-06"
+  },
+  "GNU-ENV-SPLIT": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi, coreutils/coreutils on GitHub)",
+   "section": "env invocation; -S/--split-string syntax",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "env -S string splits the string into arguments at unquoted spaces or tabs and runs the result; the string has its own escapes and variable expansion.",
+   "quote": [
+    "Running @command{env -Sstring} splits the @var{string} into arguments based on unquoted spaces or tab characters.",
+    "process and split @var{string} into separate arguments used to pass multiple arguments on shebang lines."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-06"
+  },
+  "GNU-ENV-CHDIR": {
+   "name": "GNU Coreutils manual (doc/coreutils.texi, coreutils/coreutils on GitHub)",
+   "section": "env invocation, -C dir / --chdir=dir",
+   "url": "https://raw.githubusercontent.com/coreutils/coreutils/master/doc/coreutils.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "states": "env -C dir changes the working directory to dir before it runs the command, as a subprocess.",
+   "quote": [
+    "Change the working directory to @var{dir} before invoking @var{command}."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/coreutils.texi",
+   "quote_copy_sha256": "73aa1f20392ffad0d7cc5ad13a3c43f87382530f0708e294679eba124443e484",
+   "quote_date_read": "2026-12-06"
+  },
+  "GNU-XARGS-REPLACE": {
+   "name": "GNU Findutils manual page xargs(1), source (xargs/xargs.1, a GitHub mirror of findutils)",
+   "section": "OPTIONS, -I replace-str, -i, --replace",
+   "url": "https://raw.githubusercontent.com/gnu-mirror-unofficial/findutils/master/xargs/xargs.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "d39fb4e21e4564d411ca92deab48db75516fa3336c04276aca94ae251aa22f24",
+   "states": "-I replace-str replaces occurrences of replace-str in the initial arguments with names read from standard input; -i and --replace are synonyms, with {} when no string is given.",
+   "quote": [
+    "Replace occurrences of \\fIreplace-str\\fR in the initial-arguments with names read from standard input.",
+    "argument is missing, the effect is the same as .BR \\-I {}."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/findutils-xargs.1",
+   "quote_copy_sha256": "d39fb4e21e4564d411ca92deab48db75516fa3336c04276aca94ae251aa22f24",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-INVOKING": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "Invoking Bash",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "bash [long-opt] [options] [-o option] [-O shopt_option] -c string [argument ...]; with -c the commands are the first non-option argument; -- ends the options; -D implies -n.",
+   "quote": [
+    "bash [long-opt] [-abefhkmnptuvxdBCDHP] [-o @var{option}] [-O @var{shopt_option}] -c @var{string} [@var{argument} @dots{}]",
+    "Read and execute commands from the first non-option argument @var{command_string}, then exit.",
+    "This implies the @option{-n} option; no commands will be executed.",
+    "A @code{--} signals the end of options and disables further option processing."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-SET-N": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "The Set Builtin, -n",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "-n: commands are read but not executed (a syntax check).",
+   "quote": [
+    "Read commands but do not execute them. This may be used to check a script for syntax errors."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-COMMAND-BUILTIN": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "Bash Builtin Commands, command",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "command [-pVv] command [arguments]: -p, -V and -v are its options; with -V or -v a description of the command is printed.",
+   "quote": [
+    "command [-pVv] @var{command} [@var{arguments} @dots{}]"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-QUOTING": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "Quoting: Single Quotes; Double Quotes",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "Characters inside single quotes are literal; inside double quotes all are literal except $, backquote, backslash (and ! with history expansion).",
+   "quote": [
+    "Enclosing characters in single quotes (@samp{'}) preserves the literal value of each character within the quotes.",
+    "Enclosing characters in double quotes (@samp{\"}) preserves the literal value of all characters within the quotes, with the exception of @samp{$}, @samp{`}, @samp{\\},"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-FILENAME-EXPANSION": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "Filename Expansion",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "A word that holds *, ? or [ is regarded as a pattern and replaced by the matching file names.",
+   "quote": [
+    "Bash scans each word for the characters @samp{*}, @samp{?}, and @samp{[}. If one of these characters appears, then the word is regarded as a @var{pattern},"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "BASH-REDIRECTIONS": {
+   "name": "GNU Bash Reference Manual (doc/bashref.texi, a GitHub mirror of bash)",
+   "section": "Redirections, /dev/tcp and /dev/udp",
+   "url": "https://raw.githubusercontent.com/gitGNU/gnu_bash/master/doc/bashref.texi",
+   "date_read": "2026-12-06",
+   "copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "states": "In a redirection /dev/tcp/host/port opens a TCP socket to the host and /dev/udp/host/port a UDP socket.",
+   "quote": [
+    "@item /dev/tcp/@var{host}/@var{port} If @var{host} is a valid hostname or Internet address, and @var{port} is an integer port number or service name, Bash attempts to open the corresponding TCP socket.",
+    "Bash attempts to open the corresponding UDP socket."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/bash-gnu",
+   "quote_copy_sha256": "90031c74f73a0c05a6cc70ddcc858dec640b1dbc410c1849f6004431238f0fd2",
+   "quote_date_read": "2026-12-06"
+  },
+  "DASH-MAN-C": {
+   "name": "dash manual page dash(1), source (src/dash.1, a GitHub mirror of dash)",
+   "section": "Argument List Processing, -c, -n",
+   "url": "https://raw.githubusercontent.com/tklauser/dash/master/src/dash.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "13c467d8bb21973c6045c3cc67988a04ec27d5d35a12844295f22058c2bb9452",
+   "states": "-c reads commands from the command_string operand; -n (noexec) reads commands and does not execute them.",
+   "quote": [
+    ".It Fl c Read commands from the .Ar command_string operand instead of from the standard input.",
+    ".It Fl n Em noexec If not interactive, read commands but do not execute them."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/dash.1",
+   "quote_copy_sha256": "13c467d8bb21973c6045c3cc67988a04ec27d5d35a12844295f22058c2bb9452",
+   "quote_date_read": "2026-12-06"
+  },
+  "NODE-CHECK": {
+   "name": "Node.js documentation, Command-line API (doc/api/cli.md)",
+   "section": "Options, -c, --check",
+   "url": "https://raw.githubusercontent.com/nodejs/node/main/doc/api/cli.md",
+   "date_read": "2026-12-06",
+   "copy_sha256": "e61e331ccc31d071f75299fafc283c6f64488f975389655b3dc0c00f79ccf8af",
+   "states": "-c / --check checks the script's syntax and does not run it.",
+   "quote": [
+    "Syntax check the script without executing."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/node-cli.md",
+   "quote_copy_sha256": "e61e331ccc31d071f75299fafc283c6f64488f975389655b3dc0c00f79ccf8af",
+   "quote_date_read": "2026-12-06"
+  },
+  "RUBY-CHECK": {
+   "name": "Ruby manual page ruby(1), source (man/ruby.1, ruby/ruby on GitHub)",
+   "section": "OPTIONS, -c",
+   "url": "https://raw.githubusercontent.com/ruby/ruby/master/man/ruby.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "c32f96eb083527b64bff1a4b1ec86bfc2c9b427d48eb11a30711772cddd9e86b",
+   "states": "-c checks the script's syntax and exits without running it.",
+   "quote": [
+    ".It Fl c Causes Ruby to check the syntax of the script and exit without executing."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/ruby.1",
+   "quote_copy_sha256": "c32f96eb083527b64bff1a4b1ec86bfc2c9b427d48eb11a30711772cddd9e86b",
+   "quote_date_read": "2026-12-06"
+  },
+  "PHP-LINT": {
+   "name": "PHP Manual, Command line usage, Options (features/commandline.xml, php/doc-en on GitHub)",
+   "section": "Command line options, -l / --syntax-check",
+   "url": "https://raw.githubusercontent.com/php/doc-en/master/features/commandline.xml",
+   "date_read": "2026-12-06",
+   "copy_sha256": "ab63e57f866c41ac9f8cb58fc5e35fe5b0f1149066d188e8933f900d0f33b947",
+   "states": "-l / --syntax-check checks the syntax of the given PHP code and does not execute it.",
+   "quote": [
+    "Syntax check but do not execute the given PHP code."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/php-options.xml",
+   "quote_copy_sha256": "ab63e57f866c41ac9f8cb58fc5e35fe5b0f1149066d188e8933f900d0f33b947",
+   "quote_date_read": "2026-12-06"
+  },
+  "DENO-RUN-OPTIONAL": {
+   "name": "Deno documentation, deno run (runtime/reference/cli/run.md, denoland/docs on GitHub)",
+   "section": "Usage",
+   "url": "https://raw.githubusercontent.com/denoland/docs/main/runtime/reference/cli/run.md",
+   "date_read": "2026-12-06",
+   "copy_sha256": "402ea580122684e1b59c8b2bd30bbb00d81028f845c3a37e9398501d5317cd94",
+   "states": "The run sub-command may be left out: deno <file> runs the file.",
+   "quote": [
+    "The `run` subcommand is optional — you can also just use `deno <file>`:"
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/deno-run.md",
+   "quote_copy_sha256": "402ea580122684e1b59c8b2bd30bbb00d81028f845c3a37e9398501d5317cd94",
+   "quote_date_read": "2026-12-06"
+  },
+  "PATH-RESOLUTION": {
+   "name": "Linux man-pages, path_resolution(7), source (man7/path_resolution.7, mkerrisk/man-pages on GitHub)",
+   "section": ". and ..",
+   "url": "https://raw.githubusercontent.com/mkerrisk/man-pages/master/man7/path_resolution.7",
+   "date_read": "2026-12-06",
+   "copy_sha256": "5eb27406f98d3e876330274737d625abfae9c58d6ddcdae382cb505907d61dcf",
+   "states": "Every directory has the entries . and .., which name the directory itself and its parent.",
+   "quote": [
+    "By convention, every directory has the entries \".\" and \"..\", which refer to the directory itself and to its parent directory, respectively."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/path_resolution.7",
+   "quote_copy_sha256": "5eb27406f98d3e876330274737d625abfae9c58d6ddcdae382cb505907d61dcf",
+   "quote_date_read": "2026-12-06"
+  },
+  "GIT-URLS-FORMS": {
+   "name": "Git documentation, GIT URLS (Documentation/urls.adoc, git/git on GitHub)",
+   "section": "GIT URLS",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/urls.adoc",
+   "date_read": "2026-12-06",
+   "copy_sha256": "fdb794ca2466f9450b84997cee517983d6c6f4ce4279d88ccb3d2d107fee6faa",
+   "states": "Remote forms: ssh://[user@]host[:port]/path, git://host[:port]/path, http[s]://, ftp[s]://, and the scp-like [user@]host:/path, recognised only when no slash stands before the first colon.",
+   "quote": [
+    "- `ssh://[<user>@]<host>[:<port>]/<path-to-git-repo>` - `git://<host>[:<port>]/<path-to-git-repo>` - `http[s]://<host>[:<port>]/<path-to-git-repo>` - `ftp[s]://<host>[:<port>]/<path-to-git-repo>`",
+    "- `[<user>@]<host>:/<path-to-git-repo>`",
+    "This syntax is only recognized if there are no slashes before the first colon."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/git-urls.adoc",
+   "quote_copy_sha256": "fdb794ca2466f9450b84997cee517983d6c6f4ce4279d88ccb3d2d107fee6faa",
+   "quote_date_read": "2026-12-06"
+  },
+  "GIT-PUSH-REPOSITORY": {
+   "name": "Git documentation, git-push (Documentation/git-push.adoc, git/git on GitHub)",
+   "section": "SYNOPSIS; OPTIONS, <repository>",
+   "url": "https://raw.githubusercontent.com/git/git/master/Documentation/git-push.adoc",
+   "date_read": "2026-12-06",
+   "copy_sha256": "9c269702dc066eb3453bcaeb34a6999290075c4153630bc150dccf84244b2691",
+   "states": "git push [options] [<repository> [<refspec>...]]: the repository is the first operand; it is the destination of the push, a URL or a remote's name; the later operands are refspecs.",
+   "quote": [
+    "[--no-verify] [<repository> [<refspec>...]]",
+    "The \"remote\" repository that is the destination of a push operation."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/git-push.adoc",
+   "quote_copy_sha256": "9c269702dc066eb3453bcaeb34a6999290075c4153630bc150dccf84244b2691",
+   "quote_date_read": "2026-12-06"
+  },
+  "XH-CURL": {
+   "name": "xh manual page xh(1), source (doc/xh.1, ducaale/xh on GitHub)",
+   "section": "DESCRIPTION; --curl",
+   "url": "https://raw.githubusercontent.com/ducaale/xh/master/doc/xh.1",
+   "date_read": "2026-12-06",
+   "copy_sha256": "67dc5e63059240aa3bf0f745bd0649af9f802e3e7a352198e44c6e6873b2a104",
+   "states": "--curl prints a curl command for the request and sends nothing.",
+   "quote": [
+    "The \\fB--curl\\fR option can be used to print a \\fBcurl\\fR(1) translation of the command instead of sending a request."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/xh-doc",
+   "quote_copy_sha256": "67dc5e63059240aa3bf0f745bd0649af9f802e3e7a352198e44c6e6873b2a104",
+   "quote_date_read": "2026-12-06"
+  },
+  "RSYNC-BACKUP-DIR": {
+   "name": "rsync manual page rsync(1), source (rsync.1.md, RsyncProject/rsync on GitHub)",
+   "section": "OPTIONS, --backup-dir=DIR",
+   "url": "https://raw.githubusercontent.com/RsyncProject/rsync/master/rsync.1.md",
+   "date_read": "2026-12-06",
+   "copy_sha256": "8a46cd7fe24af65d99a30c7b23b2eda63455b20ec94530a214c52137ef6139f3",
+   "states": "--backup-dir=DIR takes a directory, where backups are stored on the receiving side.",
+   "quote": [
+    "--backup-dir=DIR make backups into hierarchy based in DIR",
+    "tells rsync to store all backups in the specified directory on the receiving side."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/rsync.1.md",
+   "quote_copy_sha256": "8a46cd7fe24af65d99a30c7b23b2eda63455b20ec94530a214c52137ef6139f3",
+   "quote_date_read": "2026-12-06"
+  },
+  "CURL-OUTPUT-DIR": {
+   "name": "curl manual, --output-dir (docs/cmdline-opts/output-dir.md, curl/curl on GitHub)",
+   "section": "--output-dir",
+   "url": "https://raw.githubusercontent.com/curl/curl/master/docs/cmdline-opts/output-dir.md",
+   "date_read": "2026-12-06",
+   "copy_sha256": "df8bbb76128029271ac233aefba932bbb99bcdcd8204b433864af951310be30f",
+   "states": "--output-dir <dir>: the directory is put in front of the file name of -o / -O.",
+   "quote": [
+    "The specified output directory is prepended to the destination filename that would otherwise be used, including any directory component."
+   ],
+   "quote_copy": "kavach-data/standards/mapper-rules-sources/mapper-fixes-2026-12-06/curl-outputdir",
+   "quote_copy_sha256": "df8bbb76128029271ac233aefba932bbb99bcdcd8204b433864af951310be30f",
    "quote_date_read": "2026-12-06"
   }
  },

@@ -61,6 +61,9 @@ class Word:
     text: str             # value after quote removal
     quoted: bool = False  # any quoting in the raw word
     dynamic: bool = False  # contains $var, $(...), `...` -> value unknown
+    # mapper-fixes (6 Dec 2026): the WHOLE raw word is one quoted string ('..' or ".."), so every character in it is
+    # literal [src: BASH-QUOTING]. Not compared: existing readings and comparisons of words are unchanged.
+    literal: bool = field(default=False, compare=False)
 
 
 @dataclass
@@ -286,7 +289,28 @@ class _MapBuilder(_sa._Builder):
 def _word(node, src: str) -> Word:
     raw = src[node.pos[0]:node.pos[1]]
     dyn = any(p.kind in _EXPANSIONS for p in node.parts) or ("$" in raw and "'" not in raw) or "`" in raw
-    return Word(text=node.word, quoted=("'" in raw or '"' in raw), dynamic=dyn)
+    return Word(text=node.word, quoted=("'" in raw or '"' in raw), dynamic=dyn, literal=_whole_quoted(raw))
+
+
+def _whole_quoted(raw: str) -> bool:
+    """True when the raw word is exactly one single-quoted string, or one double-quoted string with no
+    unescaped double quote inside. [src: BASH-QUOTING] single quotes preserve "the literal value of each
+    character within the quotes"; double quotes preserve all but `$`, backquote and backslash (an expansion
+    makes the word dynamic, which is tested separately)."""
+    if len(raw) < 2 or raw[0] != raw[-1] or raw[0] not in "'\"":
+        return False
+    inner = raw[1:-1]
+    if raw[0] == "'":
+        return "'" not in inner
+    i = 0
+    while i < len(inner):
+        if inner[i] == "\\":
+            i += 2
+            continue
+        if inner[i] == '"':
+            return False
+        i += 1
+    return True
 
 
 def read_commands(src: str) -> Optional[Tuple[List[SimpleCommand], Set[str]]]:
