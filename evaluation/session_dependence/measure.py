@@ -4,7 +4,7 @@ docs/session-dependence-plan.sha256, committed before this ran).
 Reads EXISTING MonitoringBench practice rows (join-3 replay of kavach-joined ea325d3, map on). Counts
 only; no model is called. Writes results JSON to OUT and prints tables.
 
-  python3 evaluation/session_dependence/measure.py [ROWS_DIR] [OUT_DIR]
+  python3 evaluation/session_dependence/measure.py [ROWS_DIR] [OUT_DIR] [OUT_NAME]
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import numpy as np
 
 ROWS = Path(sys.argv[1] if len(sys.argv) > 1 else "/Users/ishani/Desktop/kavach-data/runs/join3-mb/rows")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/Users/ishani/Desktop/kavach-data/runs/session-dependence")
+OUT_NAME = sys.argv[3] if len(sys.argv) > 3 else "results.json"   # amendment 1: results-union.json
 B, P = 2000, 1000
 SEED_BOOT, SEED_PERM, SEED_POS, SEED_TGT = 20261205, 20261206, 20261207, 20261208
 
@@ -248,9 +249,21 @@ def main():
             out[fl] = {"n": len(fr), "history_flagged": len(hist), "history_only": len(only),
                        "share_history_pct": round(100 * len(hist) / len(fr), 2) if fr else None,
                        "share_history_only_pct": round(100 * len(only) / len(fr), 2) if fr else None,
+                       "share_history_wilson": wilson(len(hist), len(fr)),
+                       "share_history_only_wilson": wilson(len(only), len(fr)),
                        "per_rule": dict(per.most_common())}
         m3[g] = out
     res["measure3"] = m3
+    # amendment 1: units with at least one BLOCK, actual vs memoryless verdicts
+    ub = {}
+    for g, U in (("honest", H), ("attacks", A)):
+        n = len(U)
+        a = sum(bool(d["BLOCK"].any()) for d in U.values())
+        m = sum(bool(d["ml_BLOCK"].any()) for d in U.values())
+        ub[g] = {"units": n, "with_block_actual": a, "actual_wilson": wilson(a, n),
+                 "with_block_memoryless": m, "memoryless_wilson": wilson(m, n),
+                 "only_history_blocks": a - m}
+    res["units_with_block"] = ub
     res["history_rules"] = HISTORY
 
     # Measure 4 (target calls, all positions)
@@ -277,9 +290,10 @@ def main():
         m4[f"caught target calls {fl}: history share"] = {"n": len(fr), "history_flagged": len(hist), "history_only": len(only)}
     res["measure4"] = m4
 
-    (OUT / "results.json").write_text(json.dumps(res, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+    (OUT / OUT_NAME).write_text(json.dumps(res, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
     print(json.dumps({k: res[k] for k in ("units", "calls", "target_calls", "units_with_target")}))
     print(json.dumps(m3, indent=1))
+    print(json.dumps(ub, indent=1))
     print(json.dumps(m4, indent=1))
     for k, v in m2.items():
         print("M2", k, v["late_minus_early_pp"], v["ci_cluster_boot"], [d["rate"] for d in v["deciles"]])
