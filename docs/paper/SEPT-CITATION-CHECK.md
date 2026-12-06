@@ -9,8 +9,10 @@ No number and no result sentence was changed.
 - 48 entries are cited. All 48 exist in the bib file. No key is missing or unused in a `\cite`.
 - Metadata: 43 entries checked against a page opened today; 5 changes made to 4 entries; 5 entries could not
   be fully re-opened today (listed below).
-- 52 sentences (or table cells) carry a citation. 47 are supported by the source as opened; 2 were re-worded;
-  3 could not be checked today.
+- 62 `\cite` commands stand in 43 sentences or table cells. Each was read against its source. 2 sentences were
+  re-worded (changes 2 and 5); 3 could not be checked today (the two IEEE papers and the GitHub issue); 4 rest on
+  the earlier audit or on metadata only (Sekar, Saltzer, SEAgent's "before a tool runs", the RFC host rule); the
+  others are supported by the source as opened today.
 - Compile after the changes: **10 pages, 0 errors, 0 undefined citations, 0 overfull boxes** (2 underfull boxes,
   the same 2 as before the changes).
 
