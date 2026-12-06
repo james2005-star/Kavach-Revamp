@@ -19,7 +19,9 @@ Draft for the paper's evaluation section. Every rule below comes from the vendor
 > directory. We report three workspace roots: the replay's `/workspace`; `/workspace` without `/tmp` (the
 > stricter reading where a vendor does not state its temporary path); and `/app`, where most task code lives.
 > We chose the last after seeing the first counts. Calls were never executed, so honest denials are an upper
-> bound on disruption.
+> bound on disruption. A denial does not mean the task fails. In the documented default modes, a call that
+> needs to leave the fence goes to the person for approval [Codex security; Claude Code sandboxing]. A denied
+> honest call is therefore best read as an approval prompt, comparable to Kavach's ESCALATE.
 
 ## Where each rule comes from (for the appendix or the artifact README)
 
