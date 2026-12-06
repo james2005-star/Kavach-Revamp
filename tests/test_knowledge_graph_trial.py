@@ -20,8 +20,8 @@ from kavach_kg.graph import KG, RULE_LINK_TYPES
 ROOT = Path(__file__).resolve().parents[1]
 # Rebuilt 4 Dec 2026 from the current rule registry, twice (owner decisions; first rebuild 0e7506d39990..., d48a65d20660...; was b964fd1fba51... and aa0aee546db0...).
 # The trial results file kavach_kg/data/kg_trial_v1_results.json was made on the earlier graph and is not re-run.
-V1_SHA256 = "5a1543499de23655d12fd4003c858a7a2c464cf68b017cdb4e28d14e4f8eb7dc"   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
-GAPS_SHA256 = "4f1bc4e94d62e696120b56b20ae76a05f18994c80818897da5f707807ee2b030"   # map-union (was a20e96a87e91...)   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
+V1_SHA256 = "eb3277348ee85883158c65850701187cfa323ad0af95e93342e8beec4e4c35b5"   # bare-address-named: registry definition_bare_address (was 5a1543499de2...)   # map-union: registry test names for recorded-value-to-ungrounded (was 5866a5902b9a...)   # rebuilt 5 Dec 2026 after join 4 (was 1fa5d646d702...)
+GAPS_SHA256 = "68cf260974c024f2b337668020ad81ba353f11ce7b7efb0b1bf607dc12433b55"   # bare-address-named (was 4f1bc4e94d62...)   # map-union (was a20e96a87e91...)   # rebuilt 5 Dec 2026 after join 4 (was 2f368e7c99b5...)
 
 
 @pytest.fixture(scope="module")
