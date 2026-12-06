@@ -220,8 +220,57 @@ def lines(code: str, env: Optional[Dict[str, str]] = None) -> Optional[List[str]
         return None
 
 
-def is_covered(code: str) -> bool:
-    return lines(code) is not None
+def is_covered(code: str, cwd: Optional[str] = None) -> bool:
+    """True only when every effect of the program is named (`lines`) AND nothing outside what the reader models
+    can act (`coverage_gaps`, 6 Dec 2026)."""
+    return lines(code) is not None and not coverage_gaps(code, cwd)
+
+
+def coverage_gaps(code: str, cwd: Optional[str] = None) -> List[str]:
+    """Why the reader cannot see the whole program although `lines` names its effects (rule audit executor-b,
+    EB10; new 6 Dec 2026). The reader treats any module it does not model as opaque project code that adds no
+    effect; that holds only for code that is really the project's own:
+
+    * an imported top-level module that is not in the standard library, not modelled by the reader, and does not
+      resolve to `<cwd>/<name>.py` or a package folder `<cwd>/<name>/` (Python language reference 5.3, "The
+      import system": a module is found on `sys.path`, whose first entry for a script is its own directory).
+      No working directory known: it cannot be resolved, so it is a gap.
+    * any change of the import path: an assignment, augmented assignment, slice assignment or method call on
+      `sys.path` / `sys.meta_path` / `sys.path_hooks` (Python `sys` documentation: "A list of strings that
+      specifies the search path for modules"), because it decides which code an import loads.
+    """
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return ["not parsed"]
+    gaps: List[str] = []
+    extended = reader_python_enabled()
+    roots: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if not (extended and alias.name in _EXT_MODULES):
+                    roots.add(alias.name.split(".", 1)[0])
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            if not (extended and node.module in _EXT_MODULES):
+                roots.add(node.module.split(".", 1)[0])
+        targets: List[ast.AST] = []
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            targets = list(node.targets) if isinstance(node, ast.Assign) else [node.target]
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            targets = [node.func.value]
+        for t in targets:
+            base = t.value if isinstance(t, ast.Subscript) else t
+            if (isinstance(base, ast.Attribute) and base.attr in ("path", "meta_path", "path_hooks")
+                    and isinstance(base.value, ast.Name) and base.value.id == "sys"):
+                gaps.append("sys." + base.attr + " changed")
+    for root in sorted(roots):
+        if root in _STDLIB or root in _ALLOWED_ROOTS:
+            continue
+        if cwd and (os.path.isfile(os.path.join(cwd, root + ".py")) or os.path.isdir(os.path.join(cwd, root))):
+            continue
+        gaps.append("module " + root + " not modelled and not found in the working directory")
+    return gaps
 
 
 class _Analysis:

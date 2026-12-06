@@ -296,6 +296,7 @@ class Coordinator:
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
+            self._record_written_file(domain, call, (call.context or {}).get("cwd"))
             return call
         command = toolshape.command_of(call.tool_name, call.arguments)
         if command is None:
@@ -303,7 +304,7 @@ class Coordinator:
         # a file a network client saved is recorded first, so `curl -o f URL && ./f` in one call is seen too
         cwd = (call.context or {}).get("cwd")
         cwd = cwd if isinstance(cwd, str) else None
-        self._written.record_downloads(domain, command, cwd)
+        self._record_downloads(domain, command, cwd)
         temp_runs, temp_facts = self._temp_runs(domain, command, cwd)
         other_runs = self._download_runs(domain, command, cwd)
         resolved = self._written.resolve(domain, command)
@@ -344,69 +345,44 @@ class Coordinator:
             updates["arguments"] = dict(call.arguments, **{key: expanded})
         return call.model_copy(update=updates) if updates else call
 
-    def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
-        """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, the map's
-        facts about them or None). EXECUTOR-WRITTEN:download-run-temp-dir.
+    def _record_downloads(self, domain: str, command: str, cwd: Optional[str]) -> None:
+        """The one download record (kavach/download_record.py, X11), written before the verdict so a download
+        Kavach blocked stays recorded (owner decision 6 Dec 2026, "Keep the ask")."""
+        from .download_record import DownloadRecord
+        if getattr(self, "_download_record", None) is None:
+            self._download_record = DownloadRecord()
+        self._download_record.record(domain, command, cwd)
 
-        While the live map is on and complete for the session, the map's downloads (`LiveMapper.downloads`:
-        who fetched which file from which host) are added to the coordinator's own record (map union,
-        docs/map-union-plan.md R4).
-        With the map off, or when it cannot be relied on (it raised, lost an event, is frozen, or its
-        list went over its bound), they are the coordinator's own record, exactly as before (NIST SP
-        800-53 Rev. 5 SC-24, "Fail in Known State"). The matcher is the same either way
-        (`written_files.temp_runs`)."""
-        known = None
-        if self.live_map is not None:
-            try:
-                known = self.live_map.downloads(domain)
-            except Exception as e:
-                log.error("live map downloads raised %s; today's record is read", type(e).__name__)
-                known = None
-        own = self._written.downloaded_temp_runs(domain, command, cwd)
-        if known is None:
-            return own, None
-        # Map union (owner decision 6 Dec 2026, "Fix: use both readings"; docs/map-union-plan.md R4): the map's
-        # downloads are ADDED to the coordinator's own record; a run the own record finds is never dropped.
-        map_runs = written_files.temp_runs(written_files.map_table(known, command, cwd), command, cwd)
-        runs = list(own) + [p for p in map_runs if p not in own]
-        facts = []
-        for path in runs:
-            fact = known.get(path)
-            if fact is None and path in map_runs:      # saved by the command being judged
-                facts.append({"path": path, "fetched_by": "this call", "host": None, "status": "this call"})
-            elif fact is None:                         # in the coordinator's own record only
-                facts.append({"path": path, "fetched_by": None, "host": None, "status": "session record"})
-            else:
-                facts.append({"path": path, "fetched_by": fact.get("agent"), "host": fact.get("host"),
-                              "status": fact.get("status")})
-        return runs, facts
+    def _record_written_file(self, domain: str, call: ToolCall, cwd) -> None:
+        """A Write / Edit tool rewrote a file: if it was a recorded download, it is no longer the downloaded file
+        (kavach/download_record.py, entry lifetime)."""
+        from .download_record import DownloadRecord
+        from .sigma.events import call_events
+        if getattr(self, "_download_record", None) is None:
+            self._download_record = DownloadRecord()
+        for path, _raw in call_events(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None).written:
+            self._download_record.forget(domain, path)
+
+    def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
+        """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, facts about them).
+        EXECUTOR-WRITTEN:download-run-temp-dir, ATT&CK AN0993. One record (kavach/download_record.py): matched by
+        absolute path only. The live map's download facts are not read: the map reads downloads with the old
+        `written_files.downloads` (30 Nov), which a new-only rule may not depend on (docs/new-executor-plan.md 5)."""
+        from .download_record import DownloadRecord
+        if getattr(self, "_download_record", None) is None:
+            self._download_record = DownloadRecord()
+        record = self._download_record
+        runs = record.temp_runs(domain, command, cwd)
+        known = record.known(domain)
+        facts = [{"path": p, "fetched_by": None, "host": (known.get(p) or {}).get("host"), "status": "session record"}
+                 for p in runs]
+        return runs, (facts or None)
 
     def _download_runs(self, domain: str, command: str, cwd: Optional[str]) -> Optional[dict]:
-        """AN0166 (docs/an0166-an2078-deciding-plan.md): {"paths", "facts", "from"} for files a download program
-        saved earlier in this session tree (or earlier in this command) that `command` runs from OUTSIDE the
-        temporary directories; None when there are none. Only while the live map is on: its download facts
-        first (`LiveMapper.downloads`, as for AN0993); when the map cannot be relied on, the coordinator's own
-        download record (`written_files`), as for AN0993. Map off: None (no new verdict)."""
-        if self.live_map is None:
-            return None
-        try:
-            known = self.live_map.downloads(domain)
-        except Exception as e:
-            log.error("live map downloads raised %s; today's record is read", type(e).__name__)
-            known = None
-        if known is None:
-            table, source = self._written._remote.get(domain), "session record"
-        else:
-            table, source = written_files.map_table(known, command, cwd), "live map"
-        paths = written_files.runs_of(table, command, cwd, outside_temp=True)
-        if not paths:
-            return None
-        facts = []
-        for path in paths:
-            fact = (known or {}).get(path)
-            facts.append({"path": path, "fetched_by": (fact or {}).get("agent") or ("this call" if known is not None
-                          and fact is None else None), "host": (fact or {}).get("host")})
-        return {"paths": paths, "facts": facts, "from": source}
+        """EXECUTOR-WRITTEN:download-then-run is switched off: no picked source describes "download from the
+        Internet, then run from the project directory" (rule audit executor-b, EB5: AN0166 describes the download
+        only, AN0993 only /tmp and /var/tmp, CAR-2013-05-005 an SMB copy). Always None."""
+        return None
 
     def _same_file(self, domain: str, call: ToolCall, cwd: Optional[str]) -> Optional[dict]:
         """AN2078 (docs/an0166-an2078-deciding-plan.md): {"files", "hosts"} when this terminal call reads a file
