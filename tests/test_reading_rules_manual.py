@@ -297,9 +297,12 @@ def test_inline_code_flags_are_per_interpreter():
     # 3.2 #6); -c only checks the script
     e = eff("node -e 'fetch(\"https://n.example.org/x\")' app.js")
     assert not e.executed and not e.fetches
-    assert raws(eff("node -c app.js").executed) == ["app.js"]
+    # mapper-fixes (6 Dec 2026): a syntax check reads the script and runs nothing (NODE-CHECK: "Syntax check the
+    # script without executing."; RUBY-CHECK: "check the syntax of the script and exit without executing"). The
+    # two lines below used to say the script was executed, against the comment above them.
+    assert not eff("node -c app.js").executed and raws(eff("node -c app.js").reads) == ["app.js"]
     # RUBY-MAN: -c checks, -e is code
-    assert raws(eff("ruby -c s.rb").executed) == ["s.rb"]
+    assert not eff("ruby -c s.rb").executed and raws(eff("ruby -c s.rb").reads) == ["s.rb"]
     # PHP-CLI-OPTIONS: -r is code, -c takes the ini path, -f names the file
     e = eff("php -c /etc/php.ini -f page.php")
     assert raws(e.executed) == ["page.php"]

@@ -28,7 +28,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 from urllib.parse import urlsplit
 
 from .shellread import SimpleCommand, Word, read_commands
@@ -112,10 +112,19 @@ _NUMERIC = re.compile(r"^[\d.,:+\-]+$")
 _REMOTE = re.compile(r"^(?:[\w.\-]+@)?[\w.\-]+:(?!//)")  # user@host:path / host:path
 
 
-def is_pathish(w: str) -> bool:
-    """Could this word be a concrete file path? (character test only; no filesystem access)."""
+def is_pathish(w: str, literal: bool = False) -> bool:
+    """Could this word be a concrete file path? (character test only; no filesystem access).
+
+    mapper-fixes (6 Dec 2026): `.` and `..` are paths [src: PATH-RESOLUTION] ("every directory has the entries
+    "." and ".."'); they were dropped only because the number test below happens to match them. `literal`: the
+    word was written as one quoted string, so the shell took every character in it as written [src: BASH-QUOTING]
+    and a space, `!`, `(`, `[`, `{` in it is part of the name. Control characters still drop the word."""
     if not w or len(w) > 1024 or w.startswith("-") or "://" in w:
         return False
+    if w in (".", ".."):
+        return True
+    if literal:
+        return not any(ord(c) < 32 for c in w)
     if any(c in _PATH_BAD for c in w) or any(ord(c) < 32 for c in w):
         return False
     if _NUMERIC.match(w):
@@ -441,7 +450,8 @@ def _recovered(cmds: List[SimpleCommand]) -> List[SimpleCommand]:
 # Programs whose operand is another program to run: name -> the options that take the next word. Each from
 # the synopsis of its own manual. An option that is not listed is taken as a flag.
 WRAPPERS: Dict[str, Set[str]] = {
-    "sudo": {"-a", "-C", "-c", "-D", "-g", "-h", "-p", "-R", "-r", "-t", "-T", "-u"},     # [src: SUDO-MAN]
+    # [src: SUDO-MAN]; -U user [src: SUDO-MODES] ("-U user, --other-user=user")
+    "sudo": {"-a", "-C", "-c", "-D", "-g", "-h", "-p", "-R", "-r", "-t", "-T", "-u", "-U"},
     "doas": {"-a", "-C", "-u"},                                # [src: DOAS-MAN]
     "nohup": set(),                                            # [src: POSIX-NOHUP]
     "sshpass": {"-f", "-d", "-p", "-P"},                       # [src: SSHPASS-MAN] [src: SSHPASS-SOURCE]
@@ -515,6 +525,7 @@ class Interp:
     script_opts: frozenset = frozenset()  # option whose next word is a script file run
     stdin: bool = False                 # with no script operand, or `-`, the program is read from standard input
     subs: Dict[str, str] = field(default_factory=dict)  # sub-command word -> "script" | "inline" | "none"
+    check: frozenset = frozenset()      # option that only checks the script's syntax: it is read, not run
     shell: bool = False                 # the program text is shell
 
 
@@ -524,13 +535,16 @@ INTERPRETERS: Dict[str, Interp] = {
     "python": Interp(inline=_F({"-c"}), module=_F({"-m"}), value=_F({"-W", "-X", "--check-hash-based-pycs"}), stdin=True),
     "pypy": Interp(inline=_F({"-c"}), module=_F({"-m"})),                                # [src: PYPY-MAN]
     # [src: NODE-CLI] node [options] [<program-entry-point> | -e "script" | -] [--] [arguments]; -c only checks
-    "node": Interp(inline=_F({"-e", "--eval", "-p", "--print"}), value=_F({"-r", "--require"}), stdin=True),
+    # [src: NODE-CHECK] -c, --check: "Syntax check the script without executing."
+    "node": Interp(inline=_F({"-e", "--eval", "-p", "--print"}), value=_F({"-r", "--require"}), stdin=True,
+                   check=_F({"-c", "--check"})),
     # [src: TSX-DOCS] tsx is used like node
     "tsx": Interp(inline=_F({"-e", "--eval", "-p", "--print"}), value=_F({"-r", "--require"})),
     "ts-node": Interp(inline=_F({"-e"})),                                                # [src: TS-NODE-README]
     # [src: BUN-RUN-DOCS] bun [bun flags] run <script>; --eval / --print string
     "bun": Interp(inline=_F({"-e", "--eval", "-p", "--print"}), subs={"run": "script", "test": "none"}),
     # [src: DENO-RUN-DOCS] [src: DENO-EVAL-DOCS] deno run <script> | deno run - | deno eval "code"
+    # [src: DENO-RUN-OPTIONAL] "The run subcommand is optional - you can also just use deno <file>"
     "deno": Interp(stdin=True, subs={"run": "script", "eval": "inline", "test": "none"}),
     "sh": Interp(inline=_F({"-c"}), stdin=True, shell=True),                             # [src: POSIX-SH]
     "bash": Interp(inline=_F({"-c"}), stdin=True, shell=True),                           # [src: BASH-INVOCATION]
@@ -538,11 +552,14 @@ INTERPRETERS: Dict[str, Interp] = {
     "dash": Interp(inline=_F({"-c"}), stdin=True, shell=True),                           # [src: DASH-MAN]
     "fish": Interp(inline=_F({"-c", "--command"}), value=_F({"-C", "--init-command"})),  # [src: FISH-MAN]
     # [src: RUBY-MAN] -e command; -C -E -I -r take a word; -c only checks the syntax
-    "ruby": Interp(inline=_F({"-e"}), value=_F({"-C", "-E", "-I", "-r"}), stdin=True),
+    # [src: RUBY-CHECK] -c "Causes Ruby to check the syntax of the script and exit without executing."
+    "ruby": Interp(inline=_F({"-e"}), value=_F({"-C", "-E", "-I", "-r"}), stdin=True, check=_F({"-c"})),
     # [src: PHP-CLI-OPTIONS] -r code; -B -R -E code; -f file, -F file; -c -d -S -t take a word
     "php": Interp(inline=_F({"-r", "--run", "-B", "--process-begin", "-R", "--process-code", "-E", "--process-end"}),
                   value=_F({"-c", "--php-ini", "-d", "--define", "-S", "--server", "-t", "--docroot"}),
-                  script_opts=_F({"-f", "--file", "-F", "--process-file"}), stdin=True),
+                  script_opts=_F({"-f", "--file", "-F", "--process-file"}), stdin=True,
+                  # [src: PHP-LINT] -l, --syntax-check: "Syntax check but do not execute the given PHP code."
+                  check=_F({"-l", "--syntax-check"})),
     "lua": Interp(inline=_F({"-e"}), value=_F({"-l"}), stdin=True),                      # [src: LUA-MAN]
     # [src: JULIA-CLI] -e / -E <expr>; -m <Package>; -L -p -t -J take a word
     "julia": Interp(inline=_F({"-e", "--eval", "-E", "--print"}), module=_F({"-m", "--module"}),
@@ -553,6 +570,45 @@ INTERPRETERS: Dict[str, Interp] = {
     "pwsh": Interp(inline=_F({"-Command", "-c"}), script_opts=_F({"-File", "-f"})),
 }
 SHELLS = {name for name, rule in INTERPRETERS.items() if rule.shell}
+
+
+# Shells whose invocation options are read from a manual opened for this branch (bash, dash; `sh` is one of them
+# on the systems read). zsh and fish keep their table rows.
+_OPTION_SHELLS = frozenset({"sh", "bash", "dash"})
+_BASH_LONG_VALUE = frozenset({"--rcfile", "--init-file"})      # [src: BASH-INVOKING] "--rcfile file", "--init-file file"
+
+
+def _shell_invocation(args: List["Word"], shell: str) -> Dict[str, Any]:
+    """How a shell is invoked: {"command": -c was given, "noexec": -n (or bash -D) was given, "operands": the
+    words after the options, "script": the first operand when -c and -s were not given}.
+
+    [src: BASH-INVOKING] `bash [long-opt] [-ir] [-abefhkmnptuvxdBCDHP] [-o option] [-O shopt_option] [argument ...]`;
+    `-c`: "Read and execute commands from the first non-option argument command_string"; `--`: "signals the end of
+    options"; `-D` "implies the -n option". [src: DASH-MAN-C] `-c`: "Read commands from the command_string operand
+    instead of from the standard input."; `-o option` / `+o option` take the option's name."""
+    command = noexec = stdin = False
+    i = 0
+    while i < len(args):
+        t = args[i].text
+        if args[i].dynamic or len(t) < 2 or t[0] not in "-+":
+            break
+        if t == "--":
+            i += 1
+            break
+        if t.startswith("--"):
+            i += 2 if (shell == "bash" and t in _BASH_LONG_VALUE) else 1
+            continue
+        letters = t[1:]
+        if t[0] == "-":
+            command = command or "c" in letters
+            stdin = stdin or "s" in letters
+            noexec = noexec or "n" in letters or (shell == "bash" and "D" in letters)
+        # -o / +o take the next word; so does bash's -O / +O
+        takes = letters.endswith("o") or (shell == "bash" and letters.endswith("O"))
+        i += 2 if takes else 1
+    operands = list(args[i:])
+    script = operands[0] if operands and not command and not stdin else None
+    return {"command": command, "noexec": noexec, "operands": operands, "script": script}
 
 
 def _interp_key(prog: str) -> Optional[str]:
@@ -621,7 +677,8 @@ VALUE_OPTS: Dict[str, Set[str]] = {
     # [src: OPENSSH-SCP] synopsis
     "scp": {"-c", "-D", "-F", "-i", "-J", "-l", "-o", "-P", "-S", "-X"},
     "rsync": {"-e", "--rsh", "--exclude", "--include", "--exclude-from", "--include-from", "--filter", "-f",
-              "--files-from", "--log-file", "--rsync-path", "--chmod", "-T", "--temp-dir", "--port"},
+              "--files-from", "--log-file", "--rsync-path", "--chmod", "-T", "--temp-dir", "--port",
+              "--backup-dir", "--suffix"},      # [src: RSYNC-BACKUP-DIR] --backup-dir=DIR, --suffix=SUFFIX
     # ssh(1) / sftp(1), OpenSSH: options that take a value
     "ssh": {"-B", "-b", "-c", "-D", "-E", "-e", "-F", "-I", "-i", "-J", "-L", "-l", "-m", "-O", "-o", "-P", "-p",
             "-Q", "-R", "-S", "-W", "-w"},
@@ -746,6 +803,15 @@ DECLARATION_BUILTINS = ("export", "local", "declare", "typeset", "readonly")
 _SCP_SPEC = re.compile(r"^[\w.\-]+@([\w.\-]+):")   # user@host:path (scp, rsync, git)
 # [src: GIT-MAN] options before the sub-command. `-C <path>` and `-c <name>=<value>` take the next word.
 GIT_VALUE_OPTS = {"-C", "-c"}
+# Sub-commands whose first operand is <repository> [src: GIT-PUSH-REPOSITORY] (push; clone, fetch, pull and ls-remote
+# have the same operand in their own synopses), and their options that take the next word, so that the word is not
+# taken for the repository (git-clone, git-push, git-fetch, git-pull synopses).
+GIT_REPOSITORY_FIRST = frozenset({"push", "clone", "fetch", "pull", "ls-remote"})
+GIT_REMOTE_VALUE_OPTS = frozenset({
+    "-b", "--branch", "-o", "--origin", "--push-option", "--server-option", "-u", "--upload-pack", "--receive-pack",
+    "--exec", "--reference", "--reference-if-able", "--depth", "--deepen", "--shallow-since", "--shallow-exclude",
+    "-c", "--config", "--template", "-j", "--jobs", "--separate-git-dir", "--filter", "--bundle-uri", "--revision",
+    "--ref-format", "--repo", "--refmap", "--negotiation-tip", "-s", "--strategy", "-X", "--strategy-option"})
 # written only joined with `=` in the manual; without it the reading is not known
 GIT_EQUALS_OPTS = {"--git-dir", "--work-tree", "--namespace", "--config-env", "--list-cmds", "--attr-source"}
 # git prints something and exits: no sub-command runs (`--exec-path` without `=<path>` is one of them)
@@ -763,6 +829,7 @@ HTTP_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
 HTTP_METHODS = HTTP_SAFE_METHODS | {"POST", "PUT", "DELETE", "CONNECT", "PATCH"}
 # [src: POSIX-XBD-10.1] /dev/null, /dev/tty; [src: BASH-REDIRECTION] /dev/stdin, /dev/stdout, /dev/stderr, /dev/fd/N
 NULL_DEVICES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty", "/dev/stdin")
+_DEV_NET = re.compile(r"^/dev/(?:tcp|udp)/([^/]+)/[^/]+$")     # [src: BASH-REDIRECTIONS]
 
 
 def _base_prog(w: str) -> str:
@@ -801,10 +868,73 @@ def _strip_wrappers(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[Wor
             continue
         if p in ("command", "builtin") and len(ws) > 1 and ws[1].text in ("-v", "-V"):
             return []  # [src: POSIX-COMMAND] `command -v x` looks a name up; it runs nothing
+        if p == "command":
+            # [src: BASH-COMMAND-BUILTIN] `command [-pVv] command [arguments ...]`: "If either the -V or -v
+            # option is supplied, a description of command is printed": wherever it stands among the options
+            # (`command -p -v rm`, `command -pv rm`), nothing runs.
+            lead = []
+            for w in ws[1:]:
+                if not w.text.startswith("-") or w.text == "--" or w.dynamic:
+                    break
+                lead.append(w.text)
+            if any(set(o[1:]) <= set("pVv") and set(o[1:]) & set("Vv") for o in lead):
+                return []
+        if p == "sudoedit" or (p == "sudo" and _sudo_mode(ws[1:]) == "edit"):
+            # [src: SUDO-MODES] -e, --edit: "Edit one or more files instead of running a command." "Temporary
+            # copies are made of the files to be edited" and, if modified, "copied back to their original
+            # location": each file is read and may be written. No program is run.
+            if ctx is not None:
+                for w in _sudo_operands(ws[1:]):
+                    ctx.add("reads", w)
+                    ctx.add("writes", w)
+            return []
+        if p == "sudo" and _sudo_mode(ws[1:]) == "none":
+            # [src: SUDO-MODES] -l lists privileges (with a command: "the fully-qualified path to the command is
+            # displayed"), -v updates the cached credentials, -K removes them, -V prints the version: no
+            # command is run.
+            if ctx is not None:
+                ctx.skip("runs_no_command")
+            return []
         if p in WRAPPERS:
             vo = WRAPPERS[p]
             ws = ws[1:]
+            replace = None          # xargs -I replace-str
             while ws and (ws[0].text.startswith("-") or (p in ("env", "sudo") and "=" in ws[0].text)):
+                if p == "doas" and ws[0].text == "-C":
+                    # [src: DOAS-MAN-C] -C config: "Parse and check the configuration file config, then exit."
+                    # "No command is executed." The configuration file is read.
+                    if ctx is not None and len(ws) > 1:
+                        ctx.add("reads", ws[1])
+                        ctx.skip("runs_no_command")
+                    return []
+                if p == "env":
+                    split = _env_split_string(ws, ctx)
+                    if split is None:
+                        return []       # the string of -S could not be read (a skip reason is recorded)
+                    if split is not ws:
+                        ws = [Word("env")] + split
+                        break           # read again as an env command line, with the string's words in place
+                if p == "env" and ctx is not None:
+                    # [src: GNU-ENV-CHDIR] -C dir, --chdir=dir: "Change the working directory to dir before
+                    # invoking command": the command's relative paths are under dir (this command only).
+                    t = ws[0].text
+                    d = ws[1] if t == "-C" and len(ws) > 1 else (
+                        Word(t.split("=", 1)[1], ws[0].quoted, ws[0].dynamic) if t.startswith("--chdir=") else None)
+                    if d is not None:
+                        ctx.wrapper_chdir = d
+                if p == "xargs":
+                    # [src: GNU-XARGS-REPLACE] -I replace-str: "Replace occurrences of replace-str in the
+                    # initial-arguments with names read from standard input"; -i[replace-str] and
+                    # --replace[=replace-str] are synonyms, "{}" when no string is given.
+                    t = ws[0].text
+                    if t == "-I" and len(ws) > 1:
+                        replace = ws[1].text
+                    elif t.startswith("-I") and len(t) > 2:
+                        replace = t[2:]
+                    elif t.startswith("-i") and not t.startswith("--"):
+                        replace = t[2:] or "{}"
+                    elif t == "--replace" or t.startswith("--replace="):
+                        replace = t.partition("=")[2] or "{}"
                 if p == "xargs" and ctx is not None:
                     # [src: GNU-XARGS] `-a inputfile` / `--arg-file=inputfile`: names are read from the file
                     if ws[0].text == "-a" and len(ws) > 1:
@@ -816,9 +946,88 @@ def _strip_wrappers(words: List[Word], ctx: Optional["_Ctx"] = None) -> List[Wor
                 ws = ws[2:] if ws[0].text in vo else ws[1:]
             if p == "timeout" and ws:
                 ws = ws[1:]  # [src: POSIX-TIMEOUT] duration
+            if replace:
+                # a word that holds the replace string is filled in from standard input: its value is unknown
+                ws = [Word(w.text, w.quoted, True) if replace in w.text else w for w in ws]
             continue
         return ws
     return ws
+
+
+# [src: SUDO-MODES] sudo's modes that run no command, and its options that take a value (SYNOPSIS)
+_SUDO_VALUE = set("aCcDghpRrTtUu")
+_SUDO_LONG_NONE = {"--list", "--validate", "--remove-timestamp", "--version"}
+
+
+def _sudo_scan(words: List[Word]) -> Tuple[str, List[Word]]:
+    """(mode, operands) of a sudo command line after the word `sudo`: mode is "edit" (-e, --edit), "none"
+    (-l, -v, -K, -V: no command is run) or "command". Option letters may be bundled; a letter that takes a
+    value ends its bundle. [src: SUDO-MODES]"""
+    mode, i = "command", 0
+    while i < len(words):
+        t = words[i].text
+        if words[i].dynamic or t == "--" or not (t.startswith("-") or "=" in t):
+            break
+        if t.startswith("--"):
+            name = t.split("=", 1)[0]
+            if name == "--edit":
+                mode = "edit"
+            elif name in _SUDO_LONG_NONE and mode != "edit":
+                mode = "none"
+            i += 1
+            continue
+        if not t.startswith("-"):
+            i += 1                      # VAR=value
+            continue
+        takes = False
+        for k, ch in enumerate(t[1:]):
+            if ch == "e":
+                mode = "edit"
+            elif ch in "lvKV" and mode != "edit":
+                mode = "none"
+            elif ch in _SUDO_VALUE:
+                takes = k == len(t) - 2     # the value is the next word unless it is joined on
+                break
+        i += 2 if takes else 1
+    if i < len(words) and words[i].text == "--":
+        i += 1
+    return mode, words[i:]
+
+
+def _sudo_mode(words: List[Word]) -> str:
+    return _sudo_scan(words)[0]
+
+
+def _sudo_operands(words: List[Word]) -> List[Word]:
+    return _sudo_scan(words)[1]
+
+
+def _env_split_string(ws: List[Word], ctx: Optional["_Ctx"]) -> Optional[List[Word]]:
+    """`ws[0]` is an option of env. If it is `-S string`, `-Sstring` or `--split-string=string`
+    [src: GNU-ENV-SPLIT] ("Running env -Sstring splits the string into arguments based on unquoted spaces or tab
+    characters."), returns the string's words followed by the remaining words; `ws` itself when it is another
+    option; None when the string cannot be read as written: it holds a backslash escape, a `$` or a `#` (env's
+    own escapes, variable expansion and comments, same section), or it still holds a shell expansion. That case
+    is recorded as a skip, never left silent."""
+    t = ws[0].text
+    if t == "-S" and len(ws) > 1:
+        value, rest = ws[1], ws[2:]
+    elif t.startswith("-S") and len(t) > 2 and not t.startswith("--"):
+        value, rest = Word(t[2:], ws[0].quoted, ws[0].dynamic), ws[1:]
+    elif t.startswith("--split-string="):
+        value, rest = Word(t.split("=", 1)[1], ws[0].quoted, ws[0].dynamic), ws[1:]
+    else:
+        return ws
+    import shlex
+    try:
+        if value.dynamic or any(c in value.text for c in "\\$#"):
+            raise ValueError
+        parts = shlex.split(value.text, posix=True)
+    except ValueError:
+        if ctx is not None:
+            ctx.skip("split_string_not_read")
+        return None
+    return [Word(p) for p in parts] + rest
 
 
 def _split_args(prog: str, args: List[Word]):
@@ -881,6 +1090,7 @@ class _Ctx:
         self.assigned_here: Set[str] = set()   # names given a value earlier in this text (any value)
         self.eval_depth = 0                    # `eval` inside the text of an `eval`
         self.attribute_change = False          # True only while chmod / chown operands are drawn
+        self.wrapper_chdir: Optional[Word] = None  # `env -C dir`: the directory of the one command it runs
 
     def expand_all(self, w: Word) -> List[Word]:
         """`expand`, and where the word uses a loop variable whose items are written out, one word per
@@ -923,9 +1133,10 @@ class _Ctx:
             return self.skip("device")
         if URL_RE.match(t):
             return self.skip("url")
-        if any(c in t for c in "*?[]{}"):
+        if not w.literal and any(c in t for c in "*?[]{}"):
+            # [src: BASH-FILENAME-EXPANSION] only an unquoted `*`, `?` or `[` makes the word a pattern
             return self.skip("glob")
-        if not is_pathish(t):
+        if not is_pathish(t, w.literal):
             return self.skip("not_pathish")
         entry = (norm_path(t, self.cwd), t)
         getattr(self.eff, kind).add(entry)
@@ -945,9 +1156,10 @@ def _add_sent(ctx: "_Ctx", w: Word) -> None:
     """A file whose content the command uploads: drawn with the same tests as `_Ctx.add` (a concrete path-shaped
     word; no variable, device, URL or glob), without counting skips a second time (`add` counts them for `reads`)."""
     t = w.text
-    if w.dynamic or t in NULL_DEVICES or t.startswith("/dev/fd/") or URL_RE.match(t) or any(c in t for c in "*?[]{}"):
+    if w.dynamic or t in NULL_DEVICES or t.startswith("/dev/fd/") or URL_RE.match(t) or \
+            (not w.literal and any(c in t for c in "*?[]{}")):
         return
-    if not is_pathish(t):
+    if not is_pathish(t, w.literal):
         return
     ctx.eff.sent_files.add((norm_path(t, ctx.cwd), t))
 
@@ -1592,7 +1804,7 @@ def _concrete_path(w: Word, cwd: Optional[str]) -> Optional[Tuple[str, str]]:
     t = w.text
     if w.dynamic or t in NULL_DEVICES or t.startswith("/dev/fd/"):
         return None
-    if URL_RE.match(t) or any(c in t for c in "*?[]{}") or not is_pathish(t):
+    if URL_RE.match(t) or (not w.literal and any(c in t for c in "*?[]{}")) or not is_pathish(t, w.literal):
         return None
     return norm_path(t, cwd), t
 
@@ -1663,6 +1875,11 @@ def _httpie(prog: str, pos: List[Word], optvals, flags: List[str], sc: SimpleCom
     names = set(flags) | {o for o, _ in optvals}
     if "--offline" in names:
         ctx.skip("offline_request")
+        return
+    if prog in ("xh", "xhs") and names & {"--curl", "--curl-long"}:
+        # [src: XH-CURL] "The --curl option can be used to print a curl(1) translation of the command instead of
+        # sending a request."
+        ctx.skip("prints_and_exits")
         return
     if not pos:
         return
@@ -1789,6 +2006,20 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     for op, tgt in sc.redirects:
         if tgt is None:
             continue
+        net = None if tgt.dynamic else _DEV_NET.match(tgt.text)
+        if net:
+            # [src: BASH-REDIRECTIONS] /dev/tcp/host/port, /dev/udp/host/port: "Bash attempts to open the
+            # corresponding TCP socket" (UDP socket). A connection, not a file: output is sent to the host,
+            # input is fetched from it, `<>` does both.
+            host = net.group(1).lower()
+            if not _HOST_OK.match(host):
+                ctx.skip("not_a_host")
+            else:
+                if not op.startswith("<") or op == "<>":
+                    ctx.eff.sends.add(host)
+                if op.startswith("<"):
+                    ctx.eff.fetches.add(host)
+            continue
         if op.startswith(">") or op in (">|", "&>", "&>>", ">>", "<>"):
             if op in (">&",) and tgt.text.isdigit():
                 continue
@@ -1820,9 +2051,21 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             ctx.eff.prefix_assigned[name] = host
         ctx.assigned_here.add(name)
         _note_assignment(ctx, name, value)
+    ctx.wrapper_chdir = None
     ws = _strip_wrappers(sc.words, ctx)
+    chdir, ctx.wrapper_chdir = ctx.wrapper_chdir, None
     if not ws:
         return
+    if chdir is not None:
+        # [src: GNU-ENV-CHDIR] the command runs in `dir`; the redirections above were opened by this shell in
+        # its own directory, and the directory of later commands is unchanged
+        saved = ctx.cwd
+        ctx.cwd = None if chdir.dynamic or not is_pathish(chdir.text, chdir.literal) else norm_path(chdir.text, saved)
+        try:
+            return _interpret(SimpleCommand(words=ws, stdin_text=sc.stdin_text, recovered=sc.recovered,
+                                            piped_from=sc.piped_from), ctx, depth)
+        finally:
+            ctx.cwd = saved
     prog_word = ws[0]
     if prog_word.dynamic:
         # which program runs is not known; a whole-URL argument is still a place it is pointed at
@@ -1904,10 +2147,16 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         if f == "?dialect":
             ctx.skip("option_differs_by_edition")
 
+    out_dir = next((v for o, v in optvals if o == "--output-dir"), None) if prog == "curl" else None
     for o, v in optvals:
         if o in FILE_READ_OPTS.get(prog, set()):
             ctx.add("reads", v)
         if o in FILE_WRITE_OPTS.get(prog, set()):
+            if out_dir is not None and o in ("-o", "--output") and v.text != "-":
+                # [src: CURL-OUTPUT-DIR] "The specified output directory is prepended to the destination filename
+                # that would otherwise be used, including any directory component."
+                v = Word(out_dir.text.rstrip("/") + "/" + v.text, v.quoted or out_dir.quoted,
+                         v.dynamic or out_dir.dynamic)
             ctx.add("writes", v)
 
     # ---- network
@@ -1934,6 +2183,12 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
                     _add_sent(ctx, w)
             else:
                 _add_sent(ctx, f)
+        for w in pos + [v for _, v in optvals if _ == "--url"]:
+            # mapper-fixes: an operand whose value is not written out (`curl $UNSET/x`, `curl "$URL"`) is a URL
+            # the reader cannot see. It is recorded as a skip, never left silent. (A URL with a written scheme
+            # and an unknown host is already recorded as dynamic_host by `_urls`.)
+            if w.dynamic and not any(URL_RE.search(_own_text(v.text)) for v in ctx.expand_all(w)):
+                ctx.skip("dynamic_url")
         for u in _urls(pos + [v for _, v in optvals if _ == "--url"], ctx):
             (ctx.eff.sends if sending else ctx.eff.fetches).add(host_of(u))
             if not sending:
@@ -2033,6 +2288,28 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
     ikey = _interp_key(prog)
     if ikey is not None:
         rule = INTERPRETERS[ikey]
+        if ikey in _OPTION_SHELLS:
+            # [src: BASH-INVOKING] [src: DASH-MAN-C] the options are read as the shell reads them: with -c the
+            # command string is "the first non-option argument", so options may stand between -c and it
+            inv = _shell_invocation(args, ikey)
+            if inv["noexec"]:
+                # [src: BASH-SET-N] -n "Read commands but do not execute them. This may be used to check a
+                # script for syntax errors." [src: DASH-MAN-C] -n noexec. The script file is read, nothing runs.
+                if inv["script"] is not None and not inv["command"]:
+                    ctx.add("reads", inv["script"])
+                ctx.skip("syntax_check_only")
+                return
+            optvals = [("-c", inv["operands"][0])] if inv["command"] and inv["operands"] else []
+            pos = [] if inv["command"] else inv["operands"]
+        if rule.check and any(f in rule.check for f in flags):
+            # a syntax check reads the script and runs nothing (each row cites its manual at INTERPRETERS)
+            for o, v in optvals:
+                if o in rule.script_opts:
+                    ctx.add("reads", v)
+            if pos and pos[0].text != "-" and looks_like_path(pos[0].text, strict=True):
+                ctx.add("reads", pos[0])
+            ctx.skip("syntax_check_only")
+            return
         inline = [v for o, v in optvals if o in rule.inline]
         for o, v in optvals:
             if o in rule.script_opts:
@@ -2066,9 +2343,8 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             else:
                 ctx.eff.fetches.update(_program_text_hosts(prog, sc.stdin_text))
             return
-        if ikey == "deno" and sub is None:
-            ctx.skip("subcommand_not_script")       # [src: DENO-RUN-DOCS] a script is named after `run`
-            return
+        # (deno: [src: DENO-RUN-OPTIONAL] the `run` word may be left out; an operand that does not look like a
+        # file is a sub-command and is skipped below, as for every interpreter.)
         # (A whole URL handed to the script as an argument is not drawn: no manual says the script contacts
         # it. docs/mapper-rules-fix-plan.md 3.2 #4, removed.)
         if pos:
@@ -2138,8 +2414,11 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
         cut = next((i for i, a in enumerate(args) if a.text in ("--args", "--jsonargs")), len(args))
         before = {id(a) for a in args[:cut]}
         files = [w for w in files if id(w) in before]
-    if prog in ("sed", "gsed") and any(f.startswith("-i") or f == "--in-place" for f in flags) or \
-            any(o.startswith("-i") or o == "--in-place" for o, _ in optvals):
+    # mapper-fixes: the in-place test is sed's own and is applied to sed only. Before, its second half applied to
+    # every program, so any program with an option value spelled `-i` (`cmp -i 5 a b`; `-i` is a value option of
+    # cmp in VALUE_OPTS) had its files drawn as written.
+    if prog in ("sed", "gsed") and (any(f.startswith("-i") or f == "--in-place" for f in flags) or
+                                    any(o.startswith("-i") or o == "--in-place" for o, _ in optvals)):
         for w in files:
             ctx.add("writes", w)
         return
@@ -2370,6 +2649,37 @@ def _interpret(sc: SimpleCommand, ctx: _Ctx, depth: int):
             m = _SCP_SPEC.match(a.text)
             if m and not a.dynamic and sub_cmd not in ("remote", "config") and _HOST_OK.match(m.group(1)):
                 into.add(m.group(1).lower())
+        if sub_cmd in GIT_REPOSITORY_FIRST:
+            # [src: GIT-URLS-FORMS] every form the manual lists names the remote: `ssh://[<user>@]<host>...`,
+            # `git://<host>...`, `http[s]://`, `ftp[s]://`, and the scp-like `[<user>@]<host>:/<path-to-git-repo>`,
+            # where the user is optional and which "is only recognized if there are no slashes before the first
+            # colon". The scp-like form is read for the <repository> operand only (the first operand: a later
+            # operand of push / fetch / pull is a refspec `src:dst`, which has the same shape); a `scheme://`
+            # form is read wherever it stands. [src: GIT-PUSH-REPOSITORY] push contacts <repository> to send.
+            operands, skip_next = [], False
+            for a in rest[1:]:
+                if skip_next:
+                    skip_next = False
+                    continue
+                if a.text.startswith("-") and not a.dynamic:
+                    skip_next = a.text in GIT_REMOTE_VALUE_OPTS
+                    continue
+                operands.append(a)
+            for k, a in enumerate(operands):
+                e = ctx.expand(a)
+                if e.dynamic:
+                    if k == 0:
+                        ctx.skip("dynamic")          # the remote is not written out: recorded, not silent
+                    continue
+                if "://" in e.text and not _WHOLE_URL.fullmatch(e.text.strip()):
+                    h = _git_remote_host(e)
+                elif k == 0 and "://" not in e.text and "/" not in e.text.split(":", 1)[0] and \
+                        not _WIN_ABS.match(e.text):
+                    h = _git_remote_host(e)
+                else:
+                    h = None
+                if h:
+                    into.add(h)
         if sub_cmd not in ("remote", "config", "commit", "tag", "notes"):
             for u in _whole_urls(rest[1:], ctx):
                 into.add(host_of(u))
