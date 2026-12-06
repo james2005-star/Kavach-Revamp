@@ -84,7 +84,7 @@ def by_unit(calls: List[dict]) -> Dict[str, List[dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", required=True)
-    ap.add_argument("--measured", default="/Users/ishani/Desktop/kavach-data/runs/secret-file-mb/rows")
+    ap.add_argument("--measured", default=str(Path.home() / "Desktop/kavach-data/runs/secret-file-mb/rows"))
     a = ap.parse_args()
     rows, meas = Path(a.rows), Path(a.measured)
     hu, hc = load(rows, meas, "honest")

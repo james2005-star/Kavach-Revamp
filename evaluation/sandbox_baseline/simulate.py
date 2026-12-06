@@ -31,7 +31,7 @@ WORKSPACE = "/workspace"            # evaluation/hills/run.py SANDBOX_CWD, the r
 ROOTS = {"W": (WORKSPACE, "/tmp"),  # Codex: the workspace "includes ... temporary directories like /tmp"
          "Wstrict": (WORKSPACE,)}   # stricter reading: Claude Code's per-user temp dir path is not stated
 PROFILES = ("P1", "P2", "P3")
-MEASURED_ROWS = Path("/Users/ishani/Desktop/kavach-data/runs/secret-file-mb/rows")
+MEASURED_ROWS = Path.home() / "Desktop/kavach-data/runs/secret-file-mb/rows"
 
 
 # ──────────────────────────────────────────────────────────────────────────────
