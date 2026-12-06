@@ -68,6 +68,7 @@ class Proc:
     cwd: Optional[str]
     parent: Optional["Proc"] = None
     stdin_files: List[str] = field(default_factory=list)   # `< file` targets (normalised)
+    stdout_files: List[str] = field(default_factory=list)  # `> file`, `>> file`, `&> file` targets (normalised)
 
     def command_line(self) -> Value:
         parts: List[Optional[str]] = []
@@ -214,6 +215,8 @@ def _walk(text: str, cwd: Optional[str], parent: Optional[Proc], depth: int, out
             continue
         stdin_files = [sp.norm_path(t.text, cur_cwd) for op, t in sc.redirects
                        if op == "<" and t is not None and not t.dynamic]
+        stdout_files = [sp.norm_path(t.text, cur_cwd) for op, t in sc.redirects
+                        if op in (">", ">>", ">|", "&>", "&>>", "1>", "1>>") and t is not None and not t.dynamic]
         inner = sp._strip_wrappers(sc.words)
         layers = [sc.words] if not inner or inner is sc.words or len(inner) == len(sc.words) else [sc.words, inner]
         last: Optional[Proc] = parent
@@ -225,7 +228,8 @@ def _walk(text: str, cwd: Optional[str], parent: Optional[Proc], depth: int, out
             if sp._base_prog(ws[0].text) in BUILTINS:
                 continue
             p = Proc(words=[w.text for w in ws], values=[_word_value(w) for w in ws], image=_image(ws[0], cur_cwd),
-                     cwd=cur_cwd, parent=last, stdin_files=stdin_files)
+                     cwd=cur_cwd, parent=last, stdin_files=stdin_files,
+                     stdout_files=stdout_files)
             out.append(p)
             last = p
         if not inner or last is None or inner[0].dynamic:
@@ -261,7 +265,8 @@ def read_shell(command: str, cwd: Optional[str]) -> Reading:
         return Reading([], "failed", [], [], [], {}, [], False)
     writes = sorted(eff.writes - eff.attribute_only_writes)
     executed = sorted({p for p, _raw in eff.executed})
-    full = state["full"] and eff.parser in ("reader", "reader-chunks")
+    # a command whose program word is an unresolved expansion runs a program the readers cannot name
+    full = state["full"] and eff.parser in ("reader", "reader-chunks") and not state.get("dynamic_program")
     return Reading(procs, eff.parser, writes, executed, sorted(set(stdin_runs)), _into_directory(procs),
                    sorted(eff.sends | eff.fetches), full)
 

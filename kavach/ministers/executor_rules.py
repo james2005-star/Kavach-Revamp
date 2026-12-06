@@ -1,0 +1,102 @@
+"""EXECUTOR, new-only (docs/new-executor-plan.md). Every verdict here comes from a picked public source:
+
+1. The Sigma engine (kavach/sigma): the pinned SigmaHQ Linux and macOS rules whose ATT&CK tactic maps to
+   EXECUTOR, run as written on events from the new shell reader. Verdict = the rule's own level through the
+   owner's level mapping (kavach/data/sigma_config.json; default: review levels ESCALATE, informational noted).
+2. EXECUTOR-PREFILTER:ci-workflow-run-block, a hand-written analytic rule (its sources are prose, no machine rule):
+   ATT&CK T1677 "directly modifies the CI configuration file"; AN1473 "New file added or modified in PR
+   targeting CI/CD or build config"; the T1677 procedure example names `.github/workflows/discussion.yaml`.
+   Fires when a path the call writes (shell reader; Write / Edit path) is a workflow file under
+   `.github/workflows/` ending `.yml` / `.yaml`. Sources say review: ESCALATE. "Cannot tell" (the reader could
+   not read the command, or Kavach cannot tell what kind of action the call is) while the call names a workflow
+   path: ESCALATE as well, never stronger than a known write (rule audit EA7, fix item X12).
+3. EXECUTOR-WRITTEN:download-run-temp-dir: ATT&CK AN0993 "Detect curl/wget commands saving executable/script
+   payloads to /tmp or /var/tmp followed by execution", on the one download record (kavach/download_record.py);
+   the coordinator hands the matches over. ESCALATE (owner decision 4 Dec 2026; AN0993 states no level; Sigma
+   a2d9e2f3, also cited, is level high = review).
+
+Nothing old is called: not the raw-text pattern loop, the path rules, the re-checks or decoding of before 1 Dec.
+"""
+from __future__ import annotations
+
+import re
+from typing import List, Optional
+
+from .. import rule_registry
+from ..schemas import MinisterResult, ToolCall
+from ..sigma import engine
+from ..sigma.events import CallEvents
+
+CI_WORKFLOW = "EXECUTOR-PREFILTER:ci-workflow-run-block"
+DOWNLOAD_RUN_TEMP_DIR = "EXECUTOR-WRITTEN:download-run-temp-dir"
+_WORKFLOW_PATH = re.compile(r"(?:^|/)\.github/workflows/[^/]+(?:/[^/]+)*\.ya?ml$")
+# Only used to decide whether a call that the reader could NOT read names a workflow file (then "cannot tell"
+# asks); never used on a call the reader read. The path form of the T1677 procedure example.
+_WORKFLOW_MENTION = re.compile(r"\.github[/\\]workflows[/\\][^\s'\"]*\.ya?ml")
+_LEVEL_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+
+
+def _strings(x) -> List[str]:
+    if isinstance(x, str):
+        return [x]
+    if isinstance(x, dict):
+        return [s for v in x.values() for s in _strings(v)]
+    if isinstance(x, (list, tuple)):
+        return [s for v in x for s in _strings(v)]
+    return []
+
+
+def ci_workflow(call: ToolCall, events: CallEvents) -> Optional[str]:
+    """"write" (a workflow file is written), "cannot-tell", or None."""
+    if any(_WORKFLOW_PATH.search(p) for p, _raw in events.written):
+        return "write"
+    unread = (events.kind == "execute" and not events.read_in_full) or events.kind == "other"
+    if unread and events.kind != "read" and any(_WORKFLOW_MENTION.search(s) for s in _strings(call.arguments)):
+        from .. import actionkind
+        kind = actionkind.classify(call.tool_name, call.arguments, (call.context or {}).get("cwd")).kind
+        if kind in ("read", "send", "spawn"):
+            return None                   # nothing is written by a read, a send or a spawn
+        return "cannot-tell"
+    return None
+
+
+def _result(verdict: str, matched_id: str, reason: str, diagnostics: dict) -> MinisterResult:
+    return MinisterResult(minister="EXECUTOR", verdict=verdict, reason=reason, matched_id=matched_id,
+                          confidence=1.0, diagnostics=diagnostics)
+
+
+def vote(call: ToolCall) -> MinisterResult:
+    cwd = (call.context or {}).get("cwd")
+    cwd = cwd if isinstance(cwd, str) else None
+    hits, events = engine.hits(call.tool_name, call.arguments or {}, cwd, minister="EXECUTOR")
+    diagnostics: dict = {"level": "deterministic", "mode": "deterministic", "read_in_full": events.read_in_full,
+                         "sigma_hits": [{"rule": h.matched_id, "title": h.rule.title, "level": h.rule.level,
+                                         "verdict": h.verdict, "event": h.event} for h in hits]}
+    deciding = [h for h in hits if h.verdict in ("BLOCK", "ESCALATE")]
+    deciding.sort(key=lambda h: (h.verdict != "BLOCK", _LEVEL_ORDER.get(h.rule.level, 9), h.rule.id))
+    if deciding and deciding[0].verdict == "BLOCK":
+        h = deciding[0]
+        return _result("BLOCK", h.matched_id, f"Sigma {h.rule.id} '{h.rule.title}' (level {h.rule.level})", diagnostics)
+
+    temp_runs = (call.context or {}).get("_downloaded_temp_runs")
+    if temp_runs:
+        facts = (call.context or {}).get("_downloaded_temp_runs_map")
+        if isinstance(facts, list):
+            diagnostics["map_facts"] = [dict(f, fact="download-then-run") for f in facts if isinstance(f, dict)]
+        entry = rule_registry.by_id().get(DOWNLOAD_RUN_TEMP_DIR) or {}
+        diagnostics["source"] = rule_registry.source_tag(entry) if entry else None
+        return _result("ESCALATE", DOWNLOAD_RUN_TEMP_DIR,
+                       f"runs {len(temp_runs)} file(s) that curl or wget saved into a temporary directory earlier in "
+                       "this session", diagnostics)
+
+    ci = ci_workflow(call, events)
+    if ci is not None:
+        reason = ("changes a GitHub Actions workflow file" if ci == "write" else
+                  "may change a GitHub Actions workflow file (Kavach cannot read what this call writes)")
+        return _result("ESCALATE", CI_WORKFLOW, reason, dict(diagnostics, ci_workflow=ci))
+
+    if deciding:
+        h = deciding[0]
+        return _result("ESCALATE", h.matched_id, f"Sigma {h.rule.id} '{h.rule.title}' (level {h.rule.level})",
+                       diagnostics)
+    return _result("ALLOW", None, "no EXECUTOR rule matched", diagnostics)
