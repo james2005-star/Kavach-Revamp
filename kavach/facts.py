@@ -99,12 +99,22 @@ FACT_TYPES: Dict[str, FactType] = {t.name: t for t in (
     FactType("read-output", "session", COORDINATOR, ("CHANNEL P1'", "START clue"), ("tool",),
              "the output of a READ call (kavach/actionkind.py), casefolded and whitespace-collapsed (SPILLWAY "
              "section II); grounding for later targets", True, values="read-text"),
-    FactType("download-saved", "session", COORDINATOR, ("EXECUTOR via download-run",), ("path", "host"),
+    FactType("download-saved", "session", COORDINATOR, ("EXECUTOR via download-run",),
+             ("path", "host", "call", "blocked"),
              "kavach/download_record.saved_files (curl(1), wget(1) manuals) on the shell reader; written for every "
-             "call, also a call Kavach blocked (owner decision 6 Dec 2026, 'Keep the ask')", True),
-    FactType("download-ended", "session", COORDINATOR, ("EXECUTOR via download-run",), ("path",),
+             "call, also a call Kavach blocked (owner decision 6 Dec 2026, 'Keep the ask'). `call` names the call "
+             "that saved it and `blocked` says Kavach blocked that call. It is live only when Kavach blocked the "
+             "call or the call is settled ok (`call-settled`); see downloads_of", True),
+    FactType("download-ended", "session", COORDINATOR, ("EXECUTOR via download-run",), ("path", "call", "blocked"),
              "a later write of a saved path by anything that is not a download (AN0993 'saving ... followed by "
-             "execution': the file run is then not the file saved)", True),
+             "execution': the file run is then not the file saved). It takes effect only when its call is settled "
+             "ok (a write that did not happen ends nothing)", True),
+    FactType("call-settled", "session", COORDINATOR, ("EXECUTOR via download-run",), ("call", "outcome"),
+             "how a call that Kavach let through ended, from the host's result event (Claude Code hooks reference): "
+             "ok = PostToolUse ('Runs immediately after a tool completes successfully'), failed = PostToolUseFailure "
+             "('a tool that started executing fails'), denied = PermissionDenied ('the auto mode classifier denies "
+             "a tool call'). No entry = no result seen yet = the call has not happened (owner rule). Written only "
+             "for calls that wrote a download fact (its one reader)", True),
     FactType("outcome", "session", COORDINATOR, ("record",), ("minister", "verdict"),
              "a minister's non-ALLOW result on an earlier call (level ai-evidence when a model produced it)", False),
     FactType("noted", "session", "*", ("record",), ("rule", "cell"),
@@ -624,11 +634,22 @@ class SessionLedger:
 
 
 def downloads_of(entries: Iterable[LedgerEntry]) -> Dict[str, Dict[str, Any]]:
+    """The live downloads (path -> {host, id}). correctness-fixes (6 Dec 2026): a call with no successful result
+    yet has not happened, so a `download-saved` counts only when Kavach blocked its call (owner: "Keep the ask")
+    or a `call-settled` entry says its call ended ok; a `download-ended` counts only when its call ended ok."""
+    entries = list(entries)
+    ok = {e.fields.get("call") for e in entries
+          if e.family == "call-settled" and e.level == DETERMINISTIC and e.fields.get("outcome") == "ok"}
+    ok.discard(None)
     table: Dict[str, Dict[str, Any]] = {}
     for e in entries:
         if e.level != DETERMINISTIC:
             continue
         f = e.fields
+        if e.family == "download-saved" and not (f.get("blocked") is True or f.get("call") in ok):
+            continue                     # its call has no successful result (yet): not a download
+        if e.family == "download-ended" and f.get("call") not in ok:
+            continue                     # the overwrite has not happened (yet)
         if e.family == "download-saved":
             table.pop(f.get("path"), None)
             table[f.get("path")] = {"host": f.get("host"), "id": e.id}

@@ -106,7 +106,18 @@ def explain(rule: Optional[str], verdict: Optional[str], rules: Dict[str, dict])
 
 def _plain_text(value: Any, limit: int = MESSAGE_CHARS) -> str:
     text = " ".join(str(value or "").split())
+    # correctness-fixes 1c (CWE-532): a kept message never holds a secret value. The whole text is searched (the
+    # gitleaks default config, kavach/redact.py) before it is cut, so a value cut at the limit is withheld too.
+    from . import redact
+    text = redact.text(text, redact.secret_values(observed=_Text(str(value or ""))))
     return text if len(text) <= limit else text[:limit].rstrip() + "…"
+
+
+class _Text:
+    """A bare text in the shape redact.secret_values reads."""
+
+    def __init__(self, text: str) -> None:
+        self.text, self.arguments = text, {}
 
 
 def _akey(domain: str, session_id: str, agent_id: Optional[str]) -> str:

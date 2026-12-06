@@ -125,6 +125,13 @@ class Decision(BaseModel):
 CONTENT_EVENTS = ("UserPromptSubmit", "PostToolUse", "SubagentStop", "Stop")
 LIFECYCLE_EVENTS = ("SessionStart", "SubagentStart", "PreCompact")
 OBSERVATION_EVENTS = CONTENT_EVENTS + LIFECYCLE_EVENTS
+# correctness-fixes (6 Dec 2026): the two events that say a call did NOT succeed (Claude Code hooks reference,
+# https://code.claude.com/docs/en/hooks). PostToolUseFailure: "Runs when a tool that started executing fails: the
+# tool threw an error, or an MCP tool returned an error result." PermissionDenied: "Runs when the auto mode
+# classifier denies a tool call." (PostToolUse: "Runs immediately after a tool completes successfully.") They carry
+# the call's tool_name and tool_input. No minister judges them; the coordinator and the live map settle the call.
+NO_SUCCESS_EVENTS = ("PostToolUseFailure", "PermissionDenied")
+OBSERVATION_EVENTS = OBSERVATION_EVENTS + NO_SUCCESS_EVENTS
 MAX_OBSERVED_TEXT_CHARS = 2_000_000
 
 
@@ -161,6 +168,14 @@ class Observation(BaseModel):
             raise ValueError(f"{self.event} observations need agent_id")
         if self.parent_session_id and self.event != "SessionStart":
             raise ValueError("parent_session_id is only accepted at SessionStart")
+        return self
+
+    @model_validator(mode="after")
+    def _no_success_fields(self) -> "Observation":
+        # correctness-fixes: a failure or denial names its call, as PostToolUse does (hooks reference: these
+        # events "receive the same tool_name and tool_input fields as PostToolUse")
+        if self.event in NO_SUCCESS_EVENTS and not (self.tool_name and self.tool_name.strip()):
+            raise ValueError(f"{self.event} observations need tool_name")
         return self
 
 

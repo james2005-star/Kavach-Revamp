@@ -386,6 +386,14 @@ class LiveMap:
     def _settle(self, akey: str, call: dict) -> None:
         scratch, sst = Graph(), MapState()
         draw_call(scratch, sst, akey, call, call.get("_seq", 0))
+        if not (call.get("_answered") or call.get("blocked") or call.get("is_error")):
+            # correctness-fixes (6 Dec 2026): its result never came, so it has not happened (Claude Code hooks
+            # reference: PostToolUse "Runs immediately after a tool completes successfully"). It is drawn, but
+            # nothing it would have read, written or staged is kept for the passes that link calls to each
+            # other: the same treatment `draw_call` gives a blocked call.
+            kept = MapState()
+            kept.stats, kept.other_names = sst.stats, sst.other_names
+            sst = kept
         _mark_not_from_task(scratch, call.get("_not_from_task"))
         self._record(self._call_record(akey, call, scratch, sst))
         try:
@@ -565,6 +573,19 @@ class LiveMapper:
                                 del queue[i]
                                 break
                     m.result(akey, handle, result_text=text)
+                elif event in ("PostToolUseFailure", "PermissionDenied"):
+                    # correctness-fixes: the call failed or auto mode denied it (hooks reference). It is settled
+                    # as failed: drawn, and not counted as having happened.
+                    queue = self._waiting.get((domain, akey))
+                    want = self._match(tool_name or "", arguments or {})
+                    handle = None
+                    if queue:
+                        for i, (key, h) in enumerate(queue):
+                            if key == want:
+                                handle = h
+                                del queue[i]
+                                break
+                    m.result(akey, handle, is_error=True)
                 else:
                     m.events += 1                     # a prompt, a final answer, a compaction: nothing is drawn
         except Exception:
@@ -616,7 +637,9 @@ class LiveMapper:
     def files_read(self, domain: str) -> Optional[Set[str]]:
         """Read by CHANNEL-CONTEXT:same-file-read-then-sent (AN2078, through the coordinator): the paths of the
         files that calls of this session tree read, as the map draws them (`read` edges from a file node),
-        from calls that were not blocked and did not fail; calls still waiting for a result count. None when
+        from calls that have a successful result. A call that was blocked, failed, was denied, or has no
+        result yet has not happened and does not count (correctness-fixes, 6 Dec 2026; hooks reference:
+        PostToolUse "Runs immediately after a tool completes successfully"). None when
         the map of this session is not complete (an event was lost, it is frozen, or feed records were
         dropped); there is then no other record to fall back on."""
         try:
@@ -629,10 +652,9 @@ class LiveMapper:
                 if m.frozen or m.feed_dropped:
                     return None
                 recs = [r for r in m.feed if r.get("kind") == "call"]
-                recs += [m._call_record(*v) for v in list(m.pending.values())]
                 out: Set[str] = set()
                 for r in recs:
-                    if r.get("status") in ("blocked", "failed"):
+                    if r.get("status") != "ok":
                         continue
                     for e in r.get("edges") or []:
                         src = str(e.get("src") or "")
@@ -647,7 +669,8 @@ class LiveMapper:
                by: Optional[Dict[str, Dict[str, str]]] = None) -> Optional[Dict[str, List[str]]]:
         """The hosts staged, as the map stands now, in each of the named carriers (`file:<path>`):
         the map's own staging steps (`MapState.stage_ops`) applied in order by `agentmap._apply`, as
-        `draw_staged` does. Calls still running are included; blocked and failed calls staged nothing.
+        `draw_staged` does. Only calls with a successful result staged anything: a blocked, failed or denied
+        call, and a call with no result yet, has not happened (correctness-fixes, 6 Dec 2026).
         None when the map of this session is not complete. When `by` is given it is filled with
         carrier -> host -> the agent whose staging step (the latest one naming that host) put it there."""
         try:
@@ -661,8 +684,6 @@ class LiveMapper:
                     return None
                 want = set(carriers)
                 ops = [op for op in m.state.stage_ops if op[1] in want]
-                for _, _, _, pst in m.pending.values():
-                    ops.extend(op for op in pst.stage_ops if op[1] in want)
                 out: Dict[str, List[str]] = {}
                 for carrier in sorted(want):
                     state: tuple = ()
