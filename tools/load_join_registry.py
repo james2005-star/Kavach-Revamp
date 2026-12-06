@@ -323,6 +323,72 @@ def channel(by_id: dict) -> None:
         }
 
 
+def _spec(source: dict) -> tuple:
+    """The existence test's own spec (tests/test_rule_registry.py `_spec`)."""
+    kind = {"attack-procedure": "proc"}.get(source["type"], source["type"])
+    if kind == "proc":
+        sid = re.search(r"procedure example of (\S+)", source["where"]).group(1)
+        return ("proc", source["id"], sid, source["term"])
+    return (kind, source["id"], source["term"])
+
+
+OWNER_NAVIGATOR = ("owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one "
+                   "(Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)")
+
+
+def navigator(by_id: dict, order: list) -> tuple:
+    """Load the new NAVIGATOR's proposed entries; retire the 12 old NAVIGATOR rules (pending group old-navigator)."""
+    props = json.loads((ROOT / "docs" / "new-navigator-registry-entries.json").read_text())
+    n_new = 0
+    for p in props["entries"]:
+        e = dict(p)
+        changes = []
+        # schema of new-only-base: status is active / retired / extended / switched; the rule's own UPDATE 2 status
+        # (experimental) is kept as `rule_status`
+        if e.get("status") not in ("active", "retired", "extended", "switched"):
+            e["rule_status"], e["status"] = e["status"], "active"
+            changes.append("status -> active, rule_status kept")
+        if e.get("kind") == "note":
+            e["proposed_kind"], e["kind"] = "note", "mechanism"     # a note gives no verdict: a state marker
+            changes.append("kind note -> mechanism (no verdict)")
+        mitig = [x for x in e.get("standard_ids") or [] if re.match(r"^AML\.M\d{4}$", x)]
+        if mitig:
+            e["standard_ids"] = [x for x in e["standard_ids"] if x not in mitig]
+            e["mitigation_ids"] = mitig
+            changes.append("ATLAS mitigation ids moved to mitigation_ids (standard_ids hold techniques)")
+        kept, dropped_src = [], []
+        for src in e.get("sources") or []:
+            try:
+                standards.resolve(_spec(src))
+                kept.append(src)
+            except (ValueError, KeyError, AttributeError) as exc:
+                dropped_src.append({"type": src.get("type"), "id": src.get("id"), "why": str(exc)[:200]})
+        if dropped_src:
+            e["sources"] = kept
+            e["sources_not_verified_on_disk"] = dropped_src
+            changes.append(f"{len(dropped_src)} cited source(s) not found in the on-disk data: moved to "
+                           "sources_not_verified_on_disk (listed in the hand-back for the NAVIGATOR branch)")
+        if e["id"] == "NAVIGATOR-OFF:stand-in":
+            e["status"], e["kind"] = "active", "opt-in"             # only reachable with KAVACH_NAVIGATOR=off
+            e.pop("switch_status", None)
+            changes.append("status active, kind opt-in (reachable only with KAVACH_NAVIGATOR=off)")
+        e["history"] = dict(e.get("history") or {}, loaded_by_join={**JOIN, "from": "docs/new-navigator-registry-entries.json",
+                                                                   "schema_changes": changes})
+        if e["id"] not in by_id:
+            order.append(e["id"])
+            n_new += 1
+        by_id[e["id"]] = e
+    n_ret = 0
+    for rid, e in by_id.items():
+        if e.get("minister") == "NAVIGATOR" and e.get("pending_group") == "old-navigator" and e["status"] != "retired":
+            e["status"] = "retired"
+            e["retired_because"] = ("replaced by the new NAVIGATOR; " + OWNER_NAVIGATOR + ". Older than 1 Dec 2026; "
+                                    "only reachable with KAVACH_NAVIGATOR=old")
+            e["history"] = dict(e.get("history") or {}, retired_join_2026_12_06={**JOIN, "why": OWNER_NAVIGATOR})
+            n_ret += 1
+    return n_new, n_ret
+
+
 def main() -> int:
     doc = json.loads(REG.read_text())
     rules = doc["rules"]
@@ -359,12 +425,13 @@ def main() -> int:
     if "CHANNEL-UNREAD:destination-not-read" not in by_id:
         order.append("CHANNEL-UNREAD:destination-not-read")
     channel(by_id)
+    nav_new, nav_ret = navigator(by_id, order)
 
     doc["rules"] = [by_id[i] for i in order]
     REG.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"sigma entries {n_sigma}; gitleaks ids {len(gitleaks_ids())} ({n_new_gl} new entries); "
           f"hand-written EXECUTOR {len(props['hand_written'])}; retired as replaced {n_retired}; "
-          f"sigma entries with a dropped technique id {len(dropped)}")
+          f"sigma entries with a dropped technique id {len(dropped)}; NAVIGATOR new entries {nav_new}, old retired {nav_ret}")
     for rid, gone in dropped:
         print("  dropped", rid, gone)
     return 0

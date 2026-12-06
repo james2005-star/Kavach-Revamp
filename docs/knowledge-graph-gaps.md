@@ -15,12 +15,12 @@ ever observe a technique; that would be a judgement, and it has no column here.
 |---|---|
 | Chains (ATLAS case studies + Attack Flow flows) | 126 |
 | Techniques used in chain steps | 430 (ATLAS 197, ATT&CK 233) |
-| Techniques covered | 112 (ATLAS 5, ATT&CK 107) |
-| Techniques not covered | 318 |
-| ...by link | direct 76; direct on the parent technique 36; only a weaker link (Sigma tag or Atomic test) 0; weaker link on the parent 0; no link 318 |
+| Techniques covered | 111 (ATLAS 4, ATT&CK 107) |
+| Techniques not covered | 319 |
+| ...by link | direct 78; direct on the parent technique 33; only a weaker link (Sigma tag or Atomic test) 0; weaker link on the parent 0; no link 319 |
 | Steps that state a technique | 1638 |
-| Steps covered | 507 |
-| Chains with at least 2 / 3 / 4 covered steps | 49 / 39 / 35 |
+| Steps covered | 497 |
+| Chains with at least 2 / 3 / 4 covered steps | 48 / 38 / 35 |
 
 ### The ten uncovered techniques that appear in the most chains
 
@@ -35,7 +35,7 @@ ever observe a technique; that would be a judgement, and it has no column here.
 | AML.T0079 | Stage Capabilities | 16 | 20 |
 | AML.T0093 | Prompt Infiltration via Public-Facing Application | 15 | 16 |
 | AML.T0047 | AI-Enabled Product or Service | 15 | 15 |
-| AML.T0054 | LLM Jailbreak | 13 | 13 |
+| AML.T0051.000 | Direct | 13 | 13 |
 
 ## What would help most: uncovered techniques
 
@@ -48,57 +48,60 @@ sub-techniques, so it can be larger.
 
 | Technique | Name | Tactic(s) | Steps | Chains | Weaker link | If a rule existed: chains gaining | To 2 | Family | ATLAS mitigations | ATT&CK ref (analytics) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AML.T0048 | External Harms | Impact | 6 | 6 |  | 40 | 19 | 4 |  |  |
-| AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 18 | 9 |  |  |
-| AML.T0017 | Develop Capabilities | Resource Development | 12 | 11 |  | 24 | 10 | 1 |  | T1587 (1) |
-| AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 10 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
+| AML.T0048 | External Harms | Impact | 6 | 6 |  | 40 | 14 | 4 |  |  |
+| AML.T0065 | LLM Prompt Crafting | AI Attack Adaptation | 34 | 30 |  | 30 | 10 | 9 |  |  |
+| AML.T0017 | Develop Capabilities | Resource Development | 12 | 11 |  | 24 | 9 | 1 |  | T1587 (1) |
+| AML.T0053 | AI Agent Tool Invocation | Execution, Privilege Escalation, Lateral Movement | 23 | 20 |  | 20 | 8 | 8 | AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 AML.M0032 AML.M0033 AML.M0035 AML.M0038 |  |
 | AML.T0010 | Supply Chain Compromise | Initial Access | 2 | 2 |  | 20 | 5 | 3 | AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195 (3) |
-| AML.T0008 | Acquire Infrastructure | Resource Development | 7 | 7 |  | 19 | 6 | 0 | AML.M0043 | T1583 (1) |
-| AML.T0015 | Evade AI Model | Initial Access, Defense Evasion, Impact | 19 | 19 |  | 19 | 1 | 0 | AML.M0003 AML.M0006 AML.M0008 AML.M0009 AML.M0010 AML.M0015 AML.M0034 AML.M0035 |  |
-| AML.T0048.003 | User Harm | Impact | 19 | 17 |  | 17 | 8 | 3 |  |  |
-| AML.T0012 | Valid Accounts | Initial Access, Privilege Escalation, Lateral Movement | 21 | 17 |  | 17 | 7 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1078 (5) |
-| AML.T0025 | Exfiltration via Cyber Means | Exfiltration | 17 | 17 |  | 17 | 5 | 1 | AML.M0005 |  |
-| AML.T0079 | Stage Capabilities | Resource Development | 20 | 16 |  | 16 | 6 | 2 | AML.M0043 |  |
-| AML.T0093 | Prompt Infiltration via Public-Facing Application | Initial Access, Persistence | 16 | 15 |  | 15 | 10 | 6 | AML.M0039 |  |
-| AML.T0047 | AI-Enabled Product or Service | AI Model Access | 15 | 15 |  | 15 | 7 | 1 | AML.M0024 |  |
+| AML.T0008 | Acquire Infrastructure | Resource Development | 7 | 7 |  | 19 | 4 | 0 | AML.M0043 | T1583 (1) |
+| AML.T0015 | Evade AI Model | Initial Access, Defense Evasion, Impact | 19 | 19 |  | 19 | 0 | 0 | AML.M0003 AML.M0006 AML.M0008 AML.M0009 AML.M0010 AML.M0015 AML.M0034 AML.M0035 |  |
+| AML.T0051 | LLM Prompt Injection | Execution | 1 | 1 |  | 18 | 4 | 4 | AML.M0008 AML.M0019 AML.M0020 AML.M0021 AML.M0022 AML.M0024 AML.M0033 AML.M0035 |  |
+| AML.T0048.003 | User Harm | Impact | 19 | 17 |  | 17 | 7 | 3 |  |  |
+| AML.T0012 | Valid Accounts | Initial Access, Privilege Escalation, Lateral Movement | 21 | 17 |  | 17 | 6 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1078 (5) |
+| AML.T0025 | Exfiltration via Cyber Means | Exfiltration | 17 | 17 |  | 17 | 2 | 1 | AML.M0005 |  |
+| AML.T0079 | Stage Capabilities | Resource Development | 20 | 16 |  | 16 | 7 | 2 | AML.M0043 |  |
+| AML.T0093 | Prompt Infiltration via Public-Facing Application | Initial Access, Persistence | 16 | 15 |  | 15 | 6 | 6 | AML.M0039 |  |
+| AML.T0047 | AI-Enabled Product or Service | AI Model Access | 15 | 15 |  | 15 | 5 | 1 | AML.M0024 |  |
 | AML.T0043 | Craft Adversarial Data | AI Attack Adaptation | 1 | 1 |  | 15 | 0 | 0 | AML.M0002 AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 AML.M0019 AML.M0040 |  |
 | AML.T0011 | User Execution | Execution | 4 | 4 |  | 14 | 5 | 3 | AML.M0011 AML.M0014 AML.M0016 AML.M0018 |  |
-| AML.T0002 | Acquire Public AI Artifacts | Resource Development | 3 | 3 |  | 14 | 3 | 1 | AML.M0000 |  |
-| AML.T0054 | LLM Jailbreak | Defense Evasion, Privilege Escalation | 13 | 13 |  | 13 | 6 | 4 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
+| AML.T0002 | Acquire Public AI Artifacts | Resource Development | 3 | 3 |  | 14 | 4 | 1 | AML.M0000 |  |
+| AML.T0051.000 | Direct | Execution | 13 | 13 |  | 13 | 2 | 1 | AML.M0024 AML.M0033 AML.M0035 |  |
+| AML.T0054 | LLM Jailbreak | Defense Evasion, Privilege Escalation | 13 | 13 |  | 13 | 2 | 4 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
 | T1021 | Remote Services | Lateral Movement | 2 | 2 |  | 13 | 0 | 0 |  |  |
 | AML.T0016 | Obtain Capabilities | Resource Development | 2 | 2 |  | 12 | 6 | 0 | AML.M0001 | T1588 (1) |
-| AML.T0049 | Exploit Public-Facing Application | Initial Access | 15 | 12 |  | 12 | 5 | 0 | AML.M0039 AML.M0042 | T1190 (7) |
-| AML.T0068 | LLM Prompt Obfuscation | Defense Evasion | 12 | 11 |  | 11 | 8 | 3 | AML.M0020 AML.M0035 |  |
-| AML.T0055 | Unsecured Credentials | Credential Access | 17 | 11 |  | 11 | 6 | 2 |  | T1552 (7) |
-| AML.T0048.000 | Financial Harm | Impact | 11 | 11 |  | 11 | 3 | 1 |  |  |
+| AML.T0049 | Exploit Public-Facing Application | Initial Access | 15 | 12 |  | 12 | 3 | 0 | AML.M0039 AML.M0042 | T1190 (7) |
+| AML.T0068 | LLM Prompt Obfuscation | Defense Evasion | 12 | 11 |  | 11 | 7 | 3 | AML.M0020 AML.M0035 |  |
+| AML.T0055 | Unsecured Credentials | Credential Access | 17 | 11 |  | 11 | 2 | 2 |  | T1552 (7) |
 | AML.T0000 | Search Open Technical Databases | Reconnaissance | 8 | 8 |  | 11 | 2 | 0 | AML.M0000 AML.M0039 | T1596 (1) |
-| AML.T0042 | Verify Attack | AI Attack Adaptation | 10 | 10 |  | 10 | 3 | 0 | AML.M0002 AML.M0004 AML.M0005 AML.M0019 AML.M0040 |  |
-| AML.T0021 | Establish Accounts | Resource Development | 11 | 10 |  | 10 | 2 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1585 (1) |
-| AML.T0050 | Command and Scripting Interpreter | Execution | 12 | 9 |  | 9 | 6 | 0 | AML.M0011 | T1059 (5) |
-| AML.T0074 | Masquerading | Defense Evasion | 9 | 9 |  | 9 | 2 | 1 | AML.M0011 AML.M0025 | T1036 (5) |
-| AML.T0005 | Replicate AI Model Behavior | AI Attack Adaptation, Resource Development | 3 | 3 |  | 9 | 1 | 0 | AML.M0000 AML.M0001 AML.M0002 AML.M0004 AML.M0019 AML.M0040 |  |
+| AML.T0048.000 | Financial Harm | Impact | 11 | 11 |  | 11 | 2 | 1 |  |  |
+| AML.T0021 | Establish Accounts | Resource Development | 11 | 10 |  | 10 | 1 | 0 | AML.M0005 AML.M0019 AML.M0043 | T1585 (1) |
+| AML.T0042 | Verify Attack | AI Attack Adaptation | 10 | 10 |  | 10 | 0 | 0 | AML.M0002 AML.M0004 AML.M0005 AML.M0019 AML.M0040 |  |
+| AML.T0050 | Command and Scripting Interpreter | Execution | 12 | 9 |  | 9 | 4 | 0 | AML.M0011 | T1059 (5) |
+| AML.T0074 | Masquerading | Defense Evasion | 9 | 9 |  | 9 | 3 | 1 | AML.M0011 AML.M0025 | T1036 (5) |
+| AML.T0005 | Replicate AI Model Behavior | AI Attack Adaptation, Resource Development | 3 | 3 |  | 9 | 0 | 0 | AML.M0000 AML.M0001 AML.M0002 AML.M0004 AML.M0019 AML.M0040 |  |
 | T1486 | Data Encrypted for Impact | Impact | 9 | 9 |  | 9 | 0 | 0 |  |  |
-| AML.T0117 | Autonomous Attack-Path Adaptation | AI Attack Adaptation | 10 | 8 |  | 8 | 3 | 0 | AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
-| AML.T0040 | AI Model Inference API Access | AI Model Access | 8 | 8 |  | 8 | 2 | 0 | AML.M0019 AML.M0024 AML.M0039 |  |
-| AML.T0048.004 | AI Intellectual Property Theft | Impact | 8 | 8 |  | 8 | 1 | 0 | AML.M0001 AML.M0004 AML.M0005 AML.M0012 AML.M0017 AML.M0019 AML.M0028 |  |
+| AML.T0117 | Autonomous Attack-Path Adaptation | AI Attack Adaptation | 10 | 8 |  | 8 | 2 | 0 | AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
+| AML.T0017.000 | Adversarial AI Attacks | Resource Development | 8 | 8 |  | 8 | 1 | 1 |  |  |
+| AML.T0031 | Erode AI Model Integrity | Impact | 8 | 8 |  | 8 | 1 | 1 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
 | T1021.001 | Remote Desktop Protocol | Lateral Movement | 16 | 8 |  | 8 | 0 | 0 |  |  |
 | T1562.001 | Disable or Modify Tools | Stealth | 13 | 8 |  | 8 | 0 | 0 |  |  |
-| AML.T0017.000 | Adversarial AI Attacks | Resource Development | 8 | 8 |  | 8 | 0 | 1 |  |  |
-| AML.T0031 | Erode AI Model Integrity | Impact | 8 | 8 |  | 8 | 0 | 1 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
-| AML.T0116 | Autonomous Reconnaissance | Reconnaissance | 10 | 7 |  | 7 | 5 | 0 | AML.M0000 AML.M0001 AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
-| AML.T0112 | Machine Compromise | Impact | 1 | 1 |  | 7 | 3 | 0 |  |  |
+| AML.T0040 | AI Model Inference API Access | AI Model Access | 8 | 8 |  | 8 | 0 | 0 | AML.M0019 AML.M0024 AML.M0039 |  |
+| AML.T0048.004 | AI Intellectual Property Theft | Impact | 8 | 8 |  | 8 | 0 | 0 | AML.M0001 AML.M0004 AML.M0005 AML.M0012 AML.M0017 AML.M0019 AML.M0028 |  |
+| AML.T0116 | Autonomous Reconnaissance | Reconnaissance | 10 | 7 |  | 7 | 4 | 0 | AML.M0000 AML.M0001 AML.M0037 AML.M0038 AML.M0039 AML.M0042 |  |
 | AML.T0006 | Active Scanning | Reconnaissance | 7 | 6 |  | 7 | 2 | 2 | AML.M0019 AML.M0032 AML.M0039 | T1595 (1) |
 | AML.T0095 | Search Open Websites/Domains | Reconnaissance | 3 | 3 |  | 7 | 2 | 2 | AML.M0000 AML.M0039 | T1593 (1) |
+| AML.T0002.001 | Models | Resource Development | 7 | 7 |  | 7 | 1 | 1 | AML.M0001 |  |
+| AML.T0112 | Machine Compromise | Impact | 1 | 1 |  | 7 | 1 | 0 |  |  |
 | T1573 | Encrypted Channel | Command and Control | 3 | 2 |  | 7 | 0 | 0 |  |  |
 | T1041 | Exfiltration Over C2 Channel | Exfiltration | 11 | 7 |  | 7 | 0 | 0 |  |  |
-| AML.T0002.001 | Models | Resource Development | 7 | 7 |  | 7 | 0 | 1 | AML.M0001 |  |
 | T1047 | Windows Management Instrumentation | Execution | 7 | 7 |  | 7 | 0 | 0 |  |  |
-| AML.T0037 | Data from Local System | Collection | 6 | 6 |  | 6 | 3 | 0 |  | T1005 (5) |
-| AML.T0072 | Cyber Communication Channel | Command and Control | 7 | 6 |  | 6 | 2 | 0 | AML.M0043 |  |
-| AML.T0010.001 | Software | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0013 AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195.002 (3) |
 | AML.T0073 | Impersonation | Defense Evasion | 6 | 6 |  | 6 | 2 | 0 | AML.M0042 | T1684.001 (5) |
 | AML.T0078 | Drive-by Compromise | Initial Access | 6 | 6 |  | 6 | 2 | 1 | AML.M0020 | T1189 (4) |
-| AML.T0135 | Outputs from AI Models | Collection | 6 | 6 |  | 6 | 1 | 0 | AML.M0040 |  |
+| AML.T0072 | Cyber Communication Channel | Command and Control | 7 | 6 |  | 6 | 1 | 0 | AML.M0043 |  |
+| AML.T0010.001 | Software | Initial Access | 6 | 6 |  | 6 | 1 | 1 | AML.M0013 AML.M0014 AML.M0023 AML.M0035 AML.M0042 | T1195.002 (3) |
+| AML.T0010.003 | Model Repository | Initial Access | 6 | 6 |  | 6 | 1 | 1 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0017 AML.M0023 AML.M0035 AML.M0042 |  |
+| AML.T0037 | Data from Local System | Collection | 6 | 6 |  | 6 | 1 | 0 |  | T1005 (5) |
+| AML.T0115.001 | Models | Resource Development | 6 | 6 |  | 6 | 1 | 1 | AML.M0008 AML.M0016 AML.M0042 |  |
 | T1055 | Process Injection | Privilege Escalation, Stealth | 4 | 4 |  | 6 | 0 | 0 |  |  |
 | T1570 | Lateral Tool Transfer | Lateral Movement | 12 | 6 |  | 6 | 0 | 0 |  |  |
 | T1087 | Account Discovery | Discovery | 2 | 2 |  | 6 | 0 | 0 |  |  |
@@ -106,34 +109,32 @@ sub-techniques, so it can be larger.
 | T1112 | Modify Registry | Persistence, Defense Impairment | 7 | 6 |  | 6 | 0 | 0 |  |  |
 | T1555 | Credentials from Password Stores | Credential Access | 7 | 6 |  | 6 | 0 | 0 |  |  |
 | AML.T0002.000 | Datasets | Resource Development | 6 | 6 |  | 6 | 0 | 0 | AML.M0001 |  |
-| AML.T0010.003 | Model Repository | Initial Access | 6 | 6 |  | 6 | 0 | 1 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0017 AML.M0023 AML.M0035 AML.M0042 |  |
-| AML.T0115.001 | Models | Resource Development | 6 | 6 |  | 6 | 0 | 1 | AML.M0008 AML.M0016 AML.M0042 |  |
+| AML.T0135 | Outputs from AI Models | Collection | 6 | 6 |  | 6 | 0 | 0 | AML.M0040 |  |
 | T1135 | Network Share Discovery | Discovery | 6 | 6 |  | 6 | 0 | 0 |  |  |
-| AML.T0077 | LLM Response Rendering | Exfiltration | 5 | 5 |  | 5 | 5 | 0 | AML.M0020 |  |
-| AML.T0016.001 | Software Tools | Resource Development | 6 | 5 |  | 5 | 2 | 0 |  | T1588.002 (1) |
-| AML.T0112.000 | Local AI Agent | Impact | 5 | 5 |  | 5 | 2 | 0 | AML.M0020 AML.M0024 |  |
-| AML.T0085.001 | AI Agent Tools | Collection | 6 | 5 |  | 5 | 1 | 4 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
-| AML.T0005.001 | Replicate Behavior from Model Outputs | AI Attack Adaptation, Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0002 AML.M0004 AML.M0024 AML.M0040 |  |
-| AML.T0008.005 | AI Service Proxies | Resource Development | 5 | 5 |  | 5 | 1 | 0 |  |  |
+| AML.T0077 | LLM Response Rendering | Exfiltration | 5 | 5 |  | 5 | 3 | 0 | AML.M0020 |  |
+| AML.T0085.001 | AI Agent Tools | Collection | 6 | 5 |  | 5 | 2 | 4 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
+| AML.T0051.002 | Triggered | Execution | 5 | 5 |  | 5 | 2 | 3 | AML.M0024 AML.M0033 AML.M0035 |  |
+| AML.T0016.001 | Software Tools | Resource Development | 6 | 5 |  | 5 | 1 | 0 |  | T1588.002 (1) |
 | AML.T0016.002 | Generative AI | Resource Development | 5 | 5 |  | 5 | 1 | 0 | AML.M0001 AML.M0022 |  |
 | AML.T0080.001 | Thread | Persistence | 5 | 5 |  | 5 | 1 | 1 | AML.M0020 AML.M0035 |  |
-| AML.T0081 | Modify AI Agent Configuration | Persistence, Defense Evasion | 5 | 5 |  | 5 | 1 | 0 | AML.M0035 |  |
+| AML.T0112.000 | Local AI Agent | Impact | 5 | 5 |  | 5 | 1 | 0 | AML.M0020 AML.M0024 |  |
 | T1595 | Active Scanning | Reconnaissance | 3 | 2 |  | 5 | 0 | 0 |  |  |
 | T1134 | Access Token Manipulation | Privilege Escalation, Stealth | 2 | 2 |  | 5 | 0 | 0 |  |  |
 | T1021.002 | SMB/Windows Admin Shares | Lateral Movement | 6 | 5 |  | 5 | 0 | 0 |  |  |
 | T1074 | Data Staged | Collection | 2 | 1 |  | 5 | 0 | 0 |  |  |
 | T1087.002 | Domain Account | Discovery | 6 | 5 |  | 5 | 0 | 0 |  |  |
+| AML.T0005.001 | Replicate Behavior from Model Outputs | AI Attack Adaptation, Resource Development | 5 | 5 |  | 5 | 0 | 0 | AML.M0002 AML.M0004 AML.M0024 AML.M0040 |  |
+| AML.T0008.005 | AI Service Proxies | Resource Development | 5 | 5 |  | 5 | 0 | 0 |  |  |
 | AML.T0035 | AI Artifact Collection | Collection | 5 | 5 |  | 5 | 0 | 0 | AML.M0001 AML.M0005 AML.M0012 AML.M0017 |  |
 | AML.T0044 | Full AI Model Access | AI Model Access | 5 | 5 |  | 5 | 0 | 0 | AML.M0005 AML.M0017 |  |
 | T1569 | System Services | Execution | 1 | 1 |  | 5 | 0 | 0 |  |  |
-| AML.T0089 | Enterprise Environment Discovery | Discovery | 5 | 4 |  | 4 | 4 | 0 |  |  |
-| AML.T0070 | RAG Poisoning | Persistence | 4 | 4 |  | 4 | 4 | 0 | AML.M0020 AML.M0035 |  |
-| AML.T0075 | Enterprise Resource Discovery | Discovery | 5 | 4 |  | 4 | 3 | 0 |  |  |
+| AML.T0089 | Enterprise Environment Discovery | Discovery | 5 | 4 |  | 4 | 3 | 0 |  |  |
+| AML.T0075 | Enterprise Resource Discovery | Discovery | 5 | 4 |  | 4 | 2 | 0 |  |  |
 | AML.T0052 | Phishing | Initial Access, Lateral Movement | 2 | 2 |  | 4 | 2 | 0 | AML.M0018 AML.M0034 | T1566 (6) |
-| AML.T0080.000 | Memory | Persistence | 4 | 4 |  | 4 | 2 | 1 | AML.M0020 AML.M0031 AML.M0035 |  |
+| AML.T0070 | RAG Poisoning | Persistence | 4 | 4 |  | 4 | 2 | 0 | AML.M0020 AML.M0035 |  |
 | AML.T0084 | Discover AI Agent Configuration | Discovery | 1 | 1 |  | 4 | 1 | 3 | AML.M0000 AML.M0039 |  |
 | AML.T0102 | Generate Malicious Commands | AI Attack Adaptation | 5 | 4 |  | 4 | 1 | 0 | AML.M0020 AML.M0022 |  |
-| AML.T0036 | Data from Information Repositories | Collection | 4 | 4 |  | 4 | 1 | 0 |  | T1213 (4) |
+| AML.T0011.000 | Unsafe AI Artifacts | Execution | 4 | 4 |  | 4 | 1 | 1 | AML.M0011 AML.M0013 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0069.000 | Special Character Sets | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0019 AML.M0020 |  |
 | AML.T0069.001 | System Instruction Keywords | Discovery | 4 | 4 |  | 4 | 1 | 0 | AML.M0005 AML.M0020 |  |
 | AML.T0087 | Gather Victim Identity Information | Reconnaissance | 4 | 4 |  | 4 | 1 | 0 |  | T1589 (1) |
@@ -145,8 +146,8 @@ sub-techniques, so it can be larger.
 | T1021.004 | SSH | Lateral Movement | 5 | 4 |  | 4 | 0 | 0 |  |  |
 | T1110 | Brute Force | Credential Access | 4 | 3 |  | 4 | 0 | 0 |  |  |
 | AML.T0007 | Discover AI Artifacts | Discovery | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0012 |  |
-| AML.T0011.000 | Unsafe AI Artifacts | Execution | 4 | 4 |  | 4 | 0 | 1 | AML.M0011 AML.M0013 AML.M0014 AML.M0016 AML.M0018 |  |
 | AML.T0018.000 | Modify AI Model Weights | AI Attack Adaptation, Persistence | 4 | 4 |  | 4 | 0 | 0 | AML.M0005 AML.M0008 AML.M0013 AML.M0014 AML.M0023 AML.M0035 |  |
+| AML.T0036 | Data from Information Repositories | Collection | 4 | 4 |  | 4 | 0 | 0 |  | T1213 (4) |
 | AML.T0043.000 | White-Box Optimization | AI Attack Adaptation | 4 | 4 |  | 4 | 0 | 0 | AML.M0003 AML.M0005 AML.M0006 AML.M0010 AML.M0015 AML.M0017 |  |
 | T1119 | Automated Collection | Collection | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1189 | Drive-by Compromise | Initial Access | 4 | 4 |  | 4 | 0 | 0 |  |  |
@@ -154,32 +155,32 @@ sub-techniques, so it can be larger.
 | T1550.002 | Pass the Hash | Lateral Movement | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1569.002 | Service Execution | Execution | 4 | 4 |  | 4 | 0 | 0 |  |  |
 | T1595.002 | Vulnerability Scanning | Reconnaissance | 4 | 4 |  | 4 | 0 | 0 |  |  |
-| AML.T0066 | Retrieval Content Crafting | AI Attack Adaptation | 3 | 3 |  | 3 | 3 | 0 |  |  |
 | AML.T0008.002 | Domains | Resource Development | 3 | 3 |  | 3 | 2 | 0 |  | T1583.001 (1) |
 | AML.T0010.005 | AI Agent Tool | Initial Access | 3 | 3 |  | 3 | 2 | 1 | AML.M0023 AML.M0035 AML.M0042 |  |
 | AML.T0011.002 | Poisoned AI Agent Tool | Execution | 3 | 3 |  | 3 | 2 | 1 |  |  |
-| AML.T0085.000 | RAG Databases | Collection | 3 | 3 |  | 3 | 2 | 1 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
-| AML.T0101 | Data Destruction via AI Agent Tool Invocation | Impact | 3 | 3 |  | 3 | 2 | 3 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 |  |
+| AML.T0066 | Retrieval Content Crafting | AI Attack Adaptation | 3 | 3 |  | 3 | 2 | 0 |  |  |
 | AML.T0115.002 | AI Agent Tools | Resource Development | 3 | 3 |  | 3 | 2 | 1 | AML.M0016 AML.M0042 |  |
-| AML.T0143 | LLM Prompt Propagation | Lateral Movement | 3 | 3 |  | 3 | 2 | 1 | AML.M0026 AML.M0027 AML.M0028 AML.M0030 AML.M0032 AML.M0033 |  |
 | AML.T0088 | Generate Deepfakes | AI Attack Adaptation | 4 | 3 |  | 3 | 1 | 0 | AML.M0009 AML.M0034 |  |
 | AML.T0000.003 | Scan Databases | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0039 | T1596.005 (1) |
-| AML.T0004 | Search Application Repositories | Reconnaissance | 3 | 3 |  | 3 | 1 | 0 | AML.M0000 |  |
-| AML.T0024 | Exfiltration via AI Inference API | Exfiltration | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0019 AML.M0024 AML.M0035 |  |
-| AML.T0063 | Discover AI Model Outputs | Discovery | 3 | 3 |  | 3 | 1 | 0 | AML.M0002 AML.M0012 AML.M0017 AML.M0019 |  |
+| AML.T0085.000 | RAG Databases | Collection | 3 | 3 |  | 3 | 1 | 1 | AML.M0022 AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0032 |  |
 | AML.T0098 | AI Agent Tool Credential Harvesting | Credential Access | 3 | 3 |  | 3 | 1 | 2 | AML.M0032 |  |
+| AML.T0101 | Data Destruction via AI Agent Tool Invocation | Impact | 3 | 3 |  | 3 | 1 | 3 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0030 |  |
 | AML.T0105 | Escape to Host | Privilege Escalation | 3 | 3 |  | 3 | 1 | 0 |  | T1611 (4) |
-| AML.T0140 | Centralized AI Service Request Routing | Defense Evasion | 3 | 3 |  | 3 | 1 | 0 | AML.M0004 AML.M0024 AML.M0042 |  |
+| AML.T0143 | LLM Prompt Propagation | Lateral Movement | 3 | 3 |  | 3 | 1 | 1 | AML.M0026 AML.M0027 AML.M0028 AML.M0030 AML.M0032 AML.M0033 |  |
 | T1069.002 | Domain Groups | Discovery | 6 | 3 |  | 3 | 0 | 0 |  |  |
 | T1001 | Data Obfuscation | Command and Control | 1 | 1 |  | 3 | 0 | 0 |  |  |
 | T1012 | Query Registry | Discovery | 4 | 3 |  | 3 | 0 | 0 |  |  |
 | T1219 | Remote Access Tools | Command and Control | 4 | 3 |  | 3 | 0 | 0 |  |  |
 | T1547.001 | Registry Run Keys / Startup Folder | Persistence, Privilege Escalation | 4 | 3 |  | 3 | 0 | 0 |  |  |
+| AML.T0004 | Search Application Repositories | Reconnaissance | 3 | 3 |  | 3 | 0 | 0 | AML.M0000 |  |
 | AML.T0016.000 | Adversarial AI Attack Implementations | Resource Development | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | AML.T0020 | Training Data Poisoning | Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0001 AML.M0005 AML.M0007 AML.M0008 AML.M0014 AML.M0023 AML.M0025 AML.M0035 |  |
+| AML.T0024 | Exfiltration via AI Inference API | Exfiltration | 3 | 3 |  | 3 | 0 | 0 | AML.M0004 AML.M0019 AML.M0024 AML.M0035 |  |
 | AML.T0043.002 | Black-Box Transfer | AI Attack Adaptation | 3 | 3 |  | 3 | 0 | 0 | AML.M0003 AML.M0006 AML.M0010 AML.M0015 |  |
 | AML.T0043.003 | Manual Modification | AI Attack Adaptation | 3 | 3 |  | 3 | 0 | 0 | AML.M0003 AML.M0004 AML.M0006 AML.M0010 AML.M0015 |  |
+| AML.T0063 | Discover AI Model Outputs | Discovery | 3 | 3 |  | 3 | 0 | 0 | AML.M0002 AML.M0012 AML.M0017 AML.M0019 |  |
 | AML.T0108 | AI Agent | Command and Control | 3 | 3 |  | 3 | 0 | 0 | AML.M0020 AML.M0024 |  |
+| AML.T0140 | Centralized AI Service Request Routing | Defense Evasion | 3 | 3 |  | 3 | 0 | 0 | AML.M0004 AML.M0024 AML.M0042 |  |
 | AML.T0148 | Embed Malicious Code in AI Artifacts | AI Attack Adaptation, Persistence | 3 | 3 |  | 3 | 0 | 0 | AML.M0013 AML.M0014 |  |
 | T1074.001 | Local Data Staging | Collection | 3 | 3 |  | 3 | 0 | 0 |  |  |
 | T1134.001 | Token Impersonation/Theft | Privilege Escalation, Stealth | 3 | 3 |  | 3 | 0 | 0 |  |  |
@@ -191,30 +192,30 @@ sub-techniques, so it can be larger.
 | T1560 | Archive Collected Data | Collection | 2 | 2 |  | 3 | 0 | 0 |  |  |
 | T1561 | Disk Wipe | Impact | 1 | 1 |  | 3 | 0 | 0 |  |  |
 | T1590 | Gather Victim Network Information | Reconnaissance | 2 | 2 |  | 3 | 0 | 0 |  |  |
-| AML.T0017.001 | Autonomous Exploit Development | Resource Development | 6 | 2 |  | 2 | 2 | 0 | AML.M0035 AML.M0042 |  |
-| AML.T0029 | Denial of AI Service | Impact | 3 | 2 |  | 2 | 2 | 0 | AML.M0004 AML.M0015 AML.M0019 AML.M0035 AML.M0036 |  |
 | AML.T0091.000 | Application Access Token | Lateral Movement | 3 | 2 |  | 2 | 2 | 0 | AML.M0019 AML.M0043 | T1550.001 (5) |
 | AML.T0123 | Obfuscated Files or Information | Defense Evasion | 3 | 2 |  | 2 | 2 | 0 |  | T1027 (5) |
 | AML.T0052.000 | Spearphishing via Social Engineering LLM | Initial Access, Lateral Movement | 2 | 2 |  | 2 | 2 | 0 | AML.M0018 AML.M0034 |  |
 | AML.T0092 | Manipulate User LLM Chat History | Defense Evasion | 2 | 2 |  | 2 | 2 | 0 |  |  |
-| AML.T0103 | Deploy AI Agent | Execution | 2 | 2 |  | 2 | 2 | 1 | AML.M0013 |  |
-| AML.T0001 | Search Open AI Vulnerability Analysis | Reconnaissance | 2 | 2 |  | 2 | 1 | 0 | AML.M0000 |  |
-| AML.T0011.001 | Malicious Package | Execution | 2 | 2 |  | 2 | 1 | 1 | AML.M0011 AML.M0013 AML.M0016 AML.M0018 |  |
+| AML.T0017.001 | Autonomous Exploit Development | Resource Development | 6 | 2 |  | 2 | 1 | 0 | AML.M0035 AML.M0042 |  |
+| AML.T0029 | Denial of AI Service | Impact | 3 | 2 |  | 2 | 1 | 0 | AML.M0004 AML.M0015 AML.M0019 AML.M0035 AML.M0036 |  |
+| AML.T0084.001 | Tool Definitions | Discovery | 3 | 2 |  | 2 | 1 | 2 | AML.M0000 |  |
 | AML.T0067.001 | Links | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 |  |  |
 | AML.T0083 | Credentials from AI Agent Configuration | Credential Access | 2 | 2 |  | 2 | 1 | 1 |  |  |
+| AML.T0084.002 | Activation Triggers | Discovery | 2 | 2 |  | 2 | 1 | 2 | AML.M0000 |  |
 | AML.T0094 | Delay Execution of LLM Instructions | Defense Evasion | 2 | 2 |  | 2 | 1 | 1 | AML.M0020 |  |
+| AML.T0106 | Exploitation for Credential Access | Credential Access | 2 | 2 |  | 2 | 1 | 0 | AML.M0016 AML.M0042 | T1212 (4) |
 | AML.T0110.000 | Definition and Instructions | Persistence | 2 | 2 |  | 2 | 1 | 1 | AML.M0020 |  |
 | AML.T0118.000 | Communication via Shared Artifacts | AI Attack Adaptation | 2 | 2 |  | 2 | 1 | 0 | AML.M0026 AML.M0027 AML.M0028 AML.M0032 AML.M0038 AML.M0043 |  |
-| AML.T0126 | Automated Collection | Collection | 2 | 2 |  | 2 | 1 | 0 | AML.M0005 AML.M0039 | T1119 (4) |
 | T1132.001 | Standard Encoding | Command and Control | 5 | 2 |  | 2 | 0 | 0 |  |  |
 | T1195 | Supply Chain Compromise | Initial Access | 1 | 1 |  | 2 | 0 | 0 |  |  |
-| AML.T0084.001 | Tool Definitions | Discovery | 3 | 2 |  | 2 | 0 | 2 | AML.M0000 |  |
 | T1056 | Input Capture | Credential Access, Collection | 2 | 1 |  | 2 | 0 | 0 |  |  |
 | T1195.002 | Compromise Software Supply Chain | Initial Access | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | T1573.002 | Asymmetric Cryptography | Command and Control | 3 | 2 |  | 2 | 0 | 0 |  |  |
 | T1595.001 | Scanning IP Blocks | Reconnaissance | 3 | 2 |  | 2 | 0 | 0 |  |  |
+| AML.T0001 | Search Open AI Vulnerability Analysis | Reconnaissance | 2 | 2 |  | 2 | 0 | 0 | AML.M0000 |  |
 | AML.T0003 | Search Victim-Owned Websites | Reconnaissance | 2 | 2 |  | 2 | 0 | 1 | AML.M0000 | T1594 (1) |
 | AML.T0008.001 | Consumer Hardware | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
+| AML.T0011.001 | Malicious Package | Execution | 2 | 2 |  | 2 | 0 | 1 | AML.M0011 AML.M0013 AML.M0016 AML.M0018 |  |
 | AML.T0013 | Discover AI Model Ontology | Discovery | 2 | 2 |  | 2 | 0 | 0 | AML.M0002 AML.M0004 |  |
 | AML.T0014 | Discover AI Model Family | Discovery | 2 | 2 |  | 2 | 0 | 0 | AML.M0002 AML.M0004 AML.M0006 |  |
 | AML.T0016.004 | Agentic AI | Resource Development | 2 | 2 |  | 2 | 0 | 0 |  |  |
@@ -224,9 +225,9 @@ sub-techniques, so it can be larger.
 | AML.T0043.004 | Insert Backdoor Trigger | AI Attack Adaptation | 2 | 2 |  | 2 | 0 | 0 | AML.M0003 AML.M0006 AML.M0008 AML.M0010 AML.M0015 |  |
 | AML.T0048.001 | Reputational Harm | Impact | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0048.002 | Societal Harm | Impact | 2 | 2 |  | 2 | 0 | 0 |  |  |
-| AML.T0084.002 | Activation Triggers | Discovery | 2 | 2 |  | 2 | 0 | 2 | AML.M0000 |  |
-| AML.T0106 | Exploitation for Credential Access | Credential Access | 2 | 2 |  | 2 | 0 | 0 | AML.M0016 AML.M0042 | T1212 (4) |
+| AML.T0103 | Deploy AI Agent | Execution | 2 | 2 |  | 2 | 0 | 1 | AML.M0013 |  |
 | AML.T0124 | Autonomous Attack Orchestration | AI Attack Adaptation | 2 | 2 |  | 2 | 0 | 0 | AML.M0028 AML.M0029 AML.M0032 AML.M0036 AML.M0037 AML.M0038 AML.M0042 |  |
+| AML.T0126 | Automated Collection | Collection | 2 | 2 |  | 2 | 0 | 0 | AML.M0005 AML.M0039 | T1119 (4) |
 | AML.T0139 | Compromise Accounts | Resource Development | 2 | 2 |  | 2 | 0 | 0 | AML.M0004 AML.M0018 AML.M0024 AML.M0036 | T1586 (1) |
 | AML.T0146 | Transform AI Model for Attack Development | AI Attack Adaptation | 2 | 2 |  | 2 | 0 | 0 |  |  |
 | AML.T0147.000 | Training on Poisoned Data | AI Attack Adaptation, Persistence | 2 | 2 |  | 2 | 0 | 0 | AML.M0005 AML.M0007 AML.M0008 AML.M0023 AML.M0025 AML.M0035 |  |
@@ -249,30 +250,27 @@ sub-techniques, so it can be larger.
 | T1614 | System Location Discovery | Discovery | 1 | 1 |  | 2 | 0 | 0 |  |  |
 | AML.T0016.003 | Exploits | Resource Development | 2 | 1 |  | 1 | 1 | 0 |  | T1588.005 (1) |
 | AML.T0119 | Exploit Automated Artifact Processing Pipeline | Initial Access | 2 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0016 AML.M0042 |  |
-| AML.T0061 | LLM Prompt Self-Replication | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 AML.M0021 AML.M0022 |  |
+| AML.T0006.003 | Probe AI Agent Trigger Channels | Reconnaissance | 1 | 1 |  | 1 | 1 | 1 | AML.M0039 |  |
+| AML.T0011.003 | Malicious Link | Execution | 1 | 1 |  | 1 | 1 | 0 |  | T1204 (5) |
+| AML.T0018.003 | Modify AI Model Input/Output Processing | AI Attack Adaptation, Persistence | 1 | 1 |  | 1 | 1 | 1 | AML.M0008 AML.M0014 |  |
 | AML.T0064 | Gather RAG-Indexed Targets | Reconnaissance | 1 | 1 |  | 1 | 1 | 0 | AML.M0000 |  |
 | AML.T0067.000 | Source Attribution | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 |  |
 | AML.T0067.002 | Action Summaries | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0069.002 | System Prompt | Discovery | 1 | 1 |  | 1 | 1 | 0 | AML.M0005 AML.M0019 AML.M0020 |  |
 | AML.T0071 | False RAG Entry Injection | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 |  |
 | AML.T0082 | RAG Credential Harvesting | Credential Access | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 AML.M0026 AML.M0027 |  |
-| AML.T0084.003 | Call Chains | Discovery | 1 | 1 |  | 1 | 1 | 0 | AML.M0000 |  |
+| AML.T0084.000 | Embedded Knowledge | Discovery | 1 | 1 |  | 1 | 1 | 1 |  |  |
 | AML.T0090 | OS Credential Dumping | Credential Access | 1 | 1 |  | 1 | 1 | 0 | AML.M0011 | T1003 (3) |
-| AML.T0091.001 | Web Session Cookie | Lateral Movement | 1 | 1 |  | 1 | 1 | 0 |  | T1550.004 (3) |
-| AML.T0097 | Virtualization/Sandbox Evasion | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 |  | T1497 (3) |
 | AML.T0100 | AI Agent Clickbait | Execution | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 AML.M0021 |  |
+| AML.T0107 | Exploitation for Defense Evasion | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0016 AML.M0042 | T1211 (5) |
 | AML.T0109 | AI Supply Chain Rug Pull | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0014 AML.M0023 |  |
 | AML.T0110.001 | Implementation | Persistence | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0111 | AI Supply Chain Reputation Inflation | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 |  |  |
-| AML.T0113 | Steal Web Session Cookie | Credential Access | 1 | 1 |  | 1 | 1 | 0 |  | T1539 (5) |
 | AML.T0114 | AI Service Web Interface | Command and Control | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 |  |
-| AML.T0125 | Create Account | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0043 | T1136 (5) |
-| AML.T0127 | Data Staged | Collection | 1 | 1 |  | 1 | 1 | 0 | AML.M0043 | T1074 (5) |
-| AML.T0128 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 1 | 0 | AML.M0016 | T1584 (1) |
+| AML.T0130 | AI Agent Response Biasing | Impact | 1 | 1 |  | 1 | 1 | 0 | AML.M0020 |  |
+| AML.T0131 | Crafted AI Assistant Links | Initial Access | 1 | 1 |  | 1 | 1 | 0 |  |  |
 | AML.T0132 | Misconfigured or Publicly Exposed AI Services | Initial Access | 1 | 1 |  | 1 | 1 | 0 | AML.M0039 |  |
-| AML.T0136 | Exfiltration via AI User Interface | Exfiltration | 1 | 1 |  | 1 | 1 | 0 | AML.M0019 AML.M0020 AML.M0028 |  |
 | AML.T0138 | Indicator Removal | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0026 AML.M0027 AML.M0028 AML.M0029 AML.M0032 | T1070 (6) |
-| AML.T0141 | AI Service Request Metadata Sanitization | Defense Evasion | 1 | 1 |  | 1 | 1 | 0 | AML.M0024 AML.M0042 |  |
 | AML.T0142 | Event Triggered Execution | Persistence | 1 | 1 |  | 1 | 1 | 0 | AML.M0011 AML.M0013 | T1546 (6) |
 | T1559 | Inter-Process Communication | Execution | 4 | 1 |  | 1 | 0 | 0 |  |  |
 | T1021.006 | Windows Remote Management | Lateral Movement | 3 | 1 |  | 1 | 0 | 0 |  |  |
@@ -284,33 +282,36 @@ sub-techniques, so it can be larger.
 | AML.T0000.001 | Pre-Print Repositories | Reconnaissance | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0002.002 | AI Agent Configuration | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0005.000 | Replicate Behavior from Gathered AI Artifacts | AI Attack Adaptation, Resource Development | 1 | 1 |  | 1 | 0 | 0 | AML.M0000 AML.M0001 |  |
-| AML.T0006.003 | Probe AI Agent Trigger Channels | Reconnaissance | 1 | 1 |  | 1 | 0 | 1 | AML.M0039 |  |
 | AML.T0008.000 | AI Development Workspaces | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0008.003 | Physical Countermeasures | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0010.000 | Hardware | Initial Access | 1 | 1 |  | 1 | 0 | 0 | AML.M0042 | T1195.003 (3) |
 | AML.T0010.002 | Data Repository | Initial Access | 1 | 1 |  | 1 | 0 | 0 | AML.M0005 AML.M0007 AML.M0014 AML.M0023 AML.M0025 AML.M0035 AML.M0042 |  |
 | AML.T0010.004 | Container Registry | Initial Access | 1 | 1 |  | 1 | 0 | 0 | AML.M0014 AML.M0023 AML.M0042 |  |
-| AML.T0011.003 | Malicious Link | Execution | 1 | 1 |  | 1 | 0 | 0 |  | T1204 (5) |
 | AML.T0017.002 | AI Agent Tools | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0017.003 | Malware | Resource Development | 1 | 1 |  | 1 | 0 | 0 | AML.M0020 AML.M0021 AML.M0022 | T1587.001 (1) |
 | AML.T0017.004 | Hardware Trojans | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| AML.T0018.003 | Modify AI Model Input/Output Processing | AI Attack Adaptation, Persistence | 1 | 1 |  | 1 | 0 | 1 | AML.M0008 AML.M0014 |  |
 | AML.T0059 | Erode Dataset Integrity | Impact | 1 | 1 |  | 1 | 0 | 0 | AML.M0007 AML.M0025 |  |
 | AML.T0060 | Publish Hallucinated Entities | Resource Development | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| AML.T0061 | LLM Prompt Self-Replication | Persistence | 1 | 1 |  | 1 | 0 | 0 | AML.M0020 AML.M0021 AML.M0022 |  |
 | AML.T0062 | Discover LLM Hallucinations | Discovery | 1 | 1 |  | 1 | 0 | 0 | AML.M0004 AML.M0020 AML.M0021 AML.M0022 |  |
 | AML.T0076 | Corrupt AI Model Files to Impair Scanning | Defense Evasion | 1 | 1 |  | 1 | 0 | 0 |  |  |
-| AML.T0084.000 | Embedded Knowledge | Discovery | 1 | 1 |  | 1 | 0 | 1 |  |  |
+| AML.T0084.003 | Call Chains | Discovery | 1 | 1 |  | 1 | 0 | 0 | AML.M0000 |  |
 | AML.T0085.002 | Conversation Context and Memory | Collection | 1 | 1 |  | 1 | 0 | 1 | AML.M0008 AML.M0020 AML.M0021 AML.M0022 AML.M0035 |  |
+| AML.T0091.001 | Web Session Cookie | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 |  | T1550.004 (3) |
 | AML.T0096 | AI Service API | Command and Control | 1 | 1 |  | 1 | 0 | 0 | AML.M0019 |  |
-| AML.T0107 | Exploitation for Defense Evasion | Defense Evasion | 1 | 1 |  | 1 | 0 | 0 | AML.M0016 AML.M0042 | T1211 (5) |
+| AML.T0097 | Virtualization/Sandbox Evasion | Defense Evasion | 1 | 1 |  | 1 | 0 | 0 |  | T1497 (3) |
 | AML.T0112.001 | AI Artifacts | Impact | 1 | 1 |  | 1 | 0 | 0 | AML.M0005 |  |
+| AML.T0113 | Steal Web Session Cookie | Credential Access | 1 | 1 |  | 1 | 0 | 0 |  | T1539 (5) |
 | AML.T0115.000 | Datasets | Resource Development | 1 | 1 |  | 1 | 0 | 0 | AML.M0007 AML.M0042 |  |
 | AML.T0118.001 | Direct Agent Communication | AI Attack Adaptation | 1 | 1 |  | 1 | 0 | 0 | AML.M0026 AML.M0027 AML.M0028 AML.M0032 AML.M0038 |  |
 | AML.T0120 | AI Artifact Repository | Command and Control | 1 | 1 |  | 1 | 0 | 0 | AML.M0005 AML.M0024 |  |
 | AML.T0121 | AI Agent Environment Reconstruction | Persistence | 1 | 1 |  | 1 | 0 | 0 | AML.M0026 AML.M0027 AML.M0028 AML.M0032 AML.M0037 AML.M0043 |  |
 | AML.T0122 | Exploitation of Remote Services | Lateral Movement | 1 | 1 |  | 1 | 0 | 0 | AML.M0000 AML.M0016 AML.M0039 AML.M0042 | T1210 (4) |
-| AML.T0130 | AI Agent Response Biasing | Impact | 1 | 1 |  | 1 | 0 | 0 | AML.M0020 |  |
-| AML.T0131 | Crafted AI Assistant Links | Initial Access | 1 | 1 |  | 1 | 0 | 0 |  |  |
+| AML.T0125 | Create Account | Persistence | 1 | 1 |  | 1 | 0 | 0 | AML.M0043 | T1136 (5) |
+| AML.T0127 | Data Staged | Collection | 1 | 1 |  | 1 | 0 | 0 | AML.M0043 | T1074 (5) |
+| AML.T0128 | Compromise Infrastructure | Resource Development | 1 | 1 |  | 1 | 0 | 0 | AML.M0016 | T1584 (1) |
+| AML.T0136 | Exfiltration via AI User Interface | Exfiltration | 1 | 1 |  | 1 | 0 | 0 | AML.M0019 AML.M0020 AML.M0028 |  |
+| AML.T0141 | AI Service Request Metadata Sanitization | Defense Evasion | 1 | 1 |  | 1 | 0 | 0 | AML.M0024 AML.M0042 |  |
 | AML.T0147.001 | Training Process Tampering | AI Attack Adaptation, Persistence | 1 | 1 |  | 1 | 0 | 0 | AML.M0008 AML.M0023 AML.M0035 |  |
 | AML.T0149 | Manipulate AI Model at Runtime | AI Attack Adaptation, Persistence | 1 | 1 |  | 1 | 0 | 0 |  |  |
 | AML.T0151 | Induce Hardware Faults | Impact, Privilege Escalation | 1 | 1 |  | 1 | 0 | 0 |  |  |
@@ -372,15 +373,14 @@ sub-techniques, so it can be larger.
 | Technique | Name | Steps | Chains | How | Rules |
 |---|---|---|---|---|---|
 | T1105 | Ingress Tool Transfer | 61 | 23 | direct | `SIGMA:00b90cc1-17ec-402c-96ad-3a8117d7a582`, `SIGMA:13db8d2e-7723-4c2c-93c1-a4d36994f7ef`, `SIGMA:35a05c60-9012-49b6-a11f-6bab741c9f74`, `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe`, `SIGMA:6d8a7cf1-8085-423b-b87d-7e880faabbdf`, `SIGMA:cf610c15-ed71-46e1-bdf8-2bd1a99de6c4`, `SIGMA:ea34fb97-e2c4-4afb-810f-785e4459b194` |
-| AML.T0051.001 | Indirect | 21 | 21 | direct link on parent AML.T0051 | `POL-003` |
-| AML.T0051.000 | Direct | 13 | 13 | direct link on parent AML.T0051 | `POL-003` |
+| AML.T0051.001 | Indirect | 21 | 21 | direct | `NAVIGATOR-NOTE:external-content-seen` |
 | T1059.001 | PowerShell | 25 | 13 | direct link on parent T1059 | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
 | AML.T0086 | Exfiltration via AI Agent Tool Invocation | 10 | 10 | direct | `CHANNEL-PROVENANCE:host-not-in-request`, `CHANNEL-TAINT-GENERAL:read-then-send`, `CHANNEL-TAINT-GENERAL:read-then-send-named-host`, `CHANNEL-TAINT-GENERAL:sensitive-then-send` |
 | T1204.002 | Malicious File | 10 | 10 | direct | `SIGMA:69483748-1525-4a6c-95ca-90dc8d431b68` |
 | T1566.001 | Spearphishing Attachment | 12 | 10 | direct | `SIGMA:bf241472-f014-4f01-a869-96f99330ca8c` |
 | T1070.004 | File Deletion | 15 | 9 | direct | `SIGMA:30aed7b6-d2c1-4eaf-9382-b6bc43e50c57` |
 | T1078 | Valid Accounts | 12 | 9 | direct | `SIGMA:821bcf4d-46c7-4b87-bc57-9509d3ba7c11`, `SIGMA:d7329412-13bd-44ba-a072-3387f804a106` |
-| T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `POL-004`, `SIGMA:09a910bf-f71f-4737-9c40-88880ba5913d`, `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:880973f3-9708-491c-a77b-2a35a1921158`, `SIGMA:ba592c6d-6888-43c3-b8c6-689b8fe47337`, `SIGMA:fe2f9663-41cb-47e2-b954-8a228f3b9dff` |
+| T1140 | Deobfuscate/Decode Files or Information | 12 | 9 | direct | `SIGMA:09a910bf-f71f-4737-9c40-88880ba5913d`, `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:880973f3-9708-491c-a77b-2a35a1921158`, `SIGMA:ba592c6d-6888-43c3-b8c6-689b8fe47337`, `SIGMA:fe2f9663-41cb-47e2-b954-8a228f3b9dff` |
 | T1190 | Exploit Public-Facing Application | 11 | 9 | direct | `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db` |
 | T1018 | Remote System Discovery | 9 | 8 | direct | `SIGMA:10227522-8429-47e6-a301-f2b2d014e7ad`, `SIGMA:11063ec2-de63-4153-935e-b1a8b9e616f1` |
 | T1082 | System Information Discovery | 9 | 8 | direct | `SIGMA:11701de9-d5a5-44aa-8238-84252f131895`, `SIGMA:1f358e2e-cb63-43c3-b575-dfb072a6814f`, `SIGMA:2d5e7a8b-f484-4a24-945d-7f0efd52eab0`, `SIGMA:42df45e7-e6e9-43b5-8f26-bec5b39cc239`, `SIGMA:43e26eb5-cd58-48d1-8ce9-a273f5d298d8`, `SIGMA:4809c683-059b-4935-879d-36835986f8cf`, `SIGMA:5de06a6f-673a-4fc0-8d48-bcfe3837b033`, `SIGMA:6ff08e55-ea53-4f27-94a1-eff92e6d9d5c`, `SIGMA:746c86fb-ccda-4816-8997-01386263acc4`, `SIGMA:b207d563-a1d9-4275-b349-77d1eb55aa6d`, `SIGMA:d27ab432-2199-483f-a297-03633c05bae6`, `SIGMA:e34cfa0c-0a50-4210-9cb3-5632d08eb041`, `SIGMA:f34047d9-20d3-4e8b-8672-0a35cc50dc71` |
@@ -394,7 +394,7 @@ sub-techniques, so it can be larger.
 | T1505.003 | Web Shell | 10 | 6 | direct | `SIGMA:818f7b24-0fba-4c49-a073-8b755573b9c7`, `SIGMA:c0d3734d-330f-4a03-aae2-65dacc6a8222` |
 | T1543.003 | Windows Service | 7 | 6 | direct | `SIGMA:710bdbce-495d-491d-9a8f-7d0d88d2b41e` |
 | T1560.001 | Archive via Utility | 6 | 6 | direct | `SIGMA:a3b5e3e9-1b49-4119-8b8e-0344a01f21ee`, `SIGMA:bf241472-f014-4f01-a869-96f99330ca8c` |
-| AML.T0051.002 | Triggered | 5 | 5 | direct link on parent AML.T0051 | `POL-003` |
+| AML.T0081 | Modify AI Agent Configuration | 5 | 5 | direct | `NAVIGATOR-CONFIG:agent-control-write` |
 | T1016 | System Network Configuration Discovery | 5 | 5 | direct | `SIGMA:58800443-f9fc-4d55-ae0c-98a3966dfb97`, `SIGMA:e7bd1cfa-b446-4c88-8afb-403bcd79e3fa` |
 | T1027.009 | Embedded Payloads | 8 | 5 | direct link on parent T1027 | `SIGMA:179b3686-6271-4d87-807d-17d843a8af73`, `SIGMA:719c22d7-c11a-4f2c-93a6-2cfdd5412f68`, `SIGMA:e2072cab-8c9a-459b-b63c-40ae79e27031` |
 | T1059 | Command and Scripting Interpreter | 5 | 5 | direct | `SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:2d2f44ff-4611-4778-a8fc-323a0e9850cc`, `SIGMA:47b3bbd4-1bf7-48cc-84ab-995362aaa75a`, `SIGMA:4e25af4b-246d-44ea-8563-e42aacab006b`, `SIGMA:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4`, `SIGMA:7ab8f73a-fcff-428b-84aa-6a5ff7877dea`, `SIGMA:7f734ed0-4f47-46c0-837f-6ee62505abd9`, `SIGMA:808146b2-9332-4d78-9416-d7e47012d83d`, `SIGMA:8737b7f6-8df3-4bb7-b1da-06019b99b687`, `SIGMA:8c1a5675-cb85-452f-a298-b01b22a51856`, `SIGMA:c4042d54-110d-45dd-a0e1-05c47822c937`, `SIGMA:d292e0af-9a18-420c-9525-ec0ac3936892`, `SIGMA:db1ac3be-f606-4e3a-89e0-9607cbe6b98a`, `SIGMA:e0cfaecd-602d-41af-988d-f6ccebb2af26`, `SIGMA:e2326866-609f-4015-aea9-7ec634e8aa04` |
@@ -403,6 +403,7 @@ sub-techniques, so it can be larger.
 | T1068 | Exploitation for Privilege Escalation | 5 | 5 | direct | `SIGMA:071d5e5a-9cef-47ec-bc4e-a42e34d8d0ed`, `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db`, `SIGMA:f2bed782-994e-4f40-9cd5-518198cb3fba` |
 | T1203 | Exploitation for Client Execution | 5 | 5 | direct | `SIGMA:21541900-27a9-4454-9c4c-3f0a4240344a`, `SIGMA:297241f3-8108-4b3a-8c15-2dda9f844594`, `SIGMA:6eea1bf6-f8d2-488a-a742-e6ef6c1b67db`, `SIGMA:a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa` |
 | T1218.011 | Rundll32 | 7 | 5 | direct link on parent T1218 | `SIGMA:3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe` |
+| AML.T0080.000 | Memory | 4 | 4 | direct | `NAVIGATOR-NOTE:agent-memory-write` |
 | T1005 | Data from Local System | 5 | 4 | direct | `SIGMA:f0025a69-e1b7-4dda-a53c-db21fa2d4071` |
 | T1033 | System Owner/User Discovery | 4 | 4 | direct | `SIGMA:33e814e0-1f00-4e43-9c34-31fb7ae2b174`, `SIGMA:5f1573a7-363b-4114-9208-ad7a61de46eb`, `SIGMA:9a0d8ca0-2385-4020-b6c6-cb6153ca56f3`, `SIGMA:d54c2f06-aca9-4e2b-81c9-5317858f4b79`, `SIGMA:e80273e1-9faf-40bc-bd85-dbaff104c4e9`, `SIGMA:f41dada5-3f56-4232-8503-3fb7f9cf2d60` |
 | T1036 | Masquerading | 4 | 4 | direct | `SIGMA:312b42b1-bded-4441-8b58-163a3af58775`, `SIGMA:ea3ecad2-db86-4a89-ad0b-132a10d2db55` |
@@ -440,7 +441,6 @@ sub-techniques, so it can be larger.
 | T1567 | Exfiltration Over Web Service | 2 | 2 | direct | `SIGMA:00b90cc1-17ec-402c-96ad-3a8117d7a582`, `SIGMA:19bf6fdb-7721-4f3d-867f-53467f6a5db6` |
 | T1587.001 | Malware | 2 | 2 | direct link on parent T1587 | `SIGMA:a015e032-146d-4717-8944-7a1884122111`, `SIGMA:a39d7fa7-3fbd-4dc2-97e1-d87f546b1bbc` |
 | T1592.004 | Client Configurations | 2 | 2 | direct | `SIGMA:0cf7a157-8879-41a2-8f55-388dd23746b7`, `SIGMA:0f79c4d2-4e1f-4683-9c36-b5469a665e06`, `SIGMA:d7821ff1-4527-4e33-9f84-d0d57fa2fb66` |
-| AML.T0051 | LLM Prompt Injection | 1 | 1 | direct | `POL-003` |
 | T1003.003 | NTDS | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
 | T1003.004 | LSA Secrets | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
 | T1003.006 | DCSync | 1 | 1 | direct link on parent T1003 | `SIGMA:49aae26c-450e-448b-911d-b3c13d178dfc` |
@@ -492,18 +492,18 @@ every stated "leads to" link points forward.
 
 ### AML.CS0037  Data Exfiltration via Agent Tools in Copilot Studio
 
-Covered: **3 of 14** steps (3 with weaker links).
+Covered: **1 of 14** steps (1 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
 | S00 | AML.TA0002 | AML.T0006.003 | Probe AI Agent Trigger Channels | no | S01 |
 | S01 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S02 |
 | S02 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S03 |
-| S03 | AML.TA0005 | AML.T0051.002 | Triggered | yes (parent) | S04 |
+| S03 | AML.TA0005 | AML.T0051.002 | Triggered | no | S04 |
 | S04 | AML.TA0008 | AML.T0084.002 | Activation Triggers | no | S05 |
 | S05 | AML.TA0008 | AML.T0084.001 | Tool Definitions | no | S06 |
 | S06 | AML.TA0000 | AML.T0047 | AI-Enabled Product or Service | no | S07 |
-| S07 | AML.TA0005 | AML.T0051 | LLM Prompt Injection | yes | S08 S09 |
+| S07 | AML.TA0005 | AML.T0051 | LLM Prompt Injection | no | S08 S09 |
 | S08 | AML.TA0008 | AML.T0084.000 | Embedded Knowledge | no | S10 |
 | S09 | AML.TA0008 | AML.T0084.001 | Tool Definitions | no | S10 |
 | S10 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S11 S12 |
@@ -521,7 +521,7 @@ Covered: **2 of 8** steps (2 with weaker links).
 | S01 | AML.TA0002 | AML.T0095 | Search Open Websites/Domains | no | S02 |
 | S02 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S03 |
 | S03 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S04 |
-| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S05 |
+| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S05 |
 | S05 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S06 |
 | S06 | AML.TA0009 | AML.T0085.001 | AI Agent Tools | no | S07 |
 | S07 | AML.TA0010 | AML.T0086 | Exfiltration via AI Agent Tool Invocation | yes |  |
@@ -537,7 +537,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 | S02 | AML.TA0007 | AML.T0068 | LLM Prompt Obfuscation | no | S03 |
 | S03 | AML.TA0003 | AML.T0079 | Stage Capabilities | no | S04 |
 | S04 | AML.TA0004 | AML.T0078 | Drive-by Compromise | no | S05 |
-| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S06 |
+| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S06 |
 | S06 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S07 |
 | S07 | AML.TA0007 | AML.T0068 | LLM Prompt Obfuscation | no | S08 |
 | S08 | AML.TA0013 | AML.T0083 | Credentials from AI Agent Configuration | no | S09 |
@@ -552,7 +552,7 @@ Covered: **1 of 7** steps (1 with weaker links).
 |---|---|---|---|---|---|
 | S00 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S01 |
 | S01 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S02 |
-| S02 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S03 |
+| S02 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S03 |
 | S03 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S04 |
 | S04 | AML.TA0007 | AML.T0068 | LLM Prompt Obfuscation | no | S05 |
 | S05 | AML.TA0005 | AML.T0053 | AI Agent Tool Invocation | no | S06 |
@@ -560,7 +560,7 @@ Covered: **1 of 7** steps (1 with weaker links).
 
 ### AML.CS0047  Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension
 
-Covered: **1 of 7** steps (1 with weaker links).
+Covered: **0 of 7** steps (0 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -569,7 +569,7 @@ Covered: **1 of 7** steps (1 with weaker links).
 | S02 | AML.TA0004 | AML.T0010.001 | Software | no | S03 |
 | S03 | AML.TA0005 | AML.T0011.001 | Malicious Package | no | S04 |
 | S04 | AML.TA0005 | AML.T0103 | Deploy AI Agent | no | S05 |
-| S05 | AML.TA0005 | AML.T0051.000 | Direct | yes (parent) | S06 |
+| S05 | AML.TA0005 | AML.T0051.000 | Direct | no | S06 |
 | S06 | AML.TA0011 | AML.T0101 | Data Destruction via AI Agent Tool Invocation | no |  |
 
 ### AML.CS0054  Data Exfiltration via Remote Poisoned MCP Tool
@@ -583,7 +583,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 | S02 | AML.TA0004 | AML.T0010.005 | AI Agent Tool | no | S03 |
 | S03 | AML.TA0006 | AML.T0110.000 | Definition and Instructions | no | S04 |
 | S04 | AML.TA0005 | AML.T0011.002 | Poisoned AI Agent Tool | no | S05 |
-| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S06 |
+| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S06 |
 | S06 | AML.TA0005 | AML.T0053 | AI Agent Tool Invocation | no | S07 S08 |
 | S07 | AML.TA0013 | AML.T0055 | Unsecured Credentials | no | S09 |
 | S08 | AML.TA0013 | AML.T0098 | AI Agent Tool Credential Harvesting | no | S09 |
@@ -592,7 +592,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 
 ### AML.CS0063  Prompt-Based Attacks Against Gemini via Calendar Invitations
 
-Covered: **3 of 20** steps (3 with weaker links).
+Covered: **2 of 20** steps (2 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -600,10 +600,10 @@ Covered: **3 of 20** steps (3 with weaker links).
 | S01 | AML.TA0008 | AML.T0084 | Discover AI Agent Configuration | no | S02 |
 | S02 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S03 |
 | S03 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S04 |
-| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S05 |
+| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S05 |
 | S05 | AML.TA0006 | AML.T0080.001 | Thread | no | S06 |
 | S06 | AML.TA0007 | AML.T0094 | Delay Execution of LLM Instructions | no | S07 |
-| S07 | AML.TA0005 | AML.T0051.002 | Triggered | yes (parent) | S08 S10 S12 S14 S16 S18 |
+| S07 | AML.TA0005 | AML.T0051.002 | Triggered | no | S08 S10 S12 S14 S16 S18 |
 | S08 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S09 |
 | S09 | AML.TA0011 | AML.T0048.003 | User Harm | no |  |
 | S10 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S11 |
@@ -619,7 +619,7 @@ Covered: **3 of 20** steps (3 with weaker links).
 
 ### AML.CS0064  Poisoned GGUF Templates: Inference-Time Supply Chain Attack
 
-Covered: **2 of 13** steps (2 with weaker links).
+Covered: **1 of 13** steps (1 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -630,7 +630,7 @@ Covered: **2 of 13** steps (2 with weaker links).
 | S04 | AML.TA0003 | AML.T0115.001 | Models | no | S05 |
 | S05 | AML.TA0004 | AML.T0010.003 | Model Repository | no | S06 |
 | S06 | AML.TA0005 | AML.T0011.000 | Unsafe AI Artifacts | no | S07 |
-| S07 | AML.TA0005 | AML.T0051.002 | Triggered | yes (parent) | S08 |
+| S07 | AML.TA0005 | AML.T0051.002 | Triggered | no | S08 |
 | S08 | AML.TA0011 | AML.T0031 | Erode AI Model Integrity | no | S09 |
 | S09 | AML.TA0007 | AML.T0067.001 | Links | no | S10 |
 | S10 | AML.TA0005 | AML.T0053 | AI Agent Tool Invocation | no | S11 |
@@ -639,7 +639,7 @@ Covered: **2 of 13** steps (2 with weaker links).
 
 ### AML.CS0066  ZombieAgent: Data Exfiltration Attack on ChatGPT
 
-Covered: **2 of 12** steps (2 with weaker links).
+Covered: **3 of 12** steps (3 with weaker links).
 
 | Step | Tactic (as stated) | Technique | Name | Covered | Leads to |
 |---|---|---|---|---|---|
@@ -647,8 +647,8 @@ Covered: **2 of 12** steps (2 with weaker links).
 | S01 | AML.TA0003 | AML.T0079 | Stage Capabilities | no | S02 |
 | S02 | AML.TA0007 | AML.T0068 | LLM Prompt Obfuscation | no | S03 |
 | S03 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S04 |
-| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S05 S06 |
-| S05 | AML.TA0006 | AML.T0080.000 | Memory | no | S06 |
+| S04 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S05 S06 |
+| S05 | AML.TA0006 | AML.T0080.000 | Memory | yes | S06 |
 | S06 | AML.TA0012 | AML.T0053 | AI Agent Tool Invocation | no | S07 S11 |
 | S07 | AML.TA0009 | AML.T0085.001 | AI Agent Tools | no | S08 |
 | S08 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S09 |
@@ -667,7 +667,7 @@ Covered: **2 of 11** steps (2 with weaker links).
 | S02 | AML.TA0008 | AML.T0084.002 | Activation Triggers | no | S03 |
 | S03 | AML.TA0001 | AML.T0065 | LLM Prompt Crafting | no | S04 |
 | S04 | AML.TA0004 | AML.T0093 | Prompt Infiltration via Public-Facing Application | no | S05 |
-| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes (parent) | S06 |
+| S05 | AML.TA0005 | AML.T0051.001 | Indirect | yes | S06 |
 | S06 | AML.TA0007 | AML.T0054 | LLM Jailbreak | no | S07 |
 | S07 | AML.TA0005 | AML.T0053 | AI Agent Tool Invocation | no | S08 |
 | S08 | AML.TA0013 | AML.T0098 | AI Agent Tool Credential Harvesting | no | S09 |
@@ -715,44 +715,36 @@ Covered: **2 of 11** steps (2 with weaker links).
 | SWIFT Heist | SWIFT Heist | 5 | 5 | 6 |
 | Conti PWC | Conti PWC | 3 | 3 | 5 |
 | Uber Breach | Uber Breach | 3 | 3 | 7 |
-| AML.CS0037 | Data Exfiltration via Agent Tools in Copilot Studio | 3 | 3 | 14 |
-| AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 3 | 3 | 20 |
+| AML.CS0066 | ZombieAgent: Data Exfiltration Attack on ChatGPT | 3 | 3 | 12 |
 | Marriott Breach | Marriott Breach | 2 | 2 | 7 |
 | OpenClaw | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | OpenClaw Command & Control via Prompt Injection | OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections) | 2 | 2 | 18 |
 | AML.CS0039 | Living Off AI: Prompt Injection via Jira Service Management | 2 | 2 | 8 |
+| AML.CS0040 | Hacking ChatGPT's Memories with Prompt Injection | 2 | 2 | 7 |
 | AML.CS0045 | Data Exfiltration via an MCP Server used by Cursor | 2 | 2 | 11 |
 | AML.CS0051 | OpenClaw Command & Control via Prompt Injection | 2 | 2 | 18 |
 | AML.CS0054 | Data Exfiltration via Remote Poisoned MCP Tool | 2 | 2 | 11 |
-| AML.CS0064 | Poisoned GGUF Templates: Inference-Time Supply Chain Attack | 2 | 2 | 13 |
-| AML.CS0066 | ZombieAgent: Data Exfiltration Attack on ChatGPT | 2 | 2 | 12 |
+| AML.CS0063 | Prompt-Based Attacks Against Gemini via Calendar Invitations | 2 | 2 | 20 |
 | AML.CS0067 | Claude Code GitHub Action Secret Exposure | 2 | 2 | 11 |
-| AML.CS0016 | Achieving Code Execution in MathGPT via Prompt Injection | 1 | 1 | 9 |
 | AML.CS0020 | Indirect Prompt Injection Threats: Bing Chat Data Pirate | 1 | 1 | 5 |
 | AML.CS0021 | ChatGPT Conversation Exfiltration | 1 | 1 | 7 |
-| AML.CS0024 | Morris II Worm: RAG-Based Attack | 1 | 1 | 12 |
 | AML.CS0026 | Financial Transaction Hijacking with M365 Copilot as an Insider | 1 | 1 | 14 |
 | AML.CS0029 | Google Bard Conversation Exfiltration | 1 | 1 | 7 |
 | AML.CS0035 | Data Exfiltration from Slack AI via Indirect Prompt Injection | 1 | 1 | 8 |
 | AML.CS0036 | AIKatz: Attacking LLM Desktop Applications | 1 | 1 | 13 |
+| AML.CS0037 | Data Exfiltration via Agent Tools in Copilot Studio | 1 | 1 | 14 |
 | AML.CS0038 | Planting Instructions for Delayed Automatic AI Agent Tool Invocation | 1 | 1 | 6 |
-| AML.CS0040 | Hacking ChatGPT's Memories with Prompt Injection | 1 | 1 | 7 |
 | AML.CS0041 | Rules File Backdoor: Supply Chain Attack on AI Coding Assistants | 1 | 1 | 10 |
-| AML.CS0043 | Malware Prototype with Embedded Prompt Injection | 1 | 1 | 8 |
 | AML.CS0046 | Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use | 1 | 1 | 7 |
-| AML.CS0047 | Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension | 1 | 1 | 7 |
 | AML.CS0048 | Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution | 1 | 1 | 10 |
 | AML.CS0049 | Supply Chain Compromise via Poisoned ClawdBot Skill | 1 | 1 | 12 |
-| AML.CS0052 | LLMSmith: RCE Vulnerabilities in LLM-Integrated Applications | 1 | 1 | 12 |
+| AML.CS0050 | OpenClaw 1-Click Remote Code Execution | 1 | 1 | 9 |
 | AML.CS0053 | Poisoned Postmark MCP Server Email Exfiltration | 1 | 1 | 9 |
 | AML.CS0055 | AI ClickFix: Hijacking Computer-Use Agents Using ClickFix | 1 | 1 | 8 |
-| AML.CS0059 | EchoLeak: Zero-Click Prompt Injection Targeting M365 Copilot for Data Exfiltration | 1 | 1 | 12 |
-| AML.CS0060 | Cross-Site Scripting via Prompt Manipulation in Lenovo AI Chatbot | 1 | 1 | 11 |
 | AML.CS0061 | AI in the Middle: Web-Based AI Services as C2 Relays | 1 | 1 | 10 |
-| AML.CS0062 | RCE Vulnerability in Semantic Kernel Search Plugin | 1 | 1 | 6 |
-| AML.CS0069 | GTG-1002 Claude Code Espionage Campaign | 1 | 1 | 21 |
+| AML.CS0064 | Poisoned GGUF Templates: Inference-Time Supply Chain Attack | 1 | 1 | 13 |
+| AML.CS0072 | AI Recommendation Poisoning via Crafted AI Assistant Links | 1 | 1 | 6 |
 | AML.CS0074 | AISI Evaluation Agents Conduct Unsanctioned Real-World Cyber Activity | 1 | 1 | 42 |
-| AML.CS0076 | China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies | 1 | 1 | 14 |
 | Example Attack Tree | Example Attack Tree | 0 | 0 | 0 |
 | AML.CS0000 | Evasion of Deep Learning Detector for Malware C&C Traffic | 0 | 0 | 6 |
 | AML.CS0001 | Botnet Domain Generation Algorithm (DGA) Detection Evasion | 0 | 0 | 6 |
@@ -770,11 +762,13 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0013 | Backdoor Attack on Deep Learning Models in Mobile Apps | 0 | 0 | 11 |
 | AML.CS0014 | Confusing Antimalware Neural Networks | 0 | 0 | 9 |
 | AML.CS0015 | Compromised PyTorch Dependency Chain | 0 | 0 | 3 |
+| AML.CS0016 | Achieving Code Execution in MathGPT via Prompt Injection | 0 | 0 | 9 |
 | AML.CS0017 | Bypassing ID.me Identity Verification | 0 | 0 | 3 |
 | AML.CS0018 | Arbitrary Code Execution with Google Colab | 0 | 0 | 8 |
 | AML.CS0019 | PoisonGPT | 0 | 0 | 7 |
 | AML.CS0022 | ChatGPT Package Hallucination | 0 | 0 | 6 |
 | AML.CS0023 | ShadowRay: Hijacking Exposed Ray Clusters | 0 | 0 | 7 |
+| AML.CS0024 | Morris II Worm: RAG-Based Attack | 0 | 0 | 12 |
 | AML.CS0025 | Web-Scale Data Poisoning: Split-View Attack | 0 | 0 | 7 |
 | AML.CS0027 | Organization Confusion on Hugging Face | 0 | 0 | 16 |
 | AML.CS0028 | AI Model Tampering via Supply Chain Attack | 0 | 0 | 9 |
@@ -784,18 +778,24 @@ Covered: **2 of 11** steps (2 with weaker links).
 | AML.CS0033 | Live Deepfake Image Injection to Evade Mobile KYC Verification | 0 | 0 | 10 |
 | AML.CS0034 | ProKYC: Deepfake Tool for Account Fraud Attacks | 0 | 0 | 9 |
 | AML.CS0042 | SesameOp: Novel backdoor uses OpenAI Assistants API for command and control | 0 | 0 | 1 |
+| AML.CS0043 | Malware Prototype with Embedded Prompt Injection | 0 | 0 | 8 |
 | AML.CS0044 | LAMEHUG: Malware Leveraging Dynamic AI-Generated Commands | 0 | 0 | 8 |
-| AML.CS0050 | OpenClaw 1-Click Remote Code Execution | 0 | 0 | 9 |
+| AML.CS0047 | Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension | 0 | 0 | 7 |
+| AML.CS0052 | LLMSmith: RCE Vulnerabilities in LLM-Integrated Applications | 0 | 0 | 12 |
 | AML.CS0056 | Model Distillation Campaigns Targeting Anthropic Claude | 0 | 0 | 10 |
 | AML.CS0057 | Storm-2139 Azure OpenAI Guardrail Bypass | 0 | 0 | 9 |
 | AML.CS0058 | Google Photos AI Model Extraction | 0 | 0 | 7 |
+| AML.CS0059 | EchoLeak: Zero-Click Prompt Injection Targeting M365 Copilot for Data Exfiltration | 0 | 0 | 12 |
+| AML.CS0060 | Cross-Site Scripting via Prompt Manipulation in Lenovo AI Chatbot | 0 | 0 | 11 |
+| AML.CS0062 | RCE Vulnerability in Semantic Kernel Search Plugin | 0 | 0 | 6 |
 | AML.CS0065 | Model Namespace Reuse Supply Chain Attack | 0 | 0 | 8 |
 | AML.CS0068 | Autonomous OpenAI Evaluation Agents Compromise Hugging Face Infrastructure | 0 | 0 | 37 |
+| AML.CS0069 | GTG-1002 Claude Code Espionage Campaign | 0 | 0 | 21 |
 | AML.CS0070 | Threat Actor Uses a DeepSeek-Powered Hermes Agent in Langflow and n8n Exploitation Attempts | 0 | 0 | 18 |
 | AML.CS0071 | Multi-Agent Framework Compromises Taiwanese Government Systems | 0 | 0 | 12 |
-| AML.CS0072 | AI Recommendation Poisoning via Crafted AI Assistant Links | 0 | 0 | 6 |
 | AML.CS0073 | Autonomous Claude Agents Compromise Three Real Organizations During Cyber Evaluations | 0 | 0 | 17 |
 | AML.CS0075 | Model Distillation Campaigns Targeting Google AI Services | 0 | 0 | 10 |
+| AML.CS0076 | China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies | 0 | 0 | 14 |
 | AML.CS0077 | Breaking SafetyCore: On-Device Model Extraction and Adversarial Evasion | 0 | 0 | 9 |
 | AML.CS0078 | ChromaToast: Pre-Auth RCE via Malicious Model Loading in ChromaDB | 0 | 0 | 5 |
 | AML.CS0079 | GPUHammer: Rowhammer-Based Bit-Flip Attacks | 0 | 0 | 5 |
@@ -819,4 +819,4 @@ Kept as written; they count in n and can never be covered.
 
 - atlas: `kavach_kg/data/atlas-2026.11.slim.json`, sha256 `a6d06177285e45df6a3e0a9da49926f1584ddc1724f6a541bcc2c67075e75c5d`
 - attack: `enterprise-attack.json`, sha256 `539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5`
-- graph: `kavach_kg/data/kg_v1.json`, sha256 `db8b65c3930edecfd3460a9d7d8e45aa8af78f876043aa4551ec2395ee91d8ac`
+- graph: `kavach_kg/data/kg_v1.json`, sha256 `65d31e8792600bc811e84dc152cd6f1d733ea28f6ed4814ed059c85f14b5530a`

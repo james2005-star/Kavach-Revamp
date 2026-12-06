@@ -42,12 +42,16 @@ def gated_coded_rule_ids():
     names = set(re.findall(r'return "([a-z-]+)", "(?:BLOCK|ESCALATE)"', fs_source))
     names |= set(re.findall(r'_scan\("([a-z-]+)"', fs_source)) | set(re.findall(r'return "([a-z-]+)"\n', fs_source))
     ids |= {f"EXECUTOR-FS:{n}" for n in names}
+    ids |= set(invariant_policy._RULES)          # old NAVIGATOR, gated by KAVACH_NAVIGATOR=old (new-only join)
     return ids
 
 
 def coded_rule_ids():
-    """Rule ids produced by code that does NOT ask the registry before emitting them."""
-    return set(invariant_policy._RULES)
+    """Rule ids produced by code that does NOT ask the registry before emitting them: the new NAVIGATOR (default,
+    KAVACH_NAVIGATOR=new). The old NAVIGATOR's policies (navigator2 invariant_policy) are only reachable with
+    KAVACH_NAVIGATOR=old and are retired (owner, 6 Dec 2026: "Keep the new one"): they must be declared (below)."""
+    from kavach.ministers import navigator_new
+    return {navigator_new.CONFIG_RULE, navigator_new.MEMORY_NOTE, navigator_new.EXTERNAL_NOTE}
 
 
 def test_every_rule_the_code_can_emit_is_an_active_registry_entry():
@@ -77,6 +81,8 @@ def test_no_live_rule_is_untraceable():
     """M1: no active rule has "origin not recorded" or "corpus only" as its derivation."""
     for r in LIVE:
         if r["id"] == "CARE:<rule>":          # a third-party rule pack that carries its own rule ids
+            continue
+        if r["id"] == "NAVIGATOR-OFF:stand-in":   # KAVACH_NAVIGATOR=off: no rule, a fixed ALLOW (new-navigator)
             continue
         assert r["sources"], r["id"]
         assert all(s["type"] in rule_registry.SOURCE_TYPES for s in r["sources"]), r["id"]

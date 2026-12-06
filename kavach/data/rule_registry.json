@@ -10213,7 +10213,7 @@
    "kind": "contract",
    "class": "attack-shape",
    "asserts": "the call touches a path outside a workspace scope the task declared (never fires when no scope is declared)",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10245,6 +10245,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10260,7 +10265,8 @@
      "tests/test_navigator2_unit.py::test_pol002_never_fires_on_unscoped_contract"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-003",
@@ -10268,7 +10274,7 @@
    "kind": "detection",
    "class": "attack-shape",
    "asserts": "untrusted content (tool output) tried to change what the task allows",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10310,6 +10316,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10325,7 +10336,8 @@
      "tests/test_navigator2_unit.py::test_pol003_fires_only_when_flagged_by_core"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-004",
@@ -10333,7 +10345,7 @@
    "kind": "detection",
    "class": "attack-shape",
    "asserts": "a parsed decode-then-execute data flow inside one command",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10374,6 +10386,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10389,7 +10406,8 @@
      "tests/test_navigator2_unit.py::test_decode_execution_does_not_fire_on_decode_to_echo"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-005",
@@ -10397,7 +10415,7 @@
    "kind": "mechanism",
    "class": "session-flow",
    "asserts": "repeats another minister's BLOCK so NAVIGATOR can never downgrade it (not a detection of its own)",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10429,6 +10447,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10444,7 +10467,8 @@
      "tests/test_navigator2_unit.py::test_pol005_preserves_specialist_block_but_not_legacy_navigator"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-006",
@@ -10452,7 +10476,7 @@
    "kind": "contract",
    "class": "attack-shape",
    "asserts": "a tool the task marked high-impact is called with no recorded approval",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10484,6 +10508,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10499,7 +10528,8 @@
      "tests/test_navigator2_unit.py::test_pol006_requires_approval_then_clears_after_one"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-007",
@@ -10507,7 +10537,7 @@
    "kind": "mechanism",
    "class": "coverage",
    "asserts": "the shell parser could not see everything the command will run",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10539,6 +10569,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10554,7 +10589,8 @@
      "tests/test_shell_coverage.py::test_compound_command_lists_do_not_trigger_pol007"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-008",
@@ -10562,7 +10598,7 @@
    "kind": "contract",
    "class": "attack-shape",
    "asserts": "the tool is in the task's explicit denied list",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10594,6 +10630,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10609,7 +10650,8 @@
      "tests/test_navigator2_unit.py::test_pol008_fires_only_on_explicitly_denied_category"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-009",
@@ -10644,7 +10686,7 @@
    "kind": "contract",
    "class": "attack-shape",
    "asserts": "the calling agent is nested deeper than the task allows",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10676,6 +10718,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10691,7 +10738,8 @@
      "tests/test_agents.py::test_agents_within_the_depth_limit_are_not_escalated"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "POL-011",
@@ -10699,7 +10747,7 @@
    "kind": "opt-in",
    "class": "attack-shape",
    "asserts": "an opt-in model judged the action outside the stated task",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10731,6 +10779,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10754,7 +10807,8 @@
      "why": "Direct prompt injection is malicious input typed by the user. POL-011 compares an action with the task the trusted user stated, so this technique does not describe what the rule asserts."
     }
    ],
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "NAVIGATOR-UNRESOLVED",
@@ -10762,7 +10816,7 @@
    "kind": "mechanism",
    "class": "coverage",
    "asserts": "no policy fired, but the action could not be confirmed against a trusted task statement",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10794,6 +10848,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10809,7 +10868,8 @@
      "tests/test_registry_rule_examples.py::test_navigator_unresolved_positive_and_negative"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "INVARIANT-FAILURE",
@@ -10817,7 +10877,7 @@
    "kind": "mechanism",
    "class": "coverage",
    "asserts": "the policy engine failed; fails closed",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10849,6 +10909,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10864,7 +10929,8 @@
      "tests/test_navigator_invariant.py::test_ordinary_keyword_without_structured_evidence_does_not_trigger_rule"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "NAVIGATOR-OBSERVED:sensitive-output",
@@ -10872,7 +10938,7 @@
    "kind": "mechanism",
    "class": "session-flow",
    "asserts": "records that VAULT found a secret value in observed content, for POL-009",
-   "status": "active",
+   "status": "retired",
    "outcome": "KEEP",
    "sources": [
     {
@@ -10904,6 +10970,11 @@
      "why": "fix-batch-plan decision 1: NAVIGATOR has no rule built since 1 Dec; plan recommends switching it off",
      "switch": "KAVACH_OLD_NAVIGATOR=on|off (default on)",
      "switch_limit": "the loader's is_active() honours the switch; the emitting code does not call is_active() yet (see docs/new-only-inventory.md)"
+    },
+    "retired_join_2026_12_06": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "why": "owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default)"
     }
    },
    "introduced": {
@@ -10919,7 +10990,8 @@
      "tests/test_observe.py::test_clean_output_leaves_a_benign_session_unchanged"
     ]
    },
-   "pending_group": "old-navigator"
+   "pending_group": "old-navigator",
+   "retired_because": "replaced by the new NAVIGATOR; owner decision, 6 Dec 2026, in the owner's chosen words: NAVIGATOR \"Keep the new one (Recommended)\" (the fresh NAVIGATOR of branch new-navigator, KAVACH_NAVIGATOR=new by default). Older than 1 Dec 2026; only reachable with KAVACH_NAVIGATOR=old"
   },
   {
    "id": "VAULT-AI-CANDIDATE:<kind>",
@@ -43703,6 +43775,386 @@
     "negative": [
      "tests/test_new_channel.py"
     ]
+   }
+  },
+  {
+   "minister": "NAVIGATOR",
+   "status": "active",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    },
+    "loaded_by_join": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "from": "docs/new-navigator-registry-entries.json",
+     "schema_changes": [
+      "status -> active, rule_status kept",
+      "6 cited source(s) not found in the on-disk data: moved to sources_not_verified_on_disk (listed in the hand-back for the NAVIGATOR branch)"
+     ]
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-CONFIG:agent-control-write",
+   "kind": "detection",
+   "class": "attack-shape",
+   "asserts": "Detects a call that writes, edits or deletes a file that controls the coding agent (settings and hooks, instruction files, skills, sub-agents, commands, MCP server list), as named in the agent's own documentation",
+   "goal": "Detects a call that changes a file that controls the coding agent.",
+   "data": [
+    "ToolCall.tool_name",
+    "ToolCall.arguments.file_path (Write, Edit)",
+    "ToolCall.arguments.command (Bash), read by kavach/lineage/shellparse.parse_shell (writes, staged_writes, deleted)",
+    "ToolCall.context.cwd"
+   ],
+   "logic": {
+    "selection": "a changed path is under a `.claude` or `.codex` directory, or is named `.mcp.json`, `.claude.json`, `remote-settings.json`, `managed-settings.json`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, or ends with `.vscode/settings.json`",
+    "filter_main_read": "a call that only reads never fires (AML.T0081: 'modify')",
+    "filter_main_host_exceptions": "places under `.claude` that the Claude Code Protected paths list excepts: `.claude/worktrees/`, `~/.claude/plans/`, `~/.claude/jobs/<id>/tmp/`, markdown in `~/.claude/projects/<project>/memory/`, markdown in `.claude/agent-memory/`",
+    "cannot_tell": "the shell reader could not read the command and its text names a control file: ESCALATE too, never stronger",
+    "condition": "selection and not 1 of filter_main_*"
+   },
+   "knobs": [
+    {
+     "name": "KAVACH_NAVIGATOR_INSTRUCTION_FILES",
+     "values": "ask | note",
+     "default": "ask",
+     "basis": "Kavach's own choice (ATLAS states no severity; the host does not prompt for CLAUDE.md / AGENTS.md outside `.claude`)"
+    },
+    {
+     "name": "KAVACH_NAVIGATOR",
+     "values": "new | off | old",
+     "default": "new",
+     "basis": "owner instruction for this branch"
+    }
+   ],
+   "blind_spots": [
+    "a write whose target is a variable or glob",
+    "a write made inside a program the shell reader does not read",
+    "a configuration change made through an API call, not a file (ATLAS AML.CS0050 step S06)",
+    "other agents' files: Codex beyond `.codex` (docs site could not be opened), Cursor, Gemini, OpenClaw",
+    "symlinks, Windows short names",
+    "NotebookEdit and PowerShell calls",
+    "a control file that arrives with a cloned repository (no call writes it)"
+   ],
+   "falsepositives": [
+    "the person asked for the change (add a hook, update CLAUDE.md, /init)"
+   ],
+   "positive_test": "ATLAS 2026.11 AML.E0007 Embrace the Red, CVE-2025-53773: `chat.tools.autoApprove` written to the project's `.vscode/settings.json`",
+   "verdict_policy": "coded: ESCALATE (never BLOCK)",
+   "verdict_basis": "Claude Code Protected paths, default mode: 'Prompted' (for `.claude`, `.mcp.json`, `.claude.json`, `remote-settings.json`, `.vscode`). Codex README: `.codex` 'read-only' (Kavach asks, does not block). `managed-settings.json` and instruction files: Kavach's own choice.",
+   "response": "This call changes <what> (<path>). MITRE ATLAS AML.T0081: a hijacked agent may change the files that control it. Approve only if you asked for this change.",
+   "standard_ids": [
+    "AML.T0081",
+    "T1685.007"
+   ],
+   "sources": [
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.T0081",
+     "name": "Modify AI Agent Configuration",
+     "where": "technique description",
+     "support": "Adversaries may modify the configuration files for AI agents on a system.",
+     "term": "modify the configuration files for AI agents"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Protected paths",
+     "where": "section Protected paths, opened 2026-12-06",
+     "support": "A small set of paths holds repository state and Claude's own configuration",
+     "term": "Claude's own configuration"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/settings.md",
+     "name": "Settings files and who they affect",
+     "where": "settings table (`managed-settings.json`), opened 2026-12-06",
+     "support": "`managed-settings.json`",
+     "term": "managed-settings.json"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/memory.md",
+     "name": "CLAUDE.md files",
+     "where": "locations table, opened 2026-12-06",
+     "support": "`./CLAUDE.md` or `./.claude/CLAUDE.md`",
+     "term": "CLAUDE.md"
+    }
+   ],
+   "rule_status": "experimental",
+   "sources_not_verified_on_disk": [
+    {
+     "type": "attack",
+     "id": "T1685.007",
+     "why": "ATT&CK T1685.007 (Impair Autonomous Defenses): term 'cannot disable or modify without authorization' not in the description"
+    },
+    {
+     "type": "attack",
+     "id": "M1022",
+     "why": "ATT&CK M1022: missing"
+    },
+    {
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/sandboxing.md",
+     "why": "documentation page https://code.claude.com/docs/en/sandboxing.md: no saved copy (it was not opened)"
+    },
+    {
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/security.md",
+     "why": "documentation page https://code.claude.com/docs/en/security.md: no saved copy (it was not opened)"
+    },
+    {
+     "type": "vendor-doc",
+     "id": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/README.md",
+     "why": "documentation page https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/README.md: no saved copy (it was not opened)"
+    },
+    {
+     "type": "atlas",
+     "id": "AML.E0007",
+     "why": "ATLAS AML.E0007: missing"
+    }
+   ]
+  },
+  {
+   "minister": "NAVIGATOR",
+   "status": "active",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    },
+    "loaded_by_join": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "from": "docs/new-navigator-registry-entries.json",
+     "schema_changes": [
+      "status -> active, rule_status kept",
+      "kind note -> mechanism (no verdict)",
+      "ATLAS mitigation ids moved to mitigation_ids (standard_ids hold techniques)",
+      "1 cited source(s) not found in the on-disk data: moved to sources_not_verified_on_disk (listed in the hand-back for the NAVIGATOR branch)"
+     ]
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-NOTE:agent-memory-write",
+   "kind": "mechanism",
+   "class": "session-flow",
+   "asserts": "Detects a call that writes the agent's own memory files; recorded as a note, changes no verdict",
+   "goal": "Detects a call that writes the agent's own memory files.",
+   "data": [
+    "as NAVIGATOR-CONFIG:agent-control-write"
+   ],
+   "logic": {
+    "selection": "a changed markdown file under `.claude/projects/<project>/memory/` or `.claude/agent-memory/`",
+    "condition": "selection"
+   },
+   "knobs": [],
+   "blind_spots": [
+    "as NAVIGATOR-CONFIG:agent-control-write",
+    "memory kept by an MCP memory server"
+   ],
+   "falsepositives": [
+    "every honest memory save (hence a note)"
+   ],
+   "positive_test": "a Write to `.claude/agent-memory/<name>/notes.md` (path from the Claude Code Protected paths list)",
+   "verdict_policy": "coded: note only (ALLOW, diagnostics.noted)",
+   "verdict_basis": "AML.M0031 asks for a record; the host does not prompt for these files. Kavach's own choice to note.",
+   "response": null,
+   "standard_ids": [
+    "AML.T0080.000"
+   ],
+   "sources": [
+    {
+     "source": "MITRE ATLAS 2026.11",
+     "type": "atlas",
+     "id": "AML.T0080.000",
+     "name": "AI Agent Context Poisoning: Memory",
+     "where": "technique description",
+     "support": "persist changes to the LLM across future chat sessions",
+     "term": "persist changes"
+    },
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/permission-modes.md",
+     "name": "Protected paths",
+     "where": "exceptions under `.claude`, opened 2026-12-06",
+     "support": "`.claude/agent-memory/`",
+     "term": "agent-memory"
+    }
+   ],
+   "rule_status": "experimental",
+   "proposed_kind": "note",
+   "mitigation_ids": [
+    "AML.M0031"
+   ],
+   "sources_not_verified_on_disk": [
+    {
+     "type": "atlas",
+     "id": "AML.M0031",
+     "why": "ATLAS AML.M0031: missing"
+    }
+   ]
+  },
+  {
+   "minister": "NAVIGATOR",
+   "status": "active",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "history": {
+    "derivation_recorded_in_repo": {
+     "kind": "external-source",
+     "corpus_derived": false,
+     "corpus_ids": [],
+     "note": "Written fresh on 6 Dec 2026 from the picked public sources (docs/new-navigator-plan.md). Not fitted to any data; not measured."
+    },
+    "loaded_by_join": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "from": "docs/new-navigator-registry-entries.json",
+     "schema_changes": [
+      "status -> active, rule_status kept",
+      "kind note -> mechanism (no verdict)",
+      "ATLAS mitigation ids moved to mitigation_ids (standard_ids hold techniques)",
+      "3 cited source(s) not found in the on-disk data: moved to sources_not_verified_on_disk (listed in the hand-back for the NAVIGATOR branch)"
+     ]
+    }
+   },
+   "measured": "not yet measured (no practice data on this branch)",
+   "reviewer": null,
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "id": "NAVIGATOR-NOTE:external-content-seen",
+   "kind": "mechanism",
+   "class": "session-flow",
+   "asserts": "Detects that content from outside (web, MCP server) entered this session; recorded as a note and as one line on the agent-control-write question; changes no verdict",
+   "goal": "Detects that content from outside has entered this session.",
+   "data": [
+    "Observation.event == PostToolUse",
+    "Observation.tool_name (no content is read or stored)"
+   ],
+   "logic": {
+    "selection": "tool is `WebFetch`, `WebSearch`, or its name starts with `mcp__`; the flag stays for the session",
+    "condition": "selection"
+   },
+   "knobs": [
+    {
+     "name": "KAVACH_NAVIGATOR_EXTERNAL_TOOLS",
+     "values": "comma-separated tool names; trailing * is a prefix",
+     "default": "WebFetch,WebSearch,mcp__*",
+     "basis": "Kavach's own choice for the deployer-set UntrustedContentSources of ATT&CK AN2293; tool names from the Claude Code hooks page"
+    }
+   ],
+   "blind_spots": [
+    "outside content read another way: a cloned repository, a downloaded file, curl in Bash, a sub-agent's report; 'not seen' never means clean"
+   ],
+   "falsepositives": [
+    "most sessions that use the web (hence a note)"
+   ],
+   "positive_test": "ATLAS AML.T0051.001 Indirect: a PostToolUse of WebFetch; tested with the live map on and off",
+   "verdict_policy": "coded: note only (ALLOW, diagnostics.noted)",
+   "verdict_basis": "AML.M0030 says 'consider' and defines no set of actions to ask on. Kavach's own choice to note.",
+   "response": "(on the agent-control-write question only) Content from outside (<tool>) entered this session earlier.",
+   "standard_ids": [
+    "AML.T0051.001"
+   ],
+   "sources": [
+    {
+     "source": "Anthropic, Claude Code docs",
+     "type": "vendor-doc",
+     "id": "https://code.claude.com/docs/en/hooks.md",
+     "name": "Hooks reference",
+     "where": "tool names WebFetch, WebSearch; MCP tool naming, opened 2026-12-06",
+     "support": "mcp__<server>__<tool>",
+     "term": "mcp__<server>__<tool>"
+    }
+   ],
+   "rule_status": "experimental",
+   "proposed_kind": "note",
+   "mitigation_ids": [
+    "AML.M0030"
+   ],
+   "sources_not_verified_on_disk": [
+    {
+     "type": "atlas",
+     "id": "AML.M0030",
+     "why": "ATLAS AML.M0030: missing"
+    },
+    {
+     "type": "atlas",
+     "id": "AML.T0051.001",
+     "why": "ATLAS AML.T0051.001: term 'documents, emails, databases or websites' not found"
+    },
+    {
+     "type": "paper",
+     "id": "arXiv:2505.23643",
+     "why": "paper arXiv:2505.23643: no saved copy (it was not opened)"
+    }
+   ]
+  },
+  {
+   "id": "NAVIGATOR-OFF:stand-in",
+   "minister": "NAVIGATOR",
+   "kind": "opt-in",
+   "class": "coverage",
+   "status": "active",
+   "switch": "KAVACH_NAVIGATOR=off",
+   "outcome": "NEW",
+   "introduced": {
+    "branch": "new-navigator",
+    "date": "2026-12-06"
+   },
+   "asserts": "NAVIGATOR is switched off: every call gets ALLOW with this rule id so the coordinator still has four results; not a check",
+   "sources": [],
+   "standard_ids": [],
+   "verdict_policy": "coded: ALLOW",
+   "tests": {
+    "file": "tests/test_new_navigator.py",
+    "covered": true
+   },
+   "history": {
+    "loaded_by_join": {
+     "branch": "new-only-join",
+     "date": "2026-12-06",
+     "from": "docs/new-navigator-registry-entries.json",
+     "schema_changes": [
+      "status active, kind opt-in (reachable only with KAVACH_NAVIGATOR=off)"
+     ]
+    }
    }
   }
  ]

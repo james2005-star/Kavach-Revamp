@@ -67,7 +67,9 @@ def test_counts_after_the_switch_off():
     # loads the new pieces' entries: Sigma by owner tactic (EXECUTOR 218, CHANNEL 24, VAULT 15), 205 more gitleaks
     # ids (VAULT), 3 ATT&CK analytic rules (EXECUTOR), CHANNEL-UNREAD (CHANNEL); and retires the 11 EXECUTOR entries
     # the Sigma engine replaced or that have no source (new-executor plan section 4).
-    assert by == {"VAULT": 17 + 205 + 15, "EXECUTOR": 14 - 11 + 218 + 3, "CHANNEL": 9 + 24 + 1, "NAVIGATOR": 12, "any": 1}
+    # NAVIGATOR: the owner chose the new one ("Keep the new one (Recommended)", 6 Dec 2026): its 12 old rules are
+    # retired and the new NAVIGATOR's 4 entries are loaded (one ask, two notes, the off-switch stand-in).
+    assert by == {"VAULT": 17 + 205 + 15, "EXECUTOR": 14 - 11 + 218 + 3, "CHANNEL": 9 + 24 + 1, "NAVIGATOR": 4, "any": 1}
 
 
 def test_every_retired_old_rule_records_why_and_the_uncovered_job():
@@ -132,8 +134,15 @@ def test_ai_paths_are_off_by_default(monkeypatch):
         assert BY_ID[rid]["status"] == "retired"
 
 
+def test_old_navigator_rules_are_retired_by_the_owners_choice():
+    """Owner, 6 Dec 2026: NAVIGATOR "Keep the new one (Recommended)" (new-only join): the old-navigator pending group
+    is retired, whatever its switch says."""
+    for i in ("POL-007", "POL-005", "NAVIGATOR-UNRESOLVED"):
+        assert BY_ID[i]["pending_group"] == "old-navigator" and BY_ID[i]["status"] == "retired"
+        assert "Keep the new one" in BY_ID[i]["retired_because"] and not rule_registry.is_active(i)
+
+
 @pytest.mark.parametrize("group,switch,ids", [
-    ("old-navigator", "KAVACH_OLD_NAVIGATOR", ["POL-007", "POL-005", "NAVIGATOR-UNRESOLVED"]),
     ("old-provenance", "KAVACH_OLD_PROVENANCE", ["CHANNEL-PROVENANCE:novel", "CHANNEL-PROVENANCE:output_derived"]),
 ])
 def test_pending_groups_follow_their_switch(monkeypatch, group, switch, ids):

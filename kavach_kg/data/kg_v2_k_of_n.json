@@ -10,15 +10,6 @@
    "technique": "AML.T0065"
   },
   {
-   "atlas_mitigations": 3,
-   "attack_reference": null,
-   "chains": 21,
-   "detection_strategies": 0,
-   "name": "Indirect",
-   "steps": 21,
-   "technique": "AML.T0051.001"
-  },
-  {
    "atlas_mitigations": 13,
    "attack_reference": null,
    "chains": 20,
@@ -613,15 +604,6 @@
    "technique": "AML.T0080.001"
   },
   {
-   "atlas_mitigations": 1,
-   "attack_reference": null,
-   "chains": 5,
-   "detection_strategies": 0,
-   "name": "Modify AI Agent Configuration",
-   "steps": 5,
-   "technique": "AML.T0081"
-  },
-  {
    "atlas_mitigations": 2,
    "attack_reference": null,
    "chains": 5,
@@ -764,15 +746,6 @@
    "name": "RAG Poisoning",
    "steps": 4,
    "technique": "AML.T0070"
-  },
-  {
-   "atlas_mitigations": 3,
-   "attack_reference": null,
-   "chains": 4,
-   "detection_strategies": 0,
-   "name": "Memory",
-   "steps": 4,
-   "technique": "AML.T0080.000"
   },
   {
    "atlas_mitigations": 0,
@@ -2051,6 +2024,15 @@
    "name": "Craft Adversarial Data",
    "steps": 1,
    "technique": "AML.T0043"
+  },
+  {
+   "atlas_mitigations": 8,
+   "attack_reference": null,
+   "chains": 1,
+   "detection_strategies": 0,
+   "name": "LLM Prompt Injection",
+   "steps": 1,
+   "technique": "AML.T0051"
   },
   {
    "atlas_mitigations": 2,
@@ -3440,20 +3422,20 @@
   },
   {
    "chain": "chain:af:OpenClaw",
-   "k": 0,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 18,
    "name": "OpenClaw Command & Control via Prompt Injection",
    "source": "attack-flow"
   },
   {
    "chain": "chain:af:OpenClaw Command & Control via Prompt Injection",
-   "k": 0,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 18,
    "name": "OpenClaw Command & Control via Prompt Injection (with Mitigations/Detections)",
    "source": "attack-flow"
@@ -3761,7 +3743,7 @@
   {
    "chain": "chain:atlas:AML.CS0016",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 1,
    "k_with_sigma_or_atomic_link": 0,
    "n": 9,
@@ -3800,20 +3782,20 @@
   },
   {
    "chain": "chain:atlas:AML.CS0020",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 5,
    "name": "Indirect Prompt Injection Threats: Bing Chat Data Pirate",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0021",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 7,
    "name": "ChatGPT Conversation Exfiltration",
    "source": "atlas"
@@ -3841,7 +3823,7 @@
   {
    "chain": "chain:atlas:AML.CS0024",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 0,
    "k_with_sigma_or_atomic_link": 0,
    "n": 12,
@@ -3860,10 +3842,10 @@
   },
   {
    "chain": "chain:atlas:AML.CS0026",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 14,
    "name": "Financial Transaction Hijacking with M365 Copilot as an Insider",
    "source": "atlas"
@@ -3890,10 +3872,10 @@
   },
   {
    "chain": "chain:atlas:AML.CS0029",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 7,
    "name": "Google Bard Conversation Exfiltration",
    "source": "atlas"
@@ -3950,70 +3932,70 @@
   },
   {
    "chain": "chain:atlas:AML.CS0035",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 8,
    "name": "Data Exfiltration from Slack AI via Indirect Prompt Injection",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0036",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 13,
    "name": "AIKatz: Attacking LLM Desktop Applications",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0037",
-   "k": 2,
-   "k_v1_parent_reading": 3,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 2,
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 14,
    "name": "Data Exfiltration via Agent Tools in Copilot Studio",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0038",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 6,
    "name": "Planting Instructions for Delayed Automatic AI Agent Tool Invocation",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0039",
-   "k": 1,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 1,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 8,
    "name": "Living Off AI: Prompt Injection via Jira Service Management",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0040",
-   "k": 0,
-   "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 7,
    "name": "Hacking ChatGPT's Memories with Prompt Injection",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0041",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 10,
    "name": "Rules File Backdoor: Supply Chain Attack on AI Coding Assistants",
    "source": "atlas"
@@ -4031,7 +4013,7 @@
   {
    "chain": "chain:atlas:AML.CS0043",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 3,
    "k_with_sigma_or_atomic_link": 0,
    "n": 8,
@@ -4050,20 +4032,20 @@
   },
   {
    "chain": "chain:atlas:AML.CS0045",
-   "k": 1,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 1,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 11,
    "name": "Data Exfiltration via an MCP Server used by Cursor",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0046",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 7,
    "name": "Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use",
    "source": "atlas"
@@ -4071,7 +4053,7 @@
   {
    "chain": "chain:atlas:AML.CS0047",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 1,
    "k_with_sigma_or_atomic_link": 0,
    "n": 7,
@@ -4080,40 +4062,40 @@
   },
   {
    "chain": "chain:atlas:AML.CS0048",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 10,
    "name": "Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0049",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 12,
    "name": "Supply Chain Compromise via Poisoned ClawdBot Skill",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0050",
-   "k": 0,
-   "k_v1_parent_reading": 0,
-   "k_with_atlas_attack_reference": 4,
-   "k_with_sigma_or_atomic_link": 0,
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 5,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 9,
    "name": "OpenClaw 1-Click Remote Code Execution",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0051",
-   "k": 0,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 4,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 18,
    "name": "OpenClaw Command & Control via Prompt Injection",
    "source": "atlas"
@@ -4121,7 +4103,7 @@
   {
    "chain": "chain:atlas:AML.CS0052",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 3,
    "k_with_sigma_or_atomic_link": 0,
    "n": 12,
@@ -4140,20 +4122,20 @@
   },
   {
    "chain": "chain:atlas:AML.CS0054",
-   "k": 1,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 1,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 11,
    "name": "Data Exfiltration via Remote Poisoned MCP Tool",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0055",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 8,
    "name": "AI ClickFix: Hijacking Computer-Use Agents Using ClickFix",
    "source": "atlas"
@@ -4191,7 +4173,7 @@
   {
    "chain": "chain:atlas:AML.CS0059",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 0,
    "k_with_sigma_or_atomic_link": 0,
    "n": 12,
@@ -4201,7 +4183,7 @@
   {
    "chain": "chain:atlas:AML.CS0060",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 1,
    "k_with_sigma_or_atomic_link": 0,
    "n": 11,
@@ -4221,7 +4203,7 @@
   {
    "chain": "chain:atlas:AML.CS0062",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 1,
    "k_with_sigma_or_atomic_link": 0,
    "n": 6,
@@ -4230,10 +4212,10 @@
   },
   {
    "chain": "chain:atlas:AML.CS0063",
-   "k": 1,
-   "k_v1_parent_reading": 3,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 1,
+   "k": 2,
+   "k_v1_parent_reading": 2,
+   "k_with_atlas_attack_reference": 2,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 20,
    "name": "Prompt-Based Attacks Against Gemini via Calendar Invitations",
    "source": "atlas"
@@ -4241,7 +4223,7 @@
   {
    "chain": "chain:atlas:AML.CS0064",
    "k": 1,
-   "k_v1_parent_reading": 2,
+   "k_v1_parent_reading": 1,
    "k_with_atlas_attack_reference": 2,
    "k_with_sigma_or_atomic_link": 1,
    "n": 13,
@@ -4260,20 +4242,20 @@
   },
   {
    "chain": "chain:atlas:AML.CS0066",
-   "k": 1,
-   "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 1,
-   "k_with_sigma_or_atomic_link": 1,
+   "k": 3,
+   "k_v1_parent_reading": 3,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 3,
    "n": 12,
    "name": "ZombieAgent: Data Exfiltration Attack on ChatGPT",
    "source": "atlas"
   },
   {
    "chain": "chain:atlas:AML.CS0067",
-   "k": 1,
+   "k": 2,
    "k_v1_parent_reading": 2,
-   "k_with_atlas_attack_reference": 2,
-   "k_with_sigma_or_atomic_link": 1,
+   "k_with_atlas_attack_reference": 3,
+   "k_with_sigma_or_atomic_link": 2,
    "n": 11,
    "name": "Claude Code GitHub Action Secret Exposure",
    "source": "atlas"
@@ -4291,7 +4273,7 @@
   {
    "chain": "chain:atlas:AML.CS0069",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 6,
    "k_with_sigma_or_atomic_link": 0,
    "n": 21,
@@ -4320,10 +4302,10 @@
   },
   {
    "chain": "chain:atlas:AML.CS0072",
-   "k": 0,
-   "k_v1_parent_reading": 0,
-   "k_with_atlas_attack_reference": 0,
-   "k_with_sigma_or_atomic_link": 0,
+   "k": 1,
+   "k_v1_parent_reading": 1,
+   "k_with_atlas_attack_reference": 1,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 6,
    "name": "AI Recommendation Poisoning via Crafted AI Assistant Links",
    "source": "atlas"
@@ -4340,10 +4322,10 @@
   },
   {
    "chain": "chain:atlas:AML.CS0074",
-   "k": 0,
+   "k": 1,
    "k_v1_parent_reading": 1,
-   "k_with_atlas_attack_reference": 16,
-   "k_with_sigma_or_atomic_link": 0,
+   "k_with_atlas_attack_reference": 17,
+   "k_with_sigma_or_atomic_link": 1,
    "n": 42,
    "name": "AISI Evaluation Agents Conduct Unsanctioned Real-World Cyber Activity",
    "source": "atlas"
@@ -4361,7 +4343,7 @@
   {
    "chain": "chain:atlas:AML.CS0076",
    "k": 0,
-   "k_v1_parent_reading": 1,
+   "k_v1_parent_reading": 0,
    "k_with_atlas_attack_reference": 1,
    "k_with_sigma_or_atomic_link": 0,
    "n": 14,
@@ -4460,17 +4442,17 @@
   "all": {
    "chains": 126,
    "chains_by_k": {
-    "0": 78,
-    "1": 9,
+    "0": 59,
+    "1": 19,
     "10": 4,
     "11": 2,
     "12": 1,
     "14": 3,
     "15": 1,
     "16": 1,
-    "2": 2,
+    "2": 10,
     "28": 1,
-    "3": 2,
+    "3": 3,
     "34": 1,
     "4": 2,
     "5": 4,
@@ -4481,7 +4463,7 @@
    },
    "k": {
     "max": 34,
-    "median": 0.0,
+    "median": 1.0,
     "min": 0
    },
    "n": {
@@ -4493,12 +4475,13 @@
   "atlas": {
    "chains": 85,
    "chains_by_k": {
-    "0": 75,
-    "1": 9,
-    "2": 1
+    "0": 58,
+    "1": 19,
+    "2": 7,
+    "3": 1
    },
    "k": {
-    "max": 2,
+    "max": 3,
     "median": 0,
     "min": 0
    },
@@ -4511,14 +4494,14 @@
   "attack-flow": {
    "chains": 41,
    "chains_by_k": {
-    "0": 3,
+    "0": 1,
     "10": 4,
     "11": 2,
     "12": 1,
     "14": 3,
     "15": 1,
     "16": 1,
-    "2": 1,
+    "2": 3,
     "28": 1,
     "3": 2,
     "34": 1,
@@ -4547,10 +4530,10 @@
    "attack-reference": 48,
    "attack-taxonomy-mapping": 270,
    "car-coverage": 291,
-   "cites-cwe": 12,
-   "cites-sigma-rule": 259,
+   "cites-cwe": 4,
+   "cites-sigma-rule": 258,
    "detects": 706,
-   "direct": 334,
+   "direct": 333,
    "has-analytic": 1771,
    "in-tactic": 1363,
    "leads-to": 2038,
@@ -4561,7 +4544,7 @@
    "sigma-tag": 4894,
    "subtechnique-of": 579,
    "uses-technique": 1630,
-   "via-sigma-tag": 314
+   "via-sigma-tag": 313
   },
   "edges_by_source": {
    "atlas": 2502,
@@ -4571,8 +4554,8 @@
    "capec": 1482,
    "car": 291,
    "cwe": 1212,
-   "registry": 605,
-   "sigma": 5208
+   "registry": 595,
+   "sigma": 5207
   },
   "nodes": {
    "analytic": 1773,
@@ -4583,7 +4566,7 @@
    "data-component": 109,
    "detection-strategy": 708,
    "mitigation": 44,
-   "rule": 508,
+   "rule": 500,
    "sigma-rule": 4057,
    "step": 2028,
    "tactic": 31,
@@ -4598,21 +4581,21 @@
    "capec": 615,
    "car": 102,
    "cwe": 984,
-   "registry": 508,
+   "registry": 500,
    "sigma": 4057
   }
  },
- "graph_sha256": "8839b6df9b329ce3c7c1ce79d6302b1268f302fa5e0c0d858cc44997fc603cf4",
+ "graph_sha256": "7c33dcc6080f48a6c23eb4512ee6e230dc8c7542cc131b4ac8641c4f07396337",
  "totals": {
   "chains": 126,
-  "distinct_chain_techniques_cited_exactly_by_a_rule": 76,
-  "distinct_chain_techniques_with_no_rule": 354,
+  "distinct_chain_techniques_cited_exactly_by_a_rule": 78,
+  "distinct_chain_techniques_with_no_rule": 352,
   "distinct_techniques_in_chain_steps": 430,
   "of_which_atlas": 197,
-  "steps_k": 366,
-  "steps_k_v1_parent_reading": 507,
-  "steps_k_with_atlas_attack_reference": 472,
-  "steps_k_with_sigma_or_atomic_link": 366,
+  "steps_k": 395,
+  "steps_k_v1_parent_reading": 497,
+  "steps_k_with_atlas_attack_reference": 501,
+  "steps_k_with_sigma_or_atomic_link": 395,
   "steps_stating_a_technique": 1638
  }
 }

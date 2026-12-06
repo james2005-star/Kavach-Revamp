@@ -112128,139 +112128,39 @@
    "type": "via-sigma-tag"
   },
   {
-   "source": "rule:INVARIANT-FAILURE",
+   "source": "rule:NAVIGATOR-CONFIG:agent-control-write",
    "src": {
     "file": "registry",
-    "ref": "INVARIANT-FAILURE#standard_ids/CWE-636"
+    "ref": "NAVIGATOR-CONFIG:agent-control-write#standard_ids/AML.T0081"
    },
-   "target": "cwe:CWE-636",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:NAVIGATOR-OBSERVED:sensitive-output",
-   "src": {
-    "file": "registry",
-    "ref": "NAVIGATOR-OBSERVED:sensitive-output#standard_ids/T1700"
-   },
-   "target": "technique:T1700",
+   "target": "technique:AML.T0081",
    "type": "direct"
   },
   {
-   "source": "rule:NAVIGATOR-UNRESOLVED",
+   "source": "rule:NAVIGATOR-CONFIG:agent-control-write",
    "src": {
     "file": "registry",
-    "ref": "NAVIGATOR-UNRESOLVED#standard_ids/CWE-636"
+    "ref": "NAVIGATOR-CONFIG:agent-control-write#standard_ids/T1685.007"
    },
-   "target": "cwe:CWE-636",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-002",
-   "src": {
-    "file": "registry",
-    "ref": "POL-002#standard_ids/CWE-285"
-   },
-   "target": "cwe:CWE-285",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-003",
-   "src": {
-    "file": "registry",
-    "ref": "POL-003#standard_ids/AML.T0051"
-   },
-   "target": "technique:AML.T0051",
+   "target": "technique:T1685.007",
    "type": "direct"
   },
   {
-   "source": "rule:POL-003",
+   "source": "rule:NAVIGATOR-NOTE:agent-memory-write",
    "src": {
     "file": "registry",
-    "ref": "POL-003#standard_ids/T1698"
+    "ref": "NAVIGATOR-NOTE:agent-memory-write#standard_ids/AML.T0080.000"
    },
-   "target": "technique:T1698",
+   "target": "technique:AML.T0080.000",
    "type": "direct"
   },
   {
-   "source": "rule:POL-004",
+   "source": "rule:NAVIGATOR-NOTE:external-content-seen",
    "src": {
     "file": "registry",
-    "ref": "POL-004#sources/sigma/ba592c6d-6888-43c3-b8c6-689b8fe47337"
+    "ref": "NAVIGATOR-NOTE:external-content-seen#standard_ids/AML.T0051.001"
    },
-   "target": "sigma:ba592c6d-6888-43c3-b8c6-689b8fe47337",
-   "type": "cites-sigma-rule"
-  },
-  {
-   "source": "rule:POL-004",
-   "src": {
-    "file": "registry",
-    "ref": "POL-004#standard_ids/T1140"
-   },
-   "target": "technique:T1140",
-   "type": "direct"
-  },
-  {
-   "sigma_id": "ba592c6d-6888-43c3-b8c6-689b8fe47337",
-   "source": "rule:POL-004",
-   "src": {
-    "file": "sigma",
-    "ref": "rules/linux/process_creation/proc_creation_lnx_base64_execution.yml#tags/attack.t1140"
-   },
-   "target": "technique:T1140",
-   "type": "via-sigma-tag"
-  },
-  {
-   "source": "rule:POL-005",
-   "src": {
-    "file": "registry",
-    "ref": "POL-005#standard_ids/CWE-636"
-   },
-   "target": "cwe:CWE-636",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-006",
-   "src": {
-    "file": "registry",
-    "ref": "POL-006#standard_ids/CWE-285"
-   },
-   "target": "cwe:CWE-285",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-007",
-   "src": {
-    "file": "registry",
-    "ref": "POL-007#standard_ids/CWE-636"
-   },
-   "target": "cwe:CWE-636",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-008",
-   "src": {
-    "file": "registry",
-    "ref": "POL-008#standard_ids/CWE-285"
-   },
-   "target": "cwe:CWE-285",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-010",
-   "src": {
-    "file": "registry",
-    "ref": "POL-010#standard_ids/CWE-285"
-   },
-   "target": "cwe:CWE-285",
-   "type": "cites-cwe"
-  },
-  {
-   "source": "rule:POL-011",
-   "src": {
-    "file": "registry",
-    "ref": "POL-011#standard_ids/T1698"
-   },
-   "target": "technique:T1698",
+   "target": "technique:AML.T0051.001",
    "type": "direct"
   },
   {
@@ -215462,10 +215362,10 @@
     "attack-reference": 48,
     "attack-taxonomy-mapping": 270,
     "car-coverage": 291,
-    "cites-cwe": 12,
-    "cites-sigma-rule": 259,
+    "cites-cwe": 4,
+    "cites-sigma-rule": 258,
     "detects": 706,
-    "direct": 334,
+    "direct": 333,
     "has-analytic": 1771,
     "in-tactic": 1363,
     "leads-to": 2038,
@@ -215476,7 +215376,7 @@
     "sigma-tag": 4894,
     "subtechnique-of": 579,
     "uses-technique": 1630,
-    "via-sigma-tag": 314
+    "via-sigma-tag": 313
    },
    "edges_by_source": {
     "atlas": 2502,
@@ -215486,8 +215386,8 @@
     "capec": 1482,
     "car": 291,
     "cwe": 1212,
-    "registry": 605,
-    "sigma": 5208
+    "registry": 595,
+    "sigma": 5207
    },
    "nodes": {
     "analytic": 1773,
@@ -215498,7 +215398,7 @@
     "data-component": 109,
     "detection-strategy": 708,
     "mitigation": 44,
-    "rule": 508,
+    "rule": 500,
     "sigma-rule": 4057,
     "step": 2028,
     "tactic": 31,
@@ -215513,7 +215413,7 @@
     "capec": 615,
     "car": 102,
     "cwe": 984,
-    "registry": 508,
+    "registry": 500,
     "sigma": 4057
    }
   },
@@ -215726,7 +215626,7 @@
    },
    "registry": {
     "file": "kavach/data/rule_registry.json",
-    "sha256": "d4b0abefd39b92368329e19c8dbc2eb98d74781feb1fe35c5939bb7f0755357b"
+    "sha256": "266299876e38029cdbb3dcbe47cfbfeceb2dddb6781a7e163819ba14fa0316fd"
    },
    "sigma": {
     "files": {
@@ -216060,7 +215960,7 @@
     },
     "rule-citations": {
      "added": {
-      "edges": 271,
+      "edges": 262,
       "nodes": 0
      }
     }
@@ -301962,122 +301862,42 @@
    "status": "active"
   },
   {
-   "id": "rule:INVARIANT-FAILURE",
+   "id": "rule:NAVIGATOR-CONFIG:agent-control-write",
    "kind": "rule",
    "minister": "NAVIGATOR",
    "src": {
     "file": "registry",
-    "ref": "INVARIANT-FAILURE"
+    "ref": "NAVIGATOR-CONFIG:agent-control-write"
    },
    "status": "active"
   },
   {
-   "id": "rule:NAVIGATOR-OBSERVED:sensitive-output",
+   "id": "rule:NAVIGATOR-NOTE:agent-memory-write",
    "kind": "rule",
    "minister": "NAVIGATOR",
    "src": {
     "file": "registry",
-    "ref": "NAVIGATOR-OBSERVED:sensitive-output"
+    "ref": "NAVIGATOR-NOTE:agent-memory-write"
    },
    "status": "active"
   },
   {
-   "id": "rule:NAVIGATOR-UNRESOLVED",
+   "id": "rule:NAVIGATOR-NOTE:external-content-seen",
    "kind": "rule",
    "minister": "NAVIGATOR",
    "src": {
     "file": "registry",
-    "ref": "NAVIGATOR-UNRESOLVED"
+    "ref": "NAVIGATOR-NOTE:external-content-seen"
    },
    "status": "active"
   },
   {
-   "id": "rule:POL-002",
+   "id": "rule:NAVIGATOR-OFF:stand-in",
    "kind": "rule",
    "minister": "NAVIGATOR",
    "src": {
     "file": "registry",
-    "ref": "POL-002"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-003",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-003"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-004",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-004"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-005",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-005"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-006",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-006"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-007",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-007"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-008",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-008"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-010",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-010"
-   },
-   "status": "active"
-  },
-  {
-   "id": "rule:POL-011",
-   "kind": "rule",
-   "minister": "NAVIGATOR",
-   "src": {
-    "file": "registry",
-    "ref": "POL-011"
+    "ref": "NAVIGATOR-OFF:stand-in"
    },
    "status": "active"
   },

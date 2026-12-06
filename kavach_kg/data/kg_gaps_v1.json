@@ -12301,7 +12301,7 @@
      "technique_stated": "AML.T0078"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:af:OpenClaw:1c29d65b-024b-4a40-9529-912c6b9053ff"
@@ -12352,8 +12352,8 @@
      "technique_stated": "AML.T0053"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:OpenClaw:e4fad5d0-5115-4f13-be23-965f4d625c17"
      ],
@@ -12386,8 +12386,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:OpenClaw:100d27dc-9be4-4765-94ab-1aec5e45192f",
       "step:af:OpenClaw:f85ca0f6-072d-488b-996d-1cd211724b1b"
@@ -12705,7 +12705,7 @@
      "technique_stated": "AML.T0078"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:af:OpenClaw Command & Control via Prompt Injection:1c29d65b-024b-4a40-9529-912c6b9053ff"
@@ -12756,8 +12756,8 @@
      "technique_stated": "AML.T0053"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:af:OpenClaw Command & Control via Prompt Injection:e4fad5d0-5115-4f13-be23-965f4d625c17"
      ],
@@ -12790,8 +12790,8 @@
      "technique_stated": null
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:af:OpenClaw Command & Control via Prompt Injection:100d27dc-9be4-4765-94ab-1aec5e45192f",
       "step:af:OpenClaw Command & Control via Prompt Injection:f85ca0f6-072d-488b-996d-1cd211724b1b"
@@ -23326,8 +23326,8 @@
   {
    "chain": "chain:atlas:AML.CS0016",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 9,
    "name": "Achieving Code Execution in MathGPT via Prompt Injection",
    "order_has_cycle": false,
@@ -23372,8 +23372,8 @@
      "technique_stated": "AML.T0047"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0016:S03"
      ],
@@ -23885,7 +23885,7 @@
      "technique_stated": "AML.T0068"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0020:S03"
@@ -24001,7 +24001,7 @@
      "technique_stated": "AML.T0078"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0021:S04"
@@ -24321,8 +24321,8 @@
   {
    "chain": "chain:atlas:AML.CS0024",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 12,
    "name": "Morris II Worm: RAG-Based Attack",
    "order_has_cycle": false,
@@ -24418,8 +24418,8 @@
      "technique_stated": "AML.T0070"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0024:S06"
      ],
@@ -24852,7 +24852,7 @@
      "technique_stated": "AML.T0071"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0026:S11"
@@ -25453,7 +25453,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0029:S05"
@@ -26319,7 +26319,7 @@
      "technique_stated": "AML.T0070"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0035:S06"
@@ -26474,8 +26474,8 @@
      "technique_stated": "AML.T0047"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0036:S06",
       "step:atlas:AML.CS0036:S07"
@@ -26507,8 +26507,8 @@
      "technique_stated": "AML.T0080.001"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [],
      "src": {
       "file": "atlas",
@@ -26601,8 +26601,8 @@
   {
    "chain": "chain:atlas:AML.CS0037",
    "in_prompt_injection_family": true,
-   "k": 3,
-   "k_with_weaker_links": 3,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 14,
    "name": "Data Exfiltration via Agent Tools in Copilot Studio",
    "order_has_cycle": false,
@@ -26664,8 +26664,8 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0037:S04"
      ],
@@ -26732,8 +26732,8 @@
      "technique_stated": "AML.T0047"
     },
     {
-     "cover_kind": "direct",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0037:S08",
       "step:atlas:AML.CS0037:S09"
@@ -26901,7 +26901,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0038:S03"
@@ -27051,7 +27051,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0039:S05"
@@ -27121,8 +27121,8 @@
   {
    "chain": "chain:atlas:AML.CS0040",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 2,
+   "k_with_weaker_links": 2,
    "n": 7,
    "name": "Hacking ChatGPT's Memories with Prompt Injection",
    "order_has_cycle": false,
@@ -27184,7 +27184,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0040:S04"
@@ -27201,8 +27201,8 @@
      "technique_stated": "AML.T0051.001"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0040:S05"
      ],
@@ -27334,8 +27334,8 @@
      "technique_stated": "AML.T0010.001"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0041:S05",
       "step:atlas:AML.CS0041:S06"
@@ -27367,8 +27367,8 @@
      "technique_stated": "AML.T0143"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0041:S07"
      ],
@@ -27468,8 +27468,8 @@
   {
    "chain": "chain:atlas:AML.CS0043",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 8,
    "name": "Malware Prototype with Embedded Prompt Injection",
    "order_has_cycle": false,
@@ -27514,8 +27514,8 @@
      "technique_stated": "AML.T0017"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0043:S03"
      ],
@@ -27865,7 +27865,7 @@
      "technique_stated": "AML.T0078"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0045:S06"
@@ -28015,7 +28015,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0046:S03"
@@ -28102,8 +28102,8 @@
   {
    "chain": "chain:atlas:AML.CS0047",
    "in_prompt_injection_family": true,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 7,
    "name": "Code to Deploy Destructive AI Agent Discovered in Amazon Q VS Code Extension",
    "order_has_cycle": false,
@@ -28199,8 +28199,8 @@
      "technique_stated": "AML.T0103"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0047:S06"
      ],
@@ -28298,7 +28298,7 @@
      "technique_stated": "AML.T0083"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0048:S04"
@@ -28567,7 +28567,7 @@
      "technique_stated": "AML.T0011.002"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0049:S09"
@@ -28637,8 +28637,8 @@
   {
    "chain": "chain:atlas:AML.CS0050",
    "in_prompt_injection_family": false,
-   "k": 0,
-   "k_with_weaker_links": 0,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 9,
    "name": "OpenClaw 1-Click Remote Code Execution",
    "order_has_cycle": false,
@@ -28751,8 +28751,8 @@
      "technique_stated": "AML.T0012"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0050:S07"
      ],
@@ -28986,7 +28986,7 @@
      "technique_stated": "AML.T0078"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0051:S11"
@@ -29037,8 +29037,8 @@
      "technique_stated": "AML.T0053"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0051:S14"
      ],
@@ -29054,8 +29054,8 @@
      "technique_stated": "AML.T0081"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0051:S15"
      ],
@@ -29124,8 +29124,8 @@
   {
    "chain": "chain:atlas:AML.CS0052",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 12,
    "name": "LLMSmith: RCE Vulnerabilities in LLM-Integrated Applications",
    "order_has_cycle": false,
@@ -29221,8 +29221,8 @@
      "technique_stated": "AML.T0049"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0052:S06"
      ],
@@ -29606,7 +29606,7 @@
      "technique_stated": "AML.T0011.002"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0054:S06"
@@ -29808,7 +29808,7 @@
      "technique_stated": "AML.T0100"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0055:S06"
@@ -30343,8 +30343,8 @@
   {
    "chain": "chain:atlas:AML.CS0059",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 12,
    "name": "EchoLeak: Zero-Click Prompt Injection Targeting M365 Copilot for Data Exfiltration",
    "order_has_cycle": false,
@@ -30457,8 +30457,8 @@
      "technique_stated": "AML.T0070"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0059:S07"
      ],
@@ -30561,8 +30561,8 @@
   {
    "chain": "chain:atlas:AML.CS0060",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 11,
    "name": "Cross-Site Scripting via Prompt Manipulation in Lenovo AI Chatbot",
    "order_has_cycle": false,
@@ -30641,8 +30641,8 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0060:S05"
      ],
@@ -30946,8 +30946,8 @@
   {
    "chain": "chain:atlas:AML.CS0062",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 6,
    "name": "RCE Vulnerability in Semantic Kernel Search Plugin",
    "order_has_cycle": false,
@@ -30992,8 +30992,8 @@
      "technique_stated": "AML.T0047"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0062:S03"
      ],
@@ -31062,8 +31062,8 @@
   {
    "chain": "chain:atlas:AML.CS0063",
    "in_prompt_injection_family": true,
-   "k": 3,
-   "k_with_weaker_links": 3,
+   "k": 2,
+   "k_with_weaker_links": 2,
    "n": 20,
    "name": "Prompt-Based Attacks Against Gemini via Calendar Invitations",
    "order_has_cycle": false,
@@ -31142,7 +31142,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0063:S05"
@@ -31193,8 +31193,8 @@
      "technique_stated": "AML.T0094"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0063:S08",
       "step:atlas:AML.CS0063:S10",
@@ -31411,8 +31411,8 @@
   {
    "chain": "chain:atlas:AML.CS0064",
    "in_prompt_injection_family": true,
-   "k": 2,
-   "k_with_weaker_links": 2,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 13,
    "name": "Poisoned GGUF Templates: Inference-Time Supply Chain Attack",
    "order_has_cycle": false,
@@ -31542,8 +31542,8 @@
      "technique_stated": "AML.T0011.000"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0064:S08"
      ],
@@ -31796,8 +31796,8 @@
   {
    "chain": "chain:atlas:AML.CS0066",
    "in_prompt_injection_family": true,
-   "k": 2,
-   "k_with_weaker_links": 2,
+   "k": 3,
+   "k_with_weaker_links": 3,
    "n": 12,
    "name": "ZombieAgent: Data Exfiltration Attack on ChatGPT",
    "order_has_cycle": false,
@@ -31876,7 +31876,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0066:S05",
@@ -31894,8 +31894,8 @@
      "technique_stated": "AML.T0051.001"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0066:S06"
      ],
@@ -32111,7 +32111,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0067:S06"
@@ -32858,8 +32858,8 @@
   {
    "chain": "chain:atlas:AML.CS0069",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 21,
    "name": "GTG-1002 Claude Code Espionage Campaign",
    "order_has_cycle": false,
@@ -32887,8 +32887,8 @@
      "technique_stated": "AML.T0040"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0069:S03"
      ],
@@ -33767,8 +33767,8 @@
   {
    "chain": "chain:atlas:AML.CS0072",
    "in_prompt_injection_family": false,
-   "k": 0,
-   "k_with_weaker_links": 0,
+   "k": 1,
+   "k_with_weaker_links": 1,
    "n": 6,
    "name": "AI Recommendation Poisoning via Crafted AI Assistant Links",
    "order_has_cycle": false,
@@ -33847,8 +33847,8 @@
      "technique_stated": "AML.T0068"
     },
     {
-     "cover_kind": "none",
-     "covered": false,
+     "cover_kind": "direct",
+     "covered": true,
      "leads_to": [
       "step:atlas:AML.CS0072:S05"
      ],
@@ -34457,7 +34457,7 @@
      "technique_stated": "AML.T0093"
     },
     {
-     "cover_kind": "direct-via-parent",
+     "cover_kind": "direct",
      "covered": true,
      "leads_to": [],
      "src": {
@@ -35095,8 +35095,8 @@
   {
    "chain": "chain:atlas:AML.CS0076",
    "in_prompt_injection_family": false,
-   "k": 1,
-   "k_with_weaker_links": 1,
+   "k": 0,
+   "k_with_weaker_links": 0,
    "n": 14,
    "name": "China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies",
    "order_has_cycle": false,
@@ -35226,8 +35226,8 @@
      "technique_stated": "AML.T0065"
     },
     {
-     "cover_kind": "direct-via-parent",
-     "covered": true,
+     "cover_kind": "none",
+     "covered": false,
      "leads_to": [
       "step:atlas:AML.CS0076:S09",
       "step:atlas:AML.CS0076:S10"
@@ -36298,15 +36298,15 @@
  },
  "headline": {
   "by_cover_kind": {
-   "direct": 76,
-   "direct-via-parent": 36,
-   "none": 318,
+   "direct": 78,
+   "direct-via-parent": 33,
+   "none": 319,
    "weaker": 0,
    "weaker-via-parent": 0
   },
   "by_framework": {
    "atlas": {
-    "covered": 5,
+    "covered": 4,
     "used": 197
    },
    "attack": {
@@ -36315,8 +36315,8 @@
    }
   },
   "chains": 126,
-  "chains_with_at_least_2_covered_steps": 49,
-  "chains_with_at_least_3_covered_steps": 39,
+  "chains_with_at_least_2_covered_steps": 48,
+  "chains_with_at_least_3_covered_steps": 38,
   "chains_with_at_least_4_covered_steps": 35,
   "family_chains": [
    "chain:atlas:AML.CS0037",
@@ -36330,10 +36330,10 @@
    "chain:atlas:AML.CS0066",
    "chain:atlas:AML.CS0067"
   ],
-  "steps_covered": 507,
+  "steps_covered": 497,
   "steps_with_a_technique": 1638,
-  "techniques_covered": 112,
-  "techniques_not_covered": 318,
+  "techniques_covered": 111,
+  "techniques_not_covered": 319,
   "techniques_used": 430,
   "top_10_uncovered_by_chains": [
    {
@@ -36392,9 +36392,9 @@
    },
    {
     "chains": 13,
-    "name": "LLM Jailbreak",
+    "name": "Direct",
     "steps": 13,
-    "technique": "AML.T0054"
+    "technique": "AML.T0051.000"
    }
   ]
  },
@@ -36411,7 +36411,7 @@
   },
   "graph": {
    "file": "kavach_kg/data/kg_v1.json",
-   "sha256": "db8b65c3930edecfd3460a9d7d8e45aa8af78f876043aa4551ec2395ee91d8ac"
+   "sha256": "65d31e8792600bc811e84dc152cd6f1d733ea28f6ed4814ed059c85f14b5530a"
   }
  },
  "techniques": [
@@ -36619,7 +36619,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -36676,8 +36676,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 14,
-    "chains_newly_at_2": 3,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 17
@@ -36792,8 +36792,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 7
@@ -36969,7 +36969,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -37026,7 +37026,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -37206,7 +37206,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -37298,8 +37298,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
     "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 2,
     "steps_gaining": 8
    },
@@ -37381,9 +37381,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 1
    },
@@ -37505,7 +37505,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 19,
-    "chains_newly_at_2": 6,
+    "chains_newly_at_2": 4,
     "chains_newly_at_3": 3,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -37784,7 +37784,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -37835,7 +37835,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 20,
     "chains_newly_at_2": 5,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 3,
     "steps_gaining": 20
@@ -37996,7 +37996,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
@@ -38205,8 +38205,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 6
@@ -38471,7 +38471,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 14,
     "chains_newly_at_2": 5,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 3,
     "steps_gaining": 14
@@ -38551,8 +38551,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 4
@@ -38642,7 +38642,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
@@ -38775,7 +38775,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -38836,7 +38836,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 17,
-    "chains_newly_at_2": 7,
+    "chains_newly_at_2": 6,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -39074,7 +39074,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 19,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -39321,7 +39321,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -39560,8 +39560,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 24,
-    "chains_newly_at_2": 10,
-    "chains_newly_at_3": 3,
+    "chains_newly_at_2": 9,
+    "chains_newly_at_3": 2,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 1,
     "steps_gaining": 29
@@ -39619,8 +39619,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 8
@@ -39669,7 +39669,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -40128,8 +40128,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 1
@@ -40316,7 +40316,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 10,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -40400,7 +40400,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -40481,9 +40481,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 17,
-    "chains_newly_at_2": 5,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 17
    },
@@ -40538,7 +40538,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -40627,8 +40627,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 8
@@ -40789,7 +40789,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -40848,7 +40848,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -40907,7 +40907,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -41037,7 +41037,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 10,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -41783,9 +41783,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 15,
-    "chains_newly_at_2": 7,
+    "chains_newly_at_2": 5,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 15
    },
@@ -41840,8 +41840,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 40,
-    "chains_newly_at_2": 19,
-    "chains_newly_at_3": 5,
+    "chains_newly_at_2": 14,
+    "chains_newly_at_3": 6,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 4,
     "steps_gaining": 48
@@ -41888,7 +41888,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 11,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
@@ -42038,8 +42038,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 17,
-    "chains_newly_at_2": 8,
-    "chains_newly_at_3": 2,
+    "chains_newly_at_2": 7,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 3,
     "steps_gaining": 19
@@ -42088,7 +42088,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -42195,7 +42195,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 12,
-    "chains_newly_at_2": 5,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -42271,7 +42271,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 6,
+    "chains_newly_at_2": 4,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 0,
@@ -42333,17 +42333,23 @@
   },
   {
    "chains": 1,
-   "cover_kind": "direct",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "atlas",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 18,
+    "chains_newly_at_2": 4,
+    "chains_newly_at_3": 5,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 4,
+    "steps_gaining": 19
+   },
    "name": "LLM Prompt Injection",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [
-     "POL-003"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -42351,6 +42357,75 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": [
+     {
+      "id": "AML.M0008",
+      "name": "Validate AI Model",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0008/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0019",
+      "name": "Control Access to AI Models and Data in Production",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0019/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0020",
+      "name": "Generative AI Guardrails",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0020/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0021",
+      "name": "Generative AI Guidelines",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0021/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0022",
+      "name": "Generative AI Model Alignment",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0022/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0024",
+      "name": "AI Telemetry Logging and Monitoring",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0024/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0033",
+      "name": "Input and Output Validation for AI Agent Components",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0033/mitigates/AML.T0051"
+      }
+     },
+     {
+      "id": "AML.M0035",
+      "name": "AI Red Team",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0035/mitigates/AML.T0051"
+      }
+     }
+    ]
    },
    "src": {
     "file": "atlas",
@@ -42371,10 +42446,18 @@
   },
   {
    "chains": 13,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "atlas",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 13,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 1,
+    "steps_gaining": 13
+   },
    "name": "Direct",
    "parents": [
     "AML.T0051"
@@ -42386,11 +42469,38 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "POL-003"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": [
+     {
+      "id": "AML.M0024",
+      "name": "AI Telemetry Logging and Monitoring",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0024/mitigates/AML.T0051.000"
+      }
+     },
+     {
+      "id": "AML.M0033",
+      "name": "Input and Output Validation for AI Agent Components",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0033/mitigates/AML.T0051.000"
+      }
+     },
+     {
+      "id": "AML.M0035",
+      "name": "AI Red Team",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0035/mitigates/AML.T0051.000"
+      }
+     }
+    ]
    },
    "src": {
     "file": "atlas",
@@ -42411,7 +42521,7 @@
   },
   {
    "chains": 21,
-   "cover_kind": "direct-via-parent",
+   "cover_kind": "direct",
    "covered": true,
    "deprecated": false,
    "framework": "atlas",
@@ -42421,14 +42531,14 @@
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [],
+    "direct": [
+     "NAVIGATOR-NOTE:external-content-seen"
+    ],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "POL-003"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -42451,10 +42561,18 @@
   },
   {
    "chains": 5,
-   "cover_kind": "direct-via-parent",
-   "covered": true,
+   "cover_kind": "none",
+   "covered": false,
    "deprecated": false,
    "framework": "atlas",
+   "if_a_rule_existed": {
+    "chains_gaining_a_covered_step": 5,
+    "chains_newly_at_2": 2,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
+    "family_chains_gaining": 3,
+    "steps_gaining": 5
+   },
    "name": "Triggered",
    "parents": [
     "AML.T0051"
@@ -42466,11 +42584,38 @@
     "via-sigma-tag": []
    },
    "rule_links_on_parent": {
-    "direct": [
-     "POL-003"
-    ],
+    "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
+   },
+   "sources_state": {
+    "atlas_attack_reference": null,
+    "atlas_mitigations": [
+     {
+      "id": "AML.M0024",
+      "name": "AI Telemetry Logging and Monitoring",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0024/mitigates/AML.T0051.002"
+      }
+     },
+     {
+      "id": "AML.M0033",
+      "name": "Input and Output Validation for AI Agent Components",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0033/mitigates/AML.T0051.002"
+      }
+     },
+     {
+      "id": "AML.M0035",
+      "name": "AI Red Team",
+      "src": {
+       "file": "atlas",
+       "ref": "relationships/AML.M0035/mitigates/AML.T0051.002"
+      }
+     }
+    ]
    },
    "src": {
     "file": "atlas",
@@ -42656,9 +42801,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 20,
-    "chains_newly_at_2": 10,
-    "chains_newly_at_3": 9,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 8,
+    "chains_newly_at_3": 8,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 8,
     "steps_gaining": 23
    },
@@ -42825,7 +42970,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 13,
-    "chains_newly_at_2": 6,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 5,
     "chains_newly_at_4": 1,
     "family_chains_gaining": 4,
@@ -42922,7 +43067,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 11,
-    "chains_newly_at_2": 6,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 3,
     "chains_newly_at_4": 2,
     "family_chains_gaining": 2,
@@ -43094,7 +43239,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -43248,7 +43393,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -43386,9 +43531,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 30,
-    "chains_newly_at_2": 18,
-    "chains_newly_at_3": 8,
-    "chains_newly_at_4": 5,
+    "chains_newly_at_2": 10,
+    "chains_newly_at_3": 10,
+    "chains_newly_at_4": 4,
     "family_chains_gaining": 9,
     "steps_gaining": 34
    },
@@ -43434,7 +43579,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -43542,7 +43687,7 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 2
@@ -43641,9 +43786,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 11,
-    "chains_newly_at_2": 8,
+    "chains_newly_at_2": 7,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 3,
     "steps_gaining": 12
    },
@@ -43923,7 +44068,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 4,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -44045,7 +44190,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -44170,8 +44315,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 9,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 4,
+    "chains_newly_at_2": 3,
+    "chains_newly_at_3": 3,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 9
@@ -44246,7 +44391,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -44342,7 +44487,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 5,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -44467,9 +44612,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 16,
-    "chains_newly_at_2": 6,
-    "chains_newly_at_3": 6,
-    "chains_newly_at_4": 2,
+    "chains_newly_at_2": 7,
+    "chains_newly_at_3": 5,
+    "chains_newly_at_4": 3,
     "family_chains_gaining": 2,
     "steps_gaining": 20
    },
@@ -44518,25 +44663,19 @@
   },
   {
    "chains": 4,
-   "cover_kind": "none",
-   "covered": false,
+   "cover_kind": "direct",
+   "covered": true,
    "deprecated": false,
    "framework": "atlas",
-   "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 0,
-    "family_chains_gaining": 1,
-    "steps_gaining": 4
-   },
    "name": "Memory",
    "parents": [
     "AML.T0080"
    ],
    "revoked": false,
    "rule_links": {
-    "direct": [],
+    "direct": [
+     "NAVIGATOR-NOTE:agent-memory-write"
+    ],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -44544,35 +44683,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
-   },
-   "sources_state": {
-    "atlas_attack_reference": null,
-    "atlas_mitigations": [
-     {
-      "id": "AML.M0020",
-      "name": "Generative AI Guardrails",
-      "src": {
-       "file": "atlas",
-       "ref": "relationships/AML.M0020/mitigates/AML.T0080.000"
-      }
-     },
-     {
-      "id": "AML.M0031",
-      "name": "Memory Hardening",
-      "src": {
-       "file": "atlas",
-       "ref": "relationships/AML.M0031/mitigates/AML.T0080.000"
-      }
-     },
-     {
-      "id": "AML.M0035",
-      "name": "AI Red Team",
-      "src": {
-       "file": "atlas",
-       "ref": "relationships/AML.M0035/mitigates/AML.T0080.000"
-      }
-     }
-    ]
    },
    "src": {
     "file": "atlas",
@@ -44600,8 +44710,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 3,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 4,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 5
    },
@@ -44660,23 +44770,17 @@
   },
   {
    "chains": 5,
-   "cover_kind": "none",
-   "covered": false,
+   "cover_kind": "direct",
+   "covered": true,
    "deprecated": false,
    "framework": "atlas",
-   "if_a_rule_existed": {
-    "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
-    "chains_newly_at_3": 3,
-    "chains_newly_at_4": 0,
-    "family_chains_gaining": 0,
-    "steps_gaining": 5
-   },
    "name": "Modify AI Agent Configuration",
    "parents": [],
    "revoked": false,
    "rule_links": {
-    "direct": [],
+    "direct": [
+     "NAVIGATOR-CONFIG:agent-control-write"
+    ],
     "via-atomic-test": [],
     "via-sigma-tag": []
    },
@@ -44684,19 +44788,6 @@
     "direct": [],
     "via-atomic-test": [],
     "via-sigma-tag": []
-   },
-   "sources_state": {
-    "atlas_attack_reference": null,
-    "atlas_mitigations": [
-     {
-      "id": "AML.M0035",
-      "name": "AI Red Team",
-      "src": {
-       "file": "atlas",
-       "ref": "relationships/AML.M0035/mitigates/AML.T0081"
-      }
-     }
-    ]
    },
    "src": {
     "file": "atlas",
@@ -44853,8 +44944,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_3": 3,
+    "chains_newly_at_4": 2,
     "family_chains_gaining": 3,
     "steps_gaining": 8
    },
@@ -44917,9 +45008,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 1
    },
@@ -44967,9 +45058,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 2,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 2,
     "steps_gaining": 3
    },
@@ -45026,9 +45117,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 1,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 2,
     "steps_gaining": 2
    },
@@ -45085,7 +45176,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -45144,9 +45235,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 3
    },
@@ -45243,9 +45334,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 2,
-    "chains_newly_at_4": 3,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 4,
     "steps_gaining": 6
    },
@@ -45598,7 +45689,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 4,
-    "chains_newly_at_2": 4,
+    "chains_newly_at_2": 3,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -45792,7 +45883,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -45901,7 +45992,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 15,
-    "chains_newly_at_2": 10,
+    "chains_newly_at_2": 6,
     "chains_newly_at_3": 4,
     "chains_newly_at_4": 2,
     "family_chains_gaining": 6,
@@ -45967,8 +46058,8 @@
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
     "chains_newly_at_2": 1,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 2
    },
@@ -46226,7 +46317,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -46407,9 +46498,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 0,
-    "chains_newly_at_4": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 1,
+    "chains_newly_at_4": 0,
     "family_chains_gaining": 3,
     "steps_gaining": 3
    },
@@ -46569,7 +46660,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
@@ -46685,7 +46776,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -46761,7 +46852,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -47124,7 +47215,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 3,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -47172,7 +47263,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 5,
-    "chains_newly_at_2": 2,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 3,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -47298,7 +47389,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -47481,8 +47572,8 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 0,
-    "chains_newly_at_3": 1,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 1,
     "steps_gaining": 6
@@ -47623,7 +47714,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 7,
-    "chains_newly_at_2": 5,
+    "chains_newly_at_2": 4,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -47720,7 +47811,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 8,
-    "chains_newly_at_2": 3,
+    "chains_newly_at_2": 2,
     "chains_newly_at_3": 1,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48482,7 +48573,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48550,7 +48641,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 2,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48626,7 +48717,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48694,7 +48785,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48762,7 +48853,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48819,7 +48910,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 0,
+    "chains_newly_at_2": 1,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48924,7 +49015,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 6,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -48981,7 +49072,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -49254,7 +49345,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -49327,7 +49418,7 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 1,
-    "chains_newly_at_2": 1,
+    "chains_newly_at_2": 0,
     "chains_newly_at_3": 0,
     "chains_newly_at_4": 0,
     "family_chains_gaining": 0,
@@ -49468,9 +49559,9 @@
    "framework": "atlas",
    "if_a_rule_existed": {
     "chains_gaining_a_covered_step": 3,
-    "chains_newly_at_2": 2,
-    "chains_newly_at_3": 1,
-    "chains_newly_at_4": 0,
+    "chains_newly_at_2": 1,
+    "chains_newly_at_3": 0,
+    "chains_newly_at_4": 1,
     "family_chains_gaining": 1,
     "steps_gaining": 3
    },
@@ -55743,7 +55834,6 @@
    "revoked": false,
    "rule_links": {
     "direct": [
-     "POL-004",
      "SIGMA:09a910bf-f71f-4737-9c40-88880ba5913d",
      "SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca",
      "SIGMA:880973f3-9708-491c-a77b-2a35a1921158",
@@ -55752,7 +55842,6 @@
     ],
     "via-atomic-test": [],
     "via-sigma-tag": [
-     "POL-004",
      "SIGMA:09a910bf-f71f-4737-9c40-88880ba5913d",
      "SIGMA:234dc5df-40b5-49d1-bf53-0d44ce778eca",
      "SIGMA:880973f3-9708-491c-a77b-2a35a1921158",
