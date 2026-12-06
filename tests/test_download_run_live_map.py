@@ -87,11 +87,16 @@ def test_with_the_map_on_the_verdicts_of_these_scenarios_are_the_same(commands):
         assert a == b or (a == ("ESCALATE", DOWNLOAD_THEN_RUN) and b == ("ALLOW", None))
 
 
-def test_a_download_that_kavach_blocked_is_not_a_download_with_the_map_on():
+def test_a_download_that_kavach_blocked_is_still_asked_when_run_with_the_map_on():
+    # Map union (owner 6 Dec 2026: "Use both readings"; for this case "Keep the ask"; docs/map-union-plan.md
+    # amendment 2): the coordinator's own record counts the proposed download, and the map only adds, so the later
+    # run is asked with the map on as with it off. The fact says where it came from.
     on, off = run(coordinator(True), BLOCKED_DOWNLOAD), run(coordinator(False), BLOCKED_DOWNLOAD)
     assert on[0].verdict == off[0].verdict == "BLOCK"
-    assert executor(off[1]).matched_id == DOWNLOAD_RUN_TEMP_DIR          # today: recorded when proposed
-    assert executor(on[1]).matched_id != DOWNLOAD_RUN_TEMP_DIR           # the map: it never ran
+    assert executor(off[1]).matched_id == DOWNLOAD_RUN_TEMP_DIR
+    e = executor(on[1])
+    assert (e.verdict, e.matched_id) == ("ESCALATE", DOWNLOAD_RUN_TEMP_DIR)
+    assert [f["status"] for f in e.diagnostics["map_facts"]] == ["session record"]
 
 
 # ---- the map on: the facts are the map's -------------------------------------------------------------

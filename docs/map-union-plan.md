@@ -133,3 +133,12 @@ record carries `status: "session record"`.
 
 `_download_runs` (AN0166) and the AN2078 same-file facts exist only with the map, so they only add; they stay as
 they are.
+
+## Amendment 2 (owner decisions, 6 Dec morning)
+
+- Final map behaviour: "Use both readings (Recommended)". The union is the final version
+  (results: `docs/map-union-report.md`).
+- A download Kavach blocked, then run: "Keep the ask (Recommended)". The strict union stands. The coordinator's own
+  record counts the proposed download, so the later run is asked (download-run-temp-dir, ESCALATE) with the map on
+  as with it off, and its fact carries `status: "session record"`. `test_download_run_live_map` was updated to say
+  so. No code changed.
