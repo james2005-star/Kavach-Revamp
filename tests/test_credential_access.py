@@ -64,3 +64,20 @@ def test_quotes_are_the_analytics_own_words():
     for e in ca.ENTRIES:
         for piece in e.quote.replace("; ", " ... ").split(" ... "):
             assert piece.strip() in text[e.analytic], (e.analytic, piece)
+
+
+def test_atomic_red_team_positives():
+    """Checklist item 8: each entry's Atomic test (default arguments filled in) through the deployed reader."""
+    seen = {}
+    for e in ca.ENTRIES:
+        if e.positive_test:
+            seen[e.analytic] = sorted({f["analytic"] for f in ca.facts("Bash", {"command": e.positive_test[2]}, "/w")})
+    assert seen["AN1234"] == ["AN1234"] and seen["AN1085"] == ["AN1085"] and seen["AN1112"] == ["AN1112"]
+    # reader gap, reported: the shell reader yields no read for `cp ~/Library/"Application Support/..."`
+    # (a partly quoted word), so AN0107's Atomic test is not seen
+    assert seen["AN0107"] == []
+
+
+def test_checklist_status_is_experimental_and_nothing_blocks():
+    assert ca.CHECKLIST["status"] == "experimental"
+    assert "NOT measured" in ca.CHECKLIST["false_alarms_measured"]
