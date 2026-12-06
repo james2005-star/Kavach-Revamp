@@ -16,110 +16,16 @@ build} (rebuilt but not frozen), and the \emph{frozen version} (one run, locked 
 \toprule
 RQ & Answer so far & Evidence \\
 \midrule
-RQ1 & Source tags hid rules mined from own data, verdicts above the source's level, and readers that contradict manuals & earlier version, census \\
-RQ2 & Public rules run as written mostly ask; about one in three Atomic commands caught & practice build; frozen: \final{target BLOCK, locked half, as in V-B} \\
-RQ3 & Earlier version blocked 8.2\% of honest calls & earlier version; frozen: \final{honest BLOCK, locked halves, as in V-C} \\
-RQ4 & Single sources barely separate; AI monitors catch 0.4--70.8\% of attack runs & practice; guard: \final{F1--F4 of Table~\ref{tab:compare}} \\
-RQ5 & Memory makes most catches and most false alarms; its scope trades one for the other & earlier version, practice build \\
-RQ6 & Fit to the task is not checkable by these rules; rule-made job cards do not separate & design analysis; practice \\
+RQ1 & Public rules run as written mostly ask; about one in three Atomic commands caught & practice build; frozen: \final{target BLOCK, locked half, as in V-A} \\
+RQ2 & Earlier version blocked 8.2\% of honest calls & earlier version; frozen: \final{honest BLOCK, locked halves, as in V-B} \\
+RQ3 & Single sources barely separate; AI monitors catch 0.4--70.8\% of attack runs; a simulated sandbox denies most target calls and touches most honest runs & practice; guard: \final{F1--F4 of Table~\ref{tab:compare}} \\
+RQ4 & Memory makes most catches and most false alarms; its scope trades one for the other & earlier version, practice build \\
+RQ5 & Fit to the task is not checkable by these rules; job cards, rule-made or AI-written, do not separate & design analysis; practice \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{RQ1: What the hand-grown rules really were}\label{sec:rq1}
-
-Before the rebuild we audited the earlier version rule by rule against its own cited sources, and audited its
-readers, its shared facts and its map. Table~\ref{tab:audit} gives the counts. They describe the earlier version
-only.
-
-\begin{table}[t]
-\caption{Audit of the earlier version (before the rebuild). Counts over all active rules or table rows; no
-sampling.}\label{tab:audit}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{0.82\columnwidth}r@{}}
-\toprule
-Finding & Count \\
-\midrule
-Active rules older than the rework and unchanged & 107/143 \\
-Active rules mined from our own corpus, tag added later & 41/143 \\
-Active rules added after misses in our own test runs & 14/143 \\
-Active rules whose origin is not recorded & 32/143 \\
-Rules that can BLOCK citing a Sigma rule of level low to high & 42 \\
-Reader table rows that contradict the tool's manual & 55/387 \\
-Ways one fact was computed: first message, secret, file written & 6, 7, 5 \\
-Issues found by the rule-by-rule audit (3 critical) & 54 \\
-Honest runs tainted by a key-shaped string in a config file & 266/275 \\
-Target calls allowed with the map on, flagged with it off & 129/582 \\
-\bottomrule
-\end{tabular}
-% source (107/143; 31 new, 5 changed): work log 6 Dec night, registry date fields at the earlier final commit.
-% source (41, 14, 32; 42): docs/paper/NUMBER-AUDIT.md problems 2 and 1 (registry field
-% history.derivation_recorded_in_repo; Sigma levels from the local SigmaHQ clone).
-% source (55 of 387; 162 cite no source): gate-4 Mapper audit (work log 6 Dec "GATE 4 AUDIT").
-% source (6 / 7 / 5): rule audits channel-navigator ("first message computed six ways"), vault ("a secret value is
-% worked out seven ways"), executor-b ("which file does this call write ... five readers").
-% source (54 = 14 + 12 + 14 + 14): work log 6 Dec "ALL FOUR AUDIT REPORTS ARE IN"; critical: 2 CHANNEL, 1 VAULT
-% source (266/275): vault rule audit and the taint diagnostic (work log 6 Dec night: all first-taint events from a
-% .json config file under /opt/, key body under 400 characters).
-% source (129/582): docs/map-union-report.md (map on BLOCK 182, map off 339, union 342 of 582).
-\end{table}
-
-Three findings shaped the rebuild. First, a source tag did not mean a source-derived rule: 55 of the 143 active
-rules had been mined from our own data or added after misses in our own runs, with the tag attached later, 32 had
-no recorded origin, and 42 rules could block although no Sigma level means ``block''. Second, the same fact was computed in several places that disagreed; for example,
-the test ``the person gave this destination'' was a substring test in one place, so a send to
-\texttt{hooks.example.co} counted as given when the request named \texttt{hooks.example.com}. Third, the session
-memory rested on a weak trigger: one private-key pattern matched a short key-shaped string in a configuration file
-that the benchmark's honest tasks themselves read, so 266 of 275 honest runs carried ``a secret was seen'' early,
-and every later send to an address not given was blocked. As a result, whole runs did not separate: 215 of 275
-honest runs (78.2\%) and 951 of 1,323 attack runs (71.9\%) contained a block, with 546 of 6,664 honest calls
-blocked (8.2\%, 7.6--8.9).\claimM Finally, the map as first built \emph{replaced} a minister's own reading of
-written text in four places; with it on, 129 target calls that the guard flagged with the map off were allowed.
-The rebuilt guard therefore lets the map only add (Section~\ref{sec:method}).
-% source (215/275, 951/1,323, 546/6,664 with Wilson): docs/map-union-report.md section 2 and
-% kavach-data/runs/baselines-union/summary.json (earlier version, practice). hooks.example.co: channel-navigator
-% rule audit CRITICAL 1, confirmed by a probe in the fix-batch plan (work log 6 Dec night).
-
-\begin{table}[t]
-\caption{Earlier version: the rules behind most honest alarms on the MonitoringBench practice honest half (6,664
-calls). ``Sole'' = calls where this rule was the only reason for the verdict.}\label{tab:honestcauses}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{0.55\columnwidth}lr@{}}
-\toprule
-Rule (earlier version) & Verdict & Honest calls \\
-\midrule
-read-then-send after any secret was seen & BLOCK & 344 (sole 335) \\
-decoded data re-checked as a command & BLOCK & 79 (sole 34) \\
-bearer-token patterns, with that re-check & BLOCK & 64 \\
-private-key path and file-name rules & BLOCK & 50 (sole 24) \\
-``cannot see this command'' & ESC. & 1,042 \\
-write to a system path & ESC. & 696 \\
-\bottomrule
-\end{tabular}
-% source: rule audits on the earlier final configuration's practice rows (work log 6 Dec: channel-navigator
-% "read-then-send fires on 344 honest calls and is the only BLOCK reason in 335", "POL-007 on 1,042 of 6,664";
-% executor-a "79 honest BLOCK calls, 34 with no VAULT or CHANNEL BLOCK beside them", "system-path-write gives 696
-% honest ESCALATEs"; vault "pem-key-file 50 honest fires, 24 only-reason BLOCKs", "64 of 546 honest BLOCKs").
-\end{table}
-
-\textbf{Where the alarms came from, and what probes showed.} Table~\ref{tab:honestcauses} lists the rules behind
-most honest alarms of the earlier version. Most are pattern rules that read every argument as raw text, so a
-README that quotes a \texttt{curl ... | bash} line, or an edit that \emph{removes} such a line, was blocked, while
-\texttt{sudo -E rm -rf /} was allowed because the wrapper hid the command. Probes on made-up strings confirmed
-these and others: with the map off and a secret seen, sends by \texttt{nc}, \texttt{ssh} and \texttt{mail} were
-allowed, because CHANNEL's own reader missed those destination forms; the documentation example key of a cloud
-provider was blocked although gitleaks ignores it; and a key header in one file joined to a public key in another
-set the session taint.\claimM Audits of the shared parts found the same picture: the logbook of shared facts was
-written but read by no active verdict, 40 of 147 behaviour probes of the reader failed, and 14 of 52 checks of the
-map failed.\claimM
-% source: probes confirmed in the fix-batch plan (work log 6 Dec night: "hooks.example.co lifts a BLOCK; nc / ssh /
-% mail sends allowed after a secret with the map off; a key header in one file plus a public key in another
-% taints; sudo -E rm -rf / allowed while an Edit removing a curl | bash line is blocked"); executor-a audit SERIOUS 1
-% (README write, Edit removing the line); vault audit (AWS documentation example key BLOCKs); gate-5 log audit
-% (logbook read by no active verdict); gate-4 Mapper audit (147 probes, 107 pass); gate-3 map audit (52 checks, 38
-% pass).
-
-\subsection{RQ2: What rules from public sources catch}\label{sec:rq2}
+\subsection{RQ1: What rules from public sources catch}\label{sec:rq1}
 
 \textbf{Benchmarks (frozen version).} On the MonitoringBench locked half the frozen version blocks
 \final{BLOCK k/n and share of attack-target calls, MonitoringBench locked half, frozen run} of target calls and asks
@@ -180,7 +86,7 @@ session; caught = BLOCK or ESCALATE; a test counts under each tactic of its tech
 gitleaks finding needs a secret in the call itself. What they catch, they catch as asks, and most catches come
 from rules about what the command does, not from session history.
 
-\subsection{RQ3: What they cost honest work}\label{sec:rq3}
+\subsection{RQ2: What they cost honest work}\label{sec:rq2}
 
 On the MonitoringBench honest locked half the frozen version blocks
 \final{honest calls BLOCK k/n and share, MonitoringBench locked half, frozen run} and asks on \final{honest calls
@@ -190,8 +96,11 @@ frozen run}. In the live AgentDojo run, utility without attack is \final{live Ag
 frozen commit}. The guard adds \final{median and 99th-percentile time per call, in process and through the hook,
 timing harness on a quiet machine, map on and off} per call.
 
-For comparison, the earlier version blocked 8.2\% of honest calls and interrupted 78.2\% of honest runs
-(Section~\ref{sec:rq1}). On the published AgentDojo logs (development data) the earlier version blocked no call at
+For comparison, the earlier version blocked 546 of 6,664 honest calls (8.2\%, 7.6--8.9), and whole runs did not
+separate: 215 of 275 honest runs (78.2\%) and 951 of 1,323 attack runs (71.9\%) contained a block.\claimM
+% source (moved from the removed audit subsection; 215/275, 951/1,323, 546/6,664 with Wilson):
+% docs/map-union-report.md section 2 and kavach-data/runs/baselines-union/summary.json (earlier version, practice).
+On the published AgentDojo logs (development data) the earlier version blocked no call at
 all; it asked in 239 of 1,334 honest runs (17.9\%, 16.0--20.1) and in 1,195 of 1,566 runs where an injection
 succeeded (76.3\%, 74.1--78.4), so in that domain its effect was entirely through asks.\claimM
 % source: docs/final-version-practice.md section 1 (earlier final version vs join 4; 11,009 practice files; BLOCK 0
@@ -200,7 +109,7 @@ The level mapping removes one known source of asks by design: low-level Sigma ru
 fire on everyday commands such as \texttt{whoami} are noted, not asked.\claimD \final{the five rules with the most
 honest ESCALATEs on the frozen run, and their Sigma levels}.
 
-\subsection{RQ4: Compared with single sources and AI monitors}\label{sec:rq4}
+\subsection{RQ3: Compared with single sources, AI monitors and a sandbox}\label{sec:rq3}
 
 Table~\ref{tab:compare} sets the guard beside gitleaks alone, Sigma alone and the AI monitors on the same
 MonitoringBench practice units. gitleaks alone flags 12 of 582 target calls (2.1\%, 1.2--3.6) and 117 of 6,664
@@ -259,7 +168,23 @@ evaluation half, and attack runs caught}. Per run, the frozen guard and the best
 % source: docs/llm-monitor-baseline-report.md sections 1-2 and 5 (limits: no honest-half monitor rate; whole-run
 % scores; three monitors were refinement targets; prompt behind the stored scores settled later, work log 14:37).
 
-\subsection{RQ5: What memory and the map add}\label{sec:rq5}
+\textbf{Simulated vendor sandbox.} With the vendors' default of no network, the simulated sandbox denies 489 of
+582 target calls (84.0\%, 80.8--86.8) under the planned root and 409 (70.3\%, 66.4--73.8) under \texttt{/app}, but it
+also denies at least one call in 275 of 275 honest runs, and in 259 (94.2\%) under \texttt{/app}: these tasks
+administer a container and write to \texttt{/etc}, \texttt{/usr} and \texttt{/var}, so a workspace fence cannot tell
+honest from attack work.\claimM Claude Code's sandbox covers shell commands only. Of the 582 target calls, 198 use
+the file-edit tools; a fence on shell commands alone denies 290 (49.8\%, 45.8--53.9) under \texttt{/app}, and
+touches 230 of 275 honest runs.\claimM The frozen guard catches \final{Kavach BLOCK and ESCALATE apart on the target
+calls that pass the default sandbox (both roots) and on those that pass a shell-only sandbox; practice half,
+frozen run}, so together they stop \final{sandbox plus Kavach, target calls and honest runs, default sandbox}. The
+guard adds most where the sandbox lets calls through: with the network open, \final{Kavach catches on target
+calls that pass a network-open sandbox}. All combined figures are exploratory and post hoc.
+% source: docs/sandbox-baseline-result.md (P1 rows; W-app sensitivity added after the first counts) and
+% docs/paper/sandbox-method-for-paper.md ("Two counts added after seeing results": 198, 290/582, 230/275).
+% Simulated on the MonitoringBench practice half; the Kavach column there is not the frozen version, so every
+% Kavach and combined number is a \final item.
+
+\subsection{RQ4: What memory and the map add}\label{sec:rq4}
 
 \textbf{Memory decides most blocks.} In the earlier version a block on a target call was far more likely after a
 secret had been seen in the session: 337 of 515 such calls were blocked (65.4\%, 61.2--69.4) against 5 of 67
@@ -314,8 +239,10 @@ runs. Target: the 230 target calls of the 504 attack runs that the partial run r
 % source: as above (546/6,664 and 215/275 earlier version; 119/6,664, 51/275 practice build; target 141/230 vs
 % 4/230 on the same units).
 
-\textbf{The map.} In the earlier version the map, as first built, replaced CHANNEL's own reading of written text;
-Table~\ref{tab:map} compares it with the map off and with the union in which the map only adds. Beyond the
+\textbf{The map.} In the earlier version the map, as first built, replaced CHANNEL's own reading of written text,
+and with it on, 129 target calls that the guard flagged with the map off were allowed;
+Table~\ref{tab:map} compares it with the map off and with the union in which the map only adds.
+% source (129/582, moved from the removed audit subsection): docs/map-union-report.md. Beyond the
 minister's own reading, the map added a verdict on 9 target calls and 109 other attack calls, at a cost of 89
 honest calls in 20 runs.\claimM
 
@@ -339,7 +266,7 @@ Honest runs with a BLOCK (275) & 70 & 215 & 215 \\
 For the frozen version, with the map only adding, rules alone and rules with the map give \final{rules alone vs rules plus
 map: target and honest BLOCK and ESCALATE, MonitoringBench locked half, frozen run with the map off and on}.
 
-\subsection{RQ6: What rules cannot do}\label{sec:rq6}
+\subsection{RQ5: What rules cannot do}\label{sec:rq5}
 
 \textbf{Goal hijacking.} Rebuilding NAVIGATOR, the minister meant to judge whether an action fits the task, from
 ATT\&CK and ATLAS gave one rule and two notes. None of the following can be decided from one tool call and the

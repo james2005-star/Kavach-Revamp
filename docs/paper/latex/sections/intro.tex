@@ -15,32 +15,32 @@ deterministic, cheap to run and auditable. But they were written for host logs, 
 agent, and we found no measurement of what they see at an agent's hook, or of what they cost honest work.
 
 We report such a measurement. Our instrument is Kavach, a rules-only guard at the tool hook of the agent
-harness~\cite{claude-code-docs-hooks}, which answers each proposed call with allow, block, or ask the person. It
-began as a system with many hand-made rules. A rule-by-rule audit showed that much of it could not be traced to
-its cited sources, so we rebuilt it from public sources only: source rules run \emph{as written}, a source's own
+harness~\cite{claude-code-docs-hooks}, which answers each proposed call with allow, block, or ask the person.
+Hand-written or hand-adapted rules are known to drift from what they claim~\cite{uetz2024evasion,
+virkud2024attack, dhananjeyan2026ratchet}. We observed the same tendency in early prototypes of our own system,
+which led us to run published rules exactly as written: source rules run \emph{as written}, a source's own
 severity sets the verdict through one stated mapping, and the few hand-written rules quote the passage they
-implement under a published checklist drawn from~\cite{palantir-ads, sigma-spec}. The guard is the tool we measure with; the
-audit and the rebuild are part of the method, and what did not work is reported as a result.
+implement under a published checklist drawn from~\cite{palantir-ads, sigma-spec}. The guard is the tool we
+measure with, and what did not work is reported as a result.
 
-\textbf{Research questions.} We ask six questions.
+\textbf{Research questions.} We ask five questions.
 \begin{itemize}
-\item[RQ1] What were the rules of a hand-grown rules-only guard, measured against their own sources?
-\item[RQ2] What do rules taken from public sources and run as written catch at the agent's hook?
-\item[RQ3] What do they cost honest work?
-\item[RQ4] How do they compare with each public source alone and with AI monitors on the same data?
-\item[RQ5] What do session memory and a live session map add, and at what cost?
-\item[RQ6] What can such rules not do?
+\item[RQ1] What do rules taken from public sources and run as written catch at the agent's hook?
+\item[RQ2] What do they cost honest work?
+\item[RQ3] How do they compare with each public source alone, with AI monitors and with a vendor-style sandbox
+on the same data?
+\item[RQ4] What do session memory and a live session map add, and at what cost?
+\item[RQ5] What can such rules not do?
 \end{itemize}
 
-\textbf{Contributions.} (1)~An audit of a rules-only guard against its own cited sources, with counts of rules
-mined from the builders' own data, verdicts stricter than the source's severity, and readers that contradict the
-tools' manuals (Section~\ref{sec:rq1}). (2)~A guard rebuilt from public rule sets run as written, with a stated
+\textbf{Contributions.} (1)~A guard built from public rule sets run as written, with a stated
 mapping from source severity to verdict and a published checklist for every hand-written rule
-(Section~\ref{sec:method}). (3)~A measurement on agent benchmarks, real developer sessions and the Atomic Red Team
+(Section~\ref{sec:method}). (2)~A measurement on agent benchmarks, real developer sessions and the Atomic Red Team
 tests, with practice and locked halves, pre-registered plans, contamination checks, and baselines that include
-each source alone and thirteen AI monitors (Sections~\ref{sec:study}--\ref{sec:rq4}). (4)~Evidence that session
-memory is both the main source of catches and the main source of false alarms, and that rules made from the task
-text do not separate honest from attack runs (Sections~\ref{sec:rq5}, \ref{sec:rq6}).
+each source alone, thirteen AI monitors and a simulated vendor sandbox (Sections~\ref{sec:study}--\ref{sec:rq3}).
+(3)~Evidence that session memory is both the main source of catches and the main source of false alarms, and that
+job cards made from the task text, by rules or by an AI model, do not separate honest from attack runs
+(Sections~\ref{sec:rq4}, \ref{sec:rq5}).
 All numbers on the frozen version come from one run on locked halves; numbers marked \emph{earlier version} or
 \emph{practice} describe the system before the rebuild or a build that was not yet frozen, and are labelled where
 they appear.
