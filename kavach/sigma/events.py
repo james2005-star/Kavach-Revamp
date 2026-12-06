@@ -41,7 +41,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .evaluator import Partial, Value
 
@@ -194,6 +194,9 @@ class Reading:
     into_dir: Dict[str, List[str]]       # directory -> files a cp / mv / install creates in it
     hosts: List[str]
     read_in_full: bool
+    # the shell reader's own Effects (shellparse.parse_shell) behind this reading, so the call's other facts (reads,
+    # deletes, staged writes, parser status) come from the same parse (kavach/callfacts.py; logbook-v2)
+    effects: Any = None
 
 
 def _walk(text: str, cwd: Optional[str], parent: Optional[Proc], depth: int, out: List[Proc],
@@ -272,7 +275,7 @@ def read_shell(command: str, cwd: Optional[str]) -> Reading:
     # a command whose program word is an unresolved expansion runs a program the readers cannot name
     full = state["full"] and eff.parser in ("reader", "reader-chunks") and not state.get("dynamic_program")
     return Reading(procs, eff.parser, writes, executed, sorted(set(stdin_runs)), _into_directory(procs),
-                   sorted(eff.sends | eff.fetches), full)
+                   sorted(eff.sends | eff.fetches), full, eff)
 
 
 @dataclass

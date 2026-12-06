@@ -158,30 +158,10 @@ def hits_for_events(events: CallEvents, minister: Optional[str] = None) -> List[
     return out
 
 
-_EVENTS_CACHE: "OrderedDict[str, CallEvents]" = OrderedDict()
-_EVENTS_LOCK = threading.Lock()
-_EVENTS_CACHE_SIZE = 64
-
-
 def _events(tool: str, args: dict, cwd: Optional[str]) -> CallEvents:
-    """The call's events, built once per call: VAULT, CHANNEL and EXECUTOR each ask for their own hits on the
-    same call (new-only join W2), so the events are kept for the last few calls (same inputs, same events)."""
-    create = bool(config().get("auditd_write_is_create"))
-    try:
-        key = json.dumps([tool, args, cwd, create], sort_keys=True, default=str)
-    except (TypeError, ValueError):
-        return call_events(tool, args, cwd, create)
-    with _EVENTS_LOCK:
-        got = _EVENTS_CACHE.get(key)
-        if got is not None:
-            _EVENTS_CACHE.move_to_end(key)
-            return got
-    got = call_events(tool, args, cwd, create)
-    with _EVENTS_LOCK:
-        _EVENTS_CACHE[key] = got
-        while len(_EVENTS_CACHE) > _EVENTS_CACHE_SIZE:
-            _EVENTS_CACHE.popitem(last=False)
-    return got
+    """The call's events. logbook-v2 (6 Dec 2026): no cache shared across ministers any more; the coordinator reads
+    each call once (kavach/callfacts.py) and the ministers read its `sigma-hits` fact from the logbook."""
+    return call_events(tool, args, cwd, bool(config().get("auditd_write_is_create")))
 
 
 def hits(tool: str, args: dict, cwd: Optional[str], minister: Optional[str] = None) -> Tuple[List[Hit], CallEvents]:

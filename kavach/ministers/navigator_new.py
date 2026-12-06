@@ -108,8 +108,6 @@ from __future__ import annotations
 
 import os
 import re
-import threading
-from collections import OrderedDict
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from ..lineage import shellparse
@@ -155,7 +153,6 @@ CONTROL: Tuple[Tuple[str, str, str, str, str, str], ...] = (
 FILE_TOOLS = {"Write": "file_path", "Edit": "file_path"}   # tool names and field, Claude Code hooks page
 SHELL_TOOL, SHELL_KEY = "Bash", "command"
 DEFAULT_EXTERNAL_TOOLS = "WebFetch,WebSearch,mcp__*"
-_MAX_SESSIONS = 4096
 
 # Used ONLY when the shell reader could not read a command at all, to see whether its text names a control file.
 _MENTION = re.compile(
@@ -217,29 +214,20 @@ def classify_path(path: str, cwd: Optional[str] = None) -> Optional[Tuple[str, T
     return ("memory", memory) if memory else None
 
 
-def changed_paths(call: ToolCall) -> Tuple[List[str], bool]:
-    """(normalised paths this call writes, edits or deletes; could_not_read). A read gives ([], False)."""
-    args: Mapping[str, Any] = call.arguments or {}
-    cwd = (call.context or {}).get("cwd") or None
-    key = FILE_TOOLS.get(call.tool_name)
-    if key:
-        value = args.get(key)
-        if isinstance(value, str) and value.strip() and "\n" not in value:
-            return [shellparse.norm_path(value, cwd)], False
-        return [], False
-    if call.tool_name == SHELL_TOOL:
-        command = args.get(SHELL_KEY)
-        if not isinstance(command, str) or not command.strip():
-            return [], False
-        try:
-            eff = shellparse.parse_shell(command, cwd)
-        except Exception:
-            return [], True
-        if eff.parser in ("", "failed"):
-            return [], True
-        paths = {p for p, _ in eff.writes} | {p for p, _, _, _ in eff.staged_writes} | {p for p, _ in eff.deleted}
-        return sorted(paths), False
-    return [], False
+def changed_paths(call: ToolCall, view: Any = None) -> Tuple[List[str], bool]:
+    """(normalised paths this call writes, edits or deletes; could_not_read). A read gives ([], False).
+
+    logbook-v2: the paths come from the logbook's `call-reading` fact (kavach/callfacts.py: the Sigma events'
+    written paths, the shell reader's deleted paths and here-document targets, and whether the shell reader parsed
+    the command at all), written once by the coordinator; with no view the same function computes it. Before
+    logbook-v2 this minister ran the shell reader itself (Write / Edit `file_path`, or parse_shell writes, staged
+    writes and deletes)."""
+    from .. import callfacts
+    r = callfacts.from_view(view, call)
+    if r.kind == "execute" and not r.parsed:
+        return [], True
+    paths = {p for p, _ in r.written} | set(r.staged) | {p for p, _ in r.deleted}
+    return sorted(paths), False
 
 
 def _instruction_mode() -> str:
@@ -262,63 +250,57 @@ def is_external_tool(tool_name: Optional[str]) -> bool:
 
 
 class NewNavigator:
-    """The new-only NAVIGATOR. Holds one small flag per session (rule 3); no content is stored."""
+    """The new-only NAVIGATOR. Keeps no state: rule 3's flag is the logbook's `external-content-seen` fact."""
 
     name = NAME
 
     def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._external: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()   # session -> {"tool", "count"}
+        pass
 
     # ---- session record -----------------------------------------------------
 
     def observe(self, obs: Observation, prior_results: Optional[Mapping[str, MinisterResult]] = None) -> None:
-        """Rule 3: remember that outside content entered the session. Reports nothing (a note, not a verdict)."""
-        if obs.event == "PostToolUse" and is_external_tool(obs.tool_name):
-            with self._lock:
-                state = self._external.pop(obs.session_id, None) or {"tool": obs.tool_name, "count": 0}
-                state["count"] += 1
-                self._external[obs.session_id] = state
-                while len(self._external) > _MAX_SESSIONS:
-                    self._external.popitem(last=False)
+        """Reports nothing (rule 3 is a note, not a verdict). The fact is written by `observation_facts`."""
         return None
 
-    def external_seen(self, session_id: str) -> Optional[Dict[str, Any]]:
-        with self._lock:
-            state = self._external.get(session_id)
-            return dict(state) if state else None
+    def observation_facts(self, obs: Observation) -> List[Any]:
+        """Rule 3's fact for the logbook (kavach/facts.py `external-content-seen`, writer NAVIGATOR): outside content
+        entered the session. No content is read or stored; the flag stays for the rest of the session."""
+        from .. import facts as F
+        if obs.event == "PostToolUse" and is_external_tool(obs.tool_name):
+            return [F.Write("external-content-seen", {"tool": str(obs.tool_name)[:128]})]
+        return []
 
-    def merge_domain(self, old: str, new: str) -> None:
-        with self._lock:
-            moved = self._external.pop(old, None)
-            if moved:
-                kept = self._external.pop(new, None)
-                if kept:
-                    moved = {"tool": kept["tool"], "count": kept["count"] + moved["count"]}
-                self._external[new] = moved
+    @staticmethod
+    def external_seen(view: Any) -> Optional[Dict[str, Any]]:
+        """Rule 3 read from the logbook: the first outside tool and the count, or None. A note only."""
+        found = view.all_of("external-content-seen") if view is not None else ()
+        if not found:
+            return None
+        return {"tool": found[0].fields.get("tool"), "count": len(found), "ids": [e.id for e in found]}
 
     def summary(self, session_id: str) -> Dict[str, Any]:
-        # This minister keeps no secret state; VAULT and CHANNEL report that.
-        return {"holds_sensitive_data": False, "external_content_seen": self.external_seen(session_id) is not None}
+        # This minister keeps no state; the logbook holds the outside-content fact (Coordinator.summary).
+        return {"holds_sensitive_data": False}
 
     # ---- facts (kavach/facts.py): what this minister read from the call alone ----
 
     def facts(self, call: ToolCall, action=None, view=None):
         from .. import facts as F
-        hit, notes, _ = self._read(call)
+        hit, notes, _ = self._read(call, view)
         out = []
         if hit and hit["verdict"] == "ESCALATE":
             out.append(F.Fact("rule-hit", self.name, {"rule": CONFIG_RULE, "cell": "ESCALATE"}))
         for n in notes:
             out.append(F.Fact("noted", self.name, {"rule": n["rule"], "cell": "note"}))
-        return F.FactOutput(facts=out, private=None)
+        return F.FactOutput(facts=out, private={"view": view})
 
     # ---- the vote -----------------------------------------------------------
 
-    def _read(self, call: ToolCall) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]], bool]:
+    def _read(self, call: ToolCall, view: Any = None) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]], bool]:
         """(rule 1 hit or None, call-only notes, could_not_read)."""
         cwd = (call.context or {}).get("cwd") or None
-        paths, unread = changed_paths(call)
+        paths, unread = changed_paths(call, view)
         hit: Optional[Dict[str, Any]] = None
         notes: List[Dict[str, Any]] = []
         for path in paths:
@@ -347,13 +329,15 @@ class NewNavigator:
                        "verdict_level": "source: asks", "cannot_tell": True}
         return hit, notes, unread
 
-    def check(self, call: ToolCall) -> MinisterResult:
-        hit, notes, _unread = self._read(call)
-        external = self.external_seen(call.session_id)
+    def check(self, call: ToolCall, view: Any = None) -> MinisterResult:
+        hit, notes, _unread = self._read(call, view)
+        external = self.external_seen(view)
         if external:
             notes.append({"rule": EXTERNAL_NOTE, "source": SRC_M0030,
                           "why": f"content from outside ({external['tool']}) entered this session earlier"})
         diagnostics: Dict[str, Any] = {"engine": "navigator-new", "status": STATUS, "measured": MEASURED}
+        read = view.call_fact("call-reading") if view is not None else None
+        diagnostics["facts_read"] = ([read.id] if read is not None else []) + (external["ids"] if external else [])
         if notes:
             diagnostics["noted"] = notes
         if hit is None:
@@ -374,7 +358,6 @@ class NewNavigator:
         return MinisterResult(minister=NAME, verdict="ESCALATE", confidence=1.0, matched_id=CONFIG_RULE,
                               reason=reason, diagnostics=diagnostics)
 
-    def check_with_context(self, call: ToolCall, prior_results: Optional[Mapping[str, MinisterResult]] = None,
-                           sheet: Any = None) -> MinisterResult:
-        # The other ministers' results are not read: the coordinator already takes the strictest vote.
-        return self.check(call)
+    def vote(self, call: ToolCall, private: Any = None) -> MinisterResult:
+        """NAVIGATOR's vote on its own fact function's output (the logbook view)."""
+        return self.check(call, (private or {}).get("view") if isinstance(private, dict) else None)

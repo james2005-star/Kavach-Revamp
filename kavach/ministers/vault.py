@@ -122,9 +122,16 @@ class VaultMinister:
         # NEW (X9 / new-vault): gitleaks' default config on what the call writes or carries. Independent of the old
         # prefilter scan above, which the switch-off helper removes.
         call_hits = secret_seen.call_findings(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None)
-        # new-only join W2: the Sigma rules VAULT owns by tactic (credential-access), run as written
-        sigma = sigma_vote.hits(self.name, call)
+        # new-only join W2: the Sigma rules VAULT owns by tactic (credential-access), run as written; logbook-v2: read
+        # from the logbook's `sigma-hits` fact (kavach/callfacts.py, computed once per call by the coordinator)
+        from .. import callfacts
+        from . import credential_access
+        reading = callfacts.from_view(view, call)
+        sigma = list(reading.hits.get(self.name, []))
         out = []
+        # credential-access facts (ATT&CK v20.1 analytics) on the call-reading's read paths: facts only, no verdict
+        for cf in credential_access.facts_for_reads(reading.read):
+            out.append(F.Fact("credential-file-read", self.name, cf))
         if call_hits:
             out.append(F.Fact("secret-in-call", self.name, {"rules": secret_seen.rule_ids(call_hits)}))
         for h in sigma:
@@ -136,7 +143,8 @@ class VaultMinister:
             out.append(F.Fact("noted", self.name, {"rule": n.get("rule"), "cell": n.get("table")}))
         if doc_hits:
             out.append(F.Fact("secret-in-document-write", self.name, {"rules": [r for r, _ in doc_hits]}))
-        return F.FactOutput(facts=out, private=(scan, notes, doc_hits, secret_seen.rule_ids(call_hits), sigma))
+        sigma_id = view.call_fact("sigma-hits").id if view is not None and view.call_fact("sigma-hits") is not None else None
+        return F.FactOutput(facts=out, private=(scan, notes, doc_hits, secret_seen.rule_ids(call_hits), sigma, sigma_id))
 
     def check(self, call: ToolCall) -> MinisterResult:
         return self.vote(call, None)
@@ -145,8 +153,8 @@ class VaultMinister:
         """VAULT's vote. `private` is its own fact function's output for this call; None computes it here."""
         if private is None:
             private = self.facts(call).private
-        scan, notes, doc_hits, call_rules, sigma = private
-        return sigma_vote.apply(self.name, call, self._vote(call, scan, notes, doc_hits, call_rules), sigma)
+        scan, notes, doc_hits, call_rules, sigma, sigma_id = private
+        return sigma_vote.apply(self.name, call, self._vote(call, scan, notes, doc_hits, call_rules), sigma, sigma_id)
 
     def _vote(self, call: ToolCall, scan, notes, doc_hits, call_rules) -> MinisterResult:
         notes = list(notes)
@@ -195,13 +203,22 @@ class VaultMinister:
         self._last_obs = (obs, found)
         return found
 
-    def observed_values(self, obs: Observation) -> List[str]:
-        """VAULT's observation fact function (kavach/facts.py): the exact secret values of the gitleaks findings in an
-        observed output (a tool's output, a sub-agent's report, the final answer; never a prompt). Pure. The values
-        stay in the coordinator's ledger in memory; they are never logged, mirrored or put in a reason."""
-        if self._WHERE.get(obs.event) in (None, "prompt") or not isinstance(obs.text, str) or not obs.text:
+    def observation_facts(self, obs: Observation) -> List["object"]:
+        """VAULT's observation fact function (kavach/facts.py `secret-seen`, writer VAULT; logbook-v2): gitleaks
+        findings in an observed output (a tool's output, a sub-agent's report, the final answer, or a host's
+        context.tool_output; never a prompt). The values go to the ledger's private store; the entry keeps the rule
+        ids, where it was seen and handles only. Pure. Before logbook-v2 CHANNEL ran its own gitleaks scan on
+        context.tool_output and kept its own taint flag; now this is the one writer of "a secret was seen"."""
+        from .. import facts as F
+        where = self._WHERE.get(obs.event)
+        if where in (None, "prompt") or not isinstance(obs.text, str) or not obs.text:
             return []
-        return secret_seen.values(self._findings(obs))
+        found = self._findings(obs)
+        if not found:
+            return []
+        names = secret_seen.rule_ids(found)
+        return [F.Write("secret-seen", {"where": where, "rules": names, "seen_in": str(obs.tool_name or where)[:128]},
+                        values=tuple(secret_seen.values(found)), rule_id=_gitleaks_id(names[0]))]
 
     _WHERE = {"UserPromptSubmit": "prompt", "PostToolUse": "tool output",
               "SubagentStop": "sub-agent report", "Stop": "final answer"}

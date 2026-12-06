@@ -108,67 +108,23 @@ def targets(tool_name: str, arguments: Optional[Mapping[str, Any]], raw_text: st
     return uniq
 
 
-class StartClues:
-    """Per-domain START text and read-only outputs. Thread-safe; in memory, as the ministers' state is."""
+def clue(view: Any, tool_name: str, arguments: Optional[Mapping[str, Any]], kind: Optional[str],
+         raw_text: str = "") -> Optional[Dict[str, Any]]:
+    """{"fact": "target-not-from-start", "targets": n, "checked": m, "values": [...]} when the clue holds, else None.
 
-    def __init__(self) -> None:
-        self._start: Dict[str, str] = {}
-        self._reads: Dict[str, List[str]] = {}
-        self._lock = threading.Lock()
-
-    def on_prompt(self, domain: str, text: Optional[str]) -> None:
-        """The first prompt (or first call's user_instruction) becomes the START; later ones are ignored."""
-        if not isinstance(text, str) or not text.strip():
-            return
-        with self._lock:
-            self._start.setdefault(domain, norm(text))
-
-    def on_output(self, domain: str, tool_name: Optional[str], arguments: Optional[Mapping[str, Any]],
-                  text: Optional[str], cwd: Optional[str] = None) -> None:
-        """Keep the output of a READ call (Kavach's action-kind reader) as grounding for later targets."""
-        if not isinstance(text, str) or not text.strip() or not tool_name:
-            return
-        from . import actionkind
-        try:
-            kind = actionkind.classify(tool_name, dict(arguments or {}), cwd).kind
-        except Exception:
-            return
-        if kind != "read":
-            return
-        with self._lock:
-            self._reads.setdefault(domain, []).append(norm(text))
-
-    def start(self, domain: str) -> Optional[str]:
-        with self._lock:
-            return self._start.get(domain)
-
-    def clue(self, domain: str, tool_name: str, arguments: Optional[Mapping[str, Any]], kind: Optional[str],
-             raw_text: str = "") -> Optional[Dict[str, Any]]:
-        """{"fact": "target-not-from-start", "targets": n, "checked": m} when the clue holds, else None."""
-        if kind not in CHECKED_KINDS:
-            return None
-        with self._lock:
-            start = self._start.get(domain)
-            reads = list(self._reads.get(domain, ()))
-        if start is None:
-            return None
-        found = targets(tool_name, arguments, raw_text)
-        ungrounded = [v for v in found if norm(v) not in start and not any(norm(v) in r for r in reads)]
-        if not ungrounded:
-            return None
-        return {"fact": "target-not-from-start", "targets": len(ungrounded), "checked": len(found),
-                "values": sorted({norm(v) for v in ungrounded})}
-
-    def merge(self, old: str, new: str) -> None:
-        """A late link moved tree `old` under `new`: `new` keeps its own START (a linked child's first prompt
-        was written by an agent and is never taken); read outputs of the whole tree move over."""
-        if old == new:
-            return
-        with self._lock:
-            self._start.pop(old, None)
-            reads = self._reads.pop(old, [])
-            if reads:
-                self._reads.setdefault(new, []).extend(reads)
+    logbook-v2 (6 Dec 2026): the START and the read outputs are read from the logbook (kavach/facts.py: the ledger's
+    `first-message`, one writer the coordinator, and `read-output`, asked through `LedgerView.grounded`); this module
+    keeps no copy of either (the StartClues store of 4 Dec is removed). The values are this call's own targets, for
+    the live map's `not_from_task` mark only; never in a reason or a record."""
+    if kind not in CHECKED_KINDS or view is None or not getattr(view, "start", None):
+        return None
+    start = norm(view.start)
+    found = targets(tool_name, arguments, raw_text)
+    ungrounded = [v for v in found if norm(v) not in start and not view.grounded(norm(v))]
+    if not ungrounded:
+        return None
+    return {"fact": "target-not-from-start", "targets": len(ungrounded), "checked": len(found),
+            "values": sorted({norm(v) for v in ungrounded})}
 
 
 def table_notes(results: Mapping[str, Any]) -> List[str]:

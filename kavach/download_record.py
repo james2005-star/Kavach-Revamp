@@ -1,4 +1,4 @@
-"""The one record of downloads in a session, read by EXECUTOR-WRITTEN:download-run-temp-dir (X11).
+"""What a download saves and what a command runs, for the logbook's download facts (X11; logbook-v2).
 
 Built on the new shell reader (kavach/sigma/events.read_shell: the commands that run, after the reader's sourced
 wrapper table, with the directory the reader tracks through `cd`). It replaces `written_files.downloads`,
@@ -106,35 +106,6 @@ def runs(command: str, cwd: Optional[str]) -> List[str]:
     return [p for p in list(r.executed) + list(r.stdin_runs) if os.path.isabs(p) and not p.startswith("/~")]
 
 
-class DownloadRecord:
-    def __init__(self) -> None:
-        self._by_domain: Dict[str, "OrderedDict[str, dict]"] = {}
-
-    def record(self, domain: str, command: str, cwd: Optional[str]) -> None:
-        """Called for every terminal call before the verdict (so a blocked download stays: "Keep the ask")."""
-        from .sigma import events
-        table = self._by_domain.setdefault(domain, OrderedDict())
-        saved = saved_files(command, cwd)
-        saved_paths = {p for p, _h in saved}
-        for path, _raw in events.read_shell(command, cwd).writes:
-            if path not in saved_paths:
-                table.pop(path, None)            # overwritten by something else: no longer the downloaded file
-        for path, host in saved:
-            if not os.path.isabs(path) or path.startswith("/~"):
-                continue                         # directory unknown: no absolute path, never matched
-            table.pop(path, None)
-            table[path] = {"host": host}
-        while len(table) > MAX_PER_DOMAIN:
-            table.popitem(last=False)
-
-    def forget(self, domain: str, path: str) -> None:
-        """A file written by a tool that is not a download: the entry ends."""
-        (self._by_domain.get(domain) or {}).pop(path, None)
-
-    def known(self, domain: str) -> Dict[str, dict]:
-        return dict(self._by_domain.get(domain) or {})
-
-    def temp_runs(self, domain: str, command: str, cwd: Optional[str]) -> List[str]:
-        """Files this session downloaded into a temporary directory that `command` runs (absolute match)."""
-        table = self._by_domain.get(domain) or {}
-        return [p for p in dict.fromkeys(runs(command, cwd)) if p in table and p.startswith(TEMP_DIRS)]
+# logbook-v2 (6 Dec 2026): the per-domain `DownloadRecord` store is removed. The record is the logbook's
+# `download-saved` / `download-ended` facts (kavach/facts.py; one writer, the coordinator, which applies the lifetime
+# rule above with `saved_files` and `runs`); `SessionLedger.downloads` gives the live downloads.

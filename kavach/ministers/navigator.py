@@ -39,9 +39,6 @@ class _Off:
                               reason="NAVIGATOR is switched off (KAVACH_NAVIGATOR=off); this is a stand-in, not a check.",
                               diagnostics={"engine": "navigator-off", "switch": SWITCH})
 
-    def check_with_context(self, call: ToolCall, prior_results=None, sheet: Any = None) -> MinisterResult:
-        return self.check(call)
-
     def observe(self, obs: Observation, prior_results=None) -> None:
         return None
 
@@ -78,18 +75,13 @@ class NavigatorMinister:
     def check(self, call: ToolCall) -> MinisterResult:
         return self._impl.check(call)
 
-    def check_with_context(self, call: ToolCall, prior_results: Optional[Mapping[str, MinisterResult]] = None,
-                           sheet: Any = None) -> MinisterResult:
-        if self.mode == "old":
-            return self._impl.check_with_context(call, dict(prior_results or {}), sheet=sheet) if sheet is not None \
-                else self._impl.check_with_context(call, dict(prior_results or {}))
-        return self._impl.check_with_context(call, prior_results, sheet=sheet)
+    # logbook-v2: `check_with_context` (reading the other ministers' results) exists only on the old minister and is
+    # reached through __getattr__ in mode "old"; the new NAVIGATOR and the stand-in read no other minister's result,
+    # so the coordinator runs them with the others. `vote`, `facts`, `observation_facts` and `merge_domain` are
+    # forwarded the same way when the implementation has them.
 
     def observe(self, obs: Observation, prior_results: Optional[Mapping[str, MinisterResult]] = None):
         return self._impl.observe(obs, dict(prior_results or {}))
-
-    def merge_domain(self, old: str, new: str) -> None:
-        return self._impl.merge_domain(old, new)
 
     def summary(self, session_id: str) -> Dict[str, Any]:
         return self._impl.summary(session_id)

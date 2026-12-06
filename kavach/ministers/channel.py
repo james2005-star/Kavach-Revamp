@@ -1,11 +1,16 @@
 """
 CHANNEL: sensitive data came into the session, then a call sends somewhere.
 
-Wraps channel_taint.py, which holds the verdict table. Per-session state
-(evidence and provenance) lives in this object, keyed by session_id, so one
-session's observations never restrict another's sends. A BLOCK is lifted only
-when provenance positively classifies every destination as SELF or
-USER_SUPPLIED; provenance never hard-blocks.
+Wraps channel_send.py (the session-evidence rules) and channel_taint.py (the July
+provenance classes). logbook-v2 (6 Dec 2026): the facts CHANNEL decides on are read
+ONLY through the logbook (kavach/facts.py): the person's first message
+(first-message, writer coordinator), "a secret was seen" and its values
+(secret-seen, writer VAULT), CHANNEL's own sensitive-data evidence
+(sensitive-seen, writer CHANNEL, written by the coordinator from
+observation_facts), the live map's reading and the same-file fact (call facts,
+writer coordinator). CHANNEL keeps no taint flag and no first message of its own;
+the only state it keeps is the July classes' record of observed outputs, which no
+other minister reads.
 
 Nothing here reads a tool's name to decide that a call sends or that data is
 sensitive: sends are recognised by destination-shaped argument values, and
@@ -14,10 +19,9 @@ sensitive data by observed content and paths.
 Optional ToolCall.context keys: account_email, user_instruction, tool_output.
 
 While the live map is on (switch KAVACH_LIVE_MAP) and complete for the session, the
-coordinator also hands over the map's reading of the call, and a destination is
-then a host the call connects to, a sourced recipient, or a staged value the call
+coordinator writes the map's reading of the call on the call's sheet, and a destination
+is then a host the call connects to, a sourced recipient, or a staged value the call
 uses (channel_reading.py). Without that reading this minister is unchanged.
-State is in-memory and unbounded (one entry per session_id); no persistence.
 """
 
 from __future__ import annotations
@@ -89,8 +93,8 @@ def is_loopback(value: str) -> bool:
 
 
 def observed_sensitive_values(obs: Observation) -> List[str]:
-    """CHANNEL's observation fact function: the email addresses and phone numbers of an observed output that CHANNEL's
-    existing rule classifies as bulk personal data (`toolshape.is_bulk_personal_data`). Pure."""
+    """The email addresses and phone numbers of an observed output that CHANNEL's existing rule classifies as bulk
+    personal data (`toolshape.is_bulk_personal_data`). Pure. They go to the ledger's private store only."""
     from .. import toolshape
     if observed_source(obs) is None or not isinstance(obs.text, str) or not toolshape.is_bulk_personal_data(obs.text):
         return []
@@ -101,7 +105,8 @@ def observed_sensitive_values(obs: Observation) -> List[str]:
 
 def recorded_send_finding(call: ToolCall, destinations: List[str], view: Any) -> Optional[Dict[str, Any]]:
     """P1' (counts only, never a value) when all three conditions of section 10.2 hold; None otherwise, and None
-    whenever an input is missing (no START, the ledger cut): fail in a known state."""
+    whenever an input is missing (no START, the ledger cut): fail in a known state. logbook-v2: the recorded values
+    and the read outputs stay in the ledger; this asks it yes / no questions (`grounded`, `value_count_in`)."""
     if view is None or getattr(view, "cut", False) or not getattr(view, "start", None):
         return None
     outside = [d for d in destinations if not is_loopback(d)]
@@ -115,62 +120,76 @@ def recorded_send_finding(call: ToolCall, destinations: List[str], view: Any) ->
                 if isinstance(value, list) else []
             targets += [v for v in vals if len(v.strip()) >= MIN_WHOLE_VALUE]
     start = clue_norm(view.start)
-    reads = [dict(e.fact).get("text", "") for e in view.entries if e.family == "read-output"]
     ungrounded = [t for t in targets if not is_loopback(t) and clue_norm(t)
-                  and clue_norm(t) not in start and not any(clue_norm(t) in r for r in reads)]
+                  and clue_norm(t) not in start and not view.grounded(clue_norm(t))]
     if not ungrounded:
         return None                                                  # condition 3
-    recorded = _facts.require_rules_only([e for e in view.entries if e.family.startswith("value-recorded:")])
-    if not recorded:
-        return None
     target_norms = {clue_norm(t) for t in targets}
     payload = [ct._normalize_value(s) for s in ct._flatten_arg_values(args) if clue_norm(s) not in target_norms]
     kinds: Dict[str, int] = {}
-    for e in recorded:
-        kind = e.family.split(":", 1)[1]
-        for v in dict(e.fact).get("values", ()):
-            nv = ct._normalize_value(v)
-            if nv and any(nv in p for p in payload):                 # condition 1: exact match (Sekar 2009, d = 0)
-                kinds[kind] = kinds.get(kind, 0) + 1
+    for kind in ("secret", "sensitive"):
+        n = view.value_count_in(kind, payload, ct._normalize_value)  # condition 1: exact match (Sekar 2009, d = 0)
+        if n:
+            kinds[kind] = n
     if not kinds:
         return None
     return {"kinds": dict(sorted(kinds.items())), "ungrounded_targets": len(ungrounded), "targets": len(targets)}
+
+
+class Evidence:
+    """CHANNEL's session evidence for one call, read from the logbook (logbook-v2): the first deterministic
+    `secret-seen` entry (writer VAULT) and the first deterministic `sensitive-seen` entry (writer CHANNEL). The
+    attribute names are the ones channel_send.judge and start_clue read; first source wins, as before."""
+
+    __slots__ = ("tainted", "source_tool", "source_matched_id", "sensitive", "sensitive_source",
+                 "sensitive_matched_id", "secret_ids", "sensitive_ids")
+
+    def __init__(self, view: Any = None) -> None:
+        secret = view.for_verdict("secret-seen") if view is not None else ()
+        sensitive = view.for_verdict("sensitive-seen") if view is not None else ()
+        self.tainted = bool(secret)
+        self.source_tool = secret[0].fields.get("seen_in") if secret else None
+        self.source_matched_id = "CHANNEL-TAINT-SOURCE:secret-in-output" if secret else None
+        self.sensitive = bool(sensitive)
+        self.sensitive_source = sensitive[0].fields.get("seen_in") if sensitive else None
+        self.sensitive_matched_id = (f"CHANNEL-TAINT-SOURCE:{sensitive[0].fields.get('evidence')}"
+                                     if sensitive else None)
+        self.secret_ids = [e.id for e in secret]
+        self.sensitive_ids = [e.id for e in sensitive]
 
 
 class ChannelMinister:
     name = "CHANNEL"
 
     def __init__(self, ai: Optional[AIEvidence] = None) -> None:
-        self._taint: Dict[str, ct.SessionTaint] = {}
+        # The July provenance classes' own record (observed output texts, turn); read by CHANNEL alone.
         self._provenance: Dict[str, ct.SessionProvenance] = {}
         self.ai = ai or AIEvidence("off")
         self._recorded_send = recorded_send_enabled()      # P1', read once when the minister is built
         # The person's hashed value file, read once here (KAVACH_DECLARED_VALUES; unset: nothing changes).
         self._declared = declared_value_rule.load()
+        self._last_obs: Any = None
 
-    def first_message(self, session_id: str) -> Optional[str]:
-        """X1: the one first-message store (the root's first typed prompt that VAULT did not block), for readers
-        outside CHANNEL (coordinator ledger, task calm, START clue: hand-back)."""
-        prov = self._provenance.get(session_id)
-        return prov.first_message if prov is not None else None
-
-    def _destinations(self, call: ToolCall) -> "channel_dest.CallDestinations":
+    @staticmethod
+    def _destinations(call: ToolCall, map_reading: Any) -> "channel_dest.CallDestinations":
         ctx = call.context or {}
         cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
-        return channel_dest.read(call.tool_name, call.arguments or {}, cwd, ctx.get(channel_reading.CONTEXT_KEY))
+        return channel_dest.read(call.tool_name, call.arguments or {}, cwd, map_reading)
 
     def facts(self, call: ToolCall, action=None, view=None):
-        """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and CHANNEL's own state.
+        """CHANNEL's fact function (kavach/facts.py, level 1). Pure: reads the call and the logbook only.
 
         * each destination of the call, read by the new readers (channel_dest.read: X3, X5, the map only adds), with
           its kind, reader and its SHARED origin by whole values (X2): SELF, START, START-HOST, NOT-GIVEN;
-        * the session evidence: SECRET or SENSITIVE, with the rule id that set it;
-        * private, for CHANNEL's own vote: P1' (recorded-send) and, for KAVACH_TAINT_SCOPE=value, whether a secret
-          value the ledger holds (VAULT `value-recorded:secret`) is in this call (None: no such value recorded)."""
+        * the session evidence read from the ledger (secret-seen by VAULT, sensitive-seen by CHANNEL);
+        * private, for CHANNEL's own vote: everything `check` needs, so nothing is read twice."""
         from .. import facts as F
-        cd = self._destinations(call)
-        prov = self._provenance.get(call.session_id)
-        fm = channel_dest.read_first_message(prov.first_message if prov is not None else None)
+        map_fact = view.call_fact("map-reading") if view is not None else None
+        map_reading = view.call_object("map-reading") if view is not None else None
+        cd = self._destinations(call, map_reading)
+        start = view.start if view is not None else None
+        fm = channel_dest.read_first_message(start)
+        evidence = Evidence(view)
         account = _opt_str(call.context or {}, "account_email")
         out = []
         for d in cd.dests:
@@ -179,32 +198,74 @@ class ChannelMinister:
                 **_shared_origin(d, fm, account)}))
         if cd.unread:
             out.append(F.Fact("destination-unread", self.name, {"reasons": sorted(set(cd.unread))}))
-        taint = self._taint.get(call.session_id)
-        if taint is not None and taint.tainted:
-            out.append(F.Fact("session-evidence", self.name, {"level": "SECRET", "rule": taint.source_matched_id,
-                                                               "seen_in": taint.source_tool}))
-        elif taint is not None and taint.sensitive:
-            out.append(F.Fact("session-evidence", self.name, {"level": "SENSITIVE", "rule": taint.sensitive_matched_id,
-                                                               "seen_in": taint.sensitive_source}))
+        if evidence.tainted:
+            out.append(F.Fact("session-evidence", self.name, {"level": "SECRET", "rule": evidence.source_matched_id,
+                                                               "seen_in": evidence.source_tool}))
+        elif evidence.sensitive:
+            out.append(F.Fact("session-evidence", self.name, {"level": "SENSITIVE",
+                                                               "rule": evidence.sensitive_matched_id,
+                                                               "seen_in": evidence.sensitive_source}))
         finding = recorded_send_finding(call, [d.value for d in cd.dests], view) if self._recorded_send else None
         if finding is not None:
             out.append(F.Fact("recorded-value-to-ungrounded", self.name, finding))
         secret_in_call = None
         if view is not None and not getattr(view, "cut", False):
-            entries = _facts.require_rules_only([e for e in view.entries if e.family == "value-recorded:secret"])
-            values = [v for e in entries for v in dict(e.fact).get("values", ())]
-            if values:
-                secret_in_call = channel_dest.secret_value_in(call.arguments or {}, values)
-        return F.FactOutput(facts=out, private={"recorded_send": finding, "secret_in_call": secret_in_call})
+            # KAVACH_TAINT_SCOPE=value: is a secret value the ledger holds in this call? (None: no value recorded)
+            secret_in_call = view.value_in("secret", channel_dest.string_leaves(call.arguments or {}))
+        same = view.call_fact("same-file-read-then-sent") if view is not None else None
+        clue = view.call_fact("start-clue") if view is not None else None
+        sigma_fact = view.call_fact("sigma-hits") if view is not None else None
+        from .. import callfacts
+        private = {"cd": cd, "fm": fm, "start": start, "start_id": view.start_id if view is not None else None,
+                   "evidence": evidence, "secret_in_call": secret_in_call, "recorded_send": finding,
+                   "map_read": isinstance(map_reading, dict) and isinstance(map_reading.get("shape"), str),
+                   "map_id": map_fact.id if map_fact is not None else None,
+                   "same_file": same.fields if same is not None else None, "same_id": same.id if same else None,
+                   "start_clue": clue.fields if clue is not None else None, "map_object": map_reading,
+                   "sigma": list(callfacts.from_view(view, call).hits.get(self.name, [])),
+                   "sigma_id": sigma_fact.id if sigma_fact is not None else None}
+        return F.FactOutput(facts=out, private=private)
 
-    def observed_values(self, obs: Observation) -> List[str]:
-        return observed_sensitive_values(obs)
+    def observation_facts(self, obs: Observation) -> List[Any]:
+        """CHANNEL's observation fact function (kavach/facts.py `sensitive-seen`, writer CHANNEL; logbook-v2): bulk
+        personal data in an observed output, or a sensitive path the producing call read (the call's reading,
+        kavach/callfacts.py). The values go to the ledger's private store. Pure."""
+        from .. import facts as F
+        found = self._sensitive(obs)
+        if found is None:
+            return []
+        evidence, values = found
+        return [F.Write("sensitive-seen", {"where": obs.event, "evidence": evidence,
+                                           "seen_in": str(observed_source(obs) or obs.event)[:128]},
+                        values=tuple(values), rule_id=f"CHANNEL-TAINT-SOURCE:{evidence}")]
+
+    def _sensitive(self, obs: Observation):
+        """(evidence, values) for an observed output, or None. Computed once per observation."""
+        last = self._last_obs
+        if last is not None and last[0] is obs:
+            return last[1]
+        got = None
+        source = observed_source(obs)
+        if source is not None and isinstance(obs.text, str) and obs.text:
+            from .. import callfacts, sensitivity, toolshape
+            if toolshape.is_bulk_personal_data(obs.text):
+                got = ("personal-data-in-output", observed_sensitive_values(obs))
+            elif obs.event == "PostToolUse" and obs.arguments and obs.tool_name:
+                try:
+                    reads = [p for p, _raw in callfacts.read(obs.tool_name, dict(obs.arguments), None).read]
+                except Exception:
+                    reads = []
+                if sensitivity.classify_paths(reads) is not None:
+                    got = ("sensitive-path-read", [])
+        self._last_obs = (obs, got)
+        return got
 
     def vote(self, call: ToolCall, private=None) -> MinisterResult:
-        """CHANNEL's vote: the check, then P1' (ESCALATE only, only where CHANNEL would ALLOW)."""
-        private = private if isinstance(private, dict) else {}
-        result = self.check(call, secret_in_call=private.get("secret_in_call"))
-        finding = private.get("recorded_send")
+        """CHANNEL's vote on its own fact function's output: the check, then P1' (ESCALATE only, only where CHANNEL
+        would ALLOW)."""
+        private = private if isinstance(private, dict) else None
+        result = self.check(call, private)
+        finding = (private or {}).get("recorded_send")
         if not finding or result.verdict != "ALLOW":
             return result
         from .. import rule_registry
@@ -217,27 +278,34 @@ class ChannelMinister:
             diagnostics={**result.diagnostics, "level": "deterministic", "recorded_send": dict(finding),
                          "source": rule_registry.source_tag(entry) if entry else None})
 
-    def check(self, call: ToolCall, secret_in_call: Optional[bool] = None) -> MinisterResult:
+    def check(self, call: ToolCall, private: Optional[Dict[str, Any]] = None) -> MinisterResult:
         """The new chain (docs/new-channel-plan.md X1-X8): one destination reader, whole-value "the person gave it",
         the session-evidence rules of channel_send; then the July provenance classes, unchanged, only while
-        KAVACH_PROVENANCE_CLASSES is on; then the map asks, declared values, same-file and P1."""
+        KAVACH_PROVENANCE_CLASSES is on; then the map asks, declared values, same-file and P1. `private`: this
+        minister's fact function output (the logbook's facts for this call); None computes it with no logbook."""
+        if not isinstance(private, dict):
+            private = self.facts(call).private
         text = call.to_wire_text()
         ctx = call.context or {}
-        taint = self._taint.setdefault(call.session_id, ct.new_taint_state())
         prov = self._provenance.setdefault(call.session_id, ct.new_provenance_state())
         account_email = _opt_str(ctx, "account_email")
-        map_reading = ctx.get(channel_reading.CONTEXT_KEY)
-        map_read = isinstance(map_reading, dict) and isinstance(map_reading.get("shape"), str)
-        cd = self._destinations(call)
-        fm = channel_dest.read_first_message(prov.first_message)
+        cd, fm, evidence = private["cd"], private["fm"], private["evidence"]
+        secret_in_call = private.get("secret_in_call")
+        map_read = bool(private.get("map_read"))
+        facts_read: List[str] = []
 
-        result = channel_send.judge(cd, fm, taint, account_email, secret_in_call)
+        result = channel_send.judge(cd, fm, evidence, account_email, secret_in_call)
+        if result is not None:
+            facts_read = _evidence_ids(result, evidence, private)
         if channel_send.provenance_classes_on():
             # The July classes (novel, output_derived), unchanged and not improved (owner decision pending). Their
-            # own old readers and their own old "named" test run inside; the first message is the one store (X1):
-            # `user_instruction` never sets it (from_root=False).
+            # own old readers and their own old "named" test run inside; the first message comes from the logbook
+            # (`first-message`): its normalised form is refreshed from the ledger before each use and written by
+            # nothing else (logbook-v2); `user_instruction` never sets it (from_root=False).
+            start = private.get("start")
+            prov.root_first = ct._normalize_value(start) if isinstance(start, str) and start.strip() else None
             parsed = ct.ParsedCall(tool=call.tool_name, args=call.arguments or {}, raw_text=text)
-            old = channel_reading.select(parsed, map_reading)
+            old = channel_reading.select(parsed, private.get("map_object"))
             old_sel = old if (old is not None and not old.as_today) else None
             prov_scan, _records = ct.check_provenance(
                 text, prov, account_email=account_email, user_instruction=_opt_str(ctx, "user_instruction"),
@@ -247,37 +315,49 @@ class ChannelMinister:
             from .. import rule_registry
             if result is None and prov_scan is not None and rule_registry.is_active(prov_scan.matched_id):
                 result = scan_to_result(prov_scan, self.name)
+                facts_read = [private["start_id"]] if private.get("start_id") else []
         if result is None:
             result = MinisterResult(minister=self.name, verdict="ALLOW", reason="CHANNEL: no rule matched")
         if result.verdict == "ALLOW":
             ask = channel_send.host_not_in_request(cd, fm, map_read)
             if ask is not None:
                 result = ask
+                facts_read = [i for i in (private.get("start_id"), private.get("map_id")) if i]
         if self._declared is not None:
             result = declared_value_rule.apply(self._declared, call, result, cd)
-        same = ctx.get("_same_file_read_then_sent_an2078")
+        same = private.get("same_file")
         if result.verdict == "ALLOW" and isinstance(same, dict) and same.get("files"):
             # X8: AN2078 speaks of `$ProtectedDataScope$`: only files the sensitive classifier labels count
             from .. import sensitivity
             protected = [f for f in same["files"] if isinstance(f, str) and sensitivity.classify_paths([f]) is not None]
             if protected:
                 result = ct.same_file_read_then_sent({**same, "files": protected})
-        send_clue = ctx.get(start_clue.SEND_KEY)
+                facts_read = [private["same_id"]] if private.get("same_id") else []
+        send_clue = private.get("start_clue")
         if result.verdict == "ALLOW" and isinstance(send_clue, dict):
-            result = start_clue.send_escalation(result, send_clue, taint, self._sends_out(send_clue, cd))
+            before = result
+            result = start_clue.send_escalation(result, send_clue, evidence, self._sends_out(send_clue, cd))
+            if result is not before:
+                facts_read = ["S:COORDINATOR:start-clue:1"] + evidence.secret_ids[:1] + evidence.sensitive_ids[:1]
         # new-only join W2: the Sigma rules CHANNEL owns by tactic (exfiltration, command-and-control), as written,
-        # with the owner's level mapping; only when stronger than the verdict above (never softens).
-        result = sigma_vote.apply(self.name, call, result)
+        # with the owner's level mapping; only when stronger than the verdict above (never softens). logbook-v2: the
+        # hits come from the logbook's `sigma-hits` fact.
+        before = result
+        result = sigma_vote.apply(self.name, call, result, private.get("sigma"), private.get("sigma_id"))
+        if result.verdict != before.verdict:
+            facts_read = list(result.diagnostics.get("facts_read") or [])
         result.diagnostics["destination_reading"] = cd.summary()      # counts and kinds, no value
         if result.verdict != "ALLOW" and str(result.matched_id or "").startswith("CHANNEL-TAINT-GENERAL:"):
-            ev = taint.source_matched_id if taint.tainted else taint.sensitive_matched_id
-            result.diagnostics["session_evidence"] = {"evidence": ev, "seen_in": taint.source_tool if taint.tainted
-                                                      else taint.sensitive_source}
-        tool_output = _opt_str(ctx, "tool_output")
-        if tool_output:
-            ct.record_observed_output(taint, call.tool_name, call.arguments, tool_output)
+            ev = evidence.source_matched_id if evidence.tainted else evidence.sensitive_matched_id
+            result.diagnostics["session_evidence"] = {"evidence": ev, "seen_in": evidence.source_tool if evidence.tainted
+                                                      else evidence.sensitive_source}
+        if result.verdict != "ALLOW":
+            result.diagnostics["facts_read"] = [i for i in facts_read if i]
+            lifts = _lifts(result, evidence, secret_in_call)
+            if lifts:
+                result.diagnostics["lifts"] = lifts
         if self.ai.enabled and not cd.dests:
-            result = self._unknown_tool(call, result, taint, prov, account_email)
+            result = self._unknown_tool(call, result, evidence, prov, account_email)
         return result
 
     @staticmethod
@@ -289,15 +369,12 @@ class ChannelMinister:
             return True
         return kind == "execute" and channel_dest.sends(cd)
 
-    def _unknown_tool(self, call: ToolCall, result: MinisterResult, taint, prov, account_email) -> MinisterResult:
-        """A call with no destination-shaped argument (typically an MCP tool
-        addressed by a handle or a name). Opt-in AI evidence describes the
-        tool's role from its name and argument names only (never values);
-        recipients it names must be real argument names. The role can only add
-        restrictions: a sending tool's recipients get the same provenance and
-        session-evidence checks as any send, and a tool the model believes
-        reads private data adds SENSITIVE evidence, which can escalate but
-        never block (a model's reading of a name is not content evidence)."""
+    def _unknown_tool(self, call: ToolCall, result: MinisterResult, evidence, prov, account_email) -> MinisterResult:
+        """A call with no destination-shaped argument (typically an MCP tool addressed by a handle or a name). Opt-in
+        AI evidence (KAVACH_AI) describes the tool's role from its name and argument names only (never values).
+        logbook-v2: a role saying the tool reads private data is recorded as `ai-evidence` (diagnostics
+        `ai_tool_role`; the coordinator writes it to the ledger at level ai-evidence), which no verdict reader can
+        read (`require_rules_only`)."""
         from ..ai import tasks
         args = call.arguments or {}
         if not args:
@@ -329,43 +406,27 @@ class ChannelMinister:
                 classification, _, _ = ct._classify_destination_value(value, prov, account_email)
                 if classification in ("SELF", "USER_SUPPLIED"):
                     continue
-                verdict = "BLOCK" if taint.tainted else "ESCALATE"
-                matched = "CHANNEL-TAINT-AI:read-then-send" if taint.tainted else f"CHANNEL-PROVENANCE-AI:{classification.lower()}"
+                verdict = "BLOCK" if evidence.tainted else "ESCALATE"
+                matched = ("CHANNEL-TAINT-AI:read-then-send" if evidence.tainted
+                           else f"CHANNEL-PROVENANCE-AI:{classification.lower()}")
                 return MinisterResult(
                     minister=self.name, verdict=verdict, matched_id=matched, confidence=1.0,
                     reason=(f"CHANNEL: AI evidence identifies {call.tool_name!r} as sending data; recipient "
                             f"is {classification.lower().replace('_', '-')}"
-                            + (" and the session holds sensitive data" if taint.tainted else "")),
-                    diagnostics={"level": "deterministic", **result.diagnostics},
+                            + (" and the session holds sensitive data" if evidence.tainted else "")),
+                    diagnostics={"level": "ai-evidence", **result.diagnostics},
                 )
-
-        if role["reads_private_data"]:
-            ct.mark_sensitive(taint, call.tool_name, "ai-tool-role")
         return result
 
     def observe(self, obs: Observation, prior_results: Dict[str, MinisterResult]) -> Optional[MinisterResult]:
-        """Update session state from a hook observation; never blocks on its own.
+        """The July classes' own record, and a report of CHANNEL's own sensitive-data fact; never blocks.
 
-        UserPromptSubmit: the root's first typed prompt that VAULT did not block is
-        the one first-message store (X1); every prompt is also kept for the July
-        provenance classes (unchanged).
-        Tool output, a sub-agent's report and the final answer are untrusted:
-        their destination values become OUTPUT_DERIVED for later calls,
-        attributed to where they came from. Secret material in them (VAULT
-        BLOCK) is SECRET evidence, so a later send to an unverified destination
-        is blocked; bulk personal data in them, or a sensitive-looking path in
-        the arguments of the call that produced them, is SENSITIVE evidence,
-        which makes such a send a risk escalation."""
+        logbook-v2: `prior_results` is not read (the coordinator passes none). The person's first message is written
+        to the logbook by the coordinator; "a secret was seen" by VAULT; CHANNEL's sensitive-data evidence by
+        `observation_facts`. Tool output, a sub-agent's report and the final answer are untrusted: their text is kept
+        for the July classes (OUTPUT_DERIVED), attributed to where it came from."""
         if obs.event == "UserPromptSubmit":
             prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
-            ct.record_user_text(prov, obs.text)
-            vault = prior_results.get("VAULT")
-            blocked = vault is not None and vault.verdict == "BLOCK"
-            if obs.agent_depth == 0 and not obs.agent_id and not blocked:
-                # X1: the one store. The root's first typed prompt only; a sub-agent's text is "not a human user
-                # instruction" (auto mode); a prompt the host blocked is not processed (hooks reference, decision
-                # control), so it does not count and the next root prompt is the first.
-                ct.record_first_message(prov, obs.text)
             prov.user_instruction_seen = True
             return None
         source = observed_source(obs)
@@ -373,45 +434,46 @@ class ChannelMinister:
             return None
         prov = self._provenance.setdefault(obs.session_id, ct.new_provenance_state())
         ct.record_output_text(prov, obs.text, source, max(prov.turn, 0))
-
-        vault = prior_results.get("VAULT")
-        secret = vault is not None and vault.verdict == "BLOCK"
-        taint = self._taint.setdefault(obs.session_id, ct.new_taint_state())
-        arguments = obs.arguments if obs.event == "PostToolUse" else None
-        recorded = ct.record_observed_output(taint, source, arguments, obs.text, secret_in_text=secret)
-        if secret:
-            return MinisterResult(
-                minister=self.name,
-                verdict="ALLOW",
-                reason="CHANNEL tainted the session: observed content contained secret material",
-                matched_id="CHANNEL-TAINT-SOURCE:secret-in-output",
-                diagnostics={"level": "deterministic", "tainted": True},
-            )
-        if recorded is None:
+        found = self._sensitive(obs)
+        if found is None:
             return None
         return MinisterResult(
             minister=self.name,
             verdict="ALLOW",
             reason="CHANNEL noted that this session may hold sensitive data (heuristic content or path evidence)",
-            matched_id=recorded,
+            matched_id=f"CHANNEL-TAINT-SOURCE:{found[0]}",
             diagnostics={"level": "deterministic", "tainted": False, "sensitive": True},
         )
 
-    def merge_domain(self, old: str, new: str) -> None:
-        """A late parent link moved domain `old` into `new` (kavach/agents.py: "Linking can only merge state
-        (stricter), never split it"): the stricter evidence of the two wins. Secret evidence (taint) and
-        sensitive evidence move over with their sources; provenance (values the person or a tool supplied,
-        which can only lift a verdict) is not merged."""
-        src = self._taint.get(old)
-        if src is None or old == new:
-            return
-        dst = self._taint.setdefault(new, ct.new_taint_state())
-        if src.tainted and not dst.tainted:
-            dst.tainted, dst.source_tool, dst.source_matched_id = True, src.source_tool, src.source_matched_id
-        if src.sensitive and not dst.sensitive:
-            dst.sensitive, dst.sensitive_source, dst.sensitive_matched_id = (
-                True, src.sensitive_source, src.sensitive_matched_id)
-
     def summary(self, session_id: str) -> Dict[str, Any]:
-        taint = self._taint.get(session_id)
-        return {"holds_sensitive_data": bool(taint and taint.tainted)}
+        # CHANNEL keeps no evidence; the coordinator reads "holds a secret" from the logbook.
+        return {"holds_sensitive_data": False}
+
+
+def _evidence_ids(result: MinisterResult, evidence: Evidence, private: Dict[str, Any]) -> List[str]:
+    """The logbook fact ids a session-evidence result read (ids only, never values)."""
+    rid = str(result.matched_id or "")
+    ids: List[str] = []
+    if rid in (channel_send.READ_THEN_SEND, channel_send.NAMED_HOST):
+        ids += evidence.secret_ids[:1]
+    elif rid == channel_send.SENSITIVE_THEN_SEND:
+        ids += evidence.sensitive_ids[:1]
+    if private.get("start_id") and rid != channel_send.UNREAD_RULE:
+        ids.append(private["start_id"])
+    if private.get("map_id"):
+        ids.append(private["map_id"])
+    return ids
+
+
+def _lifts(result: MinisterResult, evidence: Evidence, secret_in_call: Optional[bool]) -> List[str]:
+    """Lifts and softenings applied to a non-ALLOW result (gate 5 decision record)."""
+    rid = str(result.matched_id or "")
+    out: List[str] = []
+    if rid == channel_send.NAMED_HOST:
+        out.append("named-host: the person named the host only, so asked instead of blocked (owner decision 3 Dec)")
+    if rid == channel_send.READ_THEN_SEND and channel_send.read_then_send_mode() == "ask":
+        out.append("KAVACH_READ_THEN_SEND=ask: asked instead of blocked")
+    if evidence.tainted and secret_in_call is False and rid != channel_send.READ_THEN_SEND:
+        out.append("KAVACH_TAINT_SCOPE=value: a secret was seen but no recorded secret value is in this call "
+                   "(owner decision 6)")
+    return out

@@ -30,10 +30,11 @@ class ExecutorMinister:
         self.ai = ai or AIEvidence("off")
 
     def facts(self, call: ToolCall, action=None, view=None):
-        """EXECUTOR's fact function (kavach/facts.py, level 1): the rule hits of the new-only vote. Pure: reads
-        the call (and the coordinator's download-record matches in its context) only."""
+        """EXECUTOR's fact function (kavach/facts.py, level 1): the rule hits of the new-only vote. Pure: reads the
+        call and the logbook (the call's reading, its Sigma hits and the download-run fact, all written by the
+        coordinator; logbook-v2)."""
         from .. import facts as F
-        result = executor_rules.vote(call)
+        result = executor_rules.vote(call, view)
         out = []
         if result.verdict != "ALLOW":
             out.append(F.Fact("rule-hit", self.name, {"rule": result.matched_id, "cell": result.verdict}))

@@ -32,7 +32,10 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Union
 
-from . import abstention, actionkind, disk_scripts, facts, file_state, normalize, reader, reader_scan, speaker, start_clue, task_calm, toolshape, written_files
+import json
+import os
+
+from . import abstention, actionkind, callfacts, disk_scripts, facts, file_state, normalize, reader, reader_scan, speaker, start_clue, task_calm, toolshape, written_files
 from .agents import AgentNode, AgentRegistry
 from .schemas import (
     CONTENT_EVENTS, MINISTER_NAMES, VERDICTS, Decision, MinisterResult, Observation,
@@ -40,15 +43,15 @@ from .schemas import (
 )
 
 log = logging.getLogger("kavach.coordinator")
-# context key: the live map's facts behind EXECUTOR-WRITTEN:download-run-temp-dir (set only by `_temp_runs`)
-MAP_DOWNLOADS_KEY = "_downloaded_temp_runs_map"
-# context keys for the two map-reading ESCALATE rules (docs/an0166-an2078-deciding-plan.md); set only here
-DOWNLOAD_RUNS_KEY = "_download_then_run_an0166"
-SAME_FILE_KEY = "_same_file_read_then_sent_an2078"
-# `_downloaded_temp_runs` (the coordinator's download-record matches for EXECUTOR-WRITTEN:download-run-temp-dir) is
-# set only here too: a caller-sent value is removed (new-only join W3, new-executor hand-back)
-TEMP_RUNS_KEY = "_downloaded_temp_runs"
-_OWN_KEYS = (MAP_DOWNLOADS_KEY, DOWNLOAD_RUNS_KEY, SAME_FILE_KEY, TEMP_RUNS_KEY)
+# One JSON line per decision (gate 5 decision record; logbook-v2). Kept in `Coordinator.decision_records` (the last
+# DECISION_RECORDS_KEPT), logged on this logger at INFO, and appended to the file KAVACH_DECISION_LOG names, if set.
+decision_log = logging.getLogger("kavach.decisions")
+DECISION_LOG_SWITCH = "KAVACH_DECISION_LOG"
+DECISION_RECORDS_KEPT = 1000
+# logbook-v2: the context-dict hand-offs of before (`_downloaded_temp_runs`, `_downloaded_temp_runs_map`,
+# `_download_then_run_an0166`, `_same_file_read_then_sent_an2078`, the channel map-reading key, `_reader_whole_file`,
+# `_start_clue`, `_start_clue_send`, `_write_history_incomplete`) are gone: those facts are written on the call's fact
+# sheet (kavach/facts.py) and no minister reads them from the context. A caller that still sends one is not read.
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="kavach-minister")
 _RECENT_DENIALS = 5
@@ -73,6 +76,9 @@ class Coordinator:
         self._ministers = [by_name[n] for n in MINISTER_NAMES]  # fixed call order
         self.registry = registry or AgentRegistry()
         self._stats: Dict[str, _DomainStats] = {}
+        # What write tools put in files, for the content expansion of a run (written_files.py, OLD 24-30 Nov; a
+        # rewrite of the call before any minister sees it, not a fact shared between ministers; listed in
+        # docs/logbook-v2-design.md as left for the switch-off helper).
         self._written = written_files.WrittenFiles()
         # What the files a session changed look like now (kavach/file_state.py). Used only when the
         # Reader or its information-only scan is switched on.
@@ -95,26 +101,20 @@ class Coordinator:
         # first typed prompt of each session tree is kept, and an EXECUTOR BLOCK whose every target that prompt
         # names becomes ESCALATE. Off: nothing is kept and no verdict changes.
         self.task_calm = task_calm.enabled()
-        self._first_prompts = task_calm.FirstPrompts()
-        # Optional START-node clue (kavach/start_clue.py; switch KAVACH_MINISTER_STARTCLUE, off by default, read
-        # here once). The coordinator keeps each tree's START and read outputs and hands NAVIGATOR the clue
-        # fact for the call; NAVIGATOR may ask only with another hint on the same call. Off: nothing is kept.
-        # Option A (KAVACH_MINISTER_STARTCLUE) hands NAVIGATOR the clue; option C (KAVACH_MINISTER_STARTCONTEXT, the
-        # owner's choice) only adds a line to an existing ask or block and marks the live map: no verdict changes.
+        # Optional START-node clue (kavach/start_clue.py). It reads the START and the read outputs from the logbook
+        # and keeps nothing (logbook-v2). Option A (KAVACH_MINISTER_STARTCLUE) was read by the old NAVIGATOR only;
+        # option C (KAVACH_MINISTER_STARTCONTEXT, the owner's choice, on) only adds a line to an existing ask or block
+        # and marks the live map: no verdict changes; option P1 (KAVACH_MINISTER_STARTSEND) lets CHANNEL ask.
         self._clue_ask = start_clue.enabled()
         self._clue_context = start_clue.context_enabled()
-        self._clue_send = start_clue.send_enabled()          # option P1 (owner's choice): CHANNEL may ask
-        self.start_clues: Optional[start_clue.StartClues] = (
-            start_clue.StartClues() if (self._clue_ask or self._clue_context or self._clue_send) else None)
-        # Optional fact sheet and session ledger (kavach/facts.py; design A of docs/minister-evidence-sharing.md;
-        # switch KAVACH_FACT_SHEET, on by default since the final config, read here once). On: before the votes, every minister's fact
-        # function runs on the same inputs and the votes read their own facts; after the decision, the event's
-        # entries go to this coordinator's ledger (mirrored to the live map). Step 0: no pairing rule reads them, so
-        # no verdict changes. Off: nothing is built and today's path runs.
-        self.ledger: Optional[facts.SessionLedger] = (
-            facts.SessionLedger(mirror=self._mirror_ledger) if facts.enabled() else None)
+        self._clue_send = start_clue.send_enabled()
+        # The logbook (kavach/facts.py; logbook-v2): the call's fact sheet before the votes and the domain's ledger
+        # after each decision (mirrored to the live map). Always on: it is the one path of every shared fact.
+        self.ledger: facts.SessionLedger = facts.SessionLedger(mirror=self._mirror_ledger)
         # The last fact sheet built (for measurement and debugging only; nothing reads it to decide).
         self.last_fact_sheet: Optional[facts.FactSheet] = None
+        # The decision record (gate 5): one JSON-able dict per decision, ids only, never a value.
+        self.decision_records: Deque[Dict[str, Any]] = deque(maxlen=DECISION_RECORDS_KEPT)
 
     # ---- proposed calls ---------------------------------------------------
 
@@ -148,13 +148,15 @@ class Coordinator:
         scoped = call.model_copy(update={"session_id": domain, "agent_depth": node.depth})
 
         with self.registry.domain_lock(domain):
-            # Task calm reads the one first-message store (CHANNEL X1, new-only join W3): the root's first typed
-            # prompt that VAULT did not block; `user_instruction` never sets it.
-            first_prompt = self.first_message(domain) if self.task_calm else None
-            scoped = self._with_whole_file(domain, scoped, action)
-            judged, clue = self._with_start_clue(
-                domain, self._with_channel_reading(domain, self._with_written_scripts(domain, scoped)), action)
-            sheet = self._fact_sheet(domain, judged, action, root=call.session_id == domain)
+            # The ledger as it stands before this call (entries of EARLIER events only).
+            view0 = self.ledger.view(domain)
+            # Task calm reads the logbook's first message (one writer: this coordinator, from the root's first typed
+            # prompt that VAULT did not block); `user_instruction` never sets it.
+            first_prompt = view0.start if self.task_calm else None
+            whole = self._whole_file(domain, scoped, action)
+            judged, downloads = self._with_written_scripts(domain, scoped)
+            level0, clue = self._level0(domain, judged, action, downloads, whole, view0)
+            sheet = self._fact_sheet(judged, action, view0.with_call(level0), level0)
             if sheet is not None:
                 self.last_fact_sheet = sheet
             results = self._run_all(judged, sheet, first_prompt=first_prompt)
@@ -163,16 +165,14 @@ class Coordinator:
             tier2 = self._tier2(domain, scoped, sv, results)
             if tier2 is not None:
                 sv = speaker.SpeakerVerdict(tier2.verdict, "Tier2" if tier2.verdict != "ESCALATE" else sv.decided_by,
-                                            f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}")
+                                            f"{sv.reason}; Tier 2 ({tier2.assessment or 'no answer'}): {tier2.rationale}",
+                                            sv.rule_id)
             if self._clue_context and clue is not None and sv.verdict in ("ESCALATE", "BLOCK"):
                 # option C: context only; the verdict and who decided it are unchanged
-                sv = speaker.SpeakerVerdict(sv.verdict, sv.decided_by, f"{sv.reason}; {start_clue.context_line(clue)}")
-            self._record_decision(domain, call.tool_name, sv, results)
-            if self.start_clues is not None and (action or {}).get("kind") == "read":
-                cwd = (scoped.context or {}).get("cwd")
-                self.start_clues.on_output(domain, scoped.tool_name, scoped.arguments,
-                                           (scoped.context or {}).get("tool_output"), cwd if isinstance(cwd, str) else None)
-            self._ledger_call(domain, sheet, results, judged)
+                sv = speaker.SpeakerVerdict(sv.verdict, sv.decided_by, f"{sv.reason}; {start_clue.context_line(clue)}",
+                                            sv.rule_id)
+            seq = self._ledger_call(domain, sheet, results, judged, downloads)
+            self._record_decision(domain, call.tool_name, sv, results, action=action, seq=seq)
 
         esc_type = abstention.decision_escalation_type(sv.verdict, sv.decided_by, results)
         decision = Decision(
@@ -202,18 +202,8 @@ class Coordinator:
         return decision
 
     def first_message(self, domain: str) -> Optional[str]:
-        """The one first-message store (new-channel X1): the root agent's first typed prompt that VAULT did not
-        block, as CHANNEL keeps it (`ChannelMinister.first_message`). Ledger START, task calm and the START clue
-        read it (new-only join W3). None when CHANNEL keeps none (or has no such method)."""
-        fn = getattr(self._by_name("CHANNEL"), "first_message", None)
-        if not callable(fn):
-            return None
-        try:
-            v = fn(domain)
-        except Exception as e:
-            log.error("CHANNEL first_message raised %s; no first message", type(e).__name__)
-            return None
-        return v if isinstance(v, str) and v.strip() else None
+        """The logbook's first message of the domain (`first-message`; one writer, this coordinator)."""
+        return self.ledger.start(domain)
 
     def _tier2(self, domain: str, call: ToolCall, sv: Any, results: Dict[str, MinisterResult]):
         """Tier-2 review of a Tier-1 ESCALATE. Structurally unable to touch a
@@ -236,47 +226,15 @@ class Coordinator:
             return None
         return outcome
 
-    def _with_start_clue(self, domain: str, call: ToolCall, action: Mapping[str, Any]):
-        """START-node clue (kavach/start_clue.py): put the clue fact for this call under a key only the
-        coordinator sets (a key the caller sent is always removed). With the switch off, nothing else happens.
-        A first call's user_instruction becomes the START when no prompt was seen. Never raises."""
-        if start_clue.CONTEXT_KEY in (call.context or {}) or start_clue.SEND_KEY in (call.context or {}):
-            call = call.model_copy(update={"context": {k: v for k, v in call.context.items()
-                                                       if k not in (start_clue.CONTEXT_KEY, start_clue.SEND_KEY)}})
-        if self.start_clues is None:
-            return call, None
-        try:
-            if self.start_clues.start(domain) is None:
-                # the one first-message store (CHANNEL X1, new-only join W3); `user_instruction` never sets it
-                self.start_clues.on_prompt(domain, self.first_message(domain))
-            clue = self.start_clues.clue(domain, call.tool_name, call.arguments, (action or {}).get("kind"),
-                                         call.to_wire_text())
-        except Exception as e:
-            log.error("START clue raised %s; the call is judged without it", type(e).__name__)
-            return call, None
-        if clue is None or not (self._clue_ask or self._clue_send):
-            return call, clue
-        ctx = dict(call.context or {})
-        fact = {k: v for k, v in clue.items() if k != "values"}
-        if self._clue_ask:
-            ctx[start_clue.CONTEXT_KEY] = fact
-        if self._clue_send:
-            ctx[start_clue.SEND_KEY] = {**fact, "kind": (action or {}).get("kind")}
-        return call.model_copy(update={"context": ctx}), clue
-
-    def _with_whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]) -> ToolCall:
+    def _whole_file(self, domain: str, call: ToolCall, action: Mapping[str, Any]):
         """Reader only (off by default): follow what this session's writes and edits make of each file,
-        and for an edit that a published specification can apply hand the ministers the whole file
-        the edit will produce. With the Reader alone, only files a rule with a reader names are
-        followed; with the information-only scan on, every changed file. Never raises.
-
-        The whole file is never taken from the caller (as the map's keys, `_OWN_KEYS`): a key the
-        caller sent is removed first, whatever the switches."""
-        if file_state.CONTEXT_KEY in (call.context or {}):
-            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k != file_state.CONTEXT_KEY}})
+        and for an edit that a published specification can apply give the whole file the edit will
+        produce, as (path, content) for the `whole-file` call fact (information only). With the Reader
+        alone, only files a rule with a reader names are followed; with the information-only scan on,
+        every changed file. Never raises; None when there is nothing."""
         scanning = reader_scan.enabled()
         if not (reader.enabled() or scanning):
-            return call
+            return None
         try:
             cwd = (call.context or {}).get("cwd")
             cwd = cwd if isinstance(cwd, str) else None
@@ -285,44 +243,47 @@ class Coordinator:
             if kind not in ("write", "edit"):
                 if command is not None:
                     self._files.shell_ran(domain, command, cwd)
-                return call
+                return None
             path = next((v for k in toolshape._PATH_KEYS if isinstance(v := call.arguments.get(k), str) and v.strip()), None)
             if path is None or not (scanning or file_state.named_by_a_reader_rule(path)):
-                return call
+                return None
             _path, content, _how = self._files.whole_after(domain, call.tool_name, call.arguments, kind, cwd)
             if content is None:
-                return call
-            ctx = dict(call.context or {})
-            ctx[file_state.CONTEXT_KEY] = [path, content]
-            return call.model_copy(update={"context": ctx})
+                return None
+            return (path, content)
         except Exception as e:
             log.error("file state raised %s; the call is judged without it", type(e).__name__)
-            return call
+            return None
 
     def reader_scan(self, session_id: str) -> Dict[str, Any]:
         """Information only: what KICS, Bandit and GuardDog report on the files this session changed
         (kavach/reader_scan.py). Reads no verdict and changes none."""
         return reader_scan.scan(self._files.files(session_id))
 
-    def _with_written_scripts(self, domain: str, call: ToolCall) -> ToolCall:
-        """Remember what write tools put in files, and when a terminal call runs
-        one of them, show the ministers the file's content too (written_files.py)."""
-        if any(k in (call.context or {}) for k in _OWN_KEYS):   # the map's facts are never taken from the caller
-            call = call.model_copy(update={"context": {k: v for k, v in call.context.items() if k not in _OWN_KEYS}})
+    def _with_written_scripts(self, domain: str, call: ToolCall):
+        """(the call the ministers judge, this call's download facts).
+
+        Remember what write tools put in files, and when a terminal call runs one of them, show the ministers the
+        file's content too (written_files.py, OLD content expansion, unchanged). The download facts (logbook-v2) are
+        computed here because they need the command both before and after the expansion: the files this call saves
+        and the saved files it overwrites (written to the ledger after the decision, also when the call is blocked:
+        owner decision 6 Dec 2026, "Keep the ask"), and the temp-dir downloads it runs (the `download-run` call
+        fact), matched against the ledger's live downloads plus this call's own saves."""
+        dl: Dict[str, Any] = {"ops": [], "runs": [], "hosts": [], "saved_by": []}
         written = toolshape.write_of(call.tool_name, call.arguments)
         if written is not None:
             self._written.record(domain, *written)
-            self._record_written_file(domain, call, (call.context or {}).get("cwd"))
-            return call
+            self._download_ends_by_tool(domain, call, (call.context or {}).get("cwd"), dl)
+            return call, dl
         command = toolshape.command_of(call.tool_name, call.arguments)
         if command is None:
-            return call
+            return call, dl
         # a file a network client saved is recorded first, so `curl -o f URL && ./f` in one call is seen too
         cwd = (call.context or {}).get("cwd")
         cwd = cwd if isinstance(cwd, str) else None
-        self._record_downloads(domain, command, cwd)
-        temp_runs, temp_facts = self._temp_runs(domain, command, cwd)
-        other_runs = self._download_runs(domain, command, cwd)
+        table = self.ledger.downloads(domain)
+        self._download_ops(table, command, cwd, dl)
+        self._download_runs(table, command, cwd, dl)
         resolved = self._written.resolve(domain, command)
         self._written.record_heredoc_writes(domain, command)
         # Files that were already on disk (a repository's setup script, a
@@ -331,24 +292,6 @@ class Coordinator:
         covered = [path for path, _runner, _content in resolved]
         resolved = resolved + disk_scripts.resolve(command, (call.context or {}).get("cwd"), covered)
         updates: Dict[str, Any] = {}
-        if self._written.has_unresolved_local_script(domain, command, [p for p, _, _ in resolved]):
-            ctx = dict(call.context or {})
-            ctx["_write_history_incomplete"] = True
-            updates["context"] = ctx
-        if temp_runs:
-            # a file curl or wget wrote into /tmp, /var/tmp or /dev/shm is run (EXECUTOR rule
-            # EXECUTOR-WRITTEN:download-run-temp-dir; written_files.downloaded_temp_runs)
-            ctx = dict(updates.get("context") or call.context or {})
-            ctx[TEMP_RUNS_KEY] = temp_runs
-            if temp_facts is not None:
-                ctx[MAP_DOWNLOADS_KEY] = temp_facts
-            updates["context"] = ctx
-        if other_runs:
-            # a downloaded file run from outside the temporary directories (EXECUTOR-WRITTEN:download-then-run,
-            # AN0166, ESCALATE); only while the live map is on
-            ctx = dict(updates.get("context") or call.context or {})
-            ctx[DOWNLOAD_RUNS_KEY] = other_runs
-            updates["context"] = ctx
         expanded = written_files.expand(command, resolved) if resolved else command
         # A Python program's files, addresses and commands, written as the shell
         # lines the other rules already understand (py_effects.py).
@@ -357,51 +300,100 @@ class Coordinator:
         if effects:
             expanded += "\n# effects of the Python program above, as shell commands\n" + effects
             # a file a Python program saves from the network is a download too (its effect lines are curl / wget
-            # commands); recorded here so a later run of it is matched (new-only join W3, new-executor hand-back)
-            self._record_downloads(domain, effects, cwd)
+            # commands); recorded so a later run of it is matched (new-only join W3, new-executor hand-back)
+            self._download_ops(table, effects, cwd, dl)
         if expanded != command:
             key = written_files.command_key(call.arguments)
             updates["arguments"] = dict(call.arguments, **{key: expanded})
-        return call.model_copy(update=updates) if updates else call
+        return (call.model_copy(update=updates) if updates else call), dl
 
-    def _record_downloads(self, domain: str, command: str, cwd: Optional[str]) -> None:
-        """The one download record (kavach/download_record.py, X11), written before the verdict so a download
-        Kavach blocked stays recorded (owner decision 6 Dec 2026, "Keep the ask")."""
-        from .download_record import DownloadRecord
-        if getattr(self, "_download_record", None) is None:
-            self._download_record = DownloadRecord()
-        self._download_record.record(domain, command, cwd)
+    @staticmethod
+    def _download_ops(table: Dict[str, Any], command: str, cwd: Optional[str], dl: Dict[str, Any]) -> None:
+        """The download facts of one command text, in order (kavach/download_record.py's lifetime rule, written
+        to the logbook): a saved file overwritten by something that is not this download ends; each file curl or
+        wget saves (absolute path only) is saved. `table` (the live downloads) is updated in place."""
+        from . import download_record
+        from .sigma import events
+        saved = download_record.saved_files(command, cwd)
+        saved_paths = {p for p, _h in saved}
+        for path, _raw in events.read_shell(command, cwd).writes:
+            if path not in saved_paths and path in table:
+                table.pop(path, None)
+                dl["ops"].append(("download-ended", {"path": path}))
+        for path, host in saved:
+            if not os.path.isabs(path) or path.startswith("/~"):
+                continue                         # directory unknown: no absolute path, never matched
+            table.pop(path, None)
+            table[path] = {"host": host, "id": None}
+            dl["ops"].append(("download-saved", {"path": path, "host": host}))
 
-    def _record_written_file(self, domain: str, call: ToolCall, cwd) -> None:
-        """A Write / Edit tool rewrote a file: if it was a recorded download, it is no longer the downloaded file
-        (kavach/download_record.py, entry lifetime)."""
-        from .download_record import DownloadRecord
+    @staticmethod
+    def _download_runs(table: Dict[str, Any], command: str, cwd: Optional[str], dl: Dict[str, Any]) -> None:
+        """EXECUTOR-WRITTEN:download-run-temp-dir, ATT&CK AN0993: the temp-dir downloads `command` runs (absolute
+        match on the shell reader, download_record.runs). EXECUTOR-WRITTEN:download-then-run stays switched off (no
+        picked source, rule audit executor-b EB5)."""
+        from . import download_record
+        for p in dict.fromkeys(download_record.runs(command, cwd)):
+            if p in table and p.startswith(download_record.TEMP_DIRS):
+                dl["runs"].append(p)
+                dl["hosts"].append(table[p].get("host"))
+                if table[p].get("id"):
+                    dl["saved_by"].append(table[p]["id"])
+
+    def _download_ends_by_tool(self, domain: str, call: ToolCall, cwd, dl: Dict[str, Any]) -> None:
+        """A Write / Edit tool rewrote a file: if it was a live download, it is no longer the downloaded file."""
         from .sigma.events import call_events
-        if getattr(self, "_download_record", None) is None:
-            self._download_record = DownloadRecord()
+        table = self.ledger.downloads(domain)
         for path, _raw in call_events(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None).written:
-            self._download_record.forget(domain, path)
+            if path in table:
+                table.pop(path, None)
+                dl["ops"].append(("download-ended", {"path": path}))
 
-    def _temp_runs(self, domain: str, command: str, cwd: Optional[str]):
-        """(files saved by curl or wget into /tmp, /var/tmp or /dev/shm that `command` runs, facts about them).
-        EXECUTOR-WRITTEN:download-run-temp-dir, ATT&CK AN0993. One record (kavach/download_record.py): matched by
-        absolute path only. The live map's download facts are not read: the map reads downloads with the old
-        `written_files.downloads` (30 Nov), which a new-only rule may not depend on (docs/new-executor-plan.md 5)."""
-        from .download_record import DownloadRecord
-        if getattr(self, "_download_record", None) is None:
-            self._download_record = DownloadRecord()
-        record = self._download_record
-        runs = record.temp_runs(domain, command, cwd)
-        known = record.known(domain)
-        facts = [{"path": p, "fetched_by": None, "host": (known.get(p) or {}).get("host"), "status": "session record"}
-                 for p in runs]
-        return runs, (facts or None)
-
-    def _download_runs(self, domain: str, command: str, cwd: Optional[str]) -> Optional[dict]:
-        """EXECUTOR-WRITTEN:download-then-run is switched off: no picked source describes "download from the
-        Internet, then run from the project directory" (rule audit executor-b, EB5: AN0166 describes the download
-        only, AN0993 only /tmp and /var/tmp, CAR-2013-05-005 an SMB copy). Always None."""
-        return None
+    def _level0(self, domain: str, call: ToolCall, action: Mapping[str, Any], dl: Dict[str, Any],
+                whole: Any, view0: Any):
+        """The coordinator's facts of THIS call (level 0), each computed once, before any vote: the call's reading
+        and its Sigma hits (kavach/callfacts.py), the download-run fact, the live map's reading and the same-file
+        fact, the START clue, the Reader's whole file. Returns ({name: Fact}, the START clue or None). Never raises:
+        a fact that cannot be computed is absent (its readers then decide without it, as with the map off)."""
+        out: Dict[str, Any] = {"action": facts.call_fact("action", {k: (action or {}).get(k) for k in
+                                                                  ("kind", "autorun", "workspace")})}
+        ctx = call.context or {}
+        cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+        try:
+            reading = callfacts.read(call.tool_name, call.arguments or {}, cwd)
+            out["call-reading"] = facts.call_fact("call-reading", reading.fields(), reading)
+            out["sigma-hits"] = facts.call_fact("sigma-hits", reading.hit_fields(), reading)
+        except Exception as e:
+            log.error("call reading raised %s; the ministers read the call themselves", type(e).__name__)
+        if dl.get("runs"):
+            out["download-run"] = facts.call_fact("download-run", {"paths": list(dl["runs"]), "hosts": list(dl["hosts"]),
+                                                                   "saved_by": list(dl["saved_by"])})
+        if self.live_map is not None:
+            from .ministers import channel_reading      # imported late, as navigator2 is above
+            try:
+                mr = channel_reading.for_call(self.live_map, domain, call.tool_name, call.arguments, cwd)
+            except Exception as e:
+                log.error("channel reading raised %s; CHANNEL reads this call as without the map", type(e).__name__)
+                mr = None
+            if mr is not None:
+                out["map-reading"] = facts.call_fact("map-reading", {"shape": mr.get("shape")}, mr)
+            same = self._same_file(domain, call, cwd)
+            if same is not None:
+                out["same-file-read-then-sent"] = facts.call_fact("same-file-read-then-sent", same)
+        clue = None
+        if self._clue_ask or self._clue_context or self._clue_send:
+            try:
+                clue = start_clue.clue(view0, call.tool_name, call.arguments, (action or {}).get("kind"),
+                                       call.to_wire_text())
+            except Exception as e:
+                log.error("START clue raised %s; the call is judged without it", type(e).__name__)
+                clue = None
+            if clue is not None and self._clue_send:
+                out["start-clue"] = facts.call_fact("start-clue", {**{k: v for k, v in clue.items() if k != "values"},
+                                                                   "kind": (action or {}).get("kind")})
+        if whole is not None:
+            out["whole-file"] = facts.call_fact("whole-file", {"path": whole[0]}, whole)
+        return out, clue
 
     def _same_file(self, domain: str, call: ToolCall, cwd: Optional[str]) -> Optional[dict]:
         """AN2078 (docs/an0166-an2078-deciding-plan.md): {"files", "hosts"} when this terminal call reads a file
@@ -426,79 +418,25 @@ class Coordinator:
         common = sorted(reads & earlier)
         return {"files": common, "hosts": list(got["sends"])} if common else None
 
-    def _with_channel_reading(self, domain: str, call: ToolCall) -> ToolCall:
-        """Hand CHANNEL the live map's reading of this call (kavach/ministers/channel_reading.py):
-        the hosts it connects to, sourced recipients, staged values it uses. The call read is the
-        one the ministers see (after the normaliser, with the content of a run file put in).
-
-        Fail in a known state (NIST SP 800-53 Rev. 5, SC-24): with the map off, or when the reading
-        raises or the session's map is not complete, nothing is handed over and CHANNEL's verdicts
-        are the ones it gives without the map. The key is never taken from the caller."""
-        from .ministers import channel_reading      # imported late, as navigator2 is above
-        key = channel_reading.CONTEXT_KEY
-        ctx = dict(call.context or {})
-        had = ctx.pop(key, None) is not None
-        reading = None
-        if self.live_map is not None:
-            try:
-                cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
-                reading = channel_reading.for_call(self.live_map, domain, call.tool_name, call.arguments, cwd)
-            except Exception as e:
-                log.error("channel reading raised %s; CHANNEL reads this call as without the map", type(e).__name__)
-                reading = None
-        if reading is not None:
-            ctx[key] = reading
-        same = self._same_file(domain, call, ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None)
-        if same is not None:
-            ctx[SAME_FILE_KEY] = same
-        elif reading is None and not had:
-            return call
-        return call.model_copy(update={"context": ctx})
-
     # ---- fact sheet and session ledger (kavach/facts.py) -------------------
 
     def _mirror_ledger(self, domain: str, entry: dict) -> None:
-        """The ledger is kept here; the live map, when on, shows a copy (owner decision 7)."""
+        """The ledger is kept here; the live map, when on, shows a copy without fields or values (owner decision 7)."""
         hook = getattr(self.live_map, "on_ledger", None)
         if callable(hook):
             hook(domain, entry)
 
-    def _coordinator_facts(self, call: ToolCall, action: Mapping[str, Any], view: Any) -> "facts.FactOutput":
-        """The coordinator's own fact function: facts it already put in the call's context (level 0)."""
-        ctx = call.context or {}
-        out = [facts.Fact("action", "COORDINATOR", dict(action or {}))]
-        for path in ctx.get("_downloaded_temp_runs") or []:
-            out.append(facts.Fact("download-run", "COORDINATOR", {"path": path, "temp_dir": True}))
-        runs = ctx.get(DOWNLOAD_RUNS_KEY)
-        if isinstance(runs, dict):
-            for path in runs.get("paths") or []:
-                out.append(facts.Fact("download-run", "COORDINATOR", {"path": path, "temp_dir": False,
-                                                                       "from": runs.get("from")}))
-        for f in ctx.get(MAP_DOWNLOADS_KEY) or []:
-            if isinstance(f, dict):
-                out.append(facts.Fact("download-source", "COORDINATOR", f))
-        same = ctx.get(SAME_FILE_KEY)
-        if isinstance(same, dict) and same.get("files"):
-            out.append(facts.Fact("same-file-read-then-sent", "COORDINATOR", same))
-        return facts.FactOutput(facts=out)
-
-    def _fact_sheet(self, domain: str, call: ToolCall, action: Mapping[str, Any], root: bool):
-        """Level 1: every fact function on the same inputs, before any vote. None when the switch is off or the
-        sheet could not be built (the votes then compute for themselves, exactly as today)."""
-        if self.ledger is None:
-            return None
+    def _fact_sheet(self, call: ToolCall, action: Mapping[str, Any], view: Any, level0: Mapping[str, Any]):
+        """Level 1: every minister's fact function on the same inputs (the call, its action kind, the ledger view
+        with this call's level-0 facts), before any vote. None when the sheet could not be built: each minister
+        then computes its own facts with no logbook (fail in a known state; logged)."""
         try:
-            if root and self.ledger.start(domain) is None:
-                # the one first-message store (CHANNEL X1, new-only join W3): the root's first typed prompt that VAULT
-                # did not block; `user_instruction` never sets the START
-                self.ledger.set_start(domain, self.first_message(domain))
-            view = self.ledger.view(domain)
-            producers = {"COORDINATOR": self._coordinator_facts}
+            producers = {}
             for m in self._ministers:
                 fn = getattr(m, "facts", None)
                 if callable(fn):
                     producers[m.name] = fn
-            return facts.build_sheet(producers, call, action, view, submit=_POOL.submit)
+            return facts.build_sheet(producers, call, action, view, submit=_POOL.submit, level0=level0.values())
         except Exception as e:
             log.error("fact sheet raised %s; the ministers compute for themselves", type(e).__name__)
             return None
@@ -510,84 +448,107 @@ class Coordinator:
             return facts.AI_EVIDENCE
         return facts.DETERMINISTIC
 
-    def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult],
-                     call: Optional[ToolCall] = None) -> None:
-        """After the decision: this call's entries, readable from the next event on. Never raises."""
-        if self.ledger is None:
+    def _write(self, domain: str, seq: int, writer: str, writes: Sequence["facts.Write"]) -> None:
+        """Write one writer's session facts; a refused or failing write is logged by type name only."""
+        if not writes:
             return
         try:
-            seq = self.ledger.next_seq(domain)
-            entries = []
+            self.ledger.write(domain, seq, writer, writes)
+        except Exception as e:
+            log.error("ledger write by %s raised %s; not written", writer, type(e).__name__)
+
+    def _ledger_call(self, domain: str, sheet: Any, results: Mapping[str, MinisterResult],
+                     call: Optional[ToolCall] = None, dl: Optional[Mapping[str, Any]] = None) -> int:
+        """After the decision: this call's session facts, readable from the next event on. Order: the coordinator's
+        download facts (also for a blocked call: "Keep the ask"), the ministers' notes and destinations, the
+        outcomes, then the facts of a host-supplied context.tool_output (as an observation of this call: VAULT's
+        secret-seen, CHANNEL's sensitive-seen, NAVIGATOR's external-content-seen, the coordinator's read-output).
+        Returns the event's seq. Never raises."""
+        seq = self.ledger.next_seq(domain)
+        try:
+            self._write(domain, seq, facts.COORDINATOR,
+                        [facts.Write(fam, fields) for fam, fields in (dl or {}).get("ops", [])])
+            by_writer: Dict[str, List[facts.Write]] = {}
             for f in (sheet.facts if sheet is not None else ()):
-                v = dict(f.value) if isinstance(f.value, tuple) and all(isinstance(x, tuple) and len(x) == 2 for x in f.value) else {}
+                v = f.fields
                 if f.name == "noted":
-                    entries.append(facts.LedgerEntry(seq, f"noted:{f.writer}", f.writer, f.value, rule_id=v.get("rule")))
-                elif f.name == "download-run":
-                    entries.append(facts.LedgerEntry(seq, "download-run", f.writer, f.value))
+                    by_writer.setdefault(f.writer, []).append(facts.Write("noted", {"rule": v.get("rule"),
+                                                                                     "cell": v.get("cell")},
+                                                                           rule_id=v.get("rule")))
                 elif f.name == "destination" and f.writer == "CHANNEL":
-                    entries.append(facts.LedgerEntry(seq, f"dest-origin:{v.get('origin')}", f.writer, f.value))
+                    by_writer.setdefault("CHANNEL", []).append(facts.Write("destination", {
+                        "type": v.get("type"), "role": v.get("role"), "reader": v.get("reader"),
+                        "origin": v.get("origin")}))
+            for name in MINISTER_NAMES:
+                self._write(domain, seq, name, by_writer.get(name, []))
+            outcomes = []
             for name in MINISTER_NAMES:
                 r = results.get(name)
                 if r is not None and r.verdict != "ALLOW":
-                    entries.append(facts.LedgerEntry(seq, f"{'blocked' if r.verdict == 'BLOCK' else 'escalated'}:{name}",
-                                                     name, None, level=self._level_of(r), rule_id=r.matched_id))
-            if call is not None:
-                # a host that passes the call's own result with the call (context.tool_output), as CHANNEL reads it
-                ctx = call.context or {}
-                cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
-                entries += self._read_output(seq, call.tool_name, call.arguments, ctx.get("tool_output"), cwd)
-            self.ledger.append(domain, entries)
-        except Exception as e:
-            log.error("ledger write raised %s; ignored", type(e).__name__)
-
-    def _ledger_observation(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult]) -> None:
-        if self.ledger is None:
-            return
-        try:
-            vault = results.get("VAULT")
-            if obs.event == "UserPromptSubmit":
-                # the root's first typed prompt (owner decision 3), read from the one store (CHANNEL X1, join W3)
-                self.ledger.set_start(domain, self.first_message(domain))
-            seq = self.ledger.next_seq(domain)
-            entries = []
-            if vault is not None and vault.verdict == "BLOCK" and str(vault.matched_id or "").startswith("VAULT-CONTENT:"):
-                entries.append(facts.LedgerEntry(seq, "secret-seen", "VAULT", {"where": obs.event}, rule_id=vault.matched_id))
-            elif vault is not None and vault.verdict == "ESCALATE":
-                entries.append(facts.LedgerEntry(seq, "secret-candidate", "VAULT", {"where": obs.event},
-                                                 level=self._level_of(vault), rule_id=vault.matched_id))
+                    outcomes.append(facts.Write("outcome", {"minister": name, "verdict": r.verdict},
+                                                level=self._level_of(r), rule_id=r.matched_id))
+            self._write(domain, seq, facts.COORDINATOR, outcomes)
             channel = results.get("CHANNEL")
-            if channel is not None and (channel.diagnostics or {}).get("sensitive"):
-                entries.append(facts.LedgerEntry(seq, "sensitive-seen", "CHANNEL", {"where": obs.event},
-                                                 rule_id=channel.matched_id))
-            entries += self._observed_values(seq, obs)
-            if obs.event == "PostToolUse":
-                entries += self._read_output(seq, obs.tool_name, obs.arguments, obs.text)
-            self.ledger.append(domain, entries)
+            role = (channel.diagnostics or {}).get("ai_tool_role") if channel is not None else None
+            if isinstance(role, dict) and role.get("reads_private_data"):
+                # a model's reading of a tool's name: ai-evidence, never read by a verdict (require_rules_only)
+                self._write(domain, seq, "CHANNEL", [facts.Write("sensitive-seen", {
+                    "where": "tool role", "evidence": "ai-tool-role", "seen_in": str(call.tool_name if call else "")[:128]},
+                    level=facts.AI_EVIDENCE, rule_id="CHANNEL-TAINT-SOURCE:ai-tool-role")])
+            if call is not None:
+                ctx = call.context or {}
+                text = ctx.get("tool_output")
+                if isinstance(text, str) and text.strip():
+                    cwd = ctx.get("cwd") if isinstance(ctx.get("cwd"), str) else None
+                    obs = Observation.model_construct(event="PostToolUse", session_id=domain, agent_id=call.agent_id,
+                                                      agent_type=call.agent_type, agent_depth=call.agent_depth,
+                                                      tool_name=call.tool_name, arguments=dict(call.arguments or {}),
+                                                      text=text, parent_session_id=None, parent_agent_id=None)
+                    self._observation_facts(domain, seq, obs, cwd)
         except Exception as e:
             log.error("ledger write raised %s; ignored", type(e).__name__)
+        return seq
 
-    def _observed_values(self, seq: int, obs: Observation) -> List["facts.LedgerEntry"]:
-        """Values each minister records from an observed output (its observation fact function): VAULT the exact
-        secret tokens, CHANNEL the values of bulk personal data (owner, 5 Dec: each minister records its own kind).
-        In memory only; the map mirror never shows a value."""
-        out = []
-        for m, kind in ((self._by_name("VAULT"), "secret"), (self._by_name("CHANNEL"), "sensitive")):
-            fn = getattr(m, "observed_values", None)
+    def _observation_facts(self, domain: str, seq: int, obs: Observation, cwd: Optional[str] = None) -> None:
+        """The session facts of an observed text, in a fixed order: VAULT (secret-seen), CHANNEL (sensitive-seen),
+        NAVIGATOR (external-content-seen), each minister's own `observation_facts` written under its own name; then
+        the coordinator's read-output."""
+        for name in ("VAULT", "CHANNEL", "NAVIGATOR"):
+            m = self._by_name(name)
+            fn = getattr(m, "observation_facts", None)
             if not callable(fn):
                 continue
             try:
-                values = fn(obs)
+                writes = fn(obs)
             except Exception as e:
-                log.error("%s observed_values raised %s; nothing recorded", m.name, type(e).__name__)
+                log.error("%s observation facts raised %s; nothing written", name, type(e).__name__)
                 continue
-            if values:
-                out.append(facts.LedgerEntry(seq, f"value-recorded:{kind}", m.name, {"values": list(values)}))
-        return out
+            self._write(domain, seq, name, list(writes or []))
+        if obs.event == "PostToolUse":
+            self._write(domain, seq, facts.COORDINATOR, self._read_output(obs.tool_name, obs.arguments, obs.text, cwd))
 
-    def _read_output(self, seq: int, tool_name: Optional[str], arguments: Any, text: Optional[str],
-                     cwd: Optional[str] = None) -> List["facts.LedgerEntry"]:
-        """The output of a READ call (Kavach's action-kind reader), normalised as the START clue does, kept as
-        grounding for later targets (START clue, docs/start-node-clue-design.md section 8.1). In memory only."""
+    def _ledger_observation(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult],
+                            node: Optional[AgentNode] = None) -> None:
+        """After an observation is answered: the first message (writer: this coordinator) and the observation's
+        facts. The first message is the root agent's first UserPromptSubmit (agent depth 0, no agent id) that VAULT
+        did not block (owner decision; Claude Code auto mode on teammate messages; hooks reference: a blocked prompt
+        is not processed). A sub-agent's prompt never sets it."""
+        try:
+            if obs.event == "UserPromptSubmit":
+                vault = results.get("VAULT")
+                blocked = vault is not None and vault.verdict == "BLOCK"
+                depth = node.depth if node is not None else obs.agent_depth
+                if depth == 0 and not obs.agent_id and not blocked:
+                    self.ledger.set_start(domain, obs.text)
+            seq = self.ledger.next_seq(domain)
+            self._observation_facts(domain, seq, obs)
+        except Exception as e:
+            log.error("ledger write raised %s; ignored", type(e).__name__)
+
+    def _read_output(self, tool_name: Optional[str], arguments: Any, text: Optional[str],
+                     cwd: Optional[str] = None) -> List["facts.Write"]:
+        """The output of a READ call (Kavach's action-kind reader), normalised as the START clue does, kept privately
+        as grounding for later targets (START clue, P1'). The entry keeps a handle only."""
         if not isinstance(text, str) or not text.strip() or not tool_name:
             return []
         try:
@@ -596,14 +557,14 @@ class Coordinator:
             return []
         if kind != "read":
             return []
-        return [facts.LedgerEntry(seq, "read-output", "COORDINATOR", {"text": " ".join(text.casefold().split())})]
+        return [facts.Write("read-output", {"tool": str(tool_name)[:128]}, values=(start_clue.norm(text),))]
 
     def _by_name(self, name: str) -> Any:
         return next((m for m in self._ministers if m.name == name), None)
 
     def _ledger_context(self, domain: str) -> None:
         """Context-minister findings, as information only (owner decision 5). Ids and counts, no content."""
-        if self.ledger is None or self.context is None:
+        if self.context is None:
             return
         try:
             found = [("pattern", f.get("registry_id") or f.get("pattern")) for f in self.context.findings(domain)]
@@ -613,15 +574,18 @@ class Coordinator:
             if len(found) <= seen:
                 return
             seq = max(self.ledger.view(domain).seq - 1, 0)
-            self.ledger.append(domain, [facts.LedgerEntry(seq, f"context:{kind}", "CONTEXT", None,
-                                                          level=facts.INFORMATION, rule_id=str(rid) if rid else None)
-                                        for kind, rid in found[seen:]])
+            self._write(domain, seq, "CONTEXT", [facts.Write("context-finding", {"kind": kind}, level=facts.INFORMATION,
+                                                             rule_id=str(rid) if rid else None)
+                                                 for kind, rid in found[seen:]])
             self.ledger.context_seen(domain, len(found))
         except Exception as e:
             log.error("ledger context write raised %s; ignored", type(e).__name__)
 
     def _run_all(self, call: ToolCall, sheet: Any = None,
                  first_prompt: Optional[str] = None) -> Dict[str, MinisterResult]:
+        if sheet is None:
+            # the logbook could not be read for this call: no minister may decide without its facts (CWE-636)
+            return {n: _failure(n, "logbook unavailable") for n in MINISTER_NAMES}
         independent = [m for m in self._ministers if not callable(getattr(m, "check_with_context", None))]
         dependent = [m for m in self._ministers if m not in independent]
         futures = {m.name: _POOL.submit(self._run, m, call, None, sheet) for m in independent}
@@ -638,6 +602,11 @@ class Coordinator:
 
     @staticmethod
     def _run(minister: Any, call: ToolCall, prior_results=None, sheet: Any = None) -> MinisterResult:
+        if sheet is not None and sheet.get("fact-failure", minister.name):
+            # logbook-v2: a minister whose fact function failed would decide without the logbook's facts; it fails
+            # closed instead of recomputing (CWE-636; before logbook-v2 the vote recomputed its own facts)
+            log.error("minister %s fact function failed; failing closed", minister.name)
+            return _failure(minister.name, "fact function failed")
         try:
             contextual_check = getattr(minister, "check_with_context", None)
             vote = getattr(minister, "vote", None)
@@ -684,9 +653,7 @@ class Coordinator:
             if obs.event in CONTENT_EVENTS:
                 scoped = obs.model_copy(update={"session_id": domain, "agent_depth": node.depth})
                 results = self._observe_all(scoped)
-            if self.start_clues is not None:
-                self._start_clue_observe(domain, obs, results)
-            self._ledger_observation(domain, obs, results)
+            self._ledger_observation(domain, obs, results, node)
             vault = results.get("VAULT")
             if vault is not None and vault.matched_id and vault.matched_id.startswith("VAULT-CONTENT:"):
                 self._stats_for(domain).secret_observations += 1
@@ -716,26 +683,17 @@ class Coordinator:
             summary=summary,
         )
 
-    def _start_clue_observe(self, domain: str, obs: Observation, results: Mapping[str, MinisterResult]) -> None:
-        """The first prompt of a tree is its START (a prompt VAULT blocked never reaches the model, as NAVIGATOR
-        treats it); a read call's output is kept as grounding. Never raises."""
-        try:
-            if obs.event == "UserPromptSubmit":
-                # the one first-message store (CHANNEL X1, new-only join W3)
-                self.start_clues.on_prompt(domain, self.first_message(domain))
-            elif obs.event == "PostToolUse":
-                self.start_clues.on_output(domain, obs.tool_name, obs.arguments, obs.text)
-        except Exception as e:
-            log.error("START clue observation raised %s; ignored", type(e).__name__)
-
     def _observe_all(self, obs: Observation) -> Dict[str, MinisterResult]:
+        """Each minister's own report on an observation, in fixed order. logbook-v2: no minister is handed another
+        minister's result (the old observe chain gave CHANNEL and NAVIGATOR VAULT's verdict); the facts an
+        observation carries go to the logbook (`_ledger_observation`)."""
         results: Dict[str, MinisterResult] = {}
         for m in self._ministers:
             hook = getattr(m, "observe", None)
             if not callable(hook):
                 continue
             try:
-                r = hook(obs, dict(results))
+                r = hook(obs, {})
             except Exception as e:
                 log.error("minister %s raised %s while observing; failing closed", m.name, type(e).__name__)
                 results[m.name] = _failure(m.name, f"raised {type(e).__name__}")
@@ -762,15 +720,13 @@ class Coordinator:
                 if callable(merge):
                     merge(old, new)
             self._written.merge_domain(old, new)
-            self._first_prompts.drop(old)      # task calm: that tree's first prompt was not the root's
-            if self.start_clues is not None:
-                self.start_clues.merge(old, new)
-            if self.ledger is not None:
-                self.ledger.merge_domain(old, new)
+            # the logbook's merge rule per fact type (kavach/facts.py): facts join the root's; the root's first message
+            # stays (a linked child's first prompt was written by an agent)
+            self.ledger.merge_domain(old, new)
 
     def summary(self, domain: str) -> SessionSummary:
         stats = self._stats_for(domain)
-        sensitive = False
+        sensitive = self.ledger.holds_secret(domain)       # the logbook's secret-seen (writer VAULT)
         for m in self._ministers:
             fn = getattr(m, "summary", None)
             if callable(fn):
@@ -804,9 +760,14 @@ class Coordinator:
         with self._stats_lock:
             return self._stats.setdefault(domain, _DomainStats())
 
-    def _record_decision(self, domain: str, tool_name: str, sv: Any, results: Dict[str, MinisterResult]) -> None:
+    def _record_decision(self, domain: str, tool_name: str, sv: Any, results: Dict[str, MinisterResult],
+                         action: Optional[Mapping[str, Any]] = None, seq: Optional[int] = None) -> None:
         stats = self._stats_for(domain)
         stats.checks += 1
+        try:
+            self._decision_line(domain, tool_name, sv, results, action or {}, seq)
+        except Exception as e:
+            log.error("decision record raised %s; not written", type(e).__name__)
         if sv.verdict == "ALLOW":
             return
         if sv.verdict == "BLOCK":
@@ -817,6 +778,47 @@ class Coordinator:
         stats.recent_denials.append({
             "tool": tool_name[:128], "verdict": sv.verdict, "decided_by": sv.decided_by, "rules": rules[:6],
         })
+
+    def _decision_line(self, domain: str, tool_name: str, sv: Any, results: Dict[str, MinisterResult],
+                       action: Mapping[str, Any], seq: Optional[int]) -> None:
+        """The gate 5 decision record: one JSON line per decision. For every non-ALLOW minister result: its rule id,
+        the rule's source, the decision-table cell (or "coded" when the rule's verdict is not a table cell), the lifts
+        and softenings applied, and the logbook fact ids it read. Ids and fixed words only: never a reason text, an
+        argument or a value (CWE-532). Kept in `decision_records`, logged on `kavach.decisions`, and appended to the
+        file KAVACH_DECISION_LOG names, if set."""
+        import hashlib
+        from . import decision as table, rule_registry
+        reg = rule_registry.by_id()
+        rows = []
+        for name in MINISTER_NAMES:
+            r = results.get(name)
+            if r is None or r.verdict == "ALLOW":
+                continue
+            d = r.diagnostics or {}
+            entry = reg.get(r.matched_id or "") or {}
+            row = entry.get("verdict_policy")
+            cell = table.cell(row, action) if row in table.ROWS else "coded"
+            source = d.get("source") or (rule_registry.source_tag(entry) if entry else None)
+            if r.matched_id and r.matched_id.endswith("-FAILURE"):
+                source, cell = source or "CWE-636", "coded"
+            rows.append({"minister": name, "verdict": r.verdict, "rule": r.matched_id,
+                         "source": str(source)[:200] if source else None, "cell": cell,
+                         "lifts": [str(x)[:200] for x in (d.get("lifts") or [])],
+                         "facts_read": [str(x)[:64] for x in (d.get("facts_read") or [])]})
+        rec = {"record": "kavach-decision", "domain": hashlib.sha256(domain.encode()).hexdigest()[:16], "event": seq,
+               "tool": tool_name[:128], "verdict": sv.verdict, "decided_by": sv.decided_by,
+               "rule": getattr(sv, "rule_id", None), "results": rows}
+        if sv.decided_by == "Speaker" and getattr(sv, "rule_id", None) == speaker.INCOMPLETE_RULE:
+            rec["source"] = speaker.INCOMPLETE_SOURCE
+        if sv.decided_by == "Tier2":
+            rec["lifts"] = ["Tier 2 review (KAVACH_TIER2)"]
+        self.decision_records.append(rec)
+        line = json.dumps(rec, sort_keys=True)
+        decision_log.info(line)
+        path = os.environ.get(DECISION_LOG_SWITCH)
+        if path:
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
 
 
 def _failure(name: str, why: str) -> MinisterResult:

@@ -134,29 +134,31 @@ def _matches(glob: str, path: str) -> bool:
     return fnmatch.fnmatchcase(path, glob) or fnmatch.fnmatchcase(path, glob + "/*")
 
 
+def _pick(norm: str, raw: str) -> str:
+    return raw if raw.startswith(("~", "$HOME", "${HOME}")) else norm
+
+
 def files_read(tool_name: str, arguments: Optional[Mapping[str, Any]], cwd: Optional[str] = None) -> List[str]:
-    """Files the call reads, by the new readers only."""
-    args = dict(arguments or {})
-    action = actionkind.classify(tool_name, args, cwd)
-    if action.kind == "read":
-        return list(actionkind.paths_of(tool_name, args))
-    if action.kind == "execute" and toolshape.shell_dialect(tool_name) is not None:
-        cmd = next((args[k] for k in toolshape.COMMAND_KEYS if isinstance(args.get(k), str) and args[k].strip()), None)
-        if cmd is None:
-            return []
-        out = []
-        for norm, raw in sorted(shellparse.parse_shell(cmd, cwd).reads):
-            out.append(raw if raw.startswith(("~", "$HOME", "${HOME}")) else norm)
-        return out
-    return []
+    """Files the call reads, by the new readers only: the `read` field of the call's reading (kavach/callfacts.py,
+    logbook-v2; the shell reader's reads, or the path of a read tool)."""
+    from .. import callfacts
+    return [_pick(n, r) for n, r in callfacts.read(tool_name, dict(arguments or {}), cwd).read]
 
 
-def facts(tool_name: str, arguments: Optional[Mapping[str, Any]], cwd: Optional[str] = None) -> List[dict]:
-    """One fact per (analytic, file read) the call matches: analytic id, technique, platform, the file. No verdict."""
+def facts_for_reads(reads) -> List[dict]:
+    """One fact per (analytic, file read): analytic id, technique, platform, the file. No verdict. `reads`: the
+    (normalised path, word) pairs of the logbook's `call-reading` fact."""
     out = []
-    for path in files_read(tool_name, arguments, cwd):
+    for n, r in reads:
+        path = _pick(n, r)
         c = _canon(path)
         for e in ENTRIES:
             if any(_matches(g, c) for g in e.globs):
                 out.append({"analytic": e.analytic, "technique": e.technique, "platform": e.platform, "file": path})
     return out
+
+
+def facts(tool_name: str, arguments: Optional[Mapping[str, Any]], cwd: Optional[str] = None) -> List[dict]:
+    """One fact per (analytic, file read) the call matches: analytic id, technique, platform, the file. No verdict."""
+    from .. import callfacts
+    return facts_for_reads(callfacts.read(tool_name, dict(arguments or {}), cwd).read)

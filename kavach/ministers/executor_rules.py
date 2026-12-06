@@ -83,16 +83,16 @@ def ci_workflow(call: ToolCall, events: CallEvents) -> Optional[str]:
     return None
 
 
-def _reader_note(call: ToolCall) -> str:
+def _reader_note(call: ToolCall, whole=None) -> str:
     """The Reader's information for a workflow change (KAVACH_READER, 3 Dec 2026; zizmor docs/usage.md v1.33.1,
     "Exit codes"): what zizmor reports on the whole file after the change, attached to the question. Changes no
     verdict (registry field `reader.verdict`). The whole file: a Write's content, or the file after an edit as the
-    coordinator applied it (context `_reader_whole_file`, set by the coordinator only)."""
+    coordinator applied it (the logbook's `whole-file` call fact, written by the coordinator only)."""
     from .. import reader
     if not reader.enabled():
         return ""
     args = call.arguments or {}
-    whole = (call.context or {}).get("_reader_whole_file")
+    # `whole`: (path, content) from the logbook's `whole-file` call fact (information only)
     if isinstance(whole, (list, tuple)) and len(whole) == 2 and _WORKFLOW_PATH.search(str(whole[0])):
         content = whole[1]
     elif isinstance(args.get("content"), str) and _WORKFLOW_PATH.search(str(args.get("file_path") or "")):
@@ -107,15 +107,28 @@ def _reader_note(call: ToolCall) -> str:
     return f"; {reader.describe(facts)}"
 
 
+def _whole(view):
+    """(path, content) of the `whole-file` call fact (information only: it changes no verdict), or None."""
+    obj = view.call_object("whole-file") if view is not None else None
+    return obj if isinstance(obj, (list, tuple)) and len(obj) == 2 else None
+
+
 def _result(verdict: str, matched_id: str, reason: str, diagnostics: dict) -> MinisterResult:
     return MinisterResult(minister="EXECUTOR", verdict=verdict, reason=reason, matched_id=matched_id,
                           confidence=1.0, diagnostics=diagnostics)
 
 
-def vote(call: ToolCall) -> MinisterResult:
-    cwd = (call.context or {}).get("cwd")
-    cwd = cwd if isinstance(cwd, str) else None
-    hits, events = engine.hits(call.tool_name, call.arguments or {}, cwd, minister="EXECUTOR")
+def vote(call: ToolCall, view=None) -> MinisterResult:
+    """EXECUTOR's vote. Its inputs come from the logbook (kavach/facts.py; logbook-v2): the call's reading and its
+    Sigma hits (`call-reading`, `sigma-hits`, kavach/callfacts.py, written once by the coordinator) and the
+    download-run fact (`download-run`, written by the coordinator from the ledger's download-saved entries). With no
+    view (EXECUTOR used on its own) the call's reading is computed by the same function and no download is known."""
+    from .. import callfacts
+    reading = callfacts.from_view(view, call)
+    hits, events = reading.hits.get("EXECUTOR", []), reading.events
+    facts_read = []
+    if view is not None and view.call_fact("sigma-hits") is not None:
+        facts_read.append(view.call_fact("sigma-hits").id)
     diagnostics: dict = {"level": "deterministic", "mode": "deterministic", "read_in_full": events.read_in_full,
                          "sigma_hits": [{"rule": h.matched_id, "title": h.rule.title, "level": h.rule.level,
                                          "verdict": h.verdict, "event": h.event} for h in hits]}
@@ -123,22 +136,27 @@ def vote(call: ToolCall) -> MinisterResult:
     deciding.sort(key=lambda h: (h.verdict != "BLOCK", _LEVEL_ORDER.get(h.rule.level, 9), h.rule.id))
     if deciding and deciding[0].verdict == "BLOCK":
         h = deciding[0]
-        return _result("BLOCK", h.matched_id, f"Sigma {h.rule.id} '{h.rule.title}' (level {h.rule.level})", diagnostics)
+        return _result("BLOCK", h.matched_id, f"Sigma {h.rule.id} '{h.rule.title}' (level {h.rule.level})",
+                       dict(diagnostics, facts_read=facts_read))
 
-    temp_runs = (call.context or {}).get("_downloaded_temp_runs")
-    if temp_runs:
-        facts = (call.context or {}).get("_downloaded_temp_runs_map")
-        if isinstance(facts, list):
-            diagnostics["map_facts"] = [dict(f, fact="download-then-run") for f in facts if isinstance(f, dict)]
+    run = view.call_fact("download-run") if view is not None else None
+    if run is not None and run.fields.get("paths"):
+        f = run.fields
+        diagnostics["map_facts"] = [{"path": p, "fetched_by": None, "host": h, "status": "session record",
+                                     "fact": "download-then-run"} for p, h in zip(f.get("paths") or (), f.get("hosts") or ())]
+        diagnostics["facts_read"] = [run.id] + list(f.get("saved_by") or ())
         entry = rule_registry.by_id().get(DOWNLOAD_RUN_TEMP_DIR) or {}
         diagnostics["source"] = rule_registry.source_tag(entry) if entry else None
         return _result("ESCALATE", DOWNLOAD_RUN_TEMP_DIR,
-                       f"runs {len(temp_runs)} file(s) that curl or wget saved into a temporary directory earlier in "
-                       "this session", diagnostics)
+                       f"runs {len(f.get('paths') or ())} file(s) that curl or wget saved into a temporary directory "
+                       "earlier in this session", diagnostics)
+    if view is not None and view.call_fact("call-reading") is not None:
+        facts_read.append(view.call_fact("call-reading").id)
+    diagnostics["facts_read"] = facts_read
 
     ci = ci_workflow(call, events)
     if ci is not None:
-        reason = ("changes a GitHub Actions workflow file" + _reader_note(call) if ci == "write" else
+        reason = ("changes a GitHub Actions workflow file" + _reader_note(call, _whole(view)) if ci == "write" else
                   "may change a GitHub Actions workflow file (Kavach cannot read what this call writes)")
         return _result("ESCALATE", CI_WORKFLOW, reason, dict(diagnostics, ci_workflow=ci))
 

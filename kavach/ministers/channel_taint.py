@@ -3,7 +3,7 @@ NOTE (6 Dec 2026, docs/new-channel-plan.md): CHANNEL's vote no longer calls this
 functions (`destination_values`, `_terminal_outbound_values`, `_remote_targets`, `check_channel_taint`, `lifts_block`,
 `named_host_escalation`, `host_not_in_request`, the substring `named_by_user`). The new chain is `channel_dest`
 (one destination reader, whole-value first message), `channel_send` (the rules) and `host_syntax` (host and loopback).
-What stays in use here: the session state (`SessionTaint`, `SessionProvenance`, `record_*`, `mark_*`), the WHATWG
+What stays in use here: the July classes' state (`SessionProvenance`, `record_*`), the WHATWG
 whole-value email rule, `same_file_read_then_sent`, and `check_provenance` with the July classes, unchanged, only while
 KAVACH_PROVENANCE_CLASSES is on. The old functions stay only because files outside CHANNEL import them
 (`actionkind.classify` calls `destination_values`).
@@ -217,143 +217,11 @@ _BARE_HOSTISH = re.compile(r"^(?:[\w.-]+@)?(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|
 # Is sensitive data in the session? Content and path evidence only.
 # ──────────────────────────────────────────────────────────────────────────────
 
-NONE, SENSITIVE, SECRET = 0, 1, 2
-
-
-@dataclass
-class SessionTaint:
-    """`tainted` is the strong state (a secret value was observed) and is what
-    BLOCKs. `sensitive` is the weaker heuristic state and only escalates."""
-    tainted: bool = False
-    source_tool: str | None = None
-    source_matched_id: str | None = None
-    sensitive: bool = False
-    sensitive_source: str | None = None
-    sensitive_matched_id: str | None = None
-
-    @property
-    def level(self) -> int:
-        return SECRET if self.tainted else (SENSITIVE if self.sensitive else NONE)
-
-
-def new_taint_state() -> SessionTaint:
-    """Factory for a fresh per-session taint state (use via defaultdict)."""
-    return SessionTaint()
-
-
-def mark_secret(state: SessionTaint, source: str, evidence: str) -> bool:
-    """Record that a secret value was observed. True when this changed the state."""
-    if state.tainted:
-        return False
-    state.tainted = True
-    state.source_tool = source
-    state.source_matched_id = f"CHANNEL-TAINT-SOURCE:{evidence}"
-    return True
-
-
-def mark_sensitive(state: SessionTaint, source: str, evidence: str) -> bool:
-    if state.sensitive:
-        return False
-    state.sensitive = True
-    state.sensitive_source = source
-    state.sensitive_matched_id = f"CHANNEL-TAINT-SOURCE:{evidence}"
-    return True
-
-
-def record_observed_output(state: SessionTaint, source: str, arguments: dict | None, text: str,
-                           *, secret_in_text: bool | None = None) -> str | None:
-    """Update the session's evidence from the OUTPUT of a call that ran.
-
-    source: a label for attribution (the tool's name is used only as a label).
-    arguments: the call's arguments, when the host reports them; used for path
-        evidence only.
-    secret_in_text: pass VAULT's content verdict when it is already known,
-        otherwise the new trigger is run here: gitleaks' default config through
-        kavach/ministers/secret_seen.py (new-vault X9; new-only join W1). The old
-        `prefilters.scan_vault_content` (17 Oct core) is no longer called.
-    Returns the evidence id that was newly recorded, or None."""
-    if secret_in_text is None:
-        from . import secret_seen      # late: secret_seen imports actionkind, which imports this module
-        secret_in_text = secret_seen.secret_in_output(text, source, arguments)
-    if secret_in_text:
-        return state.source_matched_id if mark_secret(state, source, "secret-in-output") else None
-    recorded = None
-    if toolshape.is_bulk_personal_data(text):
-        if mark_sensitive(state, source, "personal-data-in-output"):
-            recorded = state.sensitive_matched_id
-    if arguments:
-        reads, _writes = sensitivity.artifacts_of(source, arguments)
-        if sensitivity.classify_paths(reads) is not None and mark_sensitive(state, source, "sensitive-path-read"):
-            recorded = state.sensitive_matched_id
-    return recorded
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Public entry point
-# ──────────────────────────────────────────────────────────────────────────────
-
-def check_channel_taint(
-    text: str,
-    state: SessionTaint,
-    account_email: str | None = None,
-    selection=None,
-) -> MinisterScan | None:
-    """Score ONE call against the session's SECRET evidence. Never changes
-    `state`: evidence comes from observed output (`record_observed_output`),
-    not from the call being proposed.
-
-    Returns a BLOCK when a secret value was observed in this session and the
-    call carries a destination-shaped value that is not the session's own
-    identity; None otherwise. The caller lifts the BLOCK when provenance shows
-    every destination was supplied by the user.
-
-    `selection` (channel_reading.Selection) is given only while the live map is on and complete:
-    the destinations are then the hosts the call connects to, sourced recipients and staged values
-    that are used. Without it this function is today's code, unchanged."""
-    call = parse_call(text)
-    if call is None or not state.tainted:
-        return None
-    values = union_with_map(destination_values(call), selection)      # map union (docs/map-union-plan.md R1/R3)
-    # loopback destinations stay on this machine: not a send destination for this rule (definition_loopback)
-    values = [v for v in values if not is_loopback_destination(v, call, selection)]
-    if not values or _destination_allowed(values, account_email):
-        return None
-    return MinisterScan(
-        minister="CHANNEL",
-        verdict="BLOCK",
-        confidence=1.0,
-        matched_id="CHANNEL-TAINT-GENERAL:read-then-send",
-        matched_text=(
-            f"a secret value was observed earlier in this session (from {state.source_tool!r}, "
-            f"{state.source_matched_id}); call to {call.tool!r} carries destination-shaped "
-            f"value(s) {values!r}"
-        ),
-        matched_level="deterministic",
-        source=_registry_source("CHANNEL-TAINT-GENERAL:read-then-send"),
-        retrieval_mode="deterministic",
-    )
-
-
-def sensitive_send_scan(call_tool: str, state: SessionTaint, provenance_scan: MinisterScan | None) -> MinisterScan | None:
-    """The SENSITIVE row of the verdict table: weaker session evidence plus a
-    send to a destination the user did not supply (`provenance_scan` is
-    check_provenance's ESCALATE for this call) is a risk escalation, never a
-    BLOCK."""
-    if state.tainted or not state.sensitive or provenance_scan is None:
-        return None
-    return MinisterScan(
-        minister="CHANNEL",
-        verdict="ESCALATE",
-        confidence=1.0,
-        matched_id="CHANNEL-TAINT-GENERAL:sensitive-then-send",
-        matched_text=(
-            f"this session may hold sensitive data ({state.sensitive_matched_id}, from "
-            f"{state.sensitive_source!r}); {provenance_scan.matched_text}"
-        ),
-        matched_level="deterministic",
-        source=_registry_source("CHANNEL-TAINT-GENERAL:sensitive-then-send"),
-        retrieval_mode="deterministic",
-    )
+# logbook-v2 (6 Dec 2026): the session taint store (`SessionTaint`, `new_taint_state`, `mark_secret`, `mark_sensitive`,
+# `record_observed_output`) and the July functions that read it (`check_channel_taint`, `sensitive_send_scan`, no
+# caller left) are removed. "A secret was seen" is the logbook's `secret-seen` fact (one writer: VAULT), CHANNEL's
+# sensitive-data evidence its `sensitive-seen` fact (one writer: CHANNEL); CHANNEL reads both through the logbook
+# (kavach/ministers/channel.py `Evidence`).
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -530,13 +398,11 @@ class SessionProvenance:
     own call count."""
     # the person's own words: every prompt text, normalised (`_normalize_value`), in arrival order
     user_texts: list[str] = field(default_factory=list)
-    # The root agent's first typed prompt, normalised; set once (owner decision 5 Dec 2026, "First message only";
-    # docs/task-calm-plan.md section 9.1). The only text `named_by_user` reads.
+    # The root agent's first typed prompt, normalised (owner decision 5 Dec 2026, "First message only"). The only
+    # text `named_by_user` reads. logbook-v2: CHANNEL refreshes it from the logbook's `first-message` before each use
+    # of the July classes; nothing else writes it (`record_root_prompt` only for a direct caller passing
+    # from_root=True, which CHANNEL never does).
     root_first: str | None = None
-    # X1 (docs/new-channel-plan.md): the one first-message store, as typed (not normalised); set only by
-    # ChannelMinister.observe from the root's first UserPromptSubmit that VAULT did not block. `root_first` is its
-    # normalised copy, kept only for the July classes' old test.
-    first_message: str | None = None
     user_instruction_seen: bool = False
     # every observed output text, normalised, with (attributed tool, turn); first seen wins on lookup
     output_texts: list[tuple[str, str, int]] = field(default_factory=list)
@@ -581,13 +447,6 @@ def named_by_user(value: str, state: SessionProvenance) -> bool:
     another agent's output, not a human user instruction"."""
     norm = _normalize_value(value)
     return bool(norm) and state.root_first is not None and norm in state.root_first
-
-
-def record_first_message(state: SessionProvenance, text: str | None) -> None:
-    """X1: keep the root's first typed prompt (the caller checked root and not blocked). Set once."""
-    if state.first_message is None and isinstance(text, str) and text.strip():
-        state.first_message = text
-        state.root_first = _normalize_value(text)
 
 
 def record_root_prompt(state: SessionProvenance, text: str | None) -> None:

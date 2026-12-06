@@ -73,29 +73,9 @@ def enabled() -> bool:
     return os.environ.get(SWITCH, "off").strip().lower() in ("1", "on", "true", "yes")
 
 
-# ---- the root's first typed prompt, per session tree ----------------------------------------------
-
-class FirstPrompts:
-    """One text per domain, set once and never changed (plan section 4). The coordinator offers only
-    prompts of the domain's root node (depth 0, no agent id)."""
-
-    def __init__(self) -> None:
-        self._text: Dict[str, str] = {}
-        self._lock = threading.Lock()
-
-    def offer(self, domain: str, text: Any) -> None:
-        if isinstance(text, str) and text.strip():
-            with self._lock:
-                self._text.setdefault(domain, text)
-
-    def get(self, domain: str) -> Optional[str]:
-        with self._lock:
-            return self._text.get(domain)
-
-    def drop(self, domain: str) -> None:
-        """A tree linked under a parent after it started: its own first prompt was a sub-agent's prompt."""
-        with self._lock:
-            self._text.pop(domain, None)
+# ---- the root's first typed prompt -------------------------------------------------------------------
+# logbook-v2 (6 Dec 2026): task calm keeps no copy (the FirstPrompts store is removed); the coordinator hands it the
+# logbook's `first-message` (kavach/facts.py; one writer, the coordinator).
 
 
 # ---- the targets of a rule in a call (plan section 3) -------------------------------------------------

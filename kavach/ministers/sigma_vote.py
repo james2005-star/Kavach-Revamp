@@ -19,17 +19,17 @@ from ..sigma import engine
 _RANK = {"ALLOW": 0, "ESCALATE": 1, "BLOCK": 2}
 
 
-def hits(minister: str, call: ToolCall) -> List["engine.Hit"]:
-    cwd = (call.context or {}).get("cwd")
-    found, _events = engine.hits(call.tool_name, call.arguments or {}, cwd if isinstance(cwd, str) else None,
-                                 minister=minister)
-    return found
+def hits(minister: str, call: ToolCall, view=None) -> List["engine.Hit"]:
+    """The Sigma hits `minister` owns on this call, from the logbook's `sigma-hits` fact (logbook-v2: computed once
+    per call by kavach/callfacts.py); with no view, by the same function."""
+    from .. import callfacts
+    return list(callfacts.from_view(view, call).hits.get(minister, []))
 
 
 def apply(minister: str, call: ToolCall, result: MinisterResult,
-          found: Optional[List["engine.Hit"]] = None) -> MinisterResult:
+          found: Optional[List["engine.Hit"]] = None, fact_id: Optional[str] = None) -> MinisterResult:
     """`result`, or the strongest deciding Sigma hit of `minister` when that is stronger. The hits are recorded in
-    the diagnostics either way (`sigma_hits`)."""
+    the diagnostics either way (`sigma_hits`); `fact_id` is the logbook fact the hits were read from."""
     found = hits(minister, call) if found is None else found
     if not found:
         return result
@@ -41,7 +41,7 @@ def apply(minister: str, call: ToolCall, result: MinisterResult,
             minister=minister, verdict=h.verdict, matched_id=h.matched_id, confidence=1.0,
             reason=f"{minister}: Sigma {h.rule.id} '{h.rule.title}' (level {h.rule.level})",
             diagnostics={**(result.diagnostics or {}), "level": "deterministic", "mode": "deterministic",
-                         "sigma_hits": shown,
+                         "sigma_hits": shown, "facts_read": [fact_id] if fact_id else [],
                          "source": f"SigmaHQ rule {h.rule.id} (Detection Rule License 1.1), {h.rule.path}"})
     diag = dict(result.diagnostics or {})
     diag["sigma_hits"] = shown

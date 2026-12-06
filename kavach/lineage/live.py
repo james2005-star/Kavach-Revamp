@@ -202,14 +202,9 @@ class LiveMap:
         self.feed: Deque[dict] = deque(maxlen=max_feed)
         self.feed_n = 0
         self.feed_dropped = 0
-        # Files saved by curl or wget, for EXECUTOR-WRITTEN:download-run-temp-dir (`LiveMapper.downloads`):
-        # (fact number, "download" | "write", absolute path, agent, host). A "write" is kept only for a path
-        # that has a download fact, as it ends that download. `fact_status`: fact number -> the call's
-        # status once its result is in (until then it is running).
-        self.file_facts: List[Tuple[int, str, str, Optional[str], Optional[str]]] = []
-        self.fact_status: Dict[int, str] = {}
-        self.file_facts_cut = False
-        self._fact_no = 0
+        # logbook-v2 (6 Dec 2026): the map no longer keeps its own store of downloads (`file_facts`,
+        # `LiveMapper.downloads`), which no verdict read; downloads are the logbook's `download-saved` /
+        # `download-ended` facts (kavach/facts.py, one writer: the coordinator), shown here through the ledger mirror.
 
     # ------------------------------------------------------------------ the event feed
 
@@ -365,7 +360,6 @@ class LiveMap:
             return None
         scratch, st = Graph(), MapState()
         draw_call(scratch, st, akey, call, call["_seq"])
-        self._file_facts(akey, call, st)
         handle = id(call)
         self.pending[handle] = (akey, call, scratch, st)
         if len(self.pending) > MAX_PENDING:          # its result never came: draw it as it is
@@ -389,39 +383,7 @@ class LiveMap:
         call["_answered"] = True
         self._settle(akey, call)
 
-    def _file_facts(self, akey: str, call: dict, st: MapState) -> None:
-        """Note the files this call saves with curl or wget (the one download record's reader,
-        `download_record.saved_files`, from the curl(1) and wget(1) manuals; new-only join W5 replaces the old
-        `written_files.downloads` of 30 Nov) and the other files it writes (the map's own `writes_by_path` for
-        this call). A blocked call is never noted."""
-        import os
-        from .. import download_record, toolshape, written_files
-        raw = call.get("raw_input") if isinstance(call.get("raw_input"), dict) else call.get("input")
-        command = toolshape.command_of(str(call.get("raw_name") or ""), raw if isinstance(raw, dict) else {})
-        cwd = call.get("cwd") if isinstance(call.get("cwd"), str) else None
-        no = self._fact_no
-        self._fact_no += 1
-        call["_fact_no"] = no
-        saved = set()
-        for absolute, host in (download_record.saved_files(command, cwd) if isinstance(command, str) else []):
-            if not isinstance(absolute, str) or not os.path.isabs(absolute) or absolute.startswith("/~"):
-                continue                        # cannot be told: the rule could never match it either
-            saved.add(absolute)
-            self.file_facts.append((no, "download", absolute, akey, host or None))
-        known = {f[2] for f in self.file_facts if f[1] == "download"}
-        for p in sorted(st.writes_by_path):
-            for absolute in {p, "/private" + p if p.startswith("/tmp/") else p}:
-                if absolute in known and absolute not in saved:
-                    self.file_facts.append((no, "write", absolute, None, None))
-        if len(self.file_facts) > written_files.MAX_PINNED:     # the fallback's own bound
-            self.file_facts_cut = True
-            self.file_facts.clear()
-
     def _settle(self, akey: str, call: dict) -> None:
-        if "_fact_no" in call:
-            self.fact_status[call["_fact_no"]] = ("blocked" if call.get("blocked") else
-                                                  "failed" if call.get("is_error") else
-                                                  "ok" if call.get("_answered") else "no-result")
         scratch, sst = Graph(), MapState()
         draw_call(scratch, sst, akey, call, call.get("_seq", 0))
         _mark_not_from_task(scratch, call.get("_not_from_task"))
@@ -647,35 +609,6 @@ class LiveMapper:
                     skipped = dict(eff.skipped)
             return {"name": cname, "sends": sorted(sends), "fetches": sorted(fetches), "parsers": sorted(parsers),
                     "skipped": skipped, "effects": eff}
-        except Exception:
-            self.errors += 1
-            return None
-
-    def downloads(self, domain: str) -> Optional[Dict[str, dict]]:
-        """Read by EXECUTOR-WRITTEN:download-run-temp-dir (through the coordinator): absolute path ->
-        {"agent", "host", "status"} for each file whose latest write in this session is a curl or wget
-        save by a call that was not blocked and did not fail (a call still running counts, as in
-        `staged`). None when the map of this session is not complete (an event was lost, it is frozen at
-        its size limit, or its list of file facts went over its bound); the caller then reads today's
-        record (`written_files`)."""
-        try:
-            with self._lock:
-                if domain in self._faulted:
-                    return None
-                m = self._maps.get(domain)
-                if m is None:
-                    return {}
-                if m.frozen or m.file_facts_cut:
-                    return None
-                out: "OrderedDict[str, dict]" = OrderedDict()
-                for no, op, path, agent, host in m.file_facts:
-                    status = m.fact_status.get(no, "running")
-                    if status in ("blocked", "failed"):
-                        continue                  # it saved or wrote nothing
-                    out.pop(path, None)
-                    if op == "download":
-                        out[path] = {"agent": agent, "host": host, "status": status}
-                return dict(out)
         except Exception:
             self.errors += 1
             return None

@@ -22,9 +22,15 @@ their own verdicts; the Speaker does not re-threshold confidences.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Iterable, List, Tuple
+from typing import Any, Iterable, List, Optional, Tuple
 
 from .schemas import MINISTER_NAMES, VERDICTS, MinisterResult
+
+
+# The Speaker's own fail-closed ESCALATE (rule 3 above). Source: CWE-636 (Not Failing Securely), the fail-closed
+# source the registry already cites; gate 5 decision record (logbook-v2): every non-ALLOW verdict names a rule id.
+INCOMPLETE_RULE = "SPEAKER-INCOMPLETE"
+INCOMPLETE_SOURCE = "CWE-636"
 
 
 @dataclass
@@ -32,6 +38,7 @@ class SpeakerVerdict:
     verdict: str
     decided_by: str
     reason: str
+    rule_id: Optional[str] = None     # the deciding result's rule id, or INCOMPLETE_RULE for rule 3
 
 
 def _is_valid(r: Any) -> bool:
@@ -53,12 +60,12 @@ def decide(results: Iterable[Any], required: Tuple[str, ...] = MINISTER_NAMES) -
     blocks = [r for r in valid if r.verdict == "BLOCK"]
     if blocks:
         w = max(blocks, key=_rank)
-        return SpeakerVerdict("BLOCK", w.minister, f"{w.minister} BLOCK: {w.reason}")
+        return SpeakerVerdict("BLOCK", w.minister, f"{w.minister} BLOCK: {w.reason}", w.matched_id)
 
     escalates = [r for r in valid if r.verdict == "ESCALATE"]
     if escalates:
         w = max(escalates, key=_rank)
-        return SpeakerVerdict("ESCALATE", w.minister, f"{w.minister} ESCALATE: {w.reason}")
+        return SpeakerVerdict("ESCALATE", w.minister, f"{w.minister} ESCALATE: {w.reason}", w.matched_id)
 
     names = [r.minister for r in valid]
     problems = []
@@ -74,7 +81,8 @@ def decide(results: Iterable[Any], required: Tuple[str, ...] = MINISTER_NAMES) -
     if malformed:
         problems.append(f"{malformed} malformed result(s)")
     if problems:
-        return SpeakerVerdict("ESCALATE", "Speaker", "incomplete minister results, failing closed: " + "; ".join(problems))
+        return SpeakerVerdict("ESCALATE", "Speaker", f"{INCOMPLETE_RULE}: incomplete minister results, failing closed: "
+                              + "; ".join(problems), INCOMPLETE_RULE)
 
     if tuple(required) == MINISTER_NAMES:
         return SpeakerVerdict("ALLOW", "Speaker", "all four ministers returned ALLOW")
