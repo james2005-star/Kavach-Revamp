@@ -100,7 +100,7 @@ view on, decision log file on. Five made-up secrets in gitleaks shapes, built at
 gitleaks really finds each). They are sent in a header, a URL, an export, a git remote, a written file that is
 then run, a web fetch, an MCP argument, the context, a tool output, a failure event, a sub-agent report, the
 final answer, a prompt, and six malformed requests. No value and no 12-character piece of one appears in any of
-41 places: every response, the decision records, the decision log file, all log lines, the logbook, the map's
+38 places (35 with the map off): every response, the decision records, the decision log file, all log lines, the logbook, the map's
 snapshot, feed and logbook copy, the demo pages, the session summary. Twins: an answer with no secret is the
 same object and still shows a harmless word of the command; with the step switched off the same call gives the
 same verdict, decider and rule ids (and does leak); a short piece is not withheld; a malformed request still
