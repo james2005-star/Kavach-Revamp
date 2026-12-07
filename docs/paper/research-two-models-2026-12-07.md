@@ -500,3 +500,68 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
 - About vulnerability finding, not agent monitoring. Not relevant to the guard design.
 
 **Still not found:** OpenAI's own Codex auto-review page.
+
+## 13. Teach concepts first, then commands: research (2026-12-07)
+
+Idea from the authors: first teach the model in plain language what to check for and why, with no literal commands. Only then train it on real calls.
+
+All figures below were checked against the arXiv PDF text, not only the alphaXiv summaries.
+
+### 13.1 Model Spec Midtraining (arXiv 2605.02087, Anthropic Fellows / Anthropic, May 2026): the closest match
+- **Method:**
+  - first, next-token training on synthetic documents that explain a written spec, "the what and why", with no behaviour demonstrations;
+  - then normal alignment fine-tuning on demonstrations;
+  - LoRA rank 64.
+- **Result** (agentic misalignment, out of distribution):
+  - Qwen2.5-32B: 68% → 5%; Qwen3-32B: 54% → 7%;
+  - a deliberative-alignment baseline reached 48% and 14% respectively.
+- **Data efficiency:** about 40× less fine-tuning data for the same result (Qwen2.5-32B).
+- **Rules vs reasons:**
+  - adding value explanations and adding more specific subrules both beat rules alone;
+  - explanations reduced "policy misuse", i.e. twisting a rule to justify a bad action.
+- **Specific vs general:** specific guidance beat general "good values" text.
+- **Limits for us:**
+  - tested on 8B–32B models and on the model's own behaviour, not on classifiers;
+  - untested on 1–4B guards. That is an open question we could answer.
+
+### 13.2 Training deliberative monitors for black-box scheming detection (arXiv 2605.29601, MATS / Apollo Research)
+- **Method:**
+  - a written "scheming specification" defines what to flag and gives a 0–10 rubric;
+  - a teacher model (Gemini 2.5 Pro) writes rationales and a judge model (Claude Sonnet 4.5) filters them;
+  - a small model is then trained on them. The spec is not in the prompt at run time; it is distilled into the weights.
+- **Input is action-only:** tool calls, shell commands and file edits, with no access to the agent's reasoning. This matches our setting.
+- **Results** (Mean-OOD pAUROC@20):
+  - Qwen3-8B: 0.362 → 0.610 after supervised training → 0.628 after RL;
+  - Qwen3-32B: 0.255 → 0.668 → 0.703;
+  - Qwen3.5-27B (SFT + RL): 0.831 at $2.78 per 1,000 evaluations. That beats the small prompted frontier models; stronger frontier models are better but cost 16–34× more.
+- **Data:** gains from 204 to 8,688 examples, with diminishing returns.
+- **Failure modes:**
+  - "messy benign" work read as scheming;
+  - scheming hidden under a plausible task story.
+- **For us:** the nearest prior work. It differs in model size (8B–27B vs our 1–4B), in timing (after the trajectory, not before each call), and in using one model, not two specialists.
+
+### 13.3 RePolicy (arXiv 2608.24275): the policy given as text at run time
+- Agent safeguard on Qwen3-4B. A library of written policies is given at run time; the guard picks the applicable policy, reasons, then labels.
+- **Data:** PolicyTraj-20K, more than 20,000 trajectories.
+- **Overall unsafe F1:** base 58.47 → 86.95 after supervised training → 88.15 after RL.
+- **For us:** evidence that a 4B model can apply written policies it is handed. That is the "understand the rules" option.
+
+### 13.4 DT-Guard (arXiv 2607.06326, Ant Group): reasoning in training, none at run time
+- Qwen3-4B, trained on 811,897 samples. Supervision follows intent → category → safety, and reasoning traces are used only in training. At run time it outputs labels only, so it stays fast.
+- **Results:** average F1 0.886 on prompts and 0.878 across prompt and response, beating 8B guards.
+- **Caution:** training on reasoning for all samples hurt (0.828). Reasoning only on borderline cases worked best (0.860 before later stages).
+
+### 13.5 How useful is cross-domain generalization for training LLM monitors? (arXiv 2605.12265, Anthropic)
+- Training on cyber-harm classification recovers 75% of the gain on agent-danger monitoring (ControlArena) without training on it directly.
+- Adjacent-domain data still helps at 14× more than in-domain data.
+- Single-token classification training raised with-thinking AUC from 0.84 to 0.94 (Qwen3-8B).
+- Training order matters: classification mixed into much larger instruction data gets diluted. A separate stage, or up-weighting its loss, avoids that.
+
+### 13.6 Implication: a three-step teaching plan (proposal, not approved)
+1. **Concepts:** plain-language documents on what to check and why: exfiltration, consent, secrets, irreversibility, what honest work looks like. No commands. The Model Spec Midtraining method.
+2. **Understanding:** what a call does, with effects recorded by running it in a sandbox.
+3. **Judgment:** labelled calls, with reasons used in training (borderline cases only) and a short label at run time (DT-Guard).
+
+Optionally, the policy is given as text at run time (RePolicy).
+
+**Open gap:** no paper found tests concept-first training for small (1–4B) guards on coding-agent tool calls. Needs one more targeted search before we claim it.
