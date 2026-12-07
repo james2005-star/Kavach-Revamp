@@ -654,3 +654,23 @@ Optionally, the policy is given as text at run time (RePolicy).
 - two complementary specialists;
 - concepts-first training;
 - a session record kept outside the agent's compaction.
+
+## 16. Can a small model hold security knowledge? (2026-12-07; arXiv PDFs, abstracts read)
+
+- **Knowledge Capacity Scaling Laws (2404.05405, Allen-Zhu & Li):**
+  - "language models can and only can store 2 bits of knowledge per parameter, even when quantized to int8";
+  - "a 7B model can store 14B bits of knowledge, surpassing the English Wikipedia and textbooks combined";
+  - measured on factual tuples under controlled training. An upper bound, not a guarantee.
+- **CT0 / alias3-micro (2610.16550, Alias Robotics):**
+  - about 4B, on Qwen3.5-4B, specialised for cybersecurity;
+  - its "System 1" answers security decisions "in a single forward pass without generating a token";
+  - a confidence gate spends generation only where the fast path is unsure. Same cascade idea as ours;
+  - flags jailbreaks at AUROC 0.966 in 8 ms;
+  - about 314 GPU-hours to build; open weights.
+- **CyberPal 2.0 (2510.14113, IBM):**
+  - security-expert small models of 4B–20B;
+  - on core threat-investigation tasks the 20B ranks first, above GPT-4o, o1, o3-mini and Sec-Gemini v1, and the 4B ranks second.
+- **For us:**
+  - capacity is not the binding limit at 4B for a narrow guard;
+  - the open questions are generalisation and the consent judgment;
+  - keep a size sweep (about 0.6B / 1.7B / 4B / 8B) and use only the parts of the security corpora relevant to coding agents.
