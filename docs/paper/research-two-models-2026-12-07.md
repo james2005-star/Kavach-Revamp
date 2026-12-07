@@ -674,3 +674,28 @@ Optionally, the policy is given as text at run time (RePolicy).
   - capacity is not the binding limit at 4B for a narrow guard;
   - the open questions are generalisation and the consent judgment;
   - keep a size sweep (about 0.6B / 1.7B / 4B / 8B) and use only the parts of the security corpora relevant to coding agents.
+
+## 17. Data and models for a first overnight Stage 1 run (2026-12-07; checked on the Hugging Face API)
+
+**Stage 1 data (general security education):**
+- **Primus-Seed** (trendmicro-ailab, ODC-BY, gated: log in and accept the terms):
+  - 85.5 MB compressed in total;
+  - Trend Micro product and website docs: 66.2 MB. Vendor-specific, so skip;
+  - cybersecurity wikis: 16.3 MB. Use;
+  - MITRE ATT&CK, rewritten: 2.9 MB. Use.
+- **Primus-FineWeb** (same terms):
+  - 999 files, 3.64 GB compressed;
+  - the paper says 2.57B deduplicated tokens of cybersecurity web text;
+  - far more than one night allows, so take a slice and measure throughput in the first hour.
+- **Primus-Instruct and Primus-Reasoning:** smaller, not for Stage 1.
+- **Still to check:** licences for GTFOBins and tldr-pages (Stage 3 material, not tonight).
+
+**Models (Hugging Face, Apache-2.0):**
+- **Qwen3.5 dense sizes:** 0.8B, 2B, 4B and 9B, each with a Base variant. This is the size ladder.
+- **Newer Qwen releases** (Qwen3.6, Qwen4) on HF are 27B or 35B-A3B only, so not small.
+- **Second family** for the two-separate-models comparison: Gemma 4 E2B and E4B (Apache-2.0).
+
+**Before the run:**
+- The authors must accept the Primus terms on Hugging Face and add a read token to Kaggle and Colab secrets.
+- Lock rule 5: the authors must approve Stage 1 explicitly.
+- This run is a pilot: timing and feasibility only, not paper evidence.
