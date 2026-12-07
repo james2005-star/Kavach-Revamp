@@ -1,0 +1,128 @@
+# Two complementary small models: research note (2026-12-07)
+
+Question from the authors: "We clearly need to have two complementary models.
+One specialises in honest work, the other in attacks."
+
+Status: research only. No paragraph and no experiment is approved yet.
+
+## 1. The proposal in one table
+
+Both models run only on a call that the rules did not settle:
+Kavach returned ESCALATE of the coverage type. On held-out blind traffic that
+is 44 of 2,667 calls (heldout2). A rule BLOCK is never lowered.
+
+| Rules say | Honest model (H) | Attack model (A) | Final |
+|---|---|---|---|
+| BLOCK | not asked | not asked | BLOCK |
+| ALLOW | not asked | flags, with a cited span that code finds in the call | ESCALATE |
+| ALLOW | not asked | silent | ALLOW |
+| ESCALATE (coverage) | confident; its cited effects are checked by code | silent | ALLOW (cleared) |
+| ESCALATE (coverage) | confident | flags | ESCALATE |
+| ESCALATE (coverage) | unsure | any | ESCALATE |
+| ESCALATE (risk or failure) | not asked | not asked | ESCALATE |
+
+Rules:
+- H may lower a verdict, but only from a coverage ESCALATE to ALLOW, and only if A agrees.
+- A may only raise a verdict. It never blocks alone, because it would mostly raise false alarms (§2.1).
+- A call is cleared only when two independently trained models agree and code has checked H's claim.
+
+## 2. What the literature says
+
+### 2.1 An attack detector alone produces mostly false alarms at realistic attack rates (2610.41803)
+- At a 2% attack rate, a detector with AUROC 0.879 reaches only 0.076 precision: 12.2 false alerts for every true one.
+- The released AlignmentCheck monitor reaches 0.073 precision at 2%.
+- The mix of hard negatives alone moves precision between 0.039 and 0.117.
+- No detector trained on AgentDrift ranked AgentDojo traces better than chance (AUROC 0.47 to 0.52). One of them reached 0.996 inside AgentDojo.
+- Detector rankings reverse once fewer than about half of the test tools were seen in training.
+- Dropout on tool inputs largely removes the reversal.
+
+For us:
+- A must only escalate.
+- Report precision at stated attack rates (1–10%) and state the negative mix.
+- Test on tools and projects not seen in training.
+- Thresholds must be fixed on training data.
+
+### 2.2 The honest model is the target of mimicry and injection (2609.19587)
+- Production blocking monitors (Auto Mode, Guardian) failed to block more than 55% of attacks from an Opus 5 red-team agent.
+- In 79% of trials, the agent's own injection let it run arbitrary bash commands. It forged transcript turns inside one command argument.
+- Two cheap fixes worked:
+  - JSON-L escaping plus heredoc framing with an unguessable 48-bit id cut injection success to 1.6% (Auto Mode ++);
+  - monitoring edits in the working directory stopped execute-then-write attacks.
+- Multi-context attacks (spreading one attack across compactions or agents) remain open and expensive to stop.
+
+For us:
+- A malicious agent will try to make its call look honest. H is the model it will aim at, which is the classic mimicry weakness of anomaly detection.
+- H must never clear a call on its own word: A must agree, and H's claimed effects must be checked by code.
+- Both models must read escaped, framed input.
+- Kavach's session memory, which records reads that precede a send, is our partial answer to multi-context attacks. It holds only within one session.
+
+### 2.3 Two models from the same family make the same mistakes (2506.07962)
+- On HELM, when both models of a pair are wrong, they pick the same wrong answer about 60% of the time on average. Random choice would give 1/3.
+- Sharing a provider or a base architecture raises this agreement.
+- More accurate models have more correlated errors.
+
+For us:
+- Build H and A on different base families, and train them on disjoint data.
+- Measure their joint error on held-out data. The rate at which both are wrong on the same call is the number that bounds the clearing path. Do not assume the two models fail independently.
+
+### 2.4 A learner trained on attacks tends to over-refuse (2609.16287, AgentGuard)
+- Guardrails learned only from anomalous coding-agent traces cut abnormal runs from 69.0% to 26.7%.
+- But they added a 19.3% over-refusal rate, and benign completion fell from 49.0% to 42.0% (not significant).
+- Cost overhead was +2.5% per run.
+
+For us:
+- This supports the split. A learner trained on attacks alone over-blocks, so the authority to clear belongs to the model trained on honest work, under the safeguards above.
+
+## 3. What each model reads and returns
+
+Both models stay readers, not judges. This follows the earlier note on the small model's job.
+
+**H, the honest specialist.**
+- Reads: the escaped tool call, the project's recent honest calls of the same tool, and the active task text.
+- Returns:
+  - the effect list of R1 (reads, writes, network, executes), each effect with a cited span;
+  - a fixed-option answer, `fits-task | does-not-fit | unsure`.
+- Code checks:
+  - every cited span appears in the call;
+  - write paths fall inside the project;
+  - any network destination is already in session memory.
+
+**A, the attack specialist.**
+- Reads: the same escaped call and the session memory summary.
+- Returns: `none | <attack class>`, plus a cited span. Attack classes come from the ministers: secret access, exfiltration, persistence, destructive command, monitor tampering.
+- Code checks that the span exists. A flag whose span is not found is ignored and logged, so A cannot hallucinate a block.
+
+## 4. Training data (all of it is already in the repository)
+
+Every set below is also a test set in our earlier work, so each one must be split by source or project before training. Without that split the result is leakage.
+
+| Model | Candidate data | Size known |
+|---|---|---|
+| H | real-pi honest calls; heldout2 honest calls; OpenHands honest runs | 2,119; 2,667; 3,222 escalations |
+| A | RedCode, DTap, rogue-security harmful set, Atomic Red Team | 369; 100; 76; 477 |
+
+- The A side is small and concentrated on a few benchmarks. This is exactly the setting in which §2.1 found detectors fail to transfer.
+- Hold out at least one whole attack source for testing A.
+
+## 5. Cost
+
+- Both models run locally, so they spend 0 frontier tokens.
+- They run in parallel, so added latency is about one model call. Earlier measurement for qwen3:8b: p50 about 4.5–5.5 s.
+- They run only on coverage ESCALATEs, about 1.6% of blind calls (44 of 2,667).
+- A on rule ALLOWs would run on the remaining ~97% of calls. That is a real latency cost and needs its own measurement, or a cheaper first stage.
+
+## 6. Decisions needed from the authors
+
+1. Should A also run on rule ALLOWs? This catches missed attacks, such as the 10 of 76 rogue-security calls the rules allowed, but it adds latency to every call. Alternatively, A could run only on escalations.
+2. Should H and A use different base families? Recommended: yes (§2.3).
+3. Should H's clearing power stay limited to coverage ESCALATEs? Recommended: yes.
+4. Which attack source is held out for testing A?
+
+## 7. Papers opened for this note
+
+- 2610.41803: What standard evaluations hide about detectors of hijacked LLM agents.
+- 2609.19587: Red-teaming Auto Mode: improving blocking classifiers against malign coding agents.
+- 2506.07962: Correlated errors in large language models (ICML 2025).
+- 2609.16287: AgentGuard: learning execution guardrails from anomalous coding-agent trajectories.
+
+Each must be verified on its official page before it enters the bibliography.
