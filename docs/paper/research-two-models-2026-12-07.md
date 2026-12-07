@@ -269,3 +269,64 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
 2. This directly supports the closing vision that providers should ship the tiny guard: Anthropic already runs one internally for chat.
 3. Diversity came from a different kind of signal (probe vs classifier), not a different model family. This is consistent with 2608.16190. For our pair, the two models' different jobs, inputs and authority are the source of diversity, not their lineage.
 4. Refusal figure mismatch: Table 1 gives 0.073% for the last generation, while the text cites 0.38% from Sharma et al. (2025). The measurement window or traffic likely differs. Quote each figure with its own source.
+
+## 12. Primary sources opened (2026-12-07)
+
+### 12.1 Constitutional Classifiers v1 (arXiv 2501.18837), read in full
+- How the cost is counted (App. A.2):
+  - token counts are averaged over 1,000 sampled Claude.ai input–output pairs;
+  - N = 19,322.88 input tokens per pair and M = 607.22 output tokens;
+  - chain-of-thought classifiers produce K_I = 232.52 tokens (input classifier) and K_O = 250.46 tokens (output classifier);
+  - tokens are priced at Anthropic API rates;
+  - prompt wrappers are assumed cached;
+  - whole outputs are classified, not streamed.
+- Tokens per pair (Table 2):
+  - constitutional input classifier: reads N tokens, writes 1;
+  - output classifier (value head): reads M tokens, writes 0.
+- Setup: classifiers fine-tuned from Claude 3.5 Haiku guard Claude 3.5 Sonnet (New).
+- Result: 23.7% inference overhead, the lowest of the baselines in Fig. 6C. Prompted Sonnet classifiers (0-shot, CoT, 32-shot) cost more.
+- Over-refusal:
+  - +0.38% refusals on 5K Claude.ai conversations;
+  - +3.4% blocks on a 1K chemistry WildChat set;
+  - false-positive rate 1.50% on MMLU-Chem and 26.05% on GPQA-Chem;
+  - about 1.74% false-positive rate on Claude.ai traffic for the improved system (§4.3).
+- Robustness:
+  - jailbreak success falls from 86% to under 5%;
+  - attack success rate: helpful-only about 16%, HHH about 14%, input classifier 2%, input + output 0.5%;
+  - red-teaming effort 4,720 hours (90% CI 3,242–7,417).
+- Use for us: the N/M/K token-accounting method is a ready template for measuring frontier tokens per tool call.
+
+### 12.2 Claude Code auto mode (anthropic.com/research/claude-code-auto-mode, 25 Mar 2026), read in full
+- Two layers:
+  - a server-side prompt-injection probe on tool outputs, which adds a warning to the agent's context;
+  - a transcript classifier on actions, running on Sonnet 4.6.
+- Tiers:
+  1. safe-tool allowlist and user rules;
+  2. in-project file edits skip the classifier;
+  3. the classifier handles everything else.
+- Classifier: stage 1 emits a single token and is told to err towards blocking; stage 2 uses chain of thought and runs only when stage 1 flags. Stage 2's prompt is almost entirely a cache hit from stage 1.
+- Reasoning-blind: the classifier sees user messages and tool calls only; assistant text and tool outputs are stripped.
+- Denials: after 3 in a row or 20 in total, the session escalates to the human; in headless mode it is terminated.
+- Data:
+  - 10,000 real internal tool calls;
+  - 52 real overeager actions;
+  - 1,000 synthetic exfiltration cases.
+- Error rates:
+
+  | | FPR, real traffic | FNR, real overeager | FNR, synthetic exfiltration |
+  |---|---|---|---|
+  | Stage 1 | 8.5% | 6.6% | 1.8% |
+  | Full pipeline | 0.4% | 17% | 5.7% |
+
+- Users accept 93% of manual permission prompts.
+- No figures for cost, tokens, latency, overhead or escalation share.
+- Admitted limits:
+  - the 17% misses are mostly about consent scope;
+  - the classifier is not a replacement for human review on high-stakes infrastructure;
+  - stripping context loses provenance.
+- Cites the Opus 4.6 system card, §6.2.1 and §6.2.3.3 (being read).
+- Use for us: the closest lab design to ours (allowlist tier, then a cheap single-token stage, then an expensive stage). A frontier model judges every tier-3 action, which is the cost we move to local models.
+
+### 12.3 Secondary articles on OpenAI's "20% of compute": not opened
+- All 7 hosts fail DNS from this session: The Register, tensorfeed, jahanzaib.ai, daily.dev, layer3labs, cellcog and substack. openai.com is blocked too.
+- Under rule 6 of the lock, the OpenAI figures stay unverified and unused.
