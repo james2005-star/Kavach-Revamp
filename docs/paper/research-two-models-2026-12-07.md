@@ -613,3 +613,44 @@ Optionally, the policy is given as text at run time (RePolicy).
 2. The guard must capture the user's task and constraints directly from genuine user messages (e.g. a user-prompt hook), never from the agent's summary. Summaries can drop rules, forge user turns (laundering) or carry attack plans (AISI momentum).
 3. Calls made right after a compaction need extra scrutiny. The test set should include post-compaction cases, which is where violations rise.
 4. The guard judges actions, not text, so relinked instructions are still caught when they become a tool call.
+
+## 15. Existing datasets for concepts and tool-call safety (2026-12-07; arXiv PDFs, abstracts read; licences still to verify)
+
+**Tool-call safety datasets with labels or diagnoses:**
+- **AgentDoG / ATBench (2601.18491, Shanghai AI Lab):**
+  - a three-part taxonomy of agent risk: source (where), failure mode (how), consequence (what);
+  - diagnoses root causes, including "seemingly safe but unreasonable actions";
+  - guard models at 4B, 7B and 8B; "All models and datasets are openly released" (GitHub AI45Lab/AgentDoG, HF collection).
+- **StepGuard / StepGen (2608.24777):**
+  - a step-level guard that checks tool actions before they run;
+  - StepGen generates safe and unsafe trajectories with the same context but different actions at the risky step. Good for hard honest cases;
+  - "comparable to GPT-5.4"; cuts attack success by 77.3% at a 2.8-point utility cost.
+- **ToolSafe / TS-Bench (2601.10156):** a step-level benchmark; TS-Guard detects unsafe calls before execution.
+- **AgentPolicyForge / PolicyGym (2610.28989, AWS):**
+  - 698 training scenarios and 254 held-out, human-reviewed test scenarios;
+  - tool calls are executed and outcomes recorded to judge compliance. Same idea as our sandbox labelling;
+  - every violating case uses a permitted tool.
+- **RePolicy / PolicyTraj-20K (2608.24275):** more than 20,000 trajectories with policy, rationale and label (see §13.3).
+- **Safety Sentry (2607.13594):** a three-way decision, EXECUTE / ASK / REFUSE, similar to our ALLOW / ESCALATE / BLOCK; a single decoding call.
+
+**Warning for us: ToolRosetta (2610.24055).**
+- Guards are evaluated on tidy JSON calls, but coding agents act through bash and code strings.
+- Under the shell form, four of five specialised guards' false-positive rates rise by 21–47 points; StepGuard does not move.
+- Frontier guards are stable.
+- For us: training and testing must use real shell strings, not JSON.
+
+**Concept corpora:** Primus (2502.11191, Trend Micro)
+- Cybersecurity pretraining, instruction and reasoning sets, released under ODC-BY and MIT.
+- Continued pretraining gave +15.9% on cyber benchmarks.
+- General security knowledge, not agent-specific.
+
+**Gap:**
+- No dataset found that explains concepts for coding-agent shell actions in plain language with reasons.
+- Most step-level sets use JSON tools in simulated apps (email, banking), not bash in a repository.
+
+**Novelty update:** pre-execution step-level guards already exist (StepGuard, TS-Guard, Safety Sentry). We cannot claim "first pre-execution guard". What remains ours:
+- small local models measured for cost;
+- shell-form coding-agent calls;
+- two complementary specialists;
+- concepts-first training;
+- a session record kept outside the agent's compaction.
