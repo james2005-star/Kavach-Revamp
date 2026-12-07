@@ -238,3 +238,34 @@ Not yet verified (openai.com and alignment.openai.com are blocked from this sess
   - Secondary sources say auto-review accounted for a majority of Codex Desktop token use inside OpenAI as of 30 Apr 2026.
   - They also say it is free for ChatGPT-signed-in users, while OpenAI's developer docs say it "can add to Codex usage".
 - These must be read on OpenAI's own pages before use.
+
+## 11. Constitutional Classifiers++ (arXiv 2601.04603, Anthropic, 8 Jan 2026), PDF read in full pp. 1–11
+
+Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs are given only in relative compute, not in tokens or dollars.
+
+**Cost breakdown** (Table 1). Overhead is relative to the last-generation system = 100. That system itself cost 23.7% of inference (Sharma et al. 2025).
+
+| System | Relative compute overhead | High-risk vulnerabilities per 1,000 queries | Production refusal rate |
+|---|---|---|---|
+| Last generation | 100.0 | 0.01871 | 0.073% |
+| Exchange classifier | 150.0 | 0.00885 | 0.038% |
+| Two-stage cascade | 27.8 | 0.00878 | 0.036% |
+| Production grade | 3.5 | 0.00505 | 0.050% |
+
+- 3.5% of 23.7% is about 0.8%, consistent with the "roughly 1%" on Anthropic's research page. This is our arithmetic, not a number stated in the paper.
+- Two-stage cascade: about 10% of traffic reaches the second stage, and the first stage is about 77% of the system's total cost (§4).
+- Production system:
+  - a linear probe on the protected model's own activations screens all traffic;
+  - about 5.5% of traffic is escalated to a classifier fine-tuned from Claude Haiku 4.5;
+  - the final score is 0.55·probe + 0.45·classifier.
+  - This is roughly 8x cheaper than the two-stage cascade and 40x cheaper than the exchange classifier (§6).
+  - Shadow deployment on Claude Sonnet 4.5 traffic, 1 Dec 2025 to 1 Jan 2026: flag rate 0.05%.
+- Probe cost (§5.1): an all-layer probe on Gemma 3 27B needs about 377K FLOPs per token, against about 8B FLOPs per token for a forward pass of a 4B model. That is "several orders of magnitude cheaper".
+- Probe plus external classifier had lower rank correlation (more independent errors) than two external classifiers (Fig. 3b), and the ensemble beat either alone (Fig. 3a).
+- In a cascade the probe "exceeds the robustness of the small classifier alone whilst simultaneously offering a 100x reduction in compute costs" (§5.3).
+
+**For us:**
+1. The labs' cheapest layer reads the protected model's activations, which only the provider can do. Users of a closed agent (a hook-based guard such as ours) cannot run it. Our local models are the outside-the-lab version of the cheap first stage.
+2. This directly supports the closing vision that providers should ship the tiny guard: Anthropic already runs one internally for chat.
+3. Diversity came from a different kind of signal (probe vs classifier), not a different model family. This is consistent with 2608.16190. For our pair, the two models' different jobs, inputs and authority are the source of diversity, not their lineage.
+4. Refusal figure mismatch: Table 1 gives 0.073% for the last generation, while the text cites 0.38% from Sharma et al. (2025). The measurement window or traffic likely differs. Quote each figure with its own source.
