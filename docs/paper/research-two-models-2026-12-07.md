@@ -139,3 +139,38 @@ Every set below is also a test set in our earlier work, so each one must be spli
 - 2609.16287: AgentGuard: learning execution guardrails from anomalous coding-agent trajectories.
 
 Each must be verified on its official page before it enters the bibliography.
+
+## 8. Follow-up research: one model or two specialists? (2026-12-07)
+
+### 8.1 Specialists beat one general guard of the same size (2605.30693, RouteGuard)
+- One guard model trained on all threat types suffers "task interference": different threats need different decision boundaries.
+- The specialists were all fine-tuned from the same 0.6B base (Qwen3Guard-0.6B), each on its own threat domain.
+- On agent safety, the 0.6B specialist scored 94.37 macro F1 against 80.64 for a general 0.6B guard. On cybersecurity it was 83.68 against 80.62.
+- Larger specialists (4B, 8B) added little over 0.6B.
+- Gains are mainly in naming the threat category. Plain safe/unsafe accuracy is nearly tied in-domain (89.21 vs 89.17 at 4B). Out of domain, the router system reached 86.76 against 83.13–84.77 for the fine-tuned general guards.
+- Five general experts that differed only in random seed gained little from routing.
+- For us: one base model with separate specialists trained on different data is a design that has worked before. Copies that differ only by seed do not specialise.
+- Caveat: their split is by threat domain, not honest work against attacks.
+- Option: Kavach's ministers already act as a router. A minister-specific attack specialist could be asked only when that minister is involved.
+
+### 8.2 The honest model must learn honest work that looks like an attack (2607.13075)
+- Detectors trained on broad harmful-vs-harmless data fell from AUROC 0.996–0.999 to 0.701–0.860 on matched pairs that share a topic.
+- At their transferred thresholds they blocked 0.686–0.986 of the legitimate same-topic requests.
+- Training on matched labels recovered the distinction.
+- For us: H must be trained on hard honest cases, meaning legitimate calls that Kavach's rules flagged. Examples are the 40 false BLOCKs on real-pi held-out and the POL-007 calls such as `sed -i` and `python3 -c`. Generic honest traffic is not enough.
+
+### 8.3 A detector of normal behaviour alone misses attacks (2607.13203, network intrusion detection, weaker evidence)
+- One-class baselines trained on normal traffic had low recall in this study: Isolation Forest 0.354 and One-Class SVM 0.344 on CICIDS2017.
+- Anchoring features on the benign class cut false alarms by 15–23% on attack-majority data while recall held.
+- For us: H alone would miss attacks. This supports pairing it with A.
+
+### 8.4 Sibling models fail together (2607.20464, workshop paper, marginal result)
+- After rotation, the excess structure left in 24 models' errors was marginal. It was tied to two near-duplicate sibling pairs and one model with a strong letter preference.
+- Shared seeds and shared few-shot prompts also created correlated errors.
+- For us: two adapters on one base are siblings, so keep the Pair D comparison. Evaluate the two models with independent seeds and no shared few-shot prompt.
+
+### 8.5 Not relied on
+- 2510.12455 (attack-specialised ensemble on NSL-KDD). The dataset is old, the meta-classifier is described as conceptual, and the scores are near-perfect. Not suitable as evidence.
+
+### 8.6 Gap
+- In what was found, no work compares a pair of honest and attack specialists against a single model for guarding agent tool calls.
