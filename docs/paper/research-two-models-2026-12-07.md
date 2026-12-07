@@ -324,7 +324,7 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
   - the 17% misses are mostly about consent scope;
   - the classifier is not a replacement for human review on high-stakes infrastructure;
   - stripping context loses provenance.
-- Cites the Opus 4.6 system card, §6.2.1 and §6.2.3.3 (being read).
+- Cites the Opus 4.6 system card, §6.2.1 and §6.2.3.3. Not opened: assets.claude.com is blocked from this session (DNS). Unverified.
 - Use for us: the closest lab design to ours (allowlist tier, then a cheap single-token stage, then an expensive stage). A frontier model judges every tier-3 action, which is the cost we move to local models.
 
 ### 12.3 Secondary articles on OpenAI's "20% of compute": not opened
