@@ -210,3 +210,31 @@ Cost figures available from these papers (verify on the official pages before us
   - Same-base Pair S is defensible; lineage is not what buys diversity.
   - A reviewer will ask whether the pair beats the best single model. RQ2 must test exactly that.
   - Our pair is asymmetric: different jobs, different authority. It is not an average of scores, which is our answer to this concern. It still has to be shown in data.
+
+## 10. What the labs themselves report about security cost (2026-12-07)
+
+Verified on the official page (read this session):
+- **Anthropic, Constitutional Classifiers** (arXiv 2501.18837, 31 Jan 2025)
+  - The abstract reports "a 23.7% inference overhead" and a 0.38% absolute rise in production-traffic refusals.
+  - Scope: jailbreak classifiers on chat traffic, not agent-action monitors.
+- **Anthropic, "Next-generation Constitutional Classifiers"** (research page, 9 Jan 2026)
+  - The first generation "increased compute costs by 23.7%".
+  - An exchange classifier alone came "at the cost of a 50% increase in compute".
+  - The final cascade, a cheap linear probe screening all traffic followed by heavier classifiers, adds "roughly 1% compute overhead if applied to Claude Opus 4.0 traffic".
+  - The refusal rate on harmless queries is 0.05%.
+  - The design point for us: a cheap first stage on everything and expensive stages only on what it flags.
+- **Anthropic, "How we built Claude Code auto mode"** (engineering blog, 25 Mar 2026)
+  - Two stages: a single-token filter, then reasoning only on flagged actions. Stage 2's prompt is almost entirely a cache hit from stage 1.
+  - False-positive rate 8.5% at stage 1 and 0.4% for the full pipeline (n = 10,000). False-negative rate 17% on real overeager actions (n = 52) and 5.7% on synthetic exfiltration (n = 1,000).
+  - Edits inside the project directory get no classifier call.
+  - The page gives no dollar or compute-overhead figure.
+
+Not yet verified (openai.com and alignment.openai.com are blocked from this session):
+- **OpenAI, "Pacing model development in an era of cyber-critical capabilities"** (18 Aug 2026, per secondary sources)
+  - Reportedly estimates monitoring overhead at about 20% of the inference compute it covers, varying by workload.
+  - Reportedly uses activation classifiers that escalate to more expensive automated investigators.
+  - Gleipnir (2611.35673) cites the same 20% figure.
+- **OpenAI, "Auto-review of agent actions"** (alignment blog)
+  - Secondary sources say auto-review accounted for a majority of Codex Desktop token use inside OpenAI as of 30 Apr 2026.
+  - They also say it is free for ChatGPT-signed-in users, while OpenAI's developer docs say it "can add to Codex usage".
+- These must be read on OpenAI's own pages before use.
