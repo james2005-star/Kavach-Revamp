@@ -183,3 +183,30 @@ Each must be verified on its official page before it enters the bibliography.
 
 ### 8.6 Gap
 - In what was found, no work compares a pair of honest and attack specialists against a single model for guarding agent tool calls.
+
+## 9. Frontier baseline without spending credits (2026-12-07)
+
+The idea: score our small models on public benchmarks that already publish
+frontier monitors' per-item results. That gives a head-to-head comparison on
+the same items for free.
+
+| Source | What is released | Frontier monitors scored | Caveats |
+|---|---|---|---|
+| MonitoringBench (2605.09684) | 2,644 attack trajectories (BashArena) with monitor scores, CC-BY 4.0. The authors calibrate on 416 honest trajectories; whether these are released must be checked. | 13 monitors on full trajectories; 7 monitors scoring each step | Labels are per trajectory, not per call. Must check whether it was used to build the old rules. |
+| SLEIGHT-Bench (2605.16626) | 40 attacks, each with a paired benign twin; gated dataset | Opus 4.6/4.7, Sonnet 4.6, Haiku 4.5, Gemini 3.1 Pro, GPT-5.5 (catch rates per attack in figures) | Small; built to evade monitors |
+| Gleipnir (2611.35673) | Code, teacher probabilities, weights (MIT); uses the six-benchmark OOD suite of Sinha et al. | Many monitors, each with cost per 1,000 evaluations | Most of its numbers are trajectory-level |
+
+Cost figures available from these papers (verify on the official pages before use):
+- MonitoringBench reports that one frontier full-trajectory monitor run over the benchmark costs about $500–$2,000. A stepwise run costs about $500–$5,000.
+- Gleipnir reports cost per 1,000 evaluations for every monitor it scored. Example: on SleightBench, GPT-6.1 Terra costs $15.49 per 1,000 evaluations and catches 55% of attacks at 1% false-positive rate.
+- Gleipnir cites an OpenAI estimate that monitoring costs about 20% of the inference compute it monitors. Still to verify on OpenAI's own page.
+
+### 9.1 A warning for "two models" (2608.16190)
+- 24 open-weight monitors from nine lineages were studied on backdoored code.
+- Monitors from different lineages did not detect better than same-lineage ones at matched skill (permutation p = 0.13).
+- Ensembles rarely beat their best single member.
+- Better monitors agree more, so they have less diversity to exploit.
+- For us:
+  - Same-base Pair S is defensible; lineage is not what buys diversity.
+  - A reviewer will ask whether the pair beats the best single model. RQ2 must test exactly that.
+  - Our pair is asymmetric: different jobs, different authority. It is not an average of scores, which is our answer to this concern. It still has to be shown in data.
