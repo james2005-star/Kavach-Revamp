@@ -34,3 +34,5 @@
   - **Prior exposure.** MITRE ATT&CK is public, so it is probably in the base model's pretraining data. Before training, A, B and C were already close.
   - **Small evidence.** One seed and one run. Set B is 16 blocks, about 16,000 tokens.
   - **Loss is not understanding.** It measures familiarity with text, not the ability to judge situations. A concept test with situation questions is needed.
+
+**Raw files.** `round1_pilot_run1/`: `metrics.json`, `data_summary.json` and `train_log.csv`, downloaded from the Kaggle output by the authors. The numbers match the table above. Held-out families are listed in `data_summary.json`: 22 families, including T1048 (Exfiltration Over Alternative Protocol) and T1098 (Account Manipulation).

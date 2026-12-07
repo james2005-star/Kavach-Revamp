@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "model": "Qwen/Qwen3.5-4B-Base",
+    "seq_len": 1024,
+    "epochs": 2,
+    "lr": 0.0001,
+    "grad_accum": 8,
+    "lora_rank": 16,
+    "targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "in_proj_qkv",
+      "in_proj_z",
+      "out_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "quick_test": false
+  },
+  "data_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "train_minutes": 22.4,
+  "optimiser_steps": 40,
+  "before": {
+    "A_train_sample": 2.321047509778608,
+    "B_heldout_families": 2.351131209566549,
+    "C_wikitext_control": 2.2005847158732714
+  },
+  "after": {
+    "A_train_sample": 2.0532635168986277,
+    "B_heldout_families": 2.160144304685249,
+    "C_wikitext_control": 2.1737977840401626
+  },
+  "change_percent": {
+    "A_train_sample": -11.54,
+    "B_heldout_families": -8.12,
+    "C_wikitext_control": -1.22
+  }
+}
