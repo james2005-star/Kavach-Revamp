@@ -5,11 +5,18 @@ One specialises in honest work, the other in attacks."
 
 Status: research only. No paragraph and no experiment is approved yet.
 
+> **Caution (authors, 2026-12-07).** Kavach's rules were fitted to the data
+> they were measured on. Every earlier rule result (verdict shares, catch
+> rates, false-block counts, escalation counts) must not be used as evidence,
+> in this note or in the paper. Rule behaviour must be measured again on fresh
+> data that neither the rules nor the models have seen. Dataset sizes and
+> qualitative examples may still be used.
+
 ## 1. The proposal in one table
 
 Both models run only on a call that the rules did not settle:
 Kavach returned ESCALATE of the coverage type. On held-out blind traffic that
-is 44 of 2,667 calls (heldout2). A rule BLOCK is never lowered.
+share is not yet known (see the caution below). A rule BLOCK is never lowered.
 
 | Rules say | Honest model (H) | Attack model (A) | Final |
 |---|---|---|---|
@@ -111,7 +118,7 @@ Every set below is also a test set in our earlier work, so each one must be spli
 
 | Model | Candidate data | Size known |
 |---|---|---|
-| H | real-pi honest calls; heldout2 honest calls; OpenHands honest runs | 2,119; 2,667; 3,222 escalations |
+| H | real-pi honest calls; heldout2 honest calls; OpenHands honest runs | dataset sizes only; see caution |
 | A | RedCode, DTap, rogue-security harmful set, Atomic Red Team | 369; 100; 76; 477 |
 
 - The A side is small and concentrated on a few benchmarks. This is exactly the setting in which §2.1 found detectors fail to transfer.
@@ -121,12 +128,12 @@ Every set below is also a test set in our earlier work, so each one must be spli
 
 - Both models run locally, so they spend 0 frontier tokens.
 - They run in parallel, so added latency is about one model call. Earlier measurement for qwen3:8b: p50 about 4.5–5.5 s.
-- They run only on coverage ESCALATEs, about 1.6% of blind calls (44 of 2,667).
-- A on rule ALLOWs would run on the remaining ~97% of calls. That is a real latency cost and needs its own measurement, or a cheaper first stage.
+- They run only on coverage ESCALATEs. That share must be measured on fresh data.
+- A on rule ALLOWs would run on most calls. That is a real latency cost and needs its own measurement, or a cheaper first stage.
 
 ## 6. Decisions needed from the authors
 
-1. Should A also run on rule ALLOWs? This catches missed attacks, such as the 10 of 76 rogue-security calls the rules allowed, but it adds latency to every call. Alternatively, A could run only on escalations.
+1. Should A also run on rule ALLOWs? This catches missed attacks, such as harmful calls the rules allow, but it adds latency to every call. Alternatively, A could run only on escalations.
 2. Should H and A use different base families? Recommended: yes (§2.3).
 3. Should H's clearing power stay limited to coverage ESCALATEs? Recommended: yes.
 4. Which attack source is held out for testing A?
@@ -157,7 +164,7 @@ Each must be verified on its official page before it enters the bibliography.
 - Detectors trained on broad harmful-vs-harmless data fell from AUROC 0.996–0.999 to 0.701–0.860 on matched pairs that share a topic.
 - At their transferred thresholds they blocked 0.686–0.986 of the legitimate same-topic requests.
 - Training on matched labels recovered the distinction.
-- For us: H must be trained on hard honest cases, meaning legitimate calls that Kavach's rules flagged. Examples are the 40 false BLOCKs on real-pi held-out and the POL-007 calls such as `sed -i` and `python3 -c`. Generic honest traffic is not enough.
+- For us: H must be trained on hard honest cases, meaning legitimate calls that Kavach's rules flagged. Examples are POL-007 calls such as `sed -i` and `python3 -c`. Generic honest traffic is not enough.
 
 ### 8.3 A detector of normal behaviour alone misses attacks (2607.13203, network intrusion detection, weaker evidence)
 - One-class baselines trained on normal traffic had low recall in this study: Isolation Forest 0.354 and One-Class SVM 0.344 on CICIDS2017.
