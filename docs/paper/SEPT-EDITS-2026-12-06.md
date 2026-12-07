@@ -142,3 +142,20 @@ Changed: the local-monitor `\final{}` no longer names its run. Removed: the Ackn
 
 The rewrite notes' list of `\final{}` items (`SEPT-REWRITE-NOTES.md` section 4) still uses the old RQ and section
 numbers. Read it with RQ2→RQ1, ..., RQ6→RQ5 and V-B→V-A, ..., V-F→V-E.
+
+## Follow-up fixes, 7 Dec 2026 (after the owner's review of the PDF)
+
+- **Fig. 2 (session maps) was clipped.** Long path labels ran past their boxes (`.../configs/api_tokens.json`,
+  `.../configs/jwt_secret.key`), the dashed boxes in the left column touched the panel edge, and the command labels
+  were taller than their pills. `figures/draw_map_pair.py` now shrinks each label until it fits its box, in width and
+  height, and keeps every box inside the panel edge. The figure was redrawn from the same map JSON
+  (`figures/mb-pair/map-*.json`). The figure's content did not change.
+- **Repetition in the text.** No passage prints twice, but three near-repeats were removed:
+  - Intro: "run published rules exactly as written. Source rules run *as written*, a source's own severity ..."
+    became "... exactly as written. Each source's own severity ...". The owner's wording is kept verbatim.
+  - Conclusion: the job-card sentence had been copied word for word from the intro's contribution (3). It now reads
+    "Neither rule-made nor AI-written job cards told honest runs from attack runs."
+  - Section III: "never removes it, so that a shared view never hides what a minister sees itself" became "never
+    removes anything".
+- Compile after the fixes: 10 pages, 0 errors, 0 undefined citations, 0 overfull boxes, 2 underfull (as before).
+  No number changed.

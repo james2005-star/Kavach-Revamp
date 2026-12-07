@@ -88,8 +88,8 @@ def draw(out_dir: str, honest: str, attack: str) -> int:
         col[c].sort(key=lambda i: (i not in hn, nodes[i]["kind"], short(nodes[i])))
 
     # geometry (axes fractions): inputs left, agent centre, outputs top right, command grid bottom right
-    XI, XA, XO = 0.165, 0.435, 0.80
-    WI, WA, WO = 0.325, 0.10, 0.37
+    XI, XA, XO = 0.172, 0.435, 0.797
+    WI, WA, WO = 0.32, 0.10, 0.37     # every box stays 0.012 inside the panel edge
     n_in = len(col["in"])
     top, bottom = 0.82, 0.03
     step = (top - bottom) / max(n_in, 1)
@@ -153,9 +153,16 @@ def draw(out_dir: str, honest: str, attack: str) -> int:
             if n["kind"] == "host":
                 lab = "host " + lab
             cmd = n["kind"] == "command"
-            ax.text(x - w / 2 + 0.012 if cmd else x, y, lab, ha="left" if cmd else "center", va="center",
-                    fontsize=5.0 if not cmd else 4.8,
-                    zorder=4, family="DejaVu Sans Mono" if n["kind"] in ("file", "command") else "DejaVu Sans")
+            t = ax.text(x - w / 2 + 0.012 if cmd else x, y, lab, ha="left" if cmd else "center", va="center",
+                        fontsize=5.0 if not cmd else 4.8,
+                        zorder=4, family="DejaVu Sans Mono" if n["kind"] in ("file", "command") else "DejaVu Sans")
+            # Shrink a label until it fits inside its box (long paths were cut at the box edge).
+            room = (w - (0.03 if cmd else 0.024)) * ax.get_window_extent().width
+            hroom = h * 0.92 * ax.get_window_extent().height
+            rend = ax.figure.canvas.get_renderer()
+            while t.get_fontsize() > 3.2 and (t.get_window_extent(rend).width > room
+                                              or t.get_window_extent(rend).height > hroom):
+                t.set_fontsize(t.get_fontsize() - 0.1)
 
         def edge_pts(a, b):
             (x1, y1), (x2, y2) = pos[a], pos[b]
