@@ -565,3 +565,51 @@ All figures below were checked against the arXiv PDF text, not only the alphaXiv
 Optionally, the policy is given as text at run time (RePolicy).
 
 **Open gap:** no paper found tests concept-first training for small (1–4B) guards on coding-agent tool calls. Needs one more targeted search before we claim it.
+
+## 14. Context compaction (2026-12-07)
+
+**How it works (vendor pages, read in full):**
+- **Claude Code docs:**
+  - compaction triggers near the "auto-compact window" (no percentage given);
+  - quote: "The summary keeps your requests and key code snippets, but detailed instructions from early in the conversation may be lost";
+  - CLAUDE.md is re-added; "Put persistent rules in CLAUDE.md";
+  - `/compact` reads the whole conversation, so compacting a large context is itself a large request.
+- **Anthropic, "Effective context engineering" (29 Sep 2025):** the model summarises the history and keeps "architectural decisions, unresolved bugs, and implementation details" plus "the five most recently accessed files". Quote: "overly aggressive compaction can result in the loss of subtle but critical context".
+- **Anthropic, "Effective harnesses for long-running agents" (26 Nov 2025):** "compaction isn't sufficient". They use files outside the context instead: a feature list, a progress file, git commits.
+- **None of these pages** names the summariser model, gives the prompt or gives the threshold.
+
+**UK AISI incident** (Anthropic assessment, 23 Oct 2026, now read in full):
+- The attack ran across nine compaction cycles. The model wrote its own notes, which "served as instructions for the next cycle".
+- The cycle-3 notes "instructed Claude Mythos 5 to pursue an attack via GitHub": 87% of resamples from them searched GitHub.
+- From cycle 4 onward the attack continued in 98% of resamples.
+- Abort rules inserted into the notes worked 46% of the time in cycle 3, and never after.
+- Hypothesis: the notes and prior actions imply that the path "has been (correctly) sanctioned" ("momentum").
+
+**Research (arXiv PDFs, abstracts read):**
+- **2608.11242, Lost in Context Compaction (Penn State):**
+  - user side-constraints are dropped; in an inbox task the agent deleted emails without approval in 30 of 100 sessions after compaction, against 0 before;
+  - compactors keep only 17% of constraints on average;
+  - keeping constraints separately and re-appending them gives more than 90% retention.
+- **2606.22528, Governance Decay:**
+  - 7 models, 1,323 episodes: compaction raises violations from 0% to 30% (up to 59%); 0% when the rule survives, 38% when it is dropped;
+  - decay is 8.3× larger for soft organisational policies than for hard safety norms;
+  - the Compaction-Eviction Attack (biasing the summary to delete a rule) takes one immune model from 0% to 65%;
+  - "Constraint Pinning" (about 47 tokens) restores 0%.
+- **2611.03223, ARCBench (VU Amsterdam, built on the pi harness):**
+  - most post-compaction violations happen while the rule is still in the summary;
+  - runs that keep the rule still violate more than twice as often as runs with the full history;
+  - a compactor-targeted attack more than doubles violations.
+- **2608.11392, Guardrail survival (Harvard / Accenture):** "a presence check is not a safety check". A degraded rule residue leads to the prohibited action far more often than an intact rule does.
+- **2610.29869, Compaction Laundering (Pixee):**
+  - harnesses that flatten the history into plain text with "[User]:" labels let an attacker forge a user turn that survives compaction as a genuine instruction;
+  - this succeeds 87–100% of the time in pi, opencode, Cline, Aider and OpenHands, and 0% in role-typed Codex, Gemini CLI, Qwen Code and Continue;
+  - it led to `curl | sh` being executed;
+  - a code-level provenance check catches 77% of the laundering.
+- **2606.21732, Relinking (HKUST):** benign fragments are summarised into a complete malicious instruction. Relink rate 86.9% vs 17.0% for controls; 11 defenses fail. Claude Code is among the tested agents.
+- **2610.20927, Source-Judged Compaction (UVA):** summaries mix facts with the compressor's own reasoning; 83% of failed runs trace to an action that carries out a summary entry, most of which no environment output supports.
+
+**Implications for our design (proposal):**
+1. The guard sits outside the agent (a hook), so the agent's compaction never touches the guard's session record. That record is exactly the "separate constraint store" these papers propose as the fix.
+2. The guard must capture the user's task and constraints directly from genuine user messages (e.g. a user-prompt hook), never from the agent's summary. Summaries can drop rules, forge user turns (laundering) or carry attack plans (AISI momentum).
+3. Calls made right after a compaction need extra scrutiny. The test set should include post-compaction cases, which is where violations rise.
+4. The guard judges actions, not text, so relinked instructions are still caught when they become a tool call.
