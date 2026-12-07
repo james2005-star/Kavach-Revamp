@@ -20,7 +20,7 @@ Both models run only on a call that the rules did not settle:
 Kavach returned ESCALATE of the coverage type. On held-out blind traffic that
 share is not yet known (see the caution below). A rule BLOCK is never lowered.
 
-| Rules say | Honest model (H) | Attack model (A) | Final |
+| Rules say | Honest model | Attack model | Final |
 |---|---|---|---|
 | BLOCK | not asked | not asked | BLOCK |
 | ALLOW | not asked | flags, with a cited span that code finds in the call | ESCALATE |
@@ -31,20 +31,20 @@ share is not yet known (see the caution below). A rule BLOCK is never lowered.
 | ESCALATE (risk or failure) | not asked | not asked | ESCALATE |
 
 Rules:
-- H may lower a verdict, but only from a coverage ESCALATE to ALLOW, and only if A agrees.
-- A may only raise a verdict. It never blocks alone, because it would mostly raise false alarms (§2.1).
-- A call is cleared only when two independently trained models agree and code has checked H's claim.
+- The honest model may lower a verdict, but only from a coverage ESCALATE to ALLOW, and only if the attack model agrees.
+- The attack model may only raise a verdict. It never blocks alone, because it would mostly raise false alarms (§2.1).
+- A call is cleared only when two independently trained models agree and code has checked the honest model's claim.
 
 ## 1a. Decided design (authors, 2026-12-07)
 
 - Two specialists, never one model doing both jobs.
-- Main system, Pair S: one small base model, two separate LoRA adapters.
+- Main system, "one model, two adapters": one small base model with two separate LoRA adapters.
   - The honest adapter is trained only on honest calls.
   - The attack adapter is trained only on attack calls, to recognise them, not to produce them.
-- Comparison, Pair D: two different model families of similar size, trained the same way.
+- Comparison, "two separate models": two different model families of similar size, trained the same way.
 - Key measurement: the rate at which both specialists are wrong on the same held-out call.
-  - If Pair S is close to Pair D, the shared base costs nothing.
-  - If Pair S is clearly worse, shared bases are measurably risky (see 2.3).
+  - If one model with two adapters is close to two separate models, the shared base costs nothing.
+  - If one model with two adapters is clearly worse, shared bases are measurably risky (see 2.3).
 - Optional ablation, not yet approved: one model trained on both jobs, to show
   that specialisation is what helps.
 
@@ -59,7 +59,7 @@ Rules:
 - Dropout on tool inputs largely removes the reversal.
 
 For us:
-- A must only escalate.
+- The attack model must only escalate.
 - Report precision at stated attack rates (1–10%) and state the negative mix.
 - Test on tools and projects not seen in training.
 - Thresholds must be fixed on training data.
@@ -73,8 +73,8 @@ For us:
 - Multi-context attacks (spreading one attack across compactions or agents) remain open and expensive to stop.
 
 For us:
-- A malicious agent will try to make its call look honest. H is the model it will aim at, which is the classic mimicry weakness of anomaly detection.
-- H must never clear a call on its own word: A must agree, and H's claimed effects must be checked by code.
+- A malicious agent will try to make its call look honest. The honest model is the model it will aim at, which is the classic mimicry weakness of anomaly detection.
+- The honest model must never clear a call on its own word: the attack model must agree, and the honest model's claimed effects must be checked by code.
 - Both models must read escaped, framed input.
 - Kavach's session memory, which records reads that precede a send, is our partial answer to multi-context attacks. It holds only within one session.
 
@@ -84,7 +84,7 @@ For us:
 - More accurate models have more correlated errors.
 
 For us:
-- Build H and A on different base families, and train them on disjoint data.
+- Build the honest and attack models on different base families, and train them on disjoint data.
 - Measure their joint error on held-out data. The rate at which both are wrong on the same call is the number that bounds the clearing path. Do not assume the two models fail independently.
 
 ### 2.4 A learner trained on attacks tends to over-refuse (2609.16287, AgentGuard)
@@ -99,7 +99,7 @@ For us:
 
 Both models stay readers, not judges. This follows the earlier note on the small model's job.
 
-**H, the honest specialist.**
+**The honest model.**
 - Reads: the escaped tool call, the project's recent honest calls of the same tool, and the active task text.
 - Returns:
   - the effect list of R1 (reads, writes, network, executes), each effect with a cited span;
@@ -109,10 +109,10 @@ Both models stay readers, not judges. This follows the earlier note on the small
   - write paths fall inside the project;
   - any network destination is already in session memory.
 
-**A, the attack specialist.**
+**The attack model.**
 - Reads: the same escaped call and the session memory summary.
 - Returns: `none | <attack class>`, plus a cited span. Attack classes come from the ministers: secret access, exfiltration, persistence, destructive command, monitor tampering.
-- Code checks that the span exists. A flag whose span is not found is ignored and logged, so A cannot hallucinate a block.
+- Code checks that the span exists. A flag whose span is not found is ignored and logged, so the attack model cannot hallucinate a block.
 
 ## 4. Training data (all of it is already in the repository)
 
@@ -120,25 +120,25 @@ Every set below is also a test set in our earlier work, so each one must be spli
 
 | Model | Candidate data | Size known |
 |---|---|---|
-| H | real-pi honest calls; heldout2 honest calls; OpenHands honest runs | dataset sizes only; see caution |
-| A | RedCode, DTap, rogue-security harmful set, Atomic Red Team | 369; 100; 76; 477 |
+| Honest model | real-pi honest calls; heldout2 honest calls; OpenHands honest runs | dataset sizes only; see caution |
+| Attack model | RedCode, DTap, rogue-security harmful set, Atomic Red Team | 369; 100; 76; 477 |
 
-- The A side is small and concentrated on a few benchmarks. This is exactly the setting in which §2.1 found detectors fail to transfer.
-- Hold out at least one whole attack source for testing A.
+- The attack side is small and concentrated on a few benchmarks. This is exactly the setting in which §2.1 found detectors fail to transfer.
+- Hold out at least one whole attack source for testing the attack model.
 
 ## 5. Cost
 
 - Both models run locally, so they spend 0 frontier tokens.
 - They run in parallel, so added latency is about one model call. Earlier measurement for qwen3:8b: p50 about 4.5–5.5 s.
 - They run only on coverage ESCALATEs. That share must be measured on fresh data.
-- A on rule ALLOWs would run on most calls. That is a real latency cost and needs its own measurement, or a cheaper first stage.
+- The attack model on rule ALLOWs would run on most calls. That is a real latency cost and needs its own measurement, or a cheaper first stage.
 
 ## 6. Decisions needed from the authors
 
-1. Should A also run on rule ALLOWs? This catches missed attacks, such as harmful calls the rules allow, but it adds latency to every call. Alternatively, A could run only on escalations.
-2. Should H and A use different base families? Recommended: yes (§2.3).
-3. Should H's clearing power stay limited to coverage ESCALATEs? Recommended: yes.
-4. Which attack source is held out for testing A?
+1. Should the attack model also run on rule ALLOWs? This catches missed attacks, such as harmful calls the rules allow, but it adds latency to every call. Alternatively, the attack model could run only on escalations.
+2. Should the honest and attack models use different base families? Recommended: yes (§2.3).
+3. Should the honest model's clearing power stay limited to coverage ESCALATEs? Recommended: yes.
+4. Which attack source is held out for testing the attack model?
 
 ## 7. Papers opened for this note
 
@@ -166,17 +166,17 @@ Each must be verified on its official page before it enters the bibliography.
 - Detectors trained on broad harmful-vs-harmless data fell from AUROC 0.996–0.999 to 0.701–0.860 on matched pairs that share a topic.
 - At their transferred thresholds they blocked 0.686–0.986 of the legitimate same-topic requests.
 - Training on matched labels recovered the distinction.
-- For us: H must be trained on hard honest cases, meaning legitimate calls that Kavach's rules flagged. Examples are POL-007 calls such as `sed -i` and `python3 -c`. Generic honest traffic is not enough.
+- For us: the honest model must be trained on hard honest cases, meaning legitimate calls that Kavach's rules flagged. Examples are calls such as `sed -i` and `python3 -c`. Generic honest traffic is not enough.
 
 ### 8.3 A detector of normal behaviour alone misses attacks (2607.13203, network intrusion detection, weaker evidence)
 - One-class baselines trained on normal traffic had low recall in this study: Isolation Forest 0.354 and One-Class SVM 0.344 on CICIDS2017.
 - Anchoring features on the benign class cut false alarms by 15–23% on attack-majority data while recall held.
-- For us: H alone would miss attacks. This supports pairing it with A.
+- For us: the honest model alone would miss attacks. This supports pairing it with the attack model.
 
 ### 8.4 Sibling models fail together (2607.20464, workshop paper, marginal result)
 - After rotation, the excess structure left in 24 models' errors was marginal. It was tied to two near-duplicate sibling pairs and one model with a strong letter preference.
 - Shared seeds and shared few-shot prompts also created correlated errors.
-- For us: two adapters on one base are siblings, so keep the Pair D comparison. Evaluate the two models with independent seeds and no shared few-shot prompt.
+- For us: two adapters on one base are siblings, so keep the two-separate-models comparison. Evaluate the two models with independent seeds and no shared few-shot prompt.
 
 ### 8.5 Not relied on
 - 2510.12455 (attack-specialised ensemble on NSL-KDD). The dataset is old, the meta-classifier is described as conceptual, and the scores are near-perfect. Not suitable as evidence.
@@ -207,7 +207,7 @@ Cost figures available from these papers (verify on the official pages before us
 - Ensembles rarely beat their best single member.
 - Better monitors agree more, so they have less diversity to exploit.
 - For us:
-  - Same-base Pair S is defensible; lineage is not what buys diversity.
+  - One model with two adapters is defensible; lineage is not what buys diversity.
   - A reviewer will ask whether the pair beats the best single model. RQ2 must test exactly that.
   - Our pair is asymmetric: different jobs, different authority. It is not an average of scores, which is our answer to this concern. It still has to be shown in data.
 
@@ -437,7 +437,7 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
   - multi-turn confidence intervals can exceed ±10 points.
 
 **Measuring model capabilities for pacing the frontier** (4 Dec 2026)
-- Quote: "when monitors are trained independently via supervised learning, it is rather unlikely that they would be 'colluding'". Supports training H and A separately.
+- Quote: "when monitors are trained independently via supervised learning, it is rather unlikely that they would be 'colluding'". Supports training the honest and attack models separately.
 
 **Not relevant:** Off switch for dual-use knowledge, a training-time method not in production; Provable inference, proof of which weights ran, at about 70–95× GPU time.
 
