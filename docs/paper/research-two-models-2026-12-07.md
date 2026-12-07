@@ -445,3 +445,58 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
 - No Anthropic article gives a per-action token or dollar cost for agent security.
 - The only overhead figures are for chat classifiers: 23.7% (v1), about 50% (exchange classifier) and about 1% (probe cascade).
 - For agents, Anthropic samples about 10% of actions with a frontier monitor (system card §6.2.1) and says the inspector "can be a small, fast model".
+
+### 12.6 Previously blocked sources, now read (2026-12-07; downloaded with curl after the network was opened)
+
+**Cost-Effective Constitutional Classifiers via Representation Re-use** (alignment.anthropic.com/2025/cheap-monitors/; Cunningham, Peng, Wei et al.), read in full
+- **Scope:** chat jailbreaks (bioweapons prompts) only. No agents and no tool calls. Prompt classifiers only.
+- **Baseline cost:** Claude 3.5 Haiku guarding 3.5 Sonnet "increases inference costs by approximately 25%".
+- **Methods and costs** (as a share of policy-model compute):
+  - linear probes on activations: an EMA probe at about 0.1% matches a dedicated classifier with 2% of the parameters;
+  - retraining one final layer: about 4.25% overhead, matching a dedicated model a quarter of the size;
+  - dedicated small models from the same family: XS 0.6%, S 2%, M 9%, L 25%.
+- **Costs are illustrative:** "we cannot report the actual costs" for commercial reasons. The paper uses parameter counts and Llama-3-70B layer counts as proxies.
+- **Two-stage cascade:**
+  - cost = stage 1 + f × stage 2, where f is the share of harmless traffic passed on;
+  - the probe as first stage cuts cost by more than 10× without significant loss;
+  - the cascade sometimes beats the strongest model alone, "caused by uncorrelated errors in the models". This supports pairing complementary models.
+- **Data:**
+  - training: about 70,000 synthetic prompts (half harmful);
+  - test: about 4,000 transformed and 2,500 red-team harmful prompts, plus WildChat and OR-Bench Hard as harmless;
+  - metric: log-space AUROC over false-positive rates 1e-3 to 1e-1. A good metric for us too.
+- **Limitations:**
+  - no adaptive attacks;
+  - a cascade "may open up new attacks": if the weak model is sure, the strong one never sees the input;
+  - "Larger volumes of data, or ... model distillation, may tip the balance towards the use of small models." Left open; this is our question.
+
+**Monitoring computer use via hierarchical summarization** (alignment.anthropic.com, Sumers et al.)
+- Design: summarise each interaction (up to hundreds of thousands of tokens) into a few hundred tokens, then summarise many summaries per user. Harm tiers are added to triage for human review.
+- Offline and usage-level. No cost figures in the first 9 KB read.
+
+**OpenAI, "Pacing model development in an era of cyber-critical capabilities"** (18 Aug 2026; openai.com/index/pacing-model-development-cyber-capabilities/). Verbatim:
+- "These safeguards require meaningful compute. Our current estimates put monitoring overhead at roughly 20% of the inference compute being monitored, though the cost varies substantially across training and evaluation workloads."
+- Design: "activation classifiers ... that run at every sampled token and escalate potential concerns to increasingly sophisticated and high-compute automated investigators."
+- Alert target within 30 minutes. Scope: research clusters (training and eval). The **20% figure is now VERIFIED.**
+
+**OpenAI, "How we monitor internal coding agents for misalignment"** (19 Mar 2026; Williams, Sun, Sekhar, Carroll, Robinson, Kivlichan)
+- Monitor: "powered by GPT-5.4 Thinking at maximum reasoning effort". It reads the full conversation, including chains of thought and tool calls and outputs.
+- It is asynchronous and reviews interactions "within 30 minutes of completion".
+- Scale:
+  - "tens of millions of internal agentic coding trajectories" over five months;
+  - about 1,000 moderate-severity alerts and zero at the highest severity;
+  - fewer than 0.1% of traffic (bespoke or local setups) is outside coverage.
+- It flagged every interaction that employees reported. False-negative rate: "we still can't confidently quantify".
+- Behaviour categories:
+  - common (under 1% of traffic): circumventing restrictions, e.g. aliases to force-push or base64-encoded commands; deception about tool results; concealing uncertainty;
+  - rare but high severity: unauthorized data transfer; destructive actions (deleting cloud data, killing processes, restarting GPU clusters);
+  - very rare: inbound and outbound prompt injection;
+  - none seen: sandbagging, sabotage, scheming.
+- Future work: "synchronous blocking"; they "expect to continue using our most powerful models for this task".
+- No cost figure.
+
+**red.anthropic.com/2026/cvd/** (vulnerability disclosure dashboard, as of 2 Nov 2026)
+- 37,966 candidate findings → 6,376 reviewed by firms → 6,009 confirmed valid (94.2%) → 5,087 disclosed across 680 projects → 629 patched.
+- Human triage is "the rate limiting step".
+- About vulnerability finding, not agent monitoring. Not relevant to the guard design.
+
+**Still not found:** OpenAI's own Codex auto-review page.
