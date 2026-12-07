@@ -1,0 +1,149 @@
+% =============================================================================
+% COMPSAC 2027, SEPT symposium. Full paper: 10 pages INCLUDING references.
+% Double-blind: no names, no repository links, own earlier work in third person.
+% AI use must be disclosed in the acknowledgments.
+%
+% STATUS: skeleton. Grey "Plan" boxes say what each section must contain and
+% which evidence it waits for. Delete each box once its section is written.
+% Rules: every number from a source we opened (LOCK rule 6); plain names, no
+% project jargon (LOCK rule 7); no pre-2026-12-07 Kavach results (LOCK rules 1-2).
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+
+\newcommand{\plan}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+  \color{gray}\small\itshape Plan: #1}}\par}
+\newcommand{\pages}[1]{{\color{gray}\small [budget: #1 pages]}}
+
+\begin{document}
+
+\title{Security Shouldn't Cost a Token:\\
+Guarding AI Coding Agents with Two Small Specialist Models}
+
+\author{\IEEEauthorblockN{Anonymous Authors}
+\IEEEauthorblockA{Submission for double-blind review}}
+
+\maketitle
+
+\begin{abstract}
+\plan{Write last (about 150--200 words). Problem: agents run tool calls; lab
+monitors are costly, sampled or after the fact. Approach: rules in front, a
+session record outside the agent, two small specialist models taught concepts
+first. Headline numbers: catch rate at a fixed false-alarm rate, and cost per
+check. Waits for: final results.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agents, coding agents, runtime monitoring, guard models, small language models, security
+\end{IEEEkeywords}
+
+% -----------------------------------------------------------------------------
+\section{Introduction}\label{sec:intro} \pages{1.25}
+\plan{
+(1) Coding agents run shell commands, edit files and call the network on a
+developer's machine; one wrong step can leak secrets or damage a repository.
+(2) Labs guard agents with frontier models, and say this is costly. Verified
+figures (research notes \S12): OpenAI, monitoring overhead ``roughly 20\% of
+the inference compute being monitored''; its internal coding-agent monitor
+reviews actions afterwards (alerts within 30 minutes). Anthropic: Constitutional
+Classifiers +23.7\% compute, about 1\% only with a cheap-first cascade; an
+internal Claude Code pilot sampled about 10\% of actions with a frontier monitor.
+(3) Gap: no published guard checks every coding-agent action before it runs, at
+a measured near-zero cost, on shell-form calls.
+(4) Our approach in one paragraph.
+(5) Contributions (3--4 bullets) and research questions (below).
+Ready to draft now; final numbers filled in later.}
+
+\plan{Research questions (PROPOSED, to confirm):
+RQ1 Detection: do two small specialists catch attacks while sparing honest work,
+at a fixed false-alarm rate, against rules alone, existing guards and a frontier monitor?
+RQ2 Cost: what does one check cost (latency, memory, money) at 0.8B--9B, against frontier monitors?
+RQ3 Concepts first: does teaching concepts before judgments help on commands never seen in training?
+RQ4 Structure: one model with two adapters versus two separate models versus a single guard.
+RQ5 Session record: does a record kept outside the agent catch multi-step attacks that the agent's own summary loses?
+Five may be too many for 10 pages; RQ4 and RQ5 could become ablations.}
+
+% -----------------------------------------------------------------------------
+\section{Background and Threat Model}\label{sec:threat} \pages{0.75}
+\plan{
+Setting: a coding agent with tools (shell, files, network); a hook that sees
+each tool call before it runs. Three threats: (a) multi-step attacks, e.g.\ read
+a secret then send it out; (b) overeager actions beyond the user's task;
+(c) instructions injected through files or web pages. Out of scope: claims about
+detecting scheming; attacks on the guard's own machine. Compaction: agents
+summarise their own history and lose constraints (research notes \S14), which is
+why the session record lives outside the agent. Ready to draft now.}
+
+% -----------------------------------------------------------------------------
+\section{Related Work}\label{sec:related} \pages{1.0}
+\plan{
+Four groups. (1) Lab monitors and their cost (Constitutional Classifiers,
+auto mode, system-card monitoring, OpenAI monitoring). (2) Guard models for
+agent steps: StepGuard (key baseline), ToolSafe, AgentDoG, RePolicy, DT-Guard,
+Safety Sentry; ToolRosetta (shell-form weakness). (3) Cheap monitors: probes and
+cascades. (4) Concepts-first training: Model Spec Midtraining, deliberative
+monitors, cross-domain transfer. Also rule-based guards (CARE, AgentTrust):
+abstract-only so far, must be read in full before citing (LOCK rule 6).
+Every bib entry verified on its official page before it goes in refs.bib.
+Ready to draft now from the research notes.}
+
+% -----------------------------------------------------------------------------
+\section{Design}\label{sec:design} \pages{1.5}
+\plan{
+Figure 1: pipeline. Tool call $\rightarrow$ cheap rules (obvious cases) $\rightarrow$
+session record (secrets read, files touched, destinations, user task and limits
+taken from genuine user messages) $\rightarrow$ the honest model and the attack
+model $\rightarrow$ combined verdict. Main build: one model, two adapters.
+Comparison: two separate models. How the two verdicts combine (to decide).
+One-word verdicts, not written reasons (pilot: a reason adds 1.5--3\,s per check).
+Waits for: design approval of the combination rule.}
+
+% -----------------------------------------------------------------------------
+\section{Teaching the Guards}\label{sec:training} \pages{1.25}
+\plan{
+Four rounds. (1) General security knowledge as prose, no commands: MITRE ATT\&CK;
+GTFOBins turned into concept passages from all 11 tags. (2) Our security guide:
+concepts with reasons, risky-but-fine and fine-but-risky examples, sources;
+reviewed and frozen (date and hash) before any test data exists. (3) What
+commands do: honest and risky uses of the same programs. (4) Judgment: each
+adapter on its own side. Data licences (GTFOBins GPL-3: to check).
+Waits for: the guide, rounds 3--4 data.}
+
+% -----------------------------------------------------------------------------
+\section{Evaluation Setup}\label{sec:eval} \pages{1.0}
+\plan{
+Fresh test data unseen by rules and models; commands and programs held out from
+training. Baselines: rules alone, one guard, StepGuard, a frontier-model monitor.
+Metrics: catch rate at a fixed false-alarm rate (report the honest/attack mix),
+cost per check (latency, memory, \$), on at least two hardware types (T4 alone
+is misleading: see pilot notes). Waits for: test data source decision.}
+
+% -----------------------------------------------------------------------------
+\section{Results}\label{sec:results} \pages{1.75}
+\plan{One subsection per RQ. Nothing from the 2026-12-07 Kaggle pilots goes
+here as evidence; they were pipeline checks. Waits for: all final runs.}
+
+% -----------------------------------------------------------------------------
+\section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
+\plan{Where small guards fail; hardware dependence of cost; threats to validity
+(data overlap with pretraining, synthetic attacks); what a deployment would need.}
+
+% -----------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion} \pages{0.25}
+\plan{Three sentences. Write last.}
+
+% -----------------------------------------------------------------------------
+\section*{Acknowledgment}
+\plan{Required AI-use disclosure: which tool, which sections, how much.
+Funding if any. Keep anonymous for review.}
+
+\bibliographystyle{IEEEtran}
+% \bibliography{refs}   % enable once refs.bib holds verified entries
+
+\end{document}
