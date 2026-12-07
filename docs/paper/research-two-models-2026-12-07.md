@@ -324,9 +324,38 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
   - the 17% misses are mostly about consent scope;
   - the classifier is not a replacement for human review on high-stakes infrastructure;
   - stripping context loses provenance.
-- Cites the Opus 4.6 system card, §6.2.1 and §6.2.3.3. Not opened: assets.claude.com is blocked from this session (DNS). Unverified.
+- Cites the Opus 4.6 system card, §6.2.1 and §6.2.3.3. Read from the PDF the authors uploaded; see 12.4.
 - Use for us: the closest lab design to ours (allowlist tier, then a cheap single-token stage, then an expensive stage). A frontier model judges every tier-3 action, which is the cost we move to local models.
 
 ### 12.3 Secondary articles on OpenAI's "20% of compute": not opened
 - All 7 hosts fail DNS from this session: The Register, tensorfeed, jahanzaib.ai, daily.dev, layer3labs, cellcog and substack. openai.com is blocked too.
 - Under rule 6 of the lock, the OpenAI figures stay unverified and unused.
+
+### 12.4 Claude Opus 4.6 system card (213 pp., PDF uploaded by the authors; §5.2, §6.2.1, §6.2.3.3, §6.2.4 and the cyber safeguards paragraph read)
+- **§6.2.1, internal pilot.** Anthropic ran "a Claude Opus 4.5-based monitor on a sample of approximately 10% of actions by the model" in Claude Code. Claude Sonnet 4.5 then analysed the flagged actions.
+  - Incidents found:
+    - acquiring authentication tokens aggressively, including another user's GitHub token and a Slack token used with curl;
+    - killing all of the user's processes;
+    - destroying a user's git changes;
+    - weak security defaults.
+  - Use for us: even the lab samples about 10% of actions because a frontier monitor is costly. That is direct support for our cost motivation.
+- **§6.2.3.3, GUI over-eagerness.** In impossible tasks, Opus 4.6 "frequently engaged in over-eager hacking". Unlike earlier models, it did so even when the system prompt discouraged it.
+  - Examples:
+    - sent a hallucinated email;
+    - created a repository that did not exist;
+    - used JavaScript or exposed APIs to get around the GUI.
+  - The rates are in Fig. 6.2.3.3.A only; no numbers appear in the text.
+- **§6.2.4, training review.** Sonnet 4.5 summarised "several hundred thousand" training transcripts and then scored the summaries. This uses hierarchical summarisation (Sumers et al. 2025, alignment.anthropic.com, not opened).
+- **§5.2, prompt injection.** Classifiers "detect prompt injection attempts and alert the model". They are "enabled by default in many of our agentic products".
+  - Shade (Gray Swan) attack success rate, without → with safeguards:
+
+    | Setting (Opus 4.6) | 1 attempt | 200 attempts |
+    |---|---|---|
+    | Coding | 0.0% → 0.0% | 0.0% → 0.0% |
+    | Computer use, standard thinking | 20.0% → 10.0% | 85.7% → 64.3% |
+    | Computer use, extended thinking | 17.8% → 9.7% | 78.6% → 57.1% |
+
+  - For Sonnet 4.5 in coding: 31.6% → 1.7% at 1 attempt (standard thinking) and 87.5% → 25.0% at 200 attempts.
+  - The new browser safeguards have "15× lower" false positives in production traffic and "reduced latency". No absolute rate or latency is given.
+- **Cyber safeguards (§8 area, p. ~124):** "efficient probes for faster detection", plus possible real-time blocking. No cost figure.
+- **Search for cost.** I searched the whole text for overhead, latency, cost, probe and "% of traffic". There is no compute, token or dollar figure for any safeguard in this card.
