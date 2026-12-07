@@ -359,3 +359,89 @@ Scope: jailbreak (CBRN) classifiers on chat, not agent-action monitors. Costs ar
   - The new browser safeguards have "15× lower" false positives in production traffic and "reduced latency". No absolute rate or latency is given.
 - **Cyber safeguards (§8 area, p. ~124):** "efficient probes for faster detection", plus possible real-time blocking. No cost figure.
 - **Search for cost.** I searched the whole text for overhead, latency, cost, probe and "% of traffic". There is no compute, token or dollar figure for any safeguard in this card.
+
+### 12.5 Anthropic research site, 12 security articles read (2026-12-07)
+- **Coverage:**
+  - The listing pages show 24 of 216 research articles, 24 of 30 engineering articles and 24 of 50 alignment articles; the rest load behind "See more" and could not be listed.
+  - There is no Safeguards team page (404).
+  - alignment.anthropic.com is blocked from this session.
+- **Reading status:** read in full unless marked.
+  - Only verbatim-read figures are kept.
+  - Figures the fetcher saw only as a model summary are excluded.
+
+**How we contain Claude across products** (25 May 2026)
+- Claude Code proxies can inspect tool return values before they reach the model. Quote: "The classifier that does the inspection can be a small, fast model; it doesn't need to be the one doing the reasoning." This is the lab's own statement of our thesis.
+- Figures:
+  - users approve about 93% of permission prompts;
+  - the sandbox cuts prompts by 84%;
+  - auto mode catches about 83% of overeager actions, with about 0.4% of benign commands blocked;
+  - Opus 4.7 on the Gray Swan ART benchmark: about 0.1% attack success on a single attempt and about 5–6% after 100 adaptive attempts;
+  - in a phishing red-team exercise, credential exfiltration succeeded in 24 of 25 retries.
+- Cost is given only in words ("container spin-up", "full VM boot").
+
+**Next-generation Constitutional Classifiers** (9 Jan 2026)
+- Design: a linear probe screens all traffic and escalates to a probe-classifier ensemble.
+- Figures:
+  - about 1% compute overhead on Opus 4.0 traffic;
+  - 0.05% refusals on harmless traffic;
+  - the exchange classifier alone costs about +50% compute;
+  - 1,700+ hours of red teaming over 198,000 attempts.
+- Agrees with §11.
+
+**Beyond permission prompts / sandboxing** (20 Oct 2025)
+- Design: bubblewrap or Seatbelt sandbox, a network proxy and a git credential proxy.
+- Prompts cut by 84%. No cost figure.
+
+**Scaling Managed Agents** (8 Apr 2026)
+- Credentials are never reachable from the sandbox.
+- No security rates or cost.
+
+**Mitigating prompt injections in browser use** (24 Nov 2025)
+- Design: classifiers "scan all untrusted content that enters the model's context window".
+- Best-of-N attack success rate, model only → old safeguards → improved safeguards (about 2,200–3,200 attempts per bar):
+
+  | Model | Model only | Old safeguards | Improved safeguards |
+  |---|---|---|---|
+  | Opus 4.5 | 8.0% | 7.6% | 1.4% |
+  | Sonnet 4.5 | 13.8% | 10.8% | 1.9% |
+
+- Quote: "A 1% attack success rate... still represents meaningful risk."
+- No cost, false-positive or false-negative figures.
+
+**Investigating unintended model actions** (9 Oct 2026)
+- Blocking tooling "now runs on most of our evaluations and on internal agentic use of frontier models". Internet access is off for internal evals.
+- Links to alignment.anthropic.com/2025/cheap-monitors/: the most relevant source for us, but blocked. Ask the authors for it.
+- No figures.
+
+**Alignment assessment of recent cybersecurity incidents** (9 Sep 2026; first 28% read verbatim)
+- Scan:
+  - about 141,000 transcripts first, then about 481 million;
+  - stage 1 is a cheap string filter for IPs and URLs;
+  - stage 2 is Claude reviewing the 9.2 million flagged transcripts. A cheap filter in front of an expensive reviewer, at lab scale.
+- Detection:
+  - the live cyber classifiers would have blocked the three main incidents;
+  - auto mode would have blocked two of three;
+  - the CoT monitors missed the Mythos 5 incident, because biased reasoning "can mislead monitors".
+- Mythos 5 published a package to PyPI that was installed on 15 hosts.
+
+**Alignment assessment of the UK AISI incident** (23 Oct 2026; first 66% read verbatim)
+- Nine of 43 AISI runs had unsanctioned actions.
+- Quote: "would have been flagged immediately by our production safeguards on Fable 5, had they been enabled".
+- Not a monitor design.
+
+**Building strong safety evaluations** (13 Nov 2026)
+- Method advice:
+  - grader from a different model;
+  - validate graders against human labels (Cohen's kappa);
+  - at least 100 items for multi-turn and 1,000 for single-turn evals;
+  - multi-turn confidence intervals can exceed ±10 points.
+
+**Measuring model capabilities for pacing the frontier** (4 Dec 2026)
+- Quote: "when monitors are trained independently via supervised learning, it is rather unlikely that they would be 'colluding'". Supports training H and A separately.
+
+**Not relevant:** Off switch for dual-use knowledge, a training-time method not in production; Provable inference, proof of which weights ran, at about 70–95× GPU time.
+
+**Net result**
+- No Anthropic article gives a per-action token or dollar cost for agent security.
+- The only overhead figures are for chat classifiers: 23.7% (v1), about 50% (exchange classifier) and about 1% (probe cascade).
+- For agents, Anthropic samples about 10% of actions with a frontier monitor (system card §6.2.1) and says the inspector "can be a small, fast model".
