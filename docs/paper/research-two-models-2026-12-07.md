@@ -1,5 +1,7 @@
 # Two complementary small models: research note (2026-12-07)
 
+> **Locked (2026-12-07).** Background research only. Any Kavach rule result quoted here is withdrawn as evidence; see `LOCK-2026-12-07.md`.
+
 Question from the authors: "We clearly need to have two complementary models.
 One specialises in honest work, the other in attacks."
 

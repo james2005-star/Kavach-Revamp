@@ -1,5 +1,7 @@
 # Research note: can agent security be cheap? (7 Dec 2026)
 
+> **Locked (2026-12-07).** Background research only. Any Kavach rule result quoted here is withdrawn as evidence; see `LOCK-2026-12-07.md`.
+
 **The question.** Can an AI coding agent be guarded cheaply (few or no tokens, local, offline), without a frontier
 model judging every action?
 

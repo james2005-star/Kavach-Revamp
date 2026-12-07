@@ -1,5 +1,7 @@
 # Research note 3: what job should the small local model do? (7 Dec 2026)
 
+> **Locked (2026-12-07).** Background research only. Any Kavach rule result quoted here is withdrawn as evidence; see `LOCK-2026-12-07.md`.
+
 Follows research notes 1 and 2. Every number is copied from the file or paper named.
 "[other ref]" means the source exists only on another git ref of this repository, not in the working tree.
 

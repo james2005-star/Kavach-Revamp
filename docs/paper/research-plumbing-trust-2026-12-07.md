@@ -1,5 +1,7 @@
 # Research note 2: what security costs, how a local guard plugs in, and why the agent can trust it (7 Dec 2026)
 
+> **Locked (2026-12-07).** Background research only. Any Kavach rule result quoted here is withdrawn as evidence; see `LOCK-2026-12-07.md`.
+
 Follows `research-cheap-security-2026-12-07.md`. Every number is copied from the source named. Nothing here is ours
 unless marked **ours**. Items marked **verify** were not opened at the primary source.
 
