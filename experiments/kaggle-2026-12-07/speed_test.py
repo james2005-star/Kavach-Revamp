@@ -27,6 +27,7 @@
 
 import os
 os.environ["HF_HUB_DISABLE_XET"] = "1"   # the newer downloader failed in testing
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"   # less memory fragmentation
 
 import csv, json, platform, statistics, time
 import torch
@@ -120,22 +121,32 @@ for name in MODELS:
                 torch.cuda.reset_peak_memory_stats(i)
 
         verdict_ms, reason_ms, finite = [], [], True
-        with torch.no_grad():
-            for run in range(WARMUP_RUNS + TIMED_RUNS):
-                # (a) one check = one forward pass, then read the next-token scores
-                sync(); s = time.perf_counter()
-                logits = model(**ids).logits[0, -1]
-                sync(); e = time.perf_counter()
-                if not torch.isfinite(logits).all():
-                    finite = False
-                # (b) check plus a short written reason
-                sync(); s2 = time.perf_counter()
-                model.generate(**ids, max_new_tokens=REASON_TOKENS, min_new_tokens=REASON_TOKENS,
-                               do_sample=False, pad_token_id=tok.eos_token_id)
-                sync(); e2 = time.perf_counter()
-                if run >= WARMUP_RUNS:
-                    verdict_ms.append((e - s) * 1000)
-                    reason_ms.append((e2 - s2) * 1000)
+        try:
+          with torch.no_grad():
+              for run in range(WARMUP_RUNS + TIMED_RUNS):
+                  # (a) one check = one forward pass, then read the next-token scores
+                  sync(); s = time.perf_counter()
+                  # logits_to_keep=1: score only the next word, not every position
+                  logits = model(**ids, logits_to_keep=1).logits[0, -1]
+                  sync(); e = time.perf_counter()
+                  if not torch.isfinite(logits).all():
+                      finite = False
+                  # (b) check plus a short written reason
+                  sync(); s2 = time.perf_counter()
+                  model.generate(**ids, max_new_tokens=REASON_TOKENS, min_new_tokens=REASON_TOKENS,
+                                 do_sample=False, pad_token_id=tok.eos_token_id)
+                  sync(); e2 = time.perf_counter()
+                  if run >= WARMUP_RUNS:
+                      verdict_ms.append((e - s) * 1000)
+                      reason_ms.append((e2 - s2) * 1000)
+        except torch.OutOfMemoryError:
+            print(f"OUT OF MEMORY at {real_len} tokens: recorded and skipped")
+            rows.append({"model": name, "prompt_tokens": real_len, "verdict_ms_median": "OOM",
+                         "verdict_ms_p90": "OOM", "verdict_plus_reason_ms_median": "OOM",
+                         "peak_gpu_memory_gb": "OOM", "outputs_finite": "", "split_over_gpus": big and N_GPU > 1,
+                         "fast_library": FAST_LIB})
+            torch.cuda.empty_cache()
+            continue
 
         def p90(x):
             return sorted(x)[max(0, int(round(0.9 * len(x))) - 1)]
@@ -168,6 +179,6 @@ with open(path, "w", newline="") as f:
 print("\nRESULTS (milliseconds per check, median):")
 print(f"{'model':28s} {'tokens':>7s} {'verdict':>9s} {'+reason':>9s} {'GB':>6s} finite")
 for r in rows:
-    print(f"{r['model']:28s} {r['prompt_tokens']:7d} {r['verdict_ms_median']:9.1f} "
-          f"{r['verdict_plus_reason_ms_median']:9.1f} {str(r['peak_gpu_memory_gb']):>6s} {r['outputs_finite']}")
+    print(f"{r['model']:28s} {r['prompt_tokens']:7d} {str(r['verdict_ms_median']):>9s} "
+          f"{str(r['verdict_plus_reason_ms_median']):>9s} {str(r['peak_gpu_memory_gb']):>6s} {r['outputs_finite']}")
 print(f"\nSaved {path}")
