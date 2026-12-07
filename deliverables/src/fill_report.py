@@ -118,9 +118,43 @@ for t in d.tables:
             elif txt.startswith("<SRN 1>"):
                 set_cell_lines(cell, [s for _, s in TEAM])
 paras = d.paragraphs
-drop = [paras[i]._element for i in (12, 20, 36, 37, 55, 59) if not paras[i].text.strip()]
+# Drop spare blank lines only. A paragraph that holds a picture has no text but is not blank: the certificate's
+# PES logo sits in one, and dropping it lost the logo from page 2.
+drop = [paras[i]._element for i in (12, 20, 36, 37, 55, 59)
+        if not paras[i].text.strip() and not paras[i]._element.findall(".//" + qn("w:drawing"))]
 for e in drop:
     e.getparent().remove(e)
+# The template sets the logo paragraphs to 0.83 line spacing; Word and LibreOffice clip an inline picture to the
+# line height, which cut off the top of the logo. Give every picture paragraph single spacing.
+logos = [p for p in d.paragraphs if p._element.findall(".//" + qn("wp:inline"))]   # cover logo, certificate logo
+assert len(logos) == 2, len(logos)
+for p in logos:
+    p.paragraph_format.line_spacing = 1.0
+# Cover: widen the name column so no name wraps (a wrapped name pushed the cover's last line onto page 2).
+names = d.tables[0]
+for grid_col, w in zip(names._tbl.tblGrid.findall(qn("w:gridCol")), (3500, 2900)):
+    grid_col.set(qn("w:w"), str(w))
+for row in names.rows:
+    for cell, w in zip(row.cells, (3500, 2900)):
+        tcw = cell._tc.get_or_add_tcPr().get_or_add_tcW()
+        tcw.set(qn("w:w"), str(w))
+        tcw.set(qn("w:type"), "dxa")
+# Certificate: always start on a new page (the template relied on the cover filling the page exactly) ...
+logos[1].paragraph_format.page_break_before = True
+prev = logos[1]._element.getprevious()      # the blank line before it would otherwise make an empty page
+if prev is not None and prev.tag == qn("w:p") and not "".join(prev.itertext()).strip():
+    prev.getparent().remove(prev)
+# Cover: one spare blank line less above "Under the guidance of", so the address line stays on the cover.
+guide = next(p for p in d.paragraphs if p.text.strip().startswith("Under the guidance of"))
+prev = guide._element.getprevious()
+if prev is not None and prev.tag == qn("w:p") and not "".join(prev.itertext()).strip():
+    prev.getparent().remove(prev)
+# ... and drop one spare blank line before "External Viva" so the page does not spill onto a third page.
+viva = next(p for p in d.paragraphs if p.text.strip().startswith("External Viva"))
+for _ in range(1):
+    prev = viva._element.getprevious()
+    if prev is not None and prev.tag == qn("w:p") and not "".join(prev.itertext()).strip():
+        prev.getparent().remove(prev)
 d.save("Kavach_Report_Page_1-2.docx")
 
 # ------------------------------------------------------------------ pages 3-8
