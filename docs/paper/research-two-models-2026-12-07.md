@@ -699,3 +699,31 @@ Optionally, the policy is given as text at run time (RePolicy).
 - The authors must accept the Primus terms on Hugging Face and add a read token to Kaggle and Colab secrets.
 - Lock rule 5: the authors must approve Stage 1 explicitly.
 - This run is a pilot: timing and feasibility only, not paper evidence.
+
+## 18. Official Primus-FineWeb checked (2026-12-07; gated access via the authors' Hugging Face token)
+
+- **Card:**
+  - FineWeb pages were kept if a TinyBERT security classifier scored them above 0.003;
+  - the card says that below 0.003 fewer than 50% of pages are "truly" security-related;
+  - 15.3B tokens before deduplication, 2.57B after;
+  - data cutoff CC-MAIN-2024-10.
+- **Fields:** `source`, `url`, `content`, `time`. No score field, so we cannot re-filter by their classifier.
+- **One shard (00000, 15,378 pages; median 1,747 characters), keyword test:**
+
+  | Pages mentioning | Share |
+  |---|---|
+  | secrets / credentials | 13.7% |
+  | shell / linux | 7.2% |
+  | exfiltration | 4.1% |
+  | git / repositories | 3.7% |
+  | cloud keys | 2.3% |
+  | packages / supply chain | 1.8% |
+  | AI / LLM agents | 0.1% |
+  | any developer-relevant term | 25.1% |
+
+  - Only 0.7% match three or more developer categories, and the first of those are junk: patents and an unrelated blog.
+  - Mostly general security news from 2013–2023. Top domains: techrepublic, docs.oracle, oreilly, security.stackexchange.
+- **Conclusion:**
+  - Primus is weak as Stage 1 for coding-agent guards: noisy and mostly off-topic;
+  - prefer a small curated corpus (MITRE ATT&CK, CWE, OWASP, GTFOBins, security Q&A), or a relevance filter of our own over Primus;
+  - our own guide (Stage 2) carries the domain knowledge.
