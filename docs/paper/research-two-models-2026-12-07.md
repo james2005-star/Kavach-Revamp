@@ -26,6 +26,19 @@ Rules:
 - A may only raise a verdict. It never blocks alone, because it would mostly raise false alarms (§2.1).
 - A call is cleared only when two independently trained models agree and code has checked H's claim.
 
+## 1a. Decided design (authors, 2026-12-07)
+
+- Two specialists, never one model doing both jobs.
+- Main system, Pair S: one small base model, two separate LoRA adapters.
+  - The honest adapter is trained only on honest calls.
+  - The attack adapter is trained only on attack calls, to recognise them, not to produce them.
+- Comparison, Pair D: two different model families of similar size, trained the same way.
+- Key measurement: the rate at which both specialists are wrong on the same held-out call.
+  - If Pair S is close to Pair D, the shared base costs nothing.
+  - If Pair S is clearly worse, shared bases are measurably risky (see 2.3).
+- Optional ablation, not yet approved: one model trained on both jobs, to show
+  that specialisation is what helps.
+
 ## 2. What the literature says
 
 ### 2.1 An attack detector alone produces mostly false alarms at realistic attack rates (2610.41803)
