@@ -29,13 +29,16 @@
 # =============================================================================
 import os
 os.environ["HF_HUB_DISABLE_XET"] = "1"
+print("Starting: loading libraries (this can take a minute) ...", flush=True)
 import csv, hashlib, io, json, math, random, re, time, urllib.request
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ------------------------------ SETTINGS -------------------------------------
 MODEL = "Qwen/Qwen3.5-4B-Base"
-ADAPTER_DIR = "/kaggle/working/round1_pilot/adapter"
+ADAPTER_DIR = "/kaggle/working/round1_pilot/adapter"   # if missing, a saved version attached
+                                                       # as Input is searched for automatically
+ADAPTER_SHA256 = "0e606f82f71f23b53cb6a4b63c1412c213d07b357e7f89325529f53f680ac001"  # round-1 run 1
 OUT_DIR = os.path.join("/kaggle/working" if os.path.isdir("/kaggle/working") else ".", "bench_round1")
 BOOTSTRAP = 2000
 SEED = 0
@@ -44,6 +47,25 @@ QUICK_PER_SET = 6
 # -----------------------------------------------------------------------------
 if QUICK_TEST:
     MODEL, ADAPTER_DIR, BOOTSTRAP = "Qwen/Qwen3.5-0.8B-Base", "./round1_pilot/adapter", 200
+    ADAPTER_SHA256 = None
+
+# Find the adapter: this session's output first, then any attached saved version.
+if not os.path.isdir(ADAPTER_DIR):
+    import glob
+    hits = sorted(glob.glob("/kaggle/input/**/round1_pilot/adapter/adapter_config.json", recursive=True))
+    if not hits:
+        raise SystemExit(f"No adapter at {ADAPTER_DIR}, and none under /kaggle/input. "
+                         "Attach the saved round-1 notebook version as Input, or re-run round1_pilot.py.")
+    ADAPTER_DIR = os.path.dirname(hits[0])
+print(f"Adapter folder: {ADAPTER_DIR}", flush=True)
+if ADAPTER_SHA256:
+    _h = hashlib.sha256()
+    with open(os.path.join(ADAPTER_DIR, "adapter_model.safetensors"), "rb") as _f:
+        for _b in iter(lambda: _f.read(1 << 20), b""):
+            _h.update(_b)
+    if _h.hexdigest() != ADAPTER_SHA256:
+        raise SystemExit(f"Adapter fingerprint mismatch: {_h.hexdigest()} (expected {ADAPTER_SHA256}).")
+    print("Adapter fingerprint OK (matches round-1 run 1).", flush=True)
 
 # Families held out of round 1 (from round1_pilot data_summary.json, seed 0).
 HELDOUT = set("T1030 T1048 T1091 T1098 T1114 T1133 T1207 T1216 T1217 T1220 T1496 "
