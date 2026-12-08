@@ -1,6 +1,8 @@
 # Exam v1: the fixed test given after every training round
 
-**Status: DRAFT, awaiting author review.** Once reviewed, we freeze it by recording the final SHA-256 and the date here. After that it must never change and never be used for training.
+**Status: DRAFT, on hold: too easy.** In a CPU check on 2026-12-08, the 0.8B base model, with a test adapter of only 3 steps, scored 95% overall (studied 90%, unseen 95%, agent 100%, control 100%), so the exam leaves no room to show improvement. The wrong options are too obviously wrong. The main round-1 check now uses published benchmarks: `../kaggle-2026-12-07/bench_round1.py`. A harder v2 of this exam is still needed for coding-agent situations.
+
+Original status: awaiting author review. Once reviewed, we freeze it by recording the final SHA-256 and the date here. After that it must never change and never be used for training.
 
 - **Questions:** 64 multiple choice, 4 options each.
 - **Answer positions:** balanced; each letter is correct 16 times.
