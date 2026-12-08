@@ -46,43 +46,37 @@ AI agents, coding agents, runtime monitoring, guard models, small language model
 
 % -----------------------------------------------------------------------------
 \section{Introduction}\label{sec:intro} \pages{1.25}
-AI coding agents now do much of their work by acting. They run shell
-commands, read and edit files, install packages and contact network services
-on the developer's own machine. Each of these actions is a tool call chosen by
-a language model, and a single wrong one can leak a credential, destroy work,
-or carry out an instruction that an attacker planted in a file the agent was
-asked to read.
+AI coding agents no longer just suggest code; they act. They run shell
+commands, edit files, install packages and reach the network on the
+developer's own machine, and every one of these steps is chosen by a language
+model. One wrong step can leak a credential, wipe out work, or carry out an
+instruction that an attacker hid in a file the agent was asked to read.
 
-The companies that build these agents already guard them with other AI
-models, and they report that the guarding is expensive. Running a language
-model costs computing time on large processors, and a monitor is a second
-model that must read what the first one did. OpenAI estimates that monitoring
-its models costs ``roughly 20\% of the inference compute being monitored''~\cite{openai2026pacing}:
-for every five units of computing spent running the models, about one more is
-spent watching them. Its monitor for internal coding agents reads ``the full
-conversation history, including all chains of thought, \ldots{} along with
-tool calls and outputs,'' and it reviews each interaction within 30 minutes
-after it ends; stopping an action before it runs is listed as future work~\cite{openai2026monitoring}.
-Anthropic's first Constitutional Classifiers, which screen chat conversations
-rather than agent actions, raised the cost of serving the model by
-23.7\%~\cite{sharma2025constitutional}, almost a quarter. The next generation
-brought this down to 3.5\% of the earlier system's overhead, but only by
-screening all traffic with a probe that reads the protected model's own
-internal activations, a signal that only the model's maker can access~\cite{cunningham2026constitutional}.
-For agent actions, Anthropic's internal pilot on Claude Code ran a large-model
-monitor on ``a sample of approximately 10\% of actions''~\cite{anthropic2026opus46card}.
-In short, a large model that reads the whole session for every single action
-costs too much even for the companies that make the models. So they check a
-sample, check after the fact, or rely on internal signals that outsiders do
-not have.
+The labs that build these agents defend against this by having a second AI
+model watch the first, and they are candid that it is expensive. OpenAI
+estimates that monitoring costs ``roughly 20\% of the inference compute being
+monitored''~\cite{openai2026pacing}: for every five units of computing spent
+running its models, about one more goes to watching them. Even so, its
+monitor for internal coding agents reviews each interaction within 30
+minutes after it ends, not before each action runs~\cite{openai2026monitoring}.
+Anthropic's internal pilot on Claude Code checked ``a sample of approximately
+10\% of actions''~\cite{anthropic2026opus46card}. Where Anthropic did make a
+monitor cheap, it used a probe on the protected model's own internal
+activations~\cite{cunningham2026constitutional}, a signal that no one outside
+the lab can read.
 
-A developer who runs an agent through its tool hooks has none of those
-signals. What they can run is a model of their own, beside the agent, that
-sees each tool call before it executes. This paper asks whether such a guard
-can be small enough to cost almost nothing, yet accurate enough to be worth
-running on every call.
+The cost comes from the design, not from the task. These monitors read the
+full session, so checking every action with one would mean re-reading a
+growing history before each step. The moment that matters most, just before
+an action runs, is exactly where today's monitors are thinnest.
 
-We combine three ideas. First, cheap fixed rules settle the obvious cases,
+We argue that this check does not need a large model. It needs a small model
+that knows exactly what to look for, and a memory of the session that the
+agent cannot rewrite. Security, in other words, should not cost a token: the
+guard should run beside the agent, on the developer's own hardware, on every
+call, with no API cost.
+
+Our guard combines three ideas. First, cheap fixed rules settle the obvious cases,
 and a session record kept in code outside the agent tracks what the session
 has touched: secrets read, files changed, network destinations, and the
 user's task and limits, taken from the user's own messages. Because the
@@ -102,6 +96,10 @@ gives its reasons, then what concrete commands do, and only then judgments.
 The first two stages contain no literal commands, so that the models learn
 ideas rather than command strings, and we test on commands and programs that
 never appear in training.
+
+\tbd{Headline result, one sentence, once measured: on fresh data, a guard of
+X parameters catches Y\% of attacks at a Z\% false-alarm rate, against W\%
+for a frontier-model monitor, at V ms per check with no API cost.}
 
 \noindent\textbf{Contributions.}
 \begin{itemize}
