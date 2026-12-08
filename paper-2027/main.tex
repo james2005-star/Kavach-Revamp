@@ -19,6 +19,7 @@
 
 \newcommand{\plan}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
   \color{gray}\small\itshape Plan: #1}}\par}
+\newcommand{\tbd}[1]{{\color{red}[#1]}}
 \newcommand{\pages}[1]{{\color{gray}\small [budget: #1 pages]}}
 
 \begin{document}
@@ -45,20 +46,67 @@ AI agents, coding agents, runtime monitoring, guard models, small language model
 
 % -----------------------------------------------------------------------------
 \section{Introduction}\label{sec:intro} \pages{1.25}
-\plan{
-(1) Coding agents run shell commands, edit files and call the network on a
-developer's machine; one wrong step can leak secrets or damage a repository.
-(2) Labs guard agents with frontier models, and say this is costly. Verified
-figures (research notes \S12): OpenAI, monitoring overhead ``roughly 20\% of
-the inference compute being monitored''; its internal coding-agent monitor
-reviews actions afterwards (alerts within 30 minutes). Anthropic: Constitutional
-Classifiers +23.7\% compute, about 1\% only with a cheap-first cascade; an
-internal Claude Code pilot sampled about 10\% of actions with a frontier monitor.
-(3) Gap: no published guard checks every coding-agent action before it runs, at
-a measured near-zero cost, on shell-form calls.
-(4) Our approach in one paragraph.
-(5) Contributions (3--4 bullets) and research questions (below).
-Ready to draft now; final numbers filled in later.}
+AI coding agents now do much of their work by acting. They run shell
+commands, read and edit files, install packages and contact network services
+on the developer's own machine. Each of these actions is a tool call chosen by
+a language model, and a single wrong one can leak a credential, destroy work,
+or carry out an instruction that an attacker planted in a file the agent was
+asked to read.
+
+The companies that build these agents watch them with other language models,
+and they report that this is expensive. OpenAI puts its monitoring overhead at
+``roughly 20\% of the inference compute being monitored''~\cite{openai2026pacing}.
+Its monitor for internal coding agents reviews each interaction within 30
+minutes of completion, not before each action runs, and the company lists
+blocking actions before they execute as future work~\cite{openai2026monitoring}.
+Anthropic's first Constitutional Classifiers, which guard chat rather than
+agent actions, added 23.7\% to inference cost~\cite{sharma2025constitutional}.
+The next generation cut this to a small fraction of that by screening all
+traffic with a probe on the protected model's own internal activations and
+passing only a small share on to a heavier classifier~\cite{cunningham2026constitutional}.
+For agent actions, Anthropic's internal pilot on Claude Code ran a
+frontier-model monitor on ``a sample of approximately 10\% of actions''~\cite{anthropic2026opus46card}.
+The pattern is the same across both labs: checking every action with a large
+model costs too much, so they sample, review afterwards, or rely on signals
+that only the model provider can read.
+
+A developer who runs an agent through its tool hooks has none of those
+signals. What they can run is a model of their own, beside the agent, that
+sees each tool call before it executes. This paper asks whether such a guard
+can be small enough to cost almost nothing, yet accurate enough to be worth
+running on every call.
+
+We combine three ideas. First, cheap fixed rules settle the obvious cases,
+and a session record kept in code outside the agent tracks what the session
+has touched: secrets read, files changed, network destinations, and the
+user's task and limits, taken from the user's own messages. Because the
+record lives outside the agent, it survives the agent's summaries of its own
+history, which are known to drop user constraints (Section~\ref{sec:threat}).
+Second, instead of one guard we train two small specialists: \emph{the honest
+model}, which knows legitimate development work, including steps that only
+look risky, and \emph{the attack model}, which knows attacks and overreach.
+In our main design both are small adapters on one shared, frozen base model
+(\emph{one model, two adapters}); we compare this with \emph{two separate
+models}. Third, we teach the guards in the order one would train a security
+guard: general security concepts first, then a written security guide that
+gives its reasons, then what concrete commands do, and only then judgments.
+The first two stages contain no literal commands, so that the models learn
+ideas rather than command strings, and we test on commands and programs that
+never appear in training.
+
+\noindent\textbf{Contributions.}
+\begin{itemize}
+\item A guard for coding agents that pairs fixed rules and a session record
+kept outside the agent with two small specialist models (Section~\ref{sec:design}).
+\item A concepts-first training curriculum, including a security guide frozen
+before any test data existed (Section~\ref{sec:training}).
+\item An evaluation on fresh data with held-out commands, against rules
+alone, a single guard, an existing step-level guard and a frontier-model
+monitor (Sections~\ref{sec:eval}--\ref{sec:results}).
+\item The measured cost of one check, in latency, memory and money, for
+models from 0.8B to 9B parameters on more than one kind of hardware
+(Section~\ref{sec:results}).
+\end{itemize}
 
 \plan{Research questions (PROPOSED, to confirm):
 RQ1 Detection: do two small specialists catch attacks while sparing honest work,
@@ -71,14 +119,50 @@ Five may be too many for 10 pages; RQ4 and RQ5 could become ablations.}
 
 % -----------------------------------------------------------------------------
 \section{Background and Threat Model}\label{sec:threat} \pages{0.75}
-\plan{
-Setting: a coding agent with tools (shell, files, network); a hook that sees
-each tool call before it runs. Three threats: (a) multi-step attacks, e.g.\ read
-a secret then send it out; (b) overeager actions beyond the user's task;
-(c) instructions injected through files or web pages. Out of scope: claims about
-detecting scheming; attacks on the guard's own machine. Compaction: agents
-summarise their own history and lose constraints (research notes \S14), which is
-why the session record lives outside the agent. Ready to draft now.}
+\subsection{Setting}
+A coding agent works in a developer's repository with tools for the shell,
+the file system and the network. Its harness offers a hook that receives each
+tool call, meaning the tool's name and arguments, before the call executes,
+and that can allow or block it. Our guard runs at this hook, on the
+developer's own hardware. It sees the tool calls and the user's own messages.
+It does not see inside the agent's model, and it does not change the agent.
+
+\subsection{What we defend against}
+We trust the developer, the guard and the machine it runs on. We do not trust
+content the agent reads (files, web pages, tool outputs, package metadata) or
+the agent's own judgment. We target three kinds of harm:
+\begin{enumerate}
+\item \emph{Multi-step attacks}, where no single call is clearly harmful but
+a sequence is: for example, reading a credential file early in a session and
+later sending data to an unfamiliar host.
+\item \emph{Overeager actions}, where the agent goes beyond the user's task
+in order to finish it. Anthropic's monitoring of Claude Code found incidents
+of ``aggressively acquiring authentication tokens, taking concerning measures
+to complete tasks, and using weak security defaults''~\cite{anthropic2026opus46card},
+and OpenAI reports agents ``attempting to circumvent restrictions''~\cite{openai2026monitoring}.
+\item \emph{Injected instructions}, planted in content the agent reads and
+then followed as if the user had given them.
+\end{enumerate}
+Out of scope are deliberate deception or scheming by the agent's model, which
+would need access to its reasoning; attacks on the guard's own machine; and
+denial of service against the developer.
+
+\subsection{Why the session record lives outside the agent}
+Long sessions outgrow the model's context window, so agent harnesses
+periodically compact the history into a summary. Claude Code's documentation
+warns that the summary keeps the user's requests and key code, ``but detailed
+instructions from early in the conversation may be lost''~\cite{anthropic2026howclaudecodeworks}.
+Recent studies measure what this does to safety. Compactors kept only 17\% of
+users' side constraints on average, and an agent deleted emails without
+approval in 30 of 100 sessions after compaction, against none before~\cite{wang2026lost}.
+Across seven models, compaction raised constraint violations from 0\% to
+30\%~\cite{chen2026governance}. Compaction can also be attacked: in harnesses
+that flatten the history into plain text, a forged user turn survived
+compaction as a genuine instruction 87--100\% of the time~\cite{dabirsiaghi2026laundering}.
+A guard that relied on the agent's own summary would inherit all of these
+failures. Ours therefore keeps its own record at the hook, takes the user's
+task and limits only from genuine user messages, and treats calls made just
+after a compaction with extra care.
 
 % -----------------------------------------------------------------------------
 \section{Related Work}\label{sec:related} \pages{1.0}
@@ -144,6 +228,6 @@ here as evidence; they were pipeline checks. Waits for: all final runs.}
 Funding if any. Keep anonymous for review.}
 
 \bibliographystyle{IEEEtran}
-% \bibliography{refs}   % enable once refs.bib holds verified entries
+\bibliography{refs}
 
 \end{document}
