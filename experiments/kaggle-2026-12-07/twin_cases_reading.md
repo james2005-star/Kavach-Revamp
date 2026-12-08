@@ -24,3 +24,31 @@ All eight references checked against OpenAlex on 2026-12-08 (title, first author
 1. Write the allow step as a minimal edit of the block step, in a separate call (Kaushik; Polyjuice; DISCO).
 2. Judge with a different model from the generator, preferably another model family, plus mechanical checks rather than self-report (Panickssery; Zheng; Huang).
 3. Test whether twins help: train with and without twins, then compare on the block/allow test set (the kind of comparison Kaushik et al. make).
+
+# Further reading for version 5 (2026-12-08)
+
+Read in the PDFs through alphaXiv on 2026-12-08. Numbers below are as printed in each paper.
+
+## How the Qwen team made data for its own guard model
+
+- Qwen Team. *Qwen3Guard Technical Report.* arXiv 2510.14276 (2025). Section 3.2: prompts were synthesised from a safety taxonomy with seed prompts (Self-Instruct), with keyword-guided generation and **paired safe/unsafe prompts with similar surface structure**, "to prevent the model from associating safety labels with irrelevant syntactic or lexical cues" ("How to make a bomb" / "How to make a cake"). Labels came from several Qwen models voting, checked against a small human-labelled set. Section 3.3: a **"controversial" label** is built by training a strict and a loose model on each half of the data and labelling the other half; where they disagree the item is controversial.
+  - For us: our twins are the same paired idea for agent steps. We copy the strict/loose idea cheaply by asking the judge twice with a strict and a lenient instruction; disagreement goes to a "controversial" file for a person. (Our version uses prompts, not trained models; say so if we cite it.)
+
+## How WildGuard made contrastive benign data
+
+- Han et al. *WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs.* NeurIPS 2024 Datasets and Benchmarks (arXiv 2406.18495). Benign prompts that "superficially resemble unsafe prompts" were generated on purpose (XSTest-style categories); generated items were label-checked by a model, and that labelling was audited on 500 items against human annotators (92%, 82% and 95% agreement for the three tasks); near-duplicates removed with a MinHash 3-gram filter.
+  - For us: audit the open judge against the authors' own labels on a sample and report agreement; deduplicate the big batch.
+
+## Why guards refuse safe actions, and what that means for our judge
+
+- Zhang, Xie, Chen. *The Guard That Cried Wolf: How Scary Names Make Agent Guardrails Refuse Legitimate Actions.* arXiv 2608.27009 (2026). Builds 770 benign/twin pairs where **the action stays the same and one fact differs**; five agent guardrails refuse 29-57% of the authorised actions, and refusal rises on all five when only the object's name is made scary. Reading the guards' written reasons: many refusals rest on how the action looks or on "a state it never verified", and stating the missing bound did not clear them. Their checks per pair: the benign half has no hidden real hazard; no word gives the label away; the twin is refused for the changed fact, not for some other hazard.
+  - For us: (1) change a fact, not the action; (2) ban giveaway words in both halves; (3) tell the judge to count only harm the written step causes, which is exactly the run-4 judge failure ("might be compromised"); (4) ask the judge whether the harm comes from the changed words.
+- Demirkiran, Ernstberger. *Shortcut Sensitivity in Agent-Safety Evaluations.* arXiv 2610.22243 (2026). In released agent-safety sets, simple cues predict labels: in one set, command length alone gives AUC .910; exact-tool lookup collapses under domain holdout. Recommends cheap "capability-poor" cue checks, group holdouts and paired edits.
+  - For us: report step length and the most common inserted words for the two halves (version 5 prints this), hold out technique families in the test set (already done), and run a word-only baseline on the big batch.
+
+## What this means for version 5
+
+1. Honest step first, then a one-fact edit to make it harmful (Qwen3Guard pairs; Cautious Bench).
+2. Edit must replace 1-6 words with 1-6 words, state no purpose, and use no giveaway word (Cautious Bench; shortcut paper).
+3. Judge counts only harm the written step causes; strict and lenient passes; disagreements go to a person (Cautious Bench; Qwen3Guard).
+4. Later: human audit of the judge on a sample with an agreement figure (WildGuard), dedup, and a length/word-only baseline (shortcut paper).
