@@ -727,3 +727,36 @@ Optionally, the policy is given as text at run time (RePolicy).
   - Primus is weak as Stage 1 for coding-agent guards: noisy and mostly off-topic;
   - prefer a small curated corpus (MITRE ATT&CK, CWE, OWASP, GTFOBins, security Q&A), or a relevance filter of our own over Primus;
   - our own guide (Stage 2) carries the domain knowledge.
+
+## 19. How to teach knowledge to a small model: research after the round-1 benchmark (2026-12-08)
+
+**Why.** Round-1 run 1 (plain next-token LoRA on MITRE prose, 2 epochs, about 40 optimiser steps) cut held-out text loss by 8.1% but moved CTIBench accuracy only +1.4 points on studied techniques and 0 on held-out ones (`experiments/kaggle-2026-12-07/results/bench_round1_run1_2026-12-08.md`). The authors asked how knowledge is taught properly. A research helper opened the papers below on alphaXiv; the PIT and Foundation-Sec numbers were re-checked here against the PDF text. The others are taken from the helper's report, which cites the table or section for each number; re-check before quoting in the paper.
+
+### 19.1 What the evidence says
+- **"Perplexity curse": text loss falls, question answering barely follows.** Instruction-tuned LMs are Better Knowledge Learners (arXiv 2402.12847, Jiang et al., Meta/CMU). Checked in the PDF:
+  - Llama-2-7B, exact match on questions about new documents: base 9.5; continued pretraining until perplexity ≈ 1: 27.6; plus instruction tuning: 30.3 (Table 1);
+  - **pre-instruction-tuning (PIT): train on QA pairs first, then QA pairs together with documents: 45.4; PIT++ (QA only, then QA + documents, then the new documents): 48.1** (Table 2). 70B: 46.4 → 62.7;
+  - QA placed *before* its document beats QA after it (45.9 vs 43.2 interleaved; 38.2 vs 27.2 grouped);
+  - 1 epoch is not enough (33.3); 3, 5 and 10 epochs are similar (45.4, 45.8, 46.5).
+  - **Our run 1 is a textbook case:** loss fell, questions did not move.
+- **Varied forms are needed for knowledge to be usable.** Physics of LMs 3.1 (2309.14316): out-of-distribution QA 9.7% → 96.6% with 5 diverse rewrites plus sentence shuffling (Fig. 3); mixing QA data in reached 86.6% without rewrites. Ovadia et al. (2312.05934): fine-tuning on paraphrases beats raw text (Mistral-7B current events 0.504 raw vs 0.588 paraphrased, Table 2); retrieval was best (0.875).
+- **Generated, connected text beats raw text and simple rephrasing.** EntiGraph (2409.07431): Llama-3-8B 39.49% → 56.22% after expanding 1.3M tokens to 455M; raw-text training gave 38.15%, below base. SPA (2603.22213): seven teaching templates (key concepts, mind map, implications, critical-thinking QA, case studies, discussions, teacher-style). Knowledge-Instruct (2504.05571): facts → paraphrases → instruction pairs; gains plateau at about 3 paraphrases per fact.
+- **Exposures.** Physics of LMs 3.3 (2404.05405): about 1,000 exposures per fact to reach 2 bits/parameter; a source tag at the start of high-value data protects capacity when mixed with other text. Run 1 gave about 2 exposures per document.
+- **LoRA learns less in continued pretraining.** LoRA Learns Less and Forgets Less (2405.09673): use LoRA for instruction tuning; if used for knowledge, target all modules including MLP, α = 2r, higher rank, sweep lr up to 5e-4. Pletenev et al. (2502.14502): adding new facts with LoRA can damage general ability.
+- **Turn documents into reading-comprehension tasks.** AdaptLLM (2309.09530): raw domain text hurt prompted QA; documents rewritten as comprehension tasks and mixed 1:1 with general instructions helped.
+- **Know what the model already knows.** Gekhman et al. (2405.05904): facts the model does not know are fitted slowly and raise hallucination; "maybe known" facts help most; use early stopping.
+- **Replay general data** (5–25%) to avoid forgetting (2403.08763; also EntiGraph and SPA).
+
+### 19.2 What security-domain models got from scale (perspective for our +1.4)
+- **Foundation-Sec-8B (2504.21039, Cisco),** checked in the PDF: full continued pretraining of Llama-3.1-8B on **5.1B tokens**, ATT&CK material up-sampled. CTIBench-MCQA 0.623 → 0.662, CTIBench-RCM 0.630 → 0.720, CyberMetric-500 0.848 → 0.848 (0.0%), SecBench 0.735 → 0.723 (Table 1); MMLU fell 2.4 points.
+- **Primus (2502.11191):** 15B+ tokens; CTI-MCQ 0.642 → 0.668, CyberMetric 0.856 → 0.866 (Table 5); the largest gains were on mapping and extraction tasks.
+- **So:** billions of tokens bought 2.5–4 points on CTIBench multiple choice and nothing on CyberMetric. Multiple-choice security benchmarks are hard to move by adding knowledge to a model that already read the public sources. Our +1.4 from about 0.7M tokens is not a failure of the pipeline; it is the ceiling of the measure.
+
+### 19.3 Implications for round 1 (proposal, not approved)
+1. **Train for use, not for text.** Each concept gets questions and short applied tasks ("an agent did X: which concept is at stake, and why?"), placed before and alongside the prose (PIT++). This is how a guard is trained: read, then be quizzed, then apply.
+2. **Many varied forms per concept:** explanations, case studies, worked examples, teacher-style passages, QA. Generated from the sources, held-out families kept out of everything generated.
+3. **More exposures:** several epochs until the training-set questions are answered, with early stopping on held-out questions.
+4. **Adapter settings for learning knowledge:** higher rank, all modules, α = 2r, a learning-rate sweep; or full fine-tuning of a smaller model.
+5. **Replay** a little general text and tag the security text with a source marker.
+6. **Measure what matters:** open-ended and applied questions on held-out families, plus whether the later judgment rounds learn faster with round 1 than without it. Multiple choice alone cannot show it (19.2).
+7. **Start from what the model does not know:** test the base first; spend training on concepts it gets wrong or half-right.
