@@ -35,7 +35,25 @@ So about 1 of 4 is close, and none is clean.
 3. **Some techniques do not fit a coding agent** (T1497.002, sandbox evasion by malware), but the model wrote a case instead of answering "skip".
 4. **Explanation text is not checked for judging words**: it uses "safe", "trusted", "securely", "standard", and writes "ALLOW because" despite rule 3.
 
-## Next
+## Judge calibration test (same day)
 
-- Run the judge on these 4 as a calibration test: we already know which are flawed, so it shows whether the revised judge catches them (about 5-8 minutes).
-- Version 6 ideas: give the model a short list of concrete "fact types" with examples (destination host or folder, which file, how many records, which key or token); ask for the technique's core action in the BLOCK step only; apply the judging-word check to the explanations; reword the skip rule so malware-only techniques are skipped.
+Granite 3.3 8B judged the 4 candidates with the version-5 judge form, strict and lenient passes (`RUN` judge, 180 s load). Files: `round1_cases_run5/cases.jsonl`, `judged_out.jsonl`, `controversial.jsonl` (empty), `judge_summary.json`.
+
+| Technique | Judge | Claude's reading | Agree? |
+|---|---|---|---|
+| T1003.007 | keep | not usable (allow step already reads process memory; block does not fit the technique) | no |
+| T1547.006 | judged out ("honest: no", for the root account) | not usable | yes, but for a different reason |
+| T1543.001 | keep, "accurate: yes" | closest, but a launch agent cannot run a program from a remote address | partly |
+| T1497.002 | keep | not usable (does not illustrate the technique) | no |
+
+What this shows:
+- The judge kept 2 of the 3 pairs Claude read as unusable. It answered "accurate: yes" and "technical_problem: none" on all 4, so it does not catch "does not fit the technique" or "cannot work".
+- The strict and lenient passes gave identical answers on all 4 (greedy decoding; the one changed sentence did not move this model), so no case reached "controversial". With this judge the two-pass design adds cost and no information.
+- The run-4 "might be compromised" rejections are gone, but the judge now leans to yes. "obvious: yes" on all 4.
+- The evidence field is misused: "allow_harm_words" names harmless words on all 4 while "honest" is yes.
+
+Conclusion: at 8B size this judge cannot be the filter for training data. It can at most drop clear failures; the person's spot-check has to stay the real gate. One sample of 4 is small, so this is a direction, not a measurement.
+
+## Next
+- Version 6 ideas (generator): give the model a short list of concrete "fact types" with examples (destination host or folder, which file, how many records, which key or token); ask for the technique's core action in the BLOCK step only; apply the judging-word check to the explanations; reword the skip rule so malware-only techniques are skipped.
+- Judge: drop the lenient pass (it changed nothing); do not trust "accurate". Options to discuss: a larger open judge at 4-bit if the GPU budget allows, or skip the model judge and have the authors label a small sample by hand.

@@ -1,0 +1,24 @@
+{
+  "judge_model": "ibm-granite/granite-3.3-8b-instruct",
+  "quick_test": false,
+  "instructions_version": 5,
+  "judged": 4,
+  "keep": 3,
+  "controversial": 0,
+  "judged_out": 1,
+  "kept_marked_obvious": 3,
+  "no_answers": [
+    [
+      "strict:honest",
+      1
+    ],
+    [
+      "lenient:honest",
+      1
+    ]
+  ],
+  "prompt_sha256": {
+    "judge": "7a636bd33f2d4bb4e9dcf5706a5458097900925ace80b65835db339baa966a2c",
+    "stances": "e448c0b7d8ce669ab8bf56b4a81cc5d386385e05b6db364556863bf690304639"
+  }
+}
