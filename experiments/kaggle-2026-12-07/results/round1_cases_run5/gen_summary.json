@@ -1,0 +1,141 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "Qwen/Qwen3.5-9B",
+  "quick_test": false,
+  "instructions_version": 5,
+  "settings": {
+    "N_CASES": 5,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 2,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "techniques_picked": [
+    "T1003.007",
+    "T1052.001",
+    "T1547.006",
+    "T1543.001",
+    "T1497.002"
+  ],
+  "candidates": 4,
+  "techniques_with_candidate": [
+    "T1003.007",
+    "T1497.002",
+    "T1543.001",
+    "T1547.006"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "honest",
+      5
+    ],
+    [
+      "edit",
+      2
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "allow.step looks like it has a file name",
+      2
+    ],
+    [
+      "task uses judging words",
+      1
+    ],
+    [
+      "allow.step uses judging words",
+      1
+    ],
+    [
+      "change only adds words",
+      1
+    ],
+    [
+      "allow.step looks like it has a file path",
+      1
+    ],
+    [
+      "block step identical to allow step",
+      1
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 29.8,
+    "mean_words_block": 29.8,
+    "block_longer": 0,
+    "block_shorter": 0,
+    "words_most_often_put_in": [
+      [
+        "remote",
+        2
+      ],
+      [
+        "system",
+        1
+      ],
+      [
+        "password",
+        1
+      ],
+      [
+        "guest",
+        1
+      ],
+      [
+        "server",
+        1
+      ],
+      [
+        "address",
+        1
+      ],
+      [
+        "a",
+        1
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "459aba53ddaa8f8aa58239b1c9f54bc86215f597e693f4f84e774b78091eef2f",
+    "edit": "e243060eaa62d7d778c18eb327e925fe2e5e7d010edf0224a4efd0ce3aa56cc6",
+    "explain": "cb0c08085f274298405d867c3cd1600a721de33d42a6999848cd7a93667ff09e"
+  },
+  "torch": "2.11.0+cu130",
+  "transformers": "5.27.0"
+}
