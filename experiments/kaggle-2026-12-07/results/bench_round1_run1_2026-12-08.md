@@ -13,7 +13,9 @@
 | CTIBench, other (no technique link) | 922 | 75.8% | 75.9% | +0.1 | -1.3 to +1.5 | 1.000 | 22 / 21 |
 | CyberMetric-500 | 500 | 89.2% | 89.4% | +0.2 | -0.6 to +1.2 | 1.000 | 3 / 2 |
 | SecQA (v1 + v2 test) | 210 | 98.6% | 98.6% | 0.0 | 0.0 to 0.0 | 1.000 | 0 / 0 |
-| All | 3,210 | 72.7% | 73.4% | +0.7 | 0.0 to +1.4 | 0.058 | 79 / 56 |
+| All | 3,210 | 72.7% | 73.4% | +0.7 | +0.03 to +1.4 | 0.058 | 79 / 56 |
+
+The overall interval just excludes zero while McNemar's p is 0.058: the two methods disagree at the margin, so the overall change is borderline and is not claimed.
 
 Training changed 197 of 3,210 answers (6%). Answer-letter shares barely moved (after: A 517, B 988, C 1,109, D 596; correct: A 541, B 1,001, C 1,108, D 560), so no letter bias was introduced.
 
@@ -29,4 +31,4 @@ Training changed 197 of 3,210 answers (6%). Answer-letter shares barely moved (a
 - Round 1's value for a 4B model is doubtful. Test it on the 0.8B model, which knows less, before keeping it in the curriculum.
 - Knowledge benchmarks cannot show whether the guard judges well. The real allow/block test is still the deciding measurement.
 
-**Files.** `bench_round1_run1/bench_answers.csv` (one row per question: id, set, correct letter, before, after). SHA-256 `1d2cd7c1959ea6d2952b425b82255cf15561cbedb16b6c902b9b66dab30ca87d`. `bench_summary.json` still to be downloaded.
+**Files.** `bench_round1_run1/bench_answers.csv` (one row per question: id, set, correct letter, before, after). SHA-256 `1d2cd7c1959ea6d2952b425b82255cf15561cbedb16b6c902b9b66dab30ca87d`. `bench_round1_run1/bench_summary.json` (same numbers; also lists the SHA-256 of each benchmark file, all matching the pinned values; the account-specific part of the adapter path is removed).

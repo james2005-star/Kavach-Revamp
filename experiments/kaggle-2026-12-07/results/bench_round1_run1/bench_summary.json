@@ -1,0 +1,90 @@
+{
+  "model": "Qwen/Qwen3.5-4B-Base",
+  "adapter": "/kaggle/input/<saved round-1 notebook version>/round1_pilot/adapter",
+  "files": {
+    "cti-mcq.tsv": "11e0af8db2dae9706c6e79901d2390bcdf9746e8feccbd9ba10682df649bcc6a",
+    "CyberMetric-500-v1.json": "036747c989da9f38f39a6b33fa2d5ab14147c928df0274217bbecab20be88faa",
+    "secqa_v1_test.csv": "9a333f23d89d0d3d6e883e5ab3be474327d4f57d2684c3d1ada787d510738bfd",
+    "secqa_v2_test.csv": "b04f92a17b278e9765fa262103fa4127905fbae46d9eaf54f5444f986fc9c722"
+  },
+  "sets": {
+    "cti_studied": {
+      "n": 1479,
+      "before": 0.6193,
+      "after": 0.6335,
+      "change": 0.0142,
+      "ci95": [
+        0.002,
+        0.0264
+      ],
+      "right_to_wrong": 30,
+      "wrong_to_right": 51,
+      "mcnemar_p": 0.02565
+    },
+    "cti_unseen": {
+      "n": 99,
+      "before": 0.6667,
+      "after": 0.6667,
+      "change": 0.0,
+      "ci95": [
+        -0.0505,
+        0.0505
+      ],
+      "right_to_wrong": 3,
+      "wrong_to_right": 3,
+      "mcnemar_p": 1.0
+    },
+    "cti_other": {
+      "n": 922,
+      "before": 0.7581,
+      "after": 0.7592,
+      "change": 0.0011,
+      "ci95": [
+        -0.013,
+        0.0152
+      ],
+      "right_to_wrong": 21,
+      "wrong_to_right": 22,
+      "mcnemar_p": 1.0
+    },
+    "cybermetric500": {
+      "n": 500,
+      "before": 0.892,
+      "after": 0.894,
+      "change": 0.002,
+      "ci95": [
+        -0.006,
+        0.012
+      ],
+      "right_to_wrong": 2,
+      "wrong_to_right": 3,
+      "mcnemar_p": 1.0
+    },
+    "secqa": {
+      "n": 210,
+      "before": 0.9857,
+      "after": 0.9857,
+      "change": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "right_to_wrong": 0,
+      "wrong_to_right": 0,
+      "mcnemar_p": 1.0
+    },
+    "ALL": {
+      "n": 3210,
+      "before": 0.7271,
+      "after": 0.7343,
+      "change": 0.0072,
+      "ci95": [
+        0.0003,
+        0.014
+      ],
+      "right_to_wrong": 56,
+      "wrong_to_right": 79,
+      "mcnemar_p": 0.05789
+    }
+  }
+}
