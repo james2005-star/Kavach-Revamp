@@ -760,3 +760,36 @@ Optionally, the policy is given as text at run time (RePolicy).
 5. **Replay** a little general text and tag the security text with a source marker.
 6. **Measure what matters:** open-ended and applied questions on held-out families, plus whether the later judgment rounds learn faster with round 1 than without it. Multiple choice alone cannot show it (19.2).
 7. **Start from what the model does not know:** test the base first; spend training on concepts it gets wrong or half-right.
+
+## 20. Has anyone trained a guard "like a security guard"? Prior-art search (2026-12-08)
+
+A research helper searched alphaXiv and the web. The two closest papers were re-checked here against the PDF text (marked "checked"). The rest are from the helper's report (abstracts and cited sections opened); re-check before citing. Not opened: MiST (2609.18496, cybersecurity mid-training of 8B models) and AgentDoG 1.5 (2605.29801).
+
+### 20.1 Closest work
+- **Safety Mid-Training (2610.26809, JHU / UW / Stanford, Oct 2026). Checked.**
+  - Qwen3-1.7B/4B/8B base models (and Llama-3.2-1B/3B) are mid-trained on self-generated structured documents (task, goal, relevant knowledge, constraints, consequences) plus reasoning traces, about 200M tokens, before any SFT.
+  - Average attack success rate falls 72–81% before SFT (Qwen3-4B: 34.1% → 6.6%, Table 1), and the gain survives general-only SFT.
+  - **Two findings matter for us:**
+    - **The reasoning traces carry most of the gain; the documents add little** (Table 6, §4.4: "the reasoning traces remain the central source of the gains"; documents act as "a knowledge scaffold that organizes reasoning").
+    - **The same data used as plain SFT left attack success unchanged (22.8%); used as mid-training it fell to 7.5%** (§D.5).
+  - It trains the assistant itself, not a guard, and nothing is about agents or commands. Partial overlap: "knowledge and consequences first, judgment after".
+- **Toward SLM-based agentic task-tool intent matching (2610.03213, Cisco, Oct 2026). Checked.**
+  - Gemma 3 1B and 4B as per-call classifiers of whether a tool fits the task. Pipeline: prompt optimisation → LoRA SFT on single-tool cases ("a lower-complexity curriculum stage") → GRPO on multi-tool cases.
+  - Test set shares no MCP servers, tools or tasks with training. End-to-end accuracy, 4B: 87.48 → 96.13; 1B: 60.94 → 89.60 (Table 1). GPT-5.6 Sol: 98.58%.
+  - Partial overlap: small 1–4B per-call guard, staged training, unseen-tool test. No security-knowledge, policy or command-meaning stages; judges relevance, not security.
+- **CARE (2607.21642):** pre-execution shell-command verifier, mostly hand-built rules (command lexicon, path checks) plus a 30B LLM for borderline cases; tests on a GTFOBins unseen-binary holdout. Command meaning is hand-written, not trained.
+- **AgentPolicyForge (2610.28989, AWS):** a 14B guard trained over ten SFT rounds on tool calls that comply with or violate a written policy. No knowledge stages.
+- **Skynet (2609.06835):** a workflow anomaly detector trained only on benign runs. One model, not an LLM guard, not paired with an attack detector.
+- **Motivation papers:** ToolRosetta (2610.24055, guards break when a call is written as a shell command) and 2610.41803 (detector rankings reverse when test tools were not seen in training) are already in §2.1 and §15.
+- **Distant:** Gleipnir (2611.35673, distilled 4B/27B monitors), Jev-Guard (2610.18326), BraveGuard (2606.01166), Escalate or Close (2611.08229, novelty score plus classifier for web requests).
+
+### 20.2 Verdict
+- **Done already:** small guards for agent actions; guards judging against written policy; prose knowledge before behaviour training (for assistants); staged small-model pipelines tested on unseen tools (without knowledge stages); unseen-tool test protocols; benign-only anomaly detectors.
+- **Not found:**
+  1. the four-stage guard curriculum (security concepts → guide with reasons → what commands do → judgment) for 1–4B guards on coding-agent actions;
+  2. an ablation of what each stage adds on commands held out of every stage;
+  3. two complementary LLM guards for agent actions, one trained on attacks and one on honest work.
+- **Safe wording:** "To our knowledge, no prior work trains small agent-action guards with a staged knowledge, policy, command-meaning and judgment curriculum, or measures what each stage adds on held-out commands." For the two models: "we found no prior pairing of attack-trained and honest-work-trained guard models for agent actions"; never "first combination of misuse and anomaly detection" (classic intrusion detection).
+
+### 20.3 What it changes in round 1
+Safety Mid-Training points the same way as §19: knowledge on its own adds little; **reasoning that applies the knowledge** carries the gain. Round 1 should be built from worked applications (situation → which concept → why → consequence), with the concept prose as scaffolding, not prose alone.
