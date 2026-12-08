@@ -58,7 +58,9 @@ if not os.path.isdir(ADAPTER_DIR):
                          "Attach the saved round-1 notebook version as Input, or re-run round1_pilot.py.")
     ADAPTER_DIR = os.path.dirname(hits[0])
 print(f"Adapter folder: {ADAPTER_DIR}", flush=True)
-if ADAPTER_SHA256:
+if not ADAPTER_DIR.startswith("/kaggle/input"):
+    print("Adapter trained in this session (fingerprint check skipped).", flush=True)
+if ADAPTER_SHA256 and ADAPTER_DIR.startswith("/kaggle/input"):   # check only the saved run-1 adapter
     _h = hashlib.sha256()
     with open(os.path.join(ADAPTER_DIR, "adapter_model.safetensors"), "rb") as _f:
         for _b in iter(lambda: _f.read(1 << 20), b""):

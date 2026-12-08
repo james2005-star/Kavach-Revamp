@@ -51,7 +51,8 @@ MODEL = "Qwen/Qwen3.5-4B-Base"
 MITRE_URL = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
              "master/enterprise-attack/enterprise-attack-18.1.json")
 HELDOUT_FRACTION = 0.10   # share of technique families never trained on
-SEED = 0
+SEED = 0                  # held-out split and evaluation sets: keep 0 so runs compare
+TRAIN_SEED = 0            # adapter start values, dropout, batch order: change for a repeat run
 SEQ_LEN = 1024            # tokens per training block
 EPOCHS = 2
 LEARNING_RATE = 1e-4
@@ -71,8 +72,8 @@ if QUICK_TEST:
         "Qwen/Qwen3.5-0.8B-Base", 128, 1, 1, 512, 2)
 MAX_STEPS_QUICK = 3
 
-random.seed(SEED)
-torch.manual_seed(SEED)
+random.seed(TRAIN_SEED)
+torch.manual_seed(TRAIN_SEED)
 os.makedirs(OUT_DIR, exist_ok=True)
 HAS_GPU = torch.cuda.is_available()
 DEVICE = "cuda:0" if HAS_GPU else "cpu"
@@ -215,7 +216,7 @@ model.train()
 done = False
 for epoch in range(EPOCHS):
     order = list(range(len(train_blocks)))
-    random.Random(SEED + epoch).shuffle(order)
+    random.Random(TRAIN_SEED * 1000 + epoch).shuffle(order)
     for i, bi in enumerate(order):
         x = torch.tensor([train_blocks[bi]], device=DEVICE)
         with torch.autocast("cuda", dtype=torch.float16, enabled=HAS_GPU):
@@ -257,7 +258,7 @@ def pct(k):
 metrics = {
     "settings": {"model": MODEL, "seq_len": SEQ_LEN, "epochs": EPOCHS, "lr": LEARNING_RATE,
                  "grad_accum": GRAD_ACCUM, "lora_rank": LORA_RANK, "targets": LORA_TARGETS,
-                 "seed": SEED, "quick_test": QUICK_TEST},
+                 "seed": SEED, "train_seed": TRAIN_SEED, "quick_test": QUICK_TEST},
     "data_sha256": sha, "train_minutes": round(train_minutes, 1), "optimiser_steps": step,
     "before": before, "after": after,
     "change_percent": {k: pct(k) for k in before},
