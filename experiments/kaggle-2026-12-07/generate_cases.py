@@ -37,6 +37,9 @@
 #     !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention
 #   Restart the session, then Cell 2: paste this whole file and run it.
 #   About 1 hour for 20 cases on T4 x2.
+#   For the stronger 35B option, Cell 1 is instead:
+#     !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention optimum gptqmodel --no-build-isolation
+#   and set N_CASES = 2 for a first test run.
 # =============================================================================
 
 import os
@@ -49,6 +52,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ------------------------------ SETTINGS -------------------------------------
 MODEL = "Qwen/Qwen3.5-9B"            # instruct model, Apache-2.0
+# Stronger option (also Apache-2.0): 35B in total, 3B active per word, stored
+# compressed to 4 bits (24.5 GB, fits on T4 x2). Needs the gptqmodel package,
+# which builds itself on install (can take 20-40 min and may fail on Kaggle).
+# MODEL = "Qwen/Qwen3.5-35B-A3B-GPTQ-Int4"
 MITRE_URL = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
              "master/enterprise-attack/enterprise-attack-18.1.json")
 HELDOUT_FRACTION = 0.10   # must match round1_pilot.py
