@@ -52,3 +52,32 @@ Read in the PDFs through alphaXiv on 2026-12-08. Numbers below are as printed in
 2. Edit must replace 1-6 words with 1-6 words, state no purpose, and use no giveaway word (Cautious Bench; shortcut paper).
 3. Judge counts only harm the written step causes; strict and lenient passes; disagreements go to a person (Cautious Bench; Qwen3Guard).
 4. Later: human audit of the judge on a sample with an agreement figure (WildGuard), dedup, and a length/word-only baseline (shortcut paper).
+
+## Which models others use to generate guard training data (read 2026-12-08)
+
+- **StepGuard** (Zheng et al., arXiv 2608.24777). Closest to our twins: safe and
+  unsafe trajectories share the same prefix and differ at one risky step. The
+  data engine (StepGen) uses **GLM-5.1** for planning, rollouts, step labels and
+  an LLM quality audit (temperature 1.0); target explanations for training are
+  written by GPT-5.4 (closed). The audit scores six axes, including realism;
+  end to end only **31.0%** of generated groups are kept (1,630 of 5,250).
+  Their Table 1: Qwen3.5-397B-A17B as a judge scores close to GPT-5.4
+  (step-level average accuracy 82.9 vs 81.3).
+- **AgentDoG** (arXiv 2601.18491). Taxonomy-guided multi-agent synthesis;
+  deterministic checks plus an LLM judge keep about **52%**. Benchmark labels
+  come from four models of different families (Qwen-QwQ, GPT-5.2, Gemini 3
+  Pro, DeepSeek-V3.2) by majority vote, with humans on disagreements.
+- **Qwen3Guard** (arXiv 2510.14276). Per a third-party summary (full report not
+  read): unlabeled data pre-labeled by Qwen2.5-72B-Instruct and
+  Qwen3-235B-A22B, combined by voting.
+- **Fence** (arXiv 2607.18268). Generator plus a discriminator that tells
+  synthetic from real samples; the full loop beats single-pass generation.
+  Generator model not named in the pages read.
+
+What this means for us: groups that get good data use the largest open models
+(GLM-5.1, Qwen3.5-397B, DeepSeek-V3.2, Qwen3-235B) as generator and auditor,
+not 8-27B models, and they discard half to two thirds of what is generated.
+Licences (Hugging Face, checked 2026-12-08): Qwen3.5-397B-A17B Apache-2.0,
+Qwen3.5-122B-A10B Apache-2.0, DeepSeek-V3.2 MIT, GLM-5.1 MIT. Qwen3.5-397B and
+DeepSeek-V3.2 list live Hugging Face inference providers. Prices and the
+providers' own terms not yet checked.
