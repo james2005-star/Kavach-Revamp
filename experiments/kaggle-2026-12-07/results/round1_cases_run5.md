@@ -57,3 +57,7 @@ Conclusion: at 8B size this judge cannot be the filter for training data. It can
 ## Next
 - Version 6 ideas (generator): give the model a short list of concrete "fact types" with examples (destination host or folder, which file, how many records, which key or token); ask for the technique's core action in the BLOCK step only; apply the judging-word check to the explanations; reword the skip rule so malware-only techniques are skipped.
 - Judge: drop the lenient pass (it changed nothing); do not trust "accurate". Options to discuss: a larger open judge at 4-bit if the GPU budget allows, or skip the model judge and have the authors label a small sample by hand.
+
+## Step length across runs (measured afterwards from the saved files)
+
+Mean words per step in the kept (runs 1-4) or candidate (run 5) pairs: run 1, 19 pairs, allow 15.9 / block 15.1 (block shorter in 10); run 2, 18 pairs, 17.9 / 18.6 (block longer in 8, shorter in 4); run 3, 11 pairs, 17.5 / 19.1 (block longer in 6, shorter in 2); run 4, 2 pairs, 29.5 / 29.5; run 5, 4 pairs, 29.8 / 29.8. Writing the twin as an edit (from version 4) removed the length difference, a cue the shortcut paper (2610.22243) warns about.
