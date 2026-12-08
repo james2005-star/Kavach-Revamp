@@ -88,10 +88,13 @@ has touched: secrets read, files changed, network destinations, and the
 user's task and limits, taken from the user's own messages. Because the
 record lives outside the agent, it survives the agent's summaries of its own
 history, which are known to drop user constraints (Section~\ref{sec:threat}).
-Second, instead of one guard we train two small specialists: \emph{the honest
-model}, which knows legitimate development work, including steps that only
-look risky, and \emph{the attack model}, which knows attacks and overreach.
-In our main design both are small adapters on one shared, frozen base model
+Second, instead of one guard we train two small specialists, following the
+two classic approaches of intrusion detection: recognising known threats, and
+recognising departures from normal activity~\cite{scarfone2007idps}.
+\emph{The attack model} knows attacks and overreach. \emph{The honest model}
+knows legitimate development work, including steps that only look risky,
+which is where detectors of unusual activity usually raise false alarms. In
+our main design both are small adapters on one shared, frozen base model
 (\emph{one model, two adapters}); we compare this with \emph{two separate
 models}. Third, we teach the guards in the order one would train a security
 guard: general security concepts first, then a written security guide that
@@ -152,6 +155,23 @@ then followed as if the user had given them.
 Out of scope are deliberate deception or scheming by the agent's model, which
 would need access to its reasoning; attacks on the guard's own machine; and
 denial of service against the developer.
+
+\subsection{Lessons from intrusion detection}
+Intrusion detection systems have long used two main methods~\cite{scarfone2007idps}.
+\emph{Signature-based} detection compares activity against patterns of known
+threats; it is ``very effective at detecting known threats but largely
+ineffective at detecting previously unknown threats,'' and because it
+compares one event at a time it cannot detect ``attacks that comprise multiple
+events if none of the events contains a clear indication of an attack.''
+\emph{Anomaly-based} detection compares activity against profiles of normal
+behaviour; it can catch unknown threats, but such products ``often produce
+many false positives because of benign activity that deviates significantly
+from profiles.'' The same guide notes that most products combine methods ``to
+provide more broad and accurate detection.'' Our design follows this
+pattern for agent actions and addresses both weaknesses: the session record
+gives every check the history that single-event matching lacks, and the
+honest model is trained on legitimate steps that look unusual, so that rare
+but honest work is not flagged as an attack.
 
 \subsection{Why the session record lives outside the agent}
 Long sessions outgrow the model's context window, so agent harnesses
