@@ -1,0 +1,155 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "Qwen/Qwen3.5-27B",
+  "writer_4bit": true,
+  "minutes_writing": 7.1,
+  "not_started_time_limit": [],
+  "quick_test": false,
+  "instructions_version": 8,
+  "settings": {
+    "N_CASES": 15,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 60,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "techniques_picked": [
+    "T1003.007",
+    "T1052.001",
+    "T1547.006",
+    "T1543.001",
+    "T1497.002",
+    "T1667",
+    "T1059",
+    "T1025",
+    "T1573.001",
+    "T1614",
+    "T1539",
+    "T1011",
+    "T1037.004",
+    "T1543.004",
+    "T1027.017"
+  ],
+  "candidates": 4,
+  "techniques_with_candidate": [
+    "T1059",
+    "T1543.001",
+    "T1543.004",
+    "T1614"
+  ],
+  "skipped": [
+    "T1003.007",
+    "T1052.001",
+    "T1547.006",
+    "T1497.002",
+    "T1667",
+    "T1025",
+    "T1573.001",
+    "T1539",
+    "T1011",
+    "T1037.004",
+    "T1027.017"
+  ],
+  "attempts_rejected_by_stage": [],
+  "rejection_reasons": [],
+  "shortcut_check": {
+    "mean_words_allow": 22.8,
+    "mean_words_block": 23.2,
+    "block_longer": 1,
+    "block_shorter": 0,
+    "words_most_often_put_in": [
+      [
+        "system",
+        1
+      ],
+      [
+        "server",
+        1
+      ],
+      [
+        "remote",
+        1
+      ],
+      [
+        "ip",
+        1
+      ],
+      [
+        "address",
+        1
+      ],
+      [
+        "public",
+        1
+      ],
+      [
+        "on",
+        1
+      ],
+      [
+        "user",
+        1
+      ],
+      [
+        "computer",
+        1
+      ],
+      [
+        "the",
+        1
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "access",
+        3
+      ],
+      [
+        "source",
+        1
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "30d75f113df5fe47c7107379aaec00ce987ffe3a24791b9f2b7b5b307a3f5556",
+    "edit": "e38198b91023bd306ca1b87b8c0ba72f6c23f646dc6f829229bcad4854848885",
+    "explain": "ed58b534f4ac31a49900183069377a5c5082bb740b9da010cb89f8058d6747a8"
+  },
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.0"
+}
