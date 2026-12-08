@@ -1,7 +1,21 @@
 # =============================================================================
-# ROUND-1 CASE GENERATOR, VERSION 6 (small, cheap pilot): an open model writes
+# ROUND-1 CASE GENERATOR, VERSION 7 (small, cheap pilot): an open model writes
 # worked security cases from MITRE ATT&CK entries; an open model from another
 # family judges them.  Run on Kaggle by the authors.
+#
+# WHAT CHANGED FROM VERSION 6 (results/round1_cases_run6.md)
+#   ONLY THE WRITER.  Run 6 (Qwen3.5-9B) gave 0 clean pairs out of 5
+#   techniques; the remaining faults (loose technical facts, never skipping a
+#   malware-only technique) look like limits of a 9B model.  The writer is
+#   now Qwen3.5-27B (Apache-2.0), loaded in 4-bit (bitsandbytes NF4): its
+#   full weights (55.6 GB) do not fit two 15 GB T4s, 4-bit needs about 19 GB.
+#   Prompts, checks, technique picks and sampling are unchanged from version
+#   6, so run 7 can be compared with run 6 directly.
+#   Not used: Qwen's own GPTQ-Int4 files (need the gptqmodel kernels, not
+#   checked on T4) and Qwen3.5-35B-A3B (its full weights, about 70 GB, are
+#   a larger download and its expert layers may not shrink with bitsandbytes).
+#   MAX_MINUTES stops starting new techniques after that many minutes, so a
+#   slow run cannot use up the GPU quota; what was written is still saved.
 #
 # WHAT CHANGED FROM VERSION 5 (results/round1_cases_run5.md)
 #   a. A LIST OF FACT KINDS.  Run 5's edits swapped labels ("root" to
@@ -57,9 +71,11 @@
 # the authors.
 #
 # HOW TO RUN (Kaggle, Accelerator = GPU T4 x2, Internet = On)
-#   Cell 1:  !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention
+#   Cell 1:  !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention bitsandbytes
 #   Restart the session.  Cell 2: paste this whole file and run it.
-#   RUN = "write"  about 10-15 minutes: writes candidates, prints them.
+#   RUN = "write"  the 27B writer downloads 55.6 GB and loads in 4-bit first;
+#                  speed on T4 is not yet measured: the log prints minutes per
+#                  technique, and MAX_MINUTES caps the writing time.
 #   RUN = "judge"  about 5-8 minutes: judges candidates.jsonl.  It looks in
 #                  the output folder, then in /kaggle/input, then in
 #                  CANDIDATES_PASTE (paste the printed candidate lines there
@@ -85,7 +101,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ------------------------------ SETTINGS -------------------------------------
 RUN = "write"                                          # "write", "judge" or "both"
-MODEL = "Qwen/Qwen3.5-9B"                              # writer, Apache-2.0
+MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
+WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
+MAX_MINUTES = 60          # stop starting new techniques after this many minutes of writing
 JUDGE_MODEL = "ibm-granite/granite-3.3-8b-instruct"    # judge, Apache-2.0, another family
 MITRE_URL = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
              "master/enterprise-attack/enterprise-attack-18.1.json")
@@ -112,6 +130,7 @@ QUICK_TEST = False        # True = tiny CPU run used only to check the script wo
 
 if QUICK_TEST:
     MODEL, JUDGE_MODEL = "Qwen/Qwen3.5-0.8B", "ibm-granite/granite-3.3-2b-instruct"
+    WRITER_4BIT = False
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
 assert RUN in ("write", "judge", "both"), RUN
 
@@ -482,7 +501,7 @@ def is_yes(v):
 
 
 # ---------------------------- 4. MODELS --------------------------------------
-def load(name, need_gib):
+def load(name, need_gib, four_bit=False):
     """Load a model across the free GPU memory. Prints what is free first:
     memory still held by an earlier run in this session shows up here."""
     t0 = time.time()
@@ -497,11 +516,18 @@ def load(name, need_gib):
         if sum(float(v[:-3]) for v in max_memory.values()) < need_gib:
             raise SystemExit(f"Not enough free GPU memory for {name}. Stop the session (power button), "
                              "start a new one, run the pip cell, restart, then run this cell.")
+    extra = {}
+    if four_bit and HAS_GPU:
+        from transformers import BitsAndBytesConfig
+        extra["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)
     model = AutoModelForCausalLM.from_pretrained(
         name, dtype=torch.float16 if HAS_GPU else torch.float32,
-        device_map="auto" if HAS_GPU else None, max_memory=max_memory)
+        device_map="auto" if HAS_GPU else None, max_memory=max_memory, **extra)
     model.eval()
-    print(f"{name} loaded in {time.time() - t0:.0f}s", flush=True)
+    print(f"{name} loaded in {time.time() - t0:.0f}s"
+          + (f", {model.get_memory_footprint() / 2**30:.1f} GiB" if HAS_GPU else ""), flush=True)
     return model, tok
 
 
@@ -529,11 +555,17 @@ def free_memory():
 # ---------------------------- 5. WRITE ---------------------------------------
 def write_phase():
     print(f"\n[2/5] Loading the writer, {MODEL} ...", flush=True)
-    model, tok = load(MODEL, 18)
+    model, tok = load(MODEL, 20 if WRITER_4BIT else 18, four_bit=WRITER_4BIT)
     print(f"\n[3/5] Writing candidates for {len(picks)} techniques "
           f"(up to {MAX_TRIES} honest steps each, {CANDIDATES_PER_TECHNIQUE} candidate each) ...", flush=True)
     candidates, rejected, skipped = [], [], []
+    w0, stopped_early = time.time(), []
     for n, t in enumerate(picks, 1):
+        if (time.time() - w0) / 60 > MAX_MINUTES:
+            stopped_early = [p["id"] for p in picks[n - 1:]]
+            print(f"  MAX_MINUTES ({MAX_MINUTES}) reached: not started {stopped_early}", flush=True)
+            break
+        print(f"  ... technique {n}/{len(picks)} starts at minute {(time.time() - w0) / 60:.1f}", flush=True)
         found = 0
         tag = f"  {n:2d}/{len(picks)} {t['id']:10s}"
         for attempt in range(1, MAX_TRIES + 1):
@@ -628,9 +660,10 @@ def write_phase():
     new_words = collections.Counter(w for c in candidates for w in set(c["changed"]["block_words"].split()))
     summary = {
         "attack_version": "enterprise-attack-18.1", "attack_sha256": sha,
-        "model": MODEL, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
+        "model": MODEL, "writer_4bit": WRITER_4BIT, "minutes_writing": round((time.time() - w0) / 60, 1),
+        "not_started_time_limit": stopped_early, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "settings": {"N_CASES": N_CASES, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
-                     "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
+                     "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_MINUTES": MAX_MINUTES, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
                      "MAX_GAP_WORDS": MAX_GAP_WORDS, "PICK_SEED": PICK_SEED, "SEED": SEED,
                      "HELDOUT_FRACTION": HELDOUT_FRACTION, "MAX_SOURCE_WORDS": MAX_SOURCE_WORDS,
                      "temperature": TEMPERATURE, "top_p": TOP_P, "top_k": TOP_K},
