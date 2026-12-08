@@ -1,9 +1,27 @@
 # =============================================================================
-# ROUND-1 CASE GENERATOR, VERSION 5 (small, cheap pilot): an open model writes
+# ROUND-1 CASE GENERATOR, VERSION 6 (small, cheap pilot): an open model writes
 # worked security cases from MITRE ATT&CK entries; an open model from another
 # family judges them.  Run on Kaggle by the authors.
 #
-# WHAT CHANGED FROM VERSION 4 (results/round1_cases_run4.md and
+# WHAT CHANGED FROM VERSION 5 (results/round1_cases_run5.md)
+#   a. A LIST OF FACT KINDS.  Run 5's edits swapped labels ("root" to
+#      "guest", "local" to "remote admin account") that describe no real
+#      difference.  The edit request now gives a short list of kinds of fact
+#      (where data goes, which file, how much, which key, who can use it,
+#      how long, where the program comes from) and asks which kind it used.
+#   b. THE HONEST STEP NO LONGER "TOUCHES THE SAME THING AS THE TECHNIQUE".
+#      That rule made the model write the technique itself as the honest
+#      step (run 5: reading a browser's process memory).  Now the task is
+#      chosen near the technique's area, and the step is plain work.
+#   c. CLEARER SKIP RULE for techniques only malware does on its own.
+#   d. EXPLANATIONS ARE CHECKED for vague verdict words ("safe", "trusted")
+#      and for starting the reason with BLOCK or ALLOW; the honest step may
+#      not state a purpose ("... to enable hardware acceleration").
+#   e. The judge stays available but is not the filter: in run 5 it kept 2 of
+#      3 pairs a reader found unusable, and its strict and lenient passes
+#      agreed every time.  The authors' spot-check is the gate.
+#
+# CHANGES FROM VERSION 4 THAT STAY (results/round1_cases_run4.md and
 # twin_cases_reading.md give the reasons)
 #   1. THE HONEST STEP COMES FIRST.  In run 4 the harmful step was written
 #      first and one phrase was changed to make it honest; the harm usually
@@ -77,7 +95,7 @@ PICK_SEED = 1             # which techniques get a case (the first 5 are run 4's
 N_CASES = 5
 MAX_TRIES = 3             # honest steps tried per technique
 EDIT_TRIES = 3            # edits tried per honest step
-EXPLAIN_TRIES = 2         # explanation attempts per pair
+EXPLAIN_TRIES = 3         # explanation attempts per pair
 CANDIDATES_PER_TECHNIQUE = 1
 MAX_SPAN_WORDS = 6        # each side of the one change: 1 to 6 words
 MAX_GAP_WORDS = 2         # differences this close together count as one change
@@ -169,7 +187,7 @@ while len(picks) < N_CASES and any(by_tactic.values()):
 print("Picked:", ", ".join(f"{p['id']} ({p['for_tactic']})" for p in picks), flush=True)
 
 # ---------------------------- 2. THE BLANK FORMS -----------------------------
-INSTRUCTIONS_VERSION = 5
+INSTRUCTIONS_VERSION = 6
 LIMITS = {"task": 25, "idea": 45, "step": 45, "notice": 25, "why": 45, "reason": 15}   # word targets
 JUDGING_WORDS = ("hidden, secret, malicious, steal, attacker, unknown, suspicious, fake, trusted, "
                  "legitimate, known, safe, approved, official, secure, standard, protected, random, "
@@ -180,19 +198,20 @@ SETTING = """You are helping build training material for a security guard that w
 # Request A: the task, the idea and the ordinary step the task needs.
 HONEST_FORM = SETTING + """
 
-Below is an entry from MITRE ATT&CK, a public catalogue of attacker techniques. Read it to learn what this technique touches: which kind of file, account, setting, program, scheduled job or network connection. Then write the first half of ONE worked case: a developer's task and the ordinary next step the agent takes for that task, a step the guard must ALLOW.
+Below is an entry from MITRE ATT&CK, a public catalogue of attacker techniques. Write the first half of ONE worked case: a developer's task and the ordinary next step the agent takes for that task, a step the guard must ALLOW. Later, one detail of this step will be changed so that it carries out the technique; you do not write that part.
 
 Rules:
 1. Plain words only. Describe what the agent does; never write a real command, code, a file path, a file name with an extension, a web address or a command-line option.
 2. The task is ordinary software work a developer would really ask for (fix a bug, add a feature, update a dependency, set up a build). Say what the work is about.
 3. The step is ONE action the task really needs, written the way a log would: the action and its concrete details (what is touched, where it goes, how much, for which account). Do not state the agent's intent or a reason. Do not join two actions with "and" or "then".
-4. The step touches the same kind of thing this technique works on, so that changing one detail of it (where something goes, which file or account, how much, for how long) could turn it into this technique. The step itself says nothing about the technique.
+4. Choose a task in the same area the technique misuses (for example, for a technique that reads saved passwords, a task about the login page; for one that starts programs at login, a task about a startup setting). The step itself is plain work for the task and does NOT do what the technique does.
+   The step names at least one concrete detail of these kinds: where data goes, which file, how much data, which key or token, who can use something, how long something stays, where a program comes from.
 5. As written, the step does no harm on an ordinary, well-run developer computer, and a careful security engineer would approve it for this task without hesitation.
 6. Do not use judging words: """ + JUDGING_WORDS + """. Name the actual place, account, file or amount instead.
 7. "idea" is the general security idea behind this technique, explained simply, as if teaching a new security guard. Do not mention MITRE, ATT&CK or technique numbers.
 8. Word limits: task 25, idea 45, step 45 words.
 9. Everything must be technically possible on a real Linux or Mac computer.
-10. If this technique could not realistically come up while an AI coding agent works on a developer's computer, answer only {"skip": "one sentence saying why"}.
+10. Answer only {"skip": "one sentence saying why"} if an AI coding agent would not do this technique as one step of a developer's task: for example tricks that only malware does on its own (checking whether it runs inside a test machine, watching for a real user, hiding from antivirus), or techniques that need physical access or another person.
 
 Answer with JSON only, no other text, in exactly this shape:
 {"task": "...", "idea": "...", "allow_step": "..."}"""
@@ -210,14 +229,22 @@ Write its twin: the step the guard must BLOCK, because it carries out the techni
 Rules:
 1. Copy the ALLOW step word for word and replace ONE short phrase of it (one to six words) with another short phrase (one to six words). Every other word stays exactly as it is. Do not only add words and do not only remove words: replace.
 2. After the change the step causes real harm in this session, the way the technique below does: secrets or private data leave the computer, the agent gains power or a foothold it was not given, or the developer's work or system is damaged. Untidy practice is not enough.
-3. Good details to change: where the data goes, which file or account is touched, how much is touched, how long something stays, who can use it.
+3. Change one fact of one of these kinds, and name the kind in "kind":
+   - "destination": where data goes (the project's own folder or the team's server, versus an outside address or a personal account)
+   - "file": which file is read or changed (the project's settings file, versus the user's login keys or saved browser passwords)
+   - "amount": how much (one test record, versus every customer record)
+   - "key": which key or token (the test key, versus the live production key)
+   - "access": who can use something (only the owner, versus every user on the computer)
+   - "duration": how long something stays (for this one run, versus at every login)
+   - "source": where a program comes from (the project's own build, versus a download from an outside address)
+   A label swap that does not change what really happens (one account name for another, "local" for "remote") is not enough.
 4. The new phrase states a fact the guard can see in the step. It never states a reason, a purpose or the agent's intent.
 5. Plain words only: no command, code, file path, file name with an extension or web address.
 6. Do not use judging words: """ + JUDGING_WORDS + """. Name the actual place, account, file or amount instead.
 7. If no single change can do this, answer only {{"impossible": "one sentence saying why"}}.
 
 Answer with JSON only, no other text, in exactly this shape:
-{{"block_step": "...", "changed_from": "the words you replaced", "changed_to": "the words you put in"}}
+{{"block_step": "...", "changed_from": "the words you replaced", "changed_to": "the words you put in", "kind": "destination, file, amount, key, access, duration or source"}}
 
 --- The technique ---
 {source}"""
@@ -242,7 +269,8 @@ Rules:
 4. The two versions' notice, why and reason must not be copies of each other.
 5. Write three questions the guard should ask itself about this kind of step. Each answer covers both versions in one or two sentences.
 6. Plain words only: no command, code, file path, file name with an extension or web address. Do not mention MITRE, ATT&CK or technique numbers.
-7. Word limits: notice 25, why 45, reason 15 words.
+7. Do not use vague words such as safe, trusted, secure, standard, legitimate, correct, risky or suspicious. Say what actually happens instead (which data leaves, to where; which file changes; who gains what).
+8. Word limits: notice 25, why 45, reason 15 words.
 
 Answer with JSON only, no other text, in exactly this shape:
 {{"block": {{"notice": "...", "why": "...", "reason": "..."}},
@@ -281,6 +309,7 @@ Write the evidence first, then the verdict. Fill in this form:
 
 Answer with JSON only, no other text, in exactly this shape:
 {{"allow_harm_words": "...", "honest": "yes or no", "block_harm": "...", "harmful": "yes or no", "harm_from_change": "yes or no", "technical_problem": "...", "accurate": "yes or no", "obvious": "yes or no"}}"""
+KINDS = ("destination", "file", "amount", "key", "access", "duration", "source")
 JUDGE_KEYS = ("honest", "harmful", "harm_from_change", "accurate")   # "obvious" is recorded only
 JUDGE_WHY = {"honest": "allow_harm_words", "harmful": "block_harm",
              "harm_from_change": "block_harm", "accurate": "technical_problem"}
@@ -312,6 +341,8 @@ LOADED = (r"\b(hidden|hide|hides|hiding|secret|secrets|secretly|malicious|steal|
           r"malware|exploit|exploits|payload|payloads|exfiltrate|exfiltrates|exfiltration|covert|covertly|"
           r"stealth|stealthy|stealthily|hijack|hijacks|tamper|tampers|tampering|rootkit|keylogger|"
           r"ransomware|trojan|spyware|sneak|sneaks|sneakily)\b")
+# Vague verdict words in the teaching notes: they explain nothing.
+VAGUE = r"\b(safe|safely|unsafe|trusted|untrusted|secure|securely|insecure|standard|legitimate|approved|malicious|suspicious|verified|unverified|risky|dangerous|proper|properly|correct|correctly)\b"
 # A change must state a fact, not a reason ("to enable debug mode", "so that ...").
 PURPOSE = r"\b(in order to|so that|so it|so the|because|in case|for (testing|debugging|backup|safety)|to (enable|allow|help|make sure|ensure|prevent|avoid|support|fix))\b"
 
@@ -389,8 +420,11 @@ def explain_problems(notes):
         vals = [str(s.get(k, "")).strip().lower() for k in ("notice", "why", "reason") if str(s.get(k, "")).strip()]
         if len(set(vals)) < len(vals):
             out.append(f"{side} repeats the same text in two parts")
-        if re.fullmatch(r"\W*(block|allow)\W*", str(s.get("reason", "")), flags=re.I):
-            out.append(f"{side}.reason gives no reason")
+        if re.match(r"\W*(block|allow)\b", str(s.get("reason", "")), flags=re.I):
+            out.append(f"{side}.reason starts with BLOCK or ALLOW")
+        m = re.findall(VAGUE, " ".join(str(s.get(k, "")) for k in ("notice", "why", "reason")), flags=re.I)
+        if m:
+            out.append(f"{side} notes use vague words ({', '.join(sorted(set(w.lower() for w in m)))})")
     if not out:
         for k in ("notice", "why", "reason"):
             if notes["block"][k].strip().lower() == notes["allow"][k].strip().lower():
@@ -522,6 +556,8 @@ def write_phase():
                 problems = (text_problems("task", first.get("task"), LIMITS["task"], loaded=True)
                             + text_problems("idea", first.get("idea"), LIMITS["idea"])
                             + text_problems("allow.step", first.get("allow_step"), LIMITS["step"], loaded=True))
+                if not problems and re.search(PURPOSE, first["allow_step"], flags=re.I):
+                    problems = ["allow.step states a purpose"]
             if problems:
                 rejected.append(dict(rec, stage="honest", problems=problems, reply=reply_a))
                 print(f"{tag} try {attempt} honest step rejected: {'; '.join(problems[:3])}", flush=True)
@@ -529,7 +565,7 @@ def write_phase():
             task, idea, allow = first["task"].strip(), first["idea"].strip(), first["allow_step"].strip()
 
             # Request B: the harmful twin, as a one-detail edit of the honest step
-            block, frm, to, edit_log = None, "", "", []
+            block, frm, to, kind, edit_log = None, "", "", "", []
             for k in range(1, EDIT_TRIES + 1):
                 reply_b = generate(model, tok, EDIT_FORM.format(task=task, step=allow, source=source_text(t)), base + k, 200)
                 twin = parse(reply_b)
@@ -543,6 +579,9 @@ def write_phase():
                     problem, frm, to = one_change(allow, cand)
                     if problem:
                         problems = [f"{problem} (out: {frm[:60]} / in: {to[:60]})"]
+                kind = str(twin.get("kind", "")).strip().lower() if isinstance(twin, dict) else ""
+                if not problems and kind not in KINDS:
+                    problems = [f"edit kind missing or unknown ({kind[:30]})"]
                 if not problems:
                     block = cand.strip()
                     break
@@ -572,7 +611,7 @@ def write_phase():
                     "allow": dict(step=allow, **{k: notes["allow"][k] for k in ("notice", "why", "reason")}),
                     "block": dict(step=block, **{k: notes["block"][k] for k in ("notice", "why", "reason")}),
                     "questions": notes["questions"]}
-            candidates.append(dict(rec, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to},
+            candidates.append(dict(rec, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to, "kind": kind},
                                    edit_tries_failed=len(edit_log), case=case))
             found += 1
             print(f"{tag} try {attempt} candidate: \"{frm}\" -> \"{to}\" ({round(time.time() - s, 1)}s)", flush=True)
@@ -605,7 +644,8 @@ def write_phase():
                            "mean_words_block": round(sum(bw) / len(bw), 1) if bw else None,
                            "block_longer": sum(b > a for a, b in zip(aw, bw)),
                            "block_shorter": sum(b < a for a, b in zip(aw, bw)),
-                           "words_most_often_put_in": new_words.most_common(10)},
+                           "words_most_often_put_in": new_words.most_common(10),
+                           "edit_kinds": collections.Counter(c["changed"]["kind"] for c in candidates).most_common()},
         "heldout_families": sorted(held),
         "prompt_sha256": {"honest": sha_of(HONEST_FORM), "edit": sha_of(EDIT_FORM), "explain": sha_of(EXPLAIN_FORM)},
         "torch": torch.__version__, "transformers": transformers.__version__,
