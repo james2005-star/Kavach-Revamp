@@ -36,3 +36,7 @@
   - **Loss is not understanding.** It measures familiarity with text, not the ability to judge situations. A concept test with situation questions is needed.
 
 **Raw files.** `round1_pilot_run1/`: `metrics.json`, `data_summary.json` and `train_log.csv`, downloaded from the Kaggle output by the authors. The numbers match the table above. Held-out families are listed in `data_summary.json`: 22 families, including T1048 (Exfiltration Over Alternative Protocol) and T1098 (Account Manipulation).
+
+**Adapter file.** The trained adapter (`adapter/adapter_model.safetensors`) was kept in the saved notebook version and downloaded by the authors on 2026-12-08. It is too large for the repository (121,951,008 bytes), so it is stored outside it. Fingerprint, to confirm later runs use exactly this adapter:
+- SHA-256: `0e606f82f71f23b53cb6a4b63c1412c213d07b357e7f89325529f53f680ac001`
+- 400 tensors, 30,474,240 parameters (matches the 30.47M trainable reported in training), float32, all values finite.
