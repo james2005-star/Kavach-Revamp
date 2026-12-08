@@ -70,7 +70,8 @@
 # Every keep-or-drop decision is made by the checks, by the open judge or by
 # the authors.
 #
-# HOW TO RUN (Kaggle, Accelerator = GPU T4 x2, Internet = On)
+# HOW TO RUN (Colab Pro, runtime L4 or A100; the 27B does not fit Kaggle's
+# 30 GB disk or one free-tier T4.  Kaggle T4 x2 still works for the 9B.)
 #   Cell 1:  !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention bitsandbytes
 #   Restart the session.  Cell 2: paste this whole file and run it.
 #   RUN = "write"  the 27B writer downloads 55.6 GB and loads in 4-bit first;
@@ -82,13 +83,15 @@
 #                  if the files were lost).
 #   RUN = "both"   writes, then judges, in one go.
 #
-# OUTPUT (in /kaggle/working/round1_cases), also printed at the end and zipped
+# OUTPUT (in /kaggle/working/round1_cases on Kaggle), also printed at the end and zipped
 #   candidates.jsonl   pairs that passed the mechanical checks
 #   rejected.jsonl     failed attempts, with reasons
 #   skipped.jsonl      techniques the model said do not fit a coding agent
 #   gen_summary.json   data hash, models, settings, counts, prompt hashes
 #   after judging:  cases.jsonl (keep), controversial.jsonl (judge passes
 #   disagree), judged_out.jsonl (both passes fail), judge_summary.json
+#   On Colab the folder is /content/round1_cases; download round1_cases.zip
+#   before the session ends.
 # =============================================================================
 
 import os
