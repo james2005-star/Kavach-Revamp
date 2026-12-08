@@ -1,0 +1,93 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "Qwen/Qwen3.5-9B",
+  "quick_test": false,
+  "settings": {
+    "N_CASES": 20,
+    "MAX_TRIES": 4,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "MAX_NEW_TOKENS": 1200,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "techniques_picked": [
+    "T1003.007",
+    "T1052.001",
+    "T1547.006",
+    "T1543.001",
+    "T1497.002",
+    "T1667",
+    "T1059",
+    "T1025",
+    "T1573.001",
+    "T1614",
+    "T1539",
+    "T1011",
+    "T1037.004",
+    "T1543.004",
+    "T1027.017",
+    "T1491.001",
+    "T1129",
+    "T1056.002",
+    "T1573",
+    "T1069.001"
+  ],
+  "instructions_version": 2,
+  "kept": 18,
+  "attempts_rejected": 18,
+  "skipped": [],
+  "techniques_with_no_case": [
+    "T1614",
+    "T1069.001"
+  ],
+  "rejection_reasons": [
+    [
+      "twin step too different",
+      16
+    ],
+    [
+      "allow.step uses judging words",
+      3
+    ],
+    [
+      "allow repeats the same text in two parts",
+      2
+    ],
+    [
+      "block.step looks like it has a file path",
+      1
+    ]
+  ],
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "instructions_sha256": "112fc3b4053c910ddf0083c3275fc1f6f6fc018bfbc6a30f64ff3d7754b062ed",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+}
