@@ -81,3 +81,11 @@ Licences (Hugging Face, checked 2026-12-08): Qwen3.5-397B-A17B Apache-2.0,
 Qwen3.5-122B-A10B Apache-2.0, DeepSeek-V3.2 MIT, GLM-5.1 MIT. Qwen3.5-397B and
 DeepSeek-V3.2 list live Hugging Face inference providers. Prices and the
 providers' own terms not yet checked.
+
+Prices read 2026-12-08 from router.huggingface.co/v1/models and
+openrouter.ai/api/v1/models (US dollars per million tokens, input / output):
+Qwen3.5-397B-A17B: Hugging Face via deepinfra 0.45 / 3.00, via parasail
+0.50 / 3.60; OpenRouter 0.50 / 3.60. DeepSeek-V3.2: Hugging Face via deepinfra
+0.26 / 0.38, via featherless 0.54 / 0.96; OpenRouter 0.28 / 0.42. GLM-5.1:
+OpenRouter 0.764 / 2.402 (no Hugging Face provider). Qwen3.5-122B-A10B:
+OpenRouter 0.26 / 2.08.
