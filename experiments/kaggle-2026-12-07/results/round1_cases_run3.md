@@ -1,6 +1,6 @@
 # Round-1 case generator, run 3 (2026-12-08)
 
-**What.** `generate_cases.py` with instructions version 3 (stricter rules plus an open-model self-check), the same 20 techniques and seeds as runs 1 and 2, Qwen3.5-9B on Kaggle T4 x2, run by the authors. Raw files: `round1_cases_run3/` (SHA-256 of `cases.jsonl`: 8f942fb6…6215). The cases and summary were copied from the printed cell output, because an earlier copy of this run was lost when the Kaggle session restarted. `rejected.jsonl` was not recovered; the rejection reasons below come from the summary and the run log.
+**What.** `generate_cases.py` with instructions version 3 (stricter rules plus an open-model self-check), the same 20 techniques and seeds as runs 1 and 2, Qwen3.5-9B on Kaggle T4 x2, run by the authors. Raw files: `round1_cases_run3/` (SHA-256 of `cases.jsonl`: 8f942fb6…6215). An earlier copy of this run was lost when the Kaggle session restarted; this copy was downloaded afterwards (the downloaded `cases.jsonl` is byte-identical to the one copied from the printed output). `rejected.jsonl` holds all 65 rejected attempts; `skipped.jsonl` was empty and not copied.
 
 **Status.** Pipeline check of the generator. Not training data: these 11 cases will not be used for training.
 
