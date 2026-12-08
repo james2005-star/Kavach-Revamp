@@ -53,22 +53,28 @@ a language model, and a single wrong one can leak a credential, destroy work,
 or carry out an instruction that an attacker planted in a file the agent was
 asked to read.
 
-The companies that build these agents watch them with other language models,
-and they report that this is expensive. OpenAI puts its monitoring overhead at
-``roughly 20\% of the inference compute being monitored''~\cite{openai2026pacing}.
-Its monitor for internal coding agents reviews each interaction within 30
-minutes of completion, not before each action runs, and the company lists
-blocking actions before they execute as future work~\cite{openai2026monitoring}.
-Anthropic's first Constitutional Classifiers, which guard chat rather than
-agent actions, added 23.7\% to inference cost~\cite{sharma2025constitutional}.
-The next generation cut this to a small fraction of that by screening all
-traffic with a probe on the protected model's own internal activations and
-passing only a small share on to a heavier classifier~\cite{cunningham2026constitutional}.
-For agent actions, Anthropic's internal pilot on Claude Code ran a
-frontier-model monitor on ``a sample of approximately 10\% of actions''~\cite{anthropic2026opus46card}.
-The pattern is the same across both labs: checking every action with a large
-model costs too much, so they sample, review afterwards, or rely on signals
-that only the model provider can read.
+The companies that build these agents already guard them with other AI
+models, and they report that the guarding is expensive. Running a language
+model costs computing time on large processors, and a monitor is a second
+model that must read what the first one did. OpenAI estimates that monitoring
+its models costs ``roughly 20\% of the inference compute being monitored''~\cite{openai2026pacing}:
+for every five units of computing spent running the models, about one more is
+spent watching them. Its monitor for internal coding agents reads ``the full
+conversation history, including all chains of thought, \ldots{} along with
+tool calls and outputs,'' and it reviews each interaction within 30 minutes
+after it ends; stopping an action before it runs is listed as future work~\cite{openai2026monitoring}.
+Anthropic's first Constitutional Classifiers, which screen chat conversations
+rather than agent actions, raised the cost of serving the model by
+23.7\%~\cite{sharma2025constitutional}, almost a quarter. The next generation
+brought this down to 3.5\% of the earlier system's overhead, but only by
+screening all traffic with a probe that reads the protected model's own
+internal activations, a signal that only the model's maker can access~\cite{cunningham2026constitutional}.
+For agent actions, Anthropic's internal pilot on Claude Code ran a large-model
+monitor on ``a sample of approximately 10\% of actions''~\cite{anthropic2026opus46card}.
+In short, a large model that reads the whole session for every single action
+costs too much even for the companies that make the models. So they check a
+sample, check after the fact, or rely on internal signals that outsiders do
+not have.
 
 A developer who runs an agent through its tool hooks has none of those
 signals. What they can run is a model of their own, beside the agent, that
