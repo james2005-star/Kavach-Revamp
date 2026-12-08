@@ -302,9 +302,21 @@ def parse(text):
 print(f"\n[2/4] Loading {MODEL} ...", flush=True)
 t0 = time.time()
 tok = AutoTokenizer.from_pretrained(MODEL)
+max_memory = None
+if HAS_GPU:
+    # Show what is free before loading: memory held by an earlier run in this
+    # session shows up here. Leave 1.5 GB per GPU for the work itself.
+    max_memory = {}
+    for i in range(torch.cuda.device_count()):
+        free, total = torch.cuda.mem_get_info(i)
+        print(f"GPU {i}: {free / 2**30:.1f} of {total / 2**30:.1f} GiB free", flush=True)
+        max_memory[i] = f"{max(0.0, free / 2**30 - 1.5):.1f}GiB"
+    if sum(float(v[:-3]) for v in max_memory.values()) < 18:
+        raise SystemExit("Not enough free GPU memory for the 9B model. Stop the session "
+                         "(power button), start a new one, run the pip cell, restart, then run this cell.")
 model = AutoModelForCausalLM.from_pretrained(
     MODEL, dtype=torch.float16 if HAS_GPU else torch.float32,
-    device_map="auto" if HAS_GPU else None)
+    device_map="auto" if HAS_GPU else None, max_memory=max_memory)
 model.eval()
 print(f"loaded in {time.time() - t0:.0f}s", flush=True)
 
