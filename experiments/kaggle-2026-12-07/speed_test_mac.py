@@ -96,9 +96,23 @@ def make_prompt(tok, n_tokens):
         i += 1
 
 
+def last_logits(model, x, cache=None):
+    """Next-token scores for the LAST position only (like logits_to_keep=1 in
+    the Kaggle test): the output layer is not applied to every prompt token."""
+    lm = getattr(model, "language_model", None)
+    if lm is None or not hasattr(lm, "model"):
+        return model(x, cache=cache)[:, -1, :]          # other model layouts
+    h = lm.model(x, cache)[:, -1:, :]
+    if lm.args.tie_word_embeddings:
+        out = lm.model.embed_tokens.as_linear(h)
+    else:
+        out = lm.lm_head(h)
+    return out[:, -1, :]
+
+
 def one_check(model, x):
     """One forward pass over the prompt; read only the next-token scores."""
-    logits = model(x)[:, -1, :]
+    logits = last_logits(model, x)
     mx.eval(logits)
     return logits
 
@@ -106,7 +120,7 @@ def one_check(model, x):
 def check_plus_reason(model, x, n_new):
     """Read the prompt, then write n_new tokens greedily (never stopping early)."""
     cache = make_prompt_cache(model)
-    logits = model(x, cache=cache)[:, -1, :]
+    logits = last_logits(model, x, cache)
     tok = mx.argmax(logits, axis=-1)
     mx.eval(tok)
     for _ in range(n_new - 1):
