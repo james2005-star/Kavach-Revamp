@@ -75,7 +75,7 @@
 #   Cell 1:  !pip install -q -U "transformers>=5.6.2" accelerate flash-linear-attention bitsandbytes
 #   Restart the session.  Cell 2: paste this whole file and run it.
 #   RUN = "write"  the 27B writer downloads 55.6 GB and loads in 4-bit first;
-#                  speed on T4 is not yet measured: the log prints minutes per
+#                  its speed is not yet measured: the log prints minutes per
 #                  technique, and MAX_MINUTES caps the writing time.
 #   RUN = "judge"  about 5-8 minutes: judges candidates.jsonl.  It looks in
 #                  the output folder, then in /kaggle/input, then in
