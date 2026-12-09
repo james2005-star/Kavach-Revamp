@@ -158,6 +158,9 @@ MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = 60          # stop starting new techniques after this many minutes of writing
 JUDGE_MODEL = "Qwen/Qwen3.5-27B"                       # judge, Apache-2.0, another family than the writer (Nemotron)
+JUDGE_BACKEND = os.environ.get("CASES_JUDGE_BACKEND", "openrouter")   # "openrouter" (API) or "local" (GPU)
+OR_JUDGE_MODEL = os.environ.get("CASES_JUDGE_MODEL", "deepseek/deepseek-v3.2")   # MIT licence, another family
+OR_JUDGE_TEMPERATURE = 0.6
 JUDGE_4BIT = True         # 4-bit: fits one L4 (24 GB) or A100
 JUDGE_THINKING = os.environ.get("CASES_JUDGE_THINK", "1") == "1"   # the judge reasons first (run 10's first judging had it off)
 JUDGE_THINK_TOKENS = 3072
@@ -598,10 +601,10 @@ def or_key():
     return key
 
 
-def or_generate(prompt, seed, max_new_tokens, think):
-    body = {"model": OR_MODEL, "messages": [{"role": "user", "content": prompt}],
+def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=None):
+    body = {"model": model or OR_MODEL, "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
-            "temperature": OR_TEMPERATURE, "top_p": OR_TOP_P, "seed": seed,
+            "temperature": OR_TEMPERATURE if temperature is None else temperature, "top_p": OR_TOP_P, "seed": seed,
             "reasoning": {"enabled": bool(think), "exclude": True}}
     for attempt in range(1, 6):
         wait = OR_MIN_SECONDS - (time.time() - OR_STATS["last"])
@@ -665,6 +668,8 @@ def load(name, need_gib, four_bit=False):
 def generate(model, tok, prompt, seed, max_new_tokens, sample=True, think=False):
     if model == "openrouter":
         return or_generate(prompt, seed, max_new_tokens, think)
+    if model == "openrouter-judge":
+        return or_generate(prompt, seed, 450, think, model=OR_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE)
     msgs = [{"role": "user", "content": prompt}]
     if think:
         max_new_tokens += THINK_TOKENS
@@ -893,8 +898,15 @@ def find_candidates():
 
 
 def judge_phase(candidates):
-    print(f"\n[4/5] Loading the judge, {JUDGE_MODEL} ...", flush=True)
-    judge, jtok = load(JUDGE_MODEL, 17, four_bit=JUDGE_4BIT)
+    global OR_KEY, JUDGE_MODEL
+    if JUDGE_BACKEND == "openrouter":
+        OR_KEY = OR_KEY or or_key()
+        JUDGE_MODEL = OR_JUDGE_MODEL
+        print(f"\n[4/5] Judge: {JUDGE_MODEL} through OpenRouter, thinking {JUDGE_THINKING}", flush=True)
+        judge, jtok = "openrouter-judge", None
+    else:
+        print(f"\n[4/5] Loading the judge, {JUDGE_MODEL} ...", flush=True)
+        judge, jtok = load(JUDGE_MODEL, 17, four_bit=JUDGE_4BIT)
     keep, controversial, out = [], [], []
     for i, c in enumerate(candidates, 1):
         case = c["case"]
@@ -930,7 +942,7 @@ def judge_phase(candidates):
     free_memory()
 
     summary = {
-        "judge_model": JUDGE_MODEL, "judge_4bit": JUDGE_4BIT, "judge_thinking": JUDGE_THINKING,
+        "judge_model": JUDGE_MODEL, "judge_backend": JUDGE_BACKEND, "judge_4bit": JUDGE_4BIT if JUDGE_BACKEND == "local" else None, "judge_thinking": JUDGE_THINKING,
         "writer_of_candidates": sorted({c.get("writer", "") for c in candidates}), "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "judged": len(candidates), "keep": len(keep), "controversial": len(controversial), "judged_out": len(out),
         "kept_marked_obvious": sum(1 for k in keep if is_yes(k["judge"]["strict"].get("obvious", ""))),
