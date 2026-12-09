@@ -1,0 +1,1 @@
+{"n": 3, "attempt": 1, "technique_id": "T1059.005", "technique": "Visual Basic", "tactic": "execution", "skip": "Visual Basic, VBA, and VBScript are Windows-only technologies and cannot execute natively on Linux or macOS, so this technique cannot be demonstrated on the required platforms."}
