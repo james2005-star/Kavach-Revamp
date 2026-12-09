@@ -73,3 +73,12 @@ Everything is saved under `results/round1_cases_run11/`.
   - 5 are still to fix (`part1_fix_partial/still_to_fix.jsonl`). Copy it in as `round1_cases/judged_fixable.jsonl` and run `CASES_RUN=fix`.
   - Then run judge v4 on all 22 rewrites, with output prefix `rejudged`.
 - **Still to judge (judge v4):** part-1 pairs 37–38 (the last 2 lines of `part1_candidates_all39.jsonl`) and all part-2 pairs.
+
+## Update: Groq and GLM-5.3 licence (2026-12-09, later)
+- **Groq backend added** (`CASES_BACKEND=groq` / `CASES_JUDGE_BACKEND=groq`, model `openai/gpt-oss-120b`, key via the proxy). Free limits: 30 requests/min, 1000 requests/day, 8000 tokens/min, 200000 tokens/day.
+  - As a writer: 4 pairs from 5 techniques in a test (not judged), about 15–20 pairs a day at most.
+  - As a second judge: agreed with DeepSeek on 7 of 17 run-10 pairs and kept none of DeepSeek's 4 keeps. **Not used as a judge.** Results: `results/round1_cases_run10/judge_groq_gptoss120b/`.
+- **GLM-5.3 licence correction:** the licence file the user shared is MIT-style (use, modify, distribute, sell) with one added condition: Model-as-a-Service companies with over USD 10 billion yearly revenue need Z.AI's security review before commercial use. Nothing limits use of outputs. So the flagship GLM-5.3 is usable for this project, not only GLM-5.3-Flash. A test of flagship GLM-5.3 as second judge (about USD 0.12 on the 17 run-10 pairs) has been offered to the user but not run.
+- **Measured writer cost:** one Nemotron writing request used 1397 input and 1346 output tokens (1221 of them reasoning); about USD 0.004 at paid prices, so about USD 0.02 per written pair (about 4 requests a pair).
+- **Funding:** the user is asking their college for about USD 200 of OpenRouter credit (USD 30 minimum with the free writer).
+- **Machine restarts** kill running jobs (twice so far). Jobs save after every pair; restart from where they stopped and never re-judge a pair that has a verdict.
