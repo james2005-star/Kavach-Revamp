@@ -185,6 +185,8 @@ OUT_DIR = os.path.join("/kaggle/working" if os.path.isdir("/kaggle/working") els
 CANDIDATES_PASTE = """
 """                       # RUN = "judge" only: printed candidate lines, if the files were lost
 QUICK_TEST = False        # True = tiny CPU run used only to check the script works
+N_CASES = int(os.environ.get("CASES_N", N_CASES))           # more techniques: same order, list extended
+FIRST_PICK = int(os.environ.get("CASES_FIRST", "1"))        # start later in the list (skip ones already written)
 # -----------------------------------------------------------------------------
 
 if QUICK_TEST:
@@ -265,6 +267,7 @@ while len(picks) < N_CASES and any(by_tactic.values()):
             t = by_tactic[tc].pop()
             picks.append(dict(t, for_tactic=tc))
             used.add(t["id"])
+picks = picks[FIRST_PICK - 1:]
 print("Picked:", ", ".join(f"{p['id']} ({p['for_tactic']})" for p in picks), flush=True)
 
 # ---------------------------- 2. THE BLANK FORMS -----------------------------
@@ -831,7 +834,7 @@ def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
         "writer_4bit": WRITER_4BIT if BACKEND == "local" else None,
         "api_requests": OR_STATS["requests"] if BACKEND == "openrouter" else None, "minutes_writing": round((time.time() - w0) / 60, 1),
         "not_started_time_limit": stopped_early, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
-        "settings": {"N_CASES": N_CASES, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
+        "settings": {"N_CASES": N_CASES, "FIRST_PICK": FIRST_PICK, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
                      "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_MINUTES": MAX_MINUTES, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
                      "MAX_GAP_WORDS": MAX_GAP_WORDS, "PICK_SEED": PICK_SEED, "SEED": SEED,
                      "HELDOUT_FRACTION": HELDOUT_FRACTION, "MAX_SOURCE_WORDS": MAX_SOURCE_WORDS,
