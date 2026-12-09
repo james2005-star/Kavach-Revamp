@@ -159,8 +159,8 @@ WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; 
 MAX_MINUTES = 60          # stop starting new techniques after this many minutes of writing
 JUDGE_MODEL = "Qwen/Qwen3.5-27B"                       # judge, Apache-2.0, another family than the writer (Nemotron)
 JUDGE_4BIT = True         # 4-bit: fits one L4 (24 GB) or A100
-JUDGE_THINKING = False    # True = the judge reasons first (better, several times slower)
-JUDGE_THINK_TOKENS = 2048
+JUDGE_THINKING = os.environ.get("CASES_JUDGE_THINK", "1") == "1"   # the judge reasons first (run 10's first judging had it off)
+JUDGE_THINK_TOKENS = 3072
 MITRE_URL = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
              "master/enterprise-attack/enterprise-attack-18.1.json")
 HELDOUT_FRACTION = 0.10   # must match round1_pilot.py
