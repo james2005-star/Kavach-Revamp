@@ -118,3 +118,12 @@ Not judged yet. Reader notes below are a first read of whether the writer works,
 - Every change is a change of fact (path, target, amount, scope), not a label swap; the real details name paths that exist (`/proc/<PID>/mem`, `/lib/modules/...`, `/Library/LaunchDaemons`).
 - Weakness: several BLOCK sides carry giveaway words (SSH keys twice; external/control/remote server; downloaded shell script). These are correct but easy, and repeat.
 - Fix for the next version: ban those giveaway words on the BLOCK side, ask for some ALLOW steps that mention the same sensitive objects for a benign reason (WildGuard; The Guard That Cried Wolf), and show earlier changes so the writer varies them.
+
+## Judge (Qwen3.5-27B, 4-bit, no thinking, Colab L4)
+
+13 keep, 1 controversial (T1497.002: strict pass said the step causes no harm and does not fit the technique; lenient pass said harmful), 0 judged out. 12 of the 13 kept pairs were marked "obvious" by the strict pass, including map -> contents; only the kernel-module pair was marked not obvious.
+
+Reader notes on the judge (first read, not keep/drop decisions):
+- 13 of 14 kept is far above the 31-52% the papers keep; a non-thinking 27B judge may be too lenient.
+- Pairs a reader may question that the judge passed: T1037.004 ("external binary path" is vague; the same /etc/rc.local in both real details), T1614 ("set the default option in a remote server" does not read as a real action), T1011 ("save SSID list via Bluetooth link"), T1573.001 (the step writes source code; nothing is sent).
+- The "obvious" flag looks noisy (map -> contents marked obvious).

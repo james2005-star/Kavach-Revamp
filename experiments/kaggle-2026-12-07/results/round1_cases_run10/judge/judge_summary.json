@@ -1,0 +1,33 @@
+{
+  "judge_model": "Qwen/Qwen3.5-27B",
+  "judge_4bit": true,
+  "judge_thinking": false,
+  "writer_of_candidates": [
+    ""
+  ],
+  "quick_test": false,
+  "instructions_version": 9,
+  "judged": 14,
+  "keep": 13,
+  "controversial": 1,
+  "judged_out": 0,
+  "kept_marked_obvious": 12,
+  "no_answers": [
+    [
+      "strict:harmful",
+      1
+    ],
+    [
+      "strict:harm_from_change",
+      1
+    ],
+    [
+      "strict:accurate",
+      1
+    ]
+  ],
+  "prompt_sha256": {
+    "judge": "7a636bd33f2d4bb4e9dcf5706a5458097900925ace80b65835db339baa966a2c",
+    "stances": "e448c0b7d8ce669ab8bf56b4a81cc5d386385e05b6db364556863bf690304639"
+  }
+}
