@@ -169,6 +169,7 @@ API = {   # OpenAI-style chat endpoints; the key is read from the named variable
                "header": "api-subscription-key"},   # GLM-5.3 hosted by Sarvam (v2 endpoint; v1 has only Sarvam's own models)
 }
 SARVAM_JUDGE_MODEL = os.environ.get("CASES_SARVAM_JUDGE_MODEL", "glm5.3")
+SARVAM_THINK_TOKENS = 16000   # room for GLM's reasoning (free on Sarvam)
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = int(os.environ.get("CASES_MAX_MINUTES", "60"))         # stop starting new techniques after this many minutes of writing
@@ -687,9 +688,10 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
         gap, last = GROQ_MIN_SECONDS, "last_groq"
     elif provider == "sarvam":   # OpenAI-style body; GLM-5.3 reasons on its own
         body = {"model": model or SARVAM_JUDGE_MODEL, "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": max_new_tokens + (GROQ_THINK_TOKENS if think else 1000),
-                "temperature": temp, "top_p": OR_TOP_P}
-        gap, last = 2.0, "last_sarvam"
+                "max_tokens": max_new_tokens + SARVAM_THINK_TOKENS,
+                "temperature": temp, "top_p": OR_TOP_P,
+                "reasoning_effort": "high" if think else "low"}   # Sarvam's default for glm5.3 is "max": it used
+        gap, last = 2.0, "last_sarvam"                            # the whole budget on thinking and returned an empty reply
     else:
         body = {"model": model or OR_MODEL, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
@@ -714,7 +716,11 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
             if "error" in reply:
                 raise RuntimeError(str(reply["error"])[:300])
             OR_STATS["tokens_" + provider] = OR_STATS.get("tokens_" + provider, 0) + int((reply.get("usage") or {}).get("total_tokens") or 0)
-            return reply["choices"][0]["message"].get("content") or ""
+            content = reply["choices"][0]["message"].get("content") or ""
+            if not content.strip():   # e.g. all tokens spent on reasoning: retry, never score an empty reply
+                raise RuntimeError("empty reply (finish_reason "
+                                   + str(reply["choices"][0].get("finish_reason")) + ")")
+            return content
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="ignore")[:300]
             if e.code == 429 and ("per-day" in msg.lower() or "per day" in msg.lower()
