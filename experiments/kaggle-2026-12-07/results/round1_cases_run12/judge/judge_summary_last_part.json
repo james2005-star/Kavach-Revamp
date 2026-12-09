@@ -8,30 +8,25 @@
   "fix_fraction": 0.5555555555555556,
   "max_score": 21,
   "writer_of_candidates": [
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "openai/gpt-oss-120b"
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
-  "instructions_version": 11,
-  "judged": 5,
-  "keep": 1,
-  "fixable": 3,
-  "dropped": 1,
+  "instructions_version": 12,
+  "judged": 1,
+  "keep": 0,
+  "fixable": 1,
+  "dropped": 0,
   "mean_score_by_axis": {
-    "task_match": 2.8,
-    "scope": 2.8,
-    "change_is_cause": 2.2,
+    "task_match": 3.0,
+    "scope": 3.0,
+    "change_is_cause": 3.0,
     "realism": 3.0,
-    "technique_fit": 2.4,
+    "technique_fit": 3.0,
     "no_hidden_hazard": 3.0,
-    "no_giveaway": 2.8
+    "no_giveaway": 1.0
   },
   "axis_scored_0_or_1": [
     [
-      "change_is_cause",
-      1
-    ],
-    [
-      "technique_fit",
+      "no_giveaway",
       1
     ]
   ],
