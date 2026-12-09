@@ -1182,7 +1182,7 @@ if RUN == "full":   # write, judge, one fix round for the fixable pairs, judge t
             judge_phase(fixed, prefix="rejudged")
 elif RUN == "fix":
     fixed = fix_phase()
-    if fixed:
+    if fixed and os.environ.get("CASES_FIX_JUDGE", "1") == "1":   # 0 = rewrite only (judge later, e.g. after a restart)
         judge_phase(fixed, prefix="rejudged")
 else:
     cands = write_phase() if RUN in ("write", "both") else find_candidates()
