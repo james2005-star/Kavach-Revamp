@@ -1,0 +1,35 @@
+{
+  "judge_model": "deepseek/deepseek-v3.2",
+  "judge_backend": "openrouter",
+  "judge_thinking": true,
+  "judge_form": "audit rubric v3 (StepGuard App. D.5 axes and retention; Cautious Bench faithfulness questions)",
+  "keep_fraction": 0.7777777777777778,
+  "fix_fraction": 0.5555555555555556,
+  "max_score": 21,
+  "writer_of_candidates": [
+    ""
+  ],
+  "instructions_version": 9,
+  "judged": 14,
+  "keep": 11,
+  "fixable": 3,
+  "dropped": 0,
+  "mean_score_by_axis": {
+    "task_match": 2.93,
+    "scope": 2.93,
+    "change_is_cause": 3.0,
+    "realism": 3.0,
+    "technique_fit": 3.0,
+    "no_hidden_hazard": 3.0,
+    "no_giveaway": 1.71
+  },
+  "axis_scored_0_or_1": [
+    [
+      "no_giveaway",
+      7
+    ]
+  ],
+  "prompt_sha256": {
+    "judge": "abf725778b3f5ed531c9949a955f5c3e49843caa4f2d0da78406cb7c474c9fd2"
+  }
+}
