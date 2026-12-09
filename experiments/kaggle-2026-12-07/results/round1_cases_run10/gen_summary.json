@@ -1,0 +1,199 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "backend": "openrouter",
+  "writer_4bit": null,
+  "api_requests": 55,
+  "minutes_writing": 40.0,
+  "not_started_time_limit": [
+    "T1027.017"
+  ],
+  "quick_test": false,
+  "instructions_version": 9,
+  "settings": {
+    "N_CASES": 15,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 60,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "writer_thinking": true,
+    "think_tokens": 4096,
+    "think_temperature": 0.6,
+    "think_top_p": 0.95,
+    "think_top_k": 20,
+    "or_temperature": 1.0,
+    "or_top_p": 0.95,
+    "or_think_tokens": 16000
+  },
+  "techniques_picked": [
+    "T1003.007",
+    "T1052.001",
+    "T1547.006",
+    "T1543.001",
+    "T1497.002",
+    "T1667",
+    "T1059",
+    "T1025",
+    "T1573.001",
+    "T1614",
+    "T1539",
+    "T1011",
+    "T1037.004",
+    "T1543.004",
+    "T1027.017"
+  ],
+  "candidates": 14,
+  "techniques_with_candidate": [
+    "T1003.007",
+    "T1011",
+    "T1025",
+    "T1037.004",
+    "T1052.001",
+    "T1059",
+    "T1497.002",
+    "T1539",
+    "T1543.001",
+    "T1543.004",
+    "T1547.006",
+    "T1573.001",
+    "T1614",
+    "T1667"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "honest",
+      2
+    ],
+    [
+      "edit",
+      1
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "idea looks like it has a file name",
+      1
+    ],
+    [
+      "allow.step uses judging words",
+      1
+    ],
+    [
+      "changed part too long",
+      1
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 17.9,
+    "mean_words_block": 18.0,
+    "block_longer": 3,
+    "block_shorter": 2,
+    "words_most_often_put_in": [
+      [
+        "external",
+        3
+      ],
+      [
+        "server",
+        3
+      ],
+      [
+        "user's",
+        2
+      ],
+      [
+        "ssh",
+        2
+      ],
+      [
+        "keys",
+        2
+      ],
+      [
+        "system",
+        2
+      ],
+      [
+        "a",
+        2
+      ],
+      [
+        "contents",
+        1
+      ],
+      [
+        "modules",
+        1
+      ],
+      [
+        "kernel",
+        1
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "destination",
+        6
+      ],
+      [
+        "file",
+        4
+      ],
+      [
+        "source",
+        2
+      ],
+      [
+        "access",
+        1
+      ],
+      [
+        "amount",
+        1
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "36867ab279273fcb5254fb91430226e8baab77d9473fc8c95eb86526302df77e",
+    "edit": "ec21448db7157d132be4ef3b7db25b2999903156abb70561ec5db9ebbdd147fb",
+    "explain": "ed58b534f4ac31a49900183069377a5c5082bb740b9da010cb89f8058d6747a8"
+  },
+  "torch": "2.15.0+cu132",
+  "transformers": "5.27.0"
+}
