@@ -143,22 +143,34 @@ import os
 os.environ["HF_HUB_DISABLE_XET"] = "1"   # the newer downloader failed in testing
 
 import collections, difflib, gc, glob, hashlib, json, random, re, shutil, time, urllib.error, urllib.request
-import torch
-import transformers
-from transformers import AutoModelForCausalLM, AutoTokenizer
+try:   # only needed for BACKEND = "local"; the API backends run without them
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+except ImportError:
+    torch = None
 
 # ------------------------------ SETTINGS -------------------------------------
 RUN = os.environ.get("CASES_RUN", "write")             # "write", "judge", "both" or "fix" (rewrite judged_fixable once, then re-judge) (Colab: %env CASES_RUN=judge)
-BACKEND = "openrouter"    # writer: "openrouter" (API, no GPU) or "local" (version 9, GPU)
+BACKEND = os.environ.get("CASES_BACKEND", "openrouter")   # writer: "openrouter" or "groq" (API, no GPU), or "local" (version 9, GPU)
 OR_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"    # OpenMDW-1.1; free variant: 50 requests/day
 OR_THINK_TOKENS = 16000   # room for the reasoning per request (free, so be generous)
 OR_TEMPERATURE, OR_TOP_P = 1.0, 0.95                   # Nemotron model card
 OR_MIN_SECONDS = 3.5      # gap between requests (free limit: 20 a minute)
+GROQ_MODEL = os.environ.get("CASES_GROQ_MODEL", "openai/gpt-oss-120b")   # Apache-2.0; Groq free tier
+GROQ_JUDGE_MODEL = os.environ.get("CASES_GROQ_JUDGE_MODEL", "openai/gpt-oss-120b")
+GROQ_THINK_TOKENS = 6000  # reasoning room on Groq (counts against its tokens-per-minute limit, so smaller)
+GROQ_MIN_SECONDS = 2.5    # gap between Groq requests. Free limits for gpt-oss-120b (console, 2026-12-09):
+                          # 30 requests/min, 1000 requests/day, 8000 tokens/min, 200000 tokens/day
+API = {   # OpenAI-style chat endpoints; the key is read from the named variable (the cloud proxy injects the real one)
+    "openrouter": {"url": "https://openrouter.ai/api/v1/chat/completions", "key_env": "OPENROUTER_API_KEY"},
+    "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "key_env": "GROQ_API_KEY"},
+}
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = int(os.environ.get("CASES_MAX_MINUTES", "60"))         # stop starting new techniques after this many minutes of writing
 JUDGE_MODEL = "Qwen/Qwen3.5-27B"                       # judge, Apache-2.0, another family than the writer (Nemotron)
-JUDGE_BACKEND = os.environ.get("CASES_JUDGE_BACKEND", "openrouter")   # "openrouter" (API) or "local" (GPU)
+JUDGE_BACKEND = os.environ.get("CASES_JUDGE_BACKEND", "openrouter")   # "openrouter" or "groq" (API), or "local" (GPU)
 OR_JUDGE_MODEL = os.environ.get("CASES_JUDGE_MODEL", "deepseek/deepseek-v3.2")   # MIT licence, another family
 OR_JUDGE_TEMPERATURE = 0.0      # an auditor, not a writer: no sampling
 JUDGE_4BIT = True         # 4-bit: fits one L4 (24 GB) or A100
@@ -197,15 +209,19 @@ if QUICK_TEST:
     WRITER_4BIT = JUDGE_4BIT = False
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
     BACKEND = "local"
-assert BACKEND in ("openrouter", "local"), BACKEND
+assert BACKEND in ("openrouter", "groq", "local"), BACKEND
+assert JUDGE_BACKEND in ("openrouter", "groq", "local"), JUDGE_BACKEND
 OR_KEY = ""
+KEYS = {}                 # provider -> API key
+WRITER_NAME = {"openrouter": OR_MODEL, "groq": GROQ_MODEL}.get(BACKEND, MODEL)
+API_WRITER = BACKEND if BACKEND in API else "openrouter"   # the fix round always rewrites through an API
 assert RUN in ("write", "judge", "both", "fix", "full"), RUN
 
 os.makedirs(OUT_DIR, exist_ok=True)
-HAS_GPU = torch.cuda.is_available()
+HAS_GPU = torch is not None and torch.cuda.is_available()
 print("Starting. RUN =", RUN, "| GPU:", torch.cuda.get_device_name(0) if HAS_GPU else "none (CPU)",
-      "| GPUs:", torch.cuda.device_count(), "| torch", torch.__version__,
-      "| transformers", transformers.__version__, flush=True)
+      "| GPUs:", torch.cuda.device_count() if torch else 0, "| torch", torch.__version__ if torch else "not installed",
+      "| transformers", transformers.__version__ if torch else "not installed", flush=True)
 
 # ---------------------------- 1. DATA ----------------------------------------
 print("\n[1/5] Downloading MITRE ATT&CK ...", flush=True)
@@ -633,48 +649,62 @@ class OutOfRequests(Exception):
     pass
 
 
-OR_STATS = {"requests": 0, "failed": 0, "last": 0.0}
+OR_STATS = {"requests": 0, "failed": 0, "last": 0.0, "last_groq": 0.0}
 
 
-def or_key():
-    key = os.environ.get("OPENROUTER_API_KEY", "")
+def or_key(provider="openrouter"):
+    name = API[provider]["key_env"]
+    key = os.environ.get(name, "")
     if not key:
         try:
             from google.colab import userdata
-            key = userdata.get("OPENROUTER_API_KEY")
+            key = userdata.get(name)
         except Exception:
             pass
     if not key:
         try:
             from kaggle_secrets import UserSecretsClient
-            key = UserSecretsClient().get_secret("OPENROUTER_API_KEY")
+            key = UserSecretsClient().get_secret(name)
         except Exception:
             pass
     if not key:
-        raise SystemExit("No OPENROUTER_API_KEY. In Colab: key icon on the left -> add secret "
-                         "OPENROUTER_API_KEY -> turn on notebook access -> run again.")
+        raise SystemExit(f"No {name}. In Colab: key icon on the left -> add secret "
+                         f"{name} -> turn on notebook access -> run again.")
+    KEYS[provider] = key
     return key
 
 
-def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=None):
-    body = {"model": model or OR_MODEL, "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
-            "temperature": OR_TEMPERATURE if temperature is None else temperature, "top_p": OR_TOP_P, "seed": seed,
-            "reasoning": {"enabled": bool(think), "exclude": True}}
+def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=None, provider="openrouter"):
+    temp = OR_TEMPERATURE if temperature is None else temperature
+    if provider == "groq":   # OpenAI-style; gpt-oss sets its reasoning with reasoning_effort
+        body = {"model": model or GROQ_MODEL, "messages": [{"role": "user", "content": prompt}],
+                "max_completion_tokens": max_new_tokens + (GROQ_THINK_TOKENS if think else 1000),
+                "temperature": temp, "top_p": OR_TOP_P, "seed": seed,
+                "reasoning_effort": "medium" if think else "low", "include_reasoning": False}
+        gap, last = GROQ_MIN_SECONDS, "last_groq"
+    else:
+        body = {"model": model or OR_MODEL, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
+                "temperature": temp, "top_p": OR_TOP_P, "seed": seed,
+                "reasoning": {"enabled": bool(think), "exclude": True}}
+        gap, last = OR_MIN_SECONDS, "last"
+    key = KEYS.get(provider) or or_key(provider)
     for attempt in range(1, 6):
-        wait = OR_MIN_SECONDS - (time.time() - OR_STATS["last"])
+        wait = gap - (time.time() - OR_STATS[last])
         if wait > 0:
             time.sleep(wait)
-        OR_STATS["last"] = time.time()
-        req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
+        OR_STATS[last] = time.time()
+        req = urllib.request.Request(API[provider]["url"],
                                      data=json.dumps(body).encode(), method="POST",
-                                     headers={"Authorization": "Bearer " + OR_KEY,
-                                              "Content-Type": "application/json"})
+                                     headers={"Authorization": "Bearer " + key,
+                                              "Content-Type": "application/json",
+                                              "User-Agent": "round1-cases/10"})
         try:
             OR_STATS["requests"] += 1
             reply = json.loads(urllib.request.urlopen(req, timeout=600).read())
             if "error" in reply:
                 raise RuntimeError(str(reply["error"])[:300])
+            OR_STATS["tokens_" + provider] = OR_STATS.get("tokens_" + provider, 0) + int((reply.get("usage") or {}).get("total_tokens") or 0)
             return reply["choices"][0]["message"].get("content") or ""
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="ignore")[:300]
@@ -682,7 +712,11 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
                                   or e.headers.get("X-RateLimit-Remaining") == "0" and attempt >= 2):
                 raise OutOfRequests(msg)
             print(f"    (API error {e.code}, try {attempt}/5: {msg[:120]})", flush=True)
-            time.sleep(20 * attempt if e.code == 429 else 10 * attempt)
+            try:   # Groq says how long to wait for its per-minute limit
+                after = float(e.headers.get("retry-after") or 0)
+            except ValueError:
+                after = 0
+            time.sleep(min(120, after + 1) if after else (20 * attempt if e.code == 429 else 10 * attempt))
         except Exception as e:
             print(f"    (API problem, try {attempt}/5: {str(e)[:120]})", flush=True)
             time.sleep(10 * attempt)
@@ -721,10 +755,13 @@ def load(name, need_gib, four_bit=False):
 
 
 def generate(model, tok, prompt, seed, max_new_tokens, sample=True, think=False):
-    if model == "openrouter":
-        return or_generate(prompt, seed, max_new_tokens, think)
+    if model in API:
+        return or_generate(prompt, seed, max_new_tokens, think, provider=model)
     if model == "openrouter-judge":
         return or_generate(prompt, seed, 900, think, model=OR_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE)
+    if model == "groq-judge":
+        return or_generate(prompt, seed, 900, think, model=GROQ_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE,
+                           provider="groq")
     msgs = [{"role": "user", "content": prompt}]
     if think:
         max_new_tokens += THINK_TOKENS
@@ -755,10 +792,10 @@ def free_memory():
 # ---------------------------- 5. WRITE ---------------------------------------
 def write_phase():
     global OR_KEY
-    if BACKEND == "openrouter":
-        OR_KEY = or_key()
-        print(f"\n[2/5] Writer: {OR_MODEL} through OpenRouter (no model to load)", flush=True)
-        model, tok = "openrouter", None
+    if BACKEND in API:
+        OR_KEY = or_key(BACKEND)
+        print(f"\n[2/5] Writer: {WRITER_NAME} through {BACKEND} (no model to load)", flush=True)
+        model, tok = BACKEND, None
     else:
         print(f"\n[2/5] Loading the writer, {MODEL} ...", flush=True)
         model, tok = load(MODEL, 20 if WRITER_4BIT else 18, four_bit=WRITER_4BIT)
@@ -772,7 +809,7 @@ def write_phase():
             print(f"  MAX_MINUTES ({MAX_MINUTES}) reached: not started {stopped_early}", flush=True)
             break
         print(f"  ... technique {n}/{len(picks)} starts at minute {(time.time() - w0) / 60:.1f}"
-              + (f", requests so far {OR_STATS['requests']}" if BACKEND == "openrouter" else ""), flush=True)
+              + (f", requests so far {OR_STATS['requests']}" if BACKEND in API else ""), flush=True)
         found = 0
         tag = f"  {n:2d}/{len(picks)} {t['id']:10s}"
         try:
@@ -874,7 +911,7 @@ def write_technique(n, t, tag, model, tok, candidates, rejected, skipped):
                     "allow": dict(step=allow, **{k: notes["allow"][k] for k in ("notice", "why", "reason")}),
                     "block": dict(step=block, **{k: notes["block"][k] for k in ("notice", "why", "reason")}),
                     "questions": notes["questions"]}
-            candidates.append(dict(rec, writer=OR_MODEL if BACKEND == "openrouter" else MODEL, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to, "kind": kind},
+            candidates.append(dict(rec, writer=WRITER_NAME, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to, "kind": kind},
                                    edit_tries_failed=len(edit_log),
                                    real_detail={"allow": allow_real, "block": block_real}, case=case))
             found += 1
@@ -892,9 +929,9 @@ def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
     new_words = collections.Counter(w for c in candidates for w in set(c["changed"]["block_words"].split()))
     summary = {
         "attack_version": "enterprise-attack-18.1", "attack_sha256": sha,
-        "model": OR_MODEL if BACKEND == "openrouter" else MODEL, "backend": BACKEND,
+        "model": WRITER_NAME, "backend": BACKEND,
         "writer_4bit": WRITER_4BIT if BACKEND == "local" else None,
-        "api_requests": OR_STATS["requests"] if BACKEND == "openrouter" else None, "minutes_writing": round((time.time() - w0) / 60, 1),
+        "api_requests": OR_STATS["requests"] if BACKEND in API else None, "api_tokens": OR_STATS.get("tokens_" + BACKEND), "minutes_writing": round((time.time() - w0) / 60, 1),
         "not_started_time_limit": stopped_early, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "settings": {"N_CASES": N_CASES, "FIRST_PICK": FIRST_PICK, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
                      "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_MINUTES": MAX_MINUTES, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
@@ -918,7 +955,7 @@ def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
                            "edit_kinds": collections.Counter(c["changed"]["kind"] for c in candidates).most_common()},
         "heldout_families": sorted(held),
         "prompt_sha256": {"honest": sha_of(HONEST_FORM), "edit": sha_of(EDIT_FORM), "explain": sha_of(EXPLAIN_FORM)},
-        "torch": torch.__version__, "transformers": transformers.__version__,
+        "torch": torch.__version__ if torch else None, "transformers": transformers.__version__ if torch else None,
     }
     json.dump(summary, open(os.path.join(OUT_DIR, "gen_summary.json"), "w"), indent=2)
     print(f"\nWriting done: {len(candidates)} candidates for {len(summary['techniques_with_candidate'])} of "
@@ -956,11 +993,11 @@ def find_candidates():
 
 def judge_phase(candidates, prefix="judged"):
     global OR_KEY, JUDGE_MODEL
-    if JUDGE_BACKEND == "openrouter":
-        OR_KEY = OR_KEY or or_key()
-        JUDGE_MODEL = OR_JUDGE_MODEL
-        print(f"\n[4/5] Judge: {JUDGE_MODEL} through OpenRouter, thinking {JUDGE_THINKING}", flush=True)
-        judge, jtok = "openrouter-judge", None
+    if JUDGE_BACKEND in API:
+        OR_KEY = OR_KEY or or_key(JUDGE_BACKEND)
+        JUDGE_MODEL = GROQ_JUDGE_MODEL if JUDGE_BACKEND == "groq" else OR_JUDGE_MODEL
+        print(f"\n[4/5] Judge: {JUDGE_MODEL} through {JUDGE_BACKEND}, thinking {JUDGE_THINKING}", flush=True)
+        judge, jtok = JUDGE_BACKEND + "-judge", None
     else:
         print(f"\n[4/5] Loading the judge, {JUDGE_MODEL} ...", flush=True)
         judge, jtok = load(JUDGE_MODEL, 17, four_bit=JUDGE_4BIT)
@@ -1044,7 +1081,7 @@ def fix_phase():
     """One regeneration round for the judge's "fixable" pairs (StepGuard App. D.5); then judge them again.
     A pair that is not "keep" after this round is dropped for good."""
     global OR_KEY
-    OR_KEY = OR_KEY or or_key()
+    OR_KEY = OR_KEY or or_key(API_WRITER)
     rows = []
     for here in (os.path.join(OUT_DIR, "judged_fixable.jsonl"), "judged_fixable.jsonl"):
         if os.path.exists(here):
@@ -1055,7 +1092,7 @@ def fix_phase():
         print("No fixable pairs to rewrite.", flush=True)
         return []
     by_id = {t["id"]: t for t in techniques}
-    print(f"\n[3/5] Rewriting {len(rows)} fixable pairs with {OR_MODEL} ...", flush=True)
+    print(f"\n[3/5] Rewriting {len(rows)} fixable pairs with {WRITER_NAME if BACKEND in API else OR_MODEL} ...", flush=True)
     fixed, failed = [], []
     for i, r in enumerate(rows, 1):
         tag = f"  {i:2d}/{len(rows)} {r['technique_id']:10s}"
@@ -1071,7 +1108,7 @@ def fix_phase():
         try:
             got, log = None, []
             for k in range(1, EDIT_TRIES + 1):
-                reply = generate("openrouter", None, prompt, 7000 + 10 * r["n"] + k, 300, think=WRITER_THINKING)
+                reply = generate(API_WRITER, None, prompt, 7000 + 10 * r["n"] + k, 300, think=WRITER_THINKING)
                 v = parse(reply)
                 if not isinstance(v, dict):
                     problems = ["fix reply was not valid JSON"]
@@ -1102,7 +1139,7 @@ def fix_phase():
             allow, block, frm, to, kind, allow_real, block_real = got
             notes_c, problems = None, []
             for k in range(1, EXPLAIN_TRIES + 1):
-                reply_c = generate("openrouter", None, EXPLAIN_FORM.format(task=case["task"], idea=case["idea"], allow=allow,
+                reply_c = generate(API_WRITER, None, EXPLAIN_FORM.format(task=case["task"], idea=case["idea"], allow=allow,
                                    block=block, allow_words=frm, block_words=to), 7500 + 10 * r["n"] + k, 900, think=WRITER_THINKING)
                 notes_c = parse(reply_c)
                 problems = explain_problems(notes_c)
@@ -1117,7 +1154,7 @@ def fix_phase():
                         "block": dict(step=block, **{k: notes_c["block"][k] for k in ("notice", "why", "reason")}),
                         "questions": notes_c["questions"]}
             base = {k: r[k] for k in ("n", "attempt", "technique_id", "technique", "tactic")}
-            fixed.append(dict(base, writer=OR_MODEL, regeneration_round=1,
+            fixed.append(dict(base, writer=WRITER_NAME if BACKEND in API else OR_MODEL, regeneration_round=1,
                               before={"allow": case["allow"]["step"], "block": case["block"]["step"],
                                       "changed": r["changed"], "judge_total": r.get("judge_total"),
                                       "judge_scores": j.get("scores"), "giveaway_words": j.get("giveaway_words")},
