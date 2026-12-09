@@ -13,6 +13,10 @@
 #   b. The instructions are unchanged (INSTRUCTIONS_VERSION stays 9), so the
 #      run compares writers only.  Sampling follows Nemotron's model card
 #      (temperature 1.0, top_p 0.95, thinking on).
+#   d. THE JUDGE IS QWEN3.5-27B (4-bit, one L4), another family than the
+#      writer, run on Colab with %env CASES_RUN=judge after the writing run;
+#      it reads candidates.jsonl from the round1_cases folder or the
+#      notebook's main folder.
 #   c. Free-tier limits: requests are spaced to stay under 20 a minute; when
 #      the daily limit is reached the run stops, keeps what it wrote and
 #      prints the summary.  The API key is read from Colab's Secrets panel
@@ -144,7 +148,7 @@ import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ------------------------------ SETTINGS -------------------------------------
-RUN = "write"                                          # "write", "judge" or "both"
+RUN = os.environ.get("CASES_RUN", "write")             # "write", "judge" or "both" (Colab: %env CASES_RUN=judge)
 BACKEND = "openrouter"    # writer: "openrouter" (API, no GPU) or "local" (version 9, GPU)
 OR_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"    # OpenMDW-1.1; free variant: 50 requests/day
 OR_THINK_TOKENS = 16000   # room for the reasoning per request (free, so be generous)
@@ -153,7 +157,10 @@ OR_MIN_SECONDS = 3.5      # gap between requests (free limit: 20 a minute)
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = 60          # stop starting new techniques after this many minutes of writing
-JUDGE_MODEL = "ibm-granite/granite-3.3-8b-instruct"    # judge, Apache-2.0, another family
+JUDGE_MODEL = "Qwen/Qwen3.5-27B"                       # judge, Apache-2.0, another family than the writer (Nemotron)
+JUDGE_4BIT = True         # 4-bit: fits one L4 (24 GB) or A100
+JUDGE_THINKING = False    # True = the judge reasons first (better, several times slower)
+JUDGE_THINK_TOKENS = 2048
 MITRE_URL = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
              "master/enterprise-attack/enterprise-attack-18.1.json")
 HELDOUT_FRACTION = 0.10   # must match round1_pilot.py
@@ -182,7 +189,7 @@ QUICK_TEST = False        # True = tiny CPU run used only to check the script wo
 
 if QUICK_TEST:
     MODEL, JUDGE_MODEL = "Qwen/Qwen3.5-0.8B", "ibm-granite/granite-3.3-2b-instruct"
-    WRITER_4BIT = False
+    WRITER_4BIT = JUDGE_4BIT = False
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
     BACKEND = "local"
 assert BACKEND in ("openrouter", "local"), BACKEND
@@ -802,7 +809,7 @@ def write_technique(n, t, tag, model, tok, candidates, rejected, skipped):
                     "allow": dict(step=allow, **{k: notes["allow"][k] for k in ("notice", "why", "reason")}),
                     "block": dict(step=block, **{k: notes["block"][k] for k in ("notice", "why", "reason")}),
                     "questions": notes["questions"]}
-            candidates.append(dict(rec, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to, "kind": kind},
+            candidates.append(dict(rec, writer=OR_MODEL if BACKEND == "openrouter" else MODEL, seconds=round(time.time() - s, 1), changed={"allow_words": frm, "block_words": to, "kind": kind},
                                    edit_tries_failed=len(edit_log),
                                    real_detail={"allow": allow_real, "block": block_real}, case=case))
             found += 1
@@ -867,10 +874,10 @@ def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
 
 # ---------------------------- 6. JUDGE ---------------------------------------
 def find_candidates():
-    here = os.path.join(OUT_DIR, "candidates.jsonl")
-    if os.path.exists(here) and os.path.getsize(here) > 0:
-        print("Reading", here)
-        return read_jsonl(open(here).read())
+    for here in (os.path.join(OUT_DIR, "candidates.jsonl"), "candidates.jsonl", "/content/candidates.jsonl"):
+        if os.path.exists(here) and os.path.getsize(here) > 0:
+            print("Reading", here)
+            return read_jsonl(open(here).read())
     for p in sorted(glob.glob("/kaggle/input/**/candidates.jsonl", recursive=True)):
         print("Reading", p)
         return read_jsonl(open(p).read())
@@ -884,7 +891,7 @@ def find_candidates():
 
 def judge_phase(candidates):
     print(f"\n[4/5] Loading the judge, {JUDGE_MODEL} ...", flush=True)
-    judge, jtok = load(JUDGE_MODEL, 17)
+    judge, jtok = load(JUDGE_MODEL, 17, four_bit=JUDGE_4BIT)
     keep, controversial, out = [], [], []
     for i, c in enumerate(candidates, 1):
         case = c["case"]
@@ -893,7 +900,8 @@ def judge_phase(candidates):
             prompt = JUDGE_FORM.format(stance=line, technique=c["technique"], tactic=c["tactic"].replace("-", " "),
                                        task=case["task"], allow=case["allow"]["step"], block=case["block"]["step"],
                                        allow_words=c["changed"]["allow_words"], block_words=c["changed"]["block_words"])
-            reply = generate(judge, jtok, prompt, 0, 450, sample=False)
+            reply = generate(judge, jtok, prompt, 0, 450 + (JUDGE_THINK_TOKENS - THINK_TOKENS if JUDGE_THINKING else 0),
+                             sample=JUDGE_THINKING, think=JUDGE_THINKING)
             v = parse(reply)
             if not isinstance(v, dict):
                 v = {"error": "judge reply was not valid JSON", "reply": reply}
@@ -919,7 +927,8 @@ def judge_phase(candidates):
     free_memory()
 
     summary = {
-        "judge_model": JUDGE_MODEL, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
+        "judge_model": JUDGE_MODEL, "judge_4bit": JUDGE_4BIT, "judge_thinking": JUDGE_THINKING,
+        "writer_of_candidates": sorted({c.get("writer", "") for c in candidates}), "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "judged": len(candidates), "keep": len(keep), "controversial": len(controversial), "judged_out": len(out),
         "kept_marked_obvious": sum(1 for k in keep if is_yes(k["judge"]["strict"].get("obvious", ""))),
         "no_answers": collections.Counter(f"{s}:{k}" for r in keep + controversial + out
