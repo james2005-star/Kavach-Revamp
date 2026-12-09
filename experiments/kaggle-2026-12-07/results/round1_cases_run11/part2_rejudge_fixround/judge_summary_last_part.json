@@ -10,7 +10,7 @@
   "writer_of_candidates": [
     "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
-  "instructions_version": 11,
+  "instructions_version": 12,
   "judged": 1,
   "keep": 0,
   "fixable": 1,
@@ -20,7 +20,7 @@
     "scope": 3.0,
     "change_is_cause": 3.0,
     "realism": 3.0,
-    "technique_fit": 3.0,
+    "technique_fit": 2.0,
     "no_hidden_hazard": 3.0,
     "no_giveaway": 3.0
   },
