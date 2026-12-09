@@ -138,3 +138,9 @@ Closest matches, read from their cards and a few rows:
 
 Conclusion: no published set gives ATT&CK-grounded one-fact twins on a
 developer machine; the one published twin set was written by a tiny model.
+
+## Second judge: GLM-5.3-Flash licence (checked 2026-12-09)
+- The Hugging Face card for `zai-org/GLM-5.3-Flash` lists **licence MIT**, 321B parameters. Press coverage says 18B parameters are active per token and that the MIT weights were released on 26 Aug 2026.
+- The flagship `zai-org/GLM-5.3` uses a separate "other" licence (the GLM-5.3 License), so it is not MIT. `zai-org/GLM-5.1` (StepGuard's auditor) is MIT.
+- The MIT licence covers the weights. Calls made through OpenRouter also fall under the hosting provider's terms of service.
+- Test on the 17 run-10 pairs, against DeepSeek judge v4: agreed on 10 of 17. 4 keep, 10 fixable, 3 dropped (DeepSeek: 4 / 9 / 4). GLM-5.3-Flash was softer on 2 of the weak rewrites, and 3 pairs were kept by both judges. Cost was under 1 cent.
