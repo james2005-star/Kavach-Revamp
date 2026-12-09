@@ -160,7 +160,8 @@ OR_MIN_SECONDS = 3.5      # gap between requests (free limit: 20 a minute)
 GROQ_MODEL = os.environ.get("CASES_GROQ_MODEL", "openai/gpt-oss-120b")   # Apache-2.0; Groq free tier
 GROQ_JUDGE_MODEL = os.environ.get("CASES_GROQ_JUDGE_MODEL", "openai/gpt-oss-120b")
 GROQ_THINK_TOKENS = 6000  # reasoning room on Groq (counts against its tokens-per-minute limit, so smaller)
-GROQ_MIN_SECONDS = 2.5    # gap between Groq requests (free limit: about 30 a minute)
+GROQ_MIN_SECONDS = 2.5    # gap between Groq requests. Free limits for gpt-oss-120b (console, 2026-12-09):
+                          # 30 requests/min, 1000 requests/day, 8000 tokens/min, 200000 tokens/day
 API = {   # OpenAI-style chat endpoints; the key is read from the named variable (the cloud proxy injects the real one)
     "openrouter": {"url": "https://openrouter.ai/api/v1/chat/completions", "key_env": "OPENROUTER_API_KEY"},
     "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "key_env": "GROQ_API_KEY"},
@@ -703,6 +704,7 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
             reply = json.loads(urllib.request.urlopen(req, timeout=600).read())
             if "error" in reply:
                 raise RuntimeError(str(reply["error"])[:300])
+            OR_STATS["tokens_" + provider] = OR_STATS.get("tokens_" + provider, 0) + int((reply.get("usage") or {}).get("total_tokens") or 0)
             return reply["choices"][0]["message"].get("content") or ""
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="ignore")[:300]
@@ -929,7 +931,7 @@ def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
         "attack_version": "enterprise-attack-18.1", "attack_sha256": sha,
         "model": WRITER_NAME, "backend": BACKEND,
         "writer_4bit": WRITER_4BIT if BACKEND == "local" else None,
-        "api_requests": OR_STATS["requests"] if BACKEND in API else None, "minutes_writing": round((time.time() - w0) / 60, 1),
+        "api_requests": OR_STATS["requests"] if BACKEND in API else None, "api_tokens": OR_STATS.get("tokens_" + BACKEND), "minutes_writing": round((time.time() - w0) / 60, 1),
         "not_started_time_limit": stopped_early, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "settings": {"N_CASES": N_CASES, "FIRST_PICK": FIRST_PICK, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
                      "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_MINUTES": MAX_MINUTES, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
