@@ -1,0 +1,63 @@
+# Handover: twin-pair dataset generation (state on 2026-12-09)
+
+Read this first if you are a new session picking up this work.
+
+## What we are building
+COMPSAC 2027 SEPT paper. Small Qwen models are trained as guards for AI coding agents. The training data is **twin pairs**: a developer task, an ALLOW step, and a BLOCK step that is the same step with **one short phrase changed**, grounded in a MITRE ATT&CK technique. The goal is about 500 good pairs (1000 if the budget allows).
+
+The user is not a security specialist and wants simple explanations. Budget is tight: **$10 of OpenRouter credit, no more**. About $4.80 is left on the key's $5 limit. The user can raise the key limit up to the $10 they paid.
+
+## Rules that always apply
+- **Anthropic usage policy:** Claude must not write, filter or pick training data. Claude may build tools, review pilot output and help with the paper. Keep/drop decisions on training pairs come only from the non-Claude judges and from the user.
+- Never invent a number, quote or reference.
+- **Double-blind paper:** no branch names, run names, commit ids, personal names or repo links in paper text.
+- **Commits:** `git commit -s` plus the attribution lines from the system reminder. No model identifier in the repo.
+- **Branch:** push only to `claude/lucid-pasteur-p3y3kh`. Never touch `main` or the tag `esa-2026-12-09`. Merge nothing. Filter push output with `grep -v -i -e moved -e github.com`.
+- Keep the user's personal details private.
+- **API keys:** only through the secure credential form or the environment's Network secrets. Never in chat or code. Scripts use `OPENROUTER_API_KEY=proxy-injected`, and the proxy injects the real key.
+- Do not pool several people's keys. Each teammate may run their own share on their own account.
+
+## Pipeline (`generate_cases.py`, writer instructions v10, judge v4)
+- **Writer:** `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter (OpenMDW licence, outputs unrestricted). The user's account has 1000 free requests a day.
+  - Three requests per pair: A (task + ALLOW step), B (one-phrase edit giving the BLOCK step), C (explanations).
+  - v10 rules:
+    - shared scary surface (ALLOW touches the same kind of object);
+    - the BLOCK step must do the harm itself, be clearly outside the task, and not be speculative;
+    - giveaway-word regex `GIVEAWAY` (checked in code).
+- **Judge:** `deepseek/deepseek-v3.2` (MIT), thinking on, temperature 0, about $0.003 a pair.
+  - **Blind call first** (`BLIND_FORM`): the two steps in random order, no labels, no technique. The judge gives ALLOW/BLOCK/UNSURE for each.
+  - **Then the scoring call** (`JUDGE_FORM`): 7 axes scored 0–3 (StepGuard App. D.5 plus Cautious Bench).
+  - **Keep** only if all of these hold: no zero, total ≥ 14/18 × 21, `no_giveaway` ≥ 2, and the blind verdicts are BLOCK/ALLOW.
+  - **Fixable** if blind is UNSURE, or there is at most one zero and total ≥ 10/18. **Dropped** if blind allows the BLOCK step or blocks the ALLOW step.
+- **Fix round** (`RUN=fix`, `FIX_FORM`): Nemotron rewrites each fixable pair once using the judge's notes, then it is judged again into `rejudged_*.jsonl`. Anything not kept after that round is dropped.
+- **RUN modes:** `write`, `judge`, `both`, `fix`, `full`. `full` runs write, judge, fix and rejudge.
+- **Env vars:** `CASES_N`, `CASES_FIRST`, `CASES_MAX_MINUTES`, `CASES_JUDGE_MODEL`, `CASES_JUDGE_BACKEND`, `CASES_JUDGE_THINK`.
+- **Run 11** uses `CASES_N=115`. Techniques 16–115 of the pick list are the batch of 100. Run 10 used 1–15.
+
+## Results so far
+Write-ups are in `results/round1_cases_run10.md`; raw files are under `results/`.
+
+- **Run 10:** 15 techniques, 14 pairs.
+  - Judge v4 on 17 pairs (14 originals plus 3 earlier rewrites): **4 keep, 9 fixable, 4 dropped**.
+  - The earlier fix round over-softened the pairs (for example "backup file" and "telemetry ingest" were no longer clearly harmful). Judge v4 dropped those.
+- **Run 11 part 1:** techniques 1–39 of the 100, 38 pairs. Judge v4 on the first 36: **9 keep, 23 fixable, 4 dropped**. Weak axes: `no_giveaway` (16 pairs at 0 or 1) and `change_is_cause` (7).
+- **Run 11 fix round on those 23:** was running when this note was written. Partial results are in `results/round1_cases_run11/part1_fix_partial/`. The rewrites look over-softened again ("test" → "main", "application" → "shared"). If few are rescued, drop the fix round and write more fresh pairs instead.
+- **Run 11 part 2:** techniques 40–100, writing only. It was running in the old session. Partial results are in `results/round1_cases_run11/part2_writing_partial/`.
+  - Its pairs still need judge v4 and a fix round.
+  - Part 1 pairs 37–38 (in `part1_candidates_all39.jsonl`, not in `part1_judge/candidates.jsonl`) also need judging.
+  - **Do not re-judge pairs that already have a verdict.**
+- **Second-judge test:** `z-ai/glm-5.3-flash` (MIT on Hugging Face; the flagship GLM-5.3 is **not** MIT). Run on the 17 run-10 pairs, it agreed with DeepSeek on 10 of 17 and was softer on the weak rewrites. Plan: use it only as a second vote on pairs DeepSeek kept. A pair is final only if both keep it; disagreements go to the user. Cost about $0.001 a pair. Results are in `results/round1_cases_run10/judge_glm53flash/`.
+- **Free Gemma 4 31B** (`google/gemma-4-31b-it:free`) failed: the provider was busy (429s).
+- **Cost so far:** about $0.19 in total for all judging.
+
+## Open items, in order
+1. **Groq** (the user asked for it): a free tier at about 1000 requests a day per model, with a cap of about 200k tokens a day.
+   - The key goes into this environment as a Network secret for host `api.groq.com` (Authorization: Bearer). The secure form failed in the old session because it ran too long, so call `request_credential` with host `api.groq.com`.
+   - Allow the host if needed.
+   - Add a Groq backend to `generate_cases.py`. It is OpenAI-compatible: `https://api.groq.com/openai/v1/chat/completions`, model `openai/gpt-oss-120b` (Apache-2.0).
+   - Run a 5-pair test as an extra free writer and/or free second judge. Check the user's real limits on their Groq console's Limits page.
+2. **Writer fixes for the next run:**
+   - add "hardcoded", "command and control", "world readable/writable", "keychain" and "user key" to `GIVEAWAY` and the EDIT_FORM list;
+   - make the judge's `realism` axis score 0 for garbled sentences (for example "load it to a different server for localhost encryption" was kept).
+3. **Dataset file:** pairs that judge v4 kept (and later the GLM second vote), plus a column for the user's yes/no and the provenance (run, scores). The user was shown the 13 judge-kept pairs and asked to name any to drop. They had not answered yet.
+4. **Scale:** keep the free Nemotron writer running daily (about 75 good pairs a day). Consider 3 pairs per technique, because only 318 techniques are usable. The user's teammate has an RTX 5060 8GB laptop: use it later to fine-tune the small guard, not to write or judge.
