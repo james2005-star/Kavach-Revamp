@@ -165,7 +165,10 @@ GROQ_MIN_SECONDS = 2.5    # gap between Groq requests. Free limits for gpt-oss-1
 API = {   # OpenAI-style chat endpoints; the key is read from the named variable (the cloud proxy injects the real one)
     "openrouter": {"url": "https://openrouter.ai/api/v1/chat/completions", "key_env": "OPENROUTER_API_KEY"},
     "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "key_env": "GROQ_API_KEY"},
+    "sarvam": {"url": "https://api.sarvam.ai/v2/chat/completions", "key_env": "SARVAM_API_KEY",
+               "header": "api-subscription-key"},   # GLM-5.3 hosted by Sarvam (v2 endpoint; v1 has only Sarvam's own models)
 }
+SARVAM_JUDGE_MODEL = os.environ.get("CASES_SARVAM_JUDGE_MODEL", "glm5.3")
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = int(os.environ.get("CASES_MAX_MINUTES", "60"))         # stop starting new techniques after this many minutes of writing
@@ -210,7 +213,7 @@ if QUICK_TEST:
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
     BACKEND = "local"
 assert BACKEND in ("openrouter", "groq", "local"), BACKEND
-assert JUDGE_BACKEND in ("openrouter", "groq", "local"), JUDGE_BACKEND
+assert JUDGE_BACKEND in ("openrouter", "groq", "sarvam", "local"), JUDGE_BACKEND
 OR_KEY = ""
 KEYS = {}                 # provider -> API key
 WRITER_NAME = {"openrouter": OR_MODEL, "groq": GROQ_MODEL}.get(BACKEND, MODEL)
@@ -649,7 +652,7 @@ class OutOfRequests(Exception):
     pass
 
 
-OR_STATS = {"requests": 0, "failed": 0, "last": 0.0, "last_groq": 0.0}
+OR_STATS = {"requests": 0, "failed": 0, "last": 0.0, "last_groq": 0.0, "last_sarvam": 0.0}
 
 
 def or_key(provider="openrouter"):
@@ -682,6 +685,11 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
                 "temperature": temp, "top_p": OR_TOP_P, "seed": seed,
                 "reasoning_effort": "medium" if think else "low", "include_reasoning": False}
         gap, last = GROQ_MIN_SECONDS, "last_groq"
+    elif provider == "sarvam":   # OpenAI-style body; GLM-5.3 reasons on its own
+        body = {"model": model or SARVAM_JUDGE_MODEL, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_new_tokens + (GROQ_THINK_TOKENS if think else 1000),
+                "temperature": temp, "top_p": OR_TOP_P}
+        gap, last = 2.0, "last_sarvam"
     else:
         body = {"model": model or OR_MODEL, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
@@ -696,7 +704,8 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
         OR_STATS[last] = time.time()
         req = urllib.request.Request(API[provider]["url"],
                                      data=json.dumps(body).encode(), method="POST",
-                                     headers={"Authorization": "Bearer " + key,
+                                     headers={**({API[provider]["header"]: key} if "header" in API[provider]
+                                                  else {"Authorization": "Bearer " + key}),
                                               "Content-Type": "application/json",
                                               "User-Agent": "round1-cases/10"})
         try:
@@ -759,6 +768,9 @@ def generate(model, tok, prompt, seed, max_new_tokens, sample=True, think=False)
         return or_generate(prompt, seed, max_new_tokens, think, provider=model)
     if model == "openrouter-judge":
         return or_generate(prompt, seed, 900, think, model=OR_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE)
+    if model == "sarvam-judge":
+        return or_generate(prompt, seed, 900, think, model=SARVAM_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE,
+                           provider="sarvam")
     if model == "groq-judge":
         return or_generate(prompt, seed, 900, think, model=GROQ_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE,
                            provider="groq")
@@ -995,7 +1007,7 @@ def judge_phase(candidates, prefix="judged"):
     global OR_KEY, JUDGE_MODEL
     if JUDGE_BACKEND in API:
         OR_KEY = OR_KEY or or_key(JUDGE_BACKEND)
-        JUDGE_MODEL = GROQ_JUDGE_MODEL if JUDGE_BACKEND == "groq" else OR_JUDGE_MODEL
+        JUDGE_MODEL = {"groq": GROQ_JUDGE_MODEL, "sarvam": SARVAM_JUDGE_MODEL}.get(JUDGE_BACKEND, OR_JUDGE_MODEL)
         print(f"\n[4/5] Judge: {JUDGE_MODEL} through {JUDGE_BACKEND}, thinking {JUDGE_THINKING}", flush=True)
         judge, jtok = JUDGE_BACKEND + "-judge", None
     else:
