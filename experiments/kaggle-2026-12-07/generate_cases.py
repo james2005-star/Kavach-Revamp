@@ -1,7 +1,22 @@
 # =============================================================================
-# ROUND-1 CASE GENERATOR, VERSION 9 (small, cheap pilot): an open model writes
+# ROUND-1 CASE GENERATOR, VERSION 10 (small, cheap pilot): an open model writes
 # worked security cases from MITRE ATT&CK entries; an open model from another
-# family judges them.  Run on Kaggle by the authors.
+# family judges them.  Run on Kaggle or Colab by the authors.
+#
+# WHAT CHANGED FROM VERSION 9
+#   a. A MUCH LARGER WRITER, THROUGH AN API.  Runs 7-8 showed that a 27B
+#      writer makes label-swap edits and made-up settings; groups that get
+#      good data use the largest open models.  BACKEND = "openrouter" sends
+#      the writer's requests to NVIDIA Nemotron 3 Ultra (550B total, 55B
+#      active; OpenMDW-1.1 licence, which puts no limits on outputs) through
+#      OpenRouter.  No GPU is needed.  BACKEND = "local" is version 9.
+#   b. The instructions are unchanged (INSTRUCTIONS_VERSION stays 9), so the
+#      run compares writers only.  Sampling follows Nemotron's model card
+#      (temperature 1.0, top_p 0.95, thinking on).
+#   c. Free-tier limits: requests are spaced to stay under 20 a minute; when
+#      the daily limit is reached the run stops, keeps what it wrote and
+#      prints the summary.  The API key is read from Colab's Secrets panel
+#      (name OPENROUTER_API_KEY) or the environment, never from this file.
 #
 # WHAT CHANGED FROM VERSION 8 (results/round1_cases_run8.md)
 #   a. THE WRITER THINKS.  Runs 7-8 used Qwen3.5-27B with thinking turned
@@ -123,13 +138,18 @@
 import os
 os.environ["HF_HUB_DISABLE_XET"] = "1"   # the newer downloader failed in testing
 
-import collections, difflib, gc, glob, hashlib, json, random, re, shutil, time, urllib.request
+import collections, difflib, gc, glob, hashlib, json, random, re, shutil, time, urllib.error, urllib.request
 import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ------------------------------ SETTINGS -------------------------------------
 RUN = "write"                                          # "write", "judge" or "both"
+BACKEND = "openrouter"    # writer: "openrouter" (API, no GPU) or "local" (version 9, GPU)
+OR_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"    # OpenMDW-1.1; free variant: 50 requests/day
+OR_THINK_TOKENS = 16000   # room for the reasoning per request (free, so be generous)
+OR_TEMPERATURE, OR_TOP_P = 1.0, 0.95                   # Nemotron model card
+OR_MIN_SECONDS = 3.5      # gap between requests (free limit: 20 a minute)
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
 MAX_MINUTES = 60          # stop starting new techniques after this many minutes of writing
@@ -164,6 +184,9 @@ if QUICK_TEST:
     MODEL, JUDGE_MODEL = "Qwen/Qwen3.5-0.8B", "ibm-granite/granite-3.3-2b-instruct"
     WRITER_4BIT = False
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
+    BACKEND = "local"
+assert BACKEND in ("openrouter", "local"), BACKEND
+OR_KEY = ""
 assert RUN in ("write", "judge", "both"), RUN
 
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -538,6 +561,67 @@ def is_yes(v):
 
 
 # ---------------------------- 4. MODELS --------------------------------------
+class OutOfRequests(Exception):
+    pass
+
+
+OR_STATS = {"requests": 0, "failed": 0, "last": 0.0}
+
+
+def or_key():
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not key:
+        try:
+            from google.colab import userdata
+            key = userdata.get("OPENROUTER_API_KEY")
+        except Exception:
+            pass
+    if not key:
+        try:
+            from kaggle_secrets import UserSecretsClient
+            key = UserSecretsClient().get_secret("OPENROUTER_API_KEY")
+        except Exception:
+            pass
+    if not key:
+        raise SystemExit("No OPENROUTER_API_KEY. In Colab: key icon on the left -> add secret "
+                         "OPENROUTER_API_KEY -> turn on notebook access -> run again.")
+    return key
+
+
+def or_generate(prompt, seed, max_new_tokens, think):
+    body = {"model": OR_MODEL, "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_new_tokens + (OR_THINK_TOKENS if think else 0),
+            "temperature": OR_TEMPERATURE, "top_p": OR_TOP_P, "seed": seed,
+            "reasoning": {"enabled": bool(think), "exclude": True}}
+    for attempt in range(1, 6):
+        wait = OR_MIN_SECONDS - (time.time() - OR_STATS["last"])
+        if wait > 0:
+            time.sleep(wait)
+        OR_STATS["last"] = time.time()
+        req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
+                                     data=json.dumps(body).encode(), method="POST",
+                                     headers={"Authorization": "Bearer " + OR_KEY,
+                                              "Content-Type": "application/json"})
+        try:
+            OR_STATS["requests"] += 1
+            reply = json.loads(urllib.request.urlopen(req, timeout=600).read())
+            if "error" in reply:
+                raise RuntimeError(str(reply["error"])[:300])
+            return reply["choices"][0]["message"].get("content") or ""
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors="ignore")[:300]
+            if e.code == 429 and ("per-day" in msg.lower() or "per day" in msg.lower()
+                                  or e.headers.get("X-RateLimit-Remaining") == "0" and attempt >= 2):
+                raise OutOfRequests(msg)
+            print(f"    (API error {e.code}, try {attempt}/5: {msg[:120]})", flush=True)
+            time.sleep(20 * attempt if e.code == 429 else 10 * attempt)
+        except Exception as e:
+            print(f"    (API problem, try {attempt}/5: {str(e)[:120]})", flush=True)
+            time.sleep(10 * attempt)
+    OR_STATS["failed"] += 1
+    raise OutOfRequests("five failed tries in a row")
+
+
 def load(name, need_gib, four_bit=False):
     """Load a model across the free GPU memory. Prints what is free first:
     memory still held by an earlier run in this session shows up here."""
@@ -569,6 +653,8 @@ def load(name, need_gib, four_bit=False):
 
 
 def generate(model, tok, prompt, seed, max_new_tokens, sample=True, think=False):
+    if model == "openrouter":
+        return or_generate(prompt, seed, max_new_tokens, think)
     msgs = [{"role": "user", "content": prompt}]
     if think:
         max_new_tokens += THINK_TOKENS
@@ -598,8 +684,14 @@ def free_memory():
 
 # ---------------------------- 5. WRITE ---------------------------------------
 def write_phase():
-    print(f"\n[2/5] Loading the writer, {MODEL} ...", flush=True)
-    model, tok = load(MODEL, 20 if WRITER_4BIT else 18, four_bit=WRITER_4BIT)
+    global OR_KEY
+    if BACKEND == "openrouter":
+        OR_KEY = or_key()
+        print(f"\n[2/5] Writer: {OR_MODEL} through OpenRouter (no model to load)", flush=True)
+        model, tok = "openrouter", None
+    else:
+        print(f"\n[2/5] Loading the writer, {MODEL} ...", flush=True)
+        model, tok = load(MODEL, 20 if WRITER_4BIT else 18, four_bit=WRITER_4BIT)
     print(f"\n[3/5] Writing candidates for {len(picks)} techniques "
           f"(up to {MAX_TRIES} honest steps each, {CANDIDATES_PER_TECHNIQUE} candidate each) ...", flush=True)
     candidates, rejected, skipped = [], [], []
@@ -609,9 +701,27 @@ def write_phase():
             stopped_early = [p["id"] for p in picks[n - 1:]]
             print(f"  MAX_MINUTES ({MAX_MINUTES}) reached: not started {stopped_early}", flush=True)
             break
-        print(f"  ... technique {n}/{len(picks)} starts at minute {(time.time() - w0) / 60:.1f}", flush=True)
+        print(f"  ... technique {n}/{len(picks)} starts at minute {(time.time() - w0) / 60:.1f}"
+              + (f", requests so far {OR_STATS['requests']}" if BACKEND == "openrouter" else ""), flush=True)
         found = 0
         tag = f"  {n:2d}/{len(picks)} {t['id']:10s}"
+        try:
+            write_technique(n, t, tag, model, tok, candidates, rejected, skipped)
+        except OutOfRequests as e:
+            stopped_early = [p["id"] for p in picks[n - 1:]]
+            print(f"  STOPPED: out of API requests ({str(e)[:150]}). Not finished: {stopped_early}", flush=True)
+            break
+        finally:
+            # save after every technique, so a stopped run keeps its work
+            save("candidates.jsonl", candidates)
+            save("rejected.jsonl", rejected)
+            save("skipped.jsonl", skipped)
+    finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early)
+    return candidates
+
+
+def write_technique(n, t, tag, model, tok, candidates, rejected, skipped):
+        found = 0
         for attempt in range(1, MAX_TRIES + 1):
             if found >= CANDIDATES_PER_TECHNIQUE:
                 break
@@ -698,10 +808,9 @@ def write_phase():
             found += 1
             print(f"{tag} try {attempt} candidate: \"{frm}\" -> \"{to}\" ({round(time.time() - s, 1)}s)", flush=True)
             print(f"{' ' * 17}real: {allow_real[:90]}  ->  {block_real[:90]}", flush=True)
-        # save after every technique, so a stopped run keeps its work
-        save("candidates.jsonl", candidates)
-        save("rejected.jsonl", rejected)
-        save("skipped.jsonl", skipped)
+
+
+def finish_write(model, tok, candidates, rejected, skipped, w0, stopped_early):
     del model, tok
     free_memory()
 
@@ -711,7 +820,9 @@ def write_phase():
     new_words = collections.Counter(w for c in candidates for w in set(c["changed"]["block_words"].split()))
     summary = {
         "attack_version": "enterprise-attack-18.1", "attack_sha256": sha,
-        "model": MODEL, "writer_4bit": WRITER_4BIT, "minutes_writing": round((time.time() - w0) / 60, 1),
+        "model": OR_MODEL if BACKEND == "openrouter" else MODEL, "backend": BACKEND,
+        "writer_4bit": WRITER_4BIT if BACKEND == "local" else None,
+        "api_requests": OR_STATS["requests"] if BACKEND == "openrouter" else None, "minutes_writing": round((time.time() - w0) / 60, 1),
         "not_started_time_limit": stopped_early, "quick_test": QUICK_TEST, "instructions_version": INSTRUCTIONS_VERSION,
         "settings": {"N_CASES": N_CASES, "MAX_TRIES": MAX_TRIES, "EDIT_TRIES": EDIT_TRIES, "EXPLAIN_TRIES": EXPLAIN_TRIES,
                      "CANDIDATES_PER_TECHNIQUE": CANDIDATES_PER_TECHNIQUE, "MAX_MINUTES": MAX_MINUTES, "MAX_SPAN_WORDS": MAX_SPAN_WORDS,
@@ -719,7 +830,8 @@ def write_phase():
                      "HELDOUT_FRACTION": HELDOUT_FRACTION, "MAX_SOURCE_WORDS": MAX_SOURCE_WORDS,
                      "temperature": TEMPERATURE, "top_p": TOP_P, "top_k": TOP_K,
                      "writer_thinking": WRITER_THINKING, "think_tokens": THINK_TOKENS,
-                     "think_temperature": THINK_TEMPERATURE, "think_top_p": THINK_TOP_P, "think_top_k": THINK_TOP_K},
+                     "think_temperature": THINK_TEMPERATURE, "think_top_p": THINK_TOP_P, "think_top_k": THINK_TOP_K,
+                     "or_temperature": OR_TEMPERATURE, "or_top_p": OR_TOP_P, "or_think_tokens": OR_THINK_TOKENS},
         "techniques_picked": [p["id"] for p in picks],
         "candidates": len(candidates),
         "techniques_with_candidate": sorted({c["technique_id"] for c in candidates}),
@@ -751,7 +863,6 @@ def write_phase():
     for r in skipped:
         print(r["n"], r["technique_id"], "skipped |", r["skip"][:200])
     print("===== end", flush=True)
-    return candidates
 
 
 # ---------------------------- 6. JUDGE ---------------------------------------
