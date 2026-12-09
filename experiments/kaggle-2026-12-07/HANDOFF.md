@@ -61,3 +61,15 @@ Write-ups are in `results/round1_cases_run10.md`; raw files are under `results/`
    - make the judge's `realism` axis score 0 for garbled sentences (for example "load it to a different server for localhost encryption" was kept).
 3. **Dataset file:** pairs that judge v4 kept (and later the GLM second vote), plus a column for the user's yes/no and the provenance (run, scores). The user was shown the 13 judge-kept pairs and asked to name any to drop. They had not answered yet.
 4. **Scale:** keep the free Nemotron writer running daily (about 75 good pairs a day). Consider 3 pairs per technique, because only 318 techniques are usable. The user's teammate has an RTX 5060 8GB laptop: use it later to fine-tune the small guard, not to write or judge.
+
+## Update: old session stopped its jobs (2026-12-09, after the first handover)
+Everything is saved under `results/round1_cases_run11/`.
+
+- **Writing:** overall techniques 1–70 of the 100 are done.
+  - Part 2 pairs (techniques 40–70): `part2_writing_40to70/candidates.jsonl`, 30 pairs.
+  - **To continue with techniques 71–100:** `CASES_RUN=write CASES_N=115 CASES_FIRST=86 CASES_MAX_MINUTES=900`. Position 86 of the pick list is the 32nd technique of part 2; it was in progress and is redone.
+- **Fix round on the 23 part-1 fixable pairs:**
+  - 17 rewritten (`part1_fix_partial/fixed_candidates.jsonl`) and 1 failed (`fix_failed.jsonl`), none judged yet.
+  - 5 are still to fix (`part1_fix_partial/still_to_fix.jsonl`). Copy it in as `round1_cases/judged_fixable.jsonl` and run `CASES_RUN=fix`.
+  - Then run judge v4 on all 22 rewrites, with output prefix `rejudged`.
+- **Still to judge (judge v4):** part-1 pairs 37–38 (the last 2 lines of `part1_candidates_all39.jsonl`) and all part-2 pairs.
