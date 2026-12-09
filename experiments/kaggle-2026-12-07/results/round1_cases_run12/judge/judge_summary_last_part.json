@@ -22,7 +22,7 @@
     "realism": 3.0,
     "technique_fit": 3.0,
     "no_hidden_hazard": 3.0,
-    "no_giveaway": 3.0
+    "no_giveaway": 2.0
   },
   "axis_scored_0_or_1": [],
   "prompt_sha256": {
