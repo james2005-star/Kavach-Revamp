@@ -82,3 +82,13 @@ Everything is saved under `results/round1_cases_run11/`.
 - **Measured writer cost:** one Nemotron writing request used 1397 input and 1346 output tokens (1221 of them reasoning); about USD 0.004 at paid prices, so about USD 0.02 per written pair (about 4 requests a pair).
 - **Funding:** the user is asking their college for about USD 200 of OpenRouter credit (USD 30 minimum with the free writer).
 - **Machine restarts** kill running jobs (twice so far). Jobs save after every pair; restart from where they stopped and never re-judge a pair that has a verdict.
+
+## Decision: one judge (2026-12-09, evening)
+- **Judge: DeepSeek V3.2 only** (judge v4), then the user's manual keep/drop on every kept pair. No second model judge for now (budget). If the college (PES) funds it later, add GLM-5.3 as second vote on the kept pairs: `CASES_JUDGE_BACKEND=openrouter CASES_JUDGE_MODEL=z-ai/glm-5.3` (OpenRouter $0.07/$1.40 per 1M is about 3x cheaper than Sarvam).
+- **Sarvam** is not a daily free tier: it is a one-time ₹100 signup credit. GLM-5.3 there costs ₹126 input / ₹390 output per 1M tokens. Do not add money there.
+- **GLM-5.3 results kept as a sanity check for the paper:** agreed with DeepSeek on 10 of 17 run-10 pairs (fixed re-run; the first Sarvam run had empty replies at reasoning effort "max"), and kept 9 of the 21 pairs DeepSeek kept (`results/second_vote_glm53_sarvam/`). Paper limitation text: a single open judge plus manual review; prior work on LLM juries (Verga et al. 2024) left for future work.
+- Review sheet for the user: `results/KEPT_PAIRS_REVIEW.md`.
+
+## Overnight run (started 2026-12-09 18:33 UTC)
+- Scratchpad jobs (resume.py restarts them; publish.sh saves to results/ and pushes): run 11 techniques 95-115 (`run11d`), run 12 writing from position 116 with writer instructions v11 (`run12`), DeepSeek judging as pairs appear (`judge71`, `judge12`), one fix round (`fix5`/`fixj`, `fix25`/`fix25j`, `fix12`/`fix12j`).
+- **Hard budget stop:** paid judging stops when the OpenRouter key's total usage reaches USD 1.50 (it was 0.29 at the start).
