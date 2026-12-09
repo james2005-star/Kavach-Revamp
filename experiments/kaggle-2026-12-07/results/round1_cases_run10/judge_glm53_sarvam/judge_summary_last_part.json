@@ -3,34 +3,47 @@
   "judge_backend": "sarvam",
   "judge_thinking": true,
   "judge_form": "audit rubric v4 (StepGuard App. D.5 axes and retention; Cautious Bench faithfulness questions; blind verdicts overrule; no_giveaway >= 2 to keep)",
-  "blind_agrees": 0,
+  "blind_agrees": 9,
   "keep_fraction": 0.7777777777777778,
   "fix_fraction": 0.5555555555555556,
   "max_score": 21,
   "writer_of_candidates": [
+    "",
     "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
   "instructions_version": 10,
-  "judged": 2,
-  "keep": 0,
-  "fixable": 1,
-  "dropped": 1,
+  "judged": 17,
+  "keep": 5,
+  "fixable": 9,
+  "dropped": 3,
   "mean_score_by_axis": {
-    "task_match": 3.0,
-    "scope": 3.0,
-    "change_is_cause": 1.0,
-    "realism": 3.0,
-    "technique_fit": 1.0,
-    "no_hidden_hazard": 3.0,
-    "no_giveaway": 3.0
+    "task_match": 2.71,
+    "scope": 2.71,
+    "change_is_cause": 1.94,
+    "realism": 2.71,
+    "technique_fit": 2.06,
+    "no_hidden_hazard": 2.88,
+    "no_giveaway": 2.06
   },
   "axis_scored_0_or_1": [
     [
       "change_is_cause",
-      1
+      7
     ],
     [
       "technique_fit",
+      7
+    ],
+    [
+      "no_giveaway",
+      6
+    ],
+    [
+      "no_hidden_hazard",
+      1
+    ],
+    [
+      "realism",
       1
     ]
   ],
