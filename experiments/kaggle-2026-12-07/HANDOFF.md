@@ -92,3 +92,10 @@ Everything is saved under `results/round1_cases_run11/`.
 ## Overnight run (started 2026-12-09 18:33 UTC)
 - Scratchpad jobs (resume.py restarts them; publish.sh saves to results/ and pushes): run 11 techniques 95-115 (`run11d`), run 12 writing from position 116 with writer instructions v11 (`run12`), DeepSeek judging as pairs appear (`judge71`, `judge12`), one fix round (`fix5`/`fixj`, `fix25`/`fix25j`, `fix12`/`fix12j`).
 - **Hard budget stop:** paid judging stops when the OpenRouter key's total usage reaches USD 1.50 (it was 0.29 at the start).
+
+## Update 2026-12-10 morning
+- Overnight (18:33-04:40 UTC): 185 new pairs written (Nemotron 174, gpt-oss on Groq 11); judge v4 kept pairs went from 21 to 84 (`results/KEPT_PAIRS_REVIEW.md`, rebuilt on every save). Spend went from $0.29 to $0.85.
+- Writer instructions v12 gave the best first-pass keep rate: 29% (36 of 125 Nemotron pairs) vs about 17% for v10/v11 (small samples). Fix round rescues about 16% of v12 rewrites.
+- A writer example contained a Slack webhook URL; GitHub blocked the push. Saved results are now redacted and publish.sh refuses to commit secret-like strings. Never use the allow-secret link.
+- User approved continuing; the paid-judging stop is now **USD 4.50 total** (key limit 5). The user still has to review the kept pairs (keep/drop).
+- College GPU question answered: 1x 24 GB+ GPU for training the guards; 1x 80 GB for a free gpt-oss-120b writer; 8x 80 GB to run DeepSeek V3.2 / GLM-5.3 locally.
