@@ -1,5 +1,7 @@
 # Pairs kept by the judge (DeepSeek V3.2, judge v4)
 
+> **Overnight result (02:21 UTC):** writer rules **v12** (name the sensitive thing in both steps, harm must be certain) give the best first-pass keep rate so far: **29%** (36 of 125 Nemotron pairs), against 17% for v10 (2 of 12) and 18% for v11 (2 of 11). Earlier runs: run 11 part 2 kept 9% (3 of 32), part 1 25% (9 of 36). The fix round rescued 16% of v12 rewrites (10 of 62). The v10/v11 samples are small.
+
 78 pairs. Final only after your keep/drop. Send the numbers you want dropped.
 
 ## GLM-5.3 disagreed: look at these first (12)
