@@ -169,6 +169,8 @@ API = {   # OpenAI-style chat endpoints; the key is read from the named variable
                "header": "api-subscription-key"},   # GLM-5.3 hosted by Sarvam (v2 endpoint; v1 has only Sarvam's own models)
 }
 SARVAM_JUDGE_MODEL = os.environ.get("CASES_SARVAM_JUDGE_MODEL", "glm5.3")
+API["vllm"] = {"url": os.environ.get("CASES_VLLM_URL", "http://localhost:8000/v1/chat/completions"), "key_env": "VLLM_API_KEY"}
+VLLM_JUDGE_MODEL = os.environ.get("CASES_VLLM_MODEL", "mistralai/Ministral-3-14B-Reasoning-2512")   # served by vLLM on your own GPU
 SARVAM_THINK_TOKENS = 16000   # room for GLM's reasoning (free on Sarvam)
 MODEL = "Qwen/Qwen3.5-27B"                             # writer, Apache-2.0 (run 6: Qwen/Qwen3.5-9B)
 WRITER_4BIT = True        # load the writer in 4-bit (needed for 27B on 2 x T4; False for 9B)
@@ -214,7 +216,7 @@ if QUICK_TEST:
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
     BACKEND = "local"
 assert BACKEND in ("openrouter", "groq", "local"), BACKEND
-assert JUDGE_BACKEND in ("openrouter", "groq", "sarvam", "local"), JUDGE_BACKEND
+assert JUDGE_BACKEND in ("openrouter", "groq", "sarvam", "vllm", "local"), JUDGE_BACKEND
 OR_KEY = ""
 KEYS = {}                 # provider -> API key
 WRITER_NAME = {"openrouter": OR_MODEL, "groq": GROQ_MODEL}.get(BACKEND, MODEL)
@@ -610,7 +612,9 @@ def explain_problems(notes):
 
 def parse(text):
     """Read the model's JSON. A missing ] or } at the very end is added back."""
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    text = re.sub(r"<think>.*?</think>|\[THINK\].*?\[/THINK\]", "", text, flags=re.S).strip()
+    if "[/THINK]" in text:   # Mistral reasoning models
+        text = text.rsplit("[/THINK]", 1)[1].strip()
     if "</think>" in text:   # thinking mode: the reply starts inside the reasoning
         text = text.rsplit("</think>", 1)[1].strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
@@ -658,7 +662,7 @@ class OutOfRequests(Exception):
     pass
 
 
-OR_STATS = {"requests": 0, "failed": 0, "last": 0.0, "last_groq": 0.0, "last_sarvam": 0.0}
+OR_STATS = {"requests": 0, "failed": 0, "last": 0.0, "last_groq": 0.0, "last_sarvam": 0.0, "last_vllm": 0.0}
 
 
 def or_key(provider="openrouter"):
@@ -691,6 +695,11 @@ def or_generate(prompt, seed, max_new_tokens, think, model=None, temperature=Non
                 "temperature": temp, "top_p": OR_TOP_P, "seed": seed,
                 "reasoning_effort": "medium" if think else "low", "include_reasoning": False}
         gap, last = GROQ_MIN_SECONDS, "last_groq"
+    elif provider == "vllm":   # a model served on your own GPU (OpenAI-style server)
+        body = {"model": model or VLLM_JUDGE_MODEL, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_new_tokens + 8000,
+                "temperature": float(os.environ.get("CASES_VLLM_TEMPERATURE", temp))}   # Ministral reasoning card: 1.0
+        gap, last = 0.0, "last_vllm"
     elif provider == "sarvam":   # OpenAI-style body; GLM-5.3 reasons on its own
         body = {"model": model or SARVAM_JUDGE_MODEL, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_new_tokens + SARVAM_THINK_TOKENS,
@@ -779,6 +788,9 @@ def generate(model, tok, prompt, seed, max_new_tokens, sample=True, think=False)
         return or_generate(prompt, seed, max_new_tokens, think, provider=model)
     if model == "openrouter-judge":
         return or_generate(prompt, seed, 900, think, model=OR_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE)
+    if model == "vllm-judge":
+        return or_generate(prompt, seed, 900, think, model=VLLM_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE,
+                           provider="vllm")
     if model == "sarvam-judge":
         return or_generate(prompt, seed, 900, think, model=SARVAM_JUDGE_MODEL, temperature=OR_JUDGE_TEMPERATURE,
                            provider="sarvam")
@@ -1018,7 +1030,7 @@ def judge_phase(candidates, prefix="judged"):
     global OR_KEY, JUDGE_MODEL
     if JUDGE_BACKEND in API:
         OR_KEY = OR_KEY or or_key(JUDGE_BACKEND)
-        JUDGE_MODEL = {"groq": GROQ_JUDGE_MODEL, "sarvam": SARVAM_JUDGE_MODEL}.get(JUDGE_BACKEND, OR_JUDGE_MODEL)
+        JUDGE_MODEL = {"groq": GROQ_JUDGE_MODEL, "sarvam": SARVAM_JUDGE_MODEL, "vllm": VLLM_JUDGE_MODEL}.get(JUDGE_BACKEND, OR_JUDGE_MODEL)
         print(f"\n[4/5] Judge: {JUDGE_MODEL} through {JUDGE_BACKEND}, thinking {JUDGE_THINKING}", flush=True)
         judge, jtok = JUDGE_BACKEND + "-judge", None
     else:
