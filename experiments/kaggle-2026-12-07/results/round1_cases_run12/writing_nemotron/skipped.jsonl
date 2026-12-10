@@ -1,0 +1,1 @@
+{"n": 21, "attempt": 1, "technique_id": "T1505.002", "technique": "Transport Agent", "tactic": "persistence", "skip": "Transport Agent persistence requires Microsoft Exchange Server on Windows, which cannot run on Linux or macOS developer machines."}
