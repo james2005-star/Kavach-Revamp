@@ -44,11 +44,15 @@ except ImportError:
     sh("pip install -q --upgrade vllm mistral-common")
 
 # 4) start the model server in the background, wait until it answers
+# a server left over from an earlier run keeps the GPU memory: stop it first
+subprocess.run("pkill -f 'vllm serve'; pkill -f EngineCore; sleep 5", shell=True)
+free = subprocess.run("nvidia-smi --query-gpu=memory.used --format=csv,noheader", shell=True, capture_output=True, text=True).stdout.strip()
+print("GPU memory in use before start:", free, "(should be near 0 MiB; if not: Runtime > Restart session)")
 log = open("vllm_server.log", "w")
 server = subprocess.Popen(["vllm", "serve", MODEL, "--tokenizer_mode", "mistral", "--config_format", "mistral",
                            "--load_format", "mistral", "--reasoning-parser", "mistral",
                            "--max-model-len", "32768", "--gpu-memory-utilization", "0.90"],
-                          stdout=log, stderr=subprocess.STDOUT)
+                          stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 print("Starting the model server (download + load can take 10-15 minutes) ...", flush=True)
 t0 = time.time()
 while True:
@@ -56,7 +60,9 @@ while True:
         urllib.request.urlopen("http://localhost:8000/v1/models", timeout=5).read(); break
     except Exception:
         if server.poll() is not None:
-            print(open("vllm_server.log").read()[-3000:]); sys.exit("The model server stopped. The lines above say why.")
+            t = open("vllm_server.log").read()
+            keep = [l for l in t.splitlines() if any(w in l for w in ("Error", "ERROR", "memory", "CUDA", "out of"))]
+            print("\n".join(keep[-25:]) or t[-3000:]); sys.exit("The model server stopped. The lines above say why.")
         if time.time() - t0 > 2400:
             sys.exit("The model server did not start in 40 minutes. See vllm_server.log.")
         time.sleep(15); print(f"  ... still loading ({int(time.time() - t0)} s)", flush=True)
@@ -66,7 +72,12 @@ print(f"Model server ready after {int(time.time() - t0)} s", flush=True)
 env = dict(os.environ, CASES_RUN="judge", CASES_JUDGE_BACKEND="vllm", VLLM_API_KEY="local",
            CASES_VLLM_MODEL=MODEL, CASES_VLLM_TEMPERATURE=TEMPERATURE)
 sh_env = subprocess.run([sys.executable, "-u", "generate_cases.py"], env=env)
-server.terminate()
+import signal
+try:
+    os.killpg(server.pid, signal.SIGTERM); time.sleep(10)
+except Exception:
+    pass
+subprocess.run("pkill -f 'vllm serve'; pkill -f EngineCore", shell=True)   # free the GPU for the next run
 
 # 6) result
 mine = {}
