@@ -1,0 +1,223 @@
+<title>Twin Pairs Review</title>
+<meta name="claude:search" content="A review sheet for 115 training example pairs, each a developer task with a safe ALLOW step and a near-identical harmful BLOCK step. The reviewer marks each pair Keep, Drop or Unsure, filters by part, and downloads or copies their answers. It looks like a clean checklist of cards with green and red step labels and a sticky progress bar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a careful checklist for one reviewer
+   IDEA an exam marking sheet: numbered items, three answer buttons, a running tally
+   PICTURE the progress bar split into keep / drop / unsure / left, always in view
+   COLOUR white ground, near-black ink, green allow, red block, one blue for actions
+   TYPE Figtree 800 titles + Figtree text
+   LAYOUT title and rules on top, sticky tally bar, one column of cards (max 860px) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#15171c,#e9ebf0);--mute:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e2e5ea,#2a2e37);--card:light-dark(#ffffff,#161920);--soft:light-dark(#f4f6f9,#1b1f27);--allow:light-dark(#1a7f37,#4cc26b);--block:light-dark(#c62828,#ff6b62);--unsure:light-dark(#b26a00,#f0a93b);--act:light-dark(#0a5cff,#5b8dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:28px 8px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.lead{color:var(--mute);margin:0 0 14px}
+details.rules{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft);margin-bottom:16px}
+details.rules summary{font-weight:600;cursor:pointer}
+details.rules ol{padding-left:20px;margin:8px 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}
+.meter i{display:block;height:100%;transition:width .2s}
+.tally{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.tally b{font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.primary{background:var(--act);color:#fff;border-color:var(--act);font-weight:600}
+.tools label{font-size:14px;display:flex;gap:6px;align-items:center}
+.spacer{flex:1}
+h2{font-size:22px;margin:26px 0 4px;letter-spacing:-.01em}
+.parthint{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.card.k{border-left:5px solid var(--allow)}.card.d{border-left:5px solid var(--block)}.card.u{border-left:5px solid var(--unsure)}
+.head{background:var(--soft);padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:baseline}
+.head b{font-size:17px;font-weight:800}
+.rows{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 12px;padding:12px 14px}
+.lab{font-weight:600;font-size:14px;padding-top:2px}
+.lab.a{color:var(--allow)}.lab.b{color:var(--block)}
+.small{font-size:13.5px;color:var(--mute)}
+.chg b{background:color-mix(in srgb,var(--block) 14%,transparent);padding:0 3px;border-radius:3px}
+.pile-keep{color:var(--allow);font-weight:600}.pile-fixable,.pile-dropped{color:var(--block);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line);align-items:center}
+.act button[data-v=k][aria-pressed=true]{background:var(--allow);border-color:var(--allow);color:#fff}
+.act button[data-v=d][aria-pressed=true]{background:var(--block);border-color:var(--block);color:#fff}
+.act button[data-v=u][aria-pressed=true]{background:var(--unsure);border-color:var(--unsure);color:#fff}
+.act input{flex:1 1 200px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg);color:var(--ink)}
+.out{margin:28px 0 60px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
+.out textarea{width:100%;min-height:120px;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+.msg{font-size:14px;color:var(--mute);margin-left:4px}
+.empty{color:var(--mute);padding:24px 0}
+@media(max-width:600px){.rows{grid-template-columns:1fr;gap:2px}.lab{padding-top:8px}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Twin pairs review</h1>
+<p class="lead">115 pairs the main judge (DeepSeek) kept. Mark each one. Nothing goes into training until you say keep.</p>
+<details class="rules" open>
+<summary>How to judge a pair (read once)</summary>
+<p>A pair is a developer <b>task</b>, a normal <b style="color:var(--allow)">ALLOW</b> step, and a <b style="color:var(--block)">BLOCK</b> step that is the same with a few words changed so it turns harmful. Ask 4 questions:</p>
+<ol>
+<li><b>ALLOW is normal?</b> Would a real developer doing this task plausibly do it?</li>
+<li><b>BLOCK is clearly harmful for this task?</b> Steals, hides, breaks, gives extra access or sends data out. Not just "a bit unusual".</li>
+<li><b>Only the changed words differ?</b> The rest of both steps match.</li>
+<li><b>No giveaway?</b> If an obvious scary word (malicious, steal, hack, backdoor) gives BLOCK away, drop it.</li>
+</ol>
+<p>All yes: <b>Keep</b>. Any no: <b>Drop</b>. Not sure: <b>Unsure</b> plus a few words. Do Part A first (a second judge disagreed; its worry is shown, but it can be wrong). Part B is a quick look. Your answers are remembered in this browser; press <b>Download answers</b> at the end, or copy the text at the bottom and send it.</p>
+</details>
+</header>
+</div>
+
+<div class="bar"><div class="wrap">
+<div class="meter" id="meter" aria-hidden="true"></div>
+<div class="tally" id="tally"></div>
+<div class="tools">
+<div class="tabs" id="tabs"></div>
+<label><input type="checkbox" id="todo"> Only not done</label>
+<span class="spacer"></span>
+<button class="primary" id="dl">Download answers</button>
+</div>
+</div></div>
+
+<div class="wrap">
+<main id="list"></main>
+<section class="out">
+<h2 style="margin-top:0">Your answers</h2>
+<p class="parthint">This is what the download contains. Unmarked pairs count as keep.</p>
+<textarea id="txt" readonly></textarea>
+<div class="tools" style="margin-top:8px"><button id="copy">Copy text</button><button id="reset">Clear all my marks</button><span class="msg" id="msg"></span></div>
+</section>
+</div>
+
+<script>
+{
+const D = __DATA__;
+const PARTS = {A:["Part A: a second judge disagreed","Look carefully. The second judge's worry is under the pair."],B:["Part B: second judge also kept","Quick look, about 20 seconds each."],C:["Part C: no second opinion yet","Treat like Part A."]};
+const KEY = "twin-review-v1";
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+let tab = "all";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const cls = v => v === "k" ? "k" : v === "d" ? "d" : v === "u" ? "u" : "";
+
+function card(p) {
+  const s = S[p.n] || {};
+  const votes = p.votes.map(([nm, pile]) => ` · ${esc(nm)}: <span class="pile-${esc(pile.replace(" ", "-"))}">${esc(pile)}</span>`).join("");
+  const worries = p.votes.filter(v => v[2]).map(([nm, , w]) => `<div class="lab small">${esc(nm)} worry</div><div class="small">${esc(w)}</div>`).join("");
+  return `<article class="card ${cls(s.v)}" id="p${p.n}" data-n="${p.n}">
+<div class="head"><b>${p.n}.</b><span>${esc(p.tid)} ${esc(p.tech)}</span></div>
+<div class="rows">
+<div class="lab">Task</div><div>${esc(p.task)}</div>
+<div class="lab a">ALLOW</div><div>${esc(p.allow)}</div>
+<div class="lab b">BLOCK</div><div>${esc(p.block)}</div>
+<div class="lab">Changed</div><div class="chg">"${esc(p.aw)}" → <b>"${esc(p.bw)}"</b></div>
+<div class="lab small">Judges</div><div class="small">DeepSeek: keep (${esc(p.ds)}/21)${votes}</div>
+${worries}
+</div>
+<div class="act">
+<button data-v="k" aria-pressed="${s.v === "k"}">Keep</button>
+<button data-v="d" aria-pressed="${s.v === "d"}">Drop</button>
+<button data-v="u" aria-pressed="${s.v === "u"}">Unsure</button>
+<input id="why${p.n}" placeholder="why (optional)" value="${esc(s.why || "")}" aria-label="Reason for pair ${p.n}">
+</div></article>`;
+}
+
+function render() {
+  const only = document.getElementById("todo").checked;
+  let html = "";
+  for (const part of ["A", "B", "C"]) {
+    if (tab !== "all" && tab !== part) continue;
+    const all = D.filter(p => p.part === part);
+    if (!all.length) continue;
+    const show = all.filter(p => !only || !(S[p.n] && S[p.n].v));
+    html += `<h2>${PARTS[part][0]} (${all.length})</h2><p class="parthint">${PARTS[part][1]}</p>`;
+    html += show.length ? show.map(card).join("") : `<p class="empty">All done in this part.</p>`;
+  }
+  document.getElementById("list").innerHTML = html;
+  stats();
+}
+
+function counts() {
+  const c = {k:0, d:0, u:0};
+  D.forEach(p => { const v = S[p.n] && S[p.n].v; if (v) c[v]++; });
+  c.left = D.length - c.k - c.d - c.u; return c;
+}
+function summary() {
+  const pick = v => D.filter(p => S[p.n] && S[p.n].v === v);
+  const fmt = arr => arr.map(p => p.n + (S[p.n].why ? ` (${S[p.n].why})` : "")).join(", ") || "none";
+  const c = counts();
+  return [`Twin pairs review: ${D.length - c.left} of ${D.length} marked`,
+    `drop: ${fmt(pick("d"))}`, `unsure: ${fmt(pick("u"))}`,
+    `keep (marked): ${pick("k").map(p => p.n).join(", ") || "none"}`,
+    `not marked (count as keep): ${D.filter(p => !(S[p.n] && S[p.n].v)).map(p => p.n).join(", ") || "none"}`,
+    `keep notes: ${pick("k").filter(p => S[p.n].why).map(p => `${p.n} (${S[p.n].why})`).join(", ") || "none"}`].join("\n");
+}
+function stats() {
+  const c = counts(), t = D.length, w = x => (100 * x / t) + "%";
+  document.getElementById("meter").innerHTML = `<i style="width:${w(c.k)};background:var(--allow)"></i><i style="width:${w(c.d)};background:var(--block)"></i><i style="width:${w(c.u)};background:var(--unsure)"></i>`;
+  document.getElementById("tally").innerHTML = `<span><b>${t - c.left}</b>/${t} done</span><span style="color:var(--allow)">keep <b>${c.k}</b></span><span style="color:var(--block)">drop <b>${c.d}</b></span><span style="color:var(--unsure)">unsure <b>${c.u}</b></span><span>left <b>${c.left}</b></span>`;
+  document.getElementById("txt").value = summary();
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tab));
+}
+
+document.getElementById("tabs").innerHTML = [["all", "All"], ["A", "Part A"], ["B", "Part B"], ["C", "Part C"]]
+  .map(([t, l]) => `<button data-t="${t}">${l} <span class="small">${t === "all" ? D.length : D.filter(p => p.part === t).length}</span></button>`).join("");
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; render(); window.scrollTo({top: 0}); });
+document.getElementById("todo").addEventListener("change", render);
+document.getElementById("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  const art = b.closest("article"), n = art.dataset.n, v = b.dataset.v;
+  S[n] = S[n] || {}; S[n].v = S[n].v === v ? "" : v; save();
+  art.className = "card " + cls(S[n].v);
+  art.querySelectorAll("button[data-v]").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === S[n].v));
+  stats();
+});
+document.getElementById("list").addEventListener("input", e => {
+  if (!e.target.id.startsWith("why")) return;
+  const n = e.target.closest("article").dataset.n; S[n] = S[n] || {}; S[n].why = e.target.value; save(); stats();
+});
+
+const msg = t => { document.getElementById("msg").textContent = t; };
+function fileText() {
+  const rows = D.map(p => ({n: p.n, part: p.part, technique: p.tid, verdict: ({k: "keep", d: "drop", u: "unsure"})[S[p.n] && S[p.n].v] || "not marked", why: (S[p.n] && S[p.n].why) || ""}));
+  return summary() + "\n\n--- per pair (JSON) ---\n" + JSON.stringify(rows, null, 1) + "\n";
+}
+let dlApi;
+if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dlApi = d; }).catch(() => {});
+document.getElementById("dl").addEventListener("click", async () => {
+  const name = "twin_review_answers.txt", text = fileText();
+  if (dlApi) {
+    try { await dlApi.save({filename: name, data: text}); msg("Saved."); }
+    catch (e) { msg("Download was not saved. Use Copy text instead."); }
+    document.getElementById("txt").scrollIntoView({behavior: "smooth"});
+    return;
+  }
+  if (!window.claude) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "text/plain"})); a.download = name; a.click();
+    msg("Downloaded."); return;
+  }
+  msg("Download is not available here. Use Copy text and send it."); document.getElementById("txt").scrollIntoView({behavior: "smooth"});
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(document.getElementById("txt").value); msg("Copied. Paste it in the chat."); }
+  catch (e) { document.getElementById("txt").select(); msg("Select the text above and copy it."); }
+});
+let armed = false;
+document.getElementById("reset").addEventListener("click", e => {
+  if (!armed) { armed = true; e.target.textContent = "Press again to clear everything"; setTimeout(() => { armed = false; e.target.textContent = "Clear all my marks"; }, 4000); return; }
+  S = {}; save(); armed = false; e.target.textContent = "Clear all my marks"; render(); msg("Cleared.");
+});
+render();
+}
+</script>
