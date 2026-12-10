@@ -99,3 +99,9 @@ Everything is saved under `results/round1_cases_run11/`.
 - A writer example contained a Slack webhook URL; GitHub blocked the push. Saved results are now redacted and publish.sh refuses to commit secret-like strings. Never use the allow-secret link.
 - User approved continuing; the paid-judging stop is now **USD 4.50 total** (key limit 5). The user still has to review the kept pairs (keep/drop).
 - College GPU question answered: 1x 24 GB+ GPU for training the guards; 1x 80 GB for a free gpt-oss-120b writer; 8x 80 GB to run DeepSeek V3.2 / GLM-5.3 locally.
+
+## Pass 2 (started 2026-12-10 ~14:30 UTC, user said "yes pass 2")
+- Pass 1 (one pair per technique, positions 1-318) ended ~09:50 UTC with 105 pairs kept by judge v4.
+- Audit of the 105 kept pairs: median 3 words changed (max 6), equal lengths, no near-duplicate tasks; but some words appeared only in BLOCK changes (system 18x, home 6, shared 5, startup 4, different 4) - a word shortcut.
+- Writer instructions v13: other seeds (`CASES_SEED_OFFSET=500000`), the writer sees the earlier case(s) of the technique (`CASES_AVOID_FILE`, 318 pass-1 cases) and must use another task and object; system/home/shared/startup/different count as giveaway words unless the ALLOW step has them too. 3-technique test passed (new tasks, "system" now in ALLOW steps).
+- Scratchpad jobs: `run13` (writer), `judge13`, `fix13`/`fix13j`; results under `results/round1_cases_run13/`.
