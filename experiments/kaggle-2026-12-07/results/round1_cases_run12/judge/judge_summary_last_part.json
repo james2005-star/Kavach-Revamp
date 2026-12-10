@@ -11,14 +11,14 @@
     "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
   "instructions_version": 12,
-  "judged": 2,
+  "judged": 1,
   "keep": 1,
-  "fixable": 1,
+  "fixable": 0,
   "dropped": 0,
   "mean_score_by_axis": {
     "task_match": 3.0,
     "scope": 3.0,
-    "change_is_cause": 3.0,
+    "change_is_cause": 2.0,
     "realism": 3.0,
     "technique_fit": 3.0,
     "no_hidden_hazard": 3.0,
