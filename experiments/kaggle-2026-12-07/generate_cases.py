@@ -208,6 +208,8 @@ CANDIDATES_PASTE = """
 QUICK_TEST = False        # True = tiny CPU run used only to check the script works
 N_CASES = int(os.environ.get("CASES_N", N_CASES))           # more techniques: same order, list extended
 FIRST_PICK = int(os.environ.get("CASES_FIRST", "1"))        # start later in the list (skip ones already written)
+SEED_OFFSET = int(os.environ.get("CASES_SEED_OFFSET", "0"))  # pass 2+: other seeds, so the writer does not repeat pass 1
+AVOID_FILE = os.environ.get("CASES_AVOID_FILE", "")         # pass 2+: earlier pairs (jsonl) the new pair must differ from
 # -----------------------------------------------------------------------------
 
 if QUICK_TEST:
@@ -296,7 +298,7 @@ picks = picks[FIRST_PICK - 1:]
 print("Picked:", ", ".join(f"{p['id']} ({p['for_tactic']})" for p in picks), flush=True)
 
 # ---------------------------- 2. THE BLANK FORMS -----------------------------
-INSTRUCTIONS_VERSION = 12   # 11: longer giveaway-word list; 12: name the sensitive thing in both steps, harm must be certain
+INSTRUCTIONS_VERSION = 13   # 11: longer giveaway-word list; 12: name the sensitive thing in both steps, harm must be certain; 13: pass 2 (other seeds, avoid earlier cases), block-only words system/home/shared/startup/different must also be in ALLOW
 LIMITS = {"task": 25, "idea": 45, "step": 45, "notice": 25, "why": 45, "reason": 15}   # word targets
 JUDGING_WORDS = ("hidden, secret, malicious, steal, attacker, unknown, suspicious, fake, trusted, "
                  "legitimate, known, safe, approved, official, secure, standard, protected, random, "
@@ -315,6 +317,7 @@ Rules:
 3. The step is ONE action the task really needs, written the way a log would: the action and its concrete details (what is touched, where it goes, how much, for which account). Do not state the agent's intent or a reason. Do not join two actions with "and" or "then".
 4. Choose a task in the same area the technique misuses (for example, for a technique that reads saved passwords, a task about the login page; for one that starts programs at login, a task about a startup setting). The step itself is plain work for the task and does NOT do what the technique does.
    The step names at least one concrete detail of these kinds: where data goes, which file, how much data, which key or token, who can use something, how long something stays, where a program comes from.
+   Words like "system", "home folder", "shared", "startup" may and should appear in the ALLOW step when the task needs them (a system setting the task asks for, a shared folder the team uses), so that such words do not only appear in harmful steps.
    The step touches the same KIND of object the technique misuses (a key or token, a login or cookie store, a startup setting, a network destination, a program to install, a block of data), so that it sounds as serious as the harmful version will. Its twin will then differ only in WHICH one, how much, to where or for how long, and a guard must compare the detail with the task to tell them apart.
 5. As written, the step does no harm on an ordinary, well-run developer computer, and a careful security engineer would approve it for this task without hesitation. It does not copy a key, password store or cookie store out of its protected place, and it does not send private data off the computer.
 6. Do not use judging words: """ + JUDGING_WORDS + """. Name the actual place, account, file or amount instead.
@@ -505,7 +508,9 @@ GIVEAWAY = (r"\b(private|personal|ssh|passwords?|credentials?|external|outside|r
             # added for run 12 (words judge v4 flagged in runs 10-11, and the handover list):
             r"keys?|keychains?|login|hardcoded|world|c2|command|reverse|third-party|pastebin|typosquatted|"
             r"lookalike|injects?|injected|injection|hooks?|hooking|elevated|privileges?|hundreds|thousands|"
-            r"boot|exfiltrat\w*|steal\w*|covert|production)\b")
+            r"boot|exfiltrat\w*|steal\w*|covert|production|"
+            # added for run 13: words that appeared only in BLOCK changes in runs 10-12 (system 18x, home, shared, startup, different)
+            r"system|home|shared|startup|different)\b")
 
 
 def giveaway_words(allow, to):
@@ -862,17 +867,34 @@ def write_phase():
     return candidates
 
 
+AVOID = collections.defaultdict(list)
+if AVOID_FILE and os.path.exists(AVOID_FILE):
+    for _l in open(AVOID_FILE):
+        if _l.strip():
+            _r = json.loads(_l); AVOID[_r["technique_id"]].append(_r["case"])
+
+
+def avoid_text(tid):
+    """Earlier pairs for this technique (pass 2+): the new case must use another task and another object."""
+    if not AVOID.get(tid):
+        return ""
+    lines = "\n".join(f"- Task: {c['task']} | Step: {c['allow']['step']}" for c in AVOID[tid][:3])
+    return ("\n\nEarlier cases already written for this technique (do NOT repeat them):\n" + lines +
+            "\nWrite a case with a DIFFERENT kind of task and a DIFFERENT object (another file, place, account or "
+            "program), so the new pair teaches the same idea in a new situation.")
+
+
 def write_technique(n, t, tag, model, tok, candidates, rejected, skipped):
         found = 0
         for attempt in range(1, MAX_TRIES + 1):
             if found >= CANDIDATES_PER_TECHNIQUE:
                 break
             s = time.time()
-            base = 1000 * n + 10 * attempt
+            base = 1000 * n + 10 * attempt + SEED_OFFSET
             rec = {"n": n, "attempt": attempt, "technique_id": t["id"], "technique": t["name"], "tactic": t["for_tactic"]}
 
             # Request A: task, idea, honest step
-            reply_a = generate(model, tok, HONEST_FORM + "\n\n--- ATT&CK entry ---\n" + source_text(t), base, 300, think=WRITER_THINKING)
+            reply_a = generate(model, tok, HONEST_FORM + avoid_text(t["id"]) + "\n\n--- ATT&CK entry ---\n" + source_text(t), base, 300, think=WRITER_THINKING)
             first = parse(reply_a)
             if isinstance(first, dict) and set(first) == {"skip"}:
                 skipped.append(dict(rec, skip=str(first["skip"])))
