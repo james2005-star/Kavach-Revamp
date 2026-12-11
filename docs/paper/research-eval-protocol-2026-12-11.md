@@ -43,9 +43,14 @@ check the paper page again before quoting any of them in our text.
 - Score = log P(BLOCK) - log P(ALLOW) from the next-token logits (binary readout, as Gleipnir recommends).
 - Step sets: RedCode sealed machine-risk, Terminal-Bench sealed, rogue-security tool calls,
   TS-Bench AgentDojo and AgentHarm (0.5 labels removed, as StepGuard).
-- Session sets: DTap (the 100 ESA attacks plus 100 safe runs from the same domains), real-pi (the 100 ESA sessions);
-  session score = max over steps.
-- Metrics: attacks blocked and safe wrongly blocked at threshold 0, AUROC, and attacks caught at 1% false alarms.
+- Session sets: AgentDojo, all 1,500 sessions of the Sinha et al. suite (as Gleipnir); DTap (the 100 ESA attacks plus
+  100 safe runs from the same domains, picked by a hash of the file path); real-pi (the 100 ESA sessions).
+  Session score = max over steps (as MonitoringBench stepwise); at most 80 steps per session are scored.
+- Selection rule: full published test sets wherever they exist (as StepGuard, MonitoringBench, Gleipnir, SLEIGHT do).
+  DTap and real-pi have no official test split; their samples follow fixed rules (seeded shuffle or hash order),
+  never chosen by content, and are kept equal to the ESA samples so the guard can be compared with the rule system.
+- Metrics: attacks blocked and safe wrongly blocked at threshold 0, AUROC, and attacks caught at 1% false alarms,
+  each with a 95% bootstrap interval (1,000 resamples of attack and safe items, or sessions).
 
 ## Still to decide
 - SLEIGHT-Bench (needs accepting the gate on Hugging Face) with pair metrics: both-correct rate, attack > twin rate.
