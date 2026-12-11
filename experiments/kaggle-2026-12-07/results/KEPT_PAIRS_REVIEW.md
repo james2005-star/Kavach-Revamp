@@ -1,6 +1,6 @@
 # Pairs kept by the judge (DeepSeek V3.2, judge v4)
 
-> **Writer rules comparison (18:58 UTC):** first-pass keep rate with **v12** (name the sensitive thing in both steps, harm must be certain) is **25% (55 of 217)**, against v10 17% (2 of 12) and v11 18% (2 of 11). The fix round rescued 18% (20 of 114) of v12 rewrites. Earlier runs: run 11 part 2 kept 9% (3 of 32), part 1 25% (9 of 36). The v10/v11 samples are small.
+> **Writer rules comparison (21:59 UTC):** first-pass keep rate with **v12** (name the sensitive thing in both steps, harm must be certain) is **25% (55 of 217)**, against v10 17% (2 of 12) and v11 18% (2 of 11). The fix round rescued 18% (20 of 114) of v12 rewrites. Earlier runs: run 11 part 2 kept 9% (3 of 32), part 1 25% (9 of 36). The v10/v11 samples are small.
 
 150 pairs. Final only after your keep/drop. Send the numbers you want dropped.
 
