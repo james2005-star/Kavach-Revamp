@@ -243,6 +243,7 @@ with zipfile.ZipFile(OUT_DIR + ".zip", "w", zipfile.ZIP_DEFLATED) as z:
 print(f"\nDone. Send {OUT_DIR}.zip back (it holds only case ids and scores, no benchmark text).")
 """),
 ]
+for i, c in enumerate(cells): c["id"] = f"cell-{i}"
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 out = os.path.join(HERE, "bench_before_5060.ipynb")
