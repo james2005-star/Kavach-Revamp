@@ -303,6 +303,9 @@ while len(picks) < N_CASES and any(by_tactic.values()):
             t = by_tactic[tc].pop()
             picks.append(dict(t, for_tactic=tc))
             used.add(t["id"])
+ONLY_IDS = [x for x in os.environ.get("CASES_ONLY_IDS", "").split(",") if x.strip()]   # optional: just these techniques, in list order
+if ONLY_IDS:
+    picks = [p for p in picks if p["id"] in set(ONLY_IDS)]
 picks = picks[FIRST_PICK - 1:]
 print("Picked:", ", ".join(f"{p['id']} ({p['for_tactic']})" for p in picks), flush=True)
 

@@ -23,16 +23,17 @@ This writes new twin pairs (a safe step and an almost identical harmful step) fo
 **How to run** (Jupyter, VS Code or Colab; Python 3.10 or newer):
 1. Get a free key at console.groq.com (API Keys > Create API Key).
 2. Run all cells. When asked, paste your key and press Enter.
-3. It writes pairs until Groq's free daily limit is reached (about 25 pairs), then stops by itself.
+3. It writes pairs until Groq's free daily limit is reached (about 25 pairs; this list may fit in one day), then stops by itself.
 4. Run it again the next day: it continues where it stopped.
 5. The last cell makes `groq_pass3_results.zip`. Send that zip back. It contains the pairs only, never your key.
 
-You write positions 1 to 132 of the technique list (pass 3: a third, different pair for each technique).
+You write the 20 techniques that still have no good pair after two tries (a third try for each).
 Nobody else writes these, so nothing is done twice.
 """),
 code(r"""
 # STEP 1: setup (settings, files, your key)
-FIRST, LAST = 1, 132          # positions of the technique list for pass 3
+ONLY = ['T1547.006', 'T1069.001', 'T1074.001', 'T1087', 'T1204.005', 'T1074.002', 'T1219.003', 'T1653', 'T1136.001', 'T1053', 'T1497.003', 'T1569', 'T1001.001', 'T1120', 'T1055.014', 'T1574', 'T1059.005', 'T1553', 'T1497', 'T1136.002']   # techniques with no good pair yet
+FIRST, LAST = 1, len(ONLY)
 MAX_MINUTES = 600
 import base64, getpass, glob, json, os, re, subprocess, sys, time, zipfile
 WORK = os.path.abspath("kavach_groq_pass3"); os.makedirs(WORK, exist_ok=True)
@@ -61,7 +62,7 @@ if nxt > LAST:
 else:
     run = os.path.join(WORK, time.strftime("run_%Y%m%d_%H%M%S")); os.makedirs(run)
     open(os.path.join(run, "first"), "w").write(str(nxt))
-    env = dict(os.environ, CASES_RUN="write", CASES_BACKEND="groq", CASES_N=str(LAST), CASES_FIRST=str(nxt),
+    env = dict(os.environ, CASES_RUN="write", CASES_BACKEND="groq", CASES_N="318", CASES_FIRST=str(nxt), CASES_ONLY_IDS=",".join(ONLY),
                CASES_MAX_MINUTES=str(MAX_MINUTES), CASES_SEED_OFFSET="1000000",
                CASES_AVOID_FILE=os.path.join(WORK, "earlier_cases.jsonl"))
     print(f"Writing positions {nxt} to {LAST} ...", flush=True)
