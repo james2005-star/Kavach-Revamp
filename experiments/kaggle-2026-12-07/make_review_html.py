@@ -6,7 +6,8 @@ src = src.replace("from reportlab", "#").replace("import json, os, glob, html, r
 g = {}; exec(src, g)
 def row(e, part):
     r = e["r"]; c = r["case"]; ch = r.get("changed", {}); red = lambda t: g["BAD_SECRET"].sub("[REDACTED-EXAMPLE-SECRET]", str(t))
-    return dict(n=e["n"], part=part, tid=r["technique_id"], tech=r["technique"], task=red(c["task"]), allow=red(c["allow"]["step"]),
+    import hashlib
+    return dict(k=r["technique_id"]+"-"+hashlib.sha1(c["allow"]["step"].encode()).hexdigest()[:8], n=e["n"], part=part, tid=r["technique_id"], tech=r["technique"], task=red(c["task"]), allow=red(c["allow"]["step"]),
                 block=red(c["block"]["step"]), aw=red(ch.get("allow_words")), bw=red(ch.get("block_words")), ds=r.get("judge_total"),
                 votes=[[a, b, red(w)] for a, b, w in e["votes"]])
 data = [row(e, "A") for e in g["split"]] + [row(e, "B") for e in g["both"]] + [row(e, "C") for e in g["single"]]

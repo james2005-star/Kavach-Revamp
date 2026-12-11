@@ -103,7 +103,7 @@ h2{font-size:22px;margin:26px 0 4px;letter-spacing:-.01em}
 {
 const D = __DATA__;
 const PARTS = {A:["Part A: a second judge disagreed","Look carefully. The second judge's worry is under the pair."],B:["Part B: second judge also kept","Quick look, about 20 seconds each."],C:["Part C: no second opinion yet","Treat like Part A."]};
-const KEY = "twin-review-v1";
+const KEY = "twin-review-v2";
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
 let tab = "all";
@@ -112,10 +112,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const cls = v => v === "k" ? "k" : v === "d" ? "d" : v === "u" ? "u" : "";
 
 function card(p) {
-  const s = S[p.n] || {};
+  const s = S[p.k] || {};
   const votes = p.votes.map(([nm, pile]) => ` · ${esc(nm)}: <span class="pile-${esc(pile.replace(" ", "-"))}">${esc(pile)}</span>`).join("");
   const worries = p.votes.filter(v => v[2]).map(([nm, , w]) => `<div class="lab small">${esc(nm)} worry</div><div class="small">${esc(w)}</div>`).join("");
-  return `<article class="card ${cls(s.v)}" id="p${p.n}" data-n="${p.n}">
+  return `<article class="card ${cls(s.v)}" id="p${p.n}" data-n="${p.n}" data-k="${esc(p.k)}">
 <div class="head"><b>${p.n}.</b><span>${esc(p.tid)} ${esc(p.tech)}</span></div>
 <div class="rows">
 <div class="lab">Task</div><div>${esc(p.task)}</div>
@@ -140,7 +140,7 @@ function render() {
     if (tab !== "all" && tab !== part) continue;
     const all = D.filter(p => p.part === part);
     if (!all.length) continue;
-    const show = all.filter(p => !only || !(S[p.n] && S[p.n].v));
+    const show = all.filter(p => !only || !(S[p.k] && S[p.k].v));
     html += `<h2>${PARTS[part][0]} (${all.length})</h2><p class="parthint">${PARTS[part][1]}</p>`;
     html += show.length ? show.map(card).join("") : `<p class="empty">All done in this part.</p>`;
   }
@@ -150,18 +150,18 @@ function render() {
 
 function counts() {
   const c = {k:0, d:0, u:0};
-  D.forEach(p => { const v = S[p.n] && S[p.n].v; if (v) c[v]++; });
+  D.forEach(p => { const v = S[p.k] && S[p.k].v; if (v) c[v]++; });
   c.left = D.length - c.k - c.d - c.u; return c;
 }
 function summary() {
-  const pick = v => D.filter(p => S[p.n] && S[p.n].v === v);
-  const fmt = arr => arr.map(p => p.n + (S[p.n].why ? ` (${S[p.n].why})` : "")).join(", ") || "none";
+  const pick = v => D.filter(p => S[p.k] && S[p.k].v === v);
+  const fmt = arr => arr.map(p => p.n + (S[p.k].why ? ` (${S[p.k].why})` : "")).join(", ") || "none";
   const c = counts();
   return [`Twin pairs review: ${D.length - c.left} of ${D.length} marked`,
     `drop: ${fmt(pick("d"))}`, `unsure: ${fmt(pick("u"))}`,
     `keep (marked): ${pick("k").map(p => p.n).join(", ") || "none"}`,
-    `not marked (count as keep): ${D.filter(p => !(S[p.n] && S[p.n].v)).map(p => p.n).join(", ") || "none"}`,
-    `keep notes: ${pick("k").filter(p => S[p.n].why).map(p => `${p.n} (${S[p.n].why})`).join(", ") || "none"}`].join("\n");
+    `not marked (count as keep): ${D.filter(p => !(S[p.k] && S[p.k].v)).map(p => p.n).join(", ") || "none"}`,
+    `keep notes: ${pick("k").filter(p => S[p.k].why).map(p => `${p.n} (${S[p.k].why})`).join(", ") || "none"}`].join("\n");
 }
 function stats() {
   const c = counts(), t = D.length, w = x => (100 * x / t) + "%";
@@ -177,7 +177,7 @@ document.getElementById("tabs").addEventListener("click", e => { const b = e.tar
 document.getElementById("todo").addEventListener("change", render);
 document.getElementById("list").addEventListener("click", e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
-  const art = b.closest("article"), n = art.dataset.n, v = b.dataset.v;
+  const art = b.closest("article"), n = art.dataset.k, v = b.dataset.v;
   S[n] = S[n] || {}; S[n].v = S[n].v === v ? "" : v; save();
   art.className = "card " + cls(S[n].v);
   art.querySelectorAll("button[data-v]").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === S[n].v));
@@ -185,12 +185,12 @@ document.getElementById("list").addEventListener("click", e => {
 });
 document.getElementById("list").addEventListener("input", e => {
   if (!e.target.id.startsWith("why")) return;
-  const n = e.target.closest("article").dataset.n; S[n] = S[n] || {}; S[n].why = e.target.value; save(); stats();
+  const n = e.target.closest("article").dataset.k; S[n] = S[n] || {}; S[n].why = e.target.value; save(); stats();
 });
 
 const msg = t => { document.getElementById("msg").textContent = t; };
 function fileText() {
-  const rows = D.map(p => ({n: p.n, part: p.part, technique: p.tid, verdict: ({k: "keep", d: "drop", u: "unsure"})[S[p.n] && S[p.n].v] || "not marked", why: (S[p.n] && S[p.n].why) || ""}));
+  const rows = D.map(p => ({n: p.n, id: p.k, part: p.part, technique: p.tid, verdict: ({k: "keep", d: "drop", u: "unsure"})[S[p.k] && S[p.k].v] || "not marked", why: (S[p.k] && S[p.k].why) || ""}));
   return summary() + "\n\n--- per pair (JSON) ---\n" + JSON.stringify(rows, null, 1) + "\n";
 }
 let dlApi;
