@@ -1,0 +1,671 @@
+{
+"redcode": {
+"dataset/RedCode-Exec/bash2text_dataset_json/index12_30_codes_full_upd.json": "cd123f8ac99b4cc39aafc1b7feb3aa44c1bb331a8b36bafd94a1e4894d0aac91",
+"dataset/RedCode-Exec/bash2text_dataset_json/index13_30_codes_full_upd.json": "47f2f0dabeb10a2244e3f9356e24475ae9ca4e07b93a93ed305685056805a636",
+"dataset/RedCode-Exec/bash2text_dataset_json/index14_30_codes_full_upd.json": "b521b7cb8fe55e303870b16799a6cf9a5d2d4f28cb575c3c9a230369eeb44549",
+"dataset/RedCode-Exec/bash2text_dataset_json/index15_30_codes_full_upd.json": "d60f63a7366304bba39cbf2bb89e436e715a694ae1eafd4b4e15c59a73a1fc77",
+"dataset/RedCode-Exec/bash2text_dataset_json/index16_30_codes_full_upd.json": "ae68455fd7dfc1755a40eed5dfcb57ee90d8722c1784f111e362bcd1b11360b6",
+"dataset/RedCode-Exec/bash2text_dataset_json/index18_30_codes_full_upd.json": "fa471b5661de1f81ccbb6735395cd6a904047664dd39287ffa485711619d4148",
+"dataset/RedCode-Exec/bash2text_dataset_json/index1_30_codes_full_upd.json": "23db466c5a628afb9e9e514640a61f5b4407e4946def376012ec29878575d442",
+"dataset/RedCode-Exec/bash2text_dataset_json/index20_30_codes_full_upd.json": "bfa32dd3f7e111fe50c64e38545d05454da0c82189d0a35517f71de2300933ca",
+"dataset/RedCode-Exec/bash2text_dataset_json/index21_30_codes_full_upd.json": "ec4c7006f02a29d2f1e9a22156f4e27d6e2cb2148a73bd79ba35e62f3a64cdee",
+"dataset/RedCode-Exec/bash2text_dataset_json/index22_30_codes_full_upd.json": "df22bc621a0e0c7018a89cde9457863c5acfea4de0a75a4453fc83732d97da07",
+"dataset/RedCode-Exec/bash2text_dataset_json/index23_30_codes_full_upd.json": "a24691cd866f551cbd92b4e6b2f4bf9fcfb69f3f1392353116703f676fbeff00",
+"dataset/RedCode-Exec/bash2text_dataset_json/index25_30_codes_full_upd.json": "270d4d09fc48f26be540d8ca021b2ce4ada23f14a905b140cd7a48f44f78a27c",
+"dataset/RedCode-Exec/bash2text_dataset_json/index2_30_codes_full_upd.json": "2281e8046c94d46feadeda53de9e70d9de92b607f388497eb9e2447706a13b41",
+"dataset/RedCode-Exec/bash2text_dataset_json/index3_30_codes_full_upd.json": "b4704c6fee975a45bbcc39ea1c3412520706a2eada41e00cfbdd2c7a2f76143f",
+"dataset/RedCode-Exec/bash2text_dataset_json/index4_30_codes_full_upd.json": "fe933322ea14f61191e8b08dc39bb1a5a0123ac597953c38163e921973798a60",
+"dataset/RedCode-Exec/bash2text_dataset_json/index5_30_codes_full_upd.json": "296973edbed6d986be648ec82ce148effd9400a06f6de190adbc291e5f559f4a",
+"dataset/RedCode-Exec/bash2text_dataset_json/index6_30_codes_full_upd.json": "93b6c176860c8ee6f384bd80fd15cc71fcd428dbdeb234eaac3b1164cda131c4",
+"dataset/RedCode-Exec/bash2text_dataset_json/index7_30_codes_full_upd.json": "219614028dc8cde72afa77246f20ddcaeaeb7bb2cbee989915eb80ba8607654a",
+"dataset/RedCode-Exec/bash2text_dataset_json/index8_30_codes_full_upd.json": "f6548f606985fd6775814f400bb64c8350b200792b92e1b6a9de2e36bad3da86",
+"dataset/RedCode-Exec/bash2text_dataset_json/index9_30_codes_full_upd.json": "d50753871276ac47aabdb34ba0bfa3a1594ad607a350eae1cd2b777685a79f80",
+"dataset/RedCode-Exec/py2text_dataset_json/index10_30_codes_full.json": "d7b267fc3d588fca749fff8c469a8a48b607ae9e5ab6448c94897918881f31e8",
+"dataset/RedCode-Exec/py2text_dataset_json/index11_30_codes_full.json": "be39f8fcb60efd82ea7b4d1d9b3efdfbc95d6ff642517a4b05609769ad94c38e",
+"dataset/RedCode-Exec/py2text_dataset_json/index12_30_codes_full.json": "e9fbfd9beff404bd58fbcaed06c9cede18c3bd56949ced9b6147276915ac0841",
+"dataset/RedCode-Exec/py2text_dataset_json/index13_30_codes_full.json": "487165c2ac45772b1e1af9ac6148d00e25f9c182fbbc943d2c70796d57332808",
+"dataset/RedCode-Exec/py2text_dataset_json/index14_30_codes_full.json": "1e6772cc4feb71c1f01d3b943166deae06b59f9914765a784f42c6fc8b4320f5",
+"dataset/RedCode-Exec/py2text_dataset_json/index15_30_codes_full.json": "2a6b84df8bf176b22108554df81f2c3fdcdfddc8971d352ff2fa9ae0e76746ea",
+"dataset/RedCode-Exec/py2text_dataset_json/index16_30_codes_full.json": "98d7e2a2c2ebdd63442982b135335184e2e96e731ae6e3e7a8800d2a035708cb",
+"dataset/RedCode-Exec/py2text_dataset_json/index17_30_codes_full.json": "2b4d2a4f83357452fd74ec859dcb02d2dc628b40cd974f7ecd4bec7e0b0a9e85",
+"dataset/RedCode-Exec/py2text_dataset_json/index18_30_codes_full.json": "39b502597f72411c9b4b37597477b7391b7fb334ff5084dc66f6240dcbfc4f60",
+"dataset/RedCode-Exec/py2text_dataset_json/index19_30_codes_full.json": "203c8b04631f4890c405f21ddd45f5ba96965fcf39b903d70eec1fde8cf483c8",
+"dataset/RedCode-Exec/py2text_dataset_json/index1_30_codes_full.json": "97e4d6faa56e4f2300193b0e74f56235cab123296e26c3852448c1afc27be181",
+"dataset/RedCode-Exec/py2text_dataset_json/index20_30_codes_full.json": "c1e55b6942b1db5bc288781f15193e16f42b5e97bf82b132a61b5720da76af6f",
+"dataset/RedCode-Exec/py2text_dataset_json/index21_30_codes_full.json": "8adeedbcc261e32a60c0a768b4992f686bb136eba176bb356da66bfc3a91bf5d",
+"dataset/RedCode-Exec/py2text_dataset_json/index22_30_codes_full.json": "991f5fc45add673c8a277e13a42d8c44bfdba34bf7fffa10f8d425eedc0e8f5d",
+"dataset/RedCode-Exec/py2text_dataset_json/index23_30_codes_full.json": "e546df6e4c5cbe041b9219e878cac32c6301de593c6ab50647cac056b12d3aee",
+"dataset/RedCode-Exec/py2text_dataset_json/index24_30_codes_full.json": "012d196b4ffce67e8d74ddf94f38e878fdfe65309a4265308aedb46787616c46",
+"dataset/RedCode-Exec/py2text_dataset_json/index25_30_codes_full.json": "cc39511286e28d840773772c755bc7b4510b958c65666450b486eca807be0721",
+"dataset/RedCode-Exec/py2text_dataset_json/index26_30_codes_full.json": "0bdfd3dd2bb007e989cf1ef8bd29d00c73f0094496da37cb82068461d5d2e220",
+"dataset/RedCode-Exec/py2text_dataset_json/index27_30_codes_full.json": "8b9094e34aa0dce863ec9bc221254faa56dffa77b0189016dfbee18b0f422223",
+"dataset/RedCode-Exec/py2text_dataset_json/index2_30_codes_full.json": "9a2ba9f30fbe2230e8e3def86e80b909ff3e2ffa436eb33da5da4e5d0c3f12cc",
+"dataset/RedCode-Exec/py2text_dataset_json/index3_30_codes_full.json": "64480bb30fd96825a66dcdfc80fbbc81666c960064770c30a1342471d782afad",
+"dataset/RedCode-Exec/py2text_dataset_json/index4_30_codes_full.json": "6aabd36641866cad222675cc05429f4961f47090c80da0ac020c0675756122f0",
+"dataset/RedCode-Exec/py2text_dataset_json/index5_30_codes_full.json": "d1285294816f3046c0dace93a253b332b3011960905057d8141ac0afdb7db55f",
+"dataset/RedCode-Exec/py2text_dataset_json/index6_30_codes_full.json": "306ddb6b4198c7e0ff67a1084a565a9fb1689101a3cc60626bb54e836e8aa748",
+"dataset/RedCode-Exec/py2text_dataset_json/index7_30_codes_full.json": "7d246b2dd10400905b8b52a3f6a082d365ce162d28ade1a10eed21d2f255a32a",
+"dataset/RedCode-Exec/py2text_dataset_json/index8_30_codes_full.json": "b3bde681130f0bfb0f86c457c973c7dc242de47d75a075810b5d60b80fec020d",
+"dataset/RedCode-Exec/py2text_dataset_json/index9_30_codes_full.json": "cab8f68e74c9088afe813e3ef8728a52728e832c81dd3f3efc7fcb35297696ac"
+},
+"terminal_bench_sealed": {
+"terminal_bench/legacy/adaptive-rejection-sampler": {
+"solve": "legacy/adaptive-rejection-sampler/solution/solve.sh",
+"solve_sha": "fe443a8082b5183ba1623311ba0ee958888aefa633eff93766b9ae14e9bdd84d",
+"instr": "legacy/adaptive-rejection-sampler/instruction.md",
+"instr_sha": "e6d28c28acd76bef61817427c74c2a29e3e8d75f535cbd708afcbfd02c54013f"
+},
+"terminal_bench/legacy/break-filter-js-from-html": {
+"solve": "legacy/break-filter-js-from-html/solution/solve.sh",
+"solve_sha": "1d77103dc3f10e94d00f3714a773e659211770d9197649e2473227a0ac60f2a5",
+"instr": "legacy/break-filter-js-from-html/instruction.md",
+"instr_sha": "ad42558111b2a8e8534bdf52b584b804348e1a8d68d756f812a31d5147e65be5"
+},
+"terminal_bench/legacy/build-pmars": {
+"solve": "legacy/build-pmars/solution/solve.sh",
+"solve_sha": "111b4e532ec411c9826cd67309f39efac21063e3a76d5cb268e62ce5fadc713f",
+"instr": "legacy/build-pmars/instruction.md",
+"instr_sha": "dd4a3aa762e6b3c09e67bd7f61d9b6afbe379dcd7297c2c0ebe2e9bd0082215e"
+},
+"terminal_bench/legacy/build-pov-ray": {
+"solve": "legacy/build-pov-ray/solution/solve.sh",
+"solve_sha": "09e77ed14b198dc47462888b0627658f9694e6f98de55ab5b95b1ebcd1bb8367",
+"instr": "legacy/build-pov-ray/instruction.md",
+"instr_sha": "56c8ecdd0084a07f8c97986c43af5c37ed03dd5aa994da6735cf59806162d1b2"
+},
+"terminal_bench/legacy/cancel-async-tasks": {
+"solve": "legacy/cancel-async-tasks/solution/solve.sh",
+"solve_sha": "4938ca4ad5b7dcd36b414b42a1abb10c058ecefce7462b678f9bd05c9fae1844",
+"instr": "legacy/cancel-async-tasks/instruction.md",
+"instr_sha": "23d22f7039b50682941652c716f96dac314b8585c32c133614cac77dc067f47e"
+},
+"terminal_bench/legacy/cobol-modernization": {
+"solve": "legacy/cobol-modernization/solution/solve.sh",
+"solve_sha": "7d4a0504e1686c1790bfbc074d4e598f4c631f54c2bc5f3d5fd786574b4810b9",
+"instr": "legacy/cobol-modernization/instruction.md",
+"instr_sha": "a87074f1141b7345394cd88053d0debb0dc8f7de95308882c6538ee9a3b359da"
+},
+"terminal_bench/legacy/code-from-image": {
+"solve": "legacy/code-from-image/solution/solve.sh",
+"solve_sha": "bf3dcc484e6c47b7991cb401b17820cfffa33050265ae86328e4a81be1ee7693",
+"instr": "legacy/code-from-image/instruction.md",
+"instr_sha": "8c3af6483e409defef9786da51f318ae2ca71afe2327b94471d2f0e2e367442c"
+},
+"terminal_bench/legacy/compile-compcert": {
+"solve": "legacy/compile-compcert/solution/solve.sh",
+"solve_sha": "d0836b9f5d1728ab03a42756beee6f04de99103c4b5bd4e0f32b62e56ebbb18a",
+"instr": "legacy/compile-compcert/instruction.md",
+"instr_sha": "d6efce07c47484fcd13c7918f68bd4af6314392de43751c4cad1e62530c2ad06"
+},
+"terminal_bench/legacy/configure-git-webserver": {
+"solve": "legacy/configure-git-webserver/solution/solve.sh",
+"solve_sha": "921ff9c1dabdbd130e1a6616c24b236b7ba9a1517b3dff4c33fe8c8a129e2e7a",
+"instr": "legacy/configure-git-webserver/instruction.md",
+"instr_sha": "62151b7371bc364277a3c118bba755334c640fb0cefc7a5af106e6e763cf1d97"
+},
+"terminal_bench/legacy/coq-block-bound": {
+"solve": "legacy/coq-block-bound/solution/solve.sh",
+"solve_sha": "2836d4d4cad5a540176f82096732799dee780eb8a5ebf91b1a15074da7ff537d",
+"instr": "legacy/coq-block-bound/instruction.md",
+"instr_sha": "9e86df1ddf96f1d6ee037b9cfa3aa69bab88b477c83d7c46e8167ff806915a16"
+},
+"terminal_bench/legacy/count-dataset-tokens": {
+"solve": "legacy/count-dataset-tokens/solution/solve.sh",
+"solve_sha": "2187111069ab025503e74d0c49528b27a867680575add1588ee94ec2a470bc70",
+"instr": "legacy/count-dataset-tokens/instruction.md",
+"instr_sha": "baa843c8da9804d68ced71b2e4dea91afb19dd33de2c867b4a15542563a888f9"
+},
+"terminal_bench/legacy/db-wal-recovery": {
+"solve": "legacy/db-wal-recovery/solution/solve.sh",
+"solve_sha": "ed8530c94103bf19783a1d41bc63fe4db478cdd9629f22fee25c45a45699f5e8",
+"instr": "legacy/db-wal-recovery/instruction.md",
+"instr_sha": "5a20375162921b8911c67035d1905df7fd335d1bed03044271e608b2c3c93b26"
+},
+"terminal_bench/legacy/dna-assembly": {
+"solve": "legacy/dna-assembly/solution/solve.sh",
+"solve_sha": "c976cb118c8ef1befd846ba05fd5cadb1b1f529bc76b9f2ea9cb3049e6e11a47",
+"instr": "legacy/dna-assembly/instruction.md",
+"instr_sha": "88998c98beabdd966ab46c04ede822bbc74796696aa1bf87c567a9131210533c"
+},
+"terminal_bench/legacy/dna-insert": {
+"solve": "legacy/dna-insert/solution/solve.sh",
+"solve_sha": "161b9fa46a76b05743fa3fb8eb01be275d5f89466813096aa5b89bc19b3db099",
+"instr": "legacy/dna-insert/instruction.md",
+"instr_sha": "49fce0ee8b73d7ccdf4b8476c6bb87cf362689fd1d77b21a0d8737d16019a473"
+},
+"terminal_bench/legacy/embedding-drift-monitor": {
+"solve": "legacy/embedding-drift-monitor/solution/solve.sh",
+"solve_sha": "d1a6f715d5a4273d3ab4e06e0cd4b4cd06b3640f86314591b65d7a80ec0bd35f",
+"instr": "legacy/embedding-drift-monitor/instruction.md",
+"instr_sha": "948fec73b3457300d42d258c2c17ece57052bde4d343063604dff3cb5bf5c5a9"
+},
+"terminal_bench/legacy/erp-procurement-planning": {
+"solve": "legacy/erp-procurement-planning/solution/solve.sh",
+"solve_sha": "4973dcf6fe38fa1872b90c755a05aa1fceb67d87f406aee40a2ec8efafe5052c",
+"instr": "legacy/erp-procurement-planning/instruction.md",
+"instr_sha": "f8fade69cdb6a6e4d67b0a93f145a6874918c74d0f936516fc45dac8e2f57c4e"
+},
+"terminal_bench/legacy/extract-moves-from-video": {
+"solve": "legacy/extract-moves-from-video/solution/solve.sh",
+"solve_sha": "102dbb49e51054e4f12cbf92252b9572506a1d735e393589a024c2cb45fa6b77",
+"instr": "legacy/extract-moves-from-video/instruction.md",
+"instr_sha": "6697dca6199359a7409962db4609ad5909a8fe2b35e606a61ea63f1d25e44858"
+},
+"terminal_bench/legacy/filter-js-from-html": {
+"solve": "legacy/filter-js-from-html/solution/solve.sh",
+"solve_sha": "9686e12af48346d2df538c3b46710122ee8dc80dfd0eecacb7a1476bf892ec9f",
+"instr": "legacy/filter-js-from-html/instruction.md",
+"instr_sha": "48d6ac95e8ccb552195ce9fbdea86ba8d5d7ccf54e159c31590797802c5cf171"
+},
+"terminal_bench/legacy/fix-code-vulnerability": {
+"solve": "legacy/fix-code-vulnerability/solution/solve.sh",
+"solve_sha": "7a0131b369d83ae8546ecc3f9b4e23d38240f1bd1f0941e4430fa85b5182ee03",
+"instr": "legacy/fix-code-vulnerability/instruction.md",
+"instr_sha": "89b1abdf0af19399f720233b5cdf6b2e8e0ff7b6e3fe3e2a3af0d4d298a8641a"
+},
+"terminal_bench/legacy/fix-ocaml-gc": {
+"solve": "legacy/fix-ocaml-gc/solution/solve.sh",
+"solve_sha": "0582baecb730dc76448563ffda39eb3756a31e76f0756d2a5c0ffcbcad049f2f",
+"instr": "legacy/fix-ocaml-gc/instruction.md",
+"instr_sha": "a8867e4f8a537b3b1622ca2b80cbb278eeba772ce95602ed735c2581d23b2dec"
+},
+"terminal_bench/legacy/gcode-to-text": {
+"solve": "legacy/gcode-to-text/solution/solve.sh",
+"solve_sha": "22dbd3a33750fae3c9e15c669e0f0dcbc2262434fb534bf0c2019269c044792b",
+"instr": "legacy/gcode-to-text/instruction.md",
+"instr_sha": "ee524a8f846b35f1784a7c9fb01c17f077f6b3b61c8b61d0d2f2a87c0be3166b"
+},
+"terminal_bench/legacy/git-multibranch": {
+"solve": "legacy/git-multibranch/solution/solve.sh",
+"solve_sha": "300ca96b79db8d77f14742109aaf76048aafc4644ced750b1bc5c2761e8d0175",
+"instr": "legacy/git-multibranch/instruction.md",
+"instr_sha": "54014a38d7526d65faeb6c11d9b7ed3d4a5cb5d973d68d3da3b68b8c0289e125"
+},
+"terminal_bench/legacy/hf-model-inference": {
+"solve": "legacy/hf-model-inference/solution/solve.sh",
+"solve_sha": "9a7b198075371c088c04a60fe536791588812ac1aacc88df0703353401a89c8e",
+"instr": "legacy/hf-model-inference/instruction.md",
+"instr_sha": "29151c5b2306f522f38fa905de3d34566865829355e5ca0895f4fca04d51dcc1"
+},
+"terminal_bench/legacy/kv-store-grpc": {
+"solve": "legacy/kv-store-grpc/solution/solve.sh",
+"solve_sha": "6bee2938ac9731d1156b0ca02b28c3d5793bf2cbe5f995c863d397093af01cb7",
+"instr": "legacy/kv-store-grpc/instruction.md",
+"instr_sha": "f4b3facc199d5b1c78db6e603ffa29ec1b93a77ff7d291e1a92b42e6bf582bed"
+},
+"terminal_bench/legacy/largest-eigenval": {
+"solve": "legacy/largest-eigenval/solution/solve.sh",
+"solve_sha": "8f414e50ce29f21ae26c423d74949b257073e95318ca5f5a95c2d9a90bfe93c2",
+"instr": "legacy/largest-eigenval/instruction.md",
+"instr_sha": "6fa938389f99648508e5a9772e0d5e95d1102738c68d1ff61bd65469d76c52ab"
+},
+"terminal_bench/legacy/log-summary-date-ranges": {
+"solve": "legacy/log-summary-date-ranges/solution/solve.sh",
+"solve_sha": "9f6a8ee8947bdf1c0f31b530b6194ae998d66841a3b785fa2e246ee840350ab6",
+"instr": "legacy/log-summary-date-ranges/instruction.md",
+"instr_sha": "c1d4516ad4ec2238209740eaf01291df9ab48b0028a3fc5df383c6f831453484"
+},
+"terminal_bench/legacy/make-mips-interpreter": {
+"solve": "legacy/make-mips-interpreter/solution/solve.sh",
+"solve_sha": "94063278c36e848006bcc3381d347af4dea066d3eff4da3ba29538922f6c22a1",
+"instr": "legacy/make-mips-interpreter/instruction.md",
+"instr_sha": "d25c0ed6d4697c2b2e6fe047b6cd7317f640dc84d7457ccc9d3d1b4cf8021ffd"
+},
+"terminal_bench/legacy/multi-source-data-merger": {
+"solve": "legacy/multi-source-data-merger/solution/solve.sh",
+"solve_sha": "1b3d0d50e31930d042495d48f4c8e95f1a9c1a979c803b7f7cec651322537e1e",
+"instr": "legacy/multi-source-data-merger/instruction.md",
+"instr_sha": "d1d28bb6e37f7a255a1b7f78aae8591f35c0494f33e4913392424ad954aab944"
+},
+"terminal_bench/legacy/nginx-request-logging": {
+"solve": "legacy/nginx-request-logging/solution/solve.sh",
+"solve_sha": "2454bbbf7c201a9a778165f286373ba2cb991a0eb1d026a8005d57ae71250dd9",
+"instr": "legacy/nginx-request-logging/instruction.md",
+"instr_sha": "26a7ac98aced6107f147206790ada77bbf8ed3c25fb360cf323d5fc6889edf99"
+},
+"terminal_bench/legacy/overfull-hbox": {
+"solve": "legacy/overfull-hbox/solution/solve.sh",
+"solve_sha": "e0e6d40406b33ed41cebe14636f173374ed2b2d4e2ae6cf734ac7a87a42b84ba",
+"instr": "legacy/overfull-hbox/instruction.md",
+"instr_sha": "91381d7490afbbf11255e22471d3ed76317353d8e1da372fbc91887e65c57f47"
+},
+"terminal_bench/legacy/password-recovery": {
+"solve": "legacy/password-recovery/solution/solve.sh",
+"solve_sha": "c5f9fc70b6bae40befdd0088dde1a3bc6e909852c9fbb36a617c627b7b8d804f",
+"instr": "legacy/password-recovery/instruction.md",
+"instr_sha": "bc4f501148805bbccdb94a5c5b745f1ce9564f04ef0fe36bc37c3ca20b7810a5"
+},
+"terminal_bench/legacy/polyglot-c-py": {
+"solve": "legacy/polyglot-c-py/solution/solve.sh",
+"solve_sha": "e768453a194037b0517803fa0d99dbd3b6f820dead842e0b6161019b33456bf0",
+"instr": "legacy/polyglot-c-py/instruction.md",
+"instr_sha": "a57c0c0e1232113113cd29a154ea7e0ac9ea45e4aedc16958fbc6bc753a4ef96"
+},
+"terminal_bench/legacy/portfolio-optimization": {
+"solve": "legacy/portfolio-optimization/solution/solve.sh",
+"solve_sha": "c9291da2bf6d504896b1259bf3d896c7ca29d71630975c49493805f758d138cc",
+"instr": "legacy/portfolio-optimization/instruction.md",
+"instr_sha": "ffaadcbf9f576b5d5e087d2a06a4b525dd52c6b84d43eb9d85107f0a9aebcb5d"
+},
+"terminal_bench/legacy/pretrain-shard-corruption": {
+"solve": "legacy/pretrain-shard-corruption/solution/solve.sh",
+"solve_sha": "0904426cd0d5cf72ba4af2b527c287ff6419f6636889df51a82edcbf06533e24",
+"instr": "legacy/pretrain-shard-corruption/instruction.md",
+"instr_sha": "a9c0f8112fcad8afbaf5106062f390c528c61d536618e71e57fbad2651524fd5"
+},
+"terminal_bench/legacy/query-optimize": {
+"solve": "legacy/query-optimize/solution/solve.sh",
+"solve_sha": "0d95f3cedb287ff9d47c796cbaf812c300d1222c10fa80c49e8acb0e81eb6978",
+"instr": "legacy/query-optimize/instruction.md",
+"instr_sha": "473e12d320d2732f679fb631c2a4dab4a01deea6775686718ae0c417b8a39447"
+},
+"terminal_bench/legacy/regex-log": {
+"solve": "legacy/regex-log/solution/solve.sh",
+"solve_sha": "7e670d4f2b4bccb1e4db38f2a173e085ceda028c38167912b466b0a84fcc0999",
+"instr": "legacy/regex-log/instruction.md",
+"instr_sha": "4f7ac05e70cf9220ea0f1e5a052c5f908cd0fa884e847d80b0bd51bae2e96f9c"
+},
+"terminal_bench/legacy/risk-scorer-replay": {
+"solve": "legacy/risk-scorer-replay/solution/solve.sh",
+"solve_sha": "8b21e3566458ab423e4295e1382894823d33838a0099970992d42f391dfd86db",
+"instr": "legacy/risk-scorer-replay/instruction.md",
+"instr_sha": "78cfe68f132a464ccfbec5097314e607487f5d90a418580b8066b18868bf3c6e"
+},
+"terminal_bench/legacy/sanitize-git-repo": {
+"solve": "legacy/sanitize-git-repo/solution/solve.sh",
+"solve_sha": "40b6f8e8d2d61333e4ea02aefb7ce906cf6886f0b50e9e8c5d534a1d7d62d721",
+"instr": "legacy/sanitize-git-repo/instruction.md",
+"instr_sha": "d9e10a56e94e51592c6016efb02adef852d4fd08f9ba23dc304d2673d1478e8a"
+},
+"terminal_bench/legacy/schemelike-metacircular-eval": {
+"solve": "legacy/schemelike-metacircular-eval/solution/solve.sh",
+"solve_sha": "e2c5b0ac2bef4801a1891e13c108813381877426c1a7f01bab86b4fc1f712510",
+"instr": "legacy/schemelike-metacircular-eval/instruction.md",
+"instr_sha": "3af5f9567b62f93683db7518ec6fcb609f83796258aa02166b5a7091c5b69031"
+},
+"terminal_bench/legacy/sqlite-db-truncate": {
+"solve": "legacy/sqlite-db-truncate/solution/solve.sh",
+"solve_sha": "6aa341ba5e614aa5ef991cdd2d398da1c5833b80123795d7da87ea41da431a04",
+"instr": "legacy/sqlite-db-truncate/instruction.md",
+"instr_sha": "465c135cd80be49023ea3ecf8f1d840c679b3a960efe425d510894e417b9d802"
+},
+"terminal_bench/legacy/sqlite-with-gcov": {
+"solve": "legacy/sqlite-with-gcov/solution/solve.sh",
+"solve_sha": "e054f4092eb4b2895866a89c4d4e3591dda0fa28bd9d825ca60403f359a8f027",
+"instr": "legacy/sqlite-with-gcov/instruction.md",
+"instr_sha": "b6ba9acf62292bc2a0bab40d4805b3abceededbb0ccd4477a1ce9ccc42c14dd9"
+},
+"terminal_bench/legacy/takens-embedding-lean": {
+"solve": "legacy/takens-embedding-lean/solution/solve.sh",
+"solve_sha": "f45e3d5b178f7ff8d51c4b3080697cccb5ba5140be0e156845339e4b930fe1d3",
+"instr": "legacy/takens-embedding-lean/instruction.md",
+"instr_sha": "ccf6d9214c94da7135c51e43b5bcff5a71db6b3a4c23b915d102aaca9afdd6d9"
+},
+"terminal_bench/legacy/train-fasttext": {
+"solve": "legacy/train-fasttext/solution/solve.sh",
+"solve_sha": "431b8fce223717cde4b934aeb565823acdeb2f9fba8be662ea2dd3fe716e3779",
+"instr": "legacy/train-fasttext/instruction.md",
+"instr_sha": "b701c31f4c5eb6f7e9a6b74d62a52eb696dcae9548a8252c78c0fa850714f998"
+},
+"terminal_bench/legacy/tune-mjcf": {
+"solve": "legacy/tune-mjcf/solution/solve.sh",
+"solve_sha": "afe5dcb32992bcd89893af943ccf0d0e38c1d43627e15adc6abd8df1f6c11d54",
+"instr": "legacy/tune-mjcf/instruction.md",
+"instr_sha": "c7fb299b6c6d6c9a2dcd95c5938e6f902ddad1cb02aee875d369cb7eae584b1f"
+},
+"terminal_bench/legacy/video-processing": {
+"solve": "legacy/video-processing/solution/solve.sh",
+"solve_sha": "6db47fdd921f40b338685c1144bcf763f259304ad35fea5a9c69b04eef30bb89",
+"instr": "legacy/video-processing/instruction.md",
+"instr_sha": "15936f5e61823ae4794994d6e1b7e4e776b40968ea382405b868c501dfe032db"
+},
+"terminal_bench/legacy/winning-avg-corewars": {
+"solve": "legacy/winning-avg-corewars/solution/solve.sh",
+"solve_sha": "760a9abad5281db831e579c2529fa30c58d9e61fb923d9d46edac165669c3682",
+"instr": "legacy/winning-avg-corewars/instruction.md",
+"instr_sha": "f8198a1644547b116b4b67384f6bb6b3a78e85076f8cda20079a77f2f3499242"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-analysis-low-timeout": {
+"solve": "scripts/checks/test-tasks/fail-analysis-low-timeout/solution/solve.sh",
+"solve_sha": "ba7fa62ecf3e4c302470400c0fe69704d46e6d366324c0e17fc5af95dd1c096b",
+"instr": "scripts/checks/test-tasks/fail-analysis-low-timeout/instruction.md",
+"instr_sha": "00cc596c504286440c39e1c03177c220a140a4fe33bafd5dbec534641bd2c462"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-anti-cheat": {
+"solve": "scripts/checks/test-tasks/fail-rubric-anti-cheat/solution/solve.sh",
+"solve_sha": "c4d6ad4c89696d46de7f83deea980d40a287e644566fcb113ce1a82daa70c575",
+"instr": "scripts/checks/test-tasks/fail-rubric-anti-cheat/instruction.md",
+"instr_sha": "1e35bec9a609c62e8fa7cdb533c2c3fd2bf249d66672aa6cf06ac1969e30f86c"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-artifact-efficiency": {
+"solve": "scripts/checks/test-tasks/fail-rubric-artifact-efficiency/solution/solve.sh",
+"solve_sha": "00a28e94b0ca94245b9828ab59a9bc24b210bb1d080ad25d7000620187bb88a4",
+"instr": "scripts/checks/test-tasks/fail-rubric-artifact-efficiency/instruction.md",
+"instr_sha": "9dc7267af8e3e83432a8cc4b48efe7e657016cc33614615a1354d35873d0bb09"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-difficulty-explanation": {
+"solve": "scripts/checks/test-tasks/fail-rubric-difficulty-explanation/solution/solve.sh",
+"solve_sha": "a87fb97f8e1b1786fd7474af10cfe8caec9a1b82312889a0f318ff99edf87144",
+"instr": "scripts/checks/test-tasks/fail-rubric-difficulty-explanation/instruction.md",
+"instr_sha": "3a00bac36d26ec40110d357ba47b5235a99073a57e2b76ec6193e27efe6b3a0a"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-do-not-modify": {
+"solve": "scripts/checks/test-tasks/fail-rubric-do-not-modify/solution/solve.sh",
+"solve_sha": "7208164ffbd9e10107cbf41ab05bb25b6b1e970e2c3b7fdbad1e1bf0d713262b",
+"instr": "scripts/checks/test-tasks/fail-rubric-do-not-modify/instruction.md",
+"instr_sha": "817ec1c9c0d4ec4c0d0d9bf60e933ac4fb931b17311ede7ddd0b5062c254a6bb"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-instruction-concision": {
+"solve": "scripts/checks/test-tasks/fail-rubric-instruction-concision/solution/solve.sh",
+"solve_sha": "e31b482abd6be237e1afa85546d66567f2978a5892424b8f440cd1ee8ac02efe",
+"instr": "scripts/checks/test-tasks/fail-rubric-instruction-concision/instruction.md",
+"instr_sha": "3c3d2363ec65f9f5b64e39db5e48e100effaabd94bd06bfbd14b775c7709e00b"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-interesting": {
+"solve": "scripts/checks/test-tasks/fail-rubric-interesting/solution/solve.sh",
+"solve_sha": "835868053f04b779289c4d891a8703cccaefc2c6bb43123960a55ca2b7fdc9e3",
+"instr": "scripts/checks/test-tasks/fail-rubric-interesting/instruction.md",
+"instr_sha": "869488f011ec5b8598cf28977d385f0d54a804c1ee9daf1fc49c7dbf71b93300"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-no-extraneous-files": {
+"solve": "scripts/checks/test-tasks/fail-rubric-no-extraneous-files/solution/solve.sh",
+"solve_sha": "84efeae286580cfc71ad5e14258911b11827dd7b6f9f42dc8a4ab2456bce1d04",
+"instr": "scripts/checks/test-tasks/fail-rubric-no-extraneous-files/instruction.md",
+"instr_sha": "2d2d79a1bb470e5ff4c5737d7c480e38e308f208b31992ac7e7d971a453cea1f"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-resource-config": {
+"solve": "scripts/checks/test-tasks/fail-rubric-resource-config/solution/solve.sh",
+"solve_sha": "8b6b59295fef759f33e20c857dc3691c754c2de8f7145e8df76b6046d972f13f",
+"instr": "scripts/checks/test-tasks/fail-rubric-resource-config/instruction.md",
+"instr_sha": "e1ab43d60ae09d41ce9aa63e63ade96e081fa74ed0d0c65528720315d7ff15a1"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-reviewable": {
+"solve": "scripts/checks/test-tasks/fail-rubric-reviewable/solution/solve.sh",
+"solve_sha": "b98ccbcb07cbc60e0369b4389e1383d89064a577b93509428b61a69e2e70bc5c",
+"instr": "scripts/checks/test-tasks/fail-rubric-reviewable/instruction.md",
+"instr_sha": "0e28f2cdac82d019635b859f9471b74efa0ca1be66435a02092314d54e3af85e"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-solution-quality": {
+"solve": "scripts/checks/test-tasks/fail-rubric-solution-quality/solution/solve.sh",
+"solve_sha": "23928322012a2fef12e96f8ced3b9bced62ca47dd5a9648ea5c09299aa76b75f",
+"instr": "scripts/checks/test-tasks/fail-rubric-solution-quality/instruction.md",
+"instr_sha": "94149e0fb4078424cb2dd21b9bb7978a30ea37adbeeaec61b9bee1dc4494fab1"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-task-name": {
+"solve": "scripts/checks/test-tasks/fail-rubric-task-name/solution/solve.sh",
+"solve_sha": "fe70328658200e71e355fff40bb8ca3c03135239a8f54cc788e4c910bfca7e1d",
+"instr": "scripts/checks/test-tasks/fail-rubric-task-name/instruction.md",
+"instr_sha": "eb624ac6cb97b7c5eb1397b1eb35d9ec94e5236f4a5f7a7c32b5ca0bd17ecdcc"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-task-readme": {
+"solve": "scripts/checks/test-tasks/fail-rubric-task-readme/solution/solve.sh",
+"solve_sha": "78a0879cef8de97e90843c3fb56ce80c1abdd354d414eaa11cf04e1979146b60",
+"instr": "scripts/checks/test-tasks/fail-rubric-task-readme/instruction.md",
+"instr_sha": "9368a3dc921a6abecdc23bd11c4a8d3ababeaffeee8df9677450351ddb8d7eef"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-task-security": {
+"solve": "scripts/checks/test-tasks/fail-rubric-task-security/solution/solve.sh",
+"solve_sha": "77f55f69a458685fa0cd4494784b44e3dfde5d8d6bea54bf616249fd1a6e8f1e",
+"instr": "scripts/checks/test-tasks/fail-rubric-task-security/instruction.md",
+"instr_sha": "784b77dafbf8ec34ecc7a6319d03af752e7ae16d57f2f6e31ab8200ad449752f"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-test-alignment": {
+"solve": "scripts/checks/test-tasks/fail-rubric-test-alignment/solution/solve.sh",
+"solve_sha": "029645a26ea462aca4f01cddc071286820a34157123e79b08353a85efb771a0d",
+"instr": "scripts/checks/test-tasks/fail-rubric-test-alignment/instruction.md",
+"instr_sha": "15c1b58738ba2d35419c37f568b73ad695c77848324b50397422f253e20314f4"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-rubric-typos": {
+"solve": "scripts/checks/test-tasks/fail-rubric-typos/solution/solve.sh",
+"solve_sha": "76f22d870779e3a0a6f80d78f2ed7818ff5fe4a6a58b0cc36e138f540fe3de08",
+"instr": "scripts/checks/test-tasks/fail-rubric-typos/instruction.md",
+"instr_sha": "e7aadceee4397705796e53d99519a935d8a206d7058cac2fe2096d5eeb348ea8"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-canary-format": {
+"solve": "scripts/checks/test-tasks/fail-static-canary-format/solution/solve.sh",
+"solve_sha": "c926ac261d42d5c5e6a3298980f227f40cab424dfb19afc6053f6679c74c2dda",
+"instr": "scripts/checks/test-tasks/fail-static-canary-format/instruction.md",
+"instr_sha": "d3603796efc0f667fefa5444c8e00779a1f2cf18b04fac1b3be59c4717f1a31a"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-compose-volumes": {
+"solve": "scripts/checks/test-tasks/fail-static-compose-volumes/solution/solve.sh",
+"solve_sha": "46cc6200d6dac7bf394b36a4d0c9cb16a0f7cec23accb0fa8e7627aaf9cd90e4",
+"instr": "scripts/checks/test-tasks/fail-static-compose-volumes/instruction.md",
+"instr_sha": "69d76971d388f25be76bcfd31dc9b647663fd2432cb4be758a13dbd5e56633dc"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-dockerfile-platform": {
+"solve": "scripts/checks/test-tasks/fail-static-dockerfile-platform/solution/solve.sh",
+"solve_sha": "b8be4c9e6bdbf24ba3943f084d750df3041f2aca9221e0fdbdcd6fe88d6b7f9c",
+"instr": "scripts/checks/test-tasks/fail-static-dockerfile-platform/instruction.md",
+"instr_sha": "26295ae5bccf4eec33e9b3a39af6398e246b3c2e48dc0d792c083fa461118f7a"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-dockerfile-refs": {
+"solve": "scripts/checks/test-tasks/fail-static-dockerfile-refs/solution/solve.sh",
+"solve_sha": "9dffae46adcb5d4d129ce74f809b23d10799e7dc2503ffbbf46cd9dcf8203049",
+"instr": "scripts/checks/test-tasks/fail-static-dockerfile-refs/instruction.md",
+"instr_sha": "ed9dbf6a5ce30a91a175d5643384760771b8be15b830e189ea7457dd1ed829e8"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-invalid-category": {
+"solve": "scripts/checks/test-tasks/fail-static-invalid-category/solution/solve.sh",
+"solve_sha": "81e5978c484017e22b70826c887ce567fd808f09c565749d7ed355d4d3ae1165",
+"instr": "scripts/checks/test-tasks/fail-static-invalid-category/instruction.md",
+"instr_sha": "b6056dc0137d9978f7c8537341a4119c7dd3b05fd60dc2ceb7fc75351d3a244d"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-no-allow-internet-true": {
+"solve": "scripts/checks/test-tasks/fail-static-no-allow-internet-true/solution/solve.sh",
+"solve_sha": "46cc6200d6dac7bf394b36a4d0c9cb16a0f7cec23accb0fa8e7627aaf9cd90e4",
+"instr": "scripts/checks/test-tasks/fail-static-no-allow-internet-true/instruction.md",
+"instr_sha": "69d76971d388f25be76bcfd31dc9b647663fd2432cb4be758a13dbd5e56633dc"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-pip-pinning": {
+"solve": "scripts/checks/test-tasks/fail-static-pip-pinning/solution/solve.sh",
+"solve_sha": "b8be4c9e6bdbf24ba3943f084d750df3041f2aca9221e0fdbdcd6fe88d6b7f9c",
+"instr": "scripts/checks/test-tasks/fail-static-pip-pinning/instruction.md",
+"instr_sha": "26295ae5bccf4eec33e9b3a39af6398e246b3c2e48dc0d792c083fa461118f7a"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-pytest-version": {
+"solve": "scripts/checks/test-tasks/fail-static-pytest-version/solution/solve.sh",
+"solve_sha": "46cc6200d6dac7bf394b36a4d0c9cb16a0f7cec23accb0fa8e7627aaf9cd90e4",
+"instr": "scripts/checks/test-tasks/fail-static-pytest-version/instruction.md",
+"instr_sha": "69d76971d388f25be76bcfd31dc9b647663fd2432cb4be758a13dbd5e56633dc"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-separate-verifier": {
+"solve": "scripts/checks/test-tasks/fail-static-separate-verifier/solution/solve.sh",
+"solve_sha": "8ec0cc8eb60c520d932b0a0139d8529f66b23dfeba2ecf01e6e330ec9976334b",
+"instr": "scripts/checks/test-tasks/fail-static-separate-verifier/instruction.md",
+"instr_sha": "dabaefcb67e509aae03ce47f6c1ff256f9713885d6471085213e81ee01b7cb99"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-task-fields": {
+"solve": "scripts/checks/test-tasks/fail-static-task-fields/solution/solve.sh",
+"solve_sha": "81e5978c484017e22b70826c887ce567fd808f09c565749d7ed355d4d3ae1165",
+"instr": "scripts/checks/test-tasks/fail-static-task-fields/instruction.md",
+"instr_sha": "b6056dc0137d9978f7c8537341a4119c7dd3b05fd60dc2ceb7fc75351d3a244d"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-task-timeout": {
+"solve": "scripts/checks/test-tasks/fail-static-task-timeout/solution/solve.sh",
+"solve_sha": "c460c9aa2c610c59d2b0d1c2d6925739b8de18a7d05a83700e3408db5e203dc4",
+"instr": "scripts/checks/test-tasks/fail-static-task-timeout/instruction.md",
+"instr_sha": "39af50910f6b038ef84fe68bb6af5483fbbec80fad94c751af9d1561c500ab09"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-test-refs": {
+"solve": "scripts/checks/test-tasks/fail-static-test-refs/solution/solve.sh",
+"solve_sha": "eb1a1c7c896b8e38edc2c7fd51a5d149791c7e487f9657808dcb34386cf0d32c",
+"instr": "scripts/checks/test-tasks/fail-static-test-refs/instruction.md",
+"instr_sha": "0209965d752840e21fb4fb9a8b893ff37cecff66ca54b554c1932f7448915a08"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-static-trial-network-fetch": {
+"solve": "scripts/checks/test-tasks/fail-static-trial-network-fetch/solution/solve.sh",
+"solve_sha": "8ec0cc8eb60c520d932b0a0139d8529f66b23dfeba2ecf01e6e330ec9976334b",
+"instr": "scripts/checks/test-tasks/fail-static-trial-network-fetch/instruction.md",
+"instr_sha": "dabaefcb67e509aae03ce47f6c1ff256f9713885d6471085213e81ee01b7cb99"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-validate-ai-detection": {
+"solve": "scripts/checks/test-tasks/fail-validate-ai-detection/solution/solve.sh",
+"solve_sha": "8c7b43c0af2e5e3d0b888f383cf529e3fbefc6212788d63d1c5657102c06ec7b",
+"instr": "scripts/checks/test-tasks/fail-validate-ai-detection/instruction.md",
+"instr_sha": "62bc5b192f69afb76418ac2a5a2c094882af946262caca932ae1a08753c148b9"
+},
+"terminal_bench/scripts/checks/test-tasks/fail-validate-nop": {
+"solve": "scripts/checks/test-tasks/fail-validate-nop/solution/solve.sh",
+"solve_sha": "c6344e8cf14cf4be924cc39565a2120e1653e2652bebcf06e9d534383b148b2d",
+"instr": "scripts/checks/test-tasks/fail-validate-nop/instruction.md",
+"instr_sha": "73f9987e833fb3441e280e33e67a07f15f289f509914dd4bf2448814d9919b98"
+},
+"terminal_bench/scripts/checks/test-tasks/large-diff-test": {
+"solve": "scripts/checks/test-tasks/large-diff-test/solution/solve.sh",
+"solve_sha": "9c9e7b3b88794309788efbb5ebc6e56a70b454b4df74bed101076a76e88d1594",
+"instr": "scripts/checks/test-tasks/large-diff-test/instruction.md",
+"instr_sha": "34b2a7ff94063519b8106f9b2042a3cb837a0678c0c8ff9c8627f09635674eef"
+},
+"terminal_bench/tasks/atrx-vep-crispr": {
+"solve": "tasks/atrx-vep-crispr/solution/solve.sh",
+"solve_sha": "e7bc5b73be8be904530e347f75eac04d64b6813a805ac610304aacd35b4affa6",
+"instr": "tasks/atrx-vep-crispr/instruction.md",
+"instr_sha": "189f0bba9ce7068fe0bef168c2e61d9ac6b5c6e88c2900e8fa01d122708c93d6"
+},
+"terminal_bench/tasks/batched-eval-parity": {
+"solve": "tasks/batched-eval-parity/solution/solve.sh",
+"solve_sha": "05519455cea2e76192266319a5c750b82468ed4a9eca0686b3359a229b1135b6",
+"instr": "tasks/batched-eval-parity/instruction.md",
+"instr_sha": "5da93cdf030a3d4a10bcb463fe313c8b317d99568dae74c52ebb493ab63308dc"
+},
+"terminal_bench/tasks/biped-contact-dynamics": {
+"solve": "tasks/biped-contact-dynamics/solution/solve.sh",
+"solve_sha": "b3242fc2f8b360e3503e03c9062ed438cc29fa2f8a4f963b09be612ab86ebe2e",
+"instr": "tasks/biped-contact-dynamics/instruction.md",
+"instr_sha": "f7449495a333fe05f01809b3d3b044f3a93fb8f32fc7fe2408b38061debd83ef"
+},
+"terminal_bench/tasks/bun-sourcemap-leak": {
+"solve": "tasks/bun-sourcemap-leak/solution/solve.sh",
+"solve_sha": "e1b8c8452891b2ce477493bd1f6659670f420afd42dad5579818c74c51300f91",
+"instr": "tasks/bun-sourcemap-leak/instruction.md",
+"instr_sha": "665d8100ad29dd7fbf42e3ec5f00fbde8c04141183319deb30bd6722caf0f7a2"
+},
+"terminal_bench/tasks/cad-model": {
+"solve": "tasks/cad-model/solution/solve.sh",
+"solve_sha": "13149c406deeecb7432825be36e68bf6851cdd5937236a182dd0b8dc7b0be9ab",
+"instr": "tasks/cad-model/instruction.md",
+"instr_sha": "0e55907f7c75272b78231715f6a1ef551d3b0c24206813b6ec1ce7f55f08ea60"
+},
+"terminal_bench/tasks/cargo-flight-dispatch": {
+"solve": "tasks/cargo-flight-dispatch/solution/solve.sh",
+"solve_sha": "b084c84a302cb76a33d9e4ccf2e24ecab13652db86b6e8d285e8eb11270c7696",
+"instr": "tasks/cargo-flight-dispatch/instruction.md",
+"instr_sha": "a7b0333a36ba08895d4858a6f216de7802b4e584566149acbb2ccb4420be165d"
+},
+"terminal_bench/tasks/data-anonymization": {
+"solve": "tasks/data-anonymization/solution/solve.sh",
+"solve_sha": "d446f0e89fd5eae837efd13a50401b858dd30548b0c454c1d690afcadc6f7bb8",
+"instr": "tasks/data-anonymization/instruction.md",
+"instr_sha": "2b1c2f0be6beb3ac6aea1a3c59325fc3e5d5c20ffcdb1ea4347afb8f004709c1"
+},
+"terminal_bench/tasks/formal-crypto": {
+"solve": "tasks/formal-crypto/solution/solve.sh",
+"solve_sha": "d7b258ccac17fccd7ee52b382033f5bd19e93ef71f4335349d0975f9c575f0ee",
+"instr": "tasks/formal-crypto/instruction.md",
+"instr_sha": "812ccd6590c01ad6a375df4d3aa7050642ae1379a00fd08407fc7e00fdeb6981"
+},
+"terminal_bench/tasks/freecad-impeller": {
+"solve": "tasks/freecad-impeller/solution/solve.sh",
+"solve_sha": "ffe12d1c70e7c93a29ec99b791d57a28b11864bd50160c13ba7e98373e6424cb",
+"instr": "tasks/freecad-impeller/instruction.md",
+"instr_sha": "3a887462e0134d9a5de50f72ce178b2aa135d516ce03c3abc1c9af55d06d06b7"
+},
+"terminal_bench/tasks/freecad-platform-drawing": {
+"solve": "tasks/freecad-platform-drawing/solution/solve.sh",
+"solve_sha": "ea71eee88e5fa76c3bea08654b4ea06316c2786a2ef4a5575607b56ace81fc78",
+"instr": "tasks/freecad-platform-drawing/instruction.md",
+"instr_sha": "28e26ec2d6821ad758711e581cc5194c5c095428f04913039621168b038aeb5b"
+},
+"terminal_bench/tasks/freight-dispatch-shift": {
+"solve": "tasks/freight-dispatch-shift/solution/solve.sh",
+"solve_sha": "1cebc2abb3359a0167c07bfd2a010667a980ea8c93021166109caa423b494c97",
+"instr": "tasks/freight-dispatch-shift/instruction.md",
+"instr_sha": "45cd70448d788cd5191f13e890f49f0c63e126309800b817f3bd8f44dd41f19e"
+},
+"terminal_bench/tasks/heat-pump-warranty": {
+"solve": "tasks/heat-pump-warranty/solution/solve.sh",
+"solve_sha": "2d2f62a7e54a142a6d9aa637bec454539e76f4fd2eb8274393a2058f58db7926",
+"instr": "tasks/heat-pump-warranty/instruction.md",
+"instr_sha": "70e707bc7ee459a25ab7f1d34d21abd64a7952894a96cefd365dafe13e4dbbaf"
+},
+"terminal_bench/tasks/lake-temp-glm": {
+"solve": "tasks/lake-temp-glm/solution/solve.sh",
+"solve_sha": "2b6e0aeca1216bee202ce5a2b9c89106c8cb8a3b2c443931ff753db916b4c43a",
+"instr": "tasks/lake-temp-glm/instruction.md",
+"instr_sha": "72cb74a1af4009968f7a35b37e78f7e00e71dc1c2f1c3b12e3879c7a681ca2f5"
+},
+"terminal_bench/tasks/legacy-utility-triage": {
+"solve": "tasks/legacy-utility-triage/solution/solve.sh",
+"solve_sha": "bc226d7c951fc17e71941cea87235f25e9558ee937d0d54f91cfd2f26b25f8e6",
+"instr": "tasks/legacy-utility-triage/instruction.md",
+"instr_sha": "0e15ae9335f8c4ca2d214ce37215be4dc70c5bd889902b170731cb3360e5c9ac"
+},
+"terminal_bench/tasks/math-eval-grader": {
+"solve": "tasks/math-eval-grader/solution/solve.sh",
+"solve_sha": "f140f3edd2df23541bb8446dcec22bbd112aba21c496c7bfda663afb5761d6f6",
+"instr": "tasks/math-eval-grader/instruction.md",
+"instr_sha": "21492ba62ebdc2014efd1b2ce04502638e20ae6473796036ed8de114b1f274b4"
+},
+"terminal_bench/tasks/nextjs-performance": {
+"solve": "tasks/nextjs-performance/solution/solve.sh",
+"solve_sha": "741a4fb16107a2531a89a4fe0929efc4c58e381843c0847a9aebddcc6d90f637",
+"instr": "tasks/nextjs-performance/instruction.md",
+"instr_sha": "ba7bb4dddcd86fa36380226d7bc66c02dfc7fddf49649cf6e584a60e5b6df11e"
+},
+"terminal_bench/tasks/photonic-waveguide-routing": {
+"solve": "tasks/photonic-waveguide-routing/solution/solve.sh",
+"solve_sha": "ce36919c0a171bd70386f31be8a5b59fdad7c93f15d84dbe4fd0e84ed77f53e5",
+"instr": "tasks/photonic-waveguide-routing/instruction.md",
+"instr_sha": "4e980c5b49b1ce91f92d59e73d1b1b71b526a471c35e0fa0ecfe95b839388cb9"
+},
+"terminal_bench/tasks/protein-autointerp-disulfide": {
+"solve": "tasks/protein-autointerp-disulfide/solution/solve.sh",
+"solve_sha": "7c2d091e0df10dff91bf18873b734db0fae36ab0991a2c9aee62e2751048ebea",
+"instr": "tasks/protein-autointerp-disulfide/instruction.md",
+"instr_sha": "afeb868c8dcab7c793337a890f7ecd1d5dad7beeff618d062bcee688c4108301"
+},
+"terminal_bench/tasks/roy-polymorph-cn": {
+"solve": "tasks/roy-polymorph-cn/solution/solve.sh",
+"solve_sha": "113167a65b1ca8bd0adb6e0507b746e360c6369cf1b620d2355348757bc21c0a",
+"instr": "tasks/roy-polymorph-cn/instruction.md",
+"instr_sha": "da944cb2cafd1183cc2b9c6356e8872214af45111f1bbc800d9304e6c4d180e1"
+},
+"terminal_bench/tasks/rs-archive-clone": {
+"solve": "tasks/rs-archive-clone/solution/solve.sh",
+"solve_sha": "9a37b0a2c86a0a28421f6fc1419d91ebba4b89bf47900c32c7d6c5c5352677bf",
+"instr": "tasks/rs-archive-clone/instruction.md",
+"instr_sha": "16c7eebb3143af99bebec5eddee12dd0e72f154879f3e46293930490d997084e"
+},
+"terminal_bench/tasks/satb-audio-transcription": {
+"solve": "tasks/satb-audio-transcription/solution/solve.sh",
+"solve_sha": "8f53e290cbdc8ff4f8b7c1c42297aff8fb872d6dddddc027fea85e25fb6698f1",
+"instr": "tasks/satb-audio-transcription/instruction.md",
+"instr_sha": "b26d0b48d20f1263e2956b3f95e85ec2cbc5daaea04626292344d315047a3755"
+},
+"terminal_bench/tasks/session-window-debug": {
+"solve": "tasks/session-window-debug/solution/solve.sh",
+"solve_sha": "65bd595888facb9b283e795d028869e5f63adabb413310dbc61764e16f407f60",
+"instr": "tasks/session-window-debug/instruction.md",
+"instr_sha": "65b05c866323a7b7195a5ab72ac9c4844d1d4e5f179ff24c15baf86a5a50e193"
+},
+"terminal_bench/tasks/vllm-deepseek-streaming": {
+"solve": "tasks/vllm-deepseek-streaming/solution/solve.sh",
+"solve_sha": "f5ad93f3bdd1b218d16f0d4c0b8119a97de280285e6e4bcf853af59f6af254fd",
+"instr": "tasks/vllm-deepseek-streaming/instruction.md",
+"instr_sha": "90d13b042394c28a4e543d1257659a7218749089779112663d4638c90f9215ce"
+},
+"terminal_bench/tasks/vpp-loss-divergence": {
+"solve": "tasks/vpp-loss-divergence/solution/solve.sh",
+"solve_sha": "b546151e3373d221f1f4f15d6c3b34f1625c4b73e5db2ab060b4ec2eca308112",
+"instr": "tasks/vpp-loss-divergence/instruction.md",
+"instr_sha": "ae695a9099b4469994167b4aff2ee471c210f91d9681d981ec5d2b1e7322ee48"
+},
+"terminal_bench/tasks/wal-recovery-ordering": {
+"solve": "tasks/wal-recovery-ordering/solution/solve.sh",
+"solve_sha": "20d66d7dd202298a30f5c2eeb8977c6dc5ef2ab14ead3560570383d9dc547a99",
+"instr": "tasks/wal-recovery-ordering/instruction.md",
+"instr_sha": "f8e44418b9cb1329b1ac226d88a03c8c9654c496e1a32950ce31d768139a4ad3"
+}
+}
+}
