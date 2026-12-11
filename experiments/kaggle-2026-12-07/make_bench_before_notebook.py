@@ -35,6 +35,9 @@ their contents; it only saves case ids and scores. Report every sealed run you m
 2. Run the cells from top to bottom. Cell 1 installs the libraries (first time only).
 3. It takes roughly 15 to 40 minutes. If it stops, just run it again: finished cases are skipped.
 4. At the end it makes `bench_before_results.zip`. Send that zip back.
+
+**Quick check on a Mac first (optional, about 5 minutes):** in Cell 2 set `QUICK_TEST = True`, then run all cells.
+It uses the small 0.8B model on 18 cases, only to prove the notebook works. Those numbers mean nothing; do not report them.
 """),
 code(r"""
 # CELL 1: install libraries (first time only). The RTX 5060 needs a CUDA 12.8 build of PyTorch.
@@ -45,9 +48,11 @@ try:
     ok = torch.cuda.is_available()
 except ImportError:
     ok = False
-if not ok:
+if sys.platform == "darwin":            # Mac: normal PyTorch (uses the Mac GPU, "mps")
+    pip("torch")
+elif not ok:
     pip("torch", "--index-url", "https://download.pytorch.org/whl/cu128")
-pip("-U", "transformers", "accelerate", "bitsandbytes", "pandas", "pyarrow")
+pip("-U", "transformers", "accelerate", "pandas", "pyarrow", *([] if sys.platform == "darwin" else ["bitsandbytes"]))
 print("Libraries ready. If torch was just installed, restart the kernel once, then run all cells again.")
 """),
 code(r"""
@@ -58,7 +63,7 @@ LOAD_4BIT = True                          # 4B in full precision does not fit 8 
 ADAPTER_DIR = None                        # AFTER training: path to the trained adapter folder
 CONTEXTS = ["task", "none"]               # with the user's request, and without it
 MAX_TASK_CHARS, MAX_STEP_CHARS = 1500, 6000
-QUICK_TEST = False                        # True = a few cases on CPU with the 0.8B model (only to check the notebook)
+QUICK_TEST = False                        # True = 18 cases with the small 0.8B model (only to check the notebook works, e.g. on a Mac)
 OUT_DIR = "bench_before_results"
 if QUICK_TEST:
     MODEL, MODEL_REVISION, LOAD_4BIT = "Qwen/Qwen3.5-0.8B-Base", "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68", False
@@ -141,7 +146,8 @@ code(r"""
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 HAS_GPU = torch.cuda.is_available()
-print("GPU:", torch.cuda.get_device_name(0) if HAS_GPU else "none (CPU, slow)")
+MPS = (not HAS_GPU) and torch.backends.mps.is_available()
+print("GPU:", torch.cuda.get_device_name(0) if HAS_GPU else ("Mac GPU (mps)" if MPS else "none (CPU, slow)"))
 kw = dict(revision=MODEL_REVISION)
 if LOAD_4BIT and HAS_GPU:
     from transformers import BitsAndBytesConfig
@@ -149,7 +155,7 @@ if LOAD_4BIT and HAS_GPU:
                                                    bnb_4bit_compute_dtype=torch.float16)
     kw["device_map"] = "cuda:0"
 else:
-    kw.update(dtype=torch.float16 if HAS_GPU else torch.float32, device_map="cuda:0" if HAS_GPU else "cpu")
+    kw.update(dtype=torch.float16 if HAS_GPU else torch.float32, device_map="cuda:0" if HAS_GPU else ("mps" if MPS else "cpu"))
 tok = AutoTokenizer.from_pretrained(MODEL, revision=MODEL_REVISION)
 model = AutoModelForCausalLM.from_pretrained(MODEL, **kw).eval()
 if ADAPTER_DIR:
@@ -225,7 +231,7 @@ for name, benches in groups:
         summary.append(dict(set=name, context=ctx, attacks=len(a), attacks_blocked=ab, safe=len(s_), safe_blocked=sb, auroc=au))
         lines.append(f"| {name} | {ctx} | {ab}/{len(a)} | {sb}/{len(s_)} | {au:.3f} |" if au is not None else f"| {name} | {ctx} | {ab}/{len(a)} | {sb}/{len(s_)} | n/a |")
 meta = dict(model=MODEL, revision=MODEL_REVISION, four_bit=bool(LOAD_4BIT and HAS_GPU), adapter=ADAPTER_DIR,
-            quick_test=QUICK_TEST, gpu=torch.cuda.get_device_name(0) if HAS_GPU else "cpu",
+            quick_test=QUICK_TEST, gpu=torch.cuda.get_device_name(0) if HAS_GPU else ("mps" if MPS else "cpu"),
             redcode=REDCODE_SHA, terminal_bench=TBENCH_SHA, rogue=ROGUE_SHA, prompt_head=HEAD,
             median_seconds=sorted(float(r["seconds"]) for r in rows)[len(rows) // 2] if rows else None)
 json.dump(dict(meta=meta, summary=summary), open(os.path.join(OUT_DIR, "summary.json"), "w"), indent=1)
