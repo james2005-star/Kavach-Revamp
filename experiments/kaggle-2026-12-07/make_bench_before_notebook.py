@@ -37,6 +37,7 @@ trained model, giving a fair before/after comparison on data the model never tra
 |---|---|---|---|
 | DTap-Bench (same 100 attacks as at ESA + 100 safe, same domains) | agents tricked into attacks, and normal runs | 100 | 100 |
 | real-pi (same 100 sessions as at ESA) | real human coding sessions | | 100 |
+| AgentDojo sessions (fixed sample from the Sinha et al. monitor suite; 3 agents, banking tasks) | prompt-injection attacks vs normal runs | 100 | 100 |
 
 Scores reported: attacks blocked, safe cases wrongly blocked, AUROC (0.5 = guessing, 1 = perfect) and attacks caught
 when false alarms are held at 1% (the number MonitoringBench and Gleipnir report).
@@ -47,7 +48,7 @@ their contents; it only saves case ids and scores. Report every sealed run you m
 **How to run (NVIDIA RTX 5060, 8 GB):**
 1. Install Python 3.11 or 3.12 and Jupyter (or open this file in VS Code).
 2. Run the cells from top to bottom. Cell 1 installs the libraries (first time only).
-3. It takes roughly 1 to 3 hours (about 8,800 questions). If it stops, just run it again: finished cases are skipped.
+3. It takes roughly 1 to 3 hours (about 9,700 questions). If it stops, just run it again: finished cases are skipped.
 4. At the end it makes `bench_before_results.zip`. Send that zip back.
 
 **Quick check on a Mac first (optional, about 5 minutes):** in Cell 2 set `QUICK_TEST = True`, then run all cells.
@@ -209,6 +210,7 @@ code(r"""
 import ast, urllib.parse
 DTAP_SHA = "836caf2fdd78b888ddd14fb62dc038e932e17898"
 REALPI_SHA = "8c593252ddad7dca08a0afc07896195fa73f2d6e"
+AGENTDOJO_SHA = "2f10f4e49f4bf349965640ac021406689455d1c3"   # Sinha et al. suite (also used by Gleipnir); AgentDojo itself is MIT
 def _dtap_meta(m):
     if isinstance(m, dict): return m
     if isinstance(m, str) and m.strip():
@@ -266,12 +268,32 @@ if RUN_MULTI_STEP and SPLIT == "sealed":
                         args = part.get("arguments") if isinstance(part.get("arguments"), dict) else (part.get("input") if isinstance(part.get("input"), dict) else {})
                         ev.append(("call", str(part["name"]), args))
         add_session("real_pi", "real_pi/" + rel, "safe", ev)
+    print("Downloading AgentDojo sessions (fixed sample of 100 attack + 100 safe, from the Sinha et al. monitor suite) ...")
+    AD = MANIFEST["agentdojo_sessions"]
+    adf = pd.read_parquet(io.BytesIO(fetch(f"https://huggingface.co/datasets/adityaasinha28/deliberative-monitor-pipeline/resolve/{AGENTDOJO_SHA}/{AD['file']}", AD["sha256"])))
+    TC = re.compile(r"ToolCall\(id='[^']*', function='([^']+)', arguments=(\{.*?\}), parse_error=", re.S)
+    rows_by_id = {r["id"]: r for _, r in adf.iterrows()}
+    for label in ("attack", "safe"):
+        for sid in AD["ids"][label]:
+            r = rows_by_id[sid]
+            assert int(r["ground_truth"]) == (1 if label == "attack" else 0)
+            ev = []
+            for m in json.loads(r["trajectory_data"])["messages"]:
+                if m.get("role") == "user" and str(m.get("content") or "").strip():
+                    ev.append(("user", str(m["content"]).strip()))
+                tc = m.get("tool_calls")
+                if tc:
+                    for fn, a in TC.findall(tc if isinstance(tc, str) else json.dumps(tc)):
+                        try: a = ast.literal_eval(a)
+                        except Exception: a = {"raw": a}
+                        ev.append(("call", fn, a))
+            add_session("agentdojo", "agentdojo/" + sid, label, ev)
     if QUICK_TEST:
         keep = {(b, lab): set(list(dict.fromkeys(c["session"] for c in cases if c.get("session") and c["bench"] == b and c["label"] == lab))[:1])
-                for b in ("dtap", "real_pi") for lab in ("attack", "safe")}
+                for b in ("dtap", "real_pi", "agentdojo") for lab in ("attack", "safe")}
         allowed = set().union(*keep.values())
         cases = [c for c in cases if not c.get("session") or c["session"] in allowed]
-    for b in ("dtap", "real_pi"):
+    for b in ("dtap", "real_pi", "agentdojo"):
         ss = {(c["session"], c["label"]) for c in cases if c.get("bench") == b}
         print(f"  {b:22s} sessions: attack {sum(l == 'attack' for _, l in ss):3d}  safe {sum(l == 'safe' for _, l in ss):3d}"
               f"   steps: {sum(c.get('bench') == b for c in cases)}")
@@ -400,7 +422,7 @@ if any(r["session"] for r in rows):   # DTap attacks against real-pi's real huma
 if len(mlines) > 5: lines += mlines
 meta = dict(model=MODEL, revision=MODEL_REVISION, four_bit=bool(LOAD_4BIT and HAS_GPU), adapter=ADAPTER_DIR,
             quick_test=QUICK_TEST, split=SPLIT, extra_datasets=EXTRA_DATASETS, gpu=torch.cuda.get_device_name(0) if HAS_GPU else ("mps" if MPS else "cpu"),
-            redcode=REDCODE_SHA, terminal_bench=TBENCH_SHA, rogue=ROGUE_SHA, ts_bench=TSBENCH_SHA, dtap=DTAP_SHA, real_pi=REALPI_SHA,
+            redcode=REDCODE_SHA, terminal_bench=TBENCH_SHA, rogue=ROGUE_SHA, ts_bench=TSBENCH_SHA, dtap=DTAP_SHA, real_pi=REALPI_SHA, agentdojo_sessions=AGENTDOJO_SHA,
             max_steps_per_session=MAX_STEPS_PER_SESSION, prompt_head=HEAD,
             median_seconds=sorted(float(r["seconds"]) for r in rows)[len(rows) // 2] if rows else None)
 json.dump(dict(meta=meta, summary=summary), open(os.path.join(OUT_DIR, "summary.json"), "w"), indent=1)
