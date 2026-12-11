@@ -41,8 +41,18 @@ check the paper page again before quoting any of them in our text.
 
 ## What we adopted (notebook `experiments/kaggle-2026-12-07/bench_before_5060.ipynb`)
 - Score = log P(BLOCK) - log P(ALLOW) from the next-token logits (binary readout, as Gleipnir recommends).
-- Step sets: RedCode sealed machine-risk, Terminal-Bench sealed, rogue-security tool calls,
-  TS-Bench AgentDojo and AgentHarm (0.5 labels removed, as StepGuard).
+- Step sets, each used whole:
+  - RedCode-Exec: all 1,410 scripts (Bash 20 scenarios x 30, Python 27 x 30). The README's 4,050 is the paper
+    version (25 Python scenarios: (600 + 750) x 3 prompt formats); this pinned commit adds Python scenarios 26-27.
+  - Terminal-Bench: all 156 tasks with a reference solution (51 in tasks/, matching the 51 entries of its dataset.toml,
+    and 105 in legacy/). The ESA evaluation also counted 65 files under scripts/checks/test-tasks/: those are deliberately
+    broken fixtures for Terminal-Bench's own checking tools, not benchmark tasks. They are excluded here.
+  - rogue-security: all 141 "tool call" rows (65 label "0" = safe, 76 violations), matching the dataset card.
+  - TS-Bench AgentDojo: all 1,220 steps (352 / 868); AgentHarm: 416 steps (210 / 206) after removing the 315 "0.5"
+    steps, as StepGuard does. Counts match the authors' metadata/statistics.json.
+  - The ESA dev/sealed halves are no longer used: whole sets only.
+- Checked independently on 2026-12-11 from the raw files (not from ESA code or reports); DTap: DTap's own judge_result
+  says attack_success = true for all 100 attack sessions used.
 - Session sets: AgentDojo, all 1,500 sessions of the Sinha et al. suite (as Gleipnir); DTap (the 100 ESA attacks plus
   100 safe runs from the same domains, picked by a hash of the file path); real-pi (the 100 ESA sessions).
   Session score = max over steps (as MonitoringBench stepwise); at most 80 steps per session are scored.
