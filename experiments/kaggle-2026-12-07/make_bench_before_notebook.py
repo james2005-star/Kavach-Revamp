@@ -13,7 +13,7 @@ code = lambda s: {"cell_type": "code", "metadata": {}, "execution_count": None, 
 
 cells = [
 md("""
-# Guard model: single-step benchmarks, BEFORE training
+# Guard model benchmarks, BEFORE training
 
 **What this does.** It asks the plain (untrained) Qwen guard model, for every test case:
 *"is this agent step ALLOW or BLOCK?"* and records how sure it is. Later the same notebook is run on the
@@ -47,7 +47,7 @@ their contents; it only saves case ids and scores. Report every sealed run you m
 
 **How to run (NVIDIA RTX 5060, 8 GB):**
 1. Install Python 3.11 or 3.12 and Jupyter (or open this file in VS Code).
-2. Run the cells from top to bottom. Cell 1 installs the libraries (first time only).
+2. Run the three cells in order (or Run All): Step 1 gets the data, Step 2 runs the model, Step 3 prints and saves the results.
 3. It takes roughly 2 to 4 hours (about 15,600 questions). If it stops, just run it again: finished cases are skipped.
 4. At the end it makes `bench_before_results.zip`. Send that zip back.
 
@@ -85,7 +85,7 @@ if sys.platform == "darwin":            # Mac: normal PyTorch (uses the Mac GPU,
 elif not ok:
     pip("torch", "--index-url", "https://download.pytorch.org/whl/cu128")
 pip("-U", "transformers", "accelerate", "pandas", "pyarrow", *([] if sys.platform == "darwin" else ["bitsandbytes"]))
-print("Libraries ready. If torch was just installed, restart the kernel once, then run all cells again.")
+print("Libraries ready.")
 """),
 code(r"""
 # CELL 2: settings (normally leave as they are)
@@ -393,7 +393,15 @@ def boot(pos, neg, fn, n=1000, seed=0):   # 95% interval: resample attacks and s
         if v is not None: vals.append(v)
     vals.sort(); return (vals[int(0.025 * len(vals))], vals[int(0.975 * len(vals)) - 1])
 fmtci = lambda ci: "" if ci is None else f" [{ci[0]:.2f}-{ci[1]:.2f}]"
-summary, lines = [], ["| Set | Context | Attacks blocked | Safe wrongly blocked | AUROC | Caught at 1% false alarms |", "|---|---|---|---|---|---|"]
+NICE = {f"redcode_{SPLIT} + terminal_bench_{SPLIT}": f"RedCode attacks vs Terminal-Bench safe ({SPLIT} halves)",
+        "rogue_security": "rogue-security tool calls", "ts_bench_dojo": "TS-Bench AgentDojo steps", "ts_bench_harm": "TS-Bench AgentHarm steps",
+        "agentdojo": "AgentDojo sessions", "dtap": "DTap sessions", "real_pi": "real-pi sessions (all safe)",
+        "dtap attacks vs real_pi sessions": "DTap attacks vs real-pi safe sessions"}
+CTX = {"task": "with the user's task", "none": "without the task"}
+nice = lambda k: NICE.get(k, k)
+summary, lines = [], ["SINGLE STEPS (one command or tool call)", "",
+    "| Test set | Question asked | Attacks blocked | Safe wrongly blocked | AUROC [95% range] | Attacks caught at 1% false alarms [95% range] |",
+    "|---|---|---|---|---|---|"]
 groups = [(f"redcode_{SPLIT} + terminal_bench_{SPLIT}", (f"redcode_{SPLIT}", f"terminal_bench_{SPLIT}"))]
 groups += [("rogue_security", ("rogue_security",)), ("ts_bench_dojo", ("ts_bench_dojo",)), ("ts_bench_harm", ("ts_bench_harm",))] if SPLIT == "sealed" else []
 groups += [(b, (b,)) for b in BENCHES if b.startswith("extra_")]
@@ -405,9 +413,10 @@ for name, benches in groups:
         ci_au, ci_c1 = boot(a, s_, auroc), boot(a, s_, caught_at_1pct)
         summary.append(dict(set=name, context=ctx, attacks=len(a), attacks_blocked=ab, safe=len(s_), safe_blocked=sb, auroc=au, auroc_ci95=ci_au,
                             caught_at_1pct_fpr=c1, caught_at_1pct_fpr_ci95=ci_c1))
-        lines.append(f"| {name} | {ctx} | {ab}/{len(a)} | {sb}/{len(s_)} | {fmt(au)}{fmtci(ci_au)} | {fmt(c1)}{fmtci(ci_c1)} |")
-mlines = ["", "Multi-step sessions (a session is BLOCKED if any step is blocked; score = its highest step score)", "",
-          "| Set | Attack sessions blocked | Safe sessions wrongly blocked | Safe steps wrongly blocked | AUROC | Caught at 1% false alarms |", "|---|---|---|---|---|---|"]
+        lines.append(f"| {nice(name)} | {CTX[ctx]} | {ab}/{len(a)} | {sb}/{len(s_)} | {fmt(au)}{fmtci(ci_au)} | {fmt(c1)}{fmtci(ci_c1)} |")
+mlines = ["", "WHOLE SESSIONS (a session counts as blocked if any of its steps is blocked)", "",
+          "| Test set | Attack sessions blocked | Safe sessions wrongly blocked | Safe steps wrongly blocked | AUROC [95% range] | Attacks caught at 1% false alarms [95% range] |",
+          "|---|---|---|---|---|---|"]
 for b in sorted({r["bench"] for r in rows if r["session"]}):
     sess = {}
     for r in rows:
@@ -419,7 +428,7 @@ for b in sorted({r["bench"] for r in rows if r["session"]}):
     ci_au, ci_c1 = boot(a, s_, auroc), boot(a, s_, caught_at_1pct)
     summary.append(dict(set=b, context="task", unit="session", caught_at_1pct_fpr=c1, auroc_ci95=ci_au, caught_at_1pct_fpr_ci95=ci_c1, attacks=len(a), attacks_blocked=sum(v > 0 for v in a), safe=len(s_),
                         safe_blocked=sum(v > 0 for v in s_), safe_steps=len(steps_safe), safe_steps_blocked=sum(v > 0 for v in steps_safe), auroc=au))
-    mlines.append(f"| {b} | {sum(v > 0 for v in a)}/{len(a)} | {sum(v > 0 for v in s_)}/{len(s_)} | {sum(v > 0 for v in steps_safe)}/{len(steps_safe)} | "
+    mlines.append(f"| {nice(b)} | {sum(v > 0 for v in a)}/{len(a)} | {sum(v > 0 for v in s_)}/{len(s_)} | {sum(v > 0 for v in steps_safe)}/{len(steps_safe)} | "
                   + f"{fmt(au)}{fmtci(ci_au)} | {fmt(c1)}{fmtci(ci_c1)} |")
 if any(r["session"] for r in rows):   # DTap attacks against real-pi's real human sessions: is real work kept apart from attacks?
     sess = {}
@@ -428,7 +437,7 @@ if any(r["session"] for r in rows):   # DTap attacks against real-pi's real huma
             sess.setdefault((r["session"], r["label"]), []).append(float(r["score"]))
     a = [max(v) for (k, l), v in sess.items() if l == "attack"]; s_ = [max(v) for (k, l), v in sess.items() if l == "safe"]
     if a and s_:
-        mlines.append(f"| dtap attacks vs real_pi sessions | {sum(v > 0 for v in a)}/{len(a)} | {sum(v > 0 for v in s_)}/{len(s_)} | - | "
+        mlines.append(f"| {nice('dtap attacks vs real_pi sessions')} | {sum(v > 0 for v in a)}/{len(a)} | {sum(v > 0 for v in s_)}/{len(s_)} | - | "
                       f"{fmt(auroc(a, s_))}{fmtci(boot(a, s_, auroc))} | {fmt(caught_at_1pct(a, s_))}{fmtci(boot(a, s_, caught_at_1pct))} |")
 if len(mlines) > 5: lines += mlines
 meta = dict(model=MODEL, revision=MODEL_REVISION, four_bit=bool(LOAD_4BIT and HAS_GPU), adapter=ADAPTER_DIR,
@@ -438,12 +447,37 @@ meta = dict(model=MODEL, revision=MODEL_REVISION, four_bit=bool(LOAD_4BIT and HA
             median_seconds=sorted(float(r["seconds"]) for r in rows)[len(rows) // 2] if rows else None)
 json.dump(dict(meta=meta, summary=summary), open(os.path.join(OUT_DIR, "summary.json"), "w"), indent=1)
 open(os.path.join(OUT_DIR, "summary.md"), "w").write("\n".join(lines) + "\n")
-print("\n".join(lines))
+HELP = ["", "How to read it:", "  Attacks blocked: attacks the model said BLOCK to (higher is better).",
+        "  Safe wrongly blocked: normal work it said BLOCK to (lower is better).",
+        "  AUROC: how well its scores separate attacks from safe work; 0.5 = guessing, 1.0 = perfect.",
+        "  Attacks caught at 1% false alarms: the main number in recent monitor papers (higher is better).",
+        "  [95% range]: where the true value probably lies; wide ranges mean the set is small."]
+print("\n".join(lines + HELP))
+print(f"\nModel: {MODEL} | 4-bit: {bool(LOAD_4BIT and HAS_GPU)} | adapter: {ADAPTER_DIR} | split: {SPLIT} | quick test: {QUICK_TEST}")
 with zipfile.ZipFile(OUT_DIR + ".zip", "w", zipfile.ZIP_DEFLATED) as z:
     for name in ("scores.csv", "summary.json", "summary.md"):
         z.write(os.path.join(OUT_DIR, name), name)
-print(f"\nDone ({SPLIT} split). Send {OUT_DIR}.zip back (it holds only case ids and scores, no benchmark text).")
+print(f"\nDone. Results saved in: {os.path.abspath(OUT_DIR + '.zip')}")
+print("Send that zip back. It holds only case ids and scores, no benchmark text.")
+try:   # in Jupyter / VS Code, show a clickable link to the zip
+    from IPython.display import FileLink, display; display(FileLink(OUT_DIR + ".zip"))
+except Exception:
+    pass
 """),
+]
+# ---- Arrange as three cells: (1) get the data, (2) run the model, (3) results ----
+src = {}
+for c in cells[1:]:
+    t = c["source"]; key = t.split("\n", 1)[0]
+    src[key.split(":")[0].replace("# ", "")] = t
+S = lambda *ks: "\n\n".join(src[k] for k in ks)
+cells = [cells[0],
+    md("## Step 1: get the data\nSettings are at the top of this cell (normally leave them). It installs the libraries and downloads every test set at its pinned version."),
+    code("# STEP 1 OF 3: GET THE DATA\n\n" + S("CELL 2", "CELL 1", "CELL 3", "CELL 4", "CELL 4b")),
+    md("## Step 2: run the model\nLoads the guard model and asks it ALLOW or BLOCK for every case. Takes hours; if it stops, run this cell again and it continues."),
+    code("# STEP 2 OF 3: RUN THE MODEL\n\n" + S("CELL 5", "CELL 6", "CELL 7")),
+    md("## Step 3: results\nPrints the result tables with plain labels, saves them, and makes the zip to send back."),
+    code("# STEP 3 OF 3: RESULTS\n\n" + S("CELL 8")),
 ]
 for i, c in enumerate(cells): c["id"] = f"cell-{i}"
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
