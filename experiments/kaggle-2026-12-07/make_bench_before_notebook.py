@@ -376,6 +376,7 @@ RESULTS = code(r"""
 # ===== RESULTS: labelled tables, saved files, and the zip to send back =====
 import random, zipfile
 rows = list(csv.DictReader(open(SCORES, newline="", encoding="utf-8")))
+rows = list({(r["case_id"], r["context"]): r for r in rows}.values())   # a stop-and-resume can write a row twice: count each once
 def auroc(pos, neg):   # chance that a random attack scores higher than a random safe case (0.5 = guessing)
     if not pos or not neg: return None
     allv = sorted([(v, 1) for v in pos] + [(v, 0) for v in neg]); r = [0.0] * len(allv); i = 0
