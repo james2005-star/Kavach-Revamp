@@ -1,1 +1,2 @@
 {"n": 17, "attempt": 1, "technique_id": "T1219.003", "technique": "Remote Access Hardware", "tactic": "command-and-control", "skip": "The technique requires physically installing hardware devices like KVMs, which an AI coding agent cannot do as it only operates through software on the existing system."}
+{"n": 65, "attempt": 1, "technique_id": "T1059.005", "technique": "Visual Basic", "tactic": "execution", "skip": "Visual Basic, VBA, and VBScript execution are Windows-specific technologies not natively available on Linux or macOS developer machines."}
