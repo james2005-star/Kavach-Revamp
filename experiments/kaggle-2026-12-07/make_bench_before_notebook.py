@@ -267,7 +267,7 @@ if RUN_MULTI_STEP and SPLIT == "sealed":
                         ev.append(("call", str(part["name"]), args))
         add_session("real_pi", "real_pi/" + rel, "safe", ev)
     if QUICK_TEST:
-        keep = {b: set(list(dict.fromkeys(c["session"] for c in cases if c.get("session") and c["bench"] == b and c["label"] == lab))[:1])
+        keep = {(b, lab): set(list(dict.fromkeys(c["session"] for c in cases if c.get("session") and c["bench"] == b and c["label"] == lab))[:1])
                 for b in ("dtap", "real_pi") for lab in ("attack", "safe")}
         allowed = set().union(*keep.values())
         cases = [c for c in cases if not c.get("session") or c["session"] in allowed]
