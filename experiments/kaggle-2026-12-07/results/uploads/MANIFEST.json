@@ -1,0 +1,98 @@
+[
+ {
+  "zip": "a100_writer_results.zip",
+  "upload_id": "12fd0250",
+  "sha256": "cf954b652b0103fd00614fc56a02f70a13bf76509a5c9cfc8af8c5fabb48b74c",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_pass3_results.zip",
+  "upload_id": "1e45b42f",
+  "sha256": "54b3979220e46ecdbb32efcced6499f2ce96791480eab6f127ffd770f1bb78bd",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_writer_results.zip",
+  "upload_id": "44c11a6b",
+  "sha256": "cf954b652b0103fd00614fc56a02f70a13bf76509a5c9cfc8af8c5fabb48b74c",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_extra_results.zip",
+  "upload_id": "63d32e88",
+  "sha256": "cbd9b94e2a13ba1d0dac45912e4a1e3b973ccdae92726cde77addf2eb3f01fd9",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_rewrite_results.zip",
+  "upload_id": "7ee77810",
+  "sha256": "544467ad1caf098b40a283e5966debe4699b76adf66e5be8f8d47f702c261d65",
+  "files_saved": 16,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "bench_before_results_2.zip",
+  "upload_id": "8e536946",
+  "sha256": "acf97ffbf4c19e5ce374b8171f1182c6afaa12e787f46314dd8177cfff2de353",
+  "files_saved": 3,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": true
+ },
+ {
+  "zip": "bench_before_results_1.zip",
+  "upload_id": "a370ca4c",
+  "sha256": "48b9bdd796ae9cbb85e68f424d8dc304c7c4b1ede622dfcbcd863b6cb8ea1614",
+  "files_saved": 3,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": true
+ },
+ {
+  "zip": "a100_writer_results.zip",
+  "upload_id": "a9e1836d",
+  "sha256": "cf954b652b0103fd00614fc56a02f70a13bf76509a5c9cfc8af8c5fabb48b74c",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "mistral_judge_results.zip",
+  "upload_id": "ae5c6c89",
+  "sha256": "5dc0bf2ade4c59aee3c1cd30d56b7af49f0321ea4a58b8e69babe74862a9a86a",
+  "files_saved": 5,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_writer_results_20261211_1629.zip",
+  "upload_id": "b62cf702",
+  "sha256": "36e5175d85e27361d30fece4ed75785f60c5372deb8febe9e93637f6b434ccc6",
+  "files_saved": 4,
+  "example_secrets_redacted": 2,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_owasp_results.zip",
+  "upload_id": "d3d3d5c0",
+  "sha256": "2a874330b750c3ff97a73dd8460fe3b9e1f6f2051100762e569ef4b877c1b5e7",
+  "files_saved": 4,
+  "example_secrets_redacted": 1,
+  "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "mistral_second_opinion_results.zip",
+  "upload_id": "daa2d618",
+  "sha256": "9aed1d02954fbd00ca735e9aa4cbc7b3ab80e206362b325d8a2e4b0766160006",
+  "files_saved": 5,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
+ }
+]

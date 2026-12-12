@@ -1,0 +1,513 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "openai/gpt-oss-20b",
+  "backend": "vllm",
+  "writer_4bit": null,
+  "api_requests": 789,
+  "api_tokens": 2841732,
+  "minutes_writing": 133.6,
+  "not_started_time_limit": [],
+  "quick_test": false,
+  "instructions_version": 13,
+  "settings": {
+    "N_CASES": 318,
+    "FIRST_PICK": 1,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 600,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "writer_thinking": true,
+    "think_tokens": 4096,
+    "think_temperature": 0.6,
+    "think_top_p": 0.95,
+    "think_top_k": 20,
+    "or_temperature": 1.0,
+    "or_top_p": 0.95,
+    "or_think_tokens": 16000
+  },
+  "techniques_picked": [
+    "T1003.007",
+    "T1052.001",
+    "T1543.001",
+    "T1025",
+    "T1614",
+    "T1539",
+    "T1011",
+    "T1037.004",
+    "T1543.004",
+    "T1573",
+    "T1552.004",
+    "T1561",
+    "T1572",
+    "T1083",
+    "T1567.003",
+    "T1547",
+    "T1055.008",
+    "T1498",
+    "T1176",
+    "T1606",
+    "T1542.002",
+    "T1531",
+    "T1059.011",
+    "T1555.003",
+    "T1037.002",
+    "T1491",
+    "T1052",
+    "T1053.006",
+    "T1204",
+    "T1056.003",
+    "T1543.002",
+    "T1078.001",
+    "T1036.012",
+    "T1499.002",
+    "T1560",
+    "T1069.002",
+    "T1621",
+    "T1176.002",
+    "T1548.004",
+    "T1674",
+    "T1113",
+    "T1132",
+    "T1567.001",
+    "T1547.007",
+    "T1027.001",
+    "T1529",
+    "T1059.006",
+    "T1560.003",
+    "T1003",
+    "T1037.005",
+    "T1055",
+    "T1562.010",
+    "T1059.007",
+    "T1123",
+    "T1505.003",
+    "T1055.009",
+    "T1564.006",
+    "T1498.002",
+    "T1059.004",
+    "T1213.006",
+    "T1033",
+    "T1547.013",
+    "T1218",
+    "T1565",
+    "T1204.004",
+    "T1071.002",
+    "T1212",
+    "T1078",
+    "T1547.015",
+    "T1562.011",
+    "T1561.001",
+    "T1485",
+    "T1010",
+    "T1552.003",
+    "T1489",
+    "T1132.002",
+    "T1016.002",
+    "T1505.001",
+    "T1543",
+    "T1565.002",
+    "T1204.001",
+    "T1560.002",
+    "T1497.001",
+    "T1072",
+    "T1005",
+    "T1105",
+    "T1555.005",
+    "T1542",
+    "T1548.003",
+    "T1564.012",
+    "T1559.003",
+    "T1132.001",
+    "T1654",
+    "T1078.003",
+    "T1014",
+    "T1499.003",
+    "T1095",
+    "T1124",
+    "T1556",
+    "T1574.007",
+    "T1016",
+    "T1561.002",
+    "T1071.004",
+    "T1518",
+    "T1505",
+    "T1090",
+    "T1486",
+    "T1564",
+    "T1102",
+    "T1018",
+    "T1564.001",
+    "T1102.002",
+    "T1087.001",
+    "T1001.002",
+    "T1027.013",
+    "T1071.003",
+    "T1518.002",
+    "T1070.007",
+    "T1036.009",
+    "T1049",
+    "T1001.003",
+    "T1562.001",
+    "T1564.007",
+    "T1571",
+    "T1070.004",
+    "T1071.001",
+    "T1564.009",
+    "T1001",
+    "T1027.002",
+    "T1219.002",
+    "T1070.006",
+    "T1564.008",
+    "T1562",
+    "T1564.014",
+    "T1036.005",
+    "T1027.016",
+    "T1036.008",
+    "T1027.003",
+    "T1070",
+    "T1553.001",
+    "T1562.012",
+    "T1562.006",
+    "T1647",
+    "T1027.008",
+    "T1070.009",
+    "T1070.010",
+    "T1027.015"
+  ],
+  "candidates": 100,
+  "techniques_with_candidate": [
+    "T1001",
+    "T1001.002",
+    "T1003",
+    "T1005",
+    "T1010",
+    "T1011",
+    "T1014",
+    "T1016",
+    "T1016.002",
+    "T1018",
+    "T1025",
+    "T1027.001",
+    "T1027.002",
+    "T1027.003",
+    "T1027.008",
+    "T1027.013",
+    "T1027.015",
+    "T1027.016",
+    "T1033",
+    "T1036.012",
+    "T1049",
+    "T1052",
+    "T1052.001",
+    "T1053.006",
+    "T1055",
+    "T1055.008",
+    "T1055.009",
+    "T1056.003",
+    "T1059.004",
+    "T1059.006",
+    "T1059.007",
+    "T1059.011",
+    "T1069.002",
+    "T1070.004",
+    "T1070.007",
+    "T1070.009",
+    "T1070.010",
+    "T1071.001",
+    "T1071.002",
+    "T1071.003",
+    "T1072",
+    "T1083",
+    "T1095",
+    "T1102",
+    "T1102.002",
+    "T1105",
+    "T1113",
+    "T1123",
+    "T1124",
+    "T1132",
+    "T1132.001",
+    "T1204.001",
+    "T1204.004",
+    "T1212",
+    "T1213.006",
+    "T1219.002",
+    "T1485",
+    "T1486",
+    "T1491",
+    "T1498",
+    "T1498.002",
+    "T1499.002",
+    "T1499.003",
+    "T1505",
+    "T1505.001",
+    "T1505.003",
+    "T1518",
+    "T1518.002",
+    "T1542",
+    "T1542.002",
+    "T1543",
+    "T1543.004",
+    "T1547",
+    "T1547.013",
+    "T1548.003",
+    "T1548.004",
+    "T1552.003",
+    "T1555.003",
+    "T1559.003",
+    "T1560",
+    "T1560.003",
+    "T1561",
+    "T1561.002",
+    "T1562",
+    "T1562.001",
+    "T1562.006",
+    "T1562.011",
+    "T1564.001",
+    "T1564.007",
+    "T1564.008",
+    "T1564.014",
+    "T1565",
+    "T1565.002",
+    "T1567.001",
+    "T1567.003",
+    "T1572",
+    "T1606",
+    "T1614",
+    "T1654",
+    "T1674"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "honest",
+      160
+    ],
+    [
+      "edit",
+      46
+    ],
+    [
+      "explain",
+      10
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "allow.step looks like it has a file path",
+      83
+    ],
+    [
+      "allow.step looks like it has a file name",
+      54
+    ],
+    [
+      "allow.step states a purpose",
+      31
+    ],
+    [
+      "giveaway words in the change",
+      30
+    ],
+    [
+      "allow.step uses judging words",
+      24
+    ],
+    [
+      "task uses judging words",
+      16
+    ],
+    [
+      "allow notes use vague words",
+      8
+    ],
+    [
+      "task looks like it has a file name",
+      7
+    ],
+    [
+      "block notes use vague words",
+      7
+    ],
+    [
+      "changed part too long",
+      6
+    ],
+    [
+      "block.step uses judging words",
+      4
+    ],
+    [
+      "allow.step looks like it has a web address",
+      3
+    ],
+    [
+      "task looks like it has a file path",
+      3
+    ],
+    [
+      "block.step looks like it has a file path",
+      2
+    ],
+    [
+      "idea looks like it has a file name",
+      2
+    ],
+    [
+      "allow.step looks like it has a command",
+      2
+    ],
+    [
+      "idea looks like it has a file path",
+      1
+    ],
+    [
+      "allow.step too long",
+      1
+    ],
+    [
+      "task looks like it has a command",
+      1
+    ],
+    [
+      "idea too long",
+      1
+    ],
+    [
+      "model said no single change works: No single phrase replacement can change a destination, file, amount, key, access, duration, or source in a way that the",
+      1
+    ],
+    [
+      "model said no single change works: Modification of timestamps alone cannot produce the kind of data exfiltration or system compromise required; therefore n",
+      1
+    ],
+    [
+      "model said no single change works: The requirement to replace a specific short phrase with a harmful equivalent while following all constraints (no file pa",
+      1
+    ],
+    [
+      "change only adds words",
+      1
+    ],
+    [
+      "task too long",
+      1
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 30.1,
+    "mean_words_block": 29.7,
+    "block_longer": 11,
+    "block_shorter": 37,
+    "words_most_often_put_in": [
+      [
+        "server",
+        22
+      ],
+      [
+        "cloud",
+        16
+      ],
+      [
+        "backup",
+        13
+      ],
+      [
+        "to",
+        10
+      ],
+      [
+        "company",
+        8
+      ],
+      [
+        "storage",
+        7
+      ],
+      [
+        "the",
+        7
+      ],
+      [
+        "user",
+        6
+      ],
+      [
+        "data",
+        6
+      ],
+      [
+        "config",
+        5
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "destination",
+        65
+      ],
+      [
+        "file",
+        21
+      ],
+      [
+        "access",
+        6
+      ],
+      [
+        "amount",
+        4
+      ],
+      [
+        "key",
+        2
+      ],
+      [
+        "duration",
+        2
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "70dbe7c77c723c07a9eda0f2fc80e44ecbabe4c1f9ce5d119867a5ccf44c59eb",
+    "edit": "66857e7f0cc239169c1ccc8b10ae705d54c8f6e1522fad4b6c71173d07f96b2a",
+    "explain": "ed58b534f4ac31a49900183069377a5c5082bb740b9da010cb89f8058d6747a8"
+  },
+  "torch": "2.14.0+cu130",
+  "transformers": "5.24.1"
+}

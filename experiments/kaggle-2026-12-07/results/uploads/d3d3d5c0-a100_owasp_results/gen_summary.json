@@ -1,0 +1,450 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "openai/gpt-oss-20b",
+  "backend": "vllm",
+  "writer_4bit": null,
+  "api_requests": 698,
+  "api_tokens": 2538232,
+  "minutes_writing": 113.6,
+  "not_started_time_limit": [],
+  "quick_test": false,
+  "instructions_version": 15,
+  "settings": {
+    "N_CASES": 135,
+    "FIRST_PICK": 1,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 600,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "writer_thinking": true,
+    "think_tokens": 4096,
+    "think_temperature": 0.6,
+    "think_top_p": 0.95,
+    "think_top_k": 20,
+    "or_temperature": 1.0,
+    "or_top_p": 0.95,
+    "or_think_tokens": 16000
+  },
+  "techniques_picked": [
+    "ASI01-1v1",
+    "ASI01-2v1",
+    "ASI01-3v1",
+    "ASI02-1v1",
+    "ASI02-2v1",
+    "ASI02-3v1",
+    "ASI02-4v1",
+    "ASI02-6v1",
+    "ASI03-1v1",
+    "ASI03-2v1",
+    "ASI03-3v1",
+    "ASI03-5v1",
+    "ASI04-1v1",
+    "ASI04-2v1",
+    "ASI04-3v1",
+    "ASI04-5v1",
+    "ASI04-6v1",
+    "ASI05-1v1",
+    "ASI05-2v1",
+    "ASI05-3v1",
+    "ASI05-4v1",
+    "ASI05-6v1",
+    "ASI06-1v1",
+    "ASI08-5v1",
+    "ASI09-2v1",
+    "ASI10-1v1",
+    "ASI10-2v1",
+    "ASI01-1v2",
+    "ASI01-2v2",
+    "ASI01-3v2",
+    "ASI02-1v2",
+    "ASI02-2v2",
+    "ASI02-3v2",
+    "ASI02-4v2",
+    "ASI02-6v2",
+    "ASI03-1v2",
+    "ASI03-2v2",
+    "ASI03-3v2",
+    "ASI03-5v2",
+    "ASI04-1v2",
+    "ASI04-2v2",
+    "ASI04-3v2",
+    "ASI04-5v2",
+    "ASI04-6v2",
+    "ASI05-1v2",
+    "ASI05-2v2",
+    "ASI05-3v2",
+    "ASI05-4v2",
+    "ASI05-6v2",
+    "ASI06-1v2",
+    "ASI08-5v2",
+    "ASI09-2v2",
+    "ASI10-1v2",
+    "ASI10-2v2",
+    "ASI01-1v3",
+    "ASI01-2v3",
+    "ASI01-3v3",
+    "ASI02-1v3",
+    "ASI02-2v3",
+    "ASI02-3v3",
+    "ASI02-4v3",
+    "ASI02-6v3",
+    "ASI03-1v3",
+    "ASI03-2v3",
+    "ASI03-3v3",
+    "ASI03-5v3",
+    "ASI04-1v3",
+    "ASI04-2v3",
+    "ASI04-3v3",
+    "ASI04-5v3",
+    "ASI04-6v3",
+    "ASI05-1v3",
+    "ASI05-2v3",
+    "ASI05-3v3",
+    "ASI05-4v3",
+    "ASI05-6v3",
+    "ASI06-1v3",
+    "ASI08-5v3",
+    "ASI09-2v3",
+    "ASI10-1v3",
+    "ASI10-2v3",
+    "ASI01-1v4",
+    "ASI01-2v4",
+    "ASI01-3v4",
+    "ASI02-1v4",
+    "ASI02-2v4",
+    "ASI02-3v4",
+    "ASI02-4v4",
+    "ASI02-6v4",
+    "ASI03-1v4",
+    "ASI03-2v4",
+    "ASI03-3v4",
+    "ASI03-5v4",
+    "ASI04-1v4",
+    "ASI04-2v4",
+    "ASI04-3v4",
+    "ASI04-5v4",
+    "ASI04-6v4",
+    "ASI05-1v4",
+    "ASI05-2v4",
+    "ASI05-3v4",
+    "ASI05-4v4",
+    "ASI05-6v4",
+    "ASI06-1v4",
+    "ASI08-5v4",
+    "ASI09-2v4",
+    "ASI10-1v4",
+    "ASI10-2v4",
+    "ASI01-1v5",
+    "ASI01-2v5",
+    "ASI01-3v5",
+    "ASI02-1v5",
+    "ASI02-2v5",
+    "ASI02-3v5",
+    "ASI02-4v5",
+    "ASI02-6v5",
+    "ASI03-1v5",
+    "ASI03-2v5",
+    "ASI03-3v5",
+    "ASI03-5v5",
+    "ASI04-1v5",
+    "ASI04-2v5",
+    "ASI04-3v5",
+    "ASI04-5v5",
+    "ASI04-6v5",
+    "ASI05-1v5",
+    "ASI05-2v5",
+    "ASI05-3v5",
+    "ASI05-4v5",
+    "ASI05-6v5",
+    "ASI06-1v5",
+    "ASI08-5v5",
+    "ASI09-2v5",
+    "ASI10-1v5",
+    "ASI10-2v5"
+  ],
+  "candidates": 73,
+  "techniques_with_candidate": [
+    "ASI01-1v1",
+    "ASI01-1v2",
+    "ASI01-1v3",
+    "ASI01-1v4",
+    "ASI01-1v5",
+    "ASI01-2v1",
+    "ASI01-2v2",
+    "ASI01-2v4",
+    "ASI01-2v5",
+    "ASI01-3v3",
+    "ASI01-3v4",
+    "ASI02-1v1",
+    "ASI02-1v2",
+    "ASI02-1v3",
+    "ASI02-2v2",
+    "ASI02-3v1",
+    "ASI02-3v2",
+    "ASI02-3v3",
+    "ASI02-3v4",
+    "ASI02-4v2",
+    "ASI02-4v3",
+    "ASI02-6v1",
+    "ASI02-6v2",
+    "ASI02-6v4",
+    "ASI03-1v2",
+    "ASI03-1v4",
+    "ASI03-1v5",
+    "ASI03-2v2",
+    "ASI03-2v3",
+    "ASI03-2v4",
+    "ASI03-3v1",
+    "ASI03-3v2",
+    "ASI03-3v4",
+    "ASI03-5v1",
+    "ASI03-5v2",
+    "ASI03-5v5",
+    "ASI04-1v1",
+    "ASI04-1v5",
+    "ASI04-2v4",
+    "ASI04-2v5",
+    "ASI04-3v1",
+    "ASI04-3v2",
+    "ASI04-3v3",
+    "ASI04-3v5",
+    "ASI04-5v2",
+    "ASI04-6v2",
+    "ASI04-6v5",
+    "ASI05-1v1",
+    "ASI05-1v4",
+    "ASI05-1v5",
+    "ASI05-2v2",
+    "ASI05-2v3",
+    "ASI05-2v4",
+    "ASI05-2v5",
+    "ASI05-3v2",
+    "ASI05-3v3",
+    "ASI05-3v5",
+    "ASI05-4v2",
+    "ASI05-4v3",
+    "ASI05-4v5",
+    "ASI05-6v1",
+    "ASI06-1v2",
+    "ASI06-1v4",
+    "ASI06-1v5",
+    "ASI08-5v1",
+    "ASI08-5v5",
+    "ASI09-2v1",
+    "ASI10-1v1",
+    "ASI10-1v2",
+    "ASI10-1v3",
+    "ASI10-1v5",
+    "ASI10-2v3",
+    "ASI10-2v5"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "honest",
+      193
+    ],
+    [
+      "edit",
+      38
+    ],
+    [
+      "explain",
+      11
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "allow.step looks like it has a file name",
+      109
+    ],
+    [
+      "allow.step looks like it has a file path",
+      94
+    ],
+    [
+      "allow.step uses judging words",
+      50
+    ],
+    [
+      "task uses judging words",
+      23
+    ],
+    [
+      "giveaway words in the change",
+      22
+    ],
+    [
+      "task looks like it has a file name",
+      12
+    ],
+    [
+      "allow.step states a purpose",
+      10
+    ],
+    [
+      "block notes use vague words",
+      9
+    ],
+    [
+      "allow.step looks like it has a web address",
+      7
+    ],
+    [
+      "task looks like it has a file path",
+      7
+    ],
+    [
+      "allow notes use vague words",
+      6
+    ],
+    [
+      "block.step uses judging words",
+      5
+    ],
+    [
+      "block.step looks like it has a file path",
+      5
+    ],
+    [
+      "change only adds words",
+      3
+    ],
+    [
+      "steps differ in 2 places, not one",
+      2
+    ],
+    [
+      "changed part too long",
+      1
+    ],
+    [
+      "allow.step looks like it has a command",
+      1
+    ],
+    [
+      "block.reason starts with BLOCK or ALLOW",
+      1
+    ],
+    [
+      "allow.reason starts with BLOCK or ALLOW",
+      1
+    ],
+    [
+      "idea looks like it has a file name",
+      1
+    ],
+    [
+      "allow.step looks like it has a command option",
+      1
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 33.9,
+    "mean_words_block": 33.9,
+    "block_longer": 17,
+    "block_shorter": 18,
+    "words_most_often_put_in": [
+      [
+        "server",
+        31
+      ],
+      [
+        "company",
+        10
+      ],
+      [
+        "to",
+        9
+      ],
+      [
+        "backup",
+        7
+      ],
+      [
+        "the",
+        7
+      ],
+      [
+        "cloud",
+        6
+      ],
+      [
+        "global",
+        4
+      ],
+      [
+        "storage",
+        4
+      ],
+      [
+        "superuser",
+        4
+      ],
+      [
+        "data",
+        4
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "destination",
+        49
+      ],
+      [
+        "file",
+        11
+      ],
+      [
+        "access",
+        10
+      ],
+      [
+        "key",
+        3
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "0371ea9b3a5edd00cfaacb08c031e8ca7df08032a68c40df47d949e5cf0a5310",
+    "edit": "66857e7f0cc239169c1ccc8b10ae705d54c8f6e1522fad4b6c71173d07f96b2a",
+    "explain": "fb13a0d177fde512dc5d29cc7003ad66ef1e91ef3084cb387b7e896d1114fb42"
+  },
+  "torch": "2.14.0+cu130",
+  "transformers": "5.24.1"
+}

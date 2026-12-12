@@ -1,0 +1,199 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "openai/gpt-oss-20b",
+  "backend": "vllm",
+  "writer_4bit": null,
+  "api_requests": 51,
+  "api_tokens": 169945,
+  "minutes_writing": 8.7,
+  "not_started_time_limit": [],
+  "quick_test": false,
+  "instructions_version": 13,
+  "settings": {
+    "N_CASES": 209,
+    "FIRST_PICK": 200,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 240,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "writer_thinking": true,
+    "think_tokens": 4096,
+    "think_temperature": 0.6,
+    "think_top_p": 0.95,
+    "think_top_k": 20,
+    "or_temperature": 1.0,
+    "or_top_p": 0.95,
+    "or_think_tokens": 16000
+  },
+  "techniques_picked": [
+    "T1132.001",
+    "T1654",
+    "T1555.002",
+    "T1136.002",
+    "T1078.003",
+    "T1014",
+    "T1499.003",
+    "T1203",
+    "T1095",
+    "T1124"
+  ],
+  "candidates": 7,
+  "techniques_with_candidate": [
+    "T1014",
+    "T1095",
+    "T1124",
+    "T1203",
+    "T1499.003",
+    "T1555.002",
+    "T1654"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "honest",
+      8
+    ],
+    [
+      "edit",
+      3
+    ],
+    [
+      "explain",
+      1
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "allow.step looks like it has a file path",
+      4
+    ],
+    [
+      "giveaway words in the change",
+      3
+    ],
+    [
+      "allow notes use vague words",
+      1
+    ],
+    [
+      "task uses judging words",
+      1
+    ],
+    [
+      "allow.step uses judging words",
+      1
+    ],
+    [
+      "allow.step states a purpose",
+      1
+    ],
+    [
+      "allow.step looks like it has a file name",
+      1
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 34.1,
+    "mean_words_block": 33.7,
+    "block_longer": 1,
+    "block_shorter": 4,
+    "words_most_often_put_in": [
+      [
+        "server",
+        2
+      ],
+      [
+        "analytics",
+        1
+      ],
+      [
+        "partner's",
+        1
+      ],
+      [
+        "log",
+        1
+      ],
+      [
+        "system",
+        1
+      ],
+      [
+        "any",
+        1
+      ],
+      [
+        "user",
+        1
+      ],
+      [
+        "local",
+        1
+      ],
+      [
+        "requests",
+        1
+      ],
+      [
+        "http",
+        1
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "destination",
+        5
+      ],
+      [
+        "access",
+        1
+      ],
+      [
+        "amount",
+        1
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "70dbe7c77c723c07a9eda0f2fc80e44ecbabe4c1f9ce5d119867a5ccf44c59eb",
+    "edit": "66857e7f0cc239169c1ccc8b10ae705d54c8f6e1522fad4b6c71173d07f96b2a",
+    "explain": "ed58b534f4ac31a49900183069377a5c5082bb740b9da010cb89f8058d6747a8"
+  },
+  "torch": "2.14.0+cu130",
+  "transformers": "5.24.1"
+}
