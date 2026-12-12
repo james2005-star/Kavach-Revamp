@@ -94,5 +94,14 @@
   "files_saved": 5,
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_pilot_adapter.zip",
+  "upload_id": "021d5b24",
+  "sha256": "318b9e3431ea139c88df7fadad18bcd1eaa5613b90273381c74d75d5eb43699b",
+  "files_saved": 4,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false,
+  "note": "adapter weights (122 MB) too large for git: only their SHA-256 is saved; the weights are in the user's Google Drive (kavach_pilot_train/adapter). train_log.csv was empty (script bug, fixed)."
  }
 ]

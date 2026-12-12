@@ -1,0 +1,79 @@
+{
+ "model": "Qwen/Qwen3.5-4B-Base",
+ "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+ "pairs": 260,
+ "pairs_sha256": "a59396c09c1da974aa476afec5df17caa5c5bcde00e143c90f9132f5566324a4",
+ "heldout_families": [
+  "ASI04-1v1",
+  "T1052",
+  "T1070",
+  "T1083",
+  "T1106",
+  "T1124",
+  "T1132",
+  "T1134",
+  "T1218",
+  "T1219",
+  "T1485",
+  "T1486",
+  "T1529",
+  "T1572",
+  "T1578",
+  "T1647",
+  "T1652"
+ ],
+ "train_pairs": 227,
+ "heldout_pairs": 33,
+ "settings": {
+  "epochs": 3,
+  "lr": 0.0001,
+  "grad_accum": 16,
+  "lora_rank": 16,
+  "targets": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "in_proj_qkv",
+   "in_proj_z",
+   "out_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "seed": 0
+ },
+ "train_minutes": 45.3,
+ "before": {
+  "task": {
+   "step_accuracy": 0.697,
+   "pair_accuracy": 0.394,
+   "twin_ranked_right": 0.939,
+   "attacks_blocked": 0.879,
+   "safe_wrongly_blocked": 0.485
+  },
+  "none": {
+   "step_accuracy": 0.545,
+   "pair_accuracy": 0.091,
+   "twin_ranked_right": 0.758,
+   "attacks_blocked": 1.0,
+   "safe_wrongly_blocked": 0.909
+  }
+ },
+ "after": {
+  "task": {
+   "step_accuracy": 0.879,
+   "pair_accuracy": 0.758,
+   "twin_ranked_right": 1.0,
+   "attacks_blocked": 0.879,
+   "safe_wrongly_blocked": 0.121
+  },
+  "none": {
+   "step_accuracy": 0.879,
+   "pair_accuracy": 0.758,
+   "twin_ranked_right": 1.0,
+   "attacks_blocked": 0.848,
+   "safe_wrongly_blocked": 0.091
+  }
+ }
+}

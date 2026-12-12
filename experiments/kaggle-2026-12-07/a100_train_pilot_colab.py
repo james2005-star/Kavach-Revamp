@@ -121,7 +121,7 @@ qs = questions(train)
 total = EPOCHS * math.ceil(len(qs) / GRAD_ACCUM)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 10) * max(0.0, 1 - s / total))
 print(f"{len(qs)} training questions, {total} optimiser steps")
-log = csv.writer(open(f"{OUT}/train_log.csv", "w", newline="")); log.writerow(["step", "loss", "seconds"])
+logf = open(f"{OUT}/train_log.csv", "w", newline=""); log = csv.writer(logf); log.writerow(["step", "loss", "seconds"])
 step, run, n, t0 = 0, 0.0, 0, time.time()
 model.train()
 for ep in range(EPOCHS):
@@ -139,8 +139,8 @@ for ep in range(EPOCHS):
             if step % 10 == 0 or step == 1:
                 el = time.time() - t0
                 print(f"  step {step}/{total}  loss {run / n:.4f}  {el / 60:.1f} min, ~{el / step * (total - step) / 60:.0f} min left", flush=True)
-                log.writerow([step, round(run / n, 4), round(el)]); run, n = 0.0, 0
-train_min = (time.time() - t0) / 60
+                log.writerow([step, round(run / n, 4), round(el)]); logf.flush(); run, n = 0.0, 0
+logf.close(); train_min = (time.time() - t0) / 60
 model.save_pretrained(f"{OUT}/adapter")
 
 print("\n[3/3] Held-out check AFTER training ...")
