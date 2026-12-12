@@ -120,5 +120,14 @@
   "files_saved": 3,
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": false
+ },
+ {
+  "zip": "a100_level2_results.zip (Level 2 same-step-two-tasks pairs; gpt-oss-120b writer, Ministral-3-14B judge)",
+  "upload_id": "f778e022",
+  "sha256_prefix": "394e2109b2ff29b3",
+  "files_saved": 3,
+  "example_secrets_redacted": 2,
+  "benchmark_download_cache_left_out": false,
+  "note": "942 written, 357 kept"
  }
 ]
