@@ -30,7 +30,8 @@ gpu = subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv,nohe
 print(f"GPU: {gpu or 'NONE'}   free disk: {free_gb:.0f} GB")
 if not gpu or "80" not in gpu:
     sys.exit("Needs an A100 80 GB. Runtime > Change runtime type > A100, then run again.")
-if free_gb < 65:
+cached = os.path.isdir(os.path.expanduser("~/.cache/huggingface/hub/models--openai--gpt-oss-120b"))
+if free_gb < 65 and not cached:
     sys.exit(f"Only {free_gb:.0f} GB free; the 120b model needs about 65 GB. Runtime > Disconnect and delete runtime, then run again.")
 
 pdfs = sorted(glob.glob("/content/*OWASP*Agentic*.pdf") + glob.glob("/content/drive/MyDrive/*OWASP*Agentic*.pdf"))
