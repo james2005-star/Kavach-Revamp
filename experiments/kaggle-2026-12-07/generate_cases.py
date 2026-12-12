@@ -217,11 +217,11 @@ if QUICK_TEST:
     WRITER_4BIT = JUDGE_4BIT = False
     N_CASES, MAX_TRIES, RUN = 1, 2, "both"
     BACKEND = "local"
-assert BACKEND in ("openrouter", "groq", "local"), BACKEND
+assert BACKEND in ("openrouter", "groq", "vllm", "local"), BACKEND
 assert JUDGE_BACKEND in ("openrouter", "groq", "sarvam", "vllm", "local"), JUDGE_BACKEND
 OR_KEY = ""
 KEYS = {}                 # provider -> API key
-WRITER_NAME = {"openrouter": OR_MODEL, "groq": GROQ_MODEL}.get(BACKEND, MODEL)
+WRITER_NAME = {"openrouter": OR_MODEL, "groq": GROQ_MODEL, "vllm": os.environ.get("CASES_VLLM_MODEL", "")}.get(BACKEND, MODEL)
 API_WRITER = BACKEND if BACKEND in API else "openrouter"   # the fix round always rewrites through an API
 assert RUN in ("write", "judge", "both", "fix", "full"), RUN
 
