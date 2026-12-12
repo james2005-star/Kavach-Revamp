@@ -272,7 +272,8 @@ def serve(model, args, wait_min=60):
     print(f"Starting {model} (first time: download, then load) ...", flush=True)
     while True:
         try:
-            urllib.request.urlopen(URL.replace("/chat/completions", "/models"), timeout=5).read(); break
+            urllib.request.urlopen(urllib.request.Request(URL.replace("/chat/completions", "/models"),
+                                   headers={"Authorization": "Bearer local"}), timeout=5).read(); break
         except Exception:
             if p.poll() is not None:
                 t = open(log.name).read()
