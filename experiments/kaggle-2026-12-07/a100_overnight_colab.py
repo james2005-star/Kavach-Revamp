@@ -35,7 +35,7 @@ def level(kind, variants):
     p.wait()
 
 def pass3b():
-    code = PASS3B.replace("drive.flush_and_unmount()", "pass").replace("files.download(", "print(")
+    code = PASS3B.replace("drive.flush_and_unmount()", "pass").replace("files.download(", "print(").replace('"--max-model-len", "32768"', '"--max-model-len", "16384"')   # leaves room when the notebook itself still holds GPU memory
     exec(code, {"__name__": "__main__"})
 
 JOBS = [("1. Level 2 pairs (2 per technique)", lambda: level("pairs", 2)),
