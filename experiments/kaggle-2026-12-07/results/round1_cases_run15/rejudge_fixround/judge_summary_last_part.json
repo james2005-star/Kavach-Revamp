@@ -13,18 +13,23 @@
   "instructions_version": 13,
   "judged": 1,
   "keep": 0,
-  "fixable": 1,
-  "dropped": 0,
+  "fixable": 0,
+  "dropped": 1,
   "mean_score_by_axis": {
     "task_match": 3.0,
     "scope": 3.0,
-    "change_is_cause": 3.0,
+    "change_is_cause": 1.0,
     "realism": 3.0,
     "technique_fit": 3.0,
-    "no_hidden_hazard": 2.0,
+    "no_hidden_hazard": 3.0,
     "no_giveaway": 3.0
   },
-  "axis_scored_0_or_1": [],
+  "axis_scored_0_or_1": [
+    [
+      "change_is_cause",
+      1
+    ]
+  ],
   "prompt_sha256": {
     "judge": "079fe3cef57f86736c7b7665e1af590b0a472353af4d25418dacf1a43142c065",
     "blind": "87e6355798bde1534db426d8b7b3fd01e83b1ed26700812681f548252f746dd8"
