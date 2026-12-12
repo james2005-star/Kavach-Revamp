@@ -112,5 +112,13 @@
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": false,
   "note": "same 17,823 questions as the 5060 run (that run's 17,844 rows include 21 duplicate rows from a stop-resume); 98.7% identical verdicts"
+ },
+ {
+  "zip": "bench_after_pilot_results.zip (A100 after run, plain text, pilot adapter)",
+  "upload_id": "a34b0592",
+  "sha256": "5500fc262361ef2a4b6ad7cf4795896f883be63cbe599ca8f43ca6e2eac5105e",
+  "files_saved": 3,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false
  }
 ]
