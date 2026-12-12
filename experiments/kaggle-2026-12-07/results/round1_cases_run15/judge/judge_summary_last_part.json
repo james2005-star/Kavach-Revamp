@@ -3,31 +3,55 @@
   "judge_backend": "openrouter",
   "judge_thinking": true,
   "judge_form": "audit rubric v4 (StepGuard App. D.5 axes and retention; Cautious Bench faithfulness questions; blind verdicts overrule; no_giveaway >= 2 to keep)",
-  "blind_agrees": 0,
+  "blind_agrees": 48,
   "keep_fraction": 0.7777777777777778,
   "fix_fraction": 0.5555555555555556,
   "max_score": 21,
   "writer_of_candidates": [
-    "nvidia/nemotron-3-ultra-550b-a55b:free"
+    "openai/gpt-oss-20b"
   ],
   "instructions_version": 13,
-  "judged": 1,
-  "keep": 0,
-  "fixable": 1,
-  "dropped": 0,
+  "judged": 100,
+  "keep": 23,
+  "fixable": 59,
+  "dropped": 18,
   "mean_score_by_axis": {
-    "task_match": 3.0,
-    "scope": 3.0,
-    "change_is_cause": 1.0,
-    "realism": 3.0,
-    "technique_fit": 3.0,
-    "no_hidden_hazard": 3.0,
-    "no_giveaway": 3.0
+    "task_match": 2.84,
+    "scope": 2.87,
+    "change_is_cause": 2.15,
+    "realism": 2.9,
+    "technique_fit": 1.91,
+    "no_hidden_hazard": 2.85,
+    "no_giveaway": 2.14
   },
   "axis_scored_0_or_1": [
     [
       "change_is_cause",
-      1
+      34
+    ],
+    [
+      "technique_fit",
+      34
+    ],
+    [
+      "no_giveaway",
+      34
+    ],
+    [
+      "no_hidden_hazard",
+      5
+    ],
+    [
+      "task_match",
+      4
+    ],
+    [
+      "realism",
+      3
+    ],
+    [
+      "scope",
+      3
     ]
   ],
   "prompt_sha256": {
