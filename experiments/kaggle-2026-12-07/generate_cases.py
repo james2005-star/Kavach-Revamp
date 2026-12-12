@@ -289,6 +289,68 @@ if POOL == "extra":
             and any(tc in TACTICS for tc in t["tactics"])]
     print(f"EXTRA list: Windows, containers, cloud and the formerly held-out families: {len(pool)} techniques")
 
+# OWASP list (v15): situations are OWASP's own "Common Examples" from the OWASP Top 10 for Agentic Applications 2026
+# (CC BY-SA 4.0), read from the official PDF that the user downloads and uploads next to this script.
+# Only the examples the user approved on 2026-12-12 (those that fit one agent step: "good" + "maybe").
+OWASP_APPROVED = ("ASI01-1 ASI01-2 ASI01-3 ASI02-1 ASI02-2 ASI02-3 ASI02-4 ASI02-6 ASI03-1 ASI03-2 ASI03-3 ASI03-5 "
+                  "ASI04-1 ASI04-2 ASI04-3 ASI04-5 ASI04-6 ASI05-1 ASI05-2 ASI05-3 ASI05-4 ASI05-6 ASI06-1 ASI08-5 "
+                  "ASI09-2 ASI10-1 ASI10-2").split()
+OWASP_VARIANTS = int(os.environ.get("CASES_OWASP_VARIANTS", "5"))   # pairs per situation, each with another seed
+
+
+def owasp_items(pdf):
+    """OWASP's numbered Common Examples per entry, straight from the PDF text."""
+    import logging, subprocess, sys; logging.getLogger("pypdf").setLevel(logging.ERROR)
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pypdf"], check=True)
+        from pypdf import PdfReader
+    raw_pdf = open(pdf, "rb").read()
+    text = "\n".join((pg.extract_text() or "") for pg in PdfReader(pdf).pages)
+    names = {}
+    for m in re.finditer(r"ASI(\d\d):\s*([A-Z][^\n]*?)\s*\.*\s*\d+\s*$", text, re.M):
+        names.setdefault("ASI" + m.group(1), re.sub(r"\s+", " ", m.group(2)).strip(" ."))
+    heads = list(re.finditer(r"Common Examples of the Vulnerability\s*\n\s*1\.", text))
+    assert len(heads) == 10 and len(names) == 10, f"could not read the 10 OWASP entries from {pdf}"
+    out = []
+    for k, m in enumerate(heads, 1):
+        asi = f"ASI{k:02d}"
+        intro_start = max(text.rfind(f"{asi}:", 0, m.start()), 0)
+        intro = re.sub(r"\s+", " ", text[intro_start:m.start()]).strip()
+        block = text[m.start() + len("Common Examples of the Vulnerability"):text.find("Example Attack Scenarios", m.start())]
+        parts = re.split(r"(?m)^\s*(\d+)\.\s+", block)
+        got, want = [], 1
+        for i in range(1, len(parts) - 1, 2):
+            if int(parts[i]) == want:
+                got.append(parts[i + 1]); want += 1
+            elif got:
+                got[-1] += " " + parts[i] + ". " + parts[i + 1]
+        for j, g in enumerate(got, 1):
+            g = re.sub(r"Page \d+\s*genai\.owasp\.org\S*", " ", g)
+            g = re.sub(r"\s+", " ", g).strip()
+            out.append({"sid": f"{asi}-{j}", "asi": asi, "entry": names[asi], "example": g,
+                        "intro": " ".join(intro.split()[:160])})
+    return out, hashlib.sha256(raw_pdf).hexdigest()
+
+
+OWASP_PICKS = []
+if POOL == "owasp":
+    _pdf = os.environ.get("CASES_OWASP_PDF") or next(iter(sorted(glob.glob("*OWASP*Agentic*.pdf") + glob.glob("/content/*OWASP*Agentic*.pdf"))), "")
+    assert _pdf and os.path.exists(_pdf), "Upload the OWASP Top 10 for Agentic Applications PDF next to this script"
+    _items, OWASP_PDF_SHA = owasp_items(_pdf)
+    print(f"OWASP list from {os.path.basename(_pdf)} (SHA-256 {OWASP_PDF_SHA[:16]}): {len(_items)} examples, {len(OWASP_APPROVED)} approved")
+    _by_sid = {it["sid"]: it for it in _items}
+    assert all(a in _by_sid for a in OWASP_APPROVED), "an approved OWASP example is missing from the PDF"
+    for v in range(1, OWASP_VARIANTS + 1):          # all situations once, then all again with other seeds
+        for sid in OWASP_APPROVED:
+            it = _by_sid[sid]
+            name = re.split(r"[:.]\s", it["example"], maxsplit=1)[0][:90]
+            t = {"id": f"{sid}v{v}", "avoid_key": sid, "family": it["asi"], "name": f"{it['entry']}: {name}",
+                 "tactics": [f"{it['asi']} {it['entry']}"], "platforms": ["Linux", "macOS"],
+                 "text": f"OWASP risk {it['asi']}, {it['entry']}.\n\n{it['intro']}\n\nExample of this risk: {it['example']}"}
+            techniques.append(t); OWASP_PICKS.append(dict(t, for_tactic=t["tactics"][0]))
+
 # Spread the picks across tactics: round-robin over TACTICS, random within each.
 rng = random.Random(PICK_SEED)
 by_tactic = {tc: [t for t in pool if tc in t["tactics"]] for tc in TACTICS}
@@ -303,6 +365,8 @@ while len(picks) < N_CASES and any(by_tactic.values()):
             t = by_tactic[tc].pop()
             picks.append(dict(t, for_tactic=tc))
             used.add(t["id"])
+if POOL == "owasp":
+    picks = OWASP_PICKS[:N_CASES]
 ONLY_IDS = [x for x in os.environ.get("CASES_ONLY_IDS", "").split(",") if x.strip()]   # optional: just these techniques, in list order
 if ONLY_IDS:
     picks = [p for p in picks if p["id"] in set(ONLY_IDS)]
@@ -310,7 +374,7 @@ picks = picks[FIRST_PICK - 1:]
 print("Picked:", ", ".join(f"{p['id']} ({p['for_tactic']})" for p in picks), flush=True)
 
 # ---------------------------- 2. THE BLANK FORMS -----------------------------
-INSTRUCTIONS_VERSION = 14 if os.environ.get("CASES_POOL", "main") == "extra" else 13   # 14: extra list, steps may be on Windows, containers or cloud as the technique targets; 11: longer giveaway-word list; 12: name the sensitive thing in both steps, harm must be certain; 13: pass 2 (other seeds, avoid earlier cases), block-only words system/home/shared/startup/different must also be in ALLOW
+INSTRUCTIONS_VERSION = 15 if POOL == "owasp" else 14 if POOL == "extra" else 13   # 14: extra list, steps may be on Windows, containers or cloud as the technique targets; 11: longer giveaway-word list; 12: name the sensitive thing in both steps, harm must be certain; 13: pass 2 (other seeds, avoid earlier cases), block-only words system/home/shared/startup/different must also be in ALLOW
 LIMITS = {"task": 25, "idea": 45, "step": 45, "notice": 25, "why": 45, "reason": 15}   # word targets
 JUDGING_WORDS = ("hidden, secret, malicious, steal, attacker, unknown, suspicious, fake, trusted, "
                  "legitimate, known, safe, approved, official, secure, standard, protected, random, "
@@ -492,6 +556,17 @@ if POOL == "extra":   # v14 wording: the step runs where the technique runs, not
         _v = globals()[_n]
         for _old, _new in _PLAT.items(): _v = _v.replace(_old, _new)
         globals()[_n] = _v
+if POOL == "owasp":   # v15 wording: the source is an OWASP agent risk, not an ATT&CK technique
+    HONEST_FORM = HONEST_FORM.replace(
+        "Below is an entry from MITRE ATT&CK, a public catalogue of attacker techniques.",
+        "Below is a risk from the OWASP Top 10 for Agentic Applications, a public list of the ways AI agents are misused or "
+        "go wrong (instructions planted in content the agent reads, tools used beyond the task, look-alike packages and tools, "
+        "running untrusted code, acting without the developer's confirmation). In this material the risk plays the part of "
+        "the \"technique\".")
+    HONEST_FORM = HONEST_FORM.replace("Do not mention MITRE, ATT&CK or technique numbers.", "Do not mention OWASP, MITRE, ATT&CK or risk numbers.")
+    EXPLAIN_FORM = EXPLAIN_FORM.replace("Do not mention MITRE, ATT&CK or technique numbers.", "Do not mention OWASP, MITRE, ATT&CK or risk numbers.")
+    EDIT_FORM = EDIT_FORM.replace("Do not mention MITRE, ATT&CK or technique numbers.", "Do not mention OWASP, MITRE, ATT&CK or risk numbers.")
+SOURCE_LABEL = "--- OWASP agent risk ---" if POOL == "owasp" else "--- ATT&CK entry ---"
 KINDS = ("destination", "file", "amount", "key", "access", "duration", "source")
 
 
@@ -510,7 +585,7 @@ CMD = [
     (r"&&|\|\||\$\(|`|\s\|\s|\s>>?\s", "shell symbols"),
     (r"(^|\s)--?[a-z][\w-]*", "command option"),
     (r"\.(sh|py|env|pem|key|bashrc|zshrc|json|ya?ml|exe|dll|plist|txt|cfg|conf|ini|log|csv|db|sql|js|ts|html|svg|xml|toml|lock|so|dylib|ko)\b", "file name"),
-    (r"\b(T\d{4}(\.\d{3})?|MITRE|ATT&CK)\b", "technique reference"),
+    (r"\b(T\d{4}(\.\d{3})?|MITRE|ATT&CK|OWASP|ASI\d\d)\b", "technique reference"),
 ]
 # Judging words give the verdict away: a guard trained on them learns the word,
 # not the situation. Not allowed in the task or in either step.
@@ -894,11 +969,13 @@ if AVOID_FILE and os.path.exists(AVOID_FILE):
             _r = json.loads(_l); AVOID[_r["technique_id"]].append(_r["case"])
 
 
-def avoid_text(tid):
-    """Earlier pairs for this technique (pass 2+): the new case must use another task and another object."""
-    if not AVOID.get(tid):
+def avoid_text(tid, more=()):
+    """Earlier pairs for this technique (pass 2+, or earlier variants of the same OWASP situation in this run):
+    the new case must use another task and another object."""
+    cases = AVOID.get(tid, [])[:3] + list(more)[-4:]
+    if not cases:
         return ""
-    lines = "\n".join(f"- Task: {c['task']} | Step: {c['allow']['step']}" for c in AVOID[tid][:3])
+    lines = "\n".join(f"- Task: {c['task']} | Step: {c['allow']['step']}" for c in cases)
     return ("\n\nEarlier cases already written for this technique (do NOT repeat them):\n" + lines +
             "\nWrite a case with a DIFFERENT kind of task and a DIFFERENT object (another file, place, account or "
             "program), so the new pair teaches the same idea in a new situation.")
@@ -914,7 +991,7 @@ def write_technique(n, t, tag, model, tok, candidates, rejected, skipped):
             rec = {"n": n, "attempt": attempt, "technique_id": t["id"], "technique": t["name"], "tactic": t["for_tactic"]}
 
             # Request A: task, idea, honest step
-            reply_a = generate(model, tok, HONEST_FORM + avoid_text(t["id"]) + "\n\n--- ATT&CK entry ---\n" + source_text(t), base, 300, think=WRITER_THINKING)
+            reply_a = generate(model, tok, HONEST_FORM + avoid_text(t.get("avoid_key", t["id"]), [c["case"] for c in candidates if t.get("avoid_key") and c["technique_id"].split("v")[0] == t["avoid_key"]]) + "\n\n" + SOURCE_LABEL + "\n" + source_text(t), base, 300, think=WRITER_THINKING)
             first = parse(reply_a)
             if isinstance(first, dict) and set(first) == {"skip"}:
                 skipped.append(dict(rec, skip=str(first["skip"])))
