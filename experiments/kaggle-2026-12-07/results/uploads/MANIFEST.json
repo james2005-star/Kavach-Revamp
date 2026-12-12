@@ -103,5 +103,14 @@
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": false,
   "note": "adapter weights (122 MB) too large for git: only their SHA-256 is saved; the weights are in the user's Google Drive (kavach_pilot_train/adapter). train_log.csv was empty (script bug, fixed)."
+ },
+ {
+  "zip": "bench_before_results_2.zip (A100 before run, plain text, untrained)",
+  "upload_id": "5f673046",
+  "sha256": "e29c5d03b97b8e3e531116810a9014e906974836c2d0910e87ccfe4eb743fdc0",
+  "files_saved": 3,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false,
+  "note": "same 17,823 questions as the 5060 run (that run's 17,844 rows include 21 duplicate rows from a stop-resume); 98.7% identical verdicts"
  }
 ]
