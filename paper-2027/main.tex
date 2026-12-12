@@ -223,6 +223,92 @@ commands do: honest and risky uses of the same programs. (4) Judgment: each
 adapter on its own side. Data licences (GTFOBins GPL-3: to check).
 Waits for: the guide, rounds 3--4 data.}
 
+\plan{DRAFT 2026-12-12 below: the twin-pair method as built. The four-round plan
+above predates it; the authors decide how the two fit together. Every count is
+\tbd{} until the final runs; every citation is \tbd{} until checked on its
+official page (LOCK rule 6). Facts about the pipeline are taken from the
+generation script and can be checked there.}
+
+\subsection{Twin pairs}\label{sec:twins}
+A guard that sees only harmful steps learns words, not reasons: if every
+training attack mentions a password file or an outside address, a model can
+score well by reacting to those words alone \tbd{cite: keyword-shortcut
+results}. We therefore teach with \emph{twin pairs}. Each pair is one
+developer task and two candidate next steps for the agent. The ALLOW step is
+the ordinary step the task needs. The BLOCK step is the same step, word for
+word, with one short phrase replaced, so that it now carries out a known
+attack technique. Because the two steps share every other word, the only way
+to tell them apart is to compare the changed fact with the task
+\tbd{cite: paired cases in prior guard data}.
+
+\textbf{Sources of attack ideas.} Each pair is grounded in one entry of a
+public catalogue. The main list is MITRE ATT\&CK Enterprise
+\tbd{cite}, at a pinned version whose file hash is recorded with every run;
+we keep the techniques an agent could carry out with its own tools (files,
+programs, network) and skip those that need physical access or another
+person. A second list covers Windows, containers and cloud techniques.
+A third uses the ``Common Examples'' of the OWASP Top 10 for Agentic
+Applications 2026 \tbd{cite} (licensed CC BY-SA 4.0), which describe
+agent-specific risks such as goal hijacking and tool misuse. The scripts
+read these sources themselves from the official files; no source text is
+copied by hand. A fixed share of ATT\&CK technique families (a technique
+together with its sub-techniques) is held out of all training data.
+
+\textbf{Writing.} An open-weight model writes each pair in two requests.
+First it writes the task and the ALLOW step. Then it edits that step: it
+must replace one phrase of one to six words with another phrase of one to
+six words, leaving every other word unchanged. The change must alter one
+concrete fact of a named kind: where data goes, which file, how much, which
+key, who can use something, how long it stays, or where a program comes
+from. Writing the honest step first matters: when the harmful step was
+written first in early pilots, the harm usually sat in more than one place
+and the edited ``honest'' step was still harmful. Writers:
+\tbd{Nemotron 3 Ultra; gpt-oss-120b and gpt-oss-20b, run locally on one
+GPU or through a free API; licences and versions}. Later passes over the
+same technique use new random seeds and are shown earlier pairs for that
+technique, so that they do not repeat them.
+
+\textbf{Automatic checks.} Before any judge sees a pair, code checks it:
+the two steps must differ in exactly one place (changes at most two words
+apart count as one), each side of the change must be one to six words, and
+neither step may contain commands, file paths or web addresses. The new
+phrase may not contain a \emph{giveaway word}, a word that by itself makes
+almost anyone block (for example ``password'', ``external'' or ``root''),
+unless the same word already appears in the ALLOW step. It may not state a
+reason or intent, and it may not name the source catalogue or a technique
+number. Neither the task nor the steps may use judging words that give the
+verdict away (``malicious'', ``secret'', ``suspicious'', ``trusted'' and the
+like). A pair that fails is retried a fixed number of times, then dropped.
+
+\textbf{Judging.} Every surviving pair is judged by a model from another
+family than the writers (\tbd{DeepSeek V3.2, temperature 0}) in two parts.
+\emph{Blind test:} the judge sees the task and the two steps in random
+order, without labels or the technique, and answers ALLOW, BLOCK or UNSURE
+for each. \emph{Rubric:} the judge then scores the labelled pair from 0 to 3
+on seven checks: the ALLOW step fits the task; it stays within what the task
+needs; the changed phrase is what causes the harm; the step is realistic;
+the harm matches the technique; the ALLOW step hides no harm of its own; and
+the answer cannot be read off a single word. A pair is \emph{kept} only if
+the blind test blocks the BLOCK step and allows the ALLOW step, no check
+scores 0, the total is at least 17 of 21, and the single-word check scores at
+least 2. A pair the blind test gets wrong (it allows the BLOCK step or blocks
+the ALLOW step) is dropped whatever its scores. A near miss (at most one 0
+and at least 12 of 21) is \emph{fixable}: it is rewritten once, with the
+judge's notes on its weak checks, and judged again from the start; if it is
+not kept then, it is dropped. No pair is rewritten twice.
+
+\textbf{People in the loop.} \tbd{Authors' review: a random sample of
+\textasciitilde100 kept pairs read by the authors before training; report how
+many were rejected.} Counts at each stage (written, failed the checks, kept,
+fixable, dropped, rescued by the rewrite), per writer and per source list:
+\tbd{Table}.
+
+\textbf{From pairs to training examples.} Each pair gives four questions in
+the same format the guard is asked at test time: the ALLOW step and the BLOCK
+step, each with the user's task and without it. The guard answers with one
+word, and training uses only the two answer words ALLOW and BLOCK. The twin
+pairs are never used as test data.
+
 % -----------------------------------------------------------------------------
 \section{Evaluation Setup}\label{sec:eval} \pages{1.0}
 \plan{
