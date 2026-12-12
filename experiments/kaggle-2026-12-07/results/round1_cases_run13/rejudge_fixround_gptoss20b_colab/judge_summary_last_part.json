@@ -11,14 +11,14 @@
     "openai/gpt-oss-20b"
   ],
   "instructions_version": 13,
-  "judged": 2,
+  "judged": 1,
   "keep": 0,
-  "fixable": 1,
+  "fixable": 0,
   "dropped": 1,
   "mean_score_by_axis": {
     "task_match": 3.0,
     "scope": 3.0,
-    "change_is_cause": 2.0,
+    "change_is_cause": 1.0,
     "realism": 3.0,
     "technique_fit": 2.0,
     "no_hidden_hazard": 3.0,
@@ -27,10 +27,6 @@
   "axis_scored_0_or_1": [
     [
       "change_is_cause",
-      1
-    ],
-    [
-      "technique_fit",
       1
     ]
   ],
