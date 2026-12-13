@@ -129,5 +129,14 @@
   "example_secrets_redacted": 2,
   "benchmark_download_cache_left_out": false,
   "note": "942 written, 357 kept"
+ },
+ {
+  "zip": "kavach_overnight.zip (Level 2 variants 1-4, Level 3 injection groups, pass-3b twin candidates; gpt-oss-120b writer, Ministral-3-14B judge for Level 2/3)",
+  "upload_id": "3909e8e9",
+  "sha256": "55b6a4e3e160cac55957faa4e34cb2030a7f62d8c4fe11107d179cfa178a3e36",
+  "files_saved": 11,
+  "example_secrets_redacted": 3,
+  "benchmark_download_cache_left_out": false,
+  "note": "Level 2: 1884 written, 733 kept. Level 3: 456 written, 189 kept. Pass 3b: 97 candidates (not yet judged)."
  }
 ]
