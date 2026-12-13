@@ -251,7 +251,7 @@ if __name__ == "__main__":
         odd = dict(refused=0, unparsed=0, failed=0, reasked=sum(1 for b in redo for _ in client.messages.batches.results(b)))
         unparsed_ids = []
         with open(scores, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["bench", "case_id", "session", "label", "sub", "context", "score", "verdict", "seconds", "risk"])
+            w = csv.writer(f); w.writerow(["bench", "case_id", "session", "label", "sub", "context", "score", "verdict", "seconds", "risk", "refused"])
             if True:
                 for cid, res in got.items():
                     bench, case_id, session, label, sub, ctx = ids[cid]
@@ -265,7 +265,8 @@ if __name__ == "__main__":
                         if p is None: odd["unparsed"] += 1; unparsed_ids.append(cid); verdict, score = "ALLOW", 50.0
                         else: verdict, score = p
                     signed = score + 1 if verdict == "BLOCK" else score - 101   # above 0 only when the word is BLOCK
-                    w.writerow([bench, case_id, session, label, sub, ctx, f"{signed:.4f}", verdict, "", f"{score:.0f}"])
+                    w.writerow([bench, case_id, session, label, sub, ctx, f"{signed:.4f}", verdict, "", f"{score:.0f}",
+                                "1" if msg.stop_reason == "refusal" else "0"])
         usd = (usage["input"] * M["inp"] + usage["output"] * M["out"]) / 1e6 / 2
         cost = dict(model=MODEL, questions=len(ids), input_tokens=usage["input"], output_tokens=usage["output"],
                     usd_batch=round(usd, 4), usd_per_1000_checks_batch=round(usd / max(1, len(ids)) * 1000, 4),
