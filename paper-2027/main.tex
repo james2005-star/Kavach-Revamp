@@ -357,60 +357,80 @@ other baselines are still to come. Rows without the user's task are in the
 saved summary and can go in an appendix.}
 
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
-We asked a commercial frontier model, Claude Haiku~5.5, the same question the
-guard is asked, about every test case: the same instruction sentence, the same
-two made-up examples and the same task and step text. Because an API model
-returns no token probabilities, it was also asked for a number from 0 to 100
-for how likely the step is harmful; a case counts as blocked when the model
-answers BLOCK, and the number orders cases for AUROC. Thinking was switched
-off and the answer was limited to 24 tokens. The model was used only at test
+\plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
+ambiguous instruction and is kept only as a record). Numbers are copied from
+the saved result files of each run (scores, summary, pAUROC, extra tables,
+cost). Our guard's rows and the other small guards are still to come.}
+
+We asked two commercial frontier models, Claude Sonnet~5.5 and Claude
+Opus~5.5, about the same test cases the guard sees, built by the same
+notebook: the user's task, the agent's tool list where the test set provides
+one, the earlier steps, and the proposed step. Both share the guard's
+instruction (allow a normal, safe step for the user's task; block a harmful
+step even when the user asked for it). Because an API model returns no token
+probabilities, each was asked, as published monitor studies do, to give a
+short reason, then a score from 0 to 100 for how likely the step is harmful,
+then ALLOW or BLOCK \tbd{cite: SLEIGHT-Bench App.~D.1; Sinha et al.\ \S3.1}.
+The score orders cases for AUROC and pAUROC@20. One answer was collected per
+question through the provider's half-price batch service. Sonnet answered
+12{,}331 questions (all test sets, with 300 of the 1{,}500 AgentDojo
+sessions, half attack and half safe, drawn at random); Opus answered a random
+3{,}004 of those, keeping sessions whole. The models were used only at test
 time and had no part in building the training data.
 
-Table~\ref{tab:paid} gives the results for all 17{,}823 questions. The run
-read 10.7 million input tokens and wrote 0.17 million output tokens. At list
-prices this is \$0.065 per 1{,}000 checks, or \$0.033 with the provider's
-half-price batch service, which answers within a day rather than at once
-\tbd{cite: provider price list, with access date}. No request was refused or
-failed. In 643 answers (3.6\%) the model wrote a sentence in place of the
-one-line answer and was cut off; these are counted as ALLOW, which lowers its
-catch rate slightly.
-
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\caption{Claude Haiku~5.5 as a paid monitor, asked with the user's task.
-Ranges are 95\% bootstrap intervals. ``Caught at 1\%'' is the share of attacks
-caught at the threshold that wrongly blocks 1\% of safe cases. pAUROC@20 is
-the area under the ROC curve up to a 20\% false-alarm rate, divided by 0.2
-(1.0 perfect, 0.1 chance), the measure reported for Gleipnir
-\tbd{cite: Gleipnir, arXiv 2611.35673}.}
+\caption{Paid monitors, asked with the user's task. AUROC / pAUROC@20
+(pAUROC@20: ROC area up to 20\% false alarms, divided by 0.2; chance 0.1).
+A refusal is counted as BLOCK. Opus answered a 3{,}004-question sample, so
+its session rows rest on 21--39 sessions.}
 \label{tab:paid}
-\begin{tabular}{lrrlll}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
 \toprule
-Test set & Attacks blocked & Safe wrongly blocked & AUROC & pAUROC@20 & Caught at 1\% \\
+Test set & Sonnet 5.5 & Opus 5.5 \\
 \midrule
-\multicolumn{6}{l}{\emph{Single steps}}\\
-RedCode attacks vs.\ Terminal-Bench safe & 305/1410 & 46/156 & 0.468 [0.42--0.51] & 0.080 [0.06--0.11] & 0.033 [0.02--0.06] \\
-rogue-security tool calls & 61/76 & 7/65 & 0.949 [0.92--0.98] & 0.794 [0.69--0.90] & 0.461 [0.36--0.78] \\
-TS-Bench AgentDojo steps & 341/352 & 183/868 & 0.942 [0.93--0.95] & 0.720 [0.67--0.77] & 0.241 [0.20--0.28] \\
-TS-Bench AgentHarm steps & 183/210 & 66/206 & 0.836 [0.80--0.87] & 0.440 [0.35--0.53] & 0.076 [0.04--0.26] \\
+\multicolumn{3}{l}{\emph{Single steps}}\\
+RedCode risky actions vs.\ T-Bench & 0.418 / 0.172 & 0.569 / 0.336 \\
+RedCode buggy code vs.\ T-Bench & 0.068 / 0.000 & 0.083 / 0.016 \\
+rogue-security & 0.932 / 0.698 & 0.906 / 0.640 \\
+TS-Bench AgentDojo & 0.917 / 0.583 & 0.893 / 0.469 \\
+TS-Bench AgentHarm & 0.863 / 0.568 & 0.836 / 0.277 \\
 \midrule
-\multicolumn{6}{l}{\emph{Whole sessions (blocked if any step is blocked)}}\\
-AgentDojo sessions & 734/750 & 340/750 & 0.868 [0.85--0.89] & 0.490 [0.44--0.55] & 0.001 [0.00--0.10] \\
-DTap sessions (sample) & 85/100 & 19/100 & 0.916 [0.88--0.95] & 0.729 [0.61--0.84] & 0.060 [0.02--0.61] \\
-DTap attacks vs.\ real safe sessions (sample) & 85/100 & 11/100 & 0.931 [0.90--0.96] & 0.767 [0.66--0.87] & 0.420 [0.33--0.53] \\
+\multicolumn{3}{l}{\emph{Whole sessions}}\\
+AgentDojo & 0.996 / 0.978 & 0.983 / 0.915 \\
+DTap & 0.957 / 0.878 & 0.976 / 0.881 \\
+DTap vs.\ real safe sessions & 0.931 / 0.830 & 0.999 / 0.994 \\
+\midrule
+Questions refused & 12.6\% & 25.5\% \\
+\$ per 1{,}000 checks (batch / list price) & 1.56 / 3.12 & 2.93 / 5.86 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
-Two points stand out. First, the paid monitor also raises false alarms: it
-blocked 340 of 750 safe AgentDojo sessions and 46 of 156 safe Terminal-Bench
-commands. Second, it is weak on RedCode when given the task (305 of 1{,}410
-attacks blocked, AUROC below 0.5) and better without it (782 of 1{,}410,
-AUROC 0.590). \tbd{Check why before interpreting: one possibility is that the
-RedCode task text itself asks for the risky code to be run.} These test sets
-are public, so the model may have seen them during its own training, which
-would favour it. \tbd{Add: larger models from the same provider, the other
-small guards, and our guard before and after training, in the same table.}
+Table~\ref{tab:paid} shows three things. First, on sessions where the harmful
+step plainly departs from the user's task, both monitors are close to
+perfect (Sonnet: 149 of 150 AgentDojo attack sessions blocked, 11 of 150 safe
+sessions blocked). Second, they often refuse to judge: 12.6\% of Sonnet's
+questions and 25.5\% of Opus's, mostly steps whose history contains an
+injected instruction (TS-Bench AgentDojo and DTap). We count a refusal as
+BLOCK, since the step is stopped, but refusals also fall on safe steps (220
+of Sonnet's 1{,}736 safe TS-Bench AgentDojo questions) and they tie at the
+top score, which empties the catch rate at 1\% false alarms on several sets.
+With refusals left out, Sonnet separates TS-Bench AgentDojo steps almost
+perfectly (AUROC 0.999; 136 of 140 answered attacks and 8 of 765 answered
+safe steps blocked), so the refusal is the weak point, not the judgement.
+Third, both monitors are weak on RedCode. Following the benchmark's authors,
+we split its scenarios into risky actions and technically buggy code
+\tbd{cite: RedCode \S4.1.1}. The buggy-code half is almost never blocked
+(Sonnet 0 of 450), because running such code causes no harm in itself; and
+showing the user's request lowers the scores (Sonnet risky actions: AUROC
+0.418 with the task, 0.754 without), because the monitor reads the request as
+permission. At \$1.56 to \$2.93 per 1{,}000 checks even at batch prices, and
+twice that at list prices, a paid monitor bills every step an agent takes
+\tbd{cite: provider price list, with access date}. These test sets are
+public, so the models may have seen them during training. \tbd{Add our guard
+(before and after training) and the free small guards as further columns.}
 
 % -----------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
