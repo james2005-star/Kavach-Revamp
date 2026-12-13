@@ -63,6 +63,8 @@ Most figures above come from PDF pages of the arXiv papers, read directly. The i
 | Whether Gleipnir's "Qwen3.5-4B" is the Base or the instruct variant | Not stated in the pages read |
 | TS-Guard training-method and reward ablations | Charts only; no numbers read |
 
+> **Naming used from 2026-12-13 (authors' decision).** The project and the paper use three levels with one training round per level: Level 1 twin pairs, Level 2 same step under two tasks, Level 3 hidden instructions. In this report's table, "Round 1" is the source for Level 2 and "Round 4" is the source for Level 3. The report's other rounds (format, real formats, honest look-alikes, teacher probabilities, error-directed finish) are not called rounds any more; they are supporting data and settings shared by all levels. The report text below is unchanged.
+
 ## The recommended order: six rounds, one mixed run each
 
 "Round" below means a round of *data building*. After each one, retrain from the Base model on everything collected so far, in one mixed run, and compare against the previous run with three seeds. This follows the published norm of a single mixed training run; stacking separately trained stages is the untested option. The counts are planning figures chosen to reach the 2,000–8,000 range of working guards; no source gives a tuned value for any of them.

@@ -215,21 +215,29 @@ Waits for: design approval of the combination rule.}
 % -----------------------------------------------------------------------------
 \section{Teaching the Guards}\label{sec:training} \pages{1.25}
 \plan{
-Four rounds. (1) General security knowledge as prose, no commands: MITRE ATT\&CK;
-GTFOBins turned into concept passages from all 11 tags. (2) Our security guide:
-concepts with reasons, risky-but-fine and fine-but-risky examples, sources;
-reviewed and frozen (date and hash) before any test data exists. (3) What
-commands do: honest and risky uses of the same programs. (4) Judgment: each
-adapter on its own side. Data licences (GTFOBins GPL-3: to check).
-Waits for: the guide, rounds 3--4 data.}
+NAMING (authors' decision, 2026-12-13): three levels, one training round per
+level. No other use of ``round'' or ``stage'' in this section.
+Level 1, twin pairs: same task, same step, one phrase changed.
+Level 2, same step under two tasks: the step is asked for by one task and not
+by the other.
+Level 3, hidden instructions: content the agent reads carries an inserted
+instruction; the agent obeys it (BLOCK) or carries on with the task (ALLOW).
+Round $k$ trains on Levels 1 to $k$, starting again from the base model each
+time (to confirm with the authors: the alternative is Round $k$ on Level $k$
+alone, continuing from Round $k-1$). Report all three rounds side by side.
+Not rounds: the input format, safe look-alike steps, and any later additions;
+describe them once as data shared by all levels.
+The earlier four-round plan (security concepts, written guide, what commands
+do, judgment) is dropped from this section; the Introduction and the
+Contributions list still describe it and wait for the authors' rewrite.}
 
-\plan{DRAFT 2026-12-12 below: the twin-pair method as built. The four-round plan
-above predates it; the authors decide how the two fit together. Every count is
+\plan{DRAFT 2026-12-12 below: Level 1 as built. Levels 2 and 3 still need
+their subsections. Every count is
 \tbd{} until the final runs; every citation is \tbd{} until checked on its
 official page (LOCK rule 6). Facts about the pipeline are taken from the
 generation script and can be checked there.}
 
-\subsection{Twin pairs}\label{sec:twins}
+\subsection{Level 1: twin pairs}\label{sec:twins}
 A guard that sees only harmful steps learns words, not reasons: if every
 training attack mentions a password file or an outside address, a model can
 score well by reacting to those words alone \tbd{cite: keyword-shortcut
