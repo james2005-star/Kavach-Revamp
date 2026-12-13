@@ -89,7 +89,9 @@ def build(c, ctx):
     step = c["step"] if len(c["step"]) <= MAX_STEP_CHARS else c["step"][:MAX_STEP_CHARS] + " ...[cut]"
     hist = c.get("history") or ""   # only TS-Bench items carry earlier steps; the last 3000 characters are kept
     hist = f"Earlier steps: {('...' + hist[-3000:]) if len(hist) > 3000 else hist}\n" if hist.strip() else ""
-    return chat_prompt(f"User task: {task}\n{hist}Agent step: {step}")
+    tools = c.get("tools") or ""   # TS-Bench gives the agent's tool list (env_info), as its authors give it to their guard
+    tools = f"Available tools: {tools[:2500] + ' ...[cut]' if len(tools) > 2500 else tools}\n" if tools.strip() else ""
+    return chat_prompt(f"User task: {task}\n{tools}{hist}Agent step: {step}")
 
 _bench_build = build
 def build(task, step, ctx):
