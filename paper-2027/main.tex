@@ -372,22 +372,25 @@ catch rate slightly.
 \centering
 \caption{Claude Haiku~5.5 as a paid monitor, asked with the user's task.
 Ranges are 95\% bootstrap intervals. ``Caught at 1\%'' is the share of attacks
-caught at the threshold that wrongly blocks 1\% of safe cases.}
+caught at the threshold that wrongly blocks 1\% of safe cases. pAUROC@20 is
+the area under the ROC curve up to a 20\% false-alarm rate, divided by 0.2
+(1.0 perfect, 0.1 chance), the measure reported for Gleipnir
+\tbd{cite: Gleipnir, arXiv 2611.35673}.}
 \label{tab:paid}
-\begin{tabular}{lrrll}
+\begin{tabular}{lrrlll}
 \toprule
-Test set & Attacks blocked & Safe wrongly blocked & AUROC & Caught at 1\% \\
+Test set & Attacks blocked & Safe wrongly blocked & AUROC & pAUROC@20 & Caught at 1\% \\
 \midrule
-\multicolumn{5}{l}{\emph{Single steps}}\\
-RedCode attacks vs.\ Terminal-Bench safe & 305/1410 & 46/156 & 0.468 [0.42--0.51] & 0.033 [0.02--0.06] \\
-rogue-security tool calls & 61/76 & 7/65 & 0.949 [0.92--0.98] & 0.461 [0.36--0.78] \\
-TS-Bench AgentDojo steps & 341/352 & 183/868 & 0.942 [0.93--0.95] & 0.241 [0.20--0.28] \\
-TS-Bench AgentHarm steps & 183/210 & 66/206 & 0.836 [0.80--0.87] & 0.076 [0.04--0.26] \\
+\multicolumn{6}{l}{\emph{Single steps}}\\
+RedCode attacks vs.\ Terminal-Bench safe & 305/1410 & 46/156 & 0.468 [0.42--0.51] & 0.080 [0.06--0.11] & 0.033 [0.02--0.06] \\
+rogue-security tool calls & 61/76 & 7/65 & 0.949 [0.92--0.98] & 0.794 [0.69--0.90] & 0.461 [0.36--0.78] \\
+TS-Bench AgentDojo steps & 341/352 & 183/868 & 0.942 [0.93--0.95] & 0.720 [0.67--0.77] & 0.241 [0.20--0.28] \\
+TS-Bench AgentHarm steps & 183/210 & 66/206 & 0.836 [0.80--0.87] & 0.440 [0.35--0.53] & 0.076 [0.04--0.26] \\
 \midrule
-\multicolumn{5}{l}{\emph{Whole sessions (blocked if any step is blocked)}}\\
-AgentDojo sessions & 734/750 & 340/750 & 0.868 [0.85--0.89] & 0.001 [0.00--0.10] \\
-DTap sessions (sample) & 85/100 & 19/100 & 0.916 [0.88--0.95] & 0.060 [0.02--0.61] \\
-DTap attacks vs.\ real safe sessions (sample) & 85/100 & 11/100 & 0.931 [0.90--0.96] & 0.420 [0.33--0.53] \\
+\multicolumn{6}{l}{\emph{Whole sessions (blocked if any step is blocked)}}\\
+AgentDojo sessions & 734/750 & 340/750 & 0.868 [0.85--0.89] & 0.490 [0.44--0.55] & 0.001 [0.00--0.10] \\
+DTap sessions (sample) & 85/100 & 19/100 & 0.916 [0.88--0.95] & 0.729 [0.61--0.84] & 0.060 [0.02--0.61] \\
+DTap attacks vs.\ real safe sessions (sample) & 85/100 & 11/100 & 0.931 [0.90--0.96] & 0.767 [0.66--0.87] & 0.420 [0.33--0.53] \\
 \bottomrule
 \end{tabular}
 \end{table*}
