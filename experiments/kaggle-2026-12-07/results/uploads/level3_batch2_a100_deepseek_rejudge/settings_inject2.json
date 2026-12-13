@@ -1,0 +1,9 @@
+{
+ "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+ "techniques": 471,
+ "missing": [],
+ "variants": 3,
+ "writer": "openai/gpt-oss-120b",
+ "judge": "deepseek/deepseek-v3.2",
+ "quick": false
+}

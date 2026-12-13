@@ -156,5 +156,14 @@
   "example_secrets_redacted": 12,
   "benchmark_download_cache_left_out": false,
   "note": "Level 3 batch two on the user's A100: variants 2-3 with batch-two rules; writer openai/gpt-oss-120b, judge mistralai/Ministral-3-14B-Reasoning-2512; 898 written, 44 failed checks, 265 kept (221 techniques)"
+ },
+ {
+  "zip": "(no zip: re-judged in the cloud session)",
+  "upload_id": "level3_batch2_a100_deepseek_rejudge",
+  "sha256_of_unredacted_files": "bf161f283cae51296eab469b327224c41ab8375d6af197a5ec822b8a10c2ca9a",
+  "files_saved": 2,
+  "example_secrets_redacted": 6,
+  "benchmark_download_cache_left_out": true,
+  "note": "The 898 A100 Level 3 batch-two groups re-judged by deepseek/deepseek-v3.2 (same rubric as batch one): 668 kept (427 techniques); 239 kept by both DeepSeek and Ministral"
  }
 ]
