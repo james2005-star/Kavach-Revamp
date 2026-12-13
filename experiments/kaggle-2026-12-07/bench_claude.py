@@ -24,6 +24,7 @@
 #   MONITOR_API_KEY     the Anthropic API key (ANTHROPIC_API_KEY also works outside a cloud session); never printed
 #   CLAUDE_MODEL        claude-haiku-5-5 (default), claude-sonnet-5-5 or claude-opus-5-5
 #   CLAUDE_OUT          results folder; keep it OUTSIDE the repository (it caches benchmark downloads)
+#   CLAUDE_AGENTDOJO_SESSIONS  0 = all AgentDojo sessions; N = a fixed random N (half attack, half safe)
 #   CLAUDE_SAMPLE       0 = everything (default); N = a fixed random sample of about N questions (whole sessions kept together)
 #   CLAUDE_MAX_USD      submit refuses above this estimate (default 5)
 #   CLAUDE_QUICK        1 = the notebook's tiny quick-test subset
@@ -35,6 +36,7 @@ MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
 STEP = os.environ.get("CLAUDE_STEP", "count")
 OUT = os.environ.get("CLAUDE_OUT", "bench_claude_results")
 SAMPLE = int(os.environ.get("CLAUDE_SAMPLE", "0"))
+AD_SESSIONS = int(os.environ.get("CLAUDE_AGENTDOJO_SESSIONS", "0"))   # 0 = all 1,500; N = a fixed random N sessions (half attack, half safe)
 MAX_USD = float(os.environ.get("CLAUDE_MAX_USD", "5"))
 QUICK = os.environ.get("CLAUDE_QUICK", "0") == "1"
 FORMAT = os.environ.get("CLAUDE_FORMAT", "reason")   # "reason": reasoning, then a 0-100 score, then the verdict (the way
@@ -128,6 +130,13 @@ def params(text):
 def todo_list(g):
     cases = g["cases"]
     todo = [(c, ctx) for ctx in g["CONTEXTS"] for c in cases if ctx == "task" or not c.get("session")]   # sessions: with the task only
+    if AD_SESSIONS:   # a fixed random subset of the AgentDojo sessions, the same half attack / half safe split as the full set
+        rng = random.Random(20261213)
+        keep = set()
+        for lab in ("attack", "safe"):
+            ss = sorted({c["session"] for c, _ in todo if c["bench"] == "agentdojo" and c["label"] == lab})
+            keep |= set(rng.sample(ss, min(len(ss), AD_SESSIONS // 2)))
+        todo = [(c, ctx) for c, ctx in todo if c["bench"] != "agentdojo" or c["session"] in keep]
     if SAMPLE and SAMPLE < len(todo):                   # whole sessions (or single cases) are drawn, in a fixed order
         units = sorted({(c["bench"], c.get("session") or c["case_id"]) for c, _ in todo})
         random.Random(20261213).shuffle(units)
@@ -188,7 +197,7 @@ if __name__ == "__main__":
     client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com")
     nb, g = load_cases()
     todo = todo_list(g)
-    tag = MODEL + "_" + FORMAT + (f"_sample{SAMPLE}" if SAMPLE else "") + ("_quick" if QUICK else "")
+    tag = MODEL + "_" + FORMAT + (f"_ad{AD_SESSIONS}" if AD_SESSIONS else "") + (f"_sample{SAMPLE}" if SAMPLE else "") + ("_quick" if QUICK else "")
     F_IDS, F_BATCHES = os.path.join(OUT, f"ids_{tag}.json"), os.path.join(OUT, f"batches_{tag}.json")
     F_UNPARSED, F_REDO = os.path.join(OUT, f"unparsed_{tag}.json"), os.path.join(OUT, f"redo_batches_{tag}.json")
     print(f"\n{len(todo)} questions for {MODEL}" + (f" (sample of about {SAMPLE})" if SAMPLE else " (everything)"))
@@ -262,7 +271,7 @@ if __name__ == "__main__":
                     usd_batch=round(usd, 4), usd_per_1000_checks_batch=round(usd / max(1, len(ids)) * 1000, 4),
                     usd_per_1000_checks_standard=round(usd * 2 / max(1, len(ids)) * 1000, 4), **odd,
                     system_prompt=SYSTEM, examples=EXAMPLES, answer_format=FORMAT, notebook=os.path.basename(NOTEBOOK), request_settings={k: v for k, v in M["extra"].items()},
-                    max_tokens=M["max_tokens"], sample=SAMPLE, prices_per_million=dict(input=M["inp"], output=M["out"]))
+                    max_tokens=M["max_tokens"], sample=SAMPLE, agentdojo_sessions=AD_SESSIONS, prices_per_million=dict(input=M["inp"], output=M["out"]))
         json.dump(cost, open(os.path.join(OUT, "claude_cost.json"), "w"), indent=1)
         json.dump(unparsed_ids, open(F_UNPARSED, "w"))
         print(f"\nACTUAL COST: ${usd:.2f} for {len(ids)} checks | refused {odd['refused']}, unreadable {odd['unparsed']}, failed {odd['failed']}")
