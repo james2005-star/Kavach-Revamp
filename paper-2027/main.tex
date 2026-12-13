@@ -212,6 +212,11 @@ Comparison: two separate models. How the two verdicts combine (to decide).
 One-word verdicts, not written reasons (pilot: a reason adds 1.5--3\,s per check).
 Waits for: design approval of the combination rule.}
 
+\plan{DECISION (authors, 2026-12-13): the design section above still describes
+fixed rules plus two specialist models. The rules are dropped (the trained guard
+replaces them). Still open: one guard, or two adapters (honest and attack).
+Rewrite the Introduction, Contributions and Design to match.}
+
 % -----------------------------------------------------------------------------
 \section{Teaching the Guards}\label{sec:training} \pages{1.25}
 \plan{
@@ -320,8 +325,15 @@ pairs are never used as test data.
 % -----------------------------------------------------------------------------
 \section{Evaluation Setup}\label{sec:eval} \pages{1.0}
 \plan{
-Fresh test data unseen by rules and models; commands and programs held out from
-training. Baselines: rules alone, one guard, StepGuard, a frontier-model monitor.
+DECISION (authors, 2026-12-13): the trained guard REPLACES the fixed rules; the
+rules are neither a component nor a baseline. Main claim: security should not
+cost a token (a small local guard does the job of a paid frontier-model monitor).
+Fresh test data unseen by the models; commands and programs held out from
+training. Baselines: (1) a paid frontier model used as the monitor (Claude, via
+the authors' API credits; test time only, it never touches training data), with
+its real cost per 1,000 checks; (2) other free small guards (StepGuard,
+Qwen3Guard, Llama Guard); (3) the same base model before training. Why not
+rules: one sentence, no experiment, unless time allows a public rule-based tool.
 Metrics: catch rate at a fixed false-alarm rate (report the honest/attack mix),
 cost per check (latency, memory, \$), on at least two hardware types (T4 alone
 is misleading: see pilot notes). Waits for: test data source decision.}
