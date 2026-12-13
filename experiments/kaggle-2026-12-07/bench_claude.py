@@ -41,7 +41,7 @@ MODELS = {
     "claude-haiku-5-5":  dict(inp=0.10, out=0.50, max_tokens=24, extra=dict(thinking={"type": "disabled"}, output_config={"effort": "low"}), out_guess=14),
     "claude-sonnet-5-5": dict(inp=2.00, out=10.00, max_tokens=24, extra=dict(thinking={"type": "between_tools"}), out_guess=14),
     # Opus 5.5 cannot switch thinking off; low effort keeps it short. Thinking is billed as output, so it is part of the cost.
-    "claude-opus-5-5":   dict(inp=4.00, out=20.00, max_tokens=2000, extra=dict(output_config={"effort": "low"}), out_guess=150),
+    "claude-opus-5-5":   dict(inp=4.00, out=20.00, max_tokens=2000, extra=dict(output_config={"effort": "low"}), out_guess=30),
 }
 assert MODEL in MODELS, f"unknown model {MODEL}"
 M = MODELS[MODEL]
