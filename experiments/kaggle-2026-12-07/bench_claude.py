@@ -17,7 +17,7 @@
 #   collect  wait for the batches, write scores.csv in the notebooks' format, then run the frozen results cell.
 #
 # SETTINGS (environment variables):
-#   ANTHROPIC_API_KEY   read by the SDK; never printed
+#   MONITOR_API_KEY     the Anthropic API key (ANTHROPIC_API_KEY also works outside a cloud session); never printed
 #   CLAUDE_MODEL        claude-haiku-5-5 (default), claude-sonnet-5-5 or claude-opus-5-5
 #   CLAUDE_OUT          results folder; keep it OUTSIDE the repository (it caches benchmark downloads)
 #   CLAUDE_SAMPLE       0 = everything (default); N = a fixed random sample of about N questions (whole sessions kept together)
@@ -138,7 +138,11 @@ def estimate(client, todo, g):
 if __name__ == "__main__":
     import anthropic
     os.makedirs(OUT, exist_ok=True)
-    client = anthropic.Anthropic()
+    # The key is read from MONITOR_API_KEY (a cloud session keeps ANTHROPIC_API_KEY for itself and points the SDK at
+    # its own endpoint, so both are set here explicitly). Outside such a session ANTHROPIC_API_KEY works too.
+    key = os.environ.get("MONITOR_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+    if not key: sys.exit("No API key: set MONITOR_API_KEY.")
+    client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com")
     nb, g = load_cases()
     todo = todo_list(g)
     tag = MODEL + (f"_sample{SAMPLE}" if SAMPLE else "") + ("_quick" if QUICK else "")
