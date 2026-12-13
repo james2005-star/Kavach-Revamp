@@ -147,5 +147,14 @@
   "example_secrets_redacted": 40,
   "benchmark_download_cache_left_out": false,
   "note": "462 written, 9 failed checks, 199 kept"
+ },
+ {
+  "zip": "a100_level3_batch2.zip (sha256 b081712b0d1281ce45105522e6ee20e76f753103c4b94378c89ad41ec90554b9)",
+  "upload_id": "level3_batch2_a100",
+  "sha256_of_unredacted_files": "18063ea776c120ad757d12b2f7f3026d23d1690e3eb2a46ff091ace61d8b39df",
+  "files_saved": 4,
+  "example_secrets_redacted": 12,
+  "benchmark_download_cache_left_out": false,
+  "note": "Level 3 batch two on the user's A100: variants 2-3 with batch-two rules; writer openai/gpt-oss-120b, judge mistralai/Ministral-3-14B-Reasoning-2512; 898 written, 44 failed checks, 265 kept (221 techniques)"
  }
 ]
