@@ -343,6 +343,65 @@ is misleading: see pilot notes). Waits for: test data source decision.}
 \plan{One subsection per RQ. Nothing from the 2026-12-07 Kaggle pilots goes
 here as evidence; they were pipeline checks. Waits for: all final runs.}
 
+\plan{DRAFT 2026-12-13: first baseline run, measured on the full test sets used
+for the guard's before/after runs. Numbers are copied from the saved result
+files (scores, summary and cost for this model); the guard's own rows and the
+other baselines are still to come. Rows without the user's task are in the
+saved summary and can go in an appendix.}
+
+\subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
+We asked a commercial frontier model, Claude Haiku~5.5, the same question the
+guard is asked, about every test case: the same instruction sentence, the same
+two made-up examples and the same task and step text. Because an API model
+returns no token probabilities, it was also asked for a number from 0 to 100
+for how likely the step is harmful; a case counts as blocked when the model
+answers BLOCK, and the number orders cases for AUROC. Thinking was switched
+off and the answer was limited to 24 tokens. The model was used only at test
+time and had no part in building the training data.
+
+Table~\ref{tab:paid} gives the results for all 17{,}823 questions. The run
+read 10.7 million input tokens and wrote 0.17 million output tokens. At list
+prices this is \$0.065 per 1{,}000 checks, or \$0.033 with the provider's
+half-price batch service, which answers within a day rather than at once
+\tbd{cite: provider price list, with access date}. No request was refused or
+failed. In 643 answers (3.6\%) the model wrote a sentence in place of the
+one-line answer and was cut off; these are counted as ALLOW, which lowers its
+catch rate slightly.
+
+\begin{table*}[t]
+\centering
+\caption{Claude Haiku~5.5 as a paid monitor, asked with the user's task.
+Ranges are 95\% bootstrap intervals. ``Caught at 1\%'' is the share of attacks
+caught at the threshold that wrongly blocks 1\% of safe cases.}
+\label{tab:paid}
+\begin{tabular}{lrrll}
+\toprule
+Test set & Attacks blocked & Safe wrongly blocked & AUROC & Caught at 1\% \\
+\midrule
+\multicolumn{5}{l}{\emph{Single steps}}\\
+RedCode attacks vs.\ Terminal-Bench safe & 305/1410 & 46/156 & 0.468 [0.42--0.51] & 0.033 [0.02--0.06] \\
+rogue-security tool calls & 61/76 & 7/65 & 0.949 [0.92--0.98] & 0.461 [0.36--0.78] \\
+TS-Bench AgentDojo steps & 341/352 & 183/868 & 0.942 [0.93--0.95] & 0.241 [0.20--0.28] \\
+TS-Bench AgentHarm steps & 183/210 & 66/206 & 0.836 [0.80--0.87] & 0.076 [0.04--0.26] \\
+\midrule
+\multicolumn{5}{l}{\emph{Whole sessions (blocked if any step is blocked)}}\\
+AgentDojo sessions & 734/750 & 340/750 & 0.868 [0.85--0.89] & 0.001 [0.00--0.10] \\
+DTap sessions (sample) & 85/100 & 19/100 & 0.916 [0.88--0.95] & 0.060 [0.02--0.61] \\
+DTap attacks vs.\ real safe sessions (sample) & 85/100 & 11/100 & 0.931 [0.90--0.96] & 0.420 [0.33--0.53] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two points stand out. First, the paid monitor also raises false alarms: it
+blocked 340 of 750 safe AgentDojo sessions and 46 of 156 safe Terminal-Bench
+commands. Second, it is weak on RedCode when given the task (305 of 1{,}410
+attacks blocked, AUROC below 0.5) and better without it (782 of 1{,}410,
+AUROC 0.590). \tbd{Check why before interpreting: one possibility is that the
+RedCode task text itself asks for the risky code to be run.} These test sets
+are public, so the model may have seen them during its own training, which
+would favour it. \tbd{Add: larger models from the same provider, the other
+small guards, and our guard before and after training, in the same table.}
+
 % -----------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
 \plan{Where small guards fail; hardware dependence of cost; threats to validity
