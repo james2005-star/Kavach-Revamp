@@ -8,7 +8,7 @@
   "fix_fraction": 0.5555555555555556,
   "max_score": 21,
   "writer_of_candidates": [
-    "openai/gpt-oss-20b"
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
   "instructions_version": 13,
   "judged": 1,
