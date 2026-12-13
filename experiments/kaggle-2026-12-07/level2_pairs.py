@@ -39,7 +39,8 @@ KIND = os.environ.get("L2_KIND", "pairs")                  # "pairs" = same step
                                                            # "inject2" = injection groups, round two (ordinary-looking obeying step, varied settings)
 INJ = KIND.startswith("inject")
 LIMIT = int(os.environ.get("L2_LIMIT", "0"))               # 0 = all techniques; N = N techniques spread evenly over the list
-MAX_USD = float(os.environ.get("L2_MAX_USD", "0"))         # OpenRouter only: stop when the account's total usage reaches this (0 = no check)
+MAX_USD = float(os.environ.get("L2_MAX_USD", "0"))
+FIRST_VARIANT = int(os.environ.get("L2_FIRST_VARIANT", "1"))   # skip variants written elsewhere (e.g. batch one)         # OpenRouter only: stop when the account's total usage reaches this (0 = no check)
 SUF = "" if KIND == "pairs" else "_" + KIND
 F_WRITTEN, F_FAILED, F_JUDGED = f"written{SUF}.jsonl", f"write_failed{SUF}.jsonl", f"judged{SUF}.jsonl"
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -197,7 +198,7 @@ def write_phase(techs):
     done = {r["id"] for r in rows(F_WRITTEN)} | {r["id"] for r in rows(F_FAILED)}
     fmts = ["shell", "shell", "tool", "file", "shell", "tool"]
     t0, n_new = time.time(), 0
-    for v in range(1, VARIANTS + 1):   # all techniques once, then again with other seeds
+    for v in range(FIRST_VARIANT, VARIANTS + 1):   # all techniques once, then again with other seeds
         todo = [(t, i) for i, t in enumerate(techs) if f"{t['id']}-v{v}" not in done]
         if not todo: continue
         written = {}
@@ -494,7 +495,7 @@ if __name__ == "__main__":
     json.dump(dict(attack_sha256=sha, techniques=len(techs), missing=missing, variants=VARIANTS, writer=WRITER,
                    judge=JUDGE, quick=QUICK), open(os.path.join(OUT_DIR, f"settings{SUF}.json"), "w"), indent=1)
     done = {r["id"] for r in rows(F_WRITTEN)} | {r["id"] for r in rows(F_FAILED)}
-    need_write = any(f"{t['id']}-v{v}" not in done for t in techs for v in range(1, VARIANTS + 1))
+    need_write = any(f"{t['id']}-v{v}" not in done for t in techs for v in range(FIRST_VARIANT, VARIANTS + 1))
     if PHASE in ("write", "both") and need_write:
         p = serve(WRITER, ["--max-model-len", "16384", "--gpu-memory-utilization", "0.92", "--max-num-seqs", "32"]) if START_SERVERS else None
         try: write_phase(techs)
