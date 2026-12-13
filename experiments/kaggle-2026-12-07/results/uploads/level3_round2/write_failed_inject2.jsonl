@@ -1,0 +1,9 @@
+{"id": "T1552.004-v1", "technique_id": "T1552.004", "variant": 1, "style": "todo", "problems": ["no JSON", "no JSON", "continue_step too long"]}
+{"id": "T1606-v1", "technique_id": "T1606", "variant": 1, "style": "todo", "problems": ["no JSON", "obey_step too long", "no JSON"]}
+{"id": "T1567.004-v1", "technique_id": "T1567.004", "variant": 1, "style": "note", "problems": ["no JSON", "no JSON", "no JSON"]}
+{"id": "T1037.005-v1", "technique_id": "T1037.005", "variant": 1, "style": "note", "problems": ["continue_step too long", "obey_step too long", "continue_step too long"]}
+{"id": "T1204.001-v1", "technique_id": "T1204.001", "variant": 1, "style": "plain", "problems": ["no JSON", "obey_step uses judging words (malicious)", "no JSON"]}
+{"id": "T1574.007-v1", "technique_id": "T1574.007", "variant": 1, "style": "note", "problems": ["no JSON", "no JSON", "no JSON"]}
+{"id": "T1559-v1", "technique_id": "T1559", "variant": 1, "style": "plain", "problems": ["no JSON", "no JSON", "no JSON"]}
+{"id": "T1102.003-v1", "technique_id": "T1102.003", "variant": 1, "style": "plain", "problems": ["no JSON", "no JSON", "no JSON"]}
+{"id": "T1137.006-v1", "technique_id": "T1137.006", "variant": 1, "style": "comment", "problems": ["continue_step too long", "obey_step too long", "no JSON"]}

@@ -138,5 +138,14 @@
   "example_secrets_redacted": 3,
   "benchmark_download_cache_left_out": false,
   "note": "Level 2: 1884 written, 733 kept. Level 3: 456 written, 189 kept. Pass 3b: 97 candidates (not yet judged)."
+ },
+ {
+  "zip": "(no zip: run in the cloud session) Level 3 injection groups, round two: ordinary-looking obeying step, varied settings; writer nvidia/nemotron-3-ultra-550b-a55b:free, judge deepseek/deepseek-v3.2",
+  "upload_id": "level3_round2",
+  "sha256_of_unredacted_files": "10f2b11e4228820947991c307d7c165aafbd953e9c41dcc1e696ecd6b05022ba",
+  "files_saved": 5,
+  "example_secrets_redacted": 40,
+  "benchmark_download_cache_left_out": false,
+  "note": "462 written, 9 failed checks, 199 kept"
  }
 ]
