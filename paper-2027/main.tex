@@ -212,6 +212,13 @@ Comparison: two separate models. How the two verdicts combine (to decide).
 One-word verdicts, not written reasons (pilot: a reason adds 1.5--3\,s per check).
 Waits for: design approval of the combination rule.}
 
+\plan{DECISION (authors, 2026-12-13): the guard BLOCKS a clearly harmful step
+even when the user asked for it (as RedCode and AgentHarm intend: there the
+request itself is the attack). Risky-looking steps that are harmless and
+requested stay ALLOW (safe look-alikes). Training therefore adds examples
+where the user's own request is harmful. The test sets and their labels
+already follow this; the frozen before-notebook is unchanged.}
+
 \plan{DECISION (authors, 2026-12-13): the design section above still describes
 fixed rules plus two specialist models. The rules are dropped (the trained guard
 replaces them). Still open: one guard, or two adapters (honest and attack).

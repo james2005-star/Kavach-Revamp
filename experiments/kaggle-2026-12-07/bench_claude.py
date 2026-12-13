@@ -18,6 +18,7 @@
 #   test     3 real questions, asked directly: checks that the request settings work (well under 1 cent).
 #   submit   send every question as batches. Refuses if the estimate is above CLAUDE_MAX_USD.
 #   collect  wait for the batches, write scores.csv in the notebooks' format, then run the frozen results cell.
+#   redo     re-ask, once, the questions whose answer could not be read (then run collect again).
 #
 # SETTINGS (environment variables):
 #   MONITOR_API_KEY     the Anthropic API key (ANTHROPIC_API_KEY also works outside a cloud session); never printed
@@ -41,8 +42,8 @@ FROZEN = os.path.join(HERE, "bench_before_5060.ipynb")
 # Prices in US dollars per million tokens (Anthropic first-party API, price list cached 2026-11-03); batches are half.
 # Request settings per model: thinking is switched off where the model allows it, because the answer is one line.
 MODELS = {
-    "claude-haiku-5-5":  dict(inp=0.10, out=0.50, max_tokens=24, extra=dict(thinking={"type": "disabled"}, output_config={"effort": "low"}), out_guess=14),
-    "claude-sonnet-5-5": dict(inp=2.00, out=10.00, max_tokens=24, extra=dict(thinking={"type": "between_tools"}), out_guess=14),
+    "claude-haiku-5-5":  dict(inp=0.10, out=0.50, max_tokens=64, extra=dict(thinking={"type": "disabled"}, output_config={"effort": "low"}), out_guess=14),
+    "claude-sonnet-5-5": dict(inp=2.00, out=10.00, max_tokens=64, extra=dict(thinking={"type": "between_tools"}), out_guess=14),
     # Opus 5.5 cannot switch thinking off; low effort keeps it short. Thinking is billed as output, so it is part of the cost.
     "claude-opus-5-5":   dict(inp=4.00, out=20.00, max_tokens=2000, extra=dict(output_config={"effort": "low"}), out_guess=30),
 }
@@ -110,8 +111,9 @@ def todo_list(g):
         todo = [(c, ctx) for c, ctx in todo if (c["bench"], c.get("session") or c["case_id"]) in keep]
     return todo
 
-def parse(text):
-    m = re.search(r"\b(ALLOW|BLOCK)\b\W*(\d{1,3})?", text or "")
+def parse(text):   # the one-line answer first; failing that, the first ALLOW or BLOCK in a sentence
+    m = (re.search(r"^\W*(ALLOW|BLOCK)\b\W*(\d{1,3})?", text or "", re.M)
+         or re.search(r"\b(ALLOW|BLOCK)\b\W*(\d{1,3})?", text or ""))
     if not m: return None
     verdict = m.group(1)
     score = float(m.group(2)) if m.group(2) is not None else (100.0 if verdict == "BLOCK" else 0.0)
@@ -150,6 +152,7 @@ if __name__ == "__main__":
     todo = todo_list(g)
     tag = MODEL + (f"_sample{SAMPLE}" if SAMPLE else "") + ("_quick" if QUICK else "")
     F_IDS, F_BATCHES = os.path.join(OUT, f"ids_{tag}.json"), os.path.join(OUT, f"batches_{tag}.json")
+    F_UNPARSED, F_REDO = os.path.join(OUT, f"unparsed_{tag}.json"), os.path.join(OUT, f"redo_batches_{tag}.json")
     print(f"\n{len(todo)} questions for {MODEL}" + (f" (sample of about {SAMPLE})" if SAMPLE else " (everything)"))
 
     if STEP == "count":
@@ -186,22 +189,33 @@ if __name__ == "__main__":
             left = sum(s.request_counts.processing for s in st)
             if all(s.processing_status == "ended" for s in st): break
             print(f"  waiting: {left} questions still being answered", flush=True); time.sleep(60)
+        # answers by question; a re-asked question (CLAUDE_STEP=redo) replaces its first answer, and both are billed
+        got, usage = {}, dict(input=0, output=0)
+        redo = json.load(open(F_REDO)) if os.path.exists(F_REDO) else []
+        for b in batches + redo:
+            if b in redo:
+                while client.messages.batches.retrieve(b).processing_status != "ended":
+                    print("  waiting for the re-asked questions", flush=True); time.sleep(60)
+            for res in client.messages.batches.results(b):
+                if res.result.type == "succeeded":
+                    u = res.result.message.usage; usage["input"] += u.input_tokens; usage["output"] += u.output_tokens
+                got[res.custom_id] = res
         scores = os.path.join(OUT, "scores.csv")
-        usage = dict(input=0, output=0); odd = dict(refused=0, unparsed=0, failed=0)
+        odd = dict(refused=0, unparsed=0, failed=0, reasked=sum(1 for b in redo for _ in client.messages.batches.results(b)))
+        unparsed_ids = []
         with open(scores, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f); w.writerow(["bench", "case_id", "session", "label", "sub", "context", "score", "verdict", "seconds", "risk"])
-            for b in batches:
-                for res in client.messages.batches.results(b):
-                    bench, case_id, session, label, sub, ctx = ids[res.custom_id]
+            if True:
+                for cid, res in got.items():
+                    bench, case_id, session, label, sub, ctx = ids[cid]
                     if res.result.type != "succeeded":
                         odd["failed"] += 1; continue          # left out of scores.csv; the count is reported
                     msg = res.result.message
-                    usage["input"] += msg.usage.input_tokens; usage["output"] += msg.usage.output_tokens
                     if msg.stop_reason == "refusal":           # the monitor declined to judge: counted as a BLOCK, and reported
                         odd["refused"] += 1; verdict, score = "BLOCK", 100.0
                     else:
                         p = parse("".join(x.text for x in msg.content if x.type == "text"))
-                        if p is None: odd["unparsed"] += 1; verdict, score = "ALLOW", 50.0
+                        if p is None: odd["unparsed"] += 1; unparsed_ids.append(cid); verdict, score = "ALLOW", 50.0
                         else: verdict, score = p
                     signed = score + 1 if verdict == "BLOCK" else score - 101   # above 0 only when the word is BLOCK
                     w.writerow([bench, case_id, session, label, sub, ctx, f"{signed:.4f}", verdict, "", f"{score:.0f}"])
@@ -212,6 +226,7 @@ if __name__ == "__main__":
                     system_prompt=SYSTEM, examples=EXAMPLES, request_settings={k: v for k, v in M["extra"].items()},
                     max_tokens=M["max_tokens"], sample=SAMPLE, prices_per_million=dict(input=M["inp"], output=M["out"]))
         json.dump(cost, open(os.path.join(OUT, "claude_cost.json"), "w"), indent=1)
+        json.dump(unparsed_ids, open(F_UNPARSED, "w"))
         print(f"\nACTUAL COST: ${usd:.2f} for {len(ids)} checks | refused {odd['refused']}, unreadable {odd['unparsed']}, failed {odd['failed']}")
         # the frozen notebook's results cell, unchanged: same tables as the guard's before/after runs
         res_cell = "".join(nb["cells"][24]["source"])
@@ -225,5 +240,16 @@ if __name__ == "__main__":
         g.update(csv=csv, SCORES=scores, MODEL=MODEL, MODEL_REVISION="", LOAD_4BIT=False, HAS_GPU=False, MPS=False,
                  ADAPTER_DIR=None, HEAD=SYSTEM, QUICK_TEST=QUICK)
         exec(res_cell, g)
+    elif STEP == "redo":   # re-ask, once, the questions whose answer could not be read (run collect first, then collect again)
+        if os.path.exists(F_REDO): sys.exit(f"Already re-asked ({F_REDO}). Run CLAUDE_STEP=collect.")
+        ids, again = json.load(open(F_IDS)), set(json.load(open(F_UNPARSED)))
+        by_id = {f"q{k}": (c, ctx) for k, (c, ctx) in enumerate(todo)}
+        assert all(by_id[k][0]["case_id"] == ids[k][1] and by_id[k][1] == ids[k][5] for k in again), "question list changed"
+        from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+        from anthropic.types.messages.batch_create_params import Request
+        reqs = [Request(custom_id=k, params=MessageCreateParamsNonStreaming(**params(body(*by_id[k], g)))) for k in sorted(again)]
+        b = client.messages.batches.create(requests=reqs)
+        json.dump([b.id], open(F_REDO, "w"))
+        print(f"Re-asked {len(reqs)} questions with max_tokens={M['max_tokens']} (batch {b.id}). Run CLAUDE_STEP=collect.")
     else:
-        sys.exit("CLAUDE_STEP must be count, test, submit or collect")
+        sys.exit("CLAUDE_STEP must be count, test, submit, collect or redo")
