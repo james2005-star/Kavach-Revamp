@@ -177,12 +177,14 @@ periodically compact the history into a summary. Claude Code's documentation
 warns that the summary keeps the user's requests and key code, ``but detailed
 instructions from early in the conversation may be lost''~\cite{anthropic2026howclaudecodeworks}.
 Recent studies measure what this does to safety. Compactors kept only 17\% of
-users' side constraints on average, and an agent deleted emails without
-approval in 30 of 100 sessions after compaction, against none before~\cite{wang2026lost}.
-Across seven models, compaction raised constraint violations from 0\% to
-30\%~\cite{chen2026governance}. Compaction can also be attacked: in harnesses
-that flatten the history into plain text, a forged user turn survived
-compaction as a genuine instruction 87--100\% of the time~\cite{dabirsiaghi2026laundering}.
+the side constraints placed in the conversation on average, and an agent
+deleted emails without approval in 30 of 100 sessions after compaction,
+against none before~\cite{wang2026lost}.
+Across seven model families, compaction raised constraint violations from 0\%
+to 30\%~\cite{chen2026governance}. Compaction can also be attacked: in five
+harnesses that flatten the history into plain text, a forged approval survived
+compaction as genuine 87--100\% of the time, against none in four harnesses
+that keep message roles~\cite{dabirsiaghi2026laundering}.
 A guard that relied on the agent's own summary would inherit all of these
 failures. Ours therefore keeps its own record at the hook, takes the user's
 task and limits only from genuine user messages, and treats calls made just
