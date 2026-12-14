@@ -174,5 +174,14 @@
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": false,
   "note": "harmreq: 800 asked, 798 written, 594 kept (BLOCK). nl2bash: 700 written, 515 kept (ALLOW). own: 300 written, 257 kept (ALLOW). Ministral only; DeepSeek second judge pending."
+ },
+ {
+  "zip": "(no zip: re-judged in the cloud session)",
+  "upload_id": "a100_overnight2_deepseek_rejudge",
+  "sha256_of_unredacted_files": "e8476971b422454a60147221b1d2a6d5271953eafd978824d28839045c6b24cd",
+  "files_saved": 6,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": true,
+  "note": "The 1,366 Ministral-kept rows of a100_overnight2 re-judged by deepseek/deepseek-v3.2 (same rubric): kept by both judges harmreq 433/594, nl2bash 428/515, own 248/257 (total 1109)."
  }
 ]
