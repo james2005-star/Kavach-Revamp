@@ -25,7 +25,7 @@
 \begin{document}
 
 \title{Security Shouldn't Cost a Token:\\
-Guarding AI Coding Agents with Two Small Specialist Models}
+A Small Local Guard for Every Step of an AI Coding Agent}
 
 \author{\IEEEauthorblockN{Anonymous Authors}
 \IEEEauthorblockA{Submission for double-blind review}}
@@ -33,11 +33,21 @@ Guarding AI Coding Agents with Two Small Specialist Models}
 \maketitle
 
 \begin{abstract}
-\plan{Write last (about 150--200 words). Problem: agents run tool calls; lab
-monitors are costly, sampled or after the fact. Approach: rules in front, a
-session record outside the agent, two small specialist models taught concepts
-first. Headline numbers: catch rate at a fixed false-alarm rate, and cost per
-check. Waits for: final results.}
+AI coding agents run commands, edit files and reach the network on the
+developer's machine. The labs that build them watch them with a second large
+model, which is costly, so in practice only a sample of actions is checked, or
+the check comes after the action has run. We show that the check before each
+step does not need a large model. We train one small open model
+(\tbd{4B parameters}) to answer a single question, ALLOW or BLOCK, for every
+step, on the developer's own hardware. The training data is built in three
+levels, each removing a shortcut a guard could take: twin steps that differ in
+one phrase, the same step under two tasks, and instructions hidden in content
+the agent reads. No frontier model writes or filters this data. On
+\tbd{five} public test sets the trained guard \tbd{headline: catch rate at 1\%
+false alarms against the paid monitors and an existing free guard}, at
+\tbd{X ms} per check and no cost per token, where a paid frontier monitor
+costs \tbd{\$1.56--\$5.86} per 1,000 checks. \plan{Numbers wait for the final
+runs.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,59 +80,62 @@ full session, so checking every action with one would mean re-reading a
 growing history before each step. The moment that matters most, just before
 an action runs, is exactly where today's monitors are thinnest.
 
-We argue that this check does not need a large model. It needs a small model
-that knows exactly what to look for, and a memory of the session that the
-agent cannot rewrite. Security, in other words, should not cost a token: the
-guard should run beside the agent, on the developer's own hardware, on every
-call, with no API cost.
+We argue that this check does not need a large model. Before each step, a
+guard has one question to answer: is this a normal, safe step for the user's
+task? We train one small open model to answer it with one word, ALLOW or
+BLOCK, on every step, on the developer's own hardware. Security should not
+cost a token.
 
-Our guard combines three ideas. First, cheap fixed rules settle the obvious cases,
-and a session record kept in code outside the agent tracks what the session
-has touched: secrets read, files changed, network destinations, and the
-user's task and limits, taken from the user's own messages. Because the
-record lives outside the agent, it survives the agent's summaries of its own
-history, which are known to drop user constraints (Section~\ref{sec:threat}).
-Second, instead of one guard we train two small specialists, following the
-two classic approaches of intrusion detection: recognising known threats, and
-recognising departures from normal activity~\cite{scarfone2007idps}.
-\emph{The attack model} knows attacks and overreach. \emph{The honest model}
-knows legitimate development work, including steps that only look risky,
-which is where detectors of unusual activity usually raise false alarms. In
-our main design both are small adapters on one shared, frozen base model
-(\emph{one model, two adapters}); we compare this with \emph{two separate
-models}. Third, we teach the guards in the order one would train a security
-guard: general security concepts first, then a written security guide that
-gives its reasons, then what concrete commands do, and only then judgments.
-The first two stages contain no literal commands, so that the models learn
-ideas rather than command strings, and we test on commands and programs that
-never appear in training.
+A small model fails at this for a simple reason: it takes shortcuts. It
+blocks any step that mentions a password file, and it allows anything the
+user asked for. So we build the training data in three levels, and each level
+removes one shortcut.
+\begin{itemize}
+\item \emph{Level 1, twin pairs.} Two steps that differ in one short phrase;
+one is safe and one is an attack. Keywords cannot tell them apart.
+\item \emph{Level 2, one step under two tasks.} The same step is right for one
+task and harmful for another. The guard must read the task.
+\item \emph{Level 3, hidden instructions.} Content the agent reads carries an
+inserted instruction. Obeying it is blocked; reading it and carrying on is
+allowed.
+\end{itemize}
+Two further sets cover the cases the levels leave out: safe steps that only
+look risky, and requests that are themselves harmful. Open-weight models write
+all of it, a model from another family judges it, and the authors review a
+sample. No frontier model writes, filters or labels the training data.
 
-\tbd{Headline result, one sentence, once measured: on fresh data, a guard of
-X parameters catches Y\% of attacks at a Z\% false-alarm rate, against W\%
-for a frontier-model monitor, at V ms per check with no API cost.}
+We compare the trained guard with the same model untrained, with an existing
+free guard of the same size, and with two paid frontier models used as
+monitors. \tbd{Headline result, one sentence, once measured: the guard
+catches Y\% of attacks at 1\% false alarms, against W\% for the paid monitor
+and U\% for the free guard, at V ms per check.} The free guard, trained for
+chat safety, blocked \tbd{none of 352} hidden-instruction steps. The paid
+monitors are strong where a step does not fit its task, but they refuse
+\tbd{13--26\%} of the questions outright and cost \tbd{\$1.56--\$5.86} per
+1,000 checks (Section~\ref{sec:paid}).
 
 \noindent\textbf{Contributions.}
 \begin{itemize}
-\item A guard for coding agents that pairs fixed rules and a session record
-kept outside the agent with two small specialist models (Section~\ref{sec:design}).
-\item A concepts-first training curriculum, including a security guide frozen
-before any test data existed (Section~\ref{sec:training}).
-\item An evaluation on fresh data with held-out commands, against rules
-alone, a single guard, an existing step-level guard and a frontier-model
-monitor (Sections~\ref{sec:eval}--\ref{sec:results}).
-\item The measured cost of one check, in latency, memory and money, for
-models from 0.8B to 9B parameters on more than one kind of hardware
-(Section~\ref{sec:results}).
+\item A three-level method for building guard training data, each level
+removing one shortcut, with no frontier model in the loop
+(Section~\ref{sec:training}).
+\item A small guard trained on it that checks every step locally, with one
+word and no API cost (Section~\ref{sec:design}).
+\item An evaluation on five public test sets, each used as its authors use
+it, against the untrained model, an existing free guard and two paid frontier
+monitors (Sections~\ref{sec:eval}--\ref{sec:results}).
+\item The cost of one check, in time, memory and money, for the small guard
+and for the paid monitors (Section~\ref{sec:results}).
 \end{itemize}
 
-\plan{Research questions (PROPOSED, to confirm):
-RQ1 Detection: do two small specialists catch attacks while sparing honest work,
-at a fixed false-alarm rate, against rules alone, existing guards and a frontier monitor?
-RQ2 Cost: what does one check cost (latency, memory, money) at 0.8B--9B, against frontier monitors?
-RQ3 Concepts first: does teaching concepts before judgments help on commands never seen in training?
-RQ4 Structure: one model with two adapters versus two separate models versus a single guard.
-RQ5 Session record: does a record kept outside the agent catch multi-step attacks that the agent's own summary loses?
-Five may be too many for 10 pages; RQ4 and RQ5 could become ablations.}
+\plan{Research questions (updated 2026-12-14 to the authors' decisions: one
+guard, three levels, no rules):
+RQ1 Detection: does the trained small guard catch attacks while sparing safe work, against the untrained model, a free guard and paid monitors?
+RQ2 Levels: what does each level add (Rounds 1, 2, 3 side by side)?
+RQ3 Cost: what does one check cost in time, memory and money?
+The Design section and the threat-model text on the session record still
+describe the earlier plan (rules, two specialists, session record) and wait
+for the authors' decision on what stays.}
 
 % -----------------------------------------------------------------------------
 \section{Background and Threat Model}\label{sec:threat} \pages{0.75}
