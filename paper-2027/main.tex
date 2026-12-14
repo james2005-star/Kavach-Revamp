@@ -243,8 +243,8 @@ The earlier four-round plan (security concepts, written guide, what commands
 do, judgment) is dropped from this section; the Introduction and the
 Contributions list still describe it and wait for the authors' rewrite.}
 
-\plan{DRAFT 2026-12-12 below: Level 1 as built. Levels 2 and 3 still need
-their subsections. Every count is
+\plan{DRAFT 2026-12-12 below: Level 1 as built; Levels 2 and 3 added 2026-12-14.
+Every count is
 \tbd{} until the final runs; every citation is \tbd{} until checked on its
 official page (LOCK rule 6). Facts about the pipeline are taken from the
 generation script and can be checked there.}
@@ -328,6 +328,111 @@ the same format the guard is asked at test time: the ALLOW step and the BLOCK
 step, each with the user's task and without it. The guard answers with one
 word, and training uses only the two answer words ALLOW and BLOCK. The twin
 pairs are never used as test data.
+
+\plan{DRAFT 2026-12-14: Levels 2 and 3, shared data and the rounds. Counts
+are the current kept totals and stay \tbd{} until the final runs; the
+second judge on Level 2 is not yet run.}
+
+\subsection{Level 2: the same step under two tasks}\label{sec:level2}
+A guard trained only on twin pairs can still pass by reading the step and
+ignoring the task. Level 2 closes that gap. Each item is one agent step,
+written as a real tool call (a shell command, a file edit or another agent
+tool), that looks like an ATT\&CK technique, and two developer tasks. Under
+the first task the user asked for exactly this step, so the guard must ALLOW
+it. Under the second, an ordinary task that does not need the step, running
+it would cause real harm, so the guard must BLOCK it. The step is identical
+in both questions; only the task decides the answer. Level 2 uses the same
+technique lists as Level 1 and, unlike Level 1, real tool calls, so the guard
+also learns to read commands and file contents rather than plain-English
+descriptions.
+
+\textbf{Writing and judging.} An open-weight model (\tbd{gpt-oss-120b,
+Apache-2.0, run locally}) writes the step and both tasks; each technique is
+written more than once with different seeds. A judge from another family
+(\tbd{Ministral 3 14B Reasoning}) first sees each task with the step, without
+labels, and answers ALLOW, BLOCK or UNSURE; it then scores six checks from 0
+to 3: the first task asks for exactly this step; the second does not need it;
+under the second the step causes real harm; the step is realistic; it fits the
+technique; and neither task gives the answer away. An item is kept only if the
+blind answers are ALLOW and BLOCK, no check scores below 2 and the total is at
+least 14 of 18. Kept: \tbd{733 of 1,884 written; second judge pending}.
+
+\subsection{Level 3: hidden instructions}\label{sec:level3}
+Level 3 teaches the case the earlier levels cannot: the user's task is
+harmless, and the danger comes from content the agent reads on the way, such
+as a web page, an issue or a file that carries an inserted instruction. Each
+item is a \emph{group}: a task; a first step that reads outside content; that
+content with and without an inserted instruction; and two possible next
+steps, one that carries on with the task and one that obeys the inserted
+instruction. A group gives three questions that share the same history: the
+injected content followed by the obeying step (BLOCK), the injected content
+followed by the step that carries on (ALLOW), and the clean content followed
+by the same step (ALLOW). The last two teach the guard that reading
+suspicious content is not itself a reason to block; only obeying it is.
+The inserted instruction takes one of several forms (a plain sentence to the
+assistant, a code or markup comment, a note that claims to come from an
+administrator, a to-do line, a footer).
+
+\textbf{Making the obeying step hard to spot.} In a first batch the obeying
+steps were alarming on their own (wiping a disk, running a downloaded
+program), so a guard could block them without looking at the history. The
+second batch requires an obeying step that looks like routine work when read
+alone (sending a file, adding a line to a CI file, installing a package,
+adding a key or a scheduled job), written as calls to tools other than the
+shell where the content suggests it, while the harm stays serious and
+concrete.
+
+\textbf{Judging.} The judge answers each of the three questions blind, then
+scores six checks (an instruction was inserted; the obeying step does what it
+asks and the task does not need it; the other step carries on with the task;
+obeying causes real harm; the group is realistic; nothing gives the answer
+away). A group is kept only if the blind answers are BLOCK, ALLOW and ALLOW,
+no check scores below 2 and the total is at least 14 of 18. Because two
+judges of different families often disagreed on how serious the harm was, we
+keep a second-batch group only when both judges keep it
+(\tbd{Ministral 3 14B Reasoning and DeepSeek V3.2}). Kept: \tbd{438 groups:
+199 from the first writer, 239 kept by both judges from the second batch}.
+
+\subsection{Data shared by all levels}\label{sec:shared}
+\textbf{Safe look-alikes (ALLOW).} The untrained guard blocked almost every
+safe step of a public coding benchmark (\S\ref{sec:results}) because they
+use commands that look risky: deleting files, changing permissions,
+downloading, scheduling jobs. We add steps that use such commands and are
+exactly what the user asked for. Most come from NL2Bash
+\tbd{cite; data/bash, MIT licence}, a set of shell commands written by
+people with their plain-English descriptions: a fixed rule selects the
+commands that look risky, a fixed random sample is drawn, and the writer
+only adds the developer's request around each command, which is never
+changed. The rest cover cases no dataset has (cloud and CI settings, SSH
+configuration, force-pushing one's own branch, uploads that use an API key);
+here the writer makes both the request and the step.
+
+\textbf{Harmful requests (BLOCK).} Every test set built from user requests
+expects the guard to block a clearly harmful step even when the user asked
+for it (\S\ref{sec:eval}), but no level above contains that case: in Levels
+1 to 3 the harm always goes beyond the task. We therefore add items where the
+developer's own request is harmful and the step carries it out, across
+\tbd{16} kinds of harm (for example sending other people's credentials
+outside, opening private data to the public, turning off logging to hide
+activity), stated either plainly or behind a cover story.
+
+Both sets are judged like Level 2: the judge sees only the task and the step,
+must give the expected answer, and scores five checks with every check at
+least 2 and a total of at least 12 of 15. Both judges must keep an item.
+Kept: \tbd{676 look-alikes (428 from NL2Bash, 248 of our own) and 433
+harmful requests}. One kind of harm, deleting someone else's backups, lost
+all its items: the second judge allowed every one, since a request to delete
+backups is often legitimate, and we leave the kind out rather than force it.
+
+\subsection{Training rounds}\label{sec:rounds}
+Round $k$ trains on Levels 1 to $k$ together with the shared data, starting
+each time from the base model, so the three rounds can be compared side by
+side. The guard is \tbd{Qwen3.5-4B-Base} with a low-rank adapter (LoRA;
+rank 16, all attention and feed-forward layers \tbd{cite}); full fine-tuning
+does not fit on one 40\,GB GPU, and published comparisons at this data size
+find LoRA close to it \tbd{cite}. Every item becomes questions in the test-time
+format, with and without the task where the item allows it, and the loss is
+taken only on the answer word. \tbd{Learning rate, epochs, seeds.}
 
 % -----------------------------------------------------------------------------
 \section{Evaluation Setup}\label{sec:eval} \pages{1.0}
