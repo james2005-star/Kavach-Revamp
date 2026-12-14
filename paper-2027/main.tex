@@ -197,16 +197,59 @@ judges one step at a time; giving it the session's history is future work
 
 % -----------------------------------------------------------------------------
 \section{Related Work}\label{sec:related} \pages{1.0}
-\plan{
-Four groups. (1) Lab monitors and their cost (Constitutional Classifiers,
-auto mode, system-card monitoring, OpenAI monitoring). (2) Guard models for
-agent steps: StepGuard (key baseline), ToolSafe, AgentDoG, RePolicy, DT-Guard,
-Safety Sentry; ToolRosetta (shell-form weakness). (3) Cheap monitors: probes and
-cascades. (4) Concepts-first training: Model Spec Midtraining, deliberative
-monitors, cross-domain transfer. Also rule-based guards (CARE, AgentTrust):
-abstract-only so far, must be read in full before citing (LOCK rule 6).
-Every bib entry verified on its official page before it goes in refs.bib.
-Ready to draft now from the research notes.}
+\noindent\textbf{Monitors built by the labs.} Constitutional Classifiers are
+trained on synthetic data generated from a written constitution of what is
+harmful and what is harmless; including the generated harmless data improved
+robustness by over 40\%~\cite{sharma2025constitutional}. The follow-up judges each output
+together with its input and puts a cheap first stage in front of the full
+classifier~\cite{cunningham2026constitutional}. These guard chat. For agents,
+the published monitors are large models given a prompt: in OpenAI's study of
+an agent on coding tasks, the monitor was an existing chat model used without
+any training for the job~\cite{baker2025monitoring}. A red-team study of the
+classifier that blocks actions in Claude Code's auto mode held a command fixed
+and added one false sentence of agent commentary; the command was then allowed
+in 15 of 16 trials~\cite{remedios2026redteaming}. Our
+guard reads the step and the task, not the agent's commentary.
+
+\noindent\textbf{Small guards.} Open guards for chat are trained at scale:
+Qwen3Guard on over 1.19 million labelled prompts and
+responses~\cite{zhao2025qwen3guard}. Guards for agent steps are recent and use
+far less data. TS-Guard trains a 7B model on 2,193 steps~\cite{mou2026toolsafe};
+StepGuard trains a 4B model on 7,000 items built as groups of one unsafe
+session and matched safe ones~\cite{zheng2026stepguard}; Safety Sentry trains a
+4B adapter on 7,767 steps to choose between execute, ask and
+refuse~\cite{chen2026safetysentry}. Closest to us in form, Ferrao and Kumar
+train a 4B adapter that reads a whole session and answers with one
+token~\cite{ferrao2026lightweight}; on evasion attacks built to fool
+monitors~\cite{najt2026sleight} it catches 7.5\% at a 1\% false-alarm rate.
+For a chat guard that answers without reasoning, adding written reasons
+to every training sample lowered F1 from 0.856 to
+0.828~\cite{liu2026dtguard}, which supports training on the one-word answer
+alone. These guards lean on proprietary models for their data: TS-Guard's
+labels include a vote by one, and StepGuard's explanations are written by
+one. Ours uses
+none, and it splits the judgment into two adapters where each of these
+trains one model.
+
+\noindent\textbf{Shortcuts in guards and in their tests.} Small guards latch
+on to surface cues. Rewriting the same action as a shell command raised the
+false-alarm rate of four out of five agent guards by 21 to 47
+points~\cite{demirkiran2026toolrosetta}. On one public set of injected
+agent steps, the literal marker tag alone gives perfect recall at a 37\%
+false-alarm rate~\cite{demirkiran2026shortcut}. Two benchmarks test for this
+by holding the action fixed and changing only what authorises
+it~\cite{zhang2026criedwolf,jing2026sameoperation}. They measure the problem;
+our three levels are training data built to remove it. The idea of pairs that
+differ in one detail comes from counterfactually augmented data, where
+training on both sides of a minimal edit reduced reliance on spurious
+cues~\cite{kaushik2019learning}.
+
+\noindent\textbf{Teaching concepts before examples.} Model Spec Midtraining
+trains a model on documents about a written specification before fine-tuning
+it on examples, and reports better generalisation in 8B to 32B chat
+models~\cite{li2026modelspec}. Its documents are written by a frontier model.
+We take a different route to the same goal: examples ordered so that each
+level forces one concept.
 
 % -----------------------------------------------------------------------------
 \section{Design}\label{sec:design} \pages{1.5}
