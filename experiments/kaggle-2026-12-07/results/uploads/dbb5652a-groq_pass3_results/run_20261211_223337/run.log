@@ -1,0 +1,25 @@
+Starting. RUN = write | GPU: NVIDIA GeForce RTX 5060 Laptop GPU | GPUs: 1 | torch 2.11.0+cu128 | transformers 5.27.0
+
+[1/5] Downloading MITRE ATT&CK ...
+SHA-256: f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb
+Techniques: 691 | held-out families: 22 | usable for cases: 318
+Picked: T1547.006 (persistence), T1069.001 (discovery), T1074.001 (collection), T1087 (discovery), T1204.005 (execution), T1074.002 (collection), T1219.003 (command-and-control), T1653 (persistence), T1136.001 (persistence), T1053 (execution), T1497.003 (discovery), T1569 (execution), T1001.001 (command-and-control), T1120 (discovery), T1055.014 (privilege-escalation), T1574 (defense-evasion), T1059.005 (execution), T1553 (defense-evasion), T1497 (discovery), T1136.002 (persistence)
+
+[2/5] Writer: openai/gpt-oss-120b through groq (no model to load)
+
+[3/5] Writing candidates for 20 techniques (up to 3 honest steps each, 1 candidate each) ...
+  ... technique 1/20 starts at minute 0.0, requests so far 0
+   1/20 T1547.006  try 1 candidate: "only" -> "write" (33.8s)
+                 real: /Library/Extensions/VirtualFS.kext  ->  chmod a+rw /Library/Extensions/VirtualFS.kext
+Traceback (most recent call last):
+  File "c:\Users\Parvp\Downloads\kavach_groq_pass3\generate_cases.py", line 1265, in <module>
+    cands = write_phase() if RUN in ("write", "both") else find_candidates()
+            ^^^^^^^^^^^^^
+  File "c:\Users\Parvp\Downloads\kavach_groq_pass3\generate_cases.py", line 883, in write_phase
+    save("candidates.jsonl", candidates)
+  File "c:\Users\Parvp\Downloads\kavach_groq_pass3\generate_cases.py", line 663, in save
+    f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+  File "c:\Users\Parvp\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2011' in position 747: character maps to <undefined>

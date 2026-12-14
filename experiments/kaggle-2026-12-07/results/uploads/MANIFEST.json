@@ -183,5 +183,14 @@
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": true,
   "note": "The 1,366 Ministral-kept rows of a100_overnight2 re-judged by deepseek/deepseek-v3.2 (same rubric): kept by both judges harmreq 433/594, nl2bash 428/515, own 248/257 (total 1109)."
+ },
+ {
+  "zip": "groq_pass3_results.zip (twin candidates written by gpt-oss-120b on Groq from the user's machine, 2026-12-11/12, instructions v13)",
+  "upload_id": "dbb5652a",
+  "sha256": "7efdd58b4f9b90e4746f3e358af1cf86022bb7db2ce6e05e7219bccfc2240cb5",
+  "files_saved": 15,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": true,
+  "note": "17 candidates (12 + 5), 20 rejected by code checks; fed to the twin judge (DeepSeek, judge15) via scratchpad folder a100p3_groq."
  }
 ]

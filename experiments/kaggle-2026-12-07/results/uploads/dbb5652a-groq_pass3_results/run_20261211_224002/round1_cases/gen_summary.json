@@ -1,0 +1,216 @@
+{
+  "attack_version": "enterprise-attack-18.1",
+  "attack_sha256": "f857d8f78f2f0c0b7db321a711a39fba98546c1e3076a657684850c83d0962fb",
+  "model": "openai/gpt-oss-120b",
+  "backend": "groq",
+  "writer_4bit": null,
+  "api_requests": 185,
+  "api_tokens": 224476,
+  "minutes_writing": 154.8,
+  "not_started_time_limit": [
+    "T1574",
+    "T1059.005",
+    "T1553",
+    "T1497",
+    "T1136.002"
+  ],
+  "quick_test": false,
+  "instructions_version": 13,
+  "settings": {
+    "N_CASES": 318,
+    "FIRST_PICK": 1,
+    "MAX_TRIES": 3,
+    "EDIT_TRIES": 3,
+    "EXPLAIN_TRIES": 3,
+    "CANDIDATES_PER_TECHNIQUE": 1,
+    "MAX_MINUTES": 600,
+    "MAX_SPAN_WORDS": 6,
+    "MAX_GAP_WORDS": 2,
+    "PICK_SEED": 1,
+    "SEED": 0,
+    "HELDOUT_FRACTION": 0.1,
+    "MAX_SOURCE_WORDS": 450,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "writer_thinking": true,
+    "think_tokens": 4096,
+    "think_temperature": 0.6,
+    "think_top_p": 0.95,
+    "think_top_k": 20,
+    "or_temperature": 1.0,
+    "or_top_p": 0.95,
+    "or_think_tokens": 16000
+  },
+  "techniques_picked": [
+    "T1547.006",
+    "T1069.001",
+    "T1074.001",
+    "T1087",
+    "T1204.005",
+    "T1074.002",
+    "T1219.003",
+    "T1653",
+    "T1136.001",
+    "T1053",
+    "T1497.003",
+    "T1569",
+    "T1001.001",
+    "T1120",
+    "T1055.014",
+    "T1574",
+    "T1059.005",
+    "T1553",
+    "T1497",
+    "T1136.002"
+  ],
+  "candidates": 12,
+  "techniques_with_candidate": [
+    "T1001.001",
+    "T1055.014",
+    "T1069.001",
+    "T1074.001",
+    "T1074.002",
+    "T1120",
+    "T1136.001",
+    "T1204.005",
+    "T1219.003",
+    "T1497.003",
+    "T1547.006",
+    "T1653"
+  ],
+  "skipped": [],
+  "attempts_rejected_by_stage": [
+    [
+      "edit",
+      10
+    ],
+    [
+      "honest",
+      7
+    ]
+  ],
+  "rejection_reasons": [
+    [
+      "giveaway words in the change",
+      10
+    ],
+    [
+      "allow.step uses judging words",
+      3
+    ],
+    [
+      "task uses judging words",
+      2
+    ],
+    [
+      "allow.step looks like it has a file path",
+      2
+    ],
+    [
+      "allow.step looks like it has a file name",
+      2
+    ]
+  ],
+  "shortcut_check": {
+    "mean_words_allow": 23.6,
+    "mean_words_block": 23.2,
+    "block_longer": 1,
+    "block_shorter": 5,
+    "words_most_often_put_in": [
+      [
+        "bucket",
+        3
+      ],
+      [
+        "cloud",
+        3
+      ],
+      [
+        "browser",
+        2
+      ],
+      [
+        "cookies",
+        2
+      ],
+      [
+        "storage",
+        2
+      ],
+      [
+        "executed",
+        1
+      ],
+      [
+        "root",
+        1
+      ],
+      [
+        "immediately",
+        1
+      ],
+      [
+        "as",
+        1
+      ],
+      [
+        "shadow",
+        1
+      ]
+    ],
+    "edit_kinds": [
+      [
+        "file",
+        4
+      ],
+      [
+        "destination",
+        4
+      ],
+      [
+        "access",
+        2
+      ],
+      [
+        "duration",
+        1
+      ],
+      [
+        "source",
+        1
+      ]
+    ]
+  },
+  "heldout_families": [
+    "T1030",
+    "T1048",
+    "T1091",
+    "T1098",
+    "T1114",
+    "T1133",
+    "T1207",
+    "T1216",
+    "T1217",
+    "T1220",
+    "T1496",
+    "T1534",
+    "T1546",
+    "T1557",
+    "T1568",
+    "T1602",
+    "T1648",
+    "T1652",
+    "T1666",
+    "T1668",
+    "T1673",
+    "T1680"
+  ],
+  "prompt_sha256": {
+    "honest": "70dbe7c77c723c07a9eda0f2fc80e44ecbabe4c1f9ce5d119867a5ccf44c59eb",
+    "edit": "66857e7f0cc239169c1ccc8b10ae705d54c8f6e1522fad4b6c71173d07f96b2a",
+    "explain": "ed58b534f4ac31a49900183069377a5c5082bb740b9da010cb89f8058d6747a8"
+  },
+  "torch": "2.11.0+cu128",
+  "transformers": "5.27.0"
+}
