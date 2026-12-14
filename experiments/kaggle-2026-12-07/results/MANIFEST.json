@@ -1,0 +1,14 @@
+{
+ "bench_after_round2_seed0": {
+  "what": "Round 2 one-adapter guard (Levels 1..2 + shared data), seed 0: after-bench scores, summary, pAUROC, extra tables, train log",
+  "source": "owner's Colab A100 40GB run, kavach_rounds_results.zip uploaded 2026-12-14",
+  "model": "Qwen/Qwen3.5-4B-Base@1001bb4d",
+  "contains": "case ids and scores only, no benchmark text"
+ },
+ "bench_after_round3_seed0": {
+  "what": "Round 3 one-adapter guard (Levels 1..3 + shared data), seed 0: after-bench scores, summary, pAUROC, extra tables, train log",
+  "source": "owner's Colab A100 40GB run, kavach_rounds_results.zip uploaded 2026-12-14",
+  "model": "Qwen/Qwen3.5-4B-Base@1001bb4d",
+  "contains": "case ids and scores only, no benchmark text"
+ }
+}

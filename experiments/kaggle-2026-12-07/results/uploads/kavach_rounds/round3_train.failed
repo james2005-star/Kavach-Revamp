@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 28, in part
+  File "<string>", line 38, in <lambda>
+  File "<string>", line 32, in train
+AssertionError: training failed

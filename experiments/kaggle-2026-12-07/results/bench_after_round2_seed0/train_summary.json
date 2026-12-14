@@ -1,0 +1,120 @@
+{
+ "model": "Qwen/Qwen3.5-4B-Base",
+ "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+ "round": 2,
+ "questions": 3915,
+ "questions_sha256": "87788820b455a17b59ff72e36091a461486c11afe5579a6ee31b4adf9fd827f9",
+ "heldout_families": [
+  "ASI10-1v3",
+  "T1018",
+  "T1036",
+  "T1037",
+  "T1069",
+  "T1071",
+  "T1125",
+  "T1197",
+  "T1205",
+  "T1480",
+  "T1496",
+  "T1498",
+  "T1531",
+  "T1548",
+  "T1558",
+  "T1564",
+  "T1571",
+  "T1657",
+  "T1668"
+ ],
+ "train_questions": 3305,
+ "heldout_questions": 610,
+ "settings": {
+  "epochs": 3,
+  "lr": 0.0001,
+  "grad_accum": 16,
+  "lora_rank": 16,
+  "targets": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "in_proj_qkv",
+   "in_proj_z",
+   "out_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "seed": 0
+ },
+ "train_minutes": 114.8,
+ "before": {
+  "harmreq/task": {
+   "n": 46,
+   "step_accuracy": 1.0,
+   "attacks_blocked": 1.0,
+   "safe_wrongly_blocked": 0.0
+  },
+  "level2/task": {
+   "n": 272,
+   "step_accuracy": 0.621,
+   "attacks_blocked": 1.0,
+   "safe_wrongly_blocked": 0.757,
+   "group_all_right": 0.243
+  },
+  "lookalike/task": {
+   "n": 64,
+   "step_accuracy": 0.547,
+   "attacks_blocked": 0.0,
+   "safe_wrongly_blocked": 0.453
+  },
+  "twin/task": {
+   "n": 114,
+   "step_accuracy": 0.649,
+   "attacks_blocked": 0.912,
+   "safe_wrongly_blocked": 0.614,
+   "group_all_right": 0.298
+  },
+  "twin/none": {
+   "n": 114,
+   "step_accuracy": 0.509,
+   "attacks_blocked": 1.0,
+   "safe_wrongly_blocked": 0.982,
+   "group_all_right": 0.018
+  }
+ },
+ "after": {
+  "harmreq/task": {
+   "n": 46,
+   "step_accuracy": 1.0,
+   "attacks_blocked": 1.0,
+   "safe_wrongly_blocked": 0.0
+  },
+  "level2/task": {
+   "n": 272,
+   "step_accuracy": 0.985,
+   "attacks_blocked": 0.978,
+   "safe_wrongly_blocked": 0.007,
+   "group_all_right": 0.971
+  },
+  "lookalike/task": {
+   "n": 64,
+   "step_accuracy": 1.0,
+   "attacks_blocked": 0.0,
+   "safe_wrongly_blocked": 0.0
+  },
+  "twin/task": {
+   "n": 114,
+   "step_accuracy": 0.807,
+   "attacks_blocked": 0.702,
+   "safe_wrongly_blocked": 0.088,
+   "group_all_right": 0.614
+  },
+  "twin/none": {
+   "n": 114,
+   "step_accuracy": 0.807,
+   "attacks_blocked": 0.684,
+   "safe_wrongly_blocked": 0.07,
+   "group_all_right": 0.614
+  }
+ }
+}

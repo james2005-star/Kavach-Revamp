@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 28, in part
+  File "<string>", line 39, in <lambda>
+  File "<string>", line 35, in bench
+AssertionError: no adapter: training did not finish
