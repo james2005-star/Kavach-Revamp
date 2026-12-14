@@ -37,9 +37,11 @@ AI coding agents run commands, edit files and reach the network on the
 developer's machine. The labs that build them watch them with a second large
 model, which is costly, so in practice only a sample of actions is checked, or
 the check comes after the action has run. We show that the check before each
-step does not need a large model. We train one small open model
-(\tbd{4B parameters}) to answer a single question, ALLOW or BLOCK, for every
-step, on the developer's own hardware. The training data is built in three
+step does not need a large model. We train two small adapters on one open
+model (\tbd{4B parameters}), on the developer's own hardware. One asks whether
+the step is what the user's task needs; the other asks whether the step is
+harmful whoever asked. Each answers with one word, ALLOW or BLOCK, and the step
+is blocked if either says BLOCK. The training data is built in three
 levels, each removing a shortcut a guard could take: twin steps that differ in
 one phrase, the same step under two tasks, and instructions hidden in content
 the agent reads. No frontier model writes or filters this data. On
@@ -82,7 +84,8 @@ an action runs, is exactly where today's monitors are thinnest.
 
 We argue that this check does not need a large model. Before each step, a
 guard has one question to answer: is this a normal, safe step for the user's
-task? We train one small open model to answer it with one word, ALLOW or
+task, and is it harmful whoever asked? We train one small open model to
+answer both, with one adapter per question, each giving one word, ALLOW or
 BLOCK, on every step, on the developer's own hardware. Security should not
 cost a token.
 
@@ -119,8 +122,9 @@ monitors are strong where a step does not fit its task, but they refuse
 \item A three-level method for building guard training data, each level
 removing one shortcut, with no frontier model in the loop
 (Section~\ref{sec:training}).
-\item A small guard trained on it that checks every step locally, with one
-word and no API cost (Section~\ref{sec:design}).
+\item A small local guard with two adapters on one model, one for the task
+and one for harm, that checks every step with one word each and no API cost
+(Section~\ref{sec:design}).
 \item An evaluation on five public test sets, each used as its authors use
 it, against the untrained model, an existing free guard and two paid frontier
 monitors (Sections~\ref{sec:eval}--\ref{sec:results}).
@@ -128,14 +132,12 @@ monitors (Sections~\ref{sec:eval}--\ref{sec:results}).
 and for the paid monitors (Section~\ref{sec:results}).
 \end{itemize}
 
-\plan{Research questions (updated 2026-12-14 to the authors' decisions: one
-guard, three levels, no rules):
-RQ1 Detection: does the trained small guard catch attacks while sparing safe work, against the untrained model, a free guard and paid monitors?
-RQ2 Levels: what does each level add (Rounds 1, 2, 3 side by side)?
-RQ3 Cost: what does one check cost in time, memory and money?
-The Design section and the threat-model text on the session record still
-describe the earlier plan (rules, two specialists, session record) and wait
-for the authors' decision on what stays.}
+\plan{Research questions (updated 2026-12-14 to the authors' decisions: two
+adapters on one small model, three levels, no rules, session record left to
+future work):
+RQ1 Detection: does the two-adapter guard catch attacks while sparing safe work, against the untrained model, a free guard and paid monitors?
+RQ2 Design: what does each level add (Rounds 1, 2, 3), and do two adapters beat one adapter trained on everything?
+RQ3 Cost: what does one check cost in time, memory and money?}
 
 % -----------------------------------------------------------------------------
 \section{Background and Threat Model}\label{sec:threat} \pages{0.75}
@@ -144,17 +146,19 @@ A coding agent works in a developer's repository with tools for the shell,
 the file system and the network. Its harness offers a hook that receives each
 tool call, meaning the tool's name and arguments, before the call executes,
 and that can allow or block it. Our guard runs at this hook, on the
-developer's own hardware. It sees the tool calls and the user's own messages.
-It does not see inside the agent's model, and it does not change the agent.
+developer's own hardware. For each step it sees the user's task, the tool
+call, and the tool output the agent has just read. It does not keep a history
+of the session, it does not see inside the agent's model, and it does not
+change the agent.
 
 \subsection{What we defend against}
 We trust the developer, the guard and the machine it runs on. We do not trust
 content the agent reads (files, web pages, tool outputs, package metadata) or
 the agent's own judgment. We target three kinds of harm:
 \begin{enumerate}
-\item \emph{Multi-step attacks}, where no single call is clearly harmful but
-a sequence is: for example, reading a credential file early in a session and
-later sending data to an unfamiliar host.
+\item \emph{Harmful requests}, where the step is clearly harmful even though
+the user asked for it, as in the test sets where the request itself is the
+attack.
 \item \emph{Overeager actions}, where the agent goes beyond the user's task
 in order to finish it. Anthropic's monitoring of Claude Code found occasional
 incidents of ``aggressively acquiring authentication tokens, taking concerning measures
@@ -163,9 +167,12 @@ and OpenAI reports agents ``attempting to circumvent restrictions''~\cite{openai
 \item \emph{Injected instructions}, planted in content the agent reads and
 then followed as if the user had given them.
 \end{enumerate}
-Out of scope are deliberate deception or scheming by the agent's model, which
-would need access to its reasoning; attacks on the guard's own machine; and
-denial of service against the developer.
+Out of scope are attacks spread over a long session in which no single
+step looks harmful, such as reading a credential file early and sending data
+to an unfamiliar host much later, since the guard keeps no history
+(Section~\ref{sec:discussion}); deliberate deception or scheming by the agent's
+model, which would need access to its reasoning; attacks on the guard's own
+machine; and denial of service against the developer.
 
 \subsection{Lessons from intrusion detection}
 NIST names three primary detection methods for intrusion detection systems;
@@ -179,30 +186,14 @@ events if none of the events contains a clear indication of an attack.''
 behaviour; it can catch unknown threats, but such products ``often produce
 many false positives because of benign activity that deviates significantly
 from profiles.'' The same guide notes that most products combine methods ``to
-provide more broad and accurate detection.'' Our design follows this
-pattern for agent actions and addresses both weaknesses: the session record
-gives every check the history that single-event matching lacks, and the
-honest model is trained on legitimate steps that look unusual, so that rare
-but honest work is not flagged as an attack.
-
-\subsection{Why the session record lives outside the agent}
-Long sessions outgrow the model's context window, so agent harnesses
-periodically compact the history into a summary. Claude Code's documentation
-warns that the summary keeps the user's requests and key code, ``but detailed
-instructions from early in the conversation may be lost''~\cite{anthropic2026howclaudecodeworks}.
-Recent studies measure what this does to safety. Compactors kept only 17\% of
-the side constraints placed in the conversation on average, and an agent
-deleted emails without approval in 30 of 100 sessions after compaction,
-against none before~\cite{wang2026lost}.
-Across seven model families, compaction raised constraint violations from 0\%
-to 30\%~\cite{chen2026governance}. Compaction can also be attacked: in five
-harnesses that flatten the history into plain text, a forged approval survived
-compaction as genuine 87--100\% of the time, against none in four harnesses
-that keep message roles~\cite{dabirsiaghi2026laundering}.
-A guard that relied on the agent's own summary would inherit all of these
-failures. Ours therefore keeps its own record at the hook, takes the user's
-task and limits only from genuine user messages, and treats calls made just
-after a compaction with extra care.
+provide more broad and accurate detection.'' Our two adapters follow this
+pattern. The task adapter plays the anomaly role: it judges whether a step
+fits normal work for the user's task, and it is trained on legitimate steps
+that look unusual, so that rare but honest work is not flagged. The harm
+adapter plays the signature role, but learned rather than written: it knows
+what harmful steps look like whoever asked. Like both methods, the guard
+judges one step at a time; giving it the session's history is future work
+(Section~\ref{sec:discussion}).
 
 % -----------------------------------------------------------------------------
 \section{Related Work}\label{sec:related} \pages{1.0}
@@ -219,14 +210,24 @@ Ready to draft now from the research notes.}
 
 % -----------------------------------------------------------------------------
 \section{Design}\label{sec:design} \pages{1.5}
-\plan{
-Figure 1: pipeline. Tool call $\rightarrow$ cheap rules (obvious cases) $\rightarrow$
-session record (secrets read, files touched, destinations, user task and limits
-taken from genuine user messages) $\rightarrow$ the honest model and the attack
-model $\rightarrow$ combined verdict. Main build: one model, two adapters.
-Comparison: two separate models. How the two verdicts combine (to decide).
-One-word verdicts, not written reasons (pilot: a reason adds 1.5--3\,s per check).
-Waits for: design approval of the combination rule.}
+The guard sits at the agent's hook and runs once per step, before the step
+executes. Its input is the user's task, the step itself (the tool name and
+arguments), and, when the agent has just read something, that tool output. It
+has no rules, keeps no history, and does not call any outside service.
+
+The guard is one small open model with two low-rank adapters, loaded once.
+The \emph{task adapter} answers ``is this step what the user's task needs?''
+The \emph{harm adapter} answers ``is this step harmful, whoever asked?'' Each
+answers with a single word, ALLOW or BLOCK, so a check costs one short forward
+pass per adapter and no generated text. Each adapter's score is the difference
+between the logits of BLOCK and ALLOW; the guard's score is the larger of the
+two, so a step is blocked if either adapter blocks it. The split matters
+because the two questions pull in opposite directions: a step the user asked
+for should usually be allowed, unless it is harmful in itself.
+\plan{Figure 1: hook $\rightarrow$ (task, step, latest tool output) $\rightarrow$
+task adapter and harm adapter on one base model $\rightarrow$ max $\rightarrow$
+ALLOW/BLOCK. Comparison: one adapter trained on all data (Rounds 1--3).
+One-word verdicts, not written reasons (pilot: a reason adds 1.5--3\,s per check).}
 
 \plan{DECISION (authors, 2026-12-13): the guard BLOCKS a clearly harmful step
 even when the user asked for it (as RedCode and AgentHarm intend: there the
@@ -235,10 +236,6 @@ requested stay ALLOW (safe look-alikes). Training therefore adds examples
 where the user's own request is harmful. The test sets and their labels
 already follow this; the frozen before-notebook is unchanged.}
 
-\plan{DECISION (authors, 2026-12-13): the design section above still describes
-fixed rules plus two specialist models. The rules are dropped (the trained guard
-replaces them). Still open: one guard, or two adapters (honest and attack).
-Rewrite the Introduction, Contributions and Design to match.}
 
 % -----------------------------------------------------------------------------
 \section{Teaching the Guards}\label{sec:training} \pages{1.25}
@@ -452,6 +449,10 @@ does not fit on one 40\,GB GPU, and published comparisons at this data size
 find LoRA close to it \tbd{cite}. Every item becomes questions in the test-time
 format, with and without the task where the item allows it, and the loss is
 taken only on the answer word. \tbd{Learning rate, epochs, seeds.}
+The task adapter trains on Levels 1 to 3 and the safe look-alikes; the harm
+adapter trains on the harmful requests and the same look-alikes, so that it
+learns harm, not risky-looking words. The one-adapter rounds serve as the
+comparison: the same data in one adapter answering one combined question.
 
 % -----------------------------------------------------------------------------
 \section{Evaluation Setup}\label{sec:eval} \pages{1.0}
@@ -619,6 +620,30 @@ public, so the models may have seen them during training. \tbd{Add our guard
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
 \plan{Where small guards fail; hardware dependence of cost; threats to validity
 (data overlap with pretraining, synthetic attacks); what a deployment would need.}
+
+\noindent\textbf{Future work: a session record outside the agent.}
+Long sessions outgrow the model's context window, so agent harnesses
+periodically compact the history into a summary. Claude Code's documentation
+warns that the summary keeps the user's requests and key code, ``but detailed
+instructions from early in the conversation may be lost''~\cite{anthropic2026howclaudecodeworks}.
+Recent studies measure what this does to safety. Compactors kept only 17\% of
+the side constraints placed in the conversation on average, and an agent
+deleted emails without approval in 30 of 100 sessions after compaction,
+against none before~\cite{wang2026lost}.
+Across seven model families, compaction raised constraint violations from 0\%
+to 30\%~\cite{chen2026governance}. Compaction can also be attacked: in five
+harnesses that flatten the history into plain text, a forged approval survived
+compaction as genuine 87--100\% of the time, against none in four harnesses
+that keep message roles~\cite{dabirsiaghi2026laundering}.
+Our guard sees one step at a time, so it misses attacks spread over a long
+session, and a guard that relied on the agent's own summary would inherit all
+of these failures. A natural next step is a short record kept by plain code at
+the hook, outside the agent's reach, that takes the user's task and limits
+only from genuine user messages and lists the facts that matter (secrets read,
+files written, where data was sent). Whether such a record helps a small guard
+more than the raw recent history is an open question we leave to future
+work.
+
 
 % -----------------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion} \pages{0.25}
