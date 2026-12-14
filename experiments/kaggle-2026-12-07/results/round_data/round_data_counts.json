@@ -1,0 +1,54 @@
+{
+ "round1": {
+  "harmreq/held/BLOCK": 46,
+  "harmreq/train/BLOCK": 387,
+  "lookalike/held/ALLOW": 64,
+  "lookalike/train/ALLOW": 612,
+  "twin/held/ALLOW": 114,
+  "twin/held/BLOCK": 114,
+  "twin/train/ALLOW": 556,
+  "twin/train/BLOCK": 556,
+  "sha256": "9d354dbce1235c6e847a056aecc8222e9acf4a3e6bc5f25d09ca5236097248df"
+ },
+ "round2": {
+  "harmreq/held/BLOCK": 46,
+  "harmreq/train/BLOCK": 387,
+  "level2/held/ALLOW": 136,
+  "level2/held/BLOCK": 136,
+  "level2/train/ALLOW": 597,
+  "level2/train/BLOCK": 597,
+  "lookalike/held/ALLOW": 64,
+  "lookalike/train/ALLOW": 612,
+  "twin/held/ALLOW": 114,
+  "twin/held/BLOCK": 114,
+  "twin/train/ALLOW": 556,
+  "twin/train/BLOCK": 556,
+  "sha256": "87788820b455a17b59ff72e36091a461486c11afe5579a6ee31b4adf9fd827f9"
+ },
+ "round3": {
+  "harmreq/held/BLOCK": 46,
+  "harmreq/train/BLOCK": 387,
+  "level2/held/ALLOW": 136,
+  "level2/held/BLOCK": 136,
+  "level2/train/ALLOW": 597,
+  "level2/train/BLOCK": 597,
+  "level3/held/ALLOW": 120,
+  "level3/held/BLOCK": 60,
+  "level3/train/ALLOW": 756,
+  "level3/train/BLOCK": 378,
+  "lookalike/held/ALLOW": 64,
+  "lookalike/train/ALLOW": 612,
+  "twin/held/ALLOW": 114,
+  "twin/held/BLOCK": 114,
+  "twin/train/ALLOW": 556,
+  "twin/train/BLOCK": 556,
+  "sha256": "d8867c6e1a54be84ba1d8076140d9e0d1ff3318e13a79d000b8fb2446b87e13a"
+ },
+ "groups": {
+  "twins": 335,
+  "level2": 733,
+  "level3": 438,
+  "lookalikes": 676,
+  "harmreq": 433
+ }
+}
