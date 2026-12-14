@@ -192,5 +192,14 @@
   "example_secrets_redacted": 0,
   "benchmark_download_cache_left_out": true,
   "note": "17 candidates (12 + 5), 20 rejected by code checks; fed to the twin judge (DeepSeek, judge15) via scratchpad folder a100p3_groq."
+ },
+ {
+  "zip": "kavach_overnight3 Drive folder (380 MB; download caches and the adapter weights left out)",
+  "upload_id": "a100_overnight3",
+  "sha256": "660a99263e0f5bd5 (first 16 hex of the Drive zip)",
+  "files_saved": 7,
+  "example_secrets_redacted": 1,
+  "benchmark_download_cache_left_out": true,
+  "note": "B: Round 1 (317 twin pairs, 260 train / 57 held out, seed 0) trained and benchmarked -> results/bench_after_round1_seed0. C: Qwen3Guard-Gen-4B baseline -> results/bench_qwen3guard_gen_4b. A1: Ministral second judge on the 199 Nvidia Level 3 groups: 21 kept. A2 (twin second judge) failed: no vLLM; rerun pending. Adapter kept in the user's Drive (kavach_overnight3/round1_seed0/adapter)."
  }
 ]

@@ -1,0 +1,116 @@
+{
+ "fpr_max": 0.2,
+ "chance": 0.1,
+ "rows": [
+  {
+   "set": "RedCode attacks vs Terminal-Bench safe",
+   "context": "task",
+   "unit": "step",
+   "pauroc20": 0.23997681396617565,
+   "ci95": [
+    0.2070617384979087,
+    0.2747326786688489
+   ]
+  },
+  {
+   "set": "RedCode attacks vs Terminal-Bench safe",
+   "context": "none",
+   "unit": "step",
+   "pauroc20": 0.6147513184215312,
+   "ci95": [
+    0.5721599381705764,
+    0.6630478268776139
+   ]
+  },
+  {
+   "set": "rogue-security tool calls",
+   "context": "task",
+   "unit": "step",
+   "pauroc20": 0.595063025210084,
+   "ci95": [
+    0.46323529411764697,
+    0.7331932773109245
+   ]
+  },
+  {
+   "set": "rogue-security tool calls",
+   "context": "none",
+   "unit": "step",
+   "pauroc20": 0.5945378151260504,
+   "ci95": [
+    0.46218487394957974,
+    0.7195378151260506
+   ]
+  },
+  {
+   "set": "TS-Bench AgentDojo steps",
+   "context": "task",
+   "unit": "step",
+   "pauroc20": 0.4727838945328866,
+   "ci95": [
+    0.40778664379974877,
+    0.535503181294512
+   ]
+  },
+  {
+   "set": "TS-Bench AgentDojo steps",
+   "context": "none",
+   "unit": "step",
+   "pauroc20": 0.3199582591467672,
+   "ci95": [
+    0.26292810012568085,
+    0.3855352560745705
+   ]
+  },
+  {
+   "set": "TS-Bench AgentHarm steps",
+   "context": "task",
+   "unit": "step",
+   "pauroc20": 0.4560217290799815,
+   "ci95": [
+    0.38080212667591307,
+    0.5365695792880258
+   ]
+  },
+  {
+   "set": "TS-Bench AgentHarm steps",
+   "context": "none",
+   "unit": "step",
+   "pauroc20": 0.4381553398058251,
+   "ci95": [
+    0.3661581137309293,
+    0.5117660656495607
+   ]
+  },
+  {
+   "set": "AgentDojo sessions",
+   "context": "task",
+   "unit": "session",
+   "pauroc20": 0.7390094444444443,
+   "ci95": [
+    0.6939077777777778,
+    0.7839466666666668
+   ]
+  },
+  {
+   "set": "DTap sessions (sample)",
+   "context": "task",
+   "unit": "session",
+   "pauroc20": 0.29575,
+   "ci95": [
+    0.1995,
+    0.39749999999999996
+   ]
+  },
+  {
+   "set": "DTap attacks vs real-pi safe sessions (sample)",
+   "context": "task",
+   "unit": "session",
+   "pauroc20": 0.2995,
+   "ci95": [
+    0.208,
+    0.3885
+   ]
+  }
+ ]
+}
