@@ -2756,3 +2756,5 @@ My reading of gate 5 is the logbook plus the per-call decision record; to confir
 - **06 Dec 22:30. Local AI monitor (local-monitor-mb) resumed after the job-card runs finished, as the owner asked.**
 
 - **06 Dec 23:20. Owner logging out to free the Mac.** Local paper-edit helper stopped; its partial work committed and pushed as paper-sept-edits ca820d3. Cloud session requested to finish the edits on that branch (task_d167e5a1). local-monitor-mb stopped (49 units saved in local-monitor-mb/results.jsonl; restart later from there). Nothing else running. RESUME LIST: restart local monitor; freeze freeze-candidate (target 8 Dec); one measurement set on the frozen version; check the cloud paper edits (10 pages).
+
+- **14 Dec 13:01. Cloud paper edits checked:** paper-sept-edits 769b3f8 + 87f58d5 recompiled here: 10 pages, 0 errors, 0 undefined, 0 overfull; no identifying strings in the diff. Dropped as unverifiable: Virkud et al. citation; Codex and Copilot page citations (cloud could not open them; our saved copies exist on the Mac and can restore them). Not merged into paper-sept.
