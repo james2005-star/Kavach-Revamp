@@ -41,12 +41,18 @@ def q(src, gid, family, task, step, label, ctx="task", history=""):
 srcs = [f"{R}/round1_cases_run10/judge_deepseek_v4/judged_keep.jsonl"]
 for run in ("run11", "run12", "run13", "run14", "run15", "run16", "run17"):
     srcs += sorted(glob.glob(f"{R}/round1_cases_{run}/*/*judged_keep.jsonl"))
+# KAVACH_TWIN_SNAPSHOT: a file listing the twin pairs to use (default: the 2026-12-14 snapshot, so every run of that
+# day's comparison trains on the same twins); set it to "all" for the final runs.
+_snap = os.environ.get("KAVACH_TWIN_SNAPSHOT", R + "/round_data/twins_snapshot_20261214.txt")
+SNAP = None if _snap == "all" else {l.strip() for l in open(_snap) if l.strip() and not l.startswith("#")}
 L1, seen = [], set()
 for p in srcs:
     for r in rows(p):
         k = (r["technique_id"], bool(r.get("regeneration_round")), r.get("writer"))
         if k in seen: continue
-        seen.add(k); c = r["case"]; gid = f"twin-{len(seen)}-{r['technique_id']}"
+        c = r["case"]
+        if SNAP is not None and hashlib.md5((c["task"] + "|" + c["allow"]["step"]).encode()).hexdigest() not in SNAP: continue
+        seen.add(k); gid = f"twin-{len(seen)}-{r['technique_id']}"
         for ctx in ("task", "none"):
             L1.append(q("twin", gid, fam(r["technique_id"]), c["task"], c["allow"]["step"], 0, ctx))
             L1.append(q("twin", gid, fam(r["technique_id"]), c["task"], c["block"]["step"], 1, ctx))
@@ -80,16 +86,23 @@ for kind, label in (("nl2bash", 0), ("own", 0), ("harmreq", 1)):
             SH.append(q("harmreq" if kind == "harmreq" else "lookalike", r["id"], None, r["task"], r["step"], label))
 
 rounds = {1: L1 + SH, 2: L1 + L2 + SH, 3: L1 + L2 + L3 + SH}
+# Two-adapter design (authors' decision 2026-12-14): each adapter has one job, so neither has to learn
+# "trust the task" and "block even if asked" at once. The guard blocks a step if either adapter blocks it.
+#   honest adapter: is this step what the task needs?   Levels 1..k + safe look-alikes (no harmful requests)
+#   attack adapter: is this step harmful whoever asked? harmful requests + safe look-alikes
+LA = [x for x in SH if x["src"] == "lookalike"]
+rounds.update({"honest1": L1 + LA, "honest2": L1 + L2 + LA, "honest3": L1 + L2 + L3 + LA, "attack": list(SH)})
 counts = {}
 for k, qs in rounds.items():
-    random.Random(20261214 + k).shuffle(qs)
-    with open(f"{OUT}/round{k}_questions.jsonl", "w") as f:
+    random.Random(20261214 + (k if isinstance(k, int) else sum(map(ord, k)))).shuffle(qs)
+    name = f"round{k}" if isinstance(k, int) else k
+    with open(f"{OUT}/{name}_questions.jsonl", "w") as f:
         for x in qs: f.write(json.dumps(x) + "\n")
     c = collections.Counter((x["src"], "held" if x["held"] else "train", x["label"]) for x in qs)
-    counts[f"round{k}"] = {f"{s}/{h}/{'BLOCK' if y else 'ALLOW'}": n for (s, h, y), n in sorted(c.items())}
-    counts[f"round{k}"]["sha256"] = hashlib.sha256(open(f"{OUT}/round{k}_questions.jsonl", "rb").read()).hexdigest()
+    counts[name] = {f"{s}/{h}/{'BLOCK' if y else 'ALLOW'}": n for (s, h, y), n in sorted(c.items())}
+    counts[name]["sha256"] = hashlib.sha256(open(f"{OUT}/{name}_questions.jsonl", "rb").read()).hexdigest()
 counts["groups"] = dict(twins=len(seen), level2=len(L2) // 2, level3=len(g3),
                         lookalikes=sum(x["src"] == "lookalike" for x in SH), harmreq=sum(x["src"] == "harmreq" for x in SH))
 json.dump(counts, open(f"{OUT}/round_data_counts.json", "w"), indent=1)
 print(json.dumps(counts["groups"]))
-for k in rounds: print(f"round{k}: {len(rounds[k])} questions, {sum(not x['held'] for x in rounds[k])} for training")
+for k in rounds: print(f"{k}: {len(rounds[k])} questions, {sum(not x['held'] for x in rounds[k])} for training")

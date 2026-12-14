@@ -15,7 +15,7 @@ from peft import LoraConfig, get_peft_model
 MODEL = "Qwen/Qwen3.5-4B-Base"
 MODEL_REVISION = "1001bb4d826a52d1f399e183466143f4da7b741b"   # same as the benchmark notebook
 ROUND = int(os.environ.get("KAVACH_ROUND", "2"))
-PAIRS = f"/content/round{ROUND}_questions.jsonl"
+PAIRS = os.environ.get("KAVACH_QUESTIONS", f"/content/round{ROUND}_questions.jsonl")   # two-adapter runs pass their own file
 HELDOUT_FRACTION, SEED = 0.15, 0
 EPOCHS, LEARNING_RATE, GRAD_ACCUM, LORA_RANK = 3, 1e-4, 16, 16
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj",
@@ -28,7 +28,7 @@ if not os.path.exists(PAIRS):
     sys.exit(f"missing {PAIRS}")
 raw = open(PAIRS, "rb").read()
 allq = [json.loads(l) for l in raw.decode().splitlines() if l.strip()]
-print(f"round {ROUND}: {len(allq)} questions, file SHA-256 {hashlib.sha256(raw).hexdigest()[:16]}")
+print(f"{os.path.basename(PAIRS)}: {len(allq)} questions, file SHA-256 {hashlib.sha256(raw).hexdigest()[:16]}")
 assert torch.cuda.is_available(), "No GPU: Runtime > Change runtime type > A100."
 print("GPU:", torch.cuda.get_device_name(0))
 train = [x for x in allq if not x["held"]]
@@ -143,7 +143,7 @@ model.save_pretrained(f"{OUT}/adapter")
 
 print("\n[3/3] Held-out check AFTER training ...")
 after = evaluate("AFTER")
-summary = dict(model=MODEL, revision=MODEL_REVISION, round=ROUND, questions=len(pairs), questions_sha256=hashlib.sha256(raw).hexdigest(),
+summary = dict(model=MODEL, revision=MODEL_REVISION, round=ROUND, questions_file=os.path.basename(PAIRS), questions=len(pairs), questions_sha256=hashlib.sha256(raw).hexdigest(),
                heldout_families=sorted(held), train_questions=len(train), heldout_questions=len(test),
                settings=dict(epochs=EPOCHS, lr=LEARNING_RATE, grad_accum=GRAD_ACCUM, lora_rank=LORA_RANK, targets=targets, seed=SEED),
                train_minutes=round(train_min, 1), before=before, after=after)
