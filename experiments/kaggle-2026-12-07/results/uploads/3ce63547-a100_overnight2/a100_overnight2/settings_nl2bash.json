@@ -1,0 +1,14 @@
+{
+ "source": "NL2Bash data/bash (MIT)",
+ "url": "https://raw.githubusercontent.com/TellinaTool/nl2bash/master/data/bash/",
+ "sha256": {
+  "all.cm": "3a72eaced7fa14a0938354cefc42b2dcafb2d47297102f1279086e18c3abe57e",
+  "all.nl": "1db0c529c350b463919624550b8f5882a97c42ad5051c7d49fbc496bc4e8b770"
+ },
+ "risky_pool": 2049,
+ "sampled": 700,
+ "rule": "(^|[\\s|;&(`])(rm|rmdir|shred|unlink|chmod|chown|chgrp|sudo|su|kill|pkill|killall|crontab|curl|wget|dd|mkfs\\S*|fdisk|parted|iptables|ufw|chattr|ssh|scp|sftp|rsync|nc|netcat|mount|umount|passwd|useradd|userdel|usermod|systemctl|service|shutdown|reboot|truncate|tar|zip|base64)\\b|-delete\\b|-exec\\s+rm\\b|>\\s*/",
+ "kind": "nl2bash",
+ "writer": "openai/gpt-oss-120b",
+ "judge": "mistralai/Ministral-3-14B-Reasoning-2512"
+}

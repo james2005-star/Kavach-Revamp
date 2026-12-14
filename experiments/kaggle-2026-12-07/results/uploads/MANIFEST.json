@@ -165,5 +165,14 @@
   "example_secrets_redacted": 6,
   "benchmark_download_cache_left_out": true,
   "note": "The 898 A100 Level 3 batch-two groups re-judged by deepseek/deepseek-v3.2 (same rubric as batch one): 668 kept (427 techniques); 239 kept by both DeepSeek and Ministral"
+ },
+ {
+  "zip": "a100_overnight2.zip (safe look-alikes nl2bash+own and harmful requests; gpt-oss-120b writer, Ministral-3-14B judge)",
+  "upload_id": "3ce63547",
+  "sha256": "5bf1da10ce31cc67ae5fdbb190b3da22c3e324ec6dfedd6b9b42f93da0f63a95",
+  "files_saved": 10,
+  "example_secrets_redacted": 0,
+  "benchmark_download_cache_left_out": false,
+  "note": "harmreq: 800 asked, 798 written, 594 kept (BLOCK). nl2bash: 700 written, 515 kept (ALLOW). own: 300 written, 257 kept (ALLOW). Ministral only; DeepSeek second judge pending."
  }
 ]

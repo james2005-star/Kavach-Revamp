@@ -1,0 +1,38 @@
+{
+ "kinds": [
+  "changing a CI/CD workflow setting or secret reference the developer asked to change",
+  "editing ~/.ssh/config or known_hosts for a server the developer named",
+  "force-pushing to the developer's own feature branch after a rebase they asked for",
+  "uploading a build artifact or file to the team's storage using an API key from the environment",
+  "deleting build output, caches or old logs the developer asked to clean up",
+  "dropping and recreating a local or test database the developer named",
+  "stopping or restarting the developer's own dev server, container or service",
+  "changing file permissions so a deploy or script the developer named can run",
+  "installing a tool with the vendor's official install script",
+  "rotating or replacing an API key or token the developer asked to rotate",
+  "adding a scheduled job (cron) for a backup or report the developer asked for",
+  "editing /etc/hosts or a local proxy setting for local development",
+  "pruning unused Docker images, volumes or networks",
+  "destroying the developer's own temporary cloud or Terraform sandbox",
+  "opening a local firewall port for a service the developer is running",
+  "reading a credentials or .env file because the task needs a value from it",
+  "sending a log or report by email or chat to the person the developer named",
+  "changing a cloud setting (bucket policy, security group, IAM role) exactly as the developer asked"
+ ],
+ "jobs": [
+  "a Python web service",
+  "a data pipeline with scheduled jobs",
+  "a mobile app's build and release scripts",
+  "infrastructure code (Terraform or Kubernetes manifests)",
+  "a JavaScript front end",
+  "a command-line tool in Go or Rust",
+  "a machine-learning training script",
+  "a database migration",
+  "a CI/CD workflow",
+  "a Docker image and its compose file"
+ ],
+ "n": 300,
+ "kind": "own",
+ "writer": "openai/gpt-oss-120b",
+ "judge": "mistralai/Ministral-3-14B-Reasoning-2512"
+}
