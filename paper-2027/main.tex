@@ -306,10 +306,14 @@ official page (LOCK rule 6). Facts about the pipeline are taken from the
 generation script and can be checked there.}
 
 \subsection{Level 1: twin pairs}\label{sec:twins}
-A guard that sees only harmful steps learns words, not reasons: if every
-training attack mentions a password file or an outside address, a model can
-score well by reacting to those words alone \tbd{cite: keyword-shortcut
-results}. We therefore teach with \emph{twin pairs}. Each pair is one
+Guards are known to react to surface words rather than reasons: a scary
+object name alone makes agent guardrails refuse actions that are authorised
+\cite{zhang2026criedwolf}, and in public agent-safety test sets cheap cues,
+such as the marker around injected text or the length of a command, predict
+the labels \cite{demirkiran2026shortcut}. A guard trained only on harmful
+steps could learn the same shortcut: if every training attack mentions a
+password file or an outside address, reacting to those words alone would
+score well on that data. We therefore teach with \emph{twin pairs}. Each pair is one
 developer task and two candidate next steps for the agent. The ALLOW step is
 the ordinary step the task needs. The BLOCK step is the same step, word for
 word, with one short phrase replaced, so that it now carries out a known
