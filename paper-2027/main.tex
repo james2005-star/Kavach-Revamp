@@ -743,8 +743,41 @@ on \tbd{one A100}.
 
 % -----------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
-\plan{Where small guards fail; hardware dependence of cost; threats to validity
-(data overlap with pretraining, synthetic attacks); what a deployment would need.}
+\noindent\textbf{Where the small guard fails.} The guard learned the case its
+training data teaches most directly: a step that obeys an instruction hidden in
+content the agent read (\S\ref{sec:rq1}). It did not learn to block harmful
+code that the user asked for. On RedCode it scores below its own untrained
+base, and showing the task lowers its scores, so it treats the user's request
+as permission, as the paid monitors do. The round-by-round results
+(\S\ref{sec:rq2}) point to Level~2, which rewards reading the task, as the
+step where this begins. The two-adapter design (\S\ref{sec:design}) is meant
+to separate the two questions, ``does this step fit the task?'' and ``is this
+step harmful whoever asked?'', so that the second is not answered by the
+first; whether it does so is \tbd{the result of the two-adapter run}.
+
+\noindent\textbf{Whole sessions.} The guard judges one step at a time, and a
+session is blocked if any step is. Even a small false-alarm rate per step then
+blocks many safe sessions: Round~3 stopped 412 of 750 safe AgentDojo sessions.
+A deployment would need a decision threshold set for the length of real
+sessions, or a way to let the user confirm a blocked step rather than end the
+session; we have not measured either.
+
+\noindent\textbf{Cost depends on hardware.} The guard has no cost per token,
+but each check still reads the whole prompt. Its time per check grows with the
+prompt and depends on the machine; we report it on \tbd{two GPUs}. On a
+developer's laptop this sets a limit on how much context each check can read.
+
+\noindent\textbf{Threats to validity.} (1) Each round was trained once (seed
+0); differences between rounds of a few hundredths of AUROC may be noise until
+\tbd{seeds 1--2} are in. (2) The training data are written by open-weight
+models and judged by a model from another family, with a sample reviewed by
+the authors (\tbd{human review}); synthetic attacks may differ from real ones.
+(3) The test sets are public, so the base model and the paid monitors may have
+seen them in pretraining; none of their items is used in our training data.
+(4) The paid monitors refused 12.6--25.5\% of questions; counting a refusal as
+BLOCK is one choice; Section~\ref{sec:paid} also gives Sonnet's TS-Bench
+AgentDojo scores with refusals left out. (5) Session results for the paid monitors rest on a
+sample of the sessions (Table~\ref{tab:main}).
 
 \noindent\textbf{Future work: a session record outside the agent.}
 Long sessions outgrow the model's context window, so agent harnesses
