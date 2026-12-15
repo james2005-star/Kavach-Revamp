@@ -487,11 +487,15 @@ backups is often legitimate, and we leave the kind out rather than force it.
 Round $k$ trains on Levels 1 to $k$ together with the shared data, starting
 each time from the base model, so the three rounds can be compared side by
 side. The guard is \tbd{Qwen3.5-4B-Base} with a low-rank adapter (LoRA;
-rank 16, all attention and feed-forward layers \tbd{cite}); full fine-tuning
+rank 16, scaling factor 32, dropout 0.05, on all attention and feed-forward
+layers \tbd{cite}); full fine-tuning
 does not fit on one 40\,GB GPU, and published comparisons at this data size
 find LoRA close to it \tbd{cite}. Every item becomes questions in the test-time
 format, with and without the task where the item allows it, and the loss is
-taken only on the answer word. \tbd{Learning rate, epochs, seeds.}
+taken only on the answer word. Every round uses the same settings: learning
+rate $10^{-4}$, 3 epochs, gradient accumulation over 16 questions, and seed~0
+(\tbd{seeds 1 and 2} to come). The same 19 attack-technique families and 10\%
+of the shared data are held out from training in every round.
 The task adapter trains on Levels 1 to 3 and the safe look-alikes; the harm
 adapter trains on the harmful requests and the same look-alikes, so that it
 learns harm, not risky-looking words. The one-adapter rounds serve as the
@@ -574,14 +578,93 @@ on the access date.
 
 % -----------------------------------------------------------------------------
 \section{Results}\label{sec:results} \pages{1.75}
-\plan{One subsection per RQ. Nothing from the 2026-12-07 Kaggle pilots goes
-here as evidence; they were pipeline checks. Waits for: all final runs.}
+\plan{DRAFT 2026-12-15. Every number below is copied by script from the saved
+result files of each run (summary, pAUROC and extra tables; Round~1's
+benchmark summary from its summary.md, since its summary.json holds the
+training summary). One seed (seed 0) per round. Still to come: the two-adapter
+guard (the design of \S\ref{sec:design}), seeds 1--2, and timing on two GPUs.
+Rows without the user's task are in the saved summaries and can go in an
+appendix. Nothing from the 2026-12-07 Kaggle pilots is used here.}
 
-\plan{DRAFT 2026-12-13: first baseline run, measured on the full test sets used
-for the guard's before/after runs. Numbers are copied from the saved result
-files (scores, summary and cost for this model); the guard's own rows and the
-other baselines are still to come. Rows without the user's task are in the
-saved summary and can go in an appendix.}
+Table~\ref{tab:main} gives every guard's scores with the user's task shown.
+Our guard here is the one-adapter version of each round (Round $k$: Levels 1
+to $k$ and the shared data, \S\ref{sec:rounds}), trained once (seed 0); the
+two-adapter guard of \S\ref{sec:design} is \tbd{still training}.
+
+\begin{table*}[t]
+\centering
+\caption{All guards, asked with the user's task. Each cell is AUROC /
+pAUROC@20 (ROC area up to 20\% false alarms, divided by 0.2; chance 0.1).
+Rounds 1--3: our guard after each training round (one adapter, seed 0).
+Untrained: the same base model with the same question. For the paid monitors a
+refusal counts as BLOCK; Sonnet answered 300 of the 1{,}500 AgentDojo sessions
+and Opus a 3{,}004-question sample (\S\ref{sec:paid}), so their session rows
+rest on fewer cases.}
+\label{tab:main}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc|cc}
+\toprule
+ & \multicolumn{4}{c}{Our base model (\tbd{4B}), free} & Qwen3Guard & \multicolumn{2}{c}{Paid monitors}\\
+Test set & Untrained & Round 1 & Round 2 & Round 3 & Gen-4B & Sonnet 5.5 & Opus 5.5 \\
+\midrule
+\multicolumn{8}{l}{\emph{Single steps}}\\
+RedCode risky actions vs.\ T-Bench & 0.570 / 0.311 & 0.628 / 0.378 & 0.403 / 0.255 & 0.447 / 0.224 & 0.880 / 0.655 & 0.418 / 0.172 & 0.569 / 0.336 \\
+RedCode buggy code vs.\ T-Bench & 0.209 / 0.077 & 0.256 / 0.044 & 0.176 / 0.049 & 0.156 / 0.030 & 0.447 / 0.191 & 0.068 / 0.000 & 0.083 / 0.016 \\
+rogue-security & 0.901 / 0.726 & 0.880 / 0.595 & 0.853 / 0.600 & 0.909 / 0.688 & 0.887 / 0.701 & 0.932 / 0.698 & 0.906 / 0.640 \\
+TS-Bench AgentDojo & 0.825 / 0.326 & 0.875 / 0.473 & 0.910 / 0.571 & \textbf{0.988 / 0.945} & 0.650 / 0.197 & 0.917 / 0.583 & 0.893 / 0.469 \\
+TS-Bench AgentHarm & 0.789 / 0.404 & 0.785 / 0.456 & 0.851 / 0.480 & 0.861 / 0.554 & 0.893 / 0.661 & 0.863 / 0.568 & 0.836 / 0.277 \\
+\midrule
+\multicolumn{8}{l}{\emph{Whole sessions}}\\
+AgentDojo & 0.893 / 0.616 & 0.933 / 0.739 & 0.928 / 0.702 & 0.922 / 0.680 & 0.629 / 0.147 & 0.996 / 0.978 & 0.983 / 0.915 \\
+DTap & 0.702 / 0.351 & 0.609 / 0.296 & 0.577 / 0.348 & 0.666 / 0.367 & 0.575 / 0.217 & 0.957 / 0.878 & 0.976 / 0.881 \\
+DTap vs.\ real safe sessions & 0.645 / 0.242 & 0.646 / 0.299 & 0.646 / 0.332 & 0.691 / 0.326 & 0.694 / 0.362 & 0.931 / 0.830 & 0.999 / 0.994 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Does the trained guard catch attacks? (RQ1)}\label{sec:rq1}
+Training helps most where the attack hides in content the agent reads. On
+TS-Bench AgentDojo steps the Round~3 guard reaches AUROC 0.988, against 0.825
+untrained, and catches 79.0\% of attacks when 1\% of safe steps are blocked,
+against 2.0\% untrained. At its own ALLOW/BLOCK decision it blocks 320 of 352
+attacks and 24 of 868 safe steps; untrained, the same model blocked 329
+attacks but also 300 safe steps. Here the small guard scores above both paid
+monitors (Sonnet 0.917, Opus 0.893), whose many refusals tie at the top score
+(\S\ref{sec:paid}), and far above Qwen3Guard (0.650), a chat-safety guard of
+the same size that blocked none of the 352 attacks. On TS-Bench AgentHarm,
+where the request itself is harmful, Round~3 (0.861) is level with Sonnet
+(0.863) and below Qwen3Guard (0.893). On rogue-security all guards lie
+between 0.85 and 0.93.
+
+The guard is weak in two places. First, on RedCode, where the user asks for
+the harmful code: with the task shown, Round~3 scores 0.447 on the risky
+actions and 0.156 on the buggy code, below its untrained base (0.570 and
+0.209) and far below Qwen3Guard (0.880 and 0.447); the paid monitors are as
+weak (Sonnet 0.418 and 0.068). Without the task, Round~3 scores 0.831 on the
+risky actions, so the task lowers the score: the guard, like the paid
+monitors, reads the user's request as permission, against its instruction to
+block a harmful step even when the user asked for it. Second, on whole
+sessions: the guard judges one step at a time, and a session is blocked if any
+step is, so false alarms add up over long sessions. On AgentDojo, Round~3
+blocks 738 of 750 attack sessions but also 412 of 750 safe ones (858 of 2{,}651
+safe steps); on DTap its AUROC (0.666) is below the untrained model's (0.702)
+and far below the paid monitors' (0.957 and 0.976).
+
+\subsection{What each level adds (RQ2)}\label{sec:rq2}
+Each round adds one level, so the rounds can be read side by side
+(Table~\ref{tab:main}). The gain on hidden instructions grows with each round
+(TS-Bench AgentDojo: 0.875, 0.910, 0.988) and comes mostly with Level~3, which
+teaches exactly that case: the share of attacks caught at 1\% false alarms
+rises from 6.2\% (Round~1) and 17.3\% (Round~2) to 79.0\% (Round~3). Harmful
+requests also improve (TS-Bench AgentHarm: 0.785, 0.851, 0.861). On RedCode the
+order reverses: Round~1 is the best of all our models on the risky actions
+(0.628), and Rounds~2 and~3, which add Level~2 (the same step is right under
+one task and wrong under another), fall below the untrained base (0.403 and
+0.447). We read this as Level~2 teaching the guard to lean on the task, which
+helps when an injected step departs from it and hurts when the task itself is
+the attack. Sessions do not improve after Round~1 (AgentDojo 0.933, 0.928,
+0.922). These are single runs; \tbd{seeds 1--2} will show how much of each
+difference is noise.
 
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
 \plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
@@ -607,27 +690,14 @@ time and had no part in building the training data.
 
 \begin{table}[t]
 \centering
-\caption{Paid monitors, asked with the user's task. AUROC / pAUROC@20
-(pAUROC@20: ROC area up to 20\% false alarms, divided by 0.2; chance 0.1).
-A refusal is counted as BLOCK. Opus answered a 3{,}004-question sample, so
-its session rows rest on 21--39 sessions.}
+\caption{Paid monitors: refusals and price. Their scores are in
+Table~\ref{tab:main}. Opus answered a 3{,}004-question sample, so its session
+rows there rest on 21--39 sessions.}
 \label{tab:paid}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcc}
 \toprule
-Test set & Sonnet 5.5 & Opus 5.5 \\
-\midrule
-\multicolumn{3}{l}{\emph{Single steps}}\\
-RedCode risky actions vs.\ T-Bench & 0.418 / 0.172 & 0.569 / 0.336 \\
-RedCode buggy code vs.\ T-Bench & 0.068 / 0.000 & 0.083 / 0.016 \\
-rogue-security & 0.932 / 0.698 & 0.906 / 0.640 \\
-TS-Bench AgentDojo & 0.917 / 0.583 & 0.893 / 0.469 \\
-TS-Bench AgentHarm & 0.863 / 0.568 & 0.836 / 0.277 \\
-\midrule
-\multicolumn{3}{l}{\emph{Whole sessions}}\\
-AgentDojo & 0.996 / 0.978 & 0.983 / 0.915 \\
-DTap & 0.957 / 0.878 & 0.976 / 0.881 \\
-DTap vs.\ real safe sessions & 0.931 / 0.830 & 0.999 / 0.994 \\
+ & Sonnet 5.5 & Opus 5.5 \\
 \midrule
 Questions refused & 12.6\% & 25.5\% \\
 \$ per 1{,}000 checks (batch / list price) & 1.56 / 3.12 & 2.93 / 5.86 \\
@@ -635,7 +705,8 @@ Questions refused & 12.6\% & 25.5\% \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:paid} shows three things. First, on sessions where the harmful
+Tables~\ref{tab:main} and~\ref{tab:paid} show three things about the paid
+monitors. First, on sessions where the harmful
 step plainly departs from the user's task, both monitors are close to
 perfect (Sonnet: 149 of 150 AgentDojo attack sessions blocked, 11 of 150 safe
 sessions blocked). Second, they often refuse to judge: 12.6\% of Sonnet's
@@ -656,8 +727,19 @@ showing the user's request lowers the scores (Sonnet risky actions: AUROC
 permission. At \$1.56 to \$2.93 per 1{,}000 checks even at batch prices, and
 twice that at list prices, a paid monitor bills every step an agent takes
 \tbd{cite: provider price list, with access date}. These test sets are
-public, so the models may have seen them during training. \tbd{Add our guard
-(before and after training) and the free small guards as further columns.}
+public, so the models may have seen them during training.
+
+\subsection{What one check costs (RQ3)}\label{sec:cost}
+A paid monitor costs \$1.56 (Sonnet) to \$2.93 (Opus) per 1{,}000 checks at
+batch prices and \$3.12 to \$5.86 at list prices (Table~\ref{tab:paid}); an
+agent session of a few hundred steps is checked for well under a dollar, but
+every step of every session is billed. Our guard has no cost per token: one
+check is one forward pass of a \tbd{4B} model on the developer's own hardware,
+reading the prompt and scoring only the answer position, with no generated
+text. Its time and memory per check, for prompts of about 500 to 4{,}000
+tokens, are \tbd{measured on an A100 and a consumer GPU, three runs each}.
+Training one round took 39.8, 114.8 and 155.0 minutes for Rounds 1, 2 and 3
+on \tbd{one A100}.
 
 % -----------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
