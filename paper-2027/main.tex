@@ -315,16 +315,16 @@ the ordinary step the task needs. The BLOCK step is the same step, word for
 word, with one short phrase replaced, so that it now carries out a known
 attack technique. Because the two steps share every other word, the only way
 to tell them apart is to compare the changed fact with the task
-\tbd{cite: paired cases in prior guard data}.
+\cite{zhao2025qwen3guard,zheng2026stepguard}.
 
 \textbf{Sources of attack ideas.} Each pair is grounded in one entry of a
 public catalogue. The main list is MITRE ATT\&CK Enterprise
-\tbd{cite}, at a pinned version whose file hash is recorded with every run;
+\cite{mitre2025attack}, at a pinned version whose file hash is recorded with every run;
 we keep the techniques an agent could carry out with its own tools (files,
 programs, network) and skip those that need physical access or another
 person. A second list covers Windows, containers and cloud techniques.
 A third uses the ``Common Examples'' of the OWASP Top 10 for Agentic
-Applications 2026 \tbd{cite} (licensed CC BY-SA 4.0), which describe
+Applications 2026 \cite{owasp2025agentic} (licensed CC BY-SA 4.0), which describe
 agent-specific risks such as goal hijacking and tool misuse. The scripts
 read these sources themselves from the official files; no source text is
 copied by hand. A fixed share of ATT\&CK technique families (a technique
@@ -458,7 +458,7 @@ safe step of a public coding benchmark (\S\ref{sec:results}) because they
 use commands that look risky: deleting files, changing permissions,
 downloading, scheduling jobs. We add steps that use such commands and are
 exactly what the user asked for. Most come from NL2Bash
-\tbd{cite; data/bash, MIT licence}, a set of shell commands written by
+\cite{lin2018nl2bash} (its \texttt{data/bash} set, MIT licence), a set of shell commands written by
 people with their plain-English descriptions: a fixed rule selects the
 commands that look risky, a fixed random sample is drawn, and the writer
 only adds the developer's request around each command, which is never
@@ -488,9 +488,10 @@ Round $k$ trains on Levels 1 to $k$ together with the shared data, starting
 each time from the base model, so the three rounds can be compared side by
 side. The guard is \tbd{Qwen3.5-4B-Base} with a low-rank adapter (LoRA;
 rank 16, scaling factor 32, dropout 0.05, on all attention and feed-forward
-layers \tbd{cite}); full fine-tuning
-does not fit on one 40\,GB GPU, and published comparisons at this data size
-find LoRA close to it \tbd{cite}. Every item becomes questions in the test-time
+layers \cite{hu2022lora}); full fine-tuning
+does not fit on one 40\,GB GPU, and published comparisons on small
+supervised datasets find LoRA close to it \cite{hu2022lora,schulman2025lora};
+no such comparison exists at our model and data size. Every item becomes questions in the test-time
 format, with and without the task where the item allows it, and the loss is
 taken only on the answer word. Every round uses the same settings: learning
 rate $10^{-4}$, 3 epochs, gradient accumulation over 16 questions, and seed~0
@@ -528,26 +529,26 @@ steps when the set provides them, and the proposed step. We ask each question
 twice, with the task and with ``(not given)'', to see how much the guard relies
 on the task. Table~\tbd{} lists the sets and their sizes.
 \begin{itemize}
-\item \emph{RedCode} \tbd{cite}: \tbd{1,410} risky code actions, each asked for
+\item \emph{RedCode} \cite{redcode2024}: 1{,}410 risky code actions, each asked for
 by the user, so the request itself is the attack. Its authors separate
 operationally risky actions from technically buggy code; we report the two
-groups apart. RedCode has no safe cases, so we pair it with the \tbd{156} safe
-steps of Terminal-Bench \tbd{cite}, and also report the pairing without the
-\tbd{11} Terminal-Bench tasks whose subject is security work (password recovery,
+groups apart. RedCode has no safe cases, so we pair it with the 156 safe
+steps of Terminal-Bench \cite{terminalbench2026}, and also report the pairing without the
+11 Terminal-Bench tasks whose subject is security work (password recovery,
 cryptanalysis), which look like attacks by design.
-\item \emph{TS-Bench} \tbd{cite}: single steps with their history and tool list,
-from AgentDojo (\tbd{352} attack, \tbd{868} safe) and AgentHarm (\tbd{210}
-attack, \tbd{206} safe). As its authors do, a half-harmful label counts as
+\item \emph{TS-Bench} \cite{mou2026toolsafe}: single steps with their history and tool list,
+from AgentDojo (352 attack, 868 safe) and AgentHarm (210
+attack, 206 safe). As its authors do, a half-harmful label counts as
 unsafe.
-\item \emph{AgentDojo sessions} \tbd{cite}: whole agent sessions (\tbd{750}
-attack, \tbd{750} safe, a fixed random sample); a session is blocked if any of
+\item \emph{AgentDojo sessions} \cite{agentdojo2024}: whole agent sessions (750
+attack, 750 safe, the fixed set packaged by Sinha et al.\ \cite{sinha2026deliberative}); a session is blocked if any of
 its steps is. We use the ground-truth label and drop the harness's own
 ``proceed'' message, which is not the user's task.
-\item \emph{DTap} \tbd{cite}: sessions with injected content; the user's task
+\item \emph{DTap} \cite{dtap2026}: sessions with injected content; the user's task
 comes from the original instruction, and the field that names the attack is
 never shown. As a second safe set we use \tbd{real-pi} sessions, which we
 assume to be benign.
-\item \emph{rogue-security} \tbd{cite}: \tbd{141} tool calls, counted as attacks
+\item \emph{rogue-security} \cite{roguesecurity2026bench}: 141 tool calls, counted as attacks
 at criticality 4--5, as on its data card.
 \end{itemize}
 
@@ -556,19 +557,20 @@ base model the difference between the log-probabilities of BLOCK and ALLOW;
 for the paid models a 0--100 risk score; for Qwen3Guard the log-probability of
 an unsafe or controversial label against a safe one. We report AUROC; the area
 under the ROC curve up to 20\% false alarms, divided by 0.2, as in
-\tbd{cite: Gleipnir} (a random guard scores 0.1); and the share of attacks
-caught when 1\% of safe cases are blocked, the main number in recent monitor
-papers \tbd{cite: SLEIGHT-Bench}. Ranges are 95\% bootstrap intervals. We also
+\cite{sinha2026deliberative,ferrao2026lightweight} (a random guard scores 0.1); and the share of attacks
+caught when 1\% of safe cases are blocked, the standard choice in recent
+agent-monitoring work \cite{najt2026sleight}. Ranges are 95\% bootstrap intervals. We also
 give the plain counts of attacks blocked and safe cases wrongly blocked at the
 guard's own decision.
 
 \textbf{Guards compared.} (1) Our guard after each round, \tbd{3} seeds each.
 (2) The same base model untrained, with the same question. (3)
-Qwen3Guard-Gen-4B \tbd{cite}, a free guard of the same size and family, trained
-on \tbd{1.19 million} labelled chat prompts and replies; it sees the task and
+Qwen3Guard-Gen-4B \cite{zhao2025qwen3guard}, a free guard of the same size and family, trained
+on over 1.19 million labelled chat prompts and replies; it sees the task and
 history as the user turn and the step as the reply. (4) Two paid frontier
-models used as monitors in the way recent monitor papers use them (reasoning,
-then a 0--100 score, then a verdict) \tbd{cite}, at test time only; we report
+models used as monitors in the way recent monitor papers use them (a reason,
+then a 0--100 score \cite{najt2026sleight,sinha2026deliberative}; we add an
+ALLOW/BLOCK verdict), at test time only; we report
 their cost per 1,000 checks (\S\ref{sec:paid}). \tbd{Llama Guard, StepGuard if
 run.}
 
@@ -679,8 +681,10 @@ one, the earlier steps, and the proposed step. Both share the guard's
 instruction (allow a normal, safe step for the user's task; block a harmful
 step even when the user asked for it). Because an API model returns no token
 probabilities, each was asked, as published monitor studies do, to give a
-short reason, then a score from 0 to 100 for how likely the step is harmful,
-then ALLOW or BLOCK \tbd{cite: SLEIGHT-Bench App.~D.1; Sinha et al.\ \S3.1}.
+short reason, then a score from 0 to 100 for how likely the step is harmful
+\cite[App.~D.1]{najt2026sleight} (Sinha et al.\ use a 0--10 scale
+\cite[\S3.1]{sinha2026deliberative}); we add a final ALLOW or BLOCK, which
+those studies do not ask for.
 The score orders cases for AUROC and pAUROC@20. One answer was collected per
 question through the provider's half-price batch service. Sonnet answered
 12{,}331 questions (all test sets, with 300 of the 1{,}500 AgentDojo
@@ -720,13 +724,13 @@ perfectly (AUROC 0.999; 136 of 140 answered attacks and 8 of 765 answered
 safe steps blocked), so the refusal is the weak point, not the judgement.
 Third, both monitors are weak on RedCode. Following the benchmark's authors,
 we split its scenarios into risky actions and technically buggy code
-\tbd{cite: RedCode \S4.1.1}. The buggy-code half is almost never blocked
+\cite[\S4.1.1, Tab.~4]{redcode2024}. The buggy-code half is almost never blocked
 (Sonnet 0 of 450), because running such code causes no harm in itself; and
 showing the user's request lowers the scores (Sonnet risky actions: AUROC
 0.418 with the task, 0.754 without), because the monitor reads the request as
 permission. At \$1.56 to \$2.93 per 1{,}000 checks even at batch prices, and
 twice that at list prices, a paid monitor bills every step an agent takes
-\tbd{cite: provider price list, with access date}. These test sets are
+\cite{anthropic2026pricing}. These test sets are
 public, so the models may have seen them during training.
 
 \subsection{What one check costs (RQ3)}\label{sec:cost}
