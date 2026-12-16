@@ -51,6 +51,8 @@ guard attack
   mkdir -p "$RUNS/two_adapters/bench"
   "$PY" "$EXP/combine_adapters.py" "$RUNS/honest3/bench" "$RUNS/attack/bench" "$RUNS/two_adapters/bench" || fail "combine"; }
 tables "$RUNS/two_adapters/bench"
+[ -f "$RUNS/two_adapters/bench/summary.json" ] || "$PY" "$HERE/summarize_scores.py" "$RUNS/two_adapters/bench" \
+  "$RUNS/honest3/bench/summary.json" "$RUNS/attack/bench/summary.json" || fail "two-adapter summary"
 publish two_adapters
 guard round3
 guard round2

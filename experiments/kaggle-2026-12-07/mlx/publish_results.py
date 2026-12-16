@@ -16,8 +16,8 @@ files = {"scores.csv": f"{b}/scores.csv", "bench_summary.json": f"{b}/summary.js
          "pauroc.json": f"{b}/pauroc.json", "pauroc.md": f"{b}/pauroc.md",
          "extra_tables.json": f"{b}/extra_tables.json", "extra_tables.md": f"{b}/extra_tables.md",
          "train_summary.json": f"{run}/train_summary.json", "train_log.csv": f"{run}/train_log.csv"}
-if guard == "two_adapters":   # combined from the two adapters' scores: no benchmark summary or training of its own
-    files = {k: v for k, v in files.items() if k not in ("bench_summary.json", "bench_summary.md", "train_summary.json", "train_log.csv")}
+if guard == "two_adapters":   # combined from the two adapters' scores: no training of its own (summary from summarize_scores.py)
+    files = {k: v for k, v in files.items() if k not in ("train_summary.json", "train_log.csv")}
 if guard == "before":
     files = {k: v for k, v in files.items() if not k.startswith("train_")}
 missing = [v for v in files.values() if not os.path.exists(v)]
