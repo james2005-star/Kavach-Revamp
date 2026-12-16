@@ -377,9 +377,10 @@ and at least 12 of 21) is \emph{fixable}: it is rewritten once, with the
 judge's notes on its weak checks, and judged again from the start; if it is
 not kept then, it is dropped. No pair is rewritten twice.
 
-\textbf{People in the loop.} \tbd{Authors' review: a random sample of
-\textasciitilde100 kept pairs read by the authors before training; report how
-many were rejected.} Counts at each stage (written, failed the checks, kept,
+\textbf{People in the loop.} The authors read 100 of the \tbd{355} kept
+twin pairs, drawn by a fixed random rule rather than by hand. This review
+took place after the final training had started, so it is a check on the
+data, not a filter: \tbd{N} of the 100 would have been rejected. Counts at each stage (written, failed the checks, kept,
 fixable, dropped, rescued by the rewrite), per writer and per source list:
 \tbd{Table}.
 
@@ -512,7 +513,9 @@ shortest, a middle and the longest training question, the chunked and
 step-by-step forms give the same LoRA gradients in float32 (cosine 1.000).
 In bfloat16 the two agree to a cosine of 0.999, 0.999 and 0.983; on the
 longest question this is further than bfloat16 rounding moves the
-step-by-step form itself (cosine 0.992 to its float32 result). The same 19 attack-technique families and 10\%
+step-by-step form itself (cosine 0.992 to its float32 result). The code and
+every guard's training settings are available for review at
+\tbd{anonymised link}. The same 19 attack-technique families and 10\%
 of the shared data are held out from training in every round.
 \plan{Peer notes (training session, 2026-12-15), still to add once every
 guard's training summary is pushed: per-guard question, held-out and
@@ -543,8 +546,8 @@ cost a token (a small local guard does the job of a paid frontier-model monitor)
 Fresh test data unseen by the models; commands and programs held out from
 training. Baselines: (1) a paid frontier model used as the monitor (Claude, via
 the authors' API credits; test time only, it never touches training data), with
-its real cost per 1,000 checks; (2) other free small guards (StepGuard,
-Qwen3Guard, Llama Guard); (3) the same base model before training. Why not
+its real cost per 1,000 checks; (2) another free small guard (Qwen3Guard;
+Llama Guard and StepGuard dropped, authors 2026-12-16); (3) the same base model before training. Why not
 rules: one sentence, no experiment, unless time allows a public rule-based tool.
 Metrics: catch rate at a fixed false-alarm rate (report the honest/attack mix),
 cost per check (latency, memory, \$), on at least two hardware types (T4 alone
@@ -605,12 +608,11 @@ history as the user turn and the step as the reply. (4) Two paid frontier
 models used as monitors in the way recent monitor papers use them (a reason,
 then a 0--100 score \cite{najt2026sleight,sinha2026deliberative}; we add an
 ALLOW/BLOCK verdict), at test time only; we report
-their cost per 1,000 checks (\S\ref{sec:paid}). \tbd{Llama Guard, StepGuard if
-run.}
+their cost per 1,000 checks (\S\ref{sec:paid}).
 
-\textbf{Cost.} For our guard and Qwen3Guard: time per check and GPU memory on
-\tbd{an A100 and a consumer GPU}; for the paid models: the provider's prices
-on the access date.
+\textbf{Cost.} For our guard: time per check on the machine it is trained and
+tested on, one Apple M1 Max laptop with 32\,GB of memory (MLX); for the paid
+models: the provider's prices on the access date.
 
 % -----------------------------------------------------------------------------
 \section{Results}\label{sec:results} \pages{1.75}
@@ -618,7 +620,8 @@ on the access date.
 result files of each run (summary, pAUROC and extra tables; Round~1's
 benchmark summary from its summary.md, since its summary.json holds the
 training summary). One seed (seed 0) per round. Still to come: the two-adapter
-guard (the design of \S\ref{sec:design}), seeds 1--2, and timing on two GPUs.
+guard (the design of \S\ref{sec:design}) and seeds 1--2. Timing is reported on
+the Mac only (authors 2026-12-16).
 Rows without the user's task are in the saved summaries and can go in an
 appendix. Nothing from the 2026-12-07 Kaggle pilots is used here.}
 
@@ -784,16 +787,16 @@ agent session of a few hundred steps is checked for well under a dollar, but
 every step of every session is billed. Our guard has no cost per token: one
 check is one forward pass of a \tbd{4B} model on the developer's own hardware,
 reading the prompt and scoring only the answer position, with no generated
-text. Its time and memory per check, for prompts of about 500 to 4{,}000
-tokens, are \tbd{measured on an A100 and a consumer GPU, three runs each}.
-Training one round took 39.8, 114.8 and 155.0 minutes for Rounds 1, 2 and 3
-on \tbd{one A100}.
-\plan{Conflict to resolve: the final guards are trained and tested on one
-Apple M1 Max (32\,GB, MLX), where the task adapter took 480.2 minutes; Round~3 is not yet trained there
-(37.2\,s per optimiser step); the A100 times above come from the earlier
-runs. The A100 and consumer-GPU timing promised here has no measurement yet;
-the training session reports about 0.9 to 1.4\,s per test question on the
-Mac (not yet in a pushed file).}
+text. On one Apple M1 Max laptop (32\,GB, MLX), the median time per check
+is 0.57\,s for each adapter; the two-adapter guard makes one such pass per
+adapter. Training the task adapter took 480.2 minutes there (774 optimiser
+steps, 37.2\,s each); \tbd{the other guards' training times}. \tbd{Memory per
+check.}
+\plan{Timing is measured on this one Mac only (authors' decision, 2026-12-16);
+the earlier A100 times are no longer reported. Median seconds per question
+from each guard's bench\_summary.json (meta.median\_seconds); training time from
+train\_summary.json. Fill the other guards' times once their files are
+pushed.}
 
 % -----------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion} \pages{0.5}
@@ -818,7 +821,8 @@ session; we have not measured either.
 
 \noindent\textbf{Cost depends on hardware.} The guard has no cost per token,
 but each check still reads the whole prompt. Its time per check grows with the
-prompt and depends on the machine; we report it on \tbd{two GPUs}. On a
+prompt and depends on the machine; we report it on one Apple laptop
+(M1 Max, 32\,GB), and other hardware will differ. On a
 developer's laptop this sets a limit on how much context each check can read.
 
 \noindent\textbf{Threats to validity.} (1) Each round was trained once (seed
