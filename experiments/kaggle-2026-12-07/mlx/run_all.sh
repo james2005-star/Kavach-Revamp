@@ -55,7 +55,13 @@ tables "$RUNS/two_adapters/bench"
   "$RUNS/honest3/bench/summary.json" "$RUNS/attack/bench/summary.json" || fail "two-adapter summary"
 publish two_adapters
 guard round3
-guard round2
-guard round1
+# extra two-adapter analyses (combine_calibrated_RULE.md, split_threshold_RULE.md), the same for every seed; a failure
+# here only warns, it does not stop the training runs; results are committed by hand
+for a in honest3 attack; do [ -f "$RUNS/calib/$a/calib_scores.csv" ] || KAVACH_ADAPTER="$RUNS/$a/adapter" "$PY" "$HERE/calib_scores_mlx.py" "$RUNS/calib/$a" || say "WARN calib $a"; done
+[ -f "$RUNS/two_adapters_calibrated/bench/summary.json" ] || { "$PY" "$HERE/combine_calibrated.py" "$RUNS/honest3/bench" "$RUNS/attack/bench" "$RUNS/calib/honest3" "$RUNS/calib/attack" "$RUNS/two_adapters_calibrated/bench" && \
+  KAVACH_COMBINED_BY="combine_calibrated.py (combine_calibrated_RULE.md): each adapter's score z-scored with the mean and SD of its scores on 438 held-out safe training questions, then the larger of the two; no model run of its own" \
+  "$PY" "$HERE/summarize_scores.py" "$RUNS/two_adapters_calibrated/bench" "$RUNS/honest3/bench/summary.json" "$RUNS/attack/bench/summary.json"; } || say "WARN calibrated rule"
+[ -f "$RUNS/split_threshold/split_threshold.json" ] || "$PY" "$HERE/split_threshold.py" "$RUNS/two_adapters/bench" "$RUNS/round3/bench" "$RUNS/split_threshold" || say "WARN split threshold"
+if [ "$SEED" = 0 ]; then guard round2; guard round1; fi   # Rounds 1-2 for seed 0 only (owner's decision 2026-12-17)
 if [ "$SEED" = 0 ]; then bench before ""; publish before; fi   # the untrained model has no seed
 say "SEED $SEED ALL DONE"
