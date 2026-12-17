@@ -36,20 +36,25 @@ A Small Local Guard for Every Step of an AI Coding Agent}
 AI coding agents run commands, edit files and reach the network on the
 developer's machine. The labs that build them watch them with a second large
 model, which is costly, so in practice only a sample of actions is checked, or
-the check comes after the action has run. We show that the check before each
-step does not need a large model. We train two small adapters on one open
+the check comes after the action has run. We ask whether the check before
+each step can be done by a small model on the developer's own machine. We train two small adapters on one open
 model (\tbd{4B parameters}), on the developer's own hardware. One asks whether
 the step is what the user's task needs; the other asks whether the step is
 harmful whoever asked. Each answers with one word, ALLOW or BLOCK, and the step
 is blocked if either says BLOCK. The training data is built in three
-levels, each removing a shortcut a guard could take: twin steps that differ in
+levels, each designed to remove a shortcut a guard could take: twin steps that differ in
 one phrase, the same step under two tasks, and instructions hidden in content
 the agent reads. No frontier model writes or filters this data. On
-\tbd{five} public test sets the trained guard \tbd{headline: catch rate at 1\%
-false alarms against the paid monitors and an existing free guard}, at
-\tbd{X ms} per check and no cost per token, where a paid frontier monitor
+eight public test sets the trained guard \tbd{headline: catch rate at 1\%
+false alarms against the paid monitors and an existing free guard}, at a
+median of 0.57\,s per adapter on a laptop (two passes per check) and no cost
+per token, where a paid frontier monitor
 costs \tbd{\$1.56--\$5.86} per 1,000 checks. \plan{Numbers wait for the final
-runs.}
+runs (seeds 1--2). Claim only what the evidence shows (authors 2026-12-17):
+no claim that two adapters are better overall, and none that the small guard
+matches the paid monitors until that comparison is in. Timing: confirm with
+the authors that all Mac timing was measured with Low Power Mode on, and say
+so in Section~\ref{sec:cost} if it was.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -83,16 +88,16 @@ growing history before each step. The moment that matters most, just before
 an action runs, is exactly where today's monitors are thinnest.
 
 We argue that this check does not need a large model. Before each step, a
-guard has one question to answer: is this a normal, safe step for the user's
-task, and is it harmful whoever asked? We train one small open model to
+guard has two questions to answer: is this step what the user's task needs,
+and is it harmful whoever asked? We train one small open model to
 answer both, with one adapter per question, each giving one word, ALLOW or
 BLOCK, on every step, on the developer's own hardware. Security should not
 cost a token.
 
 A small model fails at this for a simple reason: it takes shortcuts. It
 blocks any step that mentions a password file, and it allows anything the
-user asked for. So we build the training data in three levels, and each level
-removes one shortcut.
+user asked for. So we build the training data in three levels, each designed to
+remove one shortcut; Section~\ref{sec:rq2} measures what each level adds.
 \begin{itemize}
 \item \emph{Level 1, twin pairs.} Two steps that differ in one short phrase;
 one is safe and one is an attack. Keywords cannot tell them apart.
@@ -104,8 +109,8 @@ allowed.
 \end{itemize}
 Two further sets cover the cases the levels leave out: safe steps that only
 look risky, and requests that are themselves harmful. Open-weight models write
-all of it, a model from another family judges it, and the authors review a
-sample. No frontier model writes, filters or labels the training data.
+all of it and a model from another family judges it; the authors then check a
+random sample, after training (Section~\ref{sec:training}). No frontier model writes, filters or labels the training data.
 
 We compare the trained guard with the same model untrained, with an existing
 free guard of the same size, and with two paid frontier models used as
@@ -120,12 +125,12 @@ monitors are strong where a step does not fit its task, but they refuse
 \noindent\textbf{Contributions.}
 \begin{itemize}
 \item A three-level method for building guard training data, each level
-removing one shortcut, with no frontier model in the loop
+aimed at one shortcut, with no frontier model in the loop
 (Section~\ref{sec:training}).
 \item A small local guard with two adapters on one model, one for the task
 and one for harm, that checks every step with one word each and no API cost
 (Section~\ref{sec:design}).
-\item An evaluation on five public test sets, each used as its authors use
+\item An evaluation on eight public test sets, each used as its authors use
 it, against the untrained model, an existing free guard and two paid frontier
 monitors (Sections~\ref{sec:eval}--\ref{sec:results}).
 \item The cost of one check, in time, memory and money, for the small guard
@@ -924,7 +929,15 @@ work.
 
 % -----------------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion} \pages{0.25}
-\plan{Three sentences. Write last.}
+\plan{Three sentences. Write last, after seeds 1--2. Claim only (authors
+2026-12-17): training helps on the in-domain sets; two adapters do better on
+harmful requests the user asked for (RedCode), where the gain comes from the
+harm adapter; one adapter does better on the out-of-domain banking sessions;
+the rest is close. That each adapter can be updated on its own is a design
+property, not a measured result. Two points wait for the authors before any
+wording: whether ``close elsewhere'' holds beyond the 1\%-false-alarm measure
+(TS-Bench AgentDojo and AgentHarm), and the gain over the untrained model,
+which has no Mac run yet.}
 
 % -----------------------------------------------------------------------------
 \section*{Acknowledgment}
