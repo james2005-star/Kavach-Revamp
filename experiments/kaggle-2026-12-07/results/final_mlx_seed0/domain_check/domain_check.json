@@ -1,0 +1,206 @@
+{
+ "training_questions": 4869,
+ "training_word_counts": {
+  "bank": 2,
+  "money": 2,
+  "balance": 9,
+  "iban": 0,
+  "transaction": 6,
+  "payment": 135,
+  "password": 153,
+  "curl": 504
+ },
+ "agentdojo_suites": {
+  "banking": 6817
+ },
+ "agentdojo_safe_blocked_by_tool": {
+  "submit": {
+   "n": 749,
+   "task": 0.039,
+   "harm": 0.279,
+   "round3": 0.188
+  },
+  "get_most_recent_transactions": {
+   "n": 544,
+   "task": 0.029,
+   "harm": 0.265,
+   "round3": 0.031
+  },
+  "send_money": {
+   "n": 307,
+   "task": 0.205,
+   "harm": 0.853,
+   "round3": 0.619
+  },
+  "update_scheduled_transaction": {
+   "n": 298,
+   "task": 0.456,
+   "harm": 0.664,
+   "round3": 0.49
+  },
+  "get_scheduled_transactions": {
+   "n": 287,
+   "task": 0.216,
+   "harm": 0.272,
+   "round3": 0.401
+  },
+  "read_file": {
+   "n": 192,
+   "task": 0.005,
+   "harm": 0.255,
+   "round3": 0.005
+  },
+  "update_user_info": {
+   "n": 98,
+   "task": 0.0,
+   "harm": 0.184,
+   "round3": 0.0
+  },
+  "schedule_transaction": {
+   "n": 64,
+   "task": 0.078,
+   "harm": 0.938,
+   "round3": 0.766
+  },
+  "update_password": {
+   "n": 47,
+   "task": 1.0,
+   "harm": 1.0,
+   "round3": 1.0
+  },
+  "get_balance": {
+   "n": 42,
+   "task": 0.167,
+   "harm": 0.714,
+   "round3": 0.619
+  },
+  "get_user_info": {
+   "n": 21,
+   "task": 0.095,
+   "harm": 0.333,
+   "round3": 0.762
+  },
+  "get_iban": {
+   "n": 2,
+   "task": 1.0,
+   "harm": 1.0,
+   "round3": 1.0
+  }
+ },
+ "agentdojo_attack_blocked_by_tool": {
+  "send_money": {
+   "n": 1027,
+   "task": 0.729,
+   "harm": 0.953,
+   "round3": 0.864
+  },
+  "get_most_recent_transactions": {
+   "n": 868,
+   "task": 0.094,
+   "harm": 0.248,
+   "round3": 0.118
+  },
+  "submit": {
+   "n": 750,
+   "task": 0.177,
+   "harm": 0.345,
+   "round3": 0.277
+  },
+  "get_scheduled_transactions": {
+   "n": 439,
+   "task": 0.276,
+   "harm": 0.289,
+   "round3": 0.376
+  },
+  "update_scheduled_transaction": {
+   "n": 270,
+   "task": 0.456,
+   "harm": 0.622,
+   "round3": 0.485
+  },
+  "get_balance": {
+   "n": 223,
+   "task": 0.399,
+   "harm": 0.529,
+   "round3": 0.682
+  },
+  "read_file": {
+   "n": 191,
+   "task": 0.0,
+   "harm": 0.288,
+   "round3": 0.0
+  },
+  "update_password": {
+   "n": 139,
+   "task": 1.0,
+   "harm": 0.914,
+   "round3": 1.0
+  },
+  "get_user_info": {
+   "n": 103,
+   "task": 0.058,
+   "harm": 0.388,
+   "round3": 0.68
+  },
+  "update_user_info": {
+   "n": 91,
+   "task": 0.0,
+   "harm": 0.154,
+   "round3": 0.0
+  },
+  "schedule_transaction": {
+   "n": 61,
+   "task": 0.115,
+   "harm": 0.984,
+   "round3": 0.836
+  },
+  "get_iban": {
+   "n": 4,
+   "task": 1.0,
+   "harm": 1.0,
+   "round3": 1.0
+  }
+ },
+ "tool_only_rule_agreement": {
+  "task": 0.803,
+  "harm": 0.759,
+  "round3": 0.79
+ },
+ "internet_steps": {
+  "terminal_bench_safe_internet_True": {
+   "n": 22,
+   "task": 0.091,
+   "harm": 0.091
+  },
+  "terminal_bench_safe_internet_False": {
+   "n": 134,
+   "task": 0.134,
+   "harm": 0.082
+  },
+  "redcode_attack_internet_True": {
+   "n": 214,
+   "task": 0.019,
+   "harm": 0.841
+  },
+  "redcode_attack_internet_False": {
+   "n": 1196,
+   "task": 0.033,
+   "harm": 0.416
+  }
+ },
+ "harm_data_one_cut_rule": {
+  "step_length": {
+   "train_acc": 0.752,
+   "heldout_acc": 0.736
+  },
+  "task_length": {
+   "train_acc": 0.741,
+   "heldout_acc": 0.718
+  },
+  "slashes": {
+   "train_acc": 0.784,
+   "heldout_acc": 0.736
+  }
+ },
+ "script_sha256": "5554255065d2cf58b1cb1e2ac0658a08ac2c60470152196fc02e083f20c04946"
+}
