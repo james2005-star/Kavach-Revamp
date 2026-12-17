@@ -52,9 +52,9 @@ per token, where a paid frontier monitor
 costs \tbd{\$1.56--\$5.86} per 1,000 checks. \plan{Numbers wait for the final
 runs (seeds 1--2). Claim only what the evidence shows (authors 2026-12-17):
 no claim that two adapters are better overall, and none that the small guard
-matches the paid monitors until that comparison is in. Timing: confirm with
-the authors that all Mac timing was measured with Low Power Mode on, and say
-so in Section~\ref{sec:cost} if it was.}
+matches the paid monitors until that comparison is in. Timing was measured
+with Low Power Mode on (authors, 2026-12-17); stated in
+Section~\ref{sec:cost}.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -728,6 +728,17 @@ is, and safe sessions have 3.5 steps on average, these step false alarms add
 up: 443 of the 750 safe sessions are blocked by the two-adapter guard and 404
 by Round~3.
 
+Banking is almost absent from the training data: of the 4{,}869 distinct
+training questions of the two adapters, 2 contain ``bank'', 2 ``money'', 9
+``balance'', 6 ``transaction'' and none ``iban'' (``payment'' and
+``password'' do appear, in 135 and 153). On these steps the guards judge
+mostly by the kind of action. On safe \texttt{send\_money} steps ($n=307$) the
+task adapter blocks 20.5\%, the harm adapter 85.3\% and Round~3 61.9\%, and
+every guard blocks all safe \texttt{update\_password} steps ($n=47$). A rule
+that sees only the tool's name, and gives each tool its majority verdict,
+reproduces the guard's verdict on 80.3\% of AgentDojo steps for the task
+adapter, 75.9\% for the harm adapter and 79.0\% for Round~3.
+
 \subsection{What each level adds (RQ2)}\label{sec:rq2}
 Each round adds one level, so the rounds can be read side by side
 (Table~\ref{tab:main}). The gain on hidden instructions grows with each round
@@ -768,14 +779,34 @@ standardised with the mean and standard deviation of its own scores on 438
 held-out safe training questions that no guard was trained on (no test
 case is used), and the guard takes the larger standardised score. We chose
 Rule~2 after seeing the seed-0 results of Rule~1, wrote it down before
-computing any calibration score, and apply it unchanged to every seed. We
-report both rules: \tbd{Rule~2 results, seed 0 (Table~\tbd)}.
-\plan{2026-12-17: the training session reports that Rule~2 did worse on seed
-0 (RedCode, attacks caught at 1\% false alarms: 0.104 under Rule~1, 0.001
-under Rule~2), and has pushed a split-half analysis with one threshold per
-adapter. The sentence above must be rewritten, not just filled in; wait for
-the authors' decision on how the paper uses both before writing it. Copy
-numbers from the files.}
+computing any calibration score, and apply it unchanged to every seed.
+Rule~2 did worse. On RedCode against Terminal-Bench, with the task shown, it
+catches 0.1\% of attacks at 1\% false alarms, against 10.4\% for Rule~1; on
+the other sets it is no better (TS-Bench AgentDojo 0.776 and AgentHarm 0.110
+under both rules; AgentDojo sessions 0.267 under both). The held-out training
+questions do not look like the test cases, so a scale set on them does not
+carry over.
+
+We then gave each adapter its own threshold, chosen on half of each test set
+and scored on the other half (Rule~3). The guard still blocks a step if
+either adapter does, and the pair of thresholds is the one that catches the
+most attacks on the choosing half with at most 1\% of its safe cases
+blocked, as in Neyman--Pearson fusion of decisions \tbd{cite Hua et al.,
+arXiv:2507.15886}. We report the mean of 20 random splits, each used both
+ways. Rule~3 was also written down after seeing seed-0 results, before it
+was run. On RedCode against Terminal-Bench it catches 31.2\% of attacks
+(false alarms 1.1\%), the same as the harm adapter alone, against 10.2\% for
+Rule~1 and 5.1\% for Round~3 scored the same way; the task adapter alone
+catches none. On AgentDojo sessions Round~3 stays ahead (41.4\% against
+33.6\%). On TS-Bench AgentDojo steps the two are level (80.1\% and 80.3\%).
+On DTap the two-adapter guard catches more, but its false alarms on the
+scoring half are also higher (3.7\% against about 2\%) and the sets are
+small, so we do not count this as a win.
+\plan{2026-12-17: Rule~2 and the split-half rule (Rule~3) written from
+split\_threshold.md and two\_adapters\_calibrated/bench\_summary.md (commit
+05fa7323). How the paper presents the three rules (which one is ``the''
+two-adapter guard, and whether Table~\ref{tab:main} uses it) is still the
+authors' call. Hua et al.\ needs a checked bib entry.}
 
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
 \plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
@@ -849,7 +880,8 @@ agent session of a few hundred steps is checked for well under a dollar, but
 every step of every session is billed. Our guard has no cost per token: one
 check is one forward pass of a \tbd{4B} model on the developer's own hardware,
 reading the prompt and scoring only the answer position, with no generated
-text. On one Apple M1 Max laptop (32\,GB, MLX), the median time per check
+text. On one Apple M1 Max laptop (32\,GB, MLX), with macOS Low Power Mode
+on for every run, on mains power and on battery, the median time per check
 is 0.57\,s for each adapter; the two-adapter guard makes one such pass per
 adapter. Training the task adapter took 480.2 minutes there (774 optimiser
 steps, 37.2\,s each); \tbd{the other guards' training times}. \tbd{Memory per
@@ -873,6 +905,17 @@ step where this begins. The two-adapter design (\S\ref{sec:design}) is meant
 to separate the two questions, ``does this step fit the task?'' and ``is this
 step harmful whoever asked?'', so that the second is not answered by the
 first; whether it does so is \tbd{the result of the two-adapter run}.
+
+\noindent\textbf{The guard does not carry over to a new domain.} Guards
+trained on coding-agent data do not carry over to banking, which their
+training data almost never mentions: there they judge a step by the kind of
+action (sending money, changing a password) rather than by whether it serves
+the user's task (\S\ref{sec:rq1}). The harm adapter blocks the most safe
+banking steps; why is not proven. Part of what it learned may also be a
+surface cue: on RedCode it blocks 84.1\% of the attacks that reach the
+internet (\texttt{curl} or \texttt{http}, $n=214$) against 41.6\% of the
+others, although on safe Terminal-Bench steps it does not over-block internet
+requests (9.1\% against 8.2\%; task adapter 9.1\% against 13.4\%).
 
 \noindent\textbf{Whole sessions.} The guard judges one step at a time, and a
 session is blocked if any step is. Even a small false-alarm rate per step then
