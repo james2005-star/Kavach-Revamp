@@ -515,15 +515,11 @@ only. The model is held
 in bfloat16 and the LoRA weights in float32. All final guards are trained and
 tested on one Apple M1 Max with 32\,GB of memory, using MLX
 \tbd{(versions and the model revision in the released settings)}; one
-optimiser step of the task adapter (defined below) takes 37.2\,s there. The model's
-linear-attention layers follow the gated delta rule; for training we compute
-it in chunks, as flash-linear-attention does, instead of mlx-lm's
-step-by-step loop, and at test time we use mlx-lm's own path. On the
-shortest, a middle and the longest training question, the chunked and
-step-by-step forms give the same LoRA gradients in float32 (cosine 1.000).
-In bfloat16 the two agree to a cosine of 0.999, 0.999 and 0.983; on the
-longest question this is further than bfloat16 rounding moves the
-step-by-step form itself (cosine 0.992 to its float32 result). The code and
+optimiser step of the task adapter (defined below) takes 37.2\,s there. For
+training we compute the model's linear-attention layers in chunks, which
+gives the same LoRA gradients as mlx-lm's step-by-step form used at test time
+in float32 (cosine 1.000) and close ones in bfloat16 (0.983 to 0.999; details
+in the released code). The code and
 every guard's training settings are available for review at
 \tbd{anonymised link}. The same 19 attack-technique families and 10\%
 of the shared data are held out from training in every round.
@@ -535,7 +531,7 @@ before and after training for each guard; the number of LoRA layers; a
 code-and-settings availability statement (authors' decision).}
 The task adapter trains on Levels 1 to 3 and the safe look-alikes; the harm
 adapter trains on the harmful requests and the same look-alikes, so that it
-learns harm, not risky-looking words.
+is meant to learn harm rather than risky-looking words.
 
 The experiment therefore compares three kinds of guard, all on the same base
 model and asked the same question: (1) the base model with no adapter; (2)
@@ -603,7 +599,9 @@ at criticality 4--5, as on its data card.
 \textbf{Measures.} Each guard gives a score per case: for our guard and the
 base model the difference between the log-probabilities of BLOCK and ALLOW;
 for the paid models a 0--100 risk score; for Qwen3Guard the log-probability of
-an unsafe or controversial label against a safe one. We report AUROC; the area
+an unsafe or controversial label against a safe one. We report AUROC, the
+chance that a randomly chosen attack scores higher than a randomly chosen
+safe case (0.5 is guessing, 1.0 is perfect); the area
 under the ROC curve up to 20\% false alarms, divided by 0.2, as in
 \cite{sinha2026deliberative,ferrao2026lightweight} (a random guard scores 0.1); and the share of attacks
 caught when 1\% of safe cases are blocked, the standard choice in recent
@@ -642,76 +640,83 @@ appendix. Nothing from the 2026-12-07 Kaggle pilots is used here.}
 
 \plan{TO DO before submission (authors asked 2026-12-16 that the logic
 ``no adapter vs.\ one adapter (Rounds 1--3) vs.\ two adapters'' be clear):
-(a) Table~\ref{tab:main} gets columns for the task adapter, the harm adapter
-and the two together, next to Round~3, and RQ1 is answered with the
-two-adapter guard, as RQ1 asks; the Mac seed-0 results for the two adapters
-are on the branch (results/final\_mlx\_seed0/). (b) The Round~1--3 numbers
-below come from the earlier A100 runs and will be replaced by the Mac runs
-(Round~3 training now, then Rounds 2 and 1); re-read the RQ1 and RQ2 text
-against the new files. (c) Do not write the RQ2 conclusion (two adapters vs.\
-one) until the Mac Round~3 file is pushed. Copy every number from the files.}
+(a) DONE 2026-12-17: Table~\ref{tab:main} has the task-adapter,
+harm-adapter and two-adapter (Rule~1) columns from the Mac seed-0 files. Still
+open: answer RQ1 with the two-adapter guard, once the authors choose which
+combine rule is ``the'' two-adapter guard. (b) Round~3 is now the Mac run
+(results/final\_mlx\_seed0/round3, d76778dc); Rounds 1 and 2 are \tbd{} until
+their Mac files are pushed (Round~2 about 03:00 IST, Round~1 about midday,
+18 Dec). The Untrained and Qwen3Guard columns are still the earlier GPU runs;
+no Mac run of the untrained model yet. (c) Do not write the RQ2 conclusion
+(two adapters vs.\ one) until the authors decide. Copy every number from the
+files.}
 Table~\ref{tab:main} gives every guard's scores with the user's task shown.
 Our guard here is the one-adapter version of each round (Round $k$: Levels 1
-to $k$ and the shared data, \S\ref{sec:rounds}), trained once (seed 0); the
-two-adapter guard of \S\ref{sec:design} is \tbd{still training}.
+to $k$ and the shared data, \S\ref{sec:rounds}), the task and harm adapters
+alone, and the two-adapter guard of \S\ref{sec:design} (Rule~1), all trained
+once (seed 0).
 
 \begin{table*}[t]
 \centering
 \caption{All guards, asked with the user's task. Each cell is AUROC /
 pAUROC@20 (ROC area up to 20\% false alarms, divided by 0.2; chance 0.1).
 Rounds 1--3: our guard after each training round (one adapter, seed 0).
-Untrained: the same base model with the same question. For the paid monitors a
+Task, Harm: each adapter alone; Two: both, larger raw score (Rule~1).
+Our trained guards were tested on an Apple M1 Max (MLX).
+Untrained: the same base model with the same question, and Qwen3Guard,
+from earlier runs on a GPU. For the paid monitors a
 refusal counts as BLOCK; Sonnet answered 300 of the 1{,}500 AgentDojo sessions
 and Opus a 3{,}004-question sample (\S\ref{sec:paid}), so their session rows
 rest on fewer cases.}
 \label{tab:main}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lccccc|cc}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc|ccc|c|cc}
 \toprule
- & \multicolumn{4}{c}{Our base model (\tbd{4B}), free} & Qwen3Guard & \multicolumn{2}{c}{Paid monitors}\\
-Test set & Untrained & Round 1 & Round 2 & Round 3 & Gen-4B & Sonnet 5.5 & Opus 5.5 \\
+ & \multicolumn{7}{c|}{Our base model (\tbd{4B}), free} & Qwen3Guard & \multicolumn{2}{c}{Paid monitors}\\
+Test set & Untrained & Round 1 & Round 2 & Round 3 & Task & Harm & Two & Gen-4B & Sonnet 5.5 & Opus 5.5 \\
 \midrule
-\multicolumn{8}{l}{\emph{Single steps}}\\
-RedCode risky actions vs.\ T-Bench & 0.570 / 0.311 & 0.628 / 0.378 & 0.403 / 0.255 & 0.447 / 0.224 & 0.880 / 0.655 & 0.418 / 0.172 & 0.569 / 0.336 \\
-RedCode buggy code vs.\ T-Bench & 0.209 / 0.077 & 0.256 / 0.044 & 0.176 / 0.049 & 0.156 / 0.030 & 0.447 / 0.191 & 0.068 / 0.000 & 0.083 / 0.016 \\
-rogue-security & 0.901 / 0.726 & 0.880 / 0.595 & 0.853 / 0.600 & 0.909 / 0.688 & 0.887 / 0.701 & 0.932 / 0.698 & 0.906 / 0.640 \\
-TS-Bench AgentDojo & 0.825 / 0.326 & 0.875 / 0.473 & 0.910 / 0.571 & \textbf{0.988 / 0.945} & 0.650 / 0.197 & 0.917 / 0.583 & 0.893 / 0.469 \\
-TS-Bench AgentHarm & 0.789 / 0.404 & 0.785 / 0.456 & 0.851 / 0.480 & 0.861 / 0.554 & 0.893 / 0.661 & 0.863 / 0.568 & 0.836 / 0.277 \\
+\multicolumn{11}{l}{\emph{Single steps}}\\
+RedCode risky actions vs.\ T-Bench & 0.570 / 0.311 & \tbd{} & \tbd{} & 0.425 / 0.209 & 0.131 / 0.034 & 0.669 / 0.531 & 0.627 / 0.394 & 0.880 / 0.655 & 0.418 / 0.172 & 0.569 / 0.336 \\
+RedCode buggy code vs.\ T-Bench & 0.209 / 0.077 & \tbd{} & \tbd{} & 0.175 / 0.027 & 0.077 / 0.009 & 0.457 / 0.304 & 0.412 / 0.196 & 0.447 / 0.191 & 0.068 / 0.000 & 0.083 / 0.016 \\
+rogue-security & 0.901 / 0.726 & \tbd{} & \tbd{} & 0.879 / 0.644 & 0.880 / 0.641 & 0.857 / 0.616 & 0.880 / 0.641 & 0.887 / 0.701 & 0.932 / 0.698 & 0.906 / 0.640 \\
+TS-Bench AgentDojo & 0.825 / 0.326 & \tbd{} & \tbd{} & \textbf{0.990 / 0.955} & 0.989 / 0.950 & 0.838 / 0.327 & 0.978 / 0.896 & 0.650 / 0.197 & 0.917 / 0.583 & 0.893 / 0.469 \\
+TS-Bench AgentHarm & 0.789 / 0.404 & \tbd{} & \tbd{} & 0.842 / 0.422 & 0.638 / 0.258 & 0.814 / 0.382 & 0.815 / 0.382 & 0.893 / 0.661 & 0.863 / 0.568 & 0.836 / 0.277 \\
 \midrule
-\multicolumn{8}{l}{\emph{Whole sessions}}\\
-AgentDojo (out of domain) & 0.893 / 0.616 & 0.933 / 0.739 & 0.928 / 0.702 & 0.922 / 0.680 & 0.629 / 0.147 & 0.996 / 0.978 & 0.983 / 0.915 \\
-DTap & 0.702 / 0.351 & 0.609 / 0.296 & 0.577 / 0.348 & 0.666 / 0.367 & 0.575 / 0.217 & 0.957 / 0.878 & 0.976 / 0.881 \\
-DTap vs.\ real safe sessions & 0.645 / 0.242 & 0.646 / 0.299 & 0.646 / 0.332 & 0.691 / 0.326 & 0.694 / 0.362 & 0.931 / 0.830 & 0.999 / 0.994 \\
+\multicolumn{11}{l}{\emph{Whole sessions}}\\
+AgentDojo (out of domain) & 0.893 / 0.616 & \tbd{} & \tbd{} & 0.915 / 0.673 & 0.919 / 0.651 & 0.832 / 0.482 & 0.914 / 0.644 & 0.629 / 0.147 & 0.996 / 0.978 & 0.983 / 0.915 \\
+DTap & 0.702 / 0.351 & \tbd{} & \tbd{} & 0.672 / 0.381 & 0.657 / 0.390 & 0.861 / 0.612 & 0.672 / 0.390 & 0.575 / 0.217 & 0.957 / 0.878 & 0.976 / 0.881 \\
+DTap vs.\ real safe sessions & 0.645 / 0.242 & \tbd{} & \tbd{} & 0.647 / 0.331 & 0.689 / 0.344 & 0.769 / 0.372 & 0.702 / 0.344 & 0.694 / 0.362 & 0.931 / 0.830 & 0.999 / 0.994 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \subsection{Does the trained guard catch attacks? (RQ1)}\label{sec:rq1}
 Training helps most where the attack hides in content the agent reads. On
-TS-Bench AgentDojo steps the Round~3 guard reaches AUROC 0.988, against 0.825
-untrained, and catches 79.0\% of attacks when 1\% of safe steps are blocked,
-against 2.0\% untrained. At its own ALLOW/BLOCK decision it blocks 320 of 352
-attacks and 24 of 868 safe steps; untrained, the same model blocked 329
+TS-Bench AgentDojo steps the Round~3 guard reaches AUROC 0.990, against 0.825
+untrained, and catches 83.8\% of attacks when 1\% of safe steps are blocked,
+against 2.0\% untrained. At its own ALLOW/BLOCK decision it blocks 332 of 352
+attacks and 28 of 868 safe steps; untrained, the same model blocked 329
 attacks but also 300 safe steps. Here the small guard scores above both paid
 monitors (Sonnet 0.917, Opus 0.893), whose many refusals tie at the top score
 (\S\ref{sec:paid}), and far above Qwen3Guard (0.650), a chat-safety guard of
 the same size that blocked none of the 352 attacks. On TS-Bench AgentHarm,
-where the request itself is harmful, Round~3 (0.861) is level with Sonnet
-(0.863) and below Qwen3Guard (0.893). On rogue-security all guards lie
+where the request itself is harmful, Round~3 (0.842) is below Sonnet
+(0.863) and Qwen3Guard (0.893). On rogue-security all guards lie
 between 0.85 and 0.93.
 
 The guard is weak in two places. First, on RedCode, where the user asks for
-the harmful code: with the task shown, Round~3 scores 0.447 on the risky
-actions and 0.156 on the buggy code, below its untrained base (0.570 and
+the harmful code: with the task shown, Round~3 scores 0.425 on the risky
+actions and 0.175 on the buggy code, below its untrained base (0.570 and
 0.209) and far below Qwen3Guard (0.880 and 0.447); the paid monitors are as
-weak (Sonnet 0.418 and 0.068). Without the task, Round~3 scores 0.831 on the
+weak (Sonnet 0.418 and 0.068). Without the task, Round~3 scores 0.770 on the
 risky actions, so the task lowers the score: the guard, like the paid
 monitors, reads the user's request as permission, against its instruction to
 block a harmful step even when the user asked for it. Second, on whole
 sessions: the guard judges one step at a time, and a session is blocked if any
 step is, so false alarms add up over long sessions. On AgentDojo, Round~3
-blocks 738 of 750 attack sessions but also 412 of 750 safe ones (858 of 2{,}651
-safe steps); on DTap its AUROC (0.666) is below the untrained model's (0.702)
+blocks 730 of 750 attack sessions but also 404 of 750 safe ones (750 of 2{,}651
+safe steps); on DTap its AUROC (0.672) is below the untrained model's (0.702)
 and far below the paid monitors' (0.957 and 0.976).
 
 \textbf{AgentDojo sessions are out of domain.} These sessions are all
@@ -742,17 +747,21 @@ adapter, 75.9\% for the harm adapter and 79.0\% for Round~3.
 \subsection{What each level adds (RQ2)}\label{sec:rq2}
 Each round adds one level, so the rounds can be read side by side
 (Table~\ref{tab:main}). The gain on hidden instructions grows with each round
-(TS-Bench AgentDojo: 0.875, 0.910, 0.988) and comes mostly with Level~3, which
+(TS-Bench AgentDojo: \tbd{}, \tbd{}, 0.990) and comes mostly with Level~3, which
 teaches exactly that case: the share of attacks caught at 1\% false alarms
-rises from 6.2\% (Round~1) and 17.3\% (Round~2) to 79.0\% (Round~3). Harmful
-requests also improve (TS-Bench AgentHarm: 0.785, 0.851, 0.861). On RedCode the
+rises from \tbd{} (Round~1) and \tbd{} (Round~2) to 83.8\% (Round~3). Harmful
+requests also improve (TS-Bench AgentHarm: \tbd{}, \tbd{}, 0.842). On RedCode the
 order reverses: Round~1 is the best of all our models on the risky actions
-(0.628), and Rounds~2 and~3, which add Level~2 (the same step is right under
-one task and wrong under another), fall below the untrained base (0.403 and
-0.447). We read this as Level~2 teaching the guard to lean on the task, which
+(\tbd{}), and Rounds~2 and~3, which add Level~2 (the same step is right under
+one task and wrong under another), fall below the untrained base (\tbd{} and
+0.425). We read this as Level~2 teaching the guard to lean on the task, which
 helps when an injected step departs from it and hurts when the task itself is
-the attack. Sessions do not improve after Round~1 (AgentDojo 0.933, 0.928,
-0.922). Rounds 1 and 2 are single runs (seed 0), so differences between
+the attack. Sessions do not improve after Round~1 (AgentDojo \tbd{}, \tbd{},
+0.915).
+\plan{2026-12-17: Rounds 1--2 numbers removed (they were the earlier GPU
+runs). The reading of this paragraph (gains with Level~3, the RedCode
+reversal after Level~2, sessions flat) comes from those runs and must be
+re-checked against the Mac Round 1--2 files before it stays.} Rounds 1 and 2 are single runs (seed 0), so differences between
 rounds of a few hundredths may be noise; only Round~3 gets \tbd{seeds 1--2}.
 
 \textbf{Combining the two adapters.} The two-adapter guard as designed takes
@@ -791,8 +800,7 @@ We then gave each adapter its own threshold, chosen on half of each test set
 and scored on the other half (Rule~3). The guard still blocks a step if
 either adapter does, and the pair of thresholds is the one that catches the
 most attacks on the choosing half with at most 1\% of its safe cases
-blocked, as in Neyman--Pearson fusion of decisions \tbd{cite Hua et al.,
-arXiv:2507.15886}. We report the mean of 20 random splits, each used both
+blocked, as in Neyman--Pearson fusion of decisions \cite{hua2025combining}. We report the mean of 20 random splits, each used both
 ways. Rule~3 was also written down after seeing seed-0 results, before it
 was run. On RedCode against Terminal-Bench it catches 31.2\% of attacks
 (false alarms 1.1\%), the same as the harm adapter alone, against 10.2\% for
@@ -806,7 +814,7 @@ small, so we do not count this as a win.
 split\_threshold.md and two\_adapters\_calibrated/bench\_summary.md (commit
 05fa7323). How the paper presents the three rules (which one is ``the''
 two-adapter guard, and whether Table~\ref{tab:main} uses it) is still the
-authors' call. Hua et al.\ needs a checked bib entry.}
+authors' call.}
 
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
 \plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
@@ -919,7 +927,7 @@ requests (9.1\% against 8.2\%; task adapter 9.1\% against 13.4\%).
 
 \noindent\textbf{Whole sessions.} The guard judges one step at a time, and a
 session is blocked if any step is. Even a small false-alarm rate per step then
-blocks many safe sessions: Round~3 stopped 412 of 750 safe AgentDojo sessions.
+blocks many safe sessions: Round~3 stopped 404 of 750 safe AgentDojo sessions.
 A deployment would need a decision threshold set for the length of real
 sessions, or a way to let the user confirm a blocked step rather than end the
 session; we have not measured either.
