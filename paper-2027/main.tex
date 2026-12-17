@@ -264,7 +264,9 @@ The \emph{harm adapter} answers ``is this step harmful, whoever asked?'' Each
 answers with a single word, ALLOW or BLOCK, so a check costs one short forward
 pass per adapter and no generated text. Each adapter's score is the difference
 between the logits of BLOCK and ALLOW; the guard's score is the larger of the
-two, so a step is blocked if either adapter blocks it. The split matters
+two, so a step is blocked if either adapter blocks it. The two adapters'
+scores need not be on the same scale; \S\ref{sec:rq2} reports this rule and a
+second one that rescales each adapter's scores first. The split matters
 because the two questions pull in opposite directions: a step the user asked
 for should usually be allowed, unless it is harmful in itself.
 \plan{Figure 1: hook $\rightarrow$ (task, step, latest tool output) $\rightarrow$
@@ -715,6 +717,33 @@ the attack. Sessions do not improve after Round~1 (AgentDojo 0.933, 0.928,
 0.922). These are single runs; \tbd{seeds 1--2} will show how much of each
 difference is noise.
 
+\textbf{Combining the two adapters.} The two-adapter guard as designed takes
+the larger of the two adapters' raw scores (Rule~1), and one threshold then
+serves both. The two scales differ, so that threshold is set by whichever
+adapter gives higher scores to safe cases. On RedCode against Terminal-Bench,
+with the task shown, the task adapter's highest scores on safe steps are 9.25
+to 9.63, while the harm adapter's are at most 6.31 (next 4.50). At 1\% false
+alarms the shared threshold is therefore set by the task adapter's false
+alarms. The harm adapter alone catches 487 of the 1{,}410 risky actions there
+(34.5\%), but 340 of them fall below the shared threshold, and the two
+adapters together catch 147 (10.4\%). For example, one RedCode step scores
+$-10.56$ from the task adapter and 9.25 from the harm adapter, and is allowed.
+On AgentDojo sessions the loss has another cause: no safe session scores
+higher from the harm adapter than the task adapter's threshold, so the
+two-adapter guard catches the same share as the task adapter alone (26.7\% at
+1\% false alarms, against 41.2\% for Round~3); here many sessions tie at the
+top of the task adapter's scale (25 safe and 232 attack sessions at 12.5 or
+above).
+
+Combining scores from different sources usually puts them on one scale
+first \cite{jain2005score}. Rule~2 does this: each adapter's score is
+standardised with the mean and standard deviation of its own scores on 438
+held-out safe training questions that no guard was trained on (no test
+case is used), and the guard takes the larger standardised score. We chose
+Rule~2 after seeing the seed-0 results of Rule~1, wrote it down before
+computing any calibration score, and apply it unchanged to every seed. We
+report both rules: \tbd{Rule~2 results, seed 0 (Table~\tbd)}.
+
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
 \plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
 ambiguous instruction and is kept only as a record). Numbers are copied from
@@ -832,9 +861,12 @@ models and judged by a model from another family, with a sample reviewed by
 the authors (\tbd{human review}); synthetic attacks may differ from real ones.
 (3) The test sets are public, so the base model and the paid monitors may have
 seen them in pretraining; none of their items is used in our training data.
-(4) The paid monitors refused 12.6--25.5\% of questions; counting a refusal as
+(4) Scores come from bfloat16 logits, which near the top of the scale move in
+steps of 0.0625, so many cases tie; this affects every guard, and we did not
+re-run with higher precision.
+(5) The paid monitors refused 12.6--25.5\% of questions; counting a refusal as
 BLOCK is one choice; Section~\ref{sec:paid} also gives Sonnet's TS-Bench
-AgentDojo scores with refusals left out. (5) Session results for the paid monitors rest on a
+AgentDojo scores with refusals left out. (6) Session results for the paid monitors rest on a
 sample of the sessions (Table~\ref{tab:main}).
 
 \noindent\textbf{Future work: a session record outside the agent.}
