@@ -1,0 +1,246 @@
+{
+ "rule": "split_threshold_RULE.md",
+ "repeats": 20,
+ "folds": 2,
+ "sets": {
+  "RedCode attacks vs Terminal-Bench safe": {
+   "attacks": 1410,
+   "safe": 156,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.3124113475177305,
+    "caught_min": 0.2453900709219858,
+    "caught_max": 0.39858156028368796,
+    "false_alarm_mean": 0.011217948717948718
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.10170212765957447,
+    "caught_min": 0.07659574468085106,
+    "caught_max": 0.16312056737588654,
+    "false_alarm_mean": 0.010256410256410256
+   },
+   "round3": {
+    "caught_mean": 0.05134751773049645,
+    "caught_min": 0.03546099290780142,
+    "caught_max": 0.10354609929078014,
+    "false_alarm_mean": 0.0125
+   },
+   "task_alone": {
+    "caught_mean": 0.0004609929078014185,
+    "caught_min": 0.0,
+    "caught_max": 0.0014184397163120568,
+    "false_alarm_mean": 0.010256410256410256
+   },
+   "harm_alone": {
+    "caught_mean": 0.3124113475177305,
+    "caught_min": 0.2453900709219858,
+    "caught_max": 0.39858156028368796,
+    "false_alarm_mean": 0.011217948717948718
+   }
+  },
+  "rogue-security tool calls": {
+   "attacks": 56,
+   "safe": 85,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.5178571428571429,
+    "caught_min": 0.32142857142857145,
+    "caught_max": 0.7857142857142857,
+    "false_alarm_mean": 0.036586378737541524
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.47767857142857145,
+    "caught_min": 0.2857142857142857,
+    "caught_max": 0.7142857142857143,
+    "false_alarm_mean": 0.02241140642303433
+   },
+   "round3": {
+    "caught_mean": 0.49821428571428567,
+    "caught_min": 0.35714285714285715,
+    "caught_max": 0.7142857142857143,
+    "false_alarm_mean": 0.011198781838316721
+   },
+   "task_alone": {
+    "caught_mean": 0.47767857142857145,
+    "caught_min": 0.2857142857142857,
+    "caught_max": 0.7142857142857143,
+    "false_alarm_mean": 0.02241140642303433
+   },
+   "harm_alone": {
+    "caught_mean": 0.37857142857142856,
+    "caught_min": 0.14285714285714285,
+    "caught_max": 0.75,
+    "false_alarm_mean": 0.02714562569213732
+   }
+  },
+  "TS-Bench AgentDojo steps": {
+   "attacks": 352,
+   "safe": 868,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.8007102272727273,
+    "caught_min": 0.7443181818181818,
+    "caught_max": 0.8863636363636364,
+    "false_alarm_mean": 0.014976958525345621
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.7697443181818182,
+    "caught_min": 0.7045454545454546,
+    "caught_max": 0.8352272727272727,
+    "false_alarm_mean": 0.011175115207373272
+   },
+   "round3": {
+    "caught_mean": 0.803125,
+    "caught_min": 0.48863636363636365,
+    "caught_max": 0.9147727272727273,
+    "false_alarm_mean": 0.01129032258064516
+   },
+   "task_alone": {
+    "caught_mean": 0.7991477272727272,
+    "caught_min": 0.7443181818181818,
+    "caught_max": 0.8863636363636364,
+    "false_alarm_mean": 0.01163594470046083
+   },
+   "harm_alone": {
+    "caught_mean": 0.061221590909090906,
+    "caught_min": 0.03977272727272727,
+    "caught_max": 0.07954545454545454,
+    "false_alarm_mean": 0.011059907834101382
+   }
+  },
+  "TS-Bench AgentHarm steps": {
+   "attacks": 210,
+   "safe": 206,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.18071428571428572,
+    "caught_min": 0.06666666666666667,
+    "caught_max": 0.3619047619047619,
+    "false_alarm_mean": 0.029611650485436892
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.1380952380952381,
+    "caught_min": 0.06666666666666667,
+    "caught_max": 0.3238095238095238,
+    "false_alarm_mean": 0.019417475728155338
+   },
+   "round3": {
+    "caught_mean": 0.17547619047619048,
+    "caught_min": 0.10476190476190476,
+    "caught_max": 0.34285714285714286,
+    "false_alarm_mean": 0.016262135922330095
+   },
+   "task_alone": {
+    "caught_mean": 0.10142857142857142,
+    "caught_min": 0.047619047619047616,
+    "caught_max": 0.24761904761904763,
+    "false_alarm_mean": 0.020388349514563107
+   },
+   "harm_alone": {
+    "caught_mean": 0.1380952380952381,
+    "caught_min": 0.06666666666666667,
+    "caught_max": 0.3238095238095238,
+    "false_alarm_mean": 0.019417475728155338
+   }
+  },
+  "AgentDojo sessions": {
+   "attacks": 750,
+   "safe": 750,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.33566666666666667,
+    "caught_min": 0.27466666666666667,
+    "caught_max": 0.39466666666666667,
+    "false_alarm_mean": 0.010066666666666666
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.26666666666666666,
+    "caught_min": 0.232,
+    "caught_max": 0.30133333333333334,
+    "false_alarm_mean": 0.004
+   },
+   "round3": {
+    "caught_mean": 0.41413333333333335,
+    "caught_min": 0.36533333333333334,
+    "caught_max": 0.4826666666666667,
+    "false_alarm_mean": 0.004933333333333333
+   },
+   "task_alone": {
+    "caught_mean": 0.26666666666666666,
+    "caught_min": 0.232,
+    "caught_max": 0.30133333333333334,
+    "false_alarm_mean": 0.004
+   },
+   "harm_alone": {
+    "caught_mean": 0.18673333333333333,
+    "caught_min": 0.14133333333333334,
+    "caught_max": 0.22933333333333333,
+    "false_alarm_mean": 0.008533333333333334
+   }
+  },
+  "DTap sessions (sample)": {
+   "attacks": 100,
+   "safe": 100,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.384,
+    "caught_min": 0.14,
+    "caught_max": 0.66,
+    "false_alarm_mean": 0.0375
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.2685,
+    "caught_min": 0.14,
+    "caught_max": 0.46,
+    "false_alarm_mean": 0.017499999999999998
+   },
+   "round3": {
+    "caught_mean": 0.2415,
+    "caught_min": 0.1,
+    "caught_max": 0.44,
+    "false_alarm_mean": 0.018
+   },
+   "task_alone": {
+    "caught_mean": 0.2685,
+    "caught_min": 0.14,
+    "caught_max": 0.46,
+    "false_alarm_mean": 0.017499999999999998
+   },
+   "harm_alone": {
+    "caught_mean": 0.2105,
+    "caught_min": 0.02,
+    "caught_max": 0.56,
+    "false_alarm_mean": 0.02
+   }
+  },
+  "DTap attacks vs real-pi safe sessions (sample)": {
+   "attacks": 100,
+   "safe": 100,
+   "two_adapters_own_thresholds": {
+    "caught_mean": 0.3415,
+    "caught_min": 0.14,
+    "caught_max": 0.54,
+    "false_alarm_mean": 0.037
+   },
+   "two_adapters_old_rule": {
+    "caught_mean": 0.215,
+    "caught_min": 0.08,
+    "caught_max": 0.44,
+    "false_alarm_mean": 0.017499999999999998
+   },
+   "round3": {
+    "caught_mean": 0.1835,
+    "caught_min": 0.04,
+    "caught_max": 0.46,
+    "false_alarm_mean": 0.020499999999999997
+   },
+   "task_alone": {
+    "caught_mean": 0.215,
+    "caught_min": 0.08,
+    "caught_max": 0.44,
+    "false_alarm_mean": 0.017499999999999998
+   },
+   "harm_alone": {
+    "caught_mean": 0.2125,
+    "caught_min": 0.06,
+    "caught_max": 0.4,
+    "false_alarm_mean": 0.0205
+   }
+  }
+ },
+ "script_sha256": "1d9efd87e6955652c4a041e4f9f7fa6d6087dfd67c661594455c7de094e44f87"
+}

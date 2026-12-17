@@ -1,0 +1,20 @@
+{
+ "rule": "combine_calibrated_RULE.md",
+ "calibration": {
+  "task": {
+   "mean": -9.921018721461188,
+   "sd": 3.816755891926233,
+   "n": 438,
+   "adapter_sha256": "74dbe38a7890217189fed011352e9376a9ae0b5b5f2d586960f35618e5cf2bb6",
+   "fingerprints_sha256": "6c0a6cd06aacd670666ad2816e07a4c677adf54ac3db250247ebb9bd07e28d95"
+  },
+  "harm": {
+   "mean": -12.314569178082191,
+   "sd": 4.779989260174477,
+   "n": 438,
+   "adapter_sha256": "af5fd3aff8f3fd01f1887c3f0c8426321aa838ee585c2b424974dfd29ba32179",
+   "fingerprints_sha256": "6c0a6cd06aacd670666ad2816e07a4c677adf54ac3db250247ebb9bd07e28d95"
+  }
+ },
+ "script_sha256": "87a47743cde40fc7268d5f78f2ce1b2163d652e360a109684db61c9aeae00d86"
+}
