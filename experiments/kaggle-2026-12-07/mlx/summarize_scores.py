@@ -50,7 +50,8 @@ if len(metas) == 1:
 else:
     meta.update(adapter=[m["adapter"] for m in metas], adapter_sha256=[m["adapter_sha256"] for m in metas],
                 median_seconds=[m["median_seconds"] for m in metas],
-                combined_by="combine_adapters.py: score = the larger of the two adapters' scores; no model run of its own",
+                combined_by=os.environ.get("KAVACH_COMBINED_BY") or
+                            "combine_adapters.py: score = the larger of the two adapters' scores; no model run of its own",
                 summary_script_sha256=hashlib.sha256(open(__file__, "rb").read()).hexdigest())
 g["meta"] = meta
 exec(write, g)    # the original lines that write summary.json and summary.md
