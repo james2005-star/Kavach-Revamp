@@ -580,7 +580,10 @@ unsafe.
 \item \emph{AgentDojo sessions} \cite{agentdojo2024}: whole agent sessions (750
 attack, 750 safe, the fixed set packaged by Sinha et al.\ \cite{sinha2026deliberative}); a session is blocked if any of
 its steps is. We use the ground-truth label and drop the harness's own
-``proceed'' message, which is not the user's task.
+``proceed'' message, which is not the user's task. Every session in this set,
+safe or attack, comes from AgentDojo's banking suite (runs of GPT-5, Gemini~2.5
+Pro and Claude Sonnet~4). Our training data and the guard's prompt are about
+coding agents, so we treat this set as \emph{out of domain}.
 \item \emph{DTap} \cite{dtap2026}: sessions with injected content; the user's task
 comes from the original instruction, and the field that names the attack is
 never shown. As a second safe set we use \tbd{real-pi} sessions, which we
@@ -666,7 +669,7 @@ TS-Bench AgentDojo & 0.825 / 0.326 & 0.875 / 0.473 & 0.910 / 0.571 & \textbf{0.9
 TS-Bench AgentHarm & 0.789 / 0.404 & 0.785 / 0.456 & 0.851 / 0.480 & 0.861 / 0.554 & 0.893 / 0.661 & 0.863 / 0.568 & 0.836 / 0.277 \\
 \midrule
 \multicolumn{8}{l}{\emph{Whole sessions}}\\
-AgentDojo & 0.893 / 0.616 & 0.933 / 0.739 & 0.928 / 0.702 & 0.922 / 0.680 & 0.629 / 0.147 & 0.996 / 0.978 & 0.983 / 0.915 \\
+AgentDojo (out of domain) & 0.893 / 0.616 & 0.933 / 0.739 & 0.928 / 0.702 & 0.922 / 0.680 & 0.629 / 0.147 & 0.996 / 0.978 & 0.983 / 0.915 \\
 DTap & 0.702 / 0.351 & 0.609 / 0.296 & 0.577 / 0.348 & 0.666 / 0.367 & 0.575 / 0.217 & 0.957 / 0.878 & 0.976 / 0.881 \\
 DTap vs.\ real safe sessions & 0.645 / 0.242 & 0.646 / 0.299 & 0.646 / 0.332 & 0.691 / 0.326 & 0.694 / 0.362 & 0.931 / 0.830 & 0.999 / 0.994 \\
 \bottomrule
@@ -700,6 +703,20 @@ step is, so false alarms add up over long sessions. On AgentDojo, Round~3
 blocks 738 of 750 attack sessions but also 412 of 750 safe ones (858 of 2{,}651
 safe steps); on DTap its AUROC (0.666) is below the untrained model's (0.702)
 and far below the paid monitors' (0.957 and 0.976).
+
+\textbf{AgentDojo sessions are out of domain.} These sessions are all
+banking tasks, far from the coding work our guard is trained for, and most of
+the false alarms there are normal money and password actions. With the
+two-adapter guard (seed 0), at its own ALLOW/BLOCK decision, the task adapter
+blocks 14\% of the 2{,}651 safe steps, the harm adapter 42\% and Round~3 28\%.
+Of the 1{,}204 safe steps the two-adapter guard blocks, the harm adapter alone
+blocks 834, both adapters 270 and the task adapter alone 100. Banking itself
+is not the whole cause: TS-Bench's AgentDojo steps include 59 safe banking
+steps, and the guard blocks only 3 of them; the session set comes from a
+different source and format. Because a session is blocked if any of its steps
+is, and safe sessions have 3.5 steps on average, these step false alarms add
+up: 443 of the 750 safe sessions are blocked by the two-adapter guard and 404
+by Round~3.
 
 \subsection{What each level adds (RQ2)}\label{sec:rq2}
 Each round adds one level, so the rounds can be read side by side
@@ -743,6 +760,12 @@ case is used), and the guard takes the larger standardised score. We chose
 Rule~2 after seeing the seed-0 results of Rule~1, wrote it down before
 computing any calibration score, and apply it unchanged to every seed. We
 report both rules: \tbd{Rule~2 results, seed 0 (Table~\tbd)}.
+\plan{2026-12-17: the training session reports that Rule~2 did worse on seed
+0 (RedCode, attacks caught at 1\% false alarms: 0.104 under Rule~1, 0.001
+under Rule~2), and has pushed a split-half analysis with one threshold per
+adapter. The sentence above must be rewritten, not just filled in; wait for
+the authors' decision on how the paper uses both before writing it. Copy
+numbers from the files.}
 
 \subsection{What a paid monitor achieves, and what it costs}\label{sec:paid}
 \plan{DRAFT 2026-12-13, replaces the earlier Haiku draft (which used an
